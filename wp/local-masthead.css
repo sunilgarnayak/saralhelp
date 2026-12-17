@@ -1,0 +1,135 @@
+/* SaralHelp Local masthead v1 — Earth masthead overrides, loaded AFTER news-masthead.css.
+   Scope: .sh-masthead.sh-local-masthead only (DESIGN_SPEC 1200/1120; site chrome supplies
+   header/footer/theme/body-aurora). Served from R2 media/site/local-masthead.vN.css
+   (immutable; bump version on every change). Textures: Solar System Scope CC BY 4.0. */
+.sh-masthead.sh-local-masthead {
+  /* News plate tokens are inherited; Local accent = Mor Teal */
+  --loc-accent: #00808F;
+  --h1-grad: linear-gradient(90deg, #0B5FFF 0%, #00808F 38%, #C9973E 72%, #FF7A00 100%);
+}
+html[data-theme="dark"] .sh-masthead.sh-local-masthead {
+  --loc-accent: #2FD0DE;
+  --h1-grad: linear-gradient(90deg, #5B9BFF 0%, #2FD0DE 38%, #FFC53D 72%, #FF9A3D 100%);
+}
+/* The News h1 second line is JS-swapped per focused category; Local uses it as a
+   static gradient line in Local teal tones (animation off, no news JS on this page). */
+.sh-masthead.sh-local-masthead { --h1-grad: linear-gradient(90deg, #0B5FFF 0%, #00808F 38%, #C9973E 72%, #FF7A00 100%); }
+html[data-theme="dark"] .sh-masthead.sh-local-masthead { --h1-grad: linear-gradient(90deg, #5B9BFF 0%, #2FD0DE 38%, #FFC53D 72%, #FF9A3D 100%); }
+.sh-masthead.sh-local-masthead .h1-line-2 { animation: none; }
+
+/* Rotating 3D Earth (module: local-earth.v1.js) — bottom-left, covering most of the plate.
+   Selector specificity (0,5,0) must beat news-masthead.css's
+   `.sh-masthead .unified-plate > *:not(.local-aurora):not(.plate-art)` (0,4,0). */
+.sh-masthead.sh-local-masthead .unified-plate > .earth-globe {
+  position: absolute; left: -240px; bottom: -520px; width: 1040px; height: 1040px;
+  z-index: 1; pointer-events: none;
+}
+.sh-local-masthead .earth-globe canvas { display: block; width: 100%; height: 100%; }
+
+/* Twinkling stars (placed by local-masthead.v1.js, rejected inside the Earth disc). */
+.sh-masthead.sh-local-masthead .unified-plate > .stars {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden;
+}
+.sh-local-masthead .star {
+  position: absolute; border-radius: 50%;
+  background: var(--sc, #fff);
+  box-shadow: 0 0 6px 1px var(--sc, #fff);
+  animation: sh-loc-twinkle var(--d, 3s) ease-in-out infinite alternate;
+}
+.sh-local-masthead .star.spark {
+  border-radius: 0; box-shadow: none;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  filter: drop-shadow(0 0 4px var(--sc, #fff));
+}
+@keyframes sh-loc-twinkle {
+  from { opacity: 0.12; transform: scale(0.65) rotate(0deg); }
+  to { opacity: var(--o, 0.9); transform: scale(1.15) rotate(20deg); }
+}
+
+/* Everything except globe/stars sits above them. */
+.sh-local-masthead .unified-plate > *:not(.earth-globe):not(.stars) { position: relative; z-index: 2; }
+
+/* Legibility scrim behind the headline where it crosses the globe. */
+.sh-local-masthead .v2-top {
+  background: radial-gradient(ellipse 62% 84% at 50% 36%, var(--plate-bg, rgba(255,255,255,.62)) 0%, transparent 76%);
+}
+.sh-local-masthead .hero-h1, .sh-local-masthead .hero-sub { text-shadow: 0 1px 14px var(--plate-bg, rgba(255,255,255,.62)), 0 0 34px var(--plate-bg, rgba(255,255,255,.62)); }
+.sh-local-masthead .h1-line-2 { text-shadow: none; }
+
+/* Search pill small like the News topbar search (320px), centred. */
+.sh-local-masthead .search-wrap { width: 320px; max-width: 92vw; }
+.sh-local-masthead .sr-beam-inner { height: 38px; padding: 0 14px; gap: 10px; }
+.sh-local-masthead .sr-beam input { font-size: 13.5px; }
+.sh-local-masthead .sr-beam input::placeholder { color: var(--muted); }
+.sh-local-masthead .sr-beam .ic { width: 16px; height: 16px; }
+@media (max-width: 720px) { .sh-local-masthead .search-wrap { width: 300px; } }
+
+/* Bring-to-front: blurred scrim + the plate rises while searching. */
+.sh-local-scrim {
+  position: fixed; inset: 0; z-index: 80; pointer-events: none;
+  background: color-mix(in srgb, var(--plate-bg, rgba(255,255,255,.62)) 42%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  backdrop-filter: blur(10px) saturate(140%);
+  opacity: 0; transition: opacity 340ms ease;
+}
+:root[data-theme="dark"] .sh-local-scrim { background: rgba(3, 10, 18, 0.52); }
+body.sh-loc-search-open .sh-local-scrim { opacity: 1; pointer-events: auto; }
+.unified-plate:has(.search-wrap.open) { z-index: 90; }
+
+/* Liquid-glass dropdown: portalled to <body> while open (the plate clips overflow),
+   fixed under the pill, smooth entry. */
+.sh-local-masthead .sr-dropdown,
+body.sh-loc-search-open > .sr-dropdown {
+  border-radius: 16px;
+  background: var(--acrylic-strong, rgba(255,255,255,.9));
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid var(--line-strong, rgba(10,31,51,.18));
+  box-shadow: 0 12px 30px rgba(10,31,51,.14), 0 26px 58px rgba(10,31,51,.16);
+}
+:root[data-theme="dark"] body.sh-loc-search-open > .sr-dropdown,
+:root[data-theme="dark"] .sh-local-masthead .sr-dropdown {
+  background: rgba(14, 29, 46, 0.9);
+  border-color: rgba(255,255,255,.2);
+}
+.sh-local-masthead .search-wrap.open .sr-dropdown,
+body.sh-loc-search-open > .sr-dropdown { opacity: 1; transform: none; pointer-events: auto; }
+.sh-local-masthead .sr-dropdown { opacity: 0; transform: translateY(-8px) scale(0.98); transform-origin: top center; pointer-events: none; transition: opacity 240ms ease, transform 340ms cubic-bezier(0.32,0.72,0,1); }
+.sr-prompt { padding: 10px 12px 8px; border-bottom: 1px solid var(--line, rgba(10,31,51,.1)); margin-bottom: 4px; }
+.sr-prompt-title { font: 700 12.5px/1.3 var(--ui, system-ui); color: var(--ink); }
+.sr-prompt-hint { font: 500 11.5px/1.4 var(--ui, system-ui); color: var(--muted); margin-top: 2px; }
+.sr-item { transition: background 160ms ease, color 160ms ease, transform 220ms cubic-bezier(0.32,0.72,0,1); }
+.sr-item:hover, .sr-item.active { transform: translateX(2px); }
+
+/* Local toast (own element; the site chrome toast is separate). */
+.sh-local-toast {
+  position: fixed; left: 50%; bottom: 24px; z-index: 130;
+  padding: 10px 18px; border-radius: 999px;
+  background: #0A1F33; color: #FFFFFF;
+  font: 600 13px/1 var(--ui, system-ui);
+  box-shadow: 0 12px 30px rgba(10,31,51,.2);
+  opacity: 0; transform: translate(-50%, 16px);
+  pointer-events: none; max-width: calc(100vw - 32px);
+  transition: opacity 180ms ease, transform 240ms cubic-bezier(0.32,0.72,0,1);
+}
+:root[data-theme="dark"] .sh-local-toast { background: #F2F7FC; color: #07121E; }
+.sh-local-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* Reserve plate space so the hero/search sit above the globe's top arc. */
+.sh-masthead.sh-local-masthead .unified-plate { padding-bottom: 150px; }
+@media (max-width: 720px) {
+  .sh-masthead.sh-local-masthead .unified-plate { padding-bottom: 110px; }
+}
+
+/* Phones: Earth scales down, stays clear of the text column. */
+@media (max-width: 640px) {
+  .sh-local-masthead .earth-globe { left: -220px; bottom: -380px; width: 700px; height: 700px; }
+}
+@media (max-width: 400px) {
+  .sh-local-masthead .earth-globe { left: -200px; bottom: -330px; width: 620px; height: 620px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sh-local-masthead .h1-line-2, .sh-local-masthead .star { animation: none !important; }
+  .sh-local-masthead .sr-dropdown, .sh-local-scrim, .sh-local-toast { transition: none !important; }
+}
