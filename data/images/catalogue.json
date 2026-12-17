@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-17T00:28:00.923Z",
+  "updated_at": "2026-12-17T06:14:40.188Z",
   "images": [
     {
       "id": "law--court-gavel--low-angle-gavel-left-books-right--001",
@@ -20121,6 +20121,2982 @@
         "issues": [],
         "checked_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
         "checked_at": "2026-12-17T05:58:00+05:30"
+      },
+      "license": "owned",
+      "status": "active",
+      "added_at": "2026-12-17",
+      "usage": {
+        "count": 0,
+        "last_used": null
+      }
+    },
+    {
+      "id": "agriculture-mandi--paddy-field--wide-field-view--001",
+      "category": "agriculture-mandi",
+      "subject": "paddy-field",
+      "title": "Lush green paddy field with palm trees",
+      "alt": "A wide shot of green rice paddy fields with rows of seedlings and palm trees in the distance.",
+      "caption_default": "Illustration (AI-generated)",
+      "description": "A vast agricultural landscape featuring flooded rice paddies with young seedlings planted in neat rows.",
+      "tags": [
+        "paddy field",
+        "rice field",
+        "agriculture",
+        "khet",
+        "dhaan",
+        "kheti",
+        "seedlings",
+        "farming",
+        "rural landscape",
+        "waterlogged field"
+      ],
+      "entities_ok_for": [
+        "agriculture news",
+        "farming reports",
+        "monsoon coverage",
+        "rural economy",
+        "food security"
+      ],
+      "not_for": [
+        "mandi market scenes",
+        "urban development",
+        "political rallies",
+        "identifiable individuals"
+      ],
+      "mood": "calm",
+      "orientation": "landscape",
+      "focal_zone": "center",
+      "palette": [
+        "#485838",
+        "#7a8565"
+      ],
+      "files": {
+        "hero": "/media/catalogue/agriculture-mandi/paddy-field/agriculture-mandi--paddy-field--wide-field-view--001--hero.webp",
+        "thumb": "/media/catalogue/agriculture-mandi/paddy-field/agriculture-mandi--paddy-field--wide-field-view--001--thumb.webp",
+        "og": "/media/catalogue/agriculture-mandi/paddy-field/agriculture-mandi--paddy-field--wide-field-view--001--og.jpg"
+      },
+      "dimensions": {
+        "hero": [
+          1600,
+          900
+        ],
+        "thumb": [
+          400,
+          225
+        ],
+        "og": [
+          1200,
+          630
+        ]
+      },
+      "bytes": {
+        "hero": 143720,
+        "thumb": 13110,
+        "og": 137682
+      },
+      "source_type": "ai_generated",
+      "generator": "flux-3-image-klein (NVIDIA)",
+      "generator_prompt_id": "p_0241",
+      "phash": "c1bff0c2dfc0002f",
+      "sha256": "dff5f8cb30aa35b76c72cbb778fbf829654a8f6a61823abcdbdab708e0c4d924",
+      "qa": {
+        "score": 0.92,
+        "issues": [],
+        "checked_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "checked_at": "2026-12-17T11:20:06+05:30"
+      },
+      "license": "owned",
+      "status": "active",
+      "added_at": "2026-12-17",
+      "usage": {
+        "count": 0,
+        "last_used": null
+      }
+    },
+    {
+      "id": "civic-local--public-hospital-corridor--wide-corridor-view--001",
+      "category": "civic-local",
+      "subject": "public-hospital-corridor",
+      "title": "Long hospital corridor with wooden benches",
+      "alt": "Long corridor with wooden benches along the left wall",
+      "caption_default": "Illustration (AI-generated)",
+      "description": "A long, brightly lit corridor in a public building with wooden benches lining the left wall.",
+      "tags": [
+        "hospital corridor",
+        "public hospital",
+        "government hospital",
+        "sarkari hospital",
+        "corridor",
+        "benches",
+        "waiting area",
+        "hallway",
+        "clinic",
+        "aushalay",
+        "medical corridor"
+      ],
+      "entities_ok_for": [
+        "health infrastructure",
+        "public health news",
+        "civic amenities"
+      ],
+      "not_for": [
+        "specific patient identification",
+        "emergency room interior",
+        "private luxury hospital"
+      ],
+      "mood": "neutral",
+      "orientation": "landscape",
+      "focal_zone": "center",
+      "palette": [
+        "#b8b8b8",
+        "#97928c"
+      ],
+      "files": {
+        "hero": "/media/catalogue/civic-local/public-hospital-corridor/civic-local--public-hospital-corridor--wide-corridor-view--001--hero.webp",
+        "thumb": "/media/catalogue/civic-local/public-hospital-corridor/civic-local--public-hospital-corridor--wide-corridor-view--001--thumb.webp",
+        "og": "/media/catalogue/civic-local/public-hospital-corridor/civic-local--public-hospital-corridor--wide-corridor-view--001--og.jpg"
+      },
+      "dimensions": {
+        "hero": [
+          1600,
+          900
+        ],
+        "thumb": [
+          400,
+          225
+        ],
+        "og": [
+          1200,
+          630
+        ]
+      },
+      "bytes": {
+        "hero": 47282,
+        "thumb": 5556,
+        "og": 64827
+      },
+      "source_type": "ai_generated",
+      "generator": "flux-3-image-klein (NVIDIA)",
+      "generator_prompt_id": "p_0245",
+      "phash": "98e03e195fe8841f",
+      "sha256": "f6c991ba5cc5bed47db4fe6d8c211cc2e3778606710b487404fa87fb3b2f5614",
+      "qa": {
+        "score": 0.88,
+        "issues": [],
+        "checked_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "checked_at": "2026-12-17T11:20:22+05:30"
+      },
+      "license": "owned",
+      "status": "active",
+      "added_at": "2026-12-17",
+      "usage": {
+        "count": 0,
+        "last_used": null
+      }
+    },
+    {
+      "id": "civic-local--public-hospital-corridor--overhead-tile-pattern--003",
+      "category": "civic-local",
+      "subject": "public-hospital-corridor",
+      "title": "Geometric tiled floor in public corridor",
+      "alt": "Grey and white geometric tiled floor in a public building corridor",
+      "caption_default": "Illustration (AI-generated)",
+      "description": "A high-angle shot of a grey and white triangular tiled floor in an indoor public space.",
+      "tags": [
+        "floor",
+        "tiles",
+        "corridor",
+        "hospital",
+        "public building",
+        "geometric pattern",
+        "flooring",
+        "aspatal",
+        "institutional",
+        "indoor",
+        "grey tiles",
+        "walkway"
+      ],
+      "entities_ok_for": [
+        "civic infrastructure news",
+        "public health facility general",
+        "local government building"
+      ],
+      "not_for": [
+        "specific medical emergency",
+        "identifiable patient care",
+        "surgical procedures"
+      ],
+      "mood": "neutral",
+      "orientation": "landscape",
+      "focal_zone": "center",
+      "palette": [
+        "#c8c8c8",
+        "#a5a9a9"
+      ],
+      "files": {
+        "hero": "/media/catalogue/civic-local/public-hospital-corridor/civic-local--public-hospital-corridor--overhead-tile-pattern--003--hero.webp",
+        "thumb": "/media/catalogue/civic-local/public-hospital-corridor/civic-local--public-hospital-corridor--overhead-tile-pattern--003--thumb.webp",
+        "og": "/media/catalogue/civic-local/public-hospital-corridor/civic-local--public-hospital-corridor--overhead-tile-pattern--003--og.jpg"
+      },
+      "dimensions": {
+        "hero": [
+          1600,
+          900
+        ],
+        "thumb": [
+          400,
+          225
+        ],
+        "og": [
+          1200,
+          630
+        ]
+      },
+      "bytes": {
+        "hero": 45484,
+        "thumb": 4596,
+        "og": 55616
+      },
+      "source_type": "ai_generated",
+      "generator": "flux-3-image-klein (NVIDIA)",
+      "generator_prompt_id": "p_0247",
+      "phash": "91174a1f36295733",
+      "sha256": "c334d44183778345ea4291ce04b9f97cbb200b7f3c9c9b08bafcaae0b5e92262",
+      "qa": {
+        "score": 0.85,
+        "issues": [],
+        "checked_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "checked_at": "2026-12-17T11:20:23+05:30"
+      },
+      "license": "owned",
+      "status": "active",
+      "added_at": "2026-12-17",
+      "usage": {
+        "count": 0,
+        "last_used": null
+      }
+    },
+    {
+      "id": "civic-local--public-hospital-corridor--close-up-bench-detail--002",
+      "category": "civic-local",
+      "subject": "public-hospital-corridor",
+      "title": "Hospital bed with metal tray",
+      "alt": "Wooden bench covered with white cloth holding a metal tray",
+      "caption_default": "Illustration (AI-generated)",
+      "description": "A wooden bench covered with a white sheet holds a metal tray against a plain wall.",
+      "tags": [
+        "hospital",
+        "bed",
+        "tray",
+        "ward",
+        "clinic",
+        "medical",
+        "aspatal",
+        "bench",
+        "sheet",
+        "sarkari aspatal",
+        "public health"
+      ],
+      "entities_ok_for": [
+        "health infrastructure news",
+        "rural healthcare stories",
+        "government hospital reports"
+      ],
+      "not_for": [
+        "private hospital advertising",
+        "emergency medical procedures",
+        "patient specific stories"
+      ],
+      "mood": "neutral",
+      "orientation": "landscape",
+      "focal_zone": "center",
+      "palette": [
+        "#180808",
+        "#675744"
+      ],
+      "files": {
+        "hero": "/media/catalogue/civic-local/public-hospital-corridor/civic-local--public-hospital-corridor--close-up-bench-detail--002--hero.webp",
+        "thumb": "/media/catalogue/civic-local/public-hospital-corridor/civic-local--public-hospital-corridor--close-up-bench-detail--002--thumb.webp",
+        "og": "/media/catalogue/civic-local/public-hospital-corridor/civic-local--public-hospital-corridor--close-up-bench-detail--002--og.jpg"
+      },
+      "dimensions": {
+        "hero": [
+          1600,
+          900
+        ],
+        "thumb": [
+          400,
+          225
+        ],
+        "og": [
+          1200,
+          630
+        ]
+      },
+      "bytes": {
+        "hero": 64772,
+        "thumb": 5926,
+        "og": 69029
+      },
+      "source_type": "ai_generated",
+      "generator": "flux-3-image-klein (NVIDIA)",
+      "generator_prompt_id": "p_0246",
+      "phash": "dcd02a6c41b7f891",
+      "sha256": "2a0be64971c71c4ee22bc4146bcb2d371ffc0ad49e4dfb740e9b77be4d3c39d7",
+      "qa": {
+        "score": 0.85,
+        "issues": [],
+        "checked_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "checked_at": "2026-12-17T11:20:24+05:30"
+      },
+      "license": "owned",
+      "status": "active",
+      "added_at": "2026-12-17",
+      "usage": {
+        "count": 0,
+        "last_used": null
+      }
+    },
+    {
+      "id": "civic-local--public-hospital-corridor--side-lit-doorway-silhouette--004",
+      "category": "civic-local",
+      "subject": "public-hospital-corridor",
+      "title": "Barred gate in public corridor",
+      "alt": "View through a metal barred gate into a dim corridor with a person standing by a window",
+      "caption_default": "Illustration (AI-generated)",
+      "description": "A metal security gate stands closed in a hallway, with a person visible in the distance near a window.",
+      "tags": [
+        "corridor",
+        "hallway",
+        "metal gate",
+        "bars",
+        "public building",
+        "hospital",
+        "sarkari aspatal",
+        "institutional interior",
+        "security gate"
+      ],
+      "entities_ok_for": [
+        "general civic infrastructure",
+        "public health facilities",
+        "government buildings"
+      ],
+      "not_for": [
+        "specific patient identification",
+        "commercial advertising",
+        "real estate listing"
+      ],
+      "mood": "serious",
+      "orientation": "landscape",
+      "focal_zone": "center",
+      "palette": [
+        "#e8d8e8",
+        "#7b7c79"
+      ],
+      "files": {
+        "hero": "/media/catalogue/civic-local/public-hospital-corridor/civic-local--public-hospital-corridor--side-lit-doorway-silhouette--004--hero.webp",
+        "thumb": "/media/catalogue/civic-local/public-hospital-corridor/civic-local--public-hospital-corridor--side-lit-doorway-silhouette--004--thumb.webp",
+        "og": "/media/catalogue/civic-local/public-hospital-corridor/civic-local--public-hospital-corridor--side-lit-doorway-silhouette--004--og.jpg"
+      },
+      "dimensions": {
+        "hero": [
+          1600,
+          900
+        ],
+        "thumb": [
+          400,
+          225
+        ],
+        "og": [
+          1200,
+          630
+        ]
+      },
+      "bytes": {
+        "hero": 33860,
+        "thumb": 4332,
+        "og": 49399
+      },
+      "source_type": "ai_generated",
+      "generator": "flux-3-image-klein (NVIDIA)",
+      "generator_prompt_id": "p_0248",
+      "phash": "bdc33931cccc3131",
+      "sha256": "d977846c341e0dd0d77b7b2f8a4538c822b96a2df398b48d6b1054f323d16015",
+      "qa": {
+        "score": 0.8,
+        "issues": [],
+        "checked_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "checked_at": "2026-12-17T11:20:33+05:30"
+      },
+      "license": "owned",
+      "status": "active",
+      "added_at": "2026-12-17",
+      "usage": {
+        "count": 0,
+        "last_used": null
+      }
+    },
+    {
+      "id": "economy-banking--upi-phone-scan-hand--closeup-hand-scan-upi--002",
+      "category": "economy-banking",
+      "subject": "upi-phone-scan-hand",
+      "title": "Finger scanning QR code on smartphone",
+      "alt": "A finger points at a QR code on a smartphone screen",
+      "caption_default": "Illustration (AI-generated)",
+      "description": "A close-up view of a finger touching a smartphone screen displaying a QR code.",
+      "tags": [
+        "upi",
+        "qr code",
+        "smartphone",
+        "finger",
+        "scan",
+        "payment",
+        "digital payment",
+        "bhugtan",
+        "mobile banking",
+        "transaction",
+        "screen",
+        "hand"
+      ],
+      "entities_ok_for": [
+        "digital payments",
+        "UPI transactions",
+        "mobile banking",
+        "fintech news"
+      ],
+      "not_for": [
+        "specific bank branding",
+        "identifiable individuals",
+        "security warnings"
+      ],
+      "mood": "neutral",
+      "orientation": "landscape",
+      "focal_zone": "center",
+      "palette": [
+        "#c8d8f8",
+        "#7d6f67"
+      ],
+      "files": {
+        "hero": "/media/catalogue/economy-banking/upi-phone-scan-hand/economy-banking--upi-phone-scan-hand--closeup-hand-scan-upi--002--hero.webp",
+        "thumb": "/media/catalogue/economy-banking/upi-phone-scan-hand/economy-banking--upi-phone-scan-hand--closeup-hand-scan-upi--002--thumb.webp",
+        "og": "/media/catalogue/economy-banking/upi-phone-scan-hand/economy-banking--upi-phone-scan-hand--closeup-hand-scan-upi--002--og.jpg"
+      },
+      "dimensions": {
+        "hero": [
+          1600,
+          900
+        ],
+        "thumb": [
+          400,
+          225
+        ],
+        "og": [
+          1200,
+          630
+        ]
+      },
+      "bytes": {
+        "hero": 51292,
+        "thumb": 10576,
+        "og": 69368
+      },
+      "source_type": "ai_generated",
+      "generator": "flux-3-image-klein (NVIDIA)",
+      "generator_prompt_id": "p_0250",
+      "phash": "813fcc2d86b7b302",
+      "sha256": "e40355cfb274eee8f46bf02e48548e869ef85fcdfe7e5a1f3c6290912fbc5575",
+      "qa": {
+        "score": 0.92,
+        "issues": [],
+        "checked_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "checked_at": "2026-12-17T11:20:41+05:30"
+      },
+      "license": "owned",
+      "status": "active",
+      "added_at": "2026-12-17",
+      "usage": {
+        "count": 0,
+        "last_used": null
+      }
+    },
+    {
+      "id": "economy-banking--upi-phone-scan-hand--side-lit-phone-hand-upi--004",
+      "category": "economy-banking",
+      "subject": "upi-phone-scan-hand",
+      "title": "Hand scanning UPI payment on smartphone",
+      "alt": "Close-up of hands using a smartphone for digital payment scanning",
+      "caption_default": "Illustration (AI-generated)",
+      "description": "A person holds a smartphone while tapping the screen with their index finger.",
+      "tags": [
+        "upi",
+        "phone",
+        "hand",
+        "scan",
+        "banking",
+        "payment",
+        "mobile",
+        "smartphone",
+        "digital transaction",
+        "finger tap",
+        "transaction",
+        "finance",
+        "bhugtan",
+        "mobile banking"
+      ],
+      "entities_ok_for": [
+        "digital payments",
+        "banking news",
+        "fintech",
+        "economy updates"
+      ],
+      "not_for": [
+        "specific brand endorsement",
+        "identifiable individual news",
+        "medical advice"
+      ],
+      "mood": "neutral",
+      "orientation": "landscape",
+      "focal_zone": "center",
+      "palette": [
+        "#080808",
+        "#565250"
+      ],
+      "files": {
+        "hero": "/media/catalogue/economy-banking/upi-phone-scan-hand/economy-banking--upi-phone-scan-hand--side-lit-phone-hand-upi--004--hero.webp",
+        "thumb": "/media/catalogue/economy-banking/upi-phone-scan-hand/economy-banking--upi-phone-scan-hand--side-lit-phone-hand-upi--004--thumb.webp",
+        "og": "/media/catalogue/economy-banking/upi-phone-scan-hand/economy-banking--upi-phone-scan-hand--side-lit-phone-hand-upi--004--og.jpg"
+      },
+      "dimensions": {
+        "hero": [
+          1600,
+          900
+        ],
+        "thumb": [
+          400,
+          225
+        ],
+        "og": [
+          1200,
+          630
+        ]
+      },
+      "bytes": {
+        "hero": 40524,
+        "thumb": 3818,
+        "og": 43007
+      },
+      "source_type": "ai_generated",
+      "generator": "flux-3-image-klein (NVIDIA)",
+      "generator_prompt_id": "p_0252",
+      "phash": "a5d31736e8e98306",
+      "sha256": "85fb390f67a23a506909d43522e5fea16dfa396072f83efd0d992f50f7c5e600",
+      "qa": {
+        "score": 0.92,
+        "issues": [],
+        "checked_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "checked_at": "2026-12-17T11:20:52+05:30"
+      },
+      "license": "owned",
+      "status": "active",
+      "added_at": "2026-12-17",
+      "usage": {
+        "count": 0,
+        "last_used": null
+      }
+    },
+    {
+      "id": "education-jobs--resume-pen-desk--overhead-blank-resume-desk--001",
+      "category": "education-jobs",
+      "subject": "resume-pen-desk",
+      "title": "Blank paper and blue pen on desk",
+      "alt": "A blank white sheet of paper with a blue pen on a wooden table.",
+      "caption_default": "Illustration (AI-generated)",
+      "description": "A blank sheet of paper lies on a wooden desk next to a blue pen.",
+      "tags": [
+        "resume",
+        "cv",
+        "job application",
+        "pen",
+        "paper",
+        "desk",
+        "table",
+        "writing",
+        "stationery",
+        "naukri",
+        "rozgar",
+        "kalam"
+      ],
+      "entities_ok_for": [
+        "job search",
+        "resume writing",
+        "career advice",
+        "education"
+      ],
+      "not_for": [
+        "signed contracts",
+        "specific job listings",
+        "legal documents"
+      ],
+      "mood": "neutral",
+      "orientation": "landscape",
+      "focal_zone": "center",
+      "palette": [
+        "#b8b8b8",
+        "#897c73"
+      ],
+      "files": {
+        "hero": "/media/catalogue/education-jobs/resume-pen-desk/education-jobs--resume-pen-desk--overhead-blank-resume-desk--001--hero.webp",
+        "thumb": "/media/catalogue/education-jobs/resume-pen-desk/education-jobs--resume-pen-desk--overhead-blank-resume-desk--001--thumb.webp",
+        "og": "/media/catalogue/education-jobs/resume-pen-desk/education-jobs--resume-pen-desk--overhead-blank-resume-desk--001--og.jpg"
+      },
+      "dimensions": {
+        "hero": [
+          1600,
+          900
+        ],
+        "thumb": [
+          400,
+          225
+        ],
+        "og": [
+          1200,
+          630
+        ]
+      },
+      "bytes": {
+        "hero": 30456,
+        "thumb": 2638,
+        "og": 39149
+      },
+      "source_type": "ai_generated",
+      "generator": "flux-3-image-klein (NVIDIA)",
+      "generator_prompt_id": "p_0253",
+      "phash": "96943187789794ec",
+      "sha256": "7d62f6b89785e9eee1dca78b91cb759636ced950a28154e3a20662925a7e8900",
+      "qa": {
+        "score": 0.9,
+        "issues": [],
+        "checked_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "checked_at": "2026-12-17T11:20:56+05:30"
+      },
+      "license": "owned",
+      "status": "active",
+      "added_at": "2026-12-17",
+      "usage": {
+        "count": 0,
+        "last_used": null
+      }
+    },
+    {
+      "id": "economy-banking--upi-phone-scan-hand--overhead-upi-scan-hand--003",
+      "category": "economy-banking",
+      "subject": "upi-phone-scan-hand",
+      "title": "Hand using smartphone for payment",
+      "alt": "A person's hand holding a smartphone on a stone surface",
+      "caption_default": "Illustration (AI-generated)",
+      "description": "A close-up shot of a hand resting on a smartphone placed on a stone slab.",
+      "tags": [
+        "upi",
+        "phone",
+        "hand",
+        "banking",
+        "digital payment",
+        "smartphone",
+        "transaction",
+        "upi payment",
+        "mobile banking",
+        "digital wallet",
+        "bharat",
+        "finance",
+        "tech",
+        "payment app"
+      ],
+      "entities_ok_for": [
+        "generic banking news",
+        "fintech articles",
+        "digital payment stories"
+      ],
+      "not_for": [
+        "specific person identification",
+        "brand endorsement",
+        "QR code scanning demonstration"
+      ],
+      "mood": "neutral",
+      "orientation": "landscape",
+      "focal_zone": "center",
+      "palette": [
+        "#b8c8c8",
+        "#6a6e6b"
+      ],
+      "files": {
+        "hero": "/media/catalogue/economy-banking/upi-phone-scan-hand/economy-banking--upi-phone-scan-hand--overhead-upi-scan-hand--003--hero.webp",
+        "thumb": "/media/catalogue/economy-banking/upi-phone-scan-hand/economy-banking--upi-phone-scan-hand--overhead-upi-scan-hand--003--thumb.webp",
+        "og": "/media/catalogue/economy-banking/upi-phone-scan-hand/economy-banking--upi-phone-scan-hand--overhead-upi-scan-hand--003--og.jpg"
+      },
+      "dimensions": {
+        "hero": [
+          1600,
+          900
+        ],
+        "thumb": [
+          400,
+          225
+        ],
+        "og": [
+          1200,
+          630
+        ]
+      },
+      "bytes": {
+        "hero": 66948,
+        "thumb": 4594,
+        "og": 69220
+      },
+      "source_type": "ai_generated",
+      "generator": "flux-3-image-klein (NVIDIA)",
+      "generator_prompt_id": "p_0251",
+      "phash": "b3088487719d67b9",
+      "sha256": "83bec3734b85238affa1e0f1b0a764b916235e32743c9e89770faf73dbf8d57d",
+      "qa": {
+        "score": 0.9,
+        "issues": [],
+        "checked_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "checked_at": "2026-12-17T11:21:25+05:30"
+      },
+      "license": "owned",
+      "status": "active",
+      "added_at": "2026-12-17",
+      "usage": {
+        "count": 0,
+        "last_used": null
+      }
+    },
+    {
+      "id": "energy-fuel--solar-panels-field--close-up-panel-texture--002",
+      "category": "energy-fuel",
+      "subject": "solar-panels-field",
+      "title": "Close-up of solar panel array",
+      "alt": "Close-up view of dark blue solar photovoltaic cells connected by white busbars",
+      "caption_default": "Illustration (AI-generated)",
+      "description": "A detailed close-up shot of a solar panel array showing photovoltaic cells and connecting wires.",
+      "tags": [
+        "solar panel",
+        "photovoltaic",
+        "renewable energy",
+        "surya urja",
+        "saur urja",
+        "electricity",
+        "green energy",
+        "solar cell",
+        "panel array",
+        "clean energy"
+      ],
+      "entities_ok_for": [
+        "renewable energy news",
+        "solar power articles",
+        "electricity infrastructure"
+      ],
+      "not_for": [
+        "fossil fuel topics",
+        "nuclear energy topics",
+        "specific brand advertising"
+      ],
+      "mood": "neutral",
+      "orientation": "landscape",
+      "focal_zone": "center",
+      "palette": [
+        "#081828",
+        "#3b424e"
+      ],
+      "files": {
+        "hero": "/media/catalogue/energy-fuel/solar-panels-field/energy-fuel--solar-panels-field--close-up-panel-texture--002--hero.webp",
+        "thumb": "/media/catalogue/energy-fuel/solar-panels-field/energy-fuel--solar-panels-field--close-up-panel-texture--002--thumb.webp",
+        "og": "/media/catalogue/energy-fuel/solar-panels-field/energy-fuel--solar-panels-field--close-up-panel-texture--002--og.jpg"
+      },
+      "dimensions": {
+        "hero": [
+          1600,
+          900
+        ],
+        "thumb": [
+          400,
+          225
+        ],
+        "og": [
+          1200,
+          630
+        ]
+      },
+      "bytes": {
+        "hero": 115256,
+        "thumb": 10546,
+        "og": 104576
+      },
+      "source_type": "ai_generated",
+      "generator": "flux-3-image-klein (NVIDIA)",
+      "generator_prompt_id": "p_0258",
+      "phash": "adc2b50af5a9820f",
+      "sha256": "3c1596200305d5d4a3f935b0435d44a9960f1a82412fd6adeca63e37fabe8bc2",
+      "qa": {
+        "score": 0.92,
+        "issues": [],
+        "checked_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "checked_at": "2026-12-17T11:21:29+05:30"
+      },
+      "license": "owned",
+      "status": "active",
+      "added_at": "2026-12-17",
+      "usage": {
+        "count": 0,
+        "last_used": null
+      }
+    },
+    {
+      "id": "energy-fuel--solar-panels-field--side-lit-dusk-array--004",
+      "category": "energy-fuel",
+      "subject": "solar-panels-field",
+      "title": "Solar panel field at sunset",
+      "alt": "Rows of solar panels in a green field during golden hour",
+      "caption_default": "Illustration (AI-generated)",
+      "description": "A large array of solar panels installed in a rural field with hills in the background.",
+      "tags": [
+        "solar",
+        "panels",
+        "field",
+        "renewable energy",
+        "surya urja",
+        "saur urja",
+        "photovoltaic",
+        "farm",
+        "electricity",
+        "power",
+        "green energy",
+        "rural"
+      ],
+      "entities_ok_for": [
+        "renewable energy news",
+        "solar power articles",
+        "infrastructure development"
+      ],
+      "not_for": [
+        "residential rooftop installation",
+        "specific brand endorsement",
+        "political campaign"
+      ],
+      "mood": "calm",
+      "orientation": "landscape",
+      "focal_zone": "center",
+      "palette": [
+        "#182838",
+        "#68645c"
+      ],
+      "files": {
+        "hero": "/media/catalogue/energy-fuel/solar-panels-field/energy-fuel--solar-panels-field--side-lit-dusk-array--004--hero.webp",
+        "thumb": "/media/catalogue/energy-fuel/solar-panels-field/energy-fuel--solar-panels-field--side-lit-dusk-array--004--thumb.webp",
+        "og": "/media/catalogue/energy-fuel/solar-panels-field/energy-fuel--solar-panels-field--side-lit-dusk-array--004--og.jpg"
+      },
+      "dimensions": {
+        "hero": [
+          1600,
+          900
+        ],
+        "thumb": [
+          400,
+          225
+        ],
+        "og": [
+          1200,
+          630
+        ]
+      },
+      "bytes": {
+        "hero": 114684,
+        "thumb": 12408,
+        "og": 120626
+      },
+      "source_type": "ai_generated",
+      "generator": "flux-3-image-klein (NVIDIA)",
+      "generator_prompt_id": "p_0260",
+      "phash": "928aadaea592d5d0",
+      "sha256": "61bdca9ad3f051b2d50abd920a0df568c03d7be9b555b99298b6d1c123556826",
+      "qa": {
+        "score": 0.92,
+        "issues": [],
+        "checked_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "checked_at": "2026-12-17T11:21:39+05:30"
+      },
+      "license": "owned",
+      "status": "active",
+      "added_at": "2026-12-17",
+      "usage": {
+        "count": 0,
+        "last_used": null
+      }
+    },
+    {
+      "id": "horoscope-panchang--zodiac-wheel-flat--zodiac-ring-closeup--003",
+      "category": "horoscope-panchang",
+      "subject": "zodiac-wheel-flat",
+      "title": "Stone zodiac wheel close-up",
+      "alt": "Close up of zodiac symbols etched into stone floor",
+      "caption_default": "Illustration (AI-generated)",
+      "description": "A close-up view of astrological zodiac symbols carved into a circular stone surface.",
+      "tags": [
+        "zodiac",
+        "wheel",
+        "horoscope",
+        "panchang",
+        "jyotish",
+        "rashi chakra",
+        "stone",
+        "etched",
+        "astrology",
+        "symbols",
+        "circular",
+        "floor"
+      ],
+      "entities_ok_for": [
+        "astrology",
+        "horoscope",
+        "panchang",
+        "jyotish"
+      ],
+      "not_for": [
+        "medical advice",
+        "legal documents",
+        "specific personality profiling"
+      ],
+      "mood": "neutral",
+      "orientation": "landscape",
+      "focal_zone": "center",
+      "palette": [
+        "#888888",
+        "#7c8086"
+      ],
+      "files": {
+        "hero": "/media/catalogue/horoscope-panchang/zodiac-wheel-flat/horoscope-panchang--zodiac-wheel-flat--zodiac-ring-closeup--003--hero.webp",
+        "thumb": "/media/catalogue/horoscope-panchang/zodiac-wheel-flat/horoscope-panchang--zodiac-wheel-flat--zodiac-ring-closeup--003--thumb.webp",
+        "og": "/media/catalogue/horoscope-panchang/zodiac-wheel-flat/horoscope-panchang--zodiac-wheel-flat--zodiac-ring-closeup--003--og.jpg"
+      },
+      "dimensions": {
+        "hero": [
+          1600,
+          900
+        ],
+        "thumb": [
+          400,
+          225
+        ],
+        "og": [
+          1200,
+          630
+        ]
+      },
+      "bytes": {
+        "hero": 59276,
+        "thumb": 7402,
+        "og": 67349
+      },
+      "source_type": "ai_generated",
+      "generator": "flux-3-image-klein (NVIDIA)",
+      "generator_prompt_id": "p_0263",
+      "phash": "c2d7255e12d85947",
+      "sha256": "15ba84108185e322bba507e9c79a3523a92b45de71888ad229097c2f5a456bd3",
+      "qa": {
+        "score": 0.8,
+        "issues": [],
+        "checked_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "checked_at": "2026-12-17T11:21:59+05:30"
+      },
+      "license": "owned",
+      "status": "active",
+      "added_at": "2026-12-17",
+      "usage": {
+        "count": 0,
+        "last_used": null
+      }
+    },
+    {
+      "id": "law--lawyer-desk-hands--lawyer-desk-hands-wide--001",
+      "category": "law",
+      "subject": "lawyer-desk-hands",
+      "title": "Hands on legal documents at desk",
+      "alt": "A pair of hands resting on a wooden desk beside a stack of papers and a fountain pen.",
+      "caption_default": "Illustration (AI-generated)",
+      "description": "Hands rest on a wooden desk next to a stack of blank papers and a pen.",
+      "tags": [
+        "lawyer",
+        "advocate",
+        "vakil",
+        "court",
+        "adalat",
+        "desk",
+        "hands",
+        "documents",
+        "papers",
+        "pen",
+        "legal",
+        "law"
+      ],
+      "entities_ok_for": [
+        "legal news",
+        "court updates",
+        "judiciary",
+        "law school"
+      ],
+      "not_for": [
+        "specific criminal cases",
+        "identifying individuals",
+        "medical advice"
+      ],
+      "mood": "serious",
+      "orientation": "landscape",
+      "focal_zone": "center",
+      "palette": [
+        "#080808",
+        "#635854"
+      ],
+      "files": {
+        "hero": "/media/catalogue/law/lawyer-desk-hands/law--lawyer-desk-hands--lawyer-desk-hands-wide--001--hero.webp",
+        "thumb": "/media/catalogue/law/lawyer-desk-hands/law--lawyer-desk-hands--lawyer-desk-hands-wide--001--thumb.webp",
+        "og": "/media/catalogue/law/lawyer-desk-hands/law--lawyer-desk-hands--lawyer-desk-hands-wide--001--og.jpg"
+      },
+      "dimensions": {
+        "hero": [
+          1600,
+          900
+        ],
+        "thumb": [
+          400,
+          225
+        ],
+        "og": [
+          1200,
+          630
+        ]
+      },
+      "bytes": {
+        "hero": 61974,
+        "thumb": 6758,
+        "og": 72549
+      },
+      "source_type": "ai_generated",
+      "generator": "flux-3-image-klein (NVIDIA)",
+      "generator_prompt_id": "p_0269",
+      "phash": "c0cbb632cf60c963",
+      "sha256": "73ab9e83dbe888e0353e285e4e3233018ce9bc6f459abf50783c9dcf4d5fbad3",
+      "qa": {
+        "score": 0.9,
+        "issues": [],
+        "checked_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "checked_at": "2026-12-17T11:22:23+05:30"
+      },
+      "license": "owned",
+      "status": "active",
+      "added_at": "2026-12-17",
+      "usage": {
+        "count": 0,
+        "last_used": null
+      }
+    },
+    {
+      "id": "law--lawyer-desk-hands--lawyer-desk-hands-closeup--002",
+      "category": "law",
+      "subject": "lawyer-desk-hands",
+      "title": "Lawyer hands reviewing documents at desk",
+      "alt": "Person in suit holding paper on desk with inkwell",
+      "caption_default": "Illustration (AI-generated)",
+      "description": "A person in a suit holds a document on a wooden desk next to an inkwell.",
+      "tags": [
+        "lawyer",
+        "advocate",
+        "vakil",
+        "adalat",
+        "court",
+        "desk",
+        "hands",
+        "document",
+        "paper",
+        "inkwell",
+        "legal",
+        "office",
+        "suit",
+        "professional"
+      ],
+      "entities_ok_for": [
+        "legal news",
+        "court proceedings",
+        "lawyer profile",
+        "judiciary"
+      ],
+      "not_for": [
+        "criminal evidence",
+        "specific case identification",
+        "medical advice"
+      ],
+      "mood": "serious",
+      "orientation": "landscape",
+      "focal_zone": "center",
+      "palette": [
+        "#080808",
+        "#56483c"
+      ],
+      "files": {
+        "hero": "/media/catalogue/law/lawyer-desk-hands/law--lawyer-desk-hands--lawyer-desk-hands-closeup--002--hero.webp",
+        "thumb": "/media/catalogue/law/lawyer-desk-hands/law--lawyer-desk-hands--lawyer-desk-hands-closeup--002--thumb.webp",
+        "og": "/media/catalogue/law/lawyer-desk-hands/law--lawyer-desk-hands--lawyer-desk-hands-closeup--002--og.jpg"
+      },
+      "dimensions": {
+        "hero": [
+          1600,
+          900
+        ],
+        "thumb": [
+          400,
+          225
+        ],
+        "og": [
+          1200,
+          630
+        ]
+      },
+      "bytes": {
+        "hero": 44250,
+        "thumb": 6488,
+        "og": 56237
+      },
+      "source_type": "ai_generated",
+      "generator": "flux-3-image-klein (NVIDIA)",
+      "generator_prompt_id": "p_0270",
+      "phash": "8a67659ce4aa9913",
+      "sha256": "6f995649653b8b2f6a6b796d71384cd9c70832fee222b9b971ecb25b762cdf81",
+      "qa": {
+        "score": 0.92,
+        "issues": [],
+        "checked_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "checked_at": "2026-12-17T11:22:26+05:30"
+      },
+      "license": "owned",
+      "status": "active",
+      "added_at": "2026-12-17",
+      "usage": {
+        "count": 0,
+        "last_used": null
+      }
+    },
+    {
+      "id": "law--lawyer-desk-hands--lawyer-desk-hands-side--004",
+      "category": "law",
+      "subject": "lawyer-desk-hands",
+      "title": "Hand with stylus on legal desk",
+      "alt": "A hand holding a white stylus over yellow envelopes on a wooden desk",
+      "caption_default": "Illustration (AI-generated)",
+      "description": "A close-up view of a hand using a stylus on a stack of manila envelopes on a wooden table.",
+      "tags": [
+        "lawyer",
+        "advocate",
+        "vakil",
+        "court",
+        "desk",
+        "table",
+        "documents",
+        "papers",
+        "hand",
+        "stylus",
+        "legal",
+        "file",
+        "office",
+        "dastavez"
+      ],
+      "entities_ok_for": [
+        "general legal topics",
+        "law office imagery",
+        "documentation"
+      ],
+      "not_for": [
+        "identifiable individuals",
+        "specific case evidence",
+        "sensitive client data"
+      ],
+      "mood": "neutral",
+      "orientation": "landscape",
+      "focal_zone": "right",
+      "palette": [
+        "#787868",
+        "#695c4b"
+      ],
+      "files": {
+        "hero": "/media/catalogue/law/lawyer-desk-hands/law--lawyer-desk-hands--lawyer-desk-hands-side--004--hero.webp",
+        "thumb": "/media/catalogue/law/lawyer-desk-hands/law--lawyer-desk-hands--lawyer-desk-hands-side--004--thumb.webp",
+        "og": "/media/catalogue/law/lawyer-desk-hands/law--lawyer-desk-hands--lawyer-desk-hands-side--004--og.jpg"
+      },
+      "dimensions": {
+        "hero": [
+          1600,
+          900
+        ],
+        "thumb": [
+          400,
+          225
+        ],
+        "og": [
+          1200,
+          630
+        ]
+      },
+      "bytes": {
+        "hero": 28866,
+        "thumb": 3514,
+        "og": 40971
+      },
+      "source_type": "ai_generated",
+      "generator": "flux-3-image-klein (NVIDIA)",
+      "generator_prompt_id": "p_0272",
+      "phash": "a2c8a4353ddacb45",
+      "sha256": "15f4b440a578cc4bef19199b9ba3a6fcd0b046356b9bf5bd4423c778f9021de7",
+      "qa": {
+        "score": 0.92,
+        "issues": [],
+        "checked_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "checked_at": "2026-12-17T11:22:34+05:30"
+      },
+      "license": "owned",
+      "status": "active",
+      "added_at": "2026-12-17",
+      "usage": {
+        "count": 0,
+        "last_used": null
+      }
+    },
+    {
+      "id": "markets--calculator-charts-desk--teak-desk-calculator--001",
+      "category": "markets",
+      "subject": "calculator-charts-desk",
+      "title": "Calculator and charts on wooden desk",
+      "alt": "A calculator resting on a wooden desk next to a paper with bar charts",
+      "caption_default": "Illustration (AI-generated)",
+      "description": "A calculator sits on a wooden desk beside a document displaying financial charts.",
+      "tags": [
+        "calculator",
+        "charts",
+        "desk",
+        "finance",
+        "markets",
+        "graph",
+        "table",
+        "hisab",
+        "vyapar",
+        "accounting"
+      ],
+      "entities_ok_for": [
+        "stock market news",
+        "business finance",
+        "accounting reports",
+        "economy updates"
+      ],
+      "not_for": [
+        "specific brand promotion",
+        "identifiable individuals",
+        "medical content"
+      ],
+      "mood": "neutral",
+      "orientation": "landscape",
+      "focal_zone": "left",
+      "palette": [
+        "#080808",
+        "#67635c"
+      ],
+      "files": {
+        "hero": "/media/catalogue/markets/calculator-charts-desk/markets--calculator-charts-desk--teak-desk-calculator--001--hero.webp",
+        "thumb": "/media/catalogue/markets/calculator-charts-desk/markets--calculator-charts-desk--teak-desk-calculator--001--thumb.webp",
+        "og": "/media/catalogue/markets/calculator-charts-desk/markets--calculator-charts-desk--teak-desk-calculator--001--og.jpg"
+      },
+      "dimensions": {
+        "hero": [
+          1600,
+          900
+        ],
+        "thumb": [
+          400,
+          225
+        ],
+        "og": [
+          1200,
+          630
+        ]
+      },
+      "bytes": {
+        "hero": 53590,
+        "thumb": 8286,
+        "og": 64674
+      },
+      "source_type": "ai_generated",
+      "generator": "flux-3-image-klein (NVIDIA)",
+      "generator_prompt_id": "p_0273",
+      "phash": "c0e243b69d417cc7",
+      "sha256": "38289ae7d30665317710dfbd1cfb91e48ac3dce2487a375b3ca300c863c3c688",
+      "qa": {
+        "score": 0.9,
+        "issues": [],
+        "checked_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "checked_at": "2026-12-17T11:22:45+05:30"
+      },
+      "license": "owned",
+      "status": "active",
+      "added_at": "2026-12-17",
+      "usage": {
+        "count": 0,
+        "last_used": null
+      }
+    },
+    {
+      "id": "markets--calculator-charts-desk--wooden-desk-sideview--004",
+      "category": "markets",
+      "subject": "calculator-charts-desk",
+      "title": "Calculator on financial charts",
+      "alt": "Calculator resting on printed bar charts on a wooden desk",
+      "caption_default": "Illustration (AI-generated)",
+      "description": "A calculator sits on a document with blue bar charts on a wooden table.",
+      "tags": [
+        "calculator",
+        "kalkulatar",
+        "chart",
+        "graph",
+        "desk",
+        "table",
+        "finance",
+        "markets",
+        "accounting",
+        "lekhapan",
+        "vyapar",
+        "business"
+      ],
+      "entities_ok_for": [
+        "finance news",
+        "market analysis",
+        "budget planning",
+        "accounting topics"
+      ],
+      "not_for": [
+        "specific company earnings",
+        "stock tips",
+        "legal advice",
+        "medical topics"
+      ],
+      "mood": "neutral",
+      "orientation": "landscape",
+      "focal_zone": "center",
+      "palette": [
+        "#888878",
+        "#58564e"
+      ],
+      "files": {
+        "hero": "/media/catalogue/markets/calculator-charts-desk/markets--calculator-charts-desk--wooden-desk-sideview--004--hero.webp",
+        "thumb": "/media/catalogue/markets/calculator-charts-desk/markets--calculator-charts-desk--wooden-desk-sideview--004--thumb.webp",
+        "og": "/media/catalogue/markets/calculator-charts-desk/markets--calculator-charts-desk--wooden-desk-sideview--004--og.jpg"
+      },
+      "dimensions": {
+        "hero": [
+          1600,
+          900
+        ],
+        "thumb": [
+          400,
+          225
+        ],
+        "og": [
+          1200,
+          630
+        ]
+      },
+      "bytes": {
+        "hero": 29802,
+        "thumb": 4290,
+        "og": 38714
+      },
+      "source_type": "ai_generated",
+      "generator": "flux-3-image-klein (NVIDIA)",
+      "generator_prompt_id": "p_0276",
+      "phash": "a59636c90336ecc9",
+      "sha256": "46ccbd4e50ff0cb6061a8a0c3e47942d1a49957197fd598bb4e09b5076b7b495",
+      "qa": {
+        "score": 0.85,
+        "issues": [],
+        "checked_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "checked_at": "2026-12-17T11:22:53+05:30"
+      },
+      "license": "owned",
+      "status": "active",
+      "added_at": "2026-12-17",
+      "usage": {
+        "count": 0,
+        "last_used": null
+      }
+    },
+    {
+      "id": "agriculture-mandi--paddy-field--overhead-paddy-rows--003",
+      "category": "agriculture-mandi",
+      "subject": "paddy-field",
+      "title": "Green paddy field with water channels",
+      "alt": "Aerial view of lush green paddy fields filled with water.",
+      "caption_default": "Illustration (AI-generated)",
+      "description": "Vast agricultural fields filled with water and young green rice plants.",
+      "tags": [
+        "paddy field",
+        "rice field",
+        "agriculture",
+        "farming",
+        "khet",
+        "dhaan",
+        "waterlogged",
+        "crops",
+        "rural",
+        "landscape",
+        "green field",
+        "irrigation"
+      ],
+      "entities_ok_for": [
+        "agriculture news",
+        "farming reports",
+        "monsoon season coverage",
+        "rural economy"
+      ],
+      "not_for": [
+        "mandi market scenes",
+        "harvesting activities",
+        "specific political events",
+        "portraits"
+      ],
+      "mood": "calm",
+      "orientation": "landscape",
+      "focal_zone": "center",
+      "palette": [
+        "#789868",
+        "#6b895d"
+      ],
+      "files": {
+        "hero": "/media/catalogue/agriculture-mandi/paddy-field/agriculture-mandi--paddy-field--overhead-paddy-rows--003--hero.webp",
+        "thumb": "/media/catalogue/agriculture-mandi/paddy-field/agriculture-mandi--paddy-field--overhead-paddy-rows--003--thumb.webp",
+        "og": "/media/catalogue/agriculture-mandi/paddy-field/agriculture-mandi--paddy-field--overhead-paddy-rows--003--og.jpg"
+      },
+      "dimensions": {
+        "hero": [
+          1600,
+          900
+        ],
+        "thumb": [
+          400,
+          225
+        ],
+        "og": [
+          1200,
+          630
+        ]
+      },
+      "bytes": {
+        "hero": 145308,
+        "thumb": 12822,
+        "og": 143728
+      },
+      "source_type": "ai_generated",
+      "generator": "flux-3-image-klein (NVIDIA)",
+      "generator_prompt_id": "p_0243",
+      "phash": "abc473ccc27ec04a",
+      "sha256": "6dcc59aff1db2249966bf1becc3b11405b9a9dc326d6b709c6df3bc8f860b804",
+      "qa": {
+        "score": 0.92,
+        "issues": [],
+        "checked_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "checked_at": "2026-12-17T11:42:48+05:30"
+      },
+      "license": "owned",
+      "status": "active",
+      "added_at": "2026-12-17",
+      "usage": {
+        "count": 0,
+        "last_used": null
+      }
+    },
+    {
+      "id": "economy-banking--upi-phone-scan-hand--wide-hand-phone-upi--001",
+      "category": "economy-banking",
+      "subject": "upi-phone-scan-hand",
+      "title": "Hand using smartphone for payment",
+      "alt": "A person's finger touching a blank smartphone screen on a wooden table",
+      "caption_default": "Illustration (AI-generated)",
+      "description": "A close-up shot of a hand interacting with a mobile phone screen on a wooden surface.",
+      "tags": [
+        "upi",
+        "phone",
+        "scan",
+        "hand",
+        "mobile banking",
+        "digital payment",
+        "smartphone",
+        "transaction",
+        "bharat",
+        "finance",
+        "economy",
+        "cashless",
+        "bhugtan",
+        "online payment"
+      ],
+      "entities_ok_for": [
+        "generic banking news",
+        "digital payments article",
+        "fintech overview"
+      ],
+      "not_for": [
+        "specific UPI app promotion",
+        "identifiable individual news",
+        "QR code scanning tutorial"
+      ],
+      "mood": "neutral",
+      "orientation": "landscape",
+      "focal_zone": "center",
+      "palette": [
+        "#685838",
+        "#685642"
+      ],
+      "files": {
+        "hero": "/media/catalogue/economy-banking/upi-phone-scan-hand/economy-banking--upi-phone-scan-hand--wide-hand-phone-upi--001--hero.webp",
+        "thumb": "/media/catalogue/economy-banking/upi-phone-scan-hand/economy-banking--upi-phone-scan-hand--wide-hand-phone-upi--001--thumb.webp",
+        "og": "/media/catalogue/economy-banking/upi-phone-scan-hand/economy-banking--upi-phone-scan-hand--wide-hand-phone-upi--001--og.jpg"
+      },
+      "dimensions": {
+        "hero": [
+          1600,
+          900
+        ],
+        "thumb": [
+          400,
+          225
+        ],
+        "og": [
+          1200,
+          630
+        ]
+      },
+      "bytes": {
+        "hero": 44646,
+        "thumb": 4634,
+        "og": 49893
+      },
+      "source_type": "ai_generated",
+      "generator": "flux-3-image-klein (NVIDIA)",
+      "generator_prompt_id": "p_0249",
+      "phash": "9ca9305cdf5a3544",
+      "sha256": "7c7e0be369fe6a17f8eb124ead7bde22c0b8d0f96250fc256e6c72d7cbd56338",
+      "qa": {
+        "score": 0.9,
+        "issues": [],
+        "checked_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "checked_at": "2026-12-17T11:42:49+05:30"
+      },
+      "license": "owned",
+      "status": "active",
+      "added_at": "2026-12-17",
+      "usage": {
+        "count": 0,
+        "last_used": null
+      }
+    },
+    {
+      "id": "education-jobs--resume-pen-desk--side-lit-pen-paper-closeup--002",
+      "category": "education-jobs",
+      "subject": "resume-pen-desk",
+      "title": "Blue pen on stack of white papers",
+      "alt": "A blue pen resting on a stack of white papers on a wooden desk.",
+      "caption_default": "Illustration (AI-generated)",
+      "description": "A blue pen lies on top of a stack of blank white papers on a wooden surface.",
+      "tags": [
+        "resume",
+        "cv",
+        "pen",
+        "paper",
+        "desk",
+        "table",
+        "writing",
+        "job application",
+        "naukri",
+        "dastavez"
+      ],
+      "entities_ok_for": [
+        "job hiring",
+        "career advice",
+        "education",
+        "office work",
+        "document processing"
+      ],
+      "not_for": [
+        "specific person identification",
+        "legal contracts",
+        "medical records"
+      ],
+      "mood": "neutral",
+      "orientation": "landscape",
+      "focal_zone": "center",
+      "palette": [
+        "#e8d8d8",
+        "#8c7e75"
+      ],
+      "files": {
+        "hero": "/media/catalogue/education-jobs/resume-pen-desk/education-jobs--resume-pen-desk--side-lit-pen-paper-closeup--002--hero.webp",
+        "thumb": "/media/catalogue/education-jobs/resume-pen-desk/education-jobs--resume-pen-desk--side-lit-pen-paper-closeup--002--thumb.webp",
+        "og": "/media/catalogue/education-jobs/resume-pen-desk/education-jobs--resume-pen-desk--side-lit-pen-paper-closeup--002--og.jpg"
+      },
+      "dimensions": {
+        "hero": [
+          1600,
+          900
+        ],
+        "thumb": [
+          400,
+          225
+        ],
+        "og": [
+          1200,
+          630
+        ]
+      },
+      "bytes": {
+        "hero": 39306,
+        "thumb": 6300,
+        "og": 49543
+      },
+      "source_type": "ai_generated",
+      "generator": "flux-3-image-klein (NVIDIA)",
+      "generator_prompt_id": "p_0254",
+      "phash": "c0fe3951e4e8c689",
+      "sha256": "0cb361d96d09466e3f4781076e869961f88ad08a810779f3d8864583760d1545",
+      "qa": {
+        "score": 0.9,
+        "issues": [],
+        "checked_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "checked_at": "2026-12-17T11:43:02+05:30"
+      },
+      "license": "owned",
+      "status": "active",
+      "added_at": "2026-12-17",
+      "usage": {
+        "count": 0,
+        "last_used": null
+      }
+    },
+    {
+      "id": "education-jobs--resume-pen-desk--wide-angle-desk-scene-morning--003",
+      "category": "education-jobs",
+      "subject": "resume-pen-desk",
+      "title": "Stack of papers and pen on desk",
+      "alt": "A stack of white papers with a pen and clay cup on a wooden table.",
+      "caption_default": "Illustration (AI-generated)",
+      "description": "A stack of blank papers rests on a jute mat atop a wooden desk next to a pen and cup.",
+      "tags": [
+        "resume",
+        "cv",
+        "biodata",
+        "naukri",
+        "job application",
+        "desk",
+        "pen",
+        "papers",
+        "stationery",
+        "education",
+        "dastavez",
+        "application"
+      ],
+      "entities_ok_for": [
+        "job search",
+        "resume writing",
+        "career advice",
+        "office work"
+      ],
+      "not_for": [
+        "specific person identification",
+        "medical content",
+        "legal contracts"
+      ],
+      "mood": "neutral",
+      "orientation": "landscape",
+      "focal_zone": "center",
+      "palette": [
+        "#b8b8a8",
+        "#81756c"
+      ],
+      "files": {
+        "hero": "/media/catalogue/education-jobs/resume-pen-desk/education-jobs--resume-pen-desk--wide-angle-desk-scene-morning--003--hero.webp",
+        "thumb": "/media/catalogue/education-jobs/resume-pen-desk/education-jobs--resume-pen-desk--wide-angle-desk-scene-morning--003--thumb.webp",
+        "og": "/media/catalogue/education-jobs/resume-pen-desk/education-jobs--resume-pen-desk--wide-angle-desk-scene-morning--003--og.jpg"
+      },
+      "dimensions": {
+        "hero": [
+          1600,
+          900
+        ],
+        "thumb": [
+          400,
+          225
+        ],
+        "og": [
+          1200,
+          630
+        ]
+      },
+      "bytes": {
+        "hero": 53484,
+        "thumb": 5780,
+        "og": 60308
+      },
+      "source_type": "ai_generated",
+      "generator": "flux-3-image-klein (NVIDIA)",
+      "generator_prompt_id": "p_0255",
+      "phash": "dfc46493996e41b0",
+      "sha256": "b64b4e269c8918fb9e2dbcabf488134eacd09b5060011a9264049ced24593177",
+      "qa": {
+        "score": 0.92,
+        "issues": [],
+        "checked_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "checked_at": "2026-12-17T11:43:04+05:30"
+      },
+      "license": "owned",
+      "status": "active",
+      "added_at": "2026-12-17",
+      "usage": {
+        "count": 0,
+        "last_used": null
+      }
+    },
+    {
+      "id": "agriculture-mandi--paddy-field--close-up-stalks--002",
+      "category": "agriculture-mandi",
+      "subject": "paddy-field",
+      "title": "Green rice seedlings in paddy field",
+      "alt": "Close up of green rice plants growing in flooded paddy field",
+      "caption_default": "Illustration (AI-generated)",
+      "description": "A close-up view of vibrant green rice seedlings growing in waterlogged soil.",
+      "tags": [
+        "paddy",
+        "rice",
+        "khet",
+        "kheti",
+        "seedlings",
+        "agriculture",
+        "farming",
+        "dhaan",
+        "green crop",
+        "field",
+        "crop",
+        "waterlogged"
+      ],
+      "entities_ok_for": [
+        "agriculture news",
+        "farming reports",
+        "rural development",
+        "monsoon coverage"
+      ],
+      "not_for": [
+        "urban infrastructure",
+        "technology reviews",
+        "political rallies",
+        "celebrity news"
+      ],
+      "mood": "calm",
+      "orientation": "landscape",
+      "focal_zone": "center",
+      "palette": [
+        "#98c858",
+        "#7e9f53"
+      ],
+      "files": {
+        "hero": "/media/catalogue/agriculture-mandi/paddy-field/agriculture-mandi--paddy-field--close-up-stalks--002--hero.webp",
+        "thumb": "/media/catalogue/agriculture-mandi/paddy-field/agriculture-mandi--paddy-field--close-up-stalks--002--thumb.webp",
+        "og": "/media/catalogue/agriculture-mandi/paddy-field/agriculture-mandi--paddy-field--close-up-stalks--002--og.jpg"
+      },
+      "dimensions": {
+        "hero": [
+          1600,
+          900
+        ],
+        "thumb": [
+          400,
+          225
+        ],
+        "og": [
+          1200,
+          630
+        ]
+      },
+      "bytes": {
+        "hero": 79736,
+        "thumb": 10958,
+        "og": 91508
+      },
+      "source_type": "ai_generated",
+      "generator": "flux-3-image-klein (NVIDIA)",
+      "generator_prompt_id": "p_0242",
+      "phash": "ff80847d0a48d17d",
+      "sha256": "f8defabe80dbcda39eeb0a72171901c92382db00ab2e5a413301087342f0b361",
+      "qa": {
+        "score": 0.92,
+        "issues": [],
+        "checked_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "checked_at": "2026-12-17T11:43:05+05:30"
+      },
+      "license": "owned",
+      "status": "active",
+      "added_at": "2026-12-17",
+      "usage": {
+        "count": 0,
+        "last_used": null
+      }
+    },
+    {
+      "id": "education-jobs--resume-pen-desk--low-angle-blank-resume-pen--004",
+      "category": "education-jobs",
+      "subject": "resume-pen-desk",
+      "title": "Pen and paper on wooden desk",
+      "alt": "Silver pen on blank paper on wooden desk",
+      "caption_default": "Illustration (AI-generated)",
+      "description": "A blank sheet of paper and a pen lie on a rustic wooden desk in a classroom setting.",
+      "tags": [
+        "resume",
+        "cv",
+        "job application",
+        "pen",
+        "paper",
+        "desk",
+        "school",
+        "classroom",
+        "education",
+        "naukri",
+        "kalam",
+        "likhna"
+      ],
+      "entities_ok_for": [
+        "job application tips",
+        "resume writing guide",
+        "education news",
+        "exam preparation"
+      ],
+      "not_for": [
+        "specific person identification",
+        "corporate branding",
+        "medical advice"
+      ],
+      "mood": "neutral",
+      "orientation": "landscape",
+      "focal_zone": "center",
+      "palette": [
+        "#281808",
+        "#534739"
+      ],
+      "files": {
+        "hero": "/media/catalogue/education-jobs/resume-pen-desk/education-jobs--resume-pen-desk--low-angle-blank-resume-pen--004--hero.webp",
+        "thumb": "/media/catalogue/education-jobs/resume-pen-desk/education-jobs--resume-pen-desk--low-angle-blank-resume-pen--004--thumb.webp",
+        "og": "/media/catalogue/education-jobs/resume-pen-desk/education-jobs--resume-pen-desk--low-angle-blank-resume-pen--004--og.jpg"
+      },
+      "dimensions": {
+        "hero": [
+          1600,
+          900
+        ],
+        "thumb": [
+          400,
+          225
+        ],
+        "og": [
+          1200,
+          630
+        ]
+      },
+      "bytes": {
+        "hero": 37966,
+        "thumb": 5944,
+        "og": 48054
+      },
+      "source_type": "ai_generated",
+      "generator": "flux-3-image-klein (NVIDIA)",
+      "generator_prompt_id": "p_0256",
+      "phash": "9ace6861d2d4873c",
+      "sha256": "fdd29718186af2645bc4c77eee9cf3b89501fd9a75436bbefcba9e01ed45b530",
+      "qa": {
+        "score": 0.85,
+        "issues": [],
+        "checked_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "checked_at": "2026-12-17T11:43:13+05:30"
+      },
+      "license": "owned",
+      "status": "active",
+      "added_at": "2026-12-17",
+      "usage": {
+        "count": 0,
+        "last_used": null
+      }
+    },
+    {
+      "id": "energy-fuel--solar-panels-field--wide-midday-solar-field--001",
+      "category": "energy-fuel",
+      "subject": "solar-panels-field",
+      "title": "Solar panels field renewable energy installation",
+      "alt": "Rows of blue solar panels installed on dry grassy field under sky",
+      "caption_default": "Illustration (AI-generated)",
+      "description": "A field of solar panels angled towards the sky for energy generation.",
+      "tags": [
+        "solar panels",
+        "solar energy",
+        "renewable energy",
+        "photovoltaic",
+        "saur urja",
+        "saur panel",
+        "green energy",
+        "power plant",
+        "sunlight",
+        "urja",
+        "bijli",
+        "khet"
+      ],
+      "entities_ok_for": [
+        "renewable energy news",
+        "solar power adoption",
+        "electricity infrastructure"
+      ],
+      "not_for": [
+        "nuclear energy",
+        "fossil fuels",
+        "residential rooftop solar"
+      ],
+      "mood": "calm",
+      "orientation": "landscape",
+      "focal_zone": "center",
+      "palette": [
+        "#e8e8e8",
+        "#989286"
+      ],
+      "files": {
+        "hero": "/media/catalogue/energy-fuel/solar-panels-field/energy-fuel--solar-panels-field--wide-midday-solar-field--001--hero.webp",
+        "thumb": "/media/catalogue/energy-fuel/solar-panels-field/energy-fuel--solar-panels-field--wide-midday-solar-field--001--thumb.webp",
+        "og": "/media/catalogue/energy-fuel/solar-panels-field/energy-fuel--solar-panels-field--wide-midday-solar-field--001--og.jpg"
+      },
+      "dimensions": {
+        "hero": [
+          1600,
+          900
+        ],
+        "thumb": [
+          400,
+          225
+        ],
+        "og": [
+          1200,
+          630
+        ]
+      },
+      "bytes": {
+        "hero": 152274,
+        "thumb": 9764,
+        "og": 114104
+      },
+      "source_type": "ai_generated",
+      "generator": "flux-3-image-klein (NVIDIA)",
+      "generator_prompt_id": "p_0257",
+      "phash": "96aae978168fe940",
+      "sha256": "25594939c58a14240fc9ef25e20bf09b2ac4cb78cba9ac9c9e37a8dde804039c",
+      "qa": {
+        "score": 0.9,
+        "issues": [],
+        "checked_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "checked_at": "2026-12-17T11:43:21+05:30"
+      },
+      "license": "owned",
+      "status": "active",
+      "added_at": "2026-12-17",
+      "usage": {
+        "count": 0,
+        "last_used": null
+      }
+    },
+    {
+      "id": "agriculture-mandi--paddy-field--side-lit-harvest--004",
+      "category": "agriculture-mandi",
+      "subject": "paddy-field",
+      "title": "Golden paddy field ready for harvest",
+      "alt": "Close up of golden rice stalks in a paddy field with farmers in background",
+      "caption_default": "Illustration (AI-generated)",
+      "description": "A field of ripe golden rice plants ready for harvesting.",
+      "tags": [
+        "paddy",
+        "rice field",
+        "khet",
+        "dhaan",
+        "harvest",
+        "crop",
+        "agriculture",
+        "grain",
+        "farming",
+        "kisan",
+        "mandi",
+        "rural",
+        "golden crop"
+      ],
+      "entities_ok_for": [
+        "agriculture news",
+        "harvest reports",
+        "farming economy",
+        "food security"
+      ],
+      "not_for": [
+        "person identification",
+        "political content",
+        "urban development",
+        "industrial manufacturing"
+      ],
+      "mood": "calm",
+      "orientation": "landscape",
+      "focal_zone": "center",
+      "palette": [
+        "#e8d8c8",
+        "#937d47"
+      ],
+      "files": {
+        "hero": "/media/catalogue/agriculture-mandi/paddy-field/agriculture-mandi--paddy-field--side-lit-harvest--004--hero.webp",
+        "thumb": "/media/catalogue/agriculture-mandi/paddy-field/agriculture-mandi--paddy-field--side-lit-harvest--004--thumb.webp",
+        "og": "/media/catalogue/agriculture-mandi/paddy-field/agriculture-mandi--paddy-field--side-lit-harvest--004--og.jpg"
+      },
+      "dimensions": {
+        "hero": [
+          1600,
+          900
+        ],
+        "thumb": [
+          400,
+          225
+        ],
+        "og": [
+          1200,
+          630
+        ]
+      },
+      "bytes": {
+        "hero": 143152,
+        "thumb": 19030,
+        "og": 133432
+      },
+      "source_type": "ai_generated",
+      "generator": "flux-3-image-klein (NVIDIA)",
+      "generator_prompt_id": "p_0244",
+      "phash": "d780aec3952a2a2f",
+      "sha256": "334174d39a9ecb25b61d1b5113dfa4ad6e0154ee8ae69404bc7cec626a09947d",
+      "qa": {
+        "score": 0.95,
+        "issues": [],
+        "checked_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "checked_at": "2026-12-17T11:43:23+05:30"
+      },
+      "license": "owned",
+      "status": "active",
+      "added_at": "2026-12-17",
+      "usage": {
+        "count": 0,
+        "last_used": null
+      }
+    },
+    {
+      "id": "horoscope-panchang--zodiac-wheel-flat--flat-astrology-diagram--002",
+      "category": "horoscope-panchang",
+      "subject": "zodiac-wheel-flat",
+      "title": "Hand-painted zodiac wheel on fabric",
+      "alt": "A hand-painted circular zodiac wheel with stars on beige fabric.",
+      "caption_default": "Illustration (AI-generated)",
+      "description": "A circular astrological chart featuring colored stars arranged in segments on a textured cloth background.",
+      "tags": [
+        "zodiac wheel",
+        "horoscope",
+        "panchang",
+        "astrology chart",
+        "star wheel",
+        "jyotish",
+        "rashichakra",
+        "fabric art",
+        "painted circle",
+        "celestial diagram",
+        "handmade",
+        "spirituality"
+      ],
+      "entities_ok_for": [
+        "astrology news",
+        "horoscope articles",
+        "spirituality content",
+        "cultural features"
+      ],
+      "not_for": [
+        "scientific astronomy",
+        "medical advice",
+        "political reporting"
+      ],
+      "mood": "neutral",
+      "orientation": "landscape",
+      "focal_zone": "center",
+      "palette": [
+        "#b8b8b8",
+        "#b9b2a7"
+      ],
+      "files": {
+        "hero": "/media/catalogue/horoscope-panchang/zodiac-wheel-flat/horoscope-panchang--zodiac-wheel-flat--flat-astrology-diagram--002--hero.webp",
+        "thumb": "/media/catalogue/horoscope-panchang/zodiac-wheel-flat/horoscope-panchang--zodiac-wheel-flat--flat-astrology-diagram--002--thumb.webp",
+        "og": "/media/catalogue/horoscope-panchang/zodiac-wheel-flat/horoscope-panchang--zodiac-wheel-flat--flat-astrology-diagram--002--og.jpg"
+      },
+      "dimensions": {
+        "hero": [
+          1600,
+          900
+        ],
+        "thumb": [
+          400,
+          225
+        ],
+        "og": [
+          1200,
+          630
+        ]
+      },
+      "bytes": {
+        "hero": 104704,
+        "thumb": 5538,
+        "og": 91002
+      },
+      "source_type": "ai_generated",
+      "generator": "flux-3-image-klein (NVIDIA)",
+      "generator_prompt_id": "p_0262",
+      "phash": "a0ced259d9531c74",
+      "sha256": "06893a9fc99ebf60567716e34579ad5c2e84782d2ef5cd74af846e5ddcef2b39",
+      "qa": {
+        "score": 0.85,
+        "issues": [],
+        "checked_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "checked_at": "2026-12-17T11:43:36+05:30"
+      },
+      "license": "owned",
+      "status": "active",
+      "added_at": "2026-12-17",
+      "usage": {
+        "count": 0,
+        "last_used": null
+      }
+    },
+    {
+      "id": "horoscope-panchang--zodiac-wheel-flat--panchang-wheel-overhead--004",
+      "category": "horoscope-panchang",
+      "subject": "zodiac-wheel-flat",
+      "title": "Wooden zodiac wheel with carved stars",
+      "alt": "A round wooden board with star carvings arranged in a circle on a table.",
+      "caption_default": "Illustration (AI-generated)",
+      "description": "A flat wooden circular board featuring carved star shapes divided into segments.",
+      "tags": [
+        "zodiac wheel",
+        "wooden board",
+        "carved stars",
+        "horoscope",
+        "panchang",
+        "jyotish",
+        "rashi chakra",
+        "astrology",
+        "flat lay",
+        "circular design",
+        "wood craft"
+      ],
+      "entities_ok_for": [
+        "astrology news",
+        "horoscope articles",
+        "panchang explanations",
+        "zodiac sign features"
+      ],
+      "not_for": [
+        "medical diagnosis",
+        "legal evidence",
+        "political campaigns",
+        "specific celebrity news"
+      ],
+      "mood": "neutral",
+      "orientation": "landscape",
+      "focal_zone": "center",
+      "palette": [
+        "#886848",
+        "#a28160"
+      ],
+      "files": {
+        "hero": "/media/catalogue/horoscope-panchang/zodiac-wheel-flat/horoscope-panchang--zodiac-wheel-flat--panchang-wheel-overhead--004--hero.webp",
+        "thumb": "/media/catalogue/horoscope-panchang/zodiac-wheel-flat/horoscope-panchang--zodiac-wheel-flat--panchang-wheel-overhead--004--thumb.webp",
+        "og": "/media/catalogue/horoscope-panchang/zodiac-wheel-flat/horoscope-panchang--zodiac-wheel-flat--panchang-wheel-overhead--004--og.jpg"
+      },
+      "dimensions": {
+        "hero": [
+          1600,
+          900
+        ],
+        "thumb": [
+          400,
+          225
+        ],
+        "og": [
+          1200,
+          630
+        ]
+      },
+      "bytes": {
+        "hero": 98398,
+        "thumb": 8252,
+        "og": 96996
+      },
+      "source_type": "ai_generated",
+      "generator": "flux-3-image-klein (NVIDIA)",
+      "generator_prompt_id": "p_0264",
+      "phash": "f5f2447a26cb5288",
+      "sha256": "bebe5fa9906bdbc7f2547e90c886699e3a9c71aef6955b54a2b529bb45fa63ce",
+      "qa": {
+        "score": 0.92,
+        "issues": [],
+        "checked_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "checked_at": "2026-12-17T11:43:39+05:30"
+      },
+      "license": "owned",
+      "status": "active",
+      "added_at": "2026-12-17",
+      "usage": {
+        "count": 0,
+        "last_used": null
+      }
+    },
+    {
+      "id": "international--world-map-trade-routes-flat--wide-view-map--001",
+      "category": "international",
+      "subject": "world-map-trade-routes-flat",
+      "title": "World map with trade routes on fabric",
+      "alt": "A beige world map with red trade route lines printed on white fabric",
+      "caption_default": "Illustration (AI-generated)",
+      "description": "A flat-lay photograph of a world map featuring trade routes printed on a textured white surface.",
+      "tags": [
+        "world map",
+        "trade routes",
+        "flat map",
+        "vishwa naksha",
+        "vyapar marg",
+        "geography",
+        "continents",
+        "atlas",
+        "map print",
+        "fabric map",
+        "international trade",
+        "global network"
+      ],
+      "entities_ok_for": [
+        "international trade news",
+        "global logistics",
+        "geography education",
+        "world affairs"
+      ],
+      "not_for": [
+        "specific border disputes",
+        "precise navigation",
+        "political campaigning"
+      ],
+      "mood": "neutral",
+      "orientation": "landscape",
+      "focal_zone": "center",
+      "palette": [
+        "#c8c8c8",
+        "#c0c0bc"
+      ],
+      "files": {
+        "hero": "/media/catalogue/international/world-map-trade-routes-flat/international--world-map-trade-routes-flat--wide-view-map--001--hero.webp",
+        "thumb": "/media/catalogue/international/world-map-trade-routes-flat/international--world-map-trade-routes-flat--wide-view-map--001--thumb.webp",
+        "og": "/media/catalogue/international/world-map-trade-routes-flat/international--world-map-trade-routes-flat--wide-view-map--001--og.jpg"
+      },
+      "dimensions": {
+        "hero": [
+          1600,
+          900
+        ],
+        "thumb": [
+          400,
+          225
+        ],
+        "og": [
+          1200,
+          630
+        ]
+      },
+      "bytes": {
+        "hero": 45006,
+        "thumb": 3536,
+        "og": 54690
+      },
+      "source_type": "ai_generated",
+      "generator": "flux-3-image-klein (NVIDIA)",
+      "generator_prompt_id": "p_0265",
+      "phash": "804d199327ed3cb6",
+      "sha256": "063383831de1cafb59319ef87ac64c2963dbd757dec7b201d9bed99ef64bac1b",
+      "qa": {
+        "score": 0.85,
+        "issues": [],
+        "checked_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "checked_at": "2026-12-17T11:43:52+05:30"
+      },
+      "license": "owned",
+      "status": "active",
+      "added_at": "2026-12-17",
+      "usage": {
+        "count": 0,
+        "last_used": null
+      }
+    },
+    {
+      "id": "international--world-map-trade-routes-flat--close-up-routes--002",
+      "category": "international",
+      "subject": "world-map-trade-routes-flat",
+      "title": "World map showing international trade routes",
+      "alt": "Cardboard world map with curved lines indicating trade routes from South America to Asia",
+      "caption_default": "Illustration (AI-generated)",
+      "description": "A flat lay of a textured world map with dark lines connecting South America to Asia and Africa.",
+      "tags": [
+        "world map",
+        "trade routes",
+        "international trade",
+        "shipping",
+        "global commerce",
+        "vishwa naksha",
+        "vyapar",
+        "flat lay",
+        "cardboard map",
+        "logistics",
+        "economy",
+        "geography"
+      ],
+      "entities_ok_for": [
+        "global trade news",
+        "international logistics",
+        "world economy overview",
+        "shipping industry reports"
+      ],
+      "not_for": [
+        "precise border disputes",
+        "current political events",
+        "navigation",
+        "specific country statistics"
+      ],
+      "mood": "neutral",
+      "orientation": "landscape",
+      "focal_zone": "center",
+      "palette": [
+        "#d8d8d8",
+        "#d2d0cd"
+      ],
+      "files": {
+        "hero": "/media/catalogue/international/world-map-trade-routes-flat/international--world-map-trade-routes-flat--close-up-routes--002--hero.webp",
+        "thumb": "/media/catalogue/international/world-map-trade-routes-flat/international--world-map-trade-routes-flat--close-up-routes--002--thumb.webp",
+        "og": "/media/catalogue/international/world-map-trade-routes-flat/international--world-map-trade-routes-flat--close-up-routes--002--og.jpg"
+      },
+      "dimensions": {
+        "hero": [
+          1600,
+          900
+        ],
+        "thumb": [
+          400,
+          225
+        ],
+        "og": [
+          1200,
+          630
+        ]
+      },
+      "bytes": {
+        "hero": 66632,
+        "thumb": 6192,
+        "og": 68797
+      },
+      "source_type": "ai_generated",
+      "generator": "flux-3-image-klein (NVIDIA)",
+      "generator_prompt_id": "p_0266",
+      "phash": "ecad4b9061b56a91",
+      "sha256": "0e0937bbb3813924a7fb03dd0db17a859f96cffbb9c6b7aa9852c34d3f37c7b1",
+      "qa": {
+        "score": 0.92,
+        "issues": [],
+        "checked_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "checked_at": "2026-12-17T11:43:58+05:30"
+      },
+      "license": "owned",
+      "status": "active",
+      "added_at": "2026-12-17",
+      "usage": {
+        "count": 0,
+        "last_used": null
+      }
+    },
+    {
+      "id": "international--world-map-trade-routes-flat--overhead-grid-view--003",
+      "category": "international",
+      "subject": "world-map-trade-routes-flat",
+      "title": "World map trade routes flat design",
+      "alt": "Flat world map showing continents and curved trade route lines",
+      "caption_default": "Illustration (AI-generated)",
+      "description": "A flat-style world map with white continents on a blue background and faint curved lines indicating global connections.",
+      "tags": [
+        "world map",
+        "trade routes",
+        "flat design",
+        "globe",
+        "international trade",
+        "vishwa naksha",
+        "vyapar marg",
+        "continents",
+        "ocean",
+        "vector illustration",
+        "global connectivity",
+        "geography"
+      ],
+      "entities_ok_for": [
+        "international news",
+        "global economy",
+        "logistics",
+        "geography education"
+      ],
+      "not_for": [
+        "specific country news",
+        "local weather",
+        "detailed political boundaries"
+      ],
+      "mood": "neutral",
+      "orientation": "landscape",
+      "focal_zone": "center",
+      "palette": [
+        "#98c8d8",
+        "#abccd8"
+      ],
+      "files": {
+        "hero": "/media/catalogue/international/world-map-trade-routes-flat/international--world-map-trade-routes-flat--overhead-grid-view--003--hero.webp",
+        "thumb": "/media/catalogue/international/world-map-trade-routes-flat/international--world-map-trade-routes-flat--overhead-grid-view--003--thumb.webp",
+        "og": "/media/catalogue/international/world-map-trade-routes-flat/international--world-map-trade-routes-flat--overhead-grid-view--003--og.jpg"
+      },
+      "dimensions": {
+        "hero": [
+          1600,
+          900
+        ],
+        "thumb": [
+          400,
+          225
+        ],
+        "og": [
+          1200,
+          630
+        ]
+      },
+      "bytes": {
+        "hero": 24684,
+        "thumb": 2834,
+        "og": 31866
+      },
+      "source_type": "ai_generated",
+      "generator": "flux-3-image-klein (NVIDIA)",
+      "generator_prompt_id": "p_0267",
+      "phash": "91ca6a4f4a4a6b4b",
+      "sha256": "3de351fe12469a08184528e0339b57ad1473064ac54fc7fec3d97f6a303a8281",
+      "qa": {
+        "score": 0.95,
+        "issues": [],
+        "checked_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "checked_at": "2026-12-17T11:44:00+05:30"
+      },
+      "license": "owned",
+      "status": "active",
+      "added_at": "2026-12-17",
+      "usage": {
+        "count": 0,
+        "last_used": null
+      }
+    },
+    {
+      "id": "law--lawyer-desk-hands--lawyer-desk-hands-overhead--003",
+      "category": "law",
+      "subject": "lawyer-desk-hands",
+      "title": "Lawyer hands on desk with notepad",
+      "alt": "Hands resting on a wooden desk holding a lined notepad next to a silver pen.",
+      "caption_default": "Illustration (AI-generated)",
+      "description": "A pair of hands holds a blank lined notepad on a wooden desk beside a silver pen.",
+      "tags": [
+        "lawyer",
+        "advocate",
+        "vakil",
+        "desk",
+        "hands",
+        "notepad",
+        "pen",
+        "legal",
+        "documentation",
+        "court",
+        "office",
+        "writing"
+      ],
+      "entities_ok_for": [
+        "legal news",
+        "general law topics",
+        "office work"
+      ],
+      "not_for": [
+        "specific person identification",
+        "criminal evidence",
+        "medical advice"
+      ],
+      "mood": "neutral",
+      "orientation": "landscape",
+      "focal_zone": "center",
+      "palette": [
+        "#d8d8d8",
+        "#746554"
+      ],
+      "files": {
+        "hero": "/media/catalogue/law/lawyer-desk-hands/law--lawyer-desk-hands--lawyer-desk-hands-overhead--003--hero.webp",
+        "thumb": "/media/catalogue/law/lawyer-desk-hands/law--lawyer-desk-hands--lawyer-desk-hands-overhead--003--thumb.webp",
+        "og": "/media/catalogue/law/lawyer-desk-hands/law--lawyer-desk-hands--lawyer-desk-hands-overhead--003--og.jpg"
+      },
+      "dimensions": {
+        "hero": [
+          1600,
+          900
+        ],
+        "thumb": [
+          400,
+          225
+        ],
+        "og": [
+          1200,
+          630
+        ]
+      },
+      "bytes": {
+        "hero": 67222,
+        "thumb": 3930,
+        "og": 69088
+      },
+      "source_type": "ai_generated",
+      "generator": "flux-3-image-klein (NVIDIA)",
+      "generator_prompt_id": "p_0271",
+      "phash": "d871679266966664",
+      "sha256": "0887f08bac031cabffc086750da840aa8a9cfda3044d9691f23a8e889bff3c8d",
+      "qa": {
+        "score": 0.9,
+        "issues": [],
+        "checked_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "checked_at": "2026-12-17T11:44:13+05:30"
+      },
+      "license": "owned",
+      "status": "active",
+      "added_at": "2026-12-17",
+      "usage": {
+        "count": 0,
+        "last_used": null
+      }
+    },
+    {
+      "id": "markets--calculator-charts-desk--paper-chart-overhead--003",
+      "category": "markets",
+      "subject": "calculator-charts-desk",
+      "title": "Calculator and chart on wooden desk",
+      "alt": "A silver calculator rests on a wooden desk next to a printed bar chart.",
+      "caption_default": "Illustration (AI-generated)",
+      "description": "A calculator and a printed chart lie on a wooden table surface.",
+      "tags": [
+        "calculator",
+        "chart",
+        "desk",
+        "table",
+        "finance",
+        "markets",
+        "graph",
+        "office",
+        "hisab",
+        "business",
+        "lekh",
+        "ankganit"
+      ],
+      "entities_ok_for": [
+        "stock market news",
+        "business finance",
+        "accounting",
+        "investment analysis"
+      ],
+      "not_for": [
+        "medical content",
+        "legal contracts",
+        "person identification"
+      ],
+      "mood": "neutral",
+      "orientation": "landscape",
+      "focal_zone": "left",
+      "palette": [
+        "#d8d8d8",
+        "#a6907d"
+      ],
+      "files": {
+        "hero": "/media/catalogue/markets/calculator-charts-desk/markets--calculator-charts-desk--paper-chart-overhead--003--hero.webp",
+        "thumb": "/media/catalogue/markets/calculator-charts-desk/markets--calculator-charts-desk--paper-chart-overhead--003--thumb.webp",
+        "og": "/media/catalogue/markets/calculator-charts-desk/markets--calculator-charts-desk--paper-chart-overhead--003--og.jpg"
+      },
+      "dimensions": {
+        "hero": [
+          1600,
+          900
+        ],
+        "thumb": [
+          400,
+          225
+        ],
+        "og": [
+          1200,
+          630
+        ]
+      },
+      "bytes": {
+        "hero": 46604,
+        "thumb": 5190,
+        "og": 59616
+      },
+      "source_type": "ai_generated",
+      "generator": "flux-3-image-klein (NVIDIA)",
+      "generator_prompt_id": "p_0275",
+      "phash": "d955642ca3b11c73",
+      "sha256": "7d9f898240e63755e3eada8c6518c5d15232f602b3285d689488f3019f6aca98",
+      "qa": {
+        "score": 0.9,
+        "issues": [],
+        "checked_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "checked_at": "2026-12-17T11:44:17+05:30"
+      },
+      "license": "owned",
+      "status": "active",
+      "added_at": "2026-12-17",
+      "usage": {
+        "count": 0,
+        "last_used": null
+      }
+    },
+    {
+      "id": "mutual-funds-insurance--health-insurance-stethoscope-papers--stethoscope-on-desk--001",
+      "category": "mutual-funds-insurance",
+      "subject": "health-insurance-stethoscope-papers",
+      "title": "Stethoscope on medical documents",
+      "alt": "A stethoscope resting on a stack of white papers on a wooden desk.",
+      "caption_default": "Illustration (AI-generated)",
+      "description": "A stethoscope lies on top of a stack of white papers on a wooden table next to a lamp.",
+      "tags": [
+        "stethoscope",
+        "health insurance",
+        "medical papers",
+        "documents",
+        "swasthya bima",
+        "policy",
+        "coverage",
+        "clinic",
+        "desk",
+        "healthcare"
+      ],
+      "entities_ok_for": [
+        "health insurance articles",
+        "medical documentation guides",
+        "healthcare finance"
+      ],
+      "not_for": [
+        "life insurance specific content",
+        "automobile insurance",
+        "emergency medical procedures"
+      ],
+      "mood": "neutral",
+      "orientation": "landscape",
+      "focal_zone": "center",
+      "palette": [
+        "#d8d8e8",
+        "#807975"
+      ],
+      "files": {
+        "hero": "/media/catalogue/mutual-funds-insurance/health-insurance-stethoscope-papers/mutual-funds-insurance--health-insurance-stethoscope-papers--stethoscope-on-desk--001--hero.webp",
+        "thumb": "/media/catalogue/mutual-funds-insurance/health-insurance-stethoscope-papers/mutual-funds-insurance--health-insurance-stethoscope-papers--stethoscope-on-desk--001--thumb.webp",
+        "og": "/media/catalogue/mutual-funds-insurance/health-insurance-stethoscope-papers/mutual-funds-insurance--health-insurance-stethoscope-papers--stethoscope-on-desk--001--og.jpg"
+      },
+      "dimensions": {
+        "hero": [
+          1600,
+          900
+        ],
+        "thumb": [
+          400,
+          225
+        ],
+        "og": [
+          1200,
+          630
+        ]
+      },
+      "bytes": {
+        "hero": 56542,
+        "thumb": 8626,
+        "og": 64491
+      },
+      "source_type": "ai_generated",
+      "generator": "flux-3-image-klein (NVIDIA)",
+      "generator_prompt_id": "p_0277",
+      "phash": "906068bfa3961bd9",
+      "sha256": "02dd0c9fa15b04271f7604d6ae63a6d75af7bb85c6d986992af69be45a9a7819",
+      "qa": {
+        "score": 0.95,
+        "issues": [],
+        "checked_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "checked_at": "2026-12-17T11:44:32+05:30"
+      },
+      "license": "owned",
+      "status": "active",
+      "added_at": "2026-12-17",
+      "usage": {
+        "count": 0,
+        "last_used": null
+      }
+    },
+    {
+      "id": "mutual-funds-insurance--health-insurance-stethoscope-papers--health-papers-closeup--002",
+      "category": "mutual-funds-insurance",
+      "subject": "health-insurance-stethoscope-papers",
+      "title": "Stethoscope resting on white documents",
+      "alt": "A dark blue stethoscope lying on a stack of white papers on a wooden table.",
+      "caption_default": "Illustration (AI-generated)",
+      "description": "A stethoscope lies on top of a stack of white documents on a wooden surface.",
+      "tags": [
+        "stethoscope",
+        "health insurance",
+        "medical papers",
+        "documents",
+        "healthcare",
+        "swasthya bima",
+        "chikitsa",
+        "kagaz",
+        "policy",
+        "finance",
+        "table",
+        "clinic"
+      ],
+      "entities_ok_for": [
+        "health insurance news",
+        "medical documentation",
+        "healthcare finance"
+      ],
+      "not_for": [
+        "specific medical diagnosis",
+        "emergency care",
+        "life insurance",
+        "mutual fund performance"
+      ],
+      "mood": "neutral",
+      "orientation": "landscape",
+      "focal_zone": "center",
+      "palette": [
+        "#d8d8e8",
+        "#928d8d"
+      ],
+      "files": {
+        "hero": "/media/catalogue/mutual-funds-insurance/health-insurance-stethoscope-papers/mutual-funds-insurance--health-insurance-stethoscope-papers--health-papers-closeup--002--hero.webp",
+        "thumb": "/media/catalogue/mutual-funds-insurance/health-insurance-stethoscope-papers/mutual-funds-insurance--health-insurance-stethoscope-papers--health-papers-closeup--002--thumb.webp",
+        "og": "/media/catalogue/mutual-funds-insurance/health-insurance-stethoscope-papers/mutual-funds-insurance--health-insurance-stethoscope-papers--health-papers-closeup--002--og.jpg"
+      },
+      "dimensions": {
+        "hero": [
+          1600,
+          900
+        ],
+        "thumb": [
+          400,
+          225
+        ],
+        "og": [
+          1200,
+          630
+        ]
+      },
+      "bytes": {
+        "hero": 41300,
+        "thumb": 6156,
+        "og": 53411
+      },
+      "source_type": "ai_generated",
+      "generator": "flux-3-image-klein (NVIDIA)",
+      "generator_prompt_id": "p_0278",
+      "phash": "9c3d4a7627a23cc4",
+      "sha256": "b7b961a2f2dffe13fc88bd0eb3682567c57eacb6ca7ae5638267a0b495781ed8",
+      "qa": {
+        "score": 0.92,
+        "issues": [],
+        "checked_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "checked_at": "2026-12-17T11:44:34+05:30"
+      },
+      "license": "owned",
+      "status": "active",
+      "added_at": "2026-12-17",
+      "usage": {
+        "count": 0,
+        "last_used": null
+      }
+    },
+    {
+      "id": "mutual-funds-insurance--health-insurance-stethoscope-papers--insurance-documents-overhead--003",
+      "category": "mutual-funds-insurance",
+      "subject": "health-insurance-stethoscope-papers",
+      "title": "Stethoscope on medical documents with plant",
+      "alt": "A stethoscope resting on a stack of white papers next to a potted green plant.",
+      "caption_default": "Illustration (AI-generated)",
+      "description": "A stethoscope lies on top of white documents beside a small potted herb plant on a tiled floor.",
+      "tags": [
+        "stethoscope",
+        "health insurance",
+        "medical papers",
+        "documents",
+        "plant",
+        "swasthya bima",
+        "bima",
+        "healthcare",
+        "clinic",
+        "paperwork"
+      ],
+      "entities_ok_for": [
+        "health insurance news",
+        "medical documentation stories",
+        "healthcare policy features"
+      ],
+      "not_for": [
+        "specific patient cases",
+        "surgical procedures",
+        "investment product ads"
+      ],
+      "mood": "neutral",
+      "orientation": "landscape",
+      "focal_zone": "center",
+      "palette": [
+        "#c8c8e8",
+        "#a2a59f"
+      ],
+      "files": {
+        "hero": "/media/catalogue/mutual-funds-insurance/health-insurance-stethoscope-papers/mutual-funds-insurance--health-insurance-stethoscope-papers--insurance-documents-overhead--003--hero.webp",
+        "thumb": "/media/catalogue/mutual-funds-insurance/health-insurance-stethoscope-papers/mutual-funds-insurance--health-insurance-stethoscope-papers--insurance-documents-overhead--003--thumb.webp",
+        "og": "/media/catalogue/mutual-funds-insurance/health-insurance-stethoscope-papers/mutual-funds-insurance--health-insurance-stethoscope-papers--insurance-documents-overhead--003--og.jpg"
+      },
+      "dimensions": {
+        "hero": [
+          1600,
+          900
+        ],
+        "thumb": [
+          400,
+          225
+        ],
+        "og": [
+          1200,
+          630
+        ]
+      },
+      "bytes": {
+        "hero": 53222,
+        "thumb": 6832,
+        "og": 64759
+      },
+      "source_type": "ai_generated",
+      "generator": "flux-3-image-klein (NVIDIA)",
+      "generator_prompt_id": "p_0279",
+      "phash": "9ffce0631cc030f2",
+      "sha256": "20569d56b1b4729f914cb44af39712c36bfc8b73413f377c4f2e919965182449",
+      "qa": {
+        "score": 0.85,
+        "issues": [],
+        "checked_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "checked_at": "2026-12-17T11:44:37+05:30"
+      },
+      "license": "owned",
+      "status": "active",
+      "added_at": "2026-12-17",
+      "usage": {
+        "count": 0,
+        "last_used": null
+      }
+    },
+    {
+      "id": "mutual-funds-insurance--health-insurance-stethoscope-papers--medical-review-side-lit--004",
+      "category": "mutual-funds-insurance",
+      "subject": "health-insurance-stethoscope-papers",
+      "title": "Stethoscope on stack of papers",
+      "alt": "Blue stethoscope resting on white papers on a wooden desk",
+      "caption_default": "Illustration (AI-generated)",
+      "description": "A stethoscope lies on a stack of white papers on a wooden surface.",
+      "tags": [
+        "stethoscope",
+        "papers",
+        "health insurance",
+        "medical",
+        "doctor",
+        "swasthya bima",
+        "documentation",
+        "healthcare",
+        "clinic",
+        "policy papers",
+        "medical equipment",
+        "insurance documents"
+      ],
+      "entities_ok_for": [
+        "health insurance news",
+        "medical policy updates",
+        "general healthcare articles"
+      ],
+      "not_for": [
+        "specific person identification",
+        "medical diagnosis advice",
+        "emergency medical services"
+      ],
+      "mood": "neutral",
+      "orientation": "landscape",
+      "focal_zone": "center",
+      "palette": [
+        "#281808",
+        "#5b4839"
+      ],
+      "files": {
+        "hero": "/media/catalogue/mutual-funds-insurance/health-insurance-stethoscope-papers/mutual-funds-insurance--health-insurance-stethoscope-papers--medical-review-side-lit--004--hero.webp",
+        "thumb": "/media/catalogue/mutual-funds-insurance/health-insurance-stethoscope-papers/mutual-funds-insurance--health-insurance-stethoscope-papers--medical-review-side-lit--004--thumb.webp",
+        "og": "/media/catalogue/mutual-funds-insurance/health-insurance-stethoscope-papers/mutual-funds-insurance--health-insurance-stethoscope-papers--medical-review-side-lit--004--og.jpg"
+      },
+      "dimensions": {
+        "hero": [
+          1600,
+          900
+        ],
+        "thumb": [
+          400,
+          225
+        ],
+        "og": [
+          1200,
+          630
+        ]
+      },
+      "bytes": {
+        "hero": 64348,
+        "thumb": 7180,
+        "og": 73879
+      },
+      "source_type": "ai_generated",
+      "generator": "flux-3-image-klein (NVIDIA)",
+      "generator_prompt_id": "p_0280",
+      "phash": "95973e6a48c8253b",
+      "sha256": "3ffd4b76dd79877022cd1bb3c5d9b920cae0fb137b54cef954e66f7f7ca2eba5",
+      "qa": {
+        "score": 0.9,
+        "issues": [],
+        "checked_by": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "checked_at": "2026-12-17T11:44:40+05:30"
       },
       "license": "owned",
       "status": "active",

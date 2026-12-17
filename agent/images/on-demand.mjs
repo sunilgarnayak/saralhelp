@@ -86,13 +86,18 @@ export function pickTaxonomySubject(article, taxonomy = loadTaxonomy()) {
   return null;
 }
 
+function resolveMediaUrl(u) {
+  const base = (process.env.MEDIA_BASE_URL || '').replace(/\/+$/, '');
+  return u && u.startsWith('/') && base ? base + u : u || null;
+}
+
 function recordToHero(record) {
   return {
     id: record.id,
     source_type: record.source_type || 'ai_generated',
-    url_hero: record.files?.hero || null,
-    url_thumb: record.files?.thumb || null,
-    url_og: record.files?.og || null,
+    url_hero: resolveMediaUrl(record.files?.hero),
+    url_thumb: resolveMediaUrl(record.files?.thumb),
+    url_og: resolveMediaUrl(record.files?.og),
     width: record.dimensions?.hero?.[0] || 1600,
     height: record.dimensions?.hero?.[1] || 900,
     alt: record.alt || '',
