@@ -1,0 +1,90 @@
+/* SaralHelp Schemes masthead v1 — loaded AFTER news-masthead.css (plate system reused, DESIGN_SPEC 1200/1120).
+   Static search/cards/topics only: no scheme names, benefits, eligibility, dates or schema until real scheme
+   content exists. Served from R2 at media/site/schemes-masthead.vN.css (immutable; bump version on every change). */
+.sh-masthead.sh-schemes-masthead {
+  --sch-accent: #0369A1;    /* policy-navy (categories.yaml schemes-policy theme; news --cat light value) */
+  --sch-accent-ink: #0C4A6E;
+  --h1-grad: linear-gradient(90deg, #1E40AF 0%, #0B5C8A 55%, #0C4A6E 100%); /* schemes-policy stops (news-masthead.css) */
+  --art-url: url("https://saralhelp.com/media/site/news-art.schemes-policy.v2.webp"); /* existing category art, reused as plate art */
+}
+html[data-theme="dark"] .sh-masthead.sh-schemes-masthead {
+  --sch-accent: #7DD3FC;
+  --sch-accent-ink: #BAE6FD;
+  --h1-grad: linear-gradient(90deg, #93C5FD 0%, #38BDF8 55%, #7DD3FC 100%);
+}
+/* News CSS hides the arc when empty; Schemes has no arc, so keep the plate body visible. */
+.sh-schemes-masthead .arc-stage, .sh-schemes-masthead .arc-ctrl { display: none !important; }
+
+.sch-disclaimer { margin: 14px auto 0; max-width: 640px; font-size: 13px; line-height: 1.45; color: var(--muted); text-align: center; }
+
+.sch-cards { margin: 28px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; grid-template-columns: 1fr; }
+.sch-cards a {
+  display: block; height: 100%; box-sizing: border-box; padding: 16px 18px;
+  background: var(--card-solid, #fff); border: 1px solid var(--card-line, rgba(10,31,51,.12));
+  border-top: 3px solid var(--sch-accent); border-radius: 6px; text-decoration: none; color: inherit;
+}
+.sch-cards a:hover { border-color: var(--sch-accent-ink); }
+.sch-cards a:focus-visible { outline: 3px solid var(--accent, #0B5FFF); outline-offset: 2px; }
+.sch-card-name { display: block; font-family: var(--serif); font-size: 19px; font-weight: 700; line-height: 1.25; color: var(--ink); }
+.sch-card-desc { display: block; margin-top: 6px; font-size: 14px; line-height: 1.45; color: var(--ink2); }
+.sch-card-note { display: block; margin-top: 10px; font-size: 12px; font-weight: 600; color: var(--sch-accent-ink); }
+
+.sch-topics { margin: 22px 0 4px; display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: center; }
+.sch-topics a { color: var(--sch-accent-ink); font-size: 14px; font-weight: 600; text-underline-offset: 3px; }
+.sch-topics a:focus-visible { outline: 3px solid var(--accent, #0B5FFF); outline-offset: 2px; }
+
+@media (min-width: 721px) { .sch-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .sch-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: no-preference) { .sch-cards a { transition: border-color .18s ease; } }
+
+/* ===== Page shell below the plate (DESIGN_SPEC §2/§3: 1200 outer / 1120 content) =====
+   Tokens are scoped to this section until the header owner moves them to :root in liquid-glass.css. */
+.sh-schemes-shell {
+  --sh-page-max: 1200px;
+  --sh-content-max: 1120px;
+  --sh-gutter: 20px;
+  --sh-page-pad: 40px;
+  --sh-gutter-sm: 14px;
+  --sh-page-pad-sm: 18px;
+  --sch-shell-ink: #0A1F33;
+  --sch-shell-ink2: #2D4358;
+  --sch-shell-line: rgba(10, 31, 51, 0.14);
+  box-sizing: border-box;
+  width: 100%;
+  /* match .sh-masthead: drop the theme's alignfull negative margins so the section sits inside the
+     theme's global padding and the 1200px container centres on the same column as the plate. */
+  margin: 0 !important;
+  padding-inline: var(--sh-gutter);
+  color: var(--sch-shell-ink);
+  font: 400 15.5px/1.6 'Segoe UI Variable', 'Selawik', 'Segoe UI', system-ui, 'Noto Sans', sans-serif;
+}
+html[data-theme="dark"] .sh-schemes-shell {
+  --sch-shell-ink: #F2F7FC;
+  --sch-shell-ink2: #C2D3E3;
+  --sch-shell-line: rgba(255, 255, 255, 0.16);
+}
+.sh-schemes-shell *, .sh-schemes-shell *::before, .sh-schemes-shell *::after { box-sizing: border-box; }
+.sh-schemes-shell .sh-page-container {
+  max-width: var(--sh-page-max);
+  margin-inline: auto;
+  padding-inline: var(--sh-page-pad);
+}
+.sh-schemes-shell h2 {
+  margin: 34px 0 10px;
+  font: 700 clamp(24px, 2.2vw + 14px, 32px)/1.2 'Source Serif 4', Georgia, serif;
+  letter-spacing: -0.015em;
+  color: var(--sch-shell-ink);
+  text-wrap: balance;
+}
+.sh-schemes-shell p { margin: 0 0 12px; color: var(--sch-shell-ink2); }
+.sh-schemes-shell ul { margin: 0; padding-left: 22px; color: var(--sch-shell-ink2); }
+.sh-schemes-shell li { margin-bottom: 6px; }
+.sh-schemes-shell li strong { color: var(--sch-shell-ink); }
+.sh-schemes-shell a { color: var(--sch-accent-ink); text-underline-offset: 3px; }
+.sh-schemes-shell a:focus-visible { outline: 3px solid var(--sch-accent); outline-offset: 2px; }
+.sh-schemes-shell .sch-official { border-top: 1px solid var(--sch-shell-line); padding-top: 4px; padding-bottom: 28px; }
+
+@media (max-width: 720px) {
+  .sh-schemes-shell { padding-inline: var(--sh-gutter-sm); }
+  .sh-schemes-shell .sh-page-container { padding-inline: var(--sh-page-pad-sm); }
+}
