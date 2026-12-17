@@ -12,7 +12,10 @@
     "images:on-demand": "node agent/images/on-demand.mjs",
     "images:selftest": "node agent/images/on-demand.mjs --self-test",
     "pipeline:run": "node agent/run.mjs",
-    "publish:draft": "node agent/publish/publish.mjs"
+    "publish:draft": "node agent/publish/publish.mjs",
+    "micro:run": "node agent/micro/run.mjs",
+    "data:sync": "node agent/data-sync/run.mjs",
+    "editorial:run": "node agent/editorial/run.mjs"
   },
   "license": "UNLICENSED",
   "dependencies": {

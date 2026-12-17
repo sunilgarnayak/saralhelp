@@ -72,28 +72,33 @@
       "sources": [
         {
           "name": "The Hindu",
-          "feed_url": null,
-          "homepage": "https://www.thehindu.com/"
+          "feed_url": "https://www.thehindu.com/news/national/feeder/default.rss",
+          "homepage": "https://www.thehindu.com/",
+          "verified_at": "2026-12-17"
         },
         {
           "name": "Indian Express",
-          "feed_url": null,
-          "homepage": "https://indianexpress.com/"
+          "feed_url": "https://indianexpress.com/section/india/feed/",
+          "homepage": "https://indianexpress.com/",
+          "verified_at": "2026-12-17"
         },
         {
           "name": "Hindustan Times",
-          "feed_url": null,
-          "homepage": "https://www.hindustantimes.com/"
+          "feed_url": "https://www.hindustantimes.com/feeds/rss/india-news/rssfeed.xml",
+          "homepage": "https://www.hindustantimes.com/",
+          "verified_at": "2026-12-17"
         },
         {
           "name": "Times of India",
-          "feed_url": null,
-          "homepage": "https://timesofindia.indiatimes.com/"
+          "feed_url": "https://timesofindia.indiatimes.com/rssfeedstopstories.cms",
+          "homepage": "https://timesofindia.indiatimes.com/",
+          "verified_at": "2026-12-17"
         },
         {
           "name": "Mint",
-          "feed_url": null,
-          "homepage": "https://www.livemint.com/"
+          "feed_url": "https://www.livemint.com/rss/news",
+          "homepage": "https://www.livemint.com/",
+          "verified_at": "2026-12-17"
         },
         {
           "name": "Business Standard",
@@ -107,8 +112,9 @@
         },
         {
           "name": "Economic Times",
-          "feed_url": null,
-          "homepage": "https://economictimes.indiatimes.com/"
+          "feed_url": "https://economictimes.indiatimes.com/rssfeedstopstories.cms",
+          "homepage": "https://economictimes.indiatimes.com/",
+          "verified_at": "2026-12-17"
         },
         {
           "name": "Scroll",
@@ -122,8 +128,9 @@
         },
         {
           "name": "NDTV",
-          "feed_url": null,
-          "homepage": "https://www.ndtv.com/"
+          "feed_url": "https://feeds.feedburner.com/ndtvnews-india-news",
+          "homepage": "https://www.ndtv.com/",
+          "verified_at": "2026-12-17"
         },
         {
           "name": "DD News",
@@ -137,18 +144,21 @@
       "sources": [
         {
           "name": "The Hindu editorials",
-          "feed_url": null,
-          "homepage": "https://www.thehindu.com/opinion/editorial/"
+          "feed_url": "https://www.thehindu.com/opinion/editorial/feeder/default.rss",
+          "homepage": "https://www.thehindu.com/opinion/editorial/",
+          "verified_at": "2026-12-17"
         },
         {
           "name": "Indian Express editorials",
-          "feed_url": null,
-          "homepage": "https://indianexpress.com/section/opinion/editorials/"
+          "feed_url": "https://indianexpress.com/section/opinion/editorials/feed/",
+          "homepage": "https://indianexpress.com/section/opinion/editorials/",
+          "verified_at": "2026-12-17"
         },
         {
           "name": "Mint views",
-          "feed_url": null,
-          "homepage": "https://www.livemint.com/opinion"
+          "feed_url": "https://www.livemint.com/rss/opinion",
+          "homepage": "https://www.livemint.com/opinion",
+          "verified_at": "2026-12-17"
         },
         {
           "name": "BusinessLine editorials",
@@ -192,18 +202,21 @@
         },
         {
           "name": "BBC",
-          "feed_url": null,
-          "homepage": "https://www.bbc.com/"
+          "feed_url": "https://feeds.bbci.co.uk/news/world/rss.xml",
+          "homepage": "https://www.bbc.com/",
+          "verified_at": "2026-12-17"
         },
         {
           "name": "Al Jazeera",
-          "feed_url": null,
-          "homepage": "https://www.aljazeera.com/"
+          "feed_url": "https://www.aljazeera.com/xml/rss/all.xml",
+          "homepage": "https://www.aljazeera.com/",
+          "verified_at": "2026-12-17"
         },
         {
           "name": "The Guardian",
-          "feed_url": null,
-          "homepage": "https://www.theguardian.com/"
+          "feed_url": "https://www.theguardian.com/world/rss",
+          "homepage": "https://www.theguardian.com/",
+          "verified_at": "2026-12-17"
         },
         {
           "name": "NYT",
@@ -212,8 +225,9 @@
         },
         {
           "name": "DW",
-          "feed_url": null,
-          "homepage": "https://www.dw.com/"
+          "feed_url": "https://rss.dw.com/rdf/rss-en-all",
+          "homepage": "https://www.dw.com/",
+          "verified_at": "2026-12-17"
         }
       ]
     },
@@ -227,8 +241,9 @@
         },
         {
           "name": "Mint markets",
-          "feed_url": null,
-          "homepage": "https://www.livemint.com/market"
+          "feed_url": "https://www.livemint.com/rss/markets",
+          "homepage": "https://www.livemint.com/market",
+          "verified_at": "2026-12-17"
         },
         {
           "name": "ET Markets",
@@ -262,18 +277,26 @@
         },
         {
           "name": "The Hacker News",
-          "feed_url": null,
-          "homepage": "https://thehackernews.com/"
+          "feed_url": "https://feeds.feedburner.com/TheHackersNews",
+          "homepage": "https://thehackernews.com/",
+          "verified_at": "2026-12-17"
         },
         {
           "name": "BleepingComputer",
-          "feed_url": null,
-          "homepage": "https://www.bleepingcomputer.com/"
+          "feed_url": "https://www.bleepingcomputer.com/feed/",
+          "homepage": "https://www.bleepingcomputer.com/",
+          "verified_at": "2026-12-17"
         },
         {
           "name": "Medianama",
-          "feed_url": null,
-          "homepage": "https://www.medianama.com/"
+          "feed_url": "https://www.medianama.com/feed/",
+          "homepage": "https://www.medianama.com/",
+          "verified_at": "2026-12-17"
+        },
+        {
+          "name": "Indian Express Technology",
+          "feed_url": "https://indianexpress.com/section/technology/feed/",
+          "verified_at": "2026-12-17"
         }
       ]
     },
@@ -342,13 +365,15 @@
       "sources": [
         {
           "name": "Variety",
-          "feed_url": null,
-          "homepage": "https://variety.com/"
+          "feed_url": "https://variety.com/feed/",
+          "homepage": "https://variety.com/",
+          "verified_at": "2026-12-17"
         },
         {
           "name": "Hollywood Reporter",
-          "feed_url": null,
-          "homepage": "https://www.hollywoodreporter.com/"
+          "feed_url": "https://www.hollywoodreporter.com/feed/",
+          "homepage": "https://www.hollywoodreporter.com/",
+          "verified_at": "2026-12-17"
         },
         {
           "name": "Bollywood Hungama",
@@ -362,8 +387,9 @@
         },
         {
           "name": "Pinkvilla",
-          "feed_url": null,
-          "homepage": "https://www.pinkvilla.com/"
+          "feed_url": "https://www.pinkvilla.com/feed",
+          "homepage": "https://www.pinkvilla.com/",
+          "verified_at": "2026-12-17"
         }
       ]
     }

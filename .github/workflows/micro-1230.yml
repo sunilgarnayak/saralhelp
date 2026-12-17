@@ -1,0 +1,27 @@
+name: Micro 1230 IST
+
+on:
+  schedule:
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  micro-1230:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Bullion + mandi micro JSON (skips until verified sources are configured)
+        run: node agent/micro/run.mjs 1230 || true
+      - name: Commit micro JSON
+        run: |
+          git config user.name "saralhelp-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/micro
+          git diff --cached --quiet || git commit -m "chore(micro): 1230 IST bullion + mandi"
+          git push || true
