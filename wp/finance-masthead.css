@@ -1,0 +1,37 @@
+/* SaralHelp Finance masthead v1 — loaded AFTER news-masthead.css (plate system reused, DESIGN_SPEC 1200/1120).
+   Static tool/topic links only: no rates, returns, calculators or schema until real Finance data/tools exist.
+   Served from R2 at media/site/finance-masthead.vN.css (immutable; bump version on every change). */
+.sh-masthead.sh-finance-masthead {
+  --fin-accent: #1E6B3A; /* market-green (categories.yaml) */
+  --fin-accent-ink: #14532D;
+  --h1-grad: linear-gradient(90deg, #1E6B3A 0%, #0F766E 45%, #0B5C8A 100%);
+}
+html[data-theme="dark"] .sh-masthead.sh-finance-masthead {
+  --fin-accent: #7FC397;
+  --fin-accent-ink: #A7D8B6;
+  --h1-grad: linear-gradient(90deg, #4ADE80 0%, #2DD4BF 45%, #7DD3FC 100%);
+}
+/* News CSS hides the arc when empty; Finance has no arc, so keep the plate body visible. */
+.sh-finance-masthead .arc-stage, .sh-finance-masthead .arc-ctrl { display: none !important; }
+
+.fin-disclaimer { margin: 14px auto 0; max-width: 640px; font-size: 13px; line-height: 1.45; color: var(--muted); text-align: center; }
+
+.fin-tools { margin: 28px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; grid-template-columns: 1fr; }
+.fin-tools a {
+  display: block; height: 100%; box-sizing: border-box; padding: 16px 18px;
+  background: var(--card-solid, #fff); border: 1px solid var(--card-line, rgba(10,31,51,.12));
+  border-top: 3px solid var(--fin-accent); border-radius: 6px; text-decoration: none; color: inherit;
+}
+.fin-tools a:hover { border-color: var(--fin-accent-ink); }
+.fin-tools a:focus-visible { outline: 3px solid var(--accent, #0B5FFF); outline-offset: 2px; }
+.fin-tool-name { display: block; font-family: var(--serif); font-size: 19px; font-weight: 700; line-height: 1.25; color: var(--ink); }
+.fin-tool-desc { display: block; margin-top: 6px; font-size: 14px; line-height: 1.45; color: var(--ink2); }
+.fin-tool-note { display: block; margin-top: 10px; font-size: 12px; font-weight: 600; color: var(--fin-accent-ink); }
+
+.fin-topics { margin: 22px 0 4px; display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: center; }
+.fin-topics a { color: var(--fin-accent-ink); font-size: 14px; font-weight: 600; text-underline-offset: 3px; }
+.fin-topics a:focus-visible { outline: 3px solid var(--accent, #0B5FFF); outline-offset: 2px; }
+
+@media (min-width: 721px) { .fin-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .fin-tools { grid-template-columns: repeat(3, minmax(0, 1fr)); } .fin-tools li:nth-child(n+4) { grid-column: span 1; } }
+@media (prefers-reduced-motion: no-preference) { .fin-tools a { transition: border-color .18s ease; } }
