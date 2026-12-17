@@ -388,22 +388,22 @@ body:has(.sh-masthead) .is-style-sticky-bottom { display: none !important; }
 /* Category accents: Blueprint §12 muted theme accents (flat, low-saturation, no hue 255-330, AA on the card surface).
    editorial-umber = opinion/entertainment; civic-slate = india-civic/politics/international; policy-navy = schemes-policy;
    rail-teal = tech-cyber; market-green = sports (the guide names no tech/sports theme, so the nearest muted accent is used). */
-.sh-masthead .arc-card[data-cat="opinion"],
-.sh-masthead .arc-card[data-cat="entertainment"] { --cat: #6B4F33; }
+.sh-masthead .arc-card[data-cat="opinion"] { --cat: #C2410C; }
+.sh-masthead .arc-card[data-cat="entertainment"] { --cat: #A16207; }
 .sh-masthead .arc-card[data-cat="india-civic"],
 .sh-masthead .arc-card[data-cat="politics"],
-.sh-masthead .arc-card[data-cat="international"] { --cat: #45596B; }
-.sh-masthead .arc-card[data-cat="schemes-policy"] { --cat: #1C3F63; }
-.sh-masthead .arc-card[data-cat="tech-cyber"] { --cat: #1F5F63; }
-.sh-masthead .arc-card[data-cat="sports"] { --cat: #1E6B3A; }
+.sh-masthead .arc-card[data-cat="international"] { --cat: #2563EB; }
+.sh-masthead .arc-card[data-cat="schemes-policy"] { --cat: #0369A1; }
+.sh-masthead .arc-card[data-cat="tech-cyber"] { --cat: #0E7490; }
+.sh-masthead .arc-card[data-cat="sports"] { --cat: #15803D; }
 :root[data-theme="dark"] .sh-masthead .arc-card[data-cat="opinion"],
-:root[data-theme="dark"] .sh-masthead .arc-card[data-cat="entertainment"] { --cat: #C2A27E; }
+:root[data-theme="dark"] .sh-masthead .arc-card[data-cat="entertainment"] { --cat: #FDBA74; }
 :root[data-theme="dark"] .sh-masthead .arc-card[data-cat="india-civic"],
 :root[data-theme="dark"] .sh-masthead .arc-card[data-cat="politics"],
-:root[data-theme="dark"] .sh-masthead .arc-card[data-cat="international"] { --cat: #A3B4C4; }
-:root[data-theme="dark"] .sh-masthead .arc-card[data-cat="schemes-policy"] { --cat: #8FB3D6; }
-:root[data-theme="dark"] .sh-masthead .arc-card[data-cat="tech-cyber"] { --cat: #7FB8BB; }
-:root[data-theme="dark"] .sh-masthead .arc-card[data-cat="sports"] { --cat: #7FC397; }
+:root[data-theme="dark"] .sh-masthead .arc-card[data-cat="international"] { --cat: #93C5FD; }
+:root[data-theme="dark"] .sh-masthead .arc-card[data-cat="schemes-policy"] { --cat: #7DD3FC; }
+:root[data-theme="dark"] .sh-masthead .arc-card[data-cat="tech-cyber"] { --cat: #67E8F9; }
+:root[data-theme="dark"] .sh-masthead .arc-card[data-cat="sports"] { --cat: #86EFAC; }
 /* H1 line 2 takes the focused category's three-stop gradient (JS sets data-focus on the section).
    Vivid but not neon; every light stop keeps >= 3:1 on the plate (large display text). */
 .sh-masthead[data-focus="opinion"] { --h1-grad: linear-gradient(90deg, #B45309 0%, #D97706 50%, #92400E 100%); }
@@ -463,6 +463,7 @@ body:has(.sh-masthead) .is-style-sticky-bottom { display: none !important; }
   flex-direction: column;
   gap: 5px;
   padding: 0 18px 15px;
+  text-align: center;   /* kicker and headline sit centred in the card */
 }
 .sh-masthead .arc-kicker {
   font: 700 10px/1.1 var(--ui);

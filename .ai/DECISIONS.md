@@ -187,3 +187,9 @@ Append-only: add new decisions at the bottom with a stable ID. Supersede older e
   - Light stops stay >= 3:1 on the plate (large display text); the darkest stops are 5-8:1. The default line before cards load keeps the brand blue-teal-gold-orange gradient.
 - **Deploy:** assets bumped to `media/site/news-masthead.v4.css|.js` (v3 left immutable), page 15 updated to v4, Cloudflare purged; live verified.
 - **Status:** Accepted and live (v4).
+
+## D-022 - Card category labels: brighter accents, centred card text (2026-12-17)
+- **Request:** the category names on the arc cards look too dull; brighten them and place them centrally in the cards.
+- **Decision:** new `--cat` accents (light / dark, all >= 4.5:1 on the card face): opinion `#C2410C` / `#FDBA74`; entertainment `#A16207` / `#FDBA74`; civic, politics, international `#2563EB` / `#93C5FD`; schemes-policy `#0369A1` / `#7DD3FC`; tech-cyber `#0E7490` / `#67E8F9`; sports `#15803D` / `#86EFAC`. The same token drives the 3 px top rule, so the card edges brightened with the labels. `.arc-body` is now `text-align: center`, so the category label and the headline sit centred in the card (headline clamp and sizes unchanged); the kicker measured dead-centre at 1440/768/375, light and dark.
+- **Deploy:** `media/site/news-masthead.v5.css|.js` on R2 (v4 untouched), page 15 on v5, Cloudflare purged; live verified.
+- **Status:** Accepted and live (v5).
