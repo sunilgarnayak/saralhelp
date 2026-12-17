@@ -21,7 +21,7 @@ Notes (2026-12-17): T-11 was rebuilt under D-005 after the user rejected the fir
 
 ## News masthead follow-ups (D-017, 2026-12-17)
 
-- **done** — Deploy the news masthead (D-019..D-023): Sports (29) and Economy (30) categories created, category art WebPs on R2, `media/site/news-masthead.v6.css|.js` uploaded, page 15 on v6, Cloudflare purged; live verified 1440/1176/768/375 with test-intercepted posts.
+- **done** — Deploy the news masthead (D-019..D-024): Sports (29) and Economy (30) categories created, category art WebPs on R2, `media/site/news-masthead.v6.css|.js` uploaded, page 15 on v6, Cloudflare purged; live verified 1440/1176/768/375 with test-intercepted posts.
 - **todo** — Publish the first real news posts; each category's newest post then fills its arc card automatically. Until then the arc and position slider stay hidden.
 - **todo** — Verify the arc/slider on live once posts exist (featured image, headline, side-card click, reduced motion/no-GPU).
 - **todo** — Hide the stock theme `.is-style-sticky-bottom` search widget site-wide in `liquid-glass.css` (currently hidden only on pages containing `.sh-masthead`; bump to `liquid-glass.v10.*`, update WPCode #29).
@@ -33,5 +33,6 @@ Notes (2026-12-17): T-11 was rebuilt under D-005 after the user rejected the fir
 - Search page (must be `noindex`; never index empty/search results).
 - RSS/JSON feed for News.
 - Analytics/Search Console integration only when real credentials are provided.
+
 
 
