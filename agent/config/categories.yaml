@@ -33,6 +33,13 @@
       "theme": "policy-navy"
     },
     {
+      "slug": "economy",
+      "label": "Economy",
+      "default_tool": "/finance/#statement-builder",
+      "theme": "market-green",
+      "ymyl": "finance"
+    },
+    {
       "slug": "stock-market",
       "label": "Stock Market",
       "default_tool": "/finance/#statement-builder",

@@ -15,7 +15,7 @@ const shared = readPrompt('shared-preamble.md');
 const styleGuard = readPrompt('style-guard.md');
 const MODULES = {
   'top-stories': 'module-national-civic-politics.md', 'india-civic': 'module-national-civic-politics.md', 'politics': 'module-national-civic-politics.md',
-  'schemes-policy': 'module-schemes-policy.md', 'stock-market': 'module-markets-companies.md', 'company-news': 'module-markets-companies.md',
+  'schemes-policy': 'module-schemes-policy.md', 'economy': 'module-markets-companies.md', 'stock-market': 'module-markets-companies.md', 'company-news': 'module-markets-companies.md',
   'mf-insurance': 'module-money-tax-insurance.md', 'finance-tax': 'module-money-tax-insurance.md', 'education-jobs': 'module-education-jobs.md',
   'tech-cyber': 'module-tech-international.md', 'international': 'module-tech-international.md',
   'entertainment': 'module-entertainment-travel-weather.md', 'horoscope-panchang': 'module-entertainment-travel-weather.md', 'travel-weather': 'module-entertainment-travel-weather.md',
