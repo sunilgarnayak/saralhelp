@@ -125,3 +125,10 @@ Append-only: add new decisions at the bottom with a stable ID. Supersede older e
 - **Status:** Accepted
 
 <!-- Add D-011+ below. Include: date, decision, context, alternatives, consequences. -->
+
+## D-011 — Liquid Glass header/footer externalised + Aurora search spotlight (2026-12-17)
+- **Decision:** Site-wide Floating Capsule Nav header (WPCode #31, Site Wide Body) and Split Two-Island footer (WPCode #30, Site Wide Footer) load CSS/JS from R2 (`https://saralhelp.com/media/site/liquid-glass.v2.css|.js`, served by Worker `saralhelp-media` with 1-year immutable cache) via a small head snippet (#29, Site Wide Header). Sources live in `wp/`. Search opens a centred conic-beam spotlight bar (`#shSearchLayer`, max 33vw desktop, `clamp(240px, 33vw, 640px)`) over a blurred fixed scrim (`#shSearchScrim`, `backdrop-filter: blur(16px) saturate(140%)`); closes on Esc, scrim click, or close button and restores focus.
+- **Context:** Inline 20–36KB WPCode snippets returned HTTP 444 from Cloudflare on save; external assets keep snippets small. R2 route serves any key under `media/`.
+- **Alternatives rejected:** inline WPCode HTML/CSS/JS (HTTP 444 on save); separate search panel inside the capsule (too narrow for long bar; does not blur the page).
+- **Consequences:** Any CSS/JS change must bump the versioned R2 filenames (`v3`, ...) and update snippet #29, because R2 responses are cached immutable for a year. Verified live at 1440/768/375/320 in light/dark: 33% width desktop (475px/1440), centred under header at top 104px, blurred scrim, Esc/scrim/close all dismiss, focus returns to search button.
+- **Status:** Accepted

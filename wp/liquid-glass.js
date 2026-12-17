@@ -1,0 +1,211 @@
+/* SaralHelp Liquid Glass header behaviour (Variation 1: Floating Capsule Nav).
+   Served from R2 at https://saralhelp.com/media/site/liquid-glass.v1.js (immutable). */
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  var THEME_KEY = 'sh-lg-headers-theme';
+  var PILLARS = [
+    { key: 'news', label: 'News', url: 'https://saralhelp.com/news/' },
+    { key: 'local', label: 'Local', url: 'https://saralhelp.com/local/' },
+    { key: 'finance', label: 'Finance', url: 'https://saralhelp.com/finance/' },
+    { key: 'schemes', label: 'Schemes', url: 'https://saralhelp.com/schemes/' },
+    { key: 'education', label: 'Education', url: 'https://saralhelp.com/education/' },
+    { key: 'travel', label: 'Travel', url: 'https://saralhelp.com/travel/' }
+  ];
+  var POLICIES = [
+    { label: 'About', url: 'https://saralhelp.com/about/' },
+    { label: 'Contact', url: 'https://saralhelp.com/contact/' },
+    { label: 'Editorial Policy', url: 'https://saralhelp.com/editorial-policy/' },
+    { label: 'Corrections', url: 'https://saralhelp.com/corrections/' },
+    { label: 'Privacy Policy', url: 'https://saralhelp.com/privacy-policy-2/' },
+    { label: 'Terms & Conditions', url: 'https://saralhelp.com/terms/' },
+    { label: 'Disclaimer', url: 'https://saralhelp.com/disclaimer/' }
+  ];
+  function $(id) { return document.getElementById(id); }
+  function qsa(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+
+  // Theme: saved choice, else system preference. Sets data-theme for CSS + both islands.
+  try {
+    var saved = localStorage.getItem(THEME_KEY);
+    var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (saved === 'dark' || saved === 'light') root.setAttribute('data-theme', saved);
+    else if (!root.getAttribute('data-theme')) root.setAttribute('data-theme', sysDark ? 'dark' : 'light');
+  } catch (e) { if (!root.getAttribute('data-theme')) root.setAttribute('data-theme', 'light'); }
+  function syncTheme() {
+    var dark = root.getAttribute('data-theme') === 'dark';
+    qsa('[data-sh-theme-ic]').forEach(function (u) { u.setAttribute('href', dark ? '#sh-ic-sun' : '#sh-ic-moon'); });
+    qsa('[data-sh-theme]').forEach(function (b) {
+      b.setAttribute('aria-pressed', dark ? 'true' : 'false');
+      b.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+    });
+  }
+  function toggleTheme() {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+    syncTheme();
+  }
+  syncTheme();
+  qsa('[data-sh-theme]').forEach(function (b) { b.addEventListener('click', toggleTheme); });
+
+  // Build pillar/policy links (same registry as the design source).
+  var path = location.pathname.replace(/\/+$/, '') || '/';
+  var activeKey = path === '/' ? 'news' : null;
+  if (!activeKey) {
+    PILLARS.forEach(function (p) {
+      var u = p.url.replace('https://saralhelp.com', '').replace(/\/+$/, '');
+      if (path === u) activeKey = p.key;
+    });
+  }
+  function mkPillars() {
+    return PILLARS.map(function (p) {
+      var active = p.key === activeKey;
+      return '<a href="' + p.url + '" data-pk="' + p.key + '"' + (active ? ' class="active" aria-current="page"' : '') + '>' + p.label + '</a>';
+    }).join('');
+  }
+  function mkPolicies() {
+    return POLICIES.map(function (p) { return '<a href="' + p.url + '">' + p.label + '</a>'; }).join('');
+  }
+  var nav = $('shPrimaryNav');
+  if (nav) nav.insertAdjacentHTML('beforeend', mkPillars());
+  var drawerPillars = $('shDrawerPillars');
+  if (drawerPillars) drawerPillars.innerHTML = mkPillars();
+  var drawerPolicies = $('shDrawerPolicies');
+  if (drawerPolicies) drawerPolicies.innerHTML = mkPolicies();
+  qsa('[data-sh-pop]').forEach(function (el) { el.innerHTML = mkPolicies(); });
+
+  // Sliding liquid-glass lens under the active pillar.
+  var lens = $('shLens');
+  function syncLens() {
+    if (!nav || !lens) return;
+    var act = nav.querySelector('a.active');
+    if (!act || !act.offsetWidth) { lens.style.width = '0px'; lens.style.opacity = '0'; return; }
+    lens.style.opacity = '1';
+    lens.style.width = act.offsetWidth + 'px';
+    lens.style.transform = 'translateX(' + act.offsetLeft + 'px)';
+  }
+  syncLens();
+  if (window.requestAnimationFrame) requestAnimationFrame(syncLens);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncLens);
+  var resizeTm;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTm);
+    resizeTm = setTimeout(syncLens, 60);
+  });
+
+  // "More" glass popover.
+  function closeMore() {
+    qsa('.sh-lg-header .more-wrap.open').forEach(function (w) {
+      w.classList.remove('open');
+      var b = w.querySelector('[data-sh-more]');
+      if (b) b.setAttribute('aria-expanded', 'false');
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var trig = e.target.closest('[data-sh-more]');
+    if (trig) {
+      e.stopPropagation();
+      var wrap = trig.closest('.more-wrap');
+      var wasOpen = wrap.classList.contains('open');
+      closeMore();
+      if (!wasOpen) {
+        wrap.classList.add('open');
+        trig.setAttribute('aria-expanded', 'true');
+      }
+      return;
+    }
+    if (!e.target.closest('.more-wrap')) closeMore();
+  });
+
+  // Search spotlight: long conic-beam bar over a blurred backdrop (source: code (1).html).
+  var searchBtn = document.querySelector('[data-sh-search]');
+  var searchScrim = $('shSearchScrim');
+  var searchLayer = $('shSearchLayer');
+  var searchInput = $('shSearchInput');
+  var searchCloseBtn = $('shSearchClose');
+  var PLACEHOLDER_LONG = 'Search news, schemes, banks, tax tools...';
+  var PLACEHOLDER_SHORT = 'Search SaralHelp...';
+  function syncSearchPlaceholder() {
+    if (!searchInput) return;
+    searchInput.setAttribute('placeholder', window.innerWidth < 720 ? PLACEHOLDER_SHORT : PLACEHOLDER_LONG);
+  }
+  syncSearchPlaceholder();
+  window.addEventListener('resize', syncSearchPlaceholder);
+  function openSearch() {
+    if (!searchLayer) return;
+    closeMore();
+    searchLayer.hidden = false;
+    if (searchScrim) searchScrim.hidden = false;
+    document.body.classList.add('sh-search-open');
+    if (searchBtn) searchBtn.setAttribute('aria-expanded', 'true');
+    if (searchInput) searchInput.focus();
+  }
+  function closeSearch(restoreFocus) {
+    if (!searchLayer || searchLayer.hidden) return;
+    searchLayer.hidden = true;
+    if (searchScrim) searchScrim.hidden = true;
+    document.body.classList.remove('sh-search-open');
+    if (searchBtn) {
+      searchBtn.setAttribute('aria-expanded', 'false');
+      if (restoreFocus) searchBtn.focus();
+    }
+  }
+  if (searchBtn && searchLayer) {
+    searchBtn.addEventListener('click', function () {
+      if (searchLayer.hidden) openSearch(); else closeSearch(true);
+    });
+  }
+  if (searchScrim) searchScrim.addEventListener('click', function () { closeSearch(true); });
+  if (searchCloseBtn) searchCloseBtn.addEventListener('click', function () { closeSearch(true); });
+
+  // Sign in pill (Google / GitHub icons): auth is not enabled yet — honest toast.
+  var toastEl = $('shToast');
+  var toastTm;
+  function showToast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTm);
+    toastTm = setTimeout(function () { toastEl.classList.remove('show'); }, 2200);
+  }
+  qsa('[data-sh-signin]').forEach(function (b) {
+    b.addEventListener('click', function () { showToast('Reader sign-in is coming soon.'); });
+  });
+
+  // Mobile drawer.
+  var drawer = $('shMobileDrawer');
+  var scrim = $('shDrawerScrim');
+  var openBtn = document.querySelector('[data-sh-open-drawer]');
+  var closeBtn = $('shCloseDrawer');
+  function setDrawer(open, restoreFocus) {
+    if (!drawer) return;
+    drawer.classList.toggle('show', open);
+    if (scrim) scrim.classList.toggle('show', open);
+    drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+    if ('inert' in drawer) drawer.inert = !open;
+    if (openBtn) openBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    document.body.classList.toggle('sh-drawer-open', open);
+    if (open) { if (closeBtn) closeBtn.focus(); }
+    else if (restoreFocus && openBtn) openBtn.focus();
+  }
+  if (drawer) {
+    drawer.setAttribute('aria-hidden', 'true');
+    if ('inert' in drawer) drawer.inert = true;
+  }
+  if (openBtn) openBtn.addEventListener('click', function () { setDrawer(true); });
+  if (closeBtn) closeBtn.addEventListener('click', function () { setDrawer(false, true); });
+  if (scrim) scrim.addEventListener('click', function () { setDrawer(false, true); });
+  if (drawer) {
+    drawer.addEventListener('click', function (e) {
+      if (e.target.closest('a')) setDrawer(false, false);
+    });
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var drawerOpen = drawer && drawer.classList.contains('show');
+    if (drawerOpen) setDrawer(false, true);
+    closeMore();
+    if (searchLayer && !searchLayer.hidden) closeSearch(true);
+  });
+})();
