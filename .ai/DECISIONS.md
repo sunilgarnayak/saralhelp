@@ -178,4 +178,12 @@ Append-only: add new decisions at the bottom with a stable ID. Supersede older e
 - **Verified (headless Chrome, preview):** 1440/768/375/320 - one rendered line each for lines 1-3 at desktop/tablet, no page overflow, no page errors; line 2 switches opinion -> sports -> politics with matching gradient rgb pairs (138,102,66 / 107,79,51 -> 46,128,73 / 30,107,58 -> 94,116,136 / 69,89,107); auto-rotation changes both lines after 4 s; slider ArrowRight under reduced motion and no-GPU changes them too; axe (WCAG tags) 0 violations, 44 passes, `color-contrast` incomplete only for gradient text (checked by hand), the 2 "region" best-practice nodes are the WP skip link and the preview-only demo badge; remaining console errors are the known WP core CORS failures from the localhost preview. Screenshots `shots-live/v9-*.png`.
 - **Status:** Accepted and deployed with D-019 (v3). Live at 1440/375: constants and defaults render from server HTML, the 9 loader requests (`categories` + 8 `posts` with `orderby=date&order=desc`) return 200, and the arc/slider stay hidden until posts exist.
 
-
+## D-021 - News hero copy: "Explained Simply"; vivid per-category animated gradients (2026-12-17)
+- **Request:** replace "India News, in Plain English" with "India News, Explained Simply"; the second line's colours look dull - use dynamic gradients.
+- **Line 1 (constant):** `India News, Explained Simply` - news-page keyword at the front, promise in plain words; stays across every card.
+- **Line 2 gradients:** every category now has a vivid three-stop gradient that flows via the existing `sh-ma-h1-flow` background-position animation (6.5 s, `background-size: 240%`):
+  - light: opinion `#B45309 -> #D97706 -> #92400E`; entertainment `#A16207 -> #B45309 -> #713F12`; civic/politics/international `#1D4ED8 -> #0E7490 -> #1E40AF`; schemes-policy `#1E40AF -> #0B5C8A -> #0C4A6E`; tech-cyber `#0F766E -> #0891B2 -> #0E7490`; sports `#4D7C0F -> #15803D -> #166534`.
+  - dark: amber/gold, sky/cyan, teal and lime sets (`#F59E0B -> #FCD34D -> #FB923C`, `#60A5FA -> #22D3EE -> #38BDF8`, `#2DD4BF -> #22D3EE -> #67E8F9`, `#4ADE80 -> #A3E635 -> #86EFAC`, etc.).
+  - Light stops stay >= 3:1 on the plate (large display text); the darkest stops are 5-8:1. The default line before cards load keeps the brand blue-teal-gold-orange gradient.
+- **Deploy:** assets bumped to `media/site/news-masthead.v4.css|.js` (v3 left immutable), page 15 updated to v4, Cloudflare purged; live verified.
+- **Status:** Accepted and live (v4).

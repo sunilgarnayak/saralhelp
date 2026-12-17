@@ -404,23 +404,24 @@ body:has(.sh-masthead) .is-style-sticky-bottom { display: none !important; }
 :root[data-theme="dark"] .sh-masthead .arc-card[data-cat="schemes-policy"] { --cat: #8FB3D6; }
 :root[data-theme="dark"] .sh-masthead .arc-card[data-cat="tech-cyber"] { --cat: #7FB8BB; }
 :root[data-theme="dark"] .sh-masthead .arc-card[data-cat="sports"] { --cat: #7FC397; }
-/* H1 line 2 takes the same focused category's accent pair (JS sets data-focus on the section). */
-.sh-masthead[data-focus="opinion"],
-.sh-masthead[data-focus="entertainment"] { --h1-grad: linear-gradient(90deg, #8A6642, #6B4F33); }
+/* H1 line 2 takes the focused category's three-stop gradient (JS sets data-focus on the section).
+   Vivid but not neon; every light stop keeps >= 3:1 on the plate (large display text). */
+.sh-masthead[data-focus="opinion"] { --h1-grad: linear-gradient(90deg, #B45309 0%, #D97706 50%, #92400E 100%); }
+.sh-masthead[data-focus="entertainment"] { --h1-grad: linear-gradient(90deg, #A16207 0%, #B45309 52%, #713F12 100%); }
 .sh-masthead[data-focus="india-civic"],
 .sh-masthead[data-focus="politics"],
-.sh-masthead[data-focus="international"] { --h1-grad: linear-gradient(90deg, #5E7488, #45596B); }
-.sh-masthead[data-focus="schemes-policy"] { --h1-grad: linear-gradient(90deg, #2C577F, #1C3F63); }
-.sh-masthead[data-focus="tech-cyber"] { --h1-grad: linear-gradient(90deg, #2F7A7E, #1F5F63); }
-.sh-masthead[data-focus="sports"] { --h1-grad: linear-gradient(90deg, #2E8049, #1E6B3A); }
-:root[data-theme="dark"] .sh-masthead[data-focus="opinion"],
-:root[data-theme="dark"] .sh-masthead[data-focus="entertainment"] { --h1-grad: linear-gradient(90deg, #D8B991, #C2A27E); }
+.sh-masthead[data-focus="international"] { --h1-grad: linear-gradient(90deg, #1D4ED8 0%, #0E7490 55%, #1E40AF 100%); }
+.sh-masthead[data-focus="schemes-policy"] { --h1-grad: linear-gradient(90deg, #1E40AF 0%, #0B5C8A 55%, #0C4A6E 100%); }
+.sh-masthead[data-focus="tech-cyber"] { --h1-grad: linear-gradient(90deg, #0F766E 0%, #0891B2 55%, #0E7490 100%); }
+.sh-masthead[data-focus="sports"] { --h1-grad: linear-gradient(90deg, #4D7C0F 0%, #15803D 55%, #166534 100%); }
+:root[data-theme="dark"] .sh-masthead[data-focus="opinion"] { --h1-grad: linear-gradient(90deg, #F59E0B 0%, #FCD34D 50%, #FB923C 100%); }
+:root[data-theme="dark"] .sh-masthead[data-focus="entertainment"] { --h1-grad: linear-gradient(90deg, #FACC15 0%, #F59E0B 52%, #FDBA74 100%); }
 :root[data-theme="dark"] .sh-masthead[data-focus="india-civic"],
 :root[data-theme="dark"] .sh-masthead[data-focus="politics"],
-:root[data-theme="dark"] .sh-masthead[data-focus="international"] { --h1-grad: linear-gradient(90deg, #C4D2DF, #A3B4C4); }
-:root[data-theme="dark"] .sh-masthead[data-focus="schemes-policy"] { --h1-grad: linear-gradient(90deg, #A9C6E2, #8FB3D6); }
-:root[data-theme="dark"] .sh-masthead[data-focus="tech-cyber"] { --h1-grad: linear-gradient(90deg, #A3D2D4, #7FB8BB); }
-:root[data-theme="dark"] .sh-masthead[data-focus="sports"] { --h1-grad: linear-gradient(90deg, #A8D9B8, #7FC397); }
+:root[data-theme="dark"] .sh-masthead[data-focus="international"] { --h1-grad: linear-gradient(90deg, #60A5FA 0%, #22D3EE 55%, #38BDF8 100%); }
+:root[data-theme="dark"] .sh-masthead[data-focus="schemes-policy"] { --h1-grad: linear-gradient(90deg, #93C5FD 0%, #38BDF8 55%, #7DD3FC 100%); }
+:root[data-theme="dark"] .sh-masthead[data-focus="tech-cyber"] { --h1-grad: linear-gradient(90deg, #2DD4BF 0%, #22D3EE 55%, #67E8F9 100%); }
+:root[data-theme="dark"] .sh-masthead[data-focus="sports"] { --h1-grad: linear-gradient(90deg, #4ADE80 0%, #A3E635 55%, #86EFAC 100%); }
 /* Thin accent rule across the top of the card, as Blueprint §12 theme accents do. */
 .sh-masthead .arc-card::before {
   content: "";
