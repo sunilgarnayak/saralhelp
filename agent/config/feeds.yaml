@@ -1,0 +1,378 @@
+{
+  "_note": "Blueprint §8.1 source registry. feed_url is null until a feed URL is verified and licensed for use; ingest skips null feeds.",
+  "groups": [
+    {
+      "group": "government",
+      "trust": "primary",
+      "sources": [
+        {
+          "name": "PIB",
+          "feed_url": null,
+          "homepage": "https://www.pib.gov.in/"
+        },
+        {
+          "name": "RBI press releases",
+          "feed_url": null,
+          "homepage": "https://www.rbi.org.in/"
+        },
+        {
+          "name": "SEBI",
+          "feed_url": null,
+          "homepage": "https://www.sebi.gov.in/"
+        },
+        {
+          "name": "IRDAI",
+          "feed_url": null,
+          "homepage": "https://irdai.gov.in/"
+        },
+        {
+          "name": "BSE/NSE announcements",
+          "feed_url": null,
+          "homepage": "https://www.bseindia.com/"
+        },
+        {
+          "name": "IMD",
+          "feed_url": null,
+          "homepage": "https://mausam.imd.gov.in/"
+        },
+        {
+          "name": "MEA",
+          "feed_url": null,
+          "homepage": "https://www.mea.gov.in/"
+        },
+        {
+          "name": "India Code",
+          "feed_url": null,
+          "homepage": "https://www.indiacode.nic.in/"
+        },
+        {
+          "name": "e-Gazette",
+          "feed_url": null,
+          "homepage": "https://egazette.gov.in/"
+        },
+        {
+          "name": "Sansad",
+          "feed_url": null,
+          "homepage": "https://sansad.in/"
+        },
+        {
+          "name": "Election Commission",
+          "feed_url": null,
+          "homepage": "https://www.eci.gov.in/"
+        },
+        {
+          "name": "CBIC/CBDT",
+          "feed_url": null,
+          "homepage": "https://www.cbic.gov.in/"
+        }
+      ]
+    },
+    {
+      "group": "national_news",
+      "sources": [
+        {
+          "name": "The Hindu",
+          "feed_url": null,
+          "homepage": "https://www.thehindu.com/"
+        },
+        {
+          "name": "Indian Express",
+          "feed_url": null,
+          "homepage": "https://indianexpress.com/"
+        },
+        {
+          "name": "Hindustan Times",
+          "feed_url": null,
+          "homepage": "https://www.hindustantimes.com/"
+        },
+        {
+          "name": "Times of India",
+          "feed_url": null,
+          "homepage": "https://timesofindia.indiatimes.com/"
+        },
+        {
+          "name": "Mint",
+          "feed_url": null,
+          "homepage": "https://www.livemint.com/"
+        },
+        {
+          "name": "Business Standard",
+          "feed_url": null,
+          "homepage": "https://www.business-standard.com/"
+        },
+        {
+          "name": "BusinessLine",
+          "feed_url": null,
+          "homepage": "https://www.thehindubusinessline.com/"
+        },
+        {
+          "name": "Economic Times",
+          "feed_url": null,
+          "homepage": "https://economictimes.indiatimes.com/"
+        },
+        {
+          "name": "Scroll",
+          "feed_url": null,
+          "homepage": "https://scroll.in/"
+        },
+        {
+          "name": "The Print",
+          "feed_url": null,
+          "homepage": "https://theprint.in/"
+        },
+        {
+          "name": "NDTV",
+          "feed_url": null,
+          "homepage": "https://www.ndtv.com/"
+        },
+        {
+          "name": "DD News",
+          "feed_url": null,
+          "homepage": "https://ddnews.gov.in/"
+        }
+      ]
+    },
+    {
+      "group": "editorials",
+      "sources": [
+        {
+          "name": "The Hindu editorials",
+          "feed_url": null,
+          "homepage": "https://www.thehindu.com/opinion/editorial/"
+        },
+        {
+          "name": "Indian Express editorials",
+          "feed_url": null,
+          "homepage": "https://indianexpress.com/section/opinion/editorials/"
+        },
+        {
+          "name": "Mint views",
+          "feed_url": null,
+          "homepage": "https://www.livemint.com/opinion"
+        },
+        {
+          "name": "BusinessLine editorials",
+          "feed_url": null,
+          "homepage": "https://www.thehindubusinessline.com/opinion/"
+        },
+        {
+          "name": "Hindustan Times editorials",
+          "feed_url": null,
+          "homepage": "https://www.hindustantimes.com/editorials"
+        },
+        {
+          "name": "Project Syndicate",
+          "feed_url": null,
+          "homepage": "https://www.project-syndicate.org/"
+        },
+        {
+          "name": "The Guardian opinion",
+          "feed_url": null,
+          "homepage": "https://www.theguardian.com/commentisfree"
+        },
+        {
+          "name": "NYT opinion",
+          "feed_url": null,
+          "homepage": "https://www.nytimes.com/section/opinion"
+        }
+      ]
+    },
+    {
+      "group": "international",
+      "sources": [
+        {
+          "name": "Reuters",
+          "feed_url": null,
+          "homepage": "https://www.reuters.com/"
+        },
+        {
+          "name": "AP",
+          "feed_url": null,
+          "homepage": "https://apnews.com/"
+        },
+        {
+          "name": "BBC",
+          "feed_url": null,
+          "homepage": "https://www.bbc.com/"
+        },
+        {
+          "name": "Al Jazeera",
+          "feed_url": null,
+          "homepage": "https://www.aljazeera.com/"
+        },
+        {
+          "name": "The Guardian",
+          "feed_url": null,
+          "homepage": "https://www.theguardian.com/"
+        },
+        {
+          "name": "NYT",
+          "feed_url": null,
+          "homepage": "https://www.nytimes.com/"
+        },
+        {
+          "name": "DW",
+          "feed_url": null,
+          "homepage": "https://www.dw.com/"
+        }
+      ]
+    },
+    {
+      "group": "markets",
+      "sources": [
+        {
+          "name": "Moneycontrol",
+          "feed_url": null,
+          "homepage": "https://www.moneycontrol.com/"
+        },
+        {
+          "name": "Mint markets",
+          "feed_url": null,
+          "homepage": "https://www.livemint.com/market"
+        },
+        {
+          "name": "ET Markets",
+          "feed_url": null,
+          "homepage": "https://economictimes.indiatimes.com/markets"
+        },
+        {
+          "name": "BSE/NSE feeds",
+          "feed_url": null,
+          "homepage": "https://www.nseindia.com/"
+        },
+        {
+          "name": "SEBI orders",
+          "feed_url": null,
+          "homepage": "https://www.sebi.gov.in/"
+        }
+      ]
+    },
+    {
+      "group": "tech_cyber",
+      "sources": [
+        {
+          "name": "CERT-In advisories",
+          "feed_url": null,
+          "homepage": "https://www.cert-in.org.in/"
+        },
+        {
+          "name": "I4C / cybercrime.gov.in",
+          "feed_url": null,
+          "homepage": "https://cybercrime.gov.in/"
+        },
+        {
+          "name": "The Hacker News",
+          "feed_url": null,
+          "homepage": "https://thehackernews.com/"
+        },
+        {
+          "name": "BleepingComputer",
+          "feed_url": null,
+          "homepage": "https://www.bleepingcomputer.com/"
+        },
+        {
+          "name": "Medianama",
+          "feed_url": null,
+          "homepage": "https://www.medianama.com/"
+        }
+      ]
+    },
+    {
+      "group": "education_jobs",
+      "sources": [
+        {
+          "name": "UPSC",
+          "feed_url": null,
+          "homepage": "https://upsc.gov.in/"
+        },
+        {
+          "name": "SSC",
+          "feed_url": null,
+          "homepage": "https://ssc.gov.in/"
+        },
+        {
+          "name": "NTA",
+          "feed_url": null,
+          "homepage": "https://nta.ac.in/"
+        },
+        {
+          "name": "UGC",
+          "feed_url": null,
+          "homepage": "https://www.ugc.gov.in/"
+        },
+        {
+          "name": "AICTE",
+          "feed_url": null,
+          "homepage": "https://www.aicte-india.org/"
+        },
+        {
+          "name": "CBSE",
+          "feed_url": null,
+          "homepage": "https://www.cbse.gov.in/"
+        },
+        {
+          "name": "IBPS",
+          "feed_url": null,
+          "homepage": "https://www.ibps.in/"
+        },
+        {
+          "name": "SBI",
+          "feed_url": null,
+          "homepage": "https://sbi.co.in/"
+        },
+        {
+          "name": "RRB/RRC",
+          "feed_url": null,
+          "homepage": "https://www.rrbcdg.gov.in/"
+        },
+        {
+          "name": "Employment News",
+          "feed_url": null,
+          "homepage": "https://www.employmentnews.gov.in/"
+        },
+        {
+          "name": "NCS",
+          "feed_url": null,
+          "homepage": "https://www.ncs.gov.in/"
+        }
+      ]
+    },
+    {
+      "group": "entertainment",
+      "sources": [
+        {
+          "name": "Variety",
+          "feed_url": null,
+          "homepage": "https://variety.com/"
+        },
+        {
+          "name": "Hollywood Reporter",
+          "feed_url": null,
+          "homepage": "https://www.hollywoodreporter.com/"
+        },
+        {
+          "name": "Bollywood Hungama",
+          "feed_url": null,
+          "homepage": "https://www.bollywoodhungama.com/"
+        },
+        {
+          "name": "Filmfare",
+          "feed_url": null,
+          "homepage": "https://www.filmfare.com/"
+        },
+        {
+          "name": "Pinkvilla",
+          "feed_url": null,
+          "homepage": "https://www.pinkvilla.com/"
+        }
+      ]
+    }
+  ],
+  "discovery_apis": [
+    "GDELT DOC 2.0",
+    "GNews",
+    "NewsData.io",
+    "NewsAPI.org",
+    "Currents API"
+  ]
+}

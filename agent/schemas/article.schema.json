@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Article",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "maxLength": 65
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "maxLength": 70
+    },
+    "meta_description": {
+      "type": "string",
+      "maxLength": 155
+    },
+    "primary_keyword": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "secondary_keywords": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 80
+      },
+      "minItems": 3,
+      "maxItems": 6
+    },
+    "direct_answer": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "key_takeaways": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "minItems": 3,
+      "maxItems": 4
+    },
+    "body_sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "heading": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "paragraphs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 800
+            },
+            "minItems": 2,
+            "maxItems": 4
+          }
+        },
+        "required": [
+          "heading",
+          "paragraphs"
+        ]
+      },
+      "minItems": 2,
+      "maxItems": 3
+    },
+    "table_html": {
+      "type": "string",
+      "maxLength": 8000
+    },
+    "svg_diagram_html": {
+      "type": "string",
+      "maxLength": 6000
+    },
+    "citizen_impact": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "linked_tool_label": {
+      "type": "string",
+      "maxLength": 32
+    },
+    "faqs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "a": {
+            "type": "string",
+            "maxLength": 400
+          }
+        },
+        "required": [
+          "q",
+          "a"
+        ]
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "what_is_unconfirmed": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 300
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 40
+      },
+      "minItems": 3,
+      "maxItems": 6
+    },
+    "image_subjects": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+/[a-z0-9-]+$"
+      },
+      "minItems": 0,
+      "maxItems": 3
+    },
+    "image_keywords": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 60
+      },
+      "minItems": 3,
+      "maxItems": 6
+    },
+    "image_sensitive": {
+      "type": "boolean"
+    },
+    "image_alt_hint": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "taxonomy_gap": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "illustration_inputs": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "title",
+    "slug",
+    "meta_description",
+    "primary_keyword",
+    "secondary_keywords",
+    "direct_answer",
+    "key_takeaways",
+    "body_sections",
+    "table_html",
+    "svg_diagram_html",
+    "citizen_impact",
+    "linked_tool_label",
+    "faqs",
+    "what_is_unconfirmed",
+    "tags",
+    "image_subjects",
+    "image_keywords",
+    "image_sensitive",
+    "image_alt_hint"
+  ]
+}

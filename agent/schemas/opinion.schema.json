@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OpinionEditorial",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "maxLength": 68
+    },
+    "meta_description": {
+      "type": "string",
+      "maxLength": 155
+    },
+    "topic_slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "lead_thesis": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "background": {
+      "type": "string",
+      "maxLength": 700
+    },
+    "case_for": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 900
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "counter_view": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 900
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "common_ground": {
+      "type": "string",
+      "maxLength": 700
+    },
+    "tradeoff_table_html": {
+      "type": "string",
+      "maxLength": 8000
+    },
+    "what_to_watch": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 300
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "verdict": {
+      "type": "string",
+      "maxLength": 600
+    },
+    "sources_consulted": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https://"
+          },
+          "viewpoint": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "name",
+          "url",
+          "viewpoint"
+        ]
+      }
+    },
+    "neutrality_self_check": {
+      "type": "object",
+      "properties": {
+        "both_sides_equal_length": {
+          "type": "boolean"
+        },
+        "any_party_praised_or_blamed": {
+          "type": "boolean"
+        },
+        "unsourced_numbers": {
+          "type": "boolean"
+        },
+        "one_sided_adjectives_found": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 80
+          }
+        }
+      },
+      "required": [
+        "both_sides_equal_length",
+        "any_party_praised_or_blamed",
+        "unsourced_numbers",
+        "one_sided_adjectives_found"
+      ]
+    }
+  },
+  "required": [
+    "title",
+    "meta_description",
+    "topic_slug",
+    "lead_thesis",
+    "background",
+    "case_for",
+    "counter_view",
+    "common_ground",
+    "tradeoff_table_html",
+    "what_to_watch",
+    "verdict",
+    "sources_consulted",
+    "neutrality_self_check"
+  ]
+}

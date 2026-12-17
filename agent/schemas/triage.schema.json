@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TriageItem",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "category_slug": {
+      "type": "string",
+      "enum": [
+        "top-stories",
+        "opinion",
+        "india-civic",
+        "politics",
+        "schemes-policy",
+        "stock-market",
+        "company-news",
+        "mf-insurance",
+        "finance-tax",
+        "education-jobs",
+        "tech-cyber",
+        "international",
+        "entertainment",
+        "horoscope-panchang",
+        "travel-weather"
+      ]
+    },
+    "importance": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "citizen_impact": {
+      "type": "string",
+      "enum": [
+        "none",
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "ymyl": {
+      "type": "string",
+      "enum": [
+        "none",
+        "finance",
+        "tax",
+        "insurance",
+        "health",
+        "legal",
+        "safety"
+      ]
+    },
+    "linked_tool_slug": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "/finance/#tax-studio",
+        "/finance/#dpr-builder",
+        "/finance/#statement-builder",
+        "/finance/#mf-compare",
+        "/finance/#fd-loan",
+        "/schemes/",
+        "/education/",
+        "/local/",
+        "/travel/",
+        null
+      ]
+    },
+    "paywalled": {
+      "type": "boolean"
+    },
+    "publish_mode": {
+      "type": "string",
+      "enum": [
+        "full_article",
+        "card_only",
+        "skip"
+      ]
+    },
+    "risk_flags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "unverified",
+          "rumour",
+          "communal-sensitive",
+          "minor-involved",
+          "graphic",
+          "defamation-risk",
+          "election-model-code",
+          "court-sub-judice",
+          "medical-claim",
+          "stock-tip"
+        ]
+      }
+    },
+    "is_opinion_source": {
+      "type": "boolean"
+    },
+    "one_line_reason": {
+      "type": "string",
+      "maxLength": 160
+    }
+  },
+  "required": [
+    "id",
+    "category_slug",
+    "importance",
+    "citizen_impact",
+    "ymyl",
+    "linked_tool_slug",
+    "paywalled",
+    "publish_mode",
+    "risk_flags",
+    "one_line_reason"
+  ]
+}

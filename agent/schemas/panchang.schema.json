@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MicroUpdate",
+  "type": "object",
+  "properties": {
+    "updated_at": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    },
+    "stale": {
+      "type": "boolean"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "maxLength": 10
+          },
+          "tithi": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "paksha": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "nakshatra": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "yoga": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "karana": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "sunrise": {
+            "type": "string",
+            "maxLength": 10
+          },
+          "sunset": {
+            "type": "string",
+            "maxLength": 10
+          },
+          "rahu_kaal": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "abhijit_muhurat": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "festival": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 80
+            }
+          }
+        },
+        "required": [
+          "date",
+          "tithi",
+          "paksha",
+          "nakshatra",
+          "yoga",
+          "karana",
+          "sunrise",
+          "sunset",
+          "rahu_kaal",
+          "abhijit_muhurat",
+          "festival"
+        ]
+      }
+    }
+  },
+  "required": [
+    "updated_at",
+    "source",
+    "stale",
+    "data"
+  ]
+}

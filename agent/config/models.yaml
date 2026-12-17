@@ -1,0 +1,73 @@
+{
+  "nim_base": "https://integrate.api.nvidia.com/v1",
+  "keys": "NVIDIA_KEY_1..6 (thread-safe round-robin; see Blueprint §3)",
+  "limits": {
+    "attempts_per_task": 6,
+    "concurrency": 6,
+    "timeouts_seconds": {
+      "triage": 20,
+      "embeddings": 15,
+      "articles": 60,
+      "editorial": 60,
+      "safety": 25
+    }
+  },
+  "routing": {
+    "triage": {
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "fallbacks": [
+        "minimaxai/minimax-m3.1-flash",
+        "inkling-2-mini",
+        "laguna-xs-2.1"
+      ],
+      "temperature": 0.1,
+      "json_only": true
+    },
+    "cluster": {
+      "model": "nvidia/nemotron-3.5-embed-1b",
+      "dims": 2048,
+      "fallback_model": "nvidia/nemotron-3.5-embed-8b",
+      "fallback_dims": 4096,
+      "merge_cosine": 0.84,
+      "window_hours": 48,
+      "then": "title-token Jaccard"
+    },
+    "article": {
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "fallbacks": [
+        "stepfun-ai/step-5-preview",
+        "nvidia/nemotron-3.5-nano-omni-30b-a3b-reasoning"
+      ],
+      "temperature": 0.3,
+      "max_tokens": 3500,
+      "json_only": true
+    },
+    "opinion": {
+      "model": "nvidia/nemotron-3.5-nano-omni-30b-a3b-reasoning",
+      "fallbacks": [
+        "nvidia/nemotron-3-ultra-550b-a55b",
+        "stepfun-ai/step-5-preview"
+      ],
+      "temperature": 0.4
+    },
+    "visual": {
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "fallbacks": [
+        "ising-calibration-1.5-31b",
+        "rule-based"
+      ]
+    },
+    "safety": {
+      "model": "nvidia/llama-3.1-nemotron-safety-guard-8b-v3"
+    },
+    "micro": {
+      "model": "stepfun-ai/step-5-preview",
+      "fallbacks": [
+        "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "minimaxai/minimax-m3.1-flash",
+        "inkling-2-small"
+      ],
+      "temperature": 0
+    }
+  }
+}

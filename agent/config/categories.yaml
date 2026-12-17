@@ -1,0 +1,115 @@
+{
+  "timezone": "Asia/Kolkata",
+  "categories": [
+    {
+      "slug": "top-stories",
+      "label": "Top Stories",
+      "default_tool": null,
+      "theme": "civic-slate"
+    },
+    {
+      "slug": "opinion",
+      "label": "Opinion & Editorial",
+      "default_tool": null,
+      "theme": "editorial-umber",
+      "max_per_day_ist": 1
+    },
+    {
+      "slug": "india-civic",
+      "label": "India & Civic",
+      "default_tool": "/local/",
+      "theme": "civic-slate"
+    },
+    {
+      "slug": "politics",
+      "label": "Politics",
+      "default_tool": "/schemes/",
+      "theme": "civic-slate"
+    },
+    {
+      "slug": "schemes-policy",
+      "label": "Schemes & Policy",
+      "default_tool": "/schemes/",
+      "theme": "policy-navy"
+    },
+    {
+      "slug": "stock-market",
+      "label": "Stock Market",
+      "default_tool": "/finance/#statement-builder",
+      "theme": "market-green",
+      "ymyl": "finance"
+    },
+    {
+      "slug": "company-news",
+      "label": "Company News",
+      "default_tool": "/finance/#statement-builder",
+      "theme": "market-green",
+      "ymyl": "finance"
+    },
+    {
+      "slug": "mf-insurance",
+      "label": "Mutual Funds & Insurance",
+      "default_tool": "/finance/#mf-compare",
+      "theme": "market-green",
+      "ymyl": "finance"
+    },
+    {
+      "slug": "finance-tax",
+      "label": "Personal Finance & Tax",
+      "default_tool": "/finance/#tax-studio",
+      "theme": "policy-navy",
+      "ymyl": "tax"
+    },
+    {
+      "slug": "education-jobs",
+      "label": "Education & Jobs",
+      "default_tool": "/education/",
+      "theme": "policy-navy"
+    },
+    {
+      "slug": "tech-cyber",
+      "label": "Tech & Cyber Safety",
+      "default_tool": "/local/",
+      "theme": "civic-slate"
+    },
+    {
+      "slug": "international",
+      "label": "International",
+      "default_tool": "/local/",
+      "theme": "civic-slate"
+    },
+    {
+      "slug": "entertainment",
+      "label": "Celebrity & Entertainment",
+      "default_tool": null,
+      "theme": "editorial-umber",
+      "word_range": [
+        400,
+        600
+      ]
+    },
+    {
+      "slug": "horoscope-panchang",
+      "label": "Horoscope & Panchang",
+      "default_tool": "/local/",
+      "theme": "editorial-umber"
+    },
+    {
+      "slug": "travel-weather",
+      "label": "Travel & Weather",
+      "default_tool": "/travel/",
+      "theme": "rail-teal"
+    }
+  ],
+  "allowed_tools": [
+    "/finance/#tax-studio",
+    "/finance/#dpr-builder",
+    "/finance/#statement-builder",
+    "/finance/#mf-compare",
+    "/finance/#fd-loan",
+    "/schemes/",
+    "/education/",
+    "/local/",
+    "/travel/"
+  ]
+}

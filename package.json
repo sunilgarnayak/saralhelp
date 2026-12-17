@@ -10,7 +10,9 @@
     "images:plan": "node agent/images/plan-batch.mjs",
     "images:ingest": "node agent/images/catalogue.mjs ingest-batch",
     "images:on-demand": "node agent/images/on-demand.mjs",
-    "images:selftest": "node agent/images/on-demand.mjs --self-test"
+    "images:selftest": "node agent/images/on-demand.mjs --self-test",
+    "pipeline:run": "node agent/run.mjs",
+    "publish:draft": "node agent/publish/publish.mjs"
   },
   "license": "UNLICENSED",
   "dependencies": {

@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MicroUpdate",
+  "type": "object",
+  "properties": {
+    "updated_at": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    },
+    "stale": {
+      "type": "boolean"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "district": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lon": {
+            "type": "number"
+          },
+          "temp_c": {
+            "type": "number"
+          },
+          "feels_like_c": {
+            "type": "number"
+          },
+          "humidity_pct": {
+            "type": "number"
+          },
+          "wind_kmph": {
+            "type": "number"
+          },
+          "condition_code": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "condition_text": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "rain_probability_pct": {
+            "type": "number"
+          },
+          "aqi_us": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "aqi_band": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "forecast_3day": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "maxLength": 10
+                },
+                "min_c": {
+                  "type": "number"
+                },
+                "max_c": {
+                  "type": "number"
+                },
+                "rain_mm": {
+                  "type": "number"
+                },
+                "condition": {
+                  "type": "string",
+                  "maxLength": 80
+                }
+              },
+              "required": [
+                "date",
+                "min_c",
+                "max_c",
+                "rain_mm",
+                "condition"
+              ]
+            }
+          },
+          "imd_alert": {
+            "type": "object",
+            "properties": {
+              "level": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 400
+              },
+              "valid_till": {
+                "type": "string",
+                "maxLength": 40
+              }
+            },
+            "required": [
+              "level",
+              "text",
+              "valid_till"
+            ]
+          }
+        },
+        "required": [
+          "state",
+          "district",
+          "lat",
+          "lon",
+          "temp_c",
+          "humidity_pct",
+          "wind_kmph",
+          "condition_text",
+          "forecast_3day",
+          "imd_alert"
+        ]
+      }
+    }
+  },
+  "required": [
+    "updated_at",
+    "source",
+    "stale",
+    "data"
+  ]
+}

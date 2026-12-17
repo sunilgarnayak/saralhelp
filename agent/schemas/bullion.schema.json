@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MicroUpdate",
+  "type": "object",
+  "properties": {
+    "updated_at": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    },
+    "stale": {
+      "type": "boolean"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "gold_24k_per_10g": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "gold_22k_per_10g": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "silver_per_kg": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "session": {
+            "type": "string",
+            "enum": [
+              "midday",
+              "evening",
+              "national"
+            ]
+          }
+        },
+        "required": [
+          "city",
+          "gold_24k_per_10g",
+          "gold_22k_per_10g",
+          "silver_per_kg",
+          "session"
+        ]
+      }
+    }
+  },
+  "required": [
+    "updated_at",
+    "source",
+    "stale",
+    "data"
+  ]
+}

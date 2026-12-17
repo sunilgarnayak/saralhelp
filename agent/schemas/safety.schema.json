@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SafetyReview",
+  "type": "object",
+  "properties": {
+    "numeric_check": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "claim": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "found_in_sources": {
+            "type": "boolean"
+          },
+          "source_value": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "claim",
+          "found_in_sources",
+          "source_value"
+        ]
+      }
+    },
+    "unsupported_claims": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 400
+      }
+    },
+    "plagiarism_risk": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "tone_issues": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 200
+      }
+    },
+    "ymyl_ok": {
+      "type": "boolean"
+    },
+    "ymyl_issues": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 200
+      }
+    },
+    "sensitive_flags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "communal",
+          "minor",
+          "graphic",
+          "defamation",
+          "sub-judice",
+          "election-conduct",
+          "medical-claim",
+          "self-harm"
+        ]
+      }
+    },
+    "layout_issues": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 200
+      }
+    },
+    "decision": {
+      "type": "string",
+      "enum": [
+        "publish",
+        "regenerate",
+        "quarantine"
+      ]
+    },
+    "fix_instructions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 300
+      }
+    }
+  },
+  "required": [
+    "numeric_check",
+    "unsupported_claims",
+    "plagiarism_risk",
+    "tone_issues",
+    "ymyl_ok",
+    "ymyl_issues",
+    "sensitive_flags",
+    "layout_issues",
+    "decision",
+    "fix_instructions"
+  ]
+}

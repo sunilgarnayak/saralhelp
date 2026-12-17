@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MicroUpdate",
+  "type": "object",
+  "properties": {
+    "updated_at": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    },
+    "stale": {
+      "type": "boolean"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "petrol_per_litre": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "diesel_per_litre": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "cng_per_kg": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "lpg_14_2kg_domestic": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "lpg_19kg_commercial": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "change_vs_prev": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "state",
+          "city",
+          "petrol_per_litre",
+          "diesel_per_litre"
+        ]
+      }
+    }
+  },
+  "required": [
+    "updated_at",
+    "source",
+    "stale",
+    "data"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MicroUpdate",
+  "type": "object",
+  "properties": {
+    "updated_at": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    },
+    "stale": {
+      "type": "boolean"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "district": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "market": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "commodity": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "variety": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "grade": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "arrival_date": {
+            "type": "string",
+            "maxLength": 10
+          },
+          "min_price": {
+            "type": "number"
+          },
+          "max_price": {
+            "type": "number"
+          },
+          "modal_price": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 20
+          }
+        },
+        "required": [
+          "state",
+          "district",
+          "market",
+          "commodity",
+          "arrival_date",
+          "min_price",
+          "max_price",
+          "modal_price",
+          "unit"
+        ]
+      }
+    }
+  },
+  "required": [
+    "updated_at",
+    "source",
+    "stale",
+    "data"
+  ]
+}

@@ -1,0 +1,134 @@
+// Stage 8: Render article HTML from the Blueprint template, publish to WordPress REST, attach featured media,
+// update fast feeds and map cluster->post (Blueprint §4.2 Step 8, §5, §13.7).
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { REPO_ROOT } from '../lib/env.mjs';
+import { loadConfig } from '../lib/config.mjs';
+import { readState, writeState, istNow } from '../lib/state.mjs';
+import { wpConfig, wpAuthHeader, uploadWpMedia, setFeaturedMedia } from './wp-media.mjs';
+
+const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const strip = (s) => String(s ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+
+export function buildJsonLd(d) {
+  const base = (wpConfig().base || 'https://saralhelp.com').replace(/\/+$/, '');
+  const canonical = `${base}/news/${d.category_slug}/${d.slug}/`;
+  const categoryLabel = d.category_label || loadConfig('categories').categories.find((c) => c.slug === d.category_slug)?.label || 'News';
+  const logoUrl = readState('site-assets.json', {}).publisher_logo_url || `${base}/wp-content/uploads/saralhelp-publisher-logo.png`;
+  const isOpinion = d.category_slug === 'opinion';
+  const articleType = isOpinion ? ['AnalysisNewsArticle', 'NewsArticle'] : 'NewsArticle';
+  const graph = [
+    { '@type': articleType, '@id': canonical + '#article', headline: d.title, description: d.meta_description, datePublished: d.publish_date_ist || istNow(), dateModified: d.updated_ist || d.publish_date_ist || istNow(), author: { '@type': 'Organization', name: 'SaralHelp Newsroom', url: base }, publisher: { '@type': 'Organization', name: 'SaralHelp', logo: { '@type': 'ImageObject', url: logoUrl } }, mainEntityOfPage: { '@type': 'WebPage', '@id': canonical }, image: (d.hero_image ? [d.hero_image.url_og || d.hero_image.url_hero].filter(Boolean) : [`${base}/wp-content/uploads/saralhelp-social-card.jpg`]), isBasedOn: (d.sources || []).map((s) => s.url), articleSection: categoryLabel, inLanguage: 'en-IN', ...(isOpinion ? { articleSection: 'Opinion' } : {}) },
+  ];
+  if (Array.isArray(d.faqs) && d.faqs.length) graph.push({ '@type': 'FAQPage', '@id': canonical + '#faq', mainEntity: d.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
+  graph.push({ '@type': 'BreadcrumbList', '@id': canonical + '#breadcrumb', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: `${base}/` }, { '@type': 'ListItem', position: 2, name: 'News', item: `${base}/news/` }, { '@type': 'ListItem', position: 3, name: categoryLabel, item: `${base}/news/${d.category_slug}/` }, { '@type': 'ListItem', position: 4, name: d.title, item: canonical }] });
+  return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/<\//g, '<\\/');
+}
+
+export function renderArticleHtml(d) {
+  let tpl = readFileSync(join(REPO_ROOT, 'wp', 'article-template.html'), 'utf8');
+  const cat = loadConfig('categories').categories.find((c) => c.slug === d.category_slug) || {};
+  const categoryLabel = esc(d.category_label || cat.label || 'News');
+  const faqHtml = (d.faqs || []).map((f) => `<details class="sh-faq-item"><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('\n');
+  const sourcesHtml = (d.sources || []).map((s) => `<a href="${esc(s.url)}" rel="noopener nofollow" target="_blank">${esc(s.name)}</a>`).join(', ');
+  const sec = d.body_sections || [];
+  const s2 = sec[0] || { heading: '', paragraphs: [] }, s3 = sec[1] || { heading: '', paragraphs: [] };
+  const extra = sec.slice(2).map((s) => `<h2>${esc(s.heading)}</h2>\n${(s.paragraphs || []).map((p) => `<p>${esc(p)}</p>`).join('\n')}`).join('\n');
+  const d2 = d.direct_answer || '';
+  const hero = d.hero_image && d.hero_image.url_hero ? `<figure class="sh-hero">\n<img src="${esc(d.hero_image.url_hero)}" width="1600" height="900" alt="${esc(d.hero_image.alt || '')}" fetchpriority="high" decoding="async" srcset="${esc(d.hero_image.url_thumb)} 400w, ${esc(d.hero_image.url_hero)} 1600w" sizes="(max-width: 720px) 100vw, 720px">\n<figcaption>${esc(d.hero_image.caption || 'Illustration (AI-generated)')}</figcaption>\n</figure>\n` : '';
+  tpl = tpl.replace('<nav class="sh-crumbs"', hero + '<nav class="sh-crumbs"');
+  const map = {
+    CATEGORY_SLUG: esc(d.category_slug), CLUSTER_ID: esc(d.cluster_id), CATEGORY_LABEL: categoryLabel, PUBLISHED_IST: esc(d.publish_date_ist || istNow()), UPDATED_LINE_OR_EMPTY: esc(d.updated_line || ''),
+    DIRECT_ANSWER_45_TO_60_WORDS: esc(d2),
+    TAKEAWAY_1: esc((d.key_takeaways || [])[0] || ''), TAKEAWAY_2: esc((d.key_takeaways || [])[1] || ''), TAKEAWAY_3: esc((d.key_takeaways || [])[2] || ''),
+    SECTION_2_HEADING: esc(s2.heading), SECTION_2_PROSE: (s2.paragraphs || []).map((p) => `<p>${esc(p)}</p>`).join('\n'),
+    COMPARISON_TABLE_HTML: d.table_html || '', SECTION_3_HEADING: esc(s3.heading), SECTION_3_PROSE: (s3.paragraphs || []).map((p) => `<p>${esc(p)}</p>`).join('\n'),
+    INLINE_SVG_DIAGRAM: d.svg_diagram_html || '', CITIZEN_IMPACT_COPY: esc(d.citizen_impact || ''),
+    LINKED_TOOL_URL: esc(d.linked_tool_slug || ''), LINKED_TOOL_LABEL: esc(d.linked_tool_label || ''),
+    FAQ_ITEMS_HTML: faqHtml, YMYL_DISCLAIMER_OR_EMPTY: esc(d.disclaimer || ''), ATTRIBUTED_ORIGINAL_SOURCES: sourcesHtml, JSON_LD_SCHEMA: buildJsonLd(d),
+  };
+  for (const [k, v] of Object.entries(map)) tpl = tpl.replaceAll(`{{${k}}}`, v);
+  if (extra) tpl = tpl.replace('  <div class="sh-impact-card">', extra + '\n\n  <div class="sh-impact-card">');
+  const left = tpl.match(/\{\{[A-Z0-9_]+\}\}/g);
+  if (left) throw new Error('unfilled template placeholders: ' + [...new Set(left)].join(', '));
+  return tpl;
+}
+
+async function wpApi(path, { method = 'GET', body, headers = {}, base, auth }) {
+  const res = await fetch(`${base}${path}`, { method, headers: { authorization: auth, accept: 'application/json', ...(body instanceof FormData ? {} : { 'content-type': 'application/json' }), ...headers }, body: body instanceof FormData ? body : body ? JSON.stringify(body) : undefined });
+  const text = await res.text(); let json = null; try { json = JSON.parse(text); } catch {}
+  if (!res.ok) throw new Error(`WP ${method} ${path} -> ${res.status} ${(json?.message || text).slice(0, 200)}`);
+  return json;
+}
+
+async function ensureCategory(cfg, auth, cat) {
+  const cache = readState('wp-categories.json', {});
+  if (cache[cat.slug]) return cache[cat.slug];
+  const q = await wpApi(`/wp-json/wp/v2/categories?slug=${encodeURIComponent(cat.slug)}`, { base: cfg.base, auth });
+  let id = Array.isArray(q) && q[0]?.id;
+  if (!id) { const created = await wpApi('/wp-json/wp/v2/categories', { method: 'POST', body: { name: cat.name || cat.label || cat.slug, slug: cat.slug }, base: cfg.base, auth }); id = created.id; }
+  cache[cat.slug] = id; writeState('wp-categories.json', cache); return id;
+}
+
+export async function publishDraft(draftPath, opts = {}) {
+  const d = JSON.parse(readFileSync(draftPath, 'utf8'));
+  d.category_label = d.category_label || loadConfig('categories').categories.find((c) => c.slug === d.category_slug)?.label || 'News';
+  const imgPath = draftPath.replace(/\.json$/i, '.image.json');
+  if (existsSync(imgPath)) { try { const img = JSON.parse(readFileSync(imgPath, 'utf8')); if (img.hero_image) d.hero_image = img.hero_image; } catch {} }
+  const html = renderArticleHtml(d);
+  if (opts.dryRun) {
+    const outDir = join(REPO_ROOT, 'state', 'publish-preview'); mkdirSync(outDir, { recursive: true });
+    const out = join(outDir, `${d.slug}.html`); writeFileSync(out, `<!doctype html><meta charset="utf-8"><title>${esc(d.title)}</title>\n${html}\n`, 'utf8');
+    return { ok: true, dry_run: true, html: out, slug: d.slug };
+  }
+  const cfg = wpConfig(); const auth = wpAuthHeader(cfg);
+  const cats = await wpApi('/wp-json/wp/v2/categories?slug=' + encodeURIComponent(d.category_slug), { base: cfg.base, auth });
+  let catId = Array.isArray(cats) && cats[0]?.id;
+  if (!catId) catId = await ensureCategory(cfg, auth, { slug: d.category_slug, name: d.category_label, label: d.category_label });
+  const postBody = { title: d.title, slug: d.slug, excerpt: d.meta_description || strip(d.direct_answer).slice(0, 180), content: html, status: opts.status || process.env.WP_PUBLISH_STATUS || 'publish', categories: [catId] };
+  let post = await wpApi('/wp-json/wp/v2/posts', { method: 'POST', body: postBody, base: cfg.base, auth });
+  let mediaId = null;
+  if (d.hero_image && d.hero_image.url_hero) {
+    try {
+      const r = await fetch(d.hero_image.url_hero, { signal: AbortSignal.timeout(30000) });
+      if (r.ok) {
+        const buf = Buffer.from(await r.arrayBuffer());
+        const ext = /\.webp$/i.test(d.hero_image.url_hero) ? '.webp' : /\.png$/i.test(d.hero_image.url_hero) ? '.png' : '.jpg';
+        const media = await uploadWpMedia({ buffer: buf, filename: `${d.slug}--hero${ext}`, title: d.title, alt: d.hero_image.alt || '', caption: d.hero_image.caption || 'Illustration (AI-generated)' });
+        mediaId = media.id;
+        await setFeaturedMedia({ postId: post.id, mediaId: media.id });
+      }
+    } catch (e) { console.error('WARN featured media failed:', String(e.message || e).slice(0, 160)); }
+  }
+  d.wp_post_id = post.id; d.hero_image = d.hero_image || null; d.hero_media_id = mediaId; d.status = 'published'; d.publish_date_ist = d.publish_date_ist || istNow();
+  writeFileSync(draftPath, JSON.stringify(d, null, 2) + '\n', 'utf8');
+  // cluster mapping + seen URLs
+  const cs = readState('clusters.json', { clusters: [] });
+  const cl = (cs.clusters || []).find((c) => c.cluster_id === d.cluster_id);
+  if (cl) { cl.post_id = post.id; cl.status = 'published'; cl.url = post.link; cl.draft_slug = d.slug; writeState('clusters.json', cs); for (const m of cl.members || []) if (m.url) { const seen = readState('seen-urls.json', { urls: [] }); if (!seen.urls.includes(m.url)) seen.urls.push(m.url); writeState('seen-urls.json', seen); } }
+  // fast feeds (data/news-pulse.json + data/news/<category>.json)
+  const card = d.card || {};
+  const item = { id: d.cluster_id, category: d.category_slug, headline_seo: card.headline_seo || d.title, dek: card.dek || (d.meta_description || ''), tag: card.tag || '', theme: d.theme || 'civic-slate', svg: card.svg_spark_or_badge || '', tool: d.linked_tool_slug || card.linked_tool_slug || null, url: post.link, published_at: d.publish_date_ist, freshness_label: card.freshness_label || 'Today' };
+  const feedPath = join(REPO_ROOT, 'data', 'news-pulse.json');
+  const feed = existsSync(feedPath) ? JSON.parse(readFileSync(feedPath, 'utf8')) : { generated_at: null, items: [] };
+  feed.items = [item, ...(feed.items || []).filter((x) => x.id !== item.id)].slice(0, 60); feed.generated_at = istNow(); mkdirSync(dirname(feedPath), { recursive: true }); writeFileSync(feedPath, JSON.stringify(feed, null, 2) + '\n', 'utf8');
+  const catPath = join(REPO_ROOT, 'data', 'news', `${d.category_slug}.json`); mkdirSync(dirname(catPath), { recursive: true });
+  const cf = existsSync(catPath) ? JSON.parse(readFileSync(catPath, 'utf8')) : { category: d.category_slug, generated_at: null, items: [] };
+  cf.items = [item, ...(cf.items || []).filter((x) => x.id !== item.id)].slice(0, 60); cf.generated_at = istNow(); writeFileSync(catPath, JSON.stringify(cf, null, 2) + '\n', 'utf8');
+  return { ok: true, post_id: post.id, link: post.link, slug: d.slug, featured_media: mediaId };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const args = process.argv.slice(2);
+  const dryRun = args.includes('--dry-run');
+  const files = args.filter((a) => !a.startsWith('--'));
+  if (!files.length) { console.error('usage: node agent/publish/publish.mjs [--dry-run] <draft.json> [...]'); process.exit(2); }
+  const results = [];
+  for (const f of files) {
+    try { results.push({ file: f, ...(await publishDraft(f, { dryRun })) }); }
+    catch (e) { results.push({ file: f, ok: false, error: String(e.message || e).slice(0, 300) }); }
+  }
+  console.log(JSON.stringify(results, null, 2));
+  process.exit(results.some((r) => r.ok === false) ? 1 : 0);
+}

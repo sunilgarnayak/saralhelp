@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MicroUpdate",
+  "type": "object",
+  "properties": {
+    "updated_at": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    },
+    "stale": {
+      "type": "boolean"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "sign_en": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "sign_sa": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "date_range": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "mood": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "lucky_colour": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "lucky_number": {
+            "type": "integer"
+          },
+          "focus_area": {
+            "type": "string",
+            "enum": [
+              "Career",
+              "Money",
+              "Relationships",
+              "Health habits",
+              "Learning",
+              "Travel",
+              "Family"
+            ]
+          }
+        },
+        "required": [
+          "sign_en",
+          "sign_sa",
+          "date_range",
+          "summary",
+          "mood",
+          "lucky_colour",
+          "lucky_number",
+          "focus_area"
+        ]
+      }
+    }
+  },
+  "required": [
+    "updated_at",
+    "source",
+    "stale",
+    "data"
+  ]
+}

@@ -1,0 +1,2 @@
+{{SHARED_PREAMBLE}}
+You receive the PUBLISHED article JSON and NEW facts from the same cluster. Return a JSON patch: {updated_sections:[{path, new_content}], new_direct_answer|null, update_line:"Updated 17 Dec 2026, 6:30 PM IST: <one sentence on what changed>", correction:bool, corrected_text|null}. Change only what the new facts affect. Do not rewrite unchanged text. If a prior statement is now known to be wrong, set correction=true and state it plainly.

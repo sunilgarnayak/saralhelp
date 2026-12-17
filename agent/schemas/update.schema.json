@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ArticlePatch",
+  "type": "object",
+  "properties": {
+    "updated_sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "new_content": {
+            "type": "string",
+            "maxLength": 6000
+          }
+        },
+        "required": [
+          "path",
+          "new_content"
+        ]
+      }
+    },
+    "new_direct_answer": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 500
+    },
+    "update_line": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "correction": {
+      "type": "boolean"
+    },
+    "corrected_text": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "updated_sections",
+    "new_direct_answer",
+    "update_line",
+    "correction",
+    "corrected_text"
+  ]
+}

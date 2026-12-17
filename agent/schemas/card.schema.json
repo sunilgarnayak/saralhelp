@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NewsCard",
+  "type": "object",
+  "properties": {
+    "headline_seo": {
+      "type": "string",
+      "maxLength": 65
+    },
+    "dek": {
+      "type": "string",
+      "maxLength": 130
+    },
+    "tag": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "card_visual_theme": {
+      "type": "string",
+      "enum": [
+        "civic-slate",
+        "market-green",
+        "bullion-ochre",
+        "policy-navy",
+        "editorial-umber",
+        "rail-teal"
+      ]
+    },
+    "svg_spark_or_badge": {
+      "type": "string",
+      "maxLength": 2500
+    },
+    "linked_tool_slug": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "/finance/#tax-studio",
+        "/finance/#dpr-builder",
+        "/finance/#statement-builder",
+        "/finance/#mf-compare",
+        "/finance/#fd-loan",
+        "/schemes/",
+        "/education/",
+        "/local/",
+        "/travel/",
+        null
+      ]
+    },
+    "freshness_label": {
+      "type": "string",
+      "enum": [
+        "Breaking",
+        "Today",
+        "Update",
+        "Explainer"
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https://"
+          }
+        },
+        "required": [
+          "name",
+          "url"
+        ]
+      },
+      "minItems": 1
+    },
+    "alt_text": {
+      "type": "string",
+      "maxLength": 100
+    }
+  },
+  "required": [
+    "headline_seo",
+    "dek",
+    "tag",
+    "card_visual_theme",
+    "svg_spark_or_badge",
+    "linked_tool_slug",
+    "freshness_label",
+    "sources",
+    "alt_text"
+  ]
+}
