@@ -5,8 +5,9 @@
   --fin-accent: #1E6B3A; /* market-green (categories.yaml) */
   --fin-accent-ink: #14532D;
   --h1-grad: linear-gradient(90deg, #1E6B3A 0%, #0F766E 45%, #0B5C8A 100%);
-  /* user-supplied bull/chart art (Gemini marks cropped off bottom strip), 1280x600 WebP behind the plate veil */
-  --art-url: url("https://saralhelp.com/media/site/finance-art.v1.webp");
+  /* user-supplied bull/chart animation (Gemini marks cropped off bottom strip) behind the plate veil;
+     static frame remains the prefers-reduced-motion fallback below */
+  --art-url: url("https://saralhelp.com/media/site/finance-art-anim.v1.webp");
 }
 html[data-theme="dark"] .sh-masthead.sh-finance-masthead {
   --fin-accent: #7FC397;
@@ -21,3 +22,6 @@ html[data-theme="dark"] .sh-masthead.sh-finance-masthead {
 .fin-topics { margin: 22px 0 4px; display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: center; }
 .fin-topics a { color: var(--fin-accent-ink); font-size: 14px; font-weight: 600; text-underline-offset: 3px; }
 .fin-topics a:focus-visible { outline: 3px solid var(--accent, #0B5FFF); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .sh-masthead.sh-finance-masthead { --art-url: url("https://saralhelp.com/media/site/finance-art.v1.webp"); }
+}
