@@ -11,6 +11,7 @@ export const FLUX_WIDTH = 1280;
 export const FLUX_HEIGHT = 720;
 const MAX_PROMPT = 2000;
 const KEY_NUMS = [1, 2, 3, 4, 5, 6];
+const IMAGE_KEY_NUMS = [1, 2, 3, 4, 5, 6]; // dedicated image keys NVIDIA_IMAGE_KEY_1..2 (up to 6 supported)
 const BACKOFF_BASE = [2000, 4000, 8000, 16000]; // ms, attempt 1..4+ (cap at 16s)
 const TIMEOUT_MS = 120000;
 export const KEY_STATE_PATH = join(REPO_ROOT, 'state', 'nvidia-image-keys.json');
@@ -27,6 +28,8 @@ export function validateFluxRequest({ prompt, width = FLUX_WIDTH, height = FLUX_
 
 export function imageKeys() {
   loadEnv();
+  const dedicated = IMAGE_KEY_NUMS.map((n) => ({ n, key: process.env[`NVIDIA_IMAGE_KEY_${n}`] })).filter((k) => k.key);
+  if (dedicated.length) return dedicated.map((k, i) => ({ n: i + 1, key: k.key }));
   return KEY_NUMS.map((n) => ({ n, key: process.env[`NVIDIA_KEY_${n}`] })).filter((k) => k.key);
 }
 
@@ -34,7 +37,7 @@ function loadKeyState(path) {
   try {
     if (existsSync(path)) {
       const s = JSON.parse(readFileSync(path, 'utf8'));
-      return { updated_at: s.updated_at || null, next: Number.isInteger(s.next) && s.next >= 1 && s.next <= 6 ? s.next : 1, keys: s.keys || {} };
+      return { updated_at: s.updated_at || null, next: Number.isInteger(s.next) && s.next >= 1 && s.next <= 64 ? s.next : 1, keys: s.keys || {} };
     }
   } catch {}
   return { updated_at: null, next: 1, keys: {} };
@@ -86,7 +89,7 @@ export async function generateFluxImage(opts = {}) {
   const v = validateFluxRequest({ prompt, width, height });
   if (!v.ok) return v;
 
-  const keys = imageKeys();
+  const keys = opts.keys || imageKeys();
   if (!keys.length) return { ok: false, reason: 'no_nvidia_keys' };
   const byNum = new Map(keys.map((k) => [k.n, k]));
   const state = loadKeyState(statePath);
@@ -97,8 +100,8 @@ export async function generateFluxImage(opts = {}) {
   while (attempts < keys.length) {
     const nowMs = now();
     let chosen = null;
-    for (let off = 0; off < KEY_NUMS.length; off++) {
-      const n = ((state.next - 1 + off) % KEY_NUMS.length) + 1;
+    for (let off = 0; off < keys.length; off++) {
+      const n = ((state.next - 1 + off) % keys.length) + 1;
       const k = byNum.get(n);
       if (!k || disabledThisRun.has(n)) continue;
       const cd = state.keys[String(n)]?.cooldown_until;
@@ -108,7 +111,7 @@ export async function generateFluxImage(opts = {}) {
     }
     if (!chosen) break;
 
-    state.next = (chosen.n % KEY_NUMS.length) + 1;
+    state.next = (chosen.n % keys.length) + 1;
     attempts++;
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), timeoutMs);

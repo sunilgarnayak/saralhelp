@@ -18,7 +18,7 @@ env:
   R2_ACCESS_KEY: ${{ secrets.R2_ACCESS_KEY }}
   R2_SECRET_KEY: ${{ secrets.R2_SECRET_KEY }}
   R2_BUCKET: ${{ secrets.R2_BUCKET }}
-  MEDIA_BASE_URL: ${{ secrets.MEDIA_BASE_URL }}
+  MEDIA_BASE_URL: https://saralhelp.com
   MEDIA_LOCAL_DIR: ${{ github.workspace }}/../saralhelp-media
   MASTERS_DIR: ${{ github.workspace }}/../saralhelp-masters
 
@@ -90,6 +90,8 @@ jobs:
           NVIDIA_KEY_4: ${{ secrets.NVIDIA_KEY_4 }}
           NVIDIA_KEY_5: ${{ secrets.NVIDIA_KEY_5 }}
           NVIDIA_KEY_6: ${{ secrets.NVIDIA_KEY_6 }}
+          NVIDIA_IMAGE_KEY_1: ${{ secrets.NVIDIA_IMAGE_KEY_1 }}
+          NVIDIA_IMAGE_KEY_2: ${{ secrets.NVIDIA_IMAGE_KEY_2 }}
         run: |
           shopt -s nullglob
           files=(state/drafts/*.json)
@@ -138,7 +140,7 @@ jobs:
           R2_ACCESS_KEY: ${{ secrets.R2_ACCESS_KEY }}
           R2_SECRET_KEY: ${{ secrets.R2_SECRET_KEY }}
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
-          MEDIA_BASE_URL: ${{ secrets.MEDIA_BASE_URL }}
+          MEDIA_BASE_URL: https://saralhelp.com
         run: |
           if [ -f agent/publish/publish.mjs ]; then
             shopt -s nullglob

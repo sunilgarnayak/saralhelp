@@ -289,19 +289,18 @@ async function selfTest() {
     assert(!validateFluxRequest({ prompt: 'x', width: 1281 }).ok, 'non-multiple-of-16 rejected');
     assert(!validateFluxRequest({ prompt: 'x', width: 1600, height: 900 }).ok, 'area >1062400 rejected');
 
-    // 2) key rotation + cooldown persistence (dummy keys only)
-    const saved = {};
-    for (let i = 1; i <= 6; i++) { saved[`NVIDIA_KEY_${i}`] = process.env[`NVIDIA_KEY_${i}`]; process.env[`NVIDIA_KEY_${i}`] = 'test-key-' + i; }
+    // 2) key rotation + cooldown persistence (injected dummy keys only)
     const statePath = join(tmp, 'keys.json');
     let calls = 0; const seenAuth = [];
     const fakeJpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]);
+    const dummyKeys = [1, 2, 3, 4, 5, 6].map((n) => ({ n, key: 'test-key-' + n }));
     const fetchMock = async (url, init) => {
       calls++; seenAuth.push(init.headers.authorization);
       if (calls === 1) return new Response('too many', { status: 429, headers: { 'retry-after': '2' } });
       return new Response(JSON.stringify({ artifacts: [{ base64: fakeJpeg.toString('base64') }] }), { status: 200 });
     };
     const fixedNow = 1000000;
-    const gen = await generateFluxImage({ prompt: 'a test prompt', statePath, fetchImpl: fetchMock, now: () => fixedNow, rng: () => 0.5 });
+    const gen = await generateFluxImage({ prompt: 'a test prompt', keys: dummyKeys, statePath, fetchImpl: fetchMock, now: () => fixedNow, rng: () => 0.5 });
     assert(gen.ok && gen.keyIndex === 2 && gen.attempts === 2, 'rotation: key1 429 -> key2 success');
     assert(seenAuth[0] !== seenAuth[1], 'different keys used');
     const st = JSON.parse(readFileSync(statePath, 'utf8'));
@@ -312,15 +311,12 @@ async function selfTest() {
     // 3) all keys cooling -> fail soft
     const state2 = join(tmp, 'keys2.json');
     const gen2 = await generateFluxImage({
-      prompt: 'p', statePath: state2, now: () => fixedNow, rng: () => 0.5,
+      prompt: 'p', keys: dummyKeys, statePath: state2, now: () => fixedNow, rng: () => 0.5,
       fetchImpl: async () => new Response('busy', { status: 503 }),
     });
     assert(!gen2.ok && gen2.attempts === 6, 'all six keys tried then fail soft');
     const st2 = JSON.parse(readFileSync(state2, 'utf8'));
     assert(Object.keys(st2.keys).length === 6, 'all six cooldowns persisted');
-
-    // restore real keys
-    for (let i = 1; i <= 6; i++) { if (saved[`NVIDIA_KEY_${i}`] === undefined) delete process.env[`NVIDIA_KEY_${i}`]; else process.env[`NVIDIA_KEY_${i}`] = saved[`NVIDIA_KEY_${i}`]; }
 
     // 4) prompt builder requirements
     const p = buildOnDemandPrompt({ title: 'GST rule change', tags: ['gst'], image_alt_hint: 'tax paperwork on a desk', image_subjects: ['tax-personal-finance/gst-invoice-desk'] }, 'tax-personal-finance/gst-invoice-desk');
