@@ -1,10 +1,13 @@
-<!-- SaralHelp Travel masthead + page shell v1 (page content of /travel/, WordPress Custom HTML block).
+<!-- SaralHelp Travel masthead + page shell v2 (page content of /travel/, WordPress Custom HTML block).
      Reuses the News plate CSS (news-masthead.v6) + travel overrides on R2; bump versions on every change.
-     Static only: guide anchors + topic links. No fares/timings/distances/estimates until real sourced Travel data exists.
-     Shell stubs use .sh-page-shell/.sh-page-container (DESIGN_SPEC 1200/1120, tokens in liquid-glass.css). -->
+     v2: Fluent search experience — focus pops the bar over blurred page (dual acrylic scrims) + typing dropdown (travel-masthead.v1.js).
+     Static content only: guide anchors + topic links. No fares/timings/distances/estimates until real sourced Travel data exists.
+     Shell stubs use .sh-page-shell/.sh-page-container (DESIGN_SPEC 1200/1120, tokens carried in travel-masthead.css). -->
 <link rel="stylesheet" href="https://saralhelp.com/media/site/news-masthead.v6.css">
-<link rel="stylesheet" href="https://saralhelp.com/media/site/travel-masthead.v1.css">
+<link rel="stylesheet" href="https://saralhelp.com/media/site/travel-masthead.v2.css">
+<script src="https://saralhelp.com/media/site/travel-masthead.v1.js" defer></script>
 <section class="sh-masthead sh-travel-masthead alignfull" aria-label="SaralHelp Travel masthead">
+  <div class="trv-scrim" aria-hidden="true"></div>
   <div class="unified-plate">
     <div class="plate-art" aria-hidden="true">
       <span class="plate-shot a is-on"></span>
@@ -14,6 +17,7 @@
     <div class="local-aurora" aria-hidden="true">
       <div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div><div class="orb orb-4"></div>
     </div>
+    <div class="trv-plate-scrim" aria-hidden="true"></div>
 
     <div class="v2-top">
       <h1 class="hero-h1">
@@ -26,11 +30,12 @@
         <form class="sr-beam" action="/" method="get" role="search">
           <div class="sr-beam-inner">
             <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-            <label class="sh-sr-only" for="trvSrInput">Search SaralHelp</label>
-            <input id="trvSrInput" name="s" type="search" placeholder="Search travel..." autocomplete="off" enterkeyhint="search">
+            <label class="sh-sr-only" for="trvSrInput">Search travel</label>
+            <input id="trvSrInput" name="s" type="search" role="combobox" aria-expanded="false" aria-controls="srDropdown" aria-autocomplete="list" placeholder="Search travel..." autocomplete="off" enterkeyhint="search">
             <button class="sr-clear" type="submit" aria-label="Search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg></button>
           </div>
         </form>
+        <div class="sr-dropdown" id="srDropdown" role="listbox" aria-label="Search suggestions"></div>
       </div>
       <p class="trv-disclaimer">Fares, timings and rules change often. When figures are shown, they carry their official source and date — always confirm with the operator before you book.</p>
     </div>

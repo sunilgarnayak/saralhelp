@@ -60,3 +60,89 @@ html[data-theme="dark"] .trv-stub a { color: var(--trv-accent-ink); }
   .sh-page-shell { padding-inline: var(--sh-gutter-sm); }
   .sh-page-container { padding-inline: var(--sh-page-pad-sm); }
 }
+
+/* ===== v2 Fluent search experience: focus pops the bar, the page behind it blurs =====
+   Two acrylic layers (mechanics of the site spotlight, D-012/D-016):
+   .trv-scrim        fixed to the viewport (child of the section, which creates no stacking context) —
+                     blurs the page and the site header at z 84, below the elevated plate (z 86).
+   .trv-plate-scrim  clipped inside the plate at z 3 — blurs the plate art/guides/topics behind the
+                     search layer; hero + search stay crisp (v2-top is z 5). */
+.sh-travel-masthead .trv-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 84;
+  background: rgba(14, 29, 46, 0.18);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+.sh-travel-masthead .trv-plate-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  background: rgba(255, 255, 255, 0.12);
+  -webkit-backdrop-filter: blur(10px) saturate(130%);
+  backdrop-filter: blur(10px) saturate(130%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+.sh-travel-masthead.trv-search-open .trv-scrim,
+.sh-travel-masthead.trv-search-open .trv-plate-scrim { opacity: 1; pointer-events: auto; }
+/* News CSS caps every plate child at z 2 with a (0,4,0) rule; these (0,4,0)+ rules load later and win
+   the tie, so the plate scrim sits above guides/topics (z 2) and the search layer above the scrim. */
+.sh-masthead.sh-travel-masthead .unified-plate > .trv-plate-scrim { position: absolute; z-index: 30; }
+.sh-travel-masthead.trv-search-open .unified-plate > .v2-top { z-index: 40; }
+/* While search is open the plate (bar + dropdown) paints above both scrims; the plate unclips so
+   the dropdown can pass the plate edge, and the aurora (inset -18%) leaves the layout instead of bleeding. */
+.sh-travel-masthead.trv-search-open .unified-plate { z-index: 86; overflow: visible; }
+.sh-travel-masthead.trv-search-open .local-aurora { display: none; }
+/* Fluent pop: the bar lifts with shadow16-style elevation, 200ms decelerate.
+   While search is open the bar carries ONE halo: the tricolor beam pauses its spin and the blue
+   focus outline steps aside — ring + lift shadow own the moment (visual review 2026-12-18). */
+.sh-travel-masthead .sr-beam { transition: transform 200ms cubic-bezier(0.1, 0.9, 0.2, 1), box-shadow 200ms cubic-bezier(0.1, 0.9, 0.2, 1); }
+.sh-travel-masthead .sr-beam:focus-within {
+  transform: scale(1.02);
+  box-shadow: 0 0 2px rgba(10, 31, 51, 0.16), 0 8px 16px rgba(10, 31, 51, 0.16), 0 16px 32px rgba(10, 31, 51, 0.12);
+}
+.sh-travel-masthead.trv-search-open .sr-beam { outline: 2px solid var(--trv-accent); outline-offset: 3px; } /* visible indicator stays (WCAG 2.4.7), in accent not blue */
+.sh-travel-masthead.trv-search-open .sr-beam::before { animation-play-state: paused; }
+/* One glyph colour per state: the native search-cancel X duplicates the submit chevron — hide it. */
+.sh-travel-masthead .sr-beam input::-webkit-search-cancel-button,
+.sh-travel-masthead .sr-beam input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
+/* The disclaimer is background while search is open — recede instead of colliding with the panel. */
+.sh-travel-masthead.trv-search-open .trv-disclaimer { opacity: 0.35; }
+.sh-travel-masthead .trv-disclaimer { transition: opacity 200ms cubic-bezier(0.1, 0.9, 0.2, 1); }
+/* Phones: the panel shares the content edges instead of floating centred on the bar. */
+@media (max-width: 720px) {
+  .sh-travel-masthead .sr-dropdown {
+    left: 0;
+    right: 0;
+    width: auto;
+    transform: none;
+  }
+  .sh-travel-masthead .search-wrap.open .sr-dropdown { transform: none; }
+}
+/* Dropdown rests a touch lower, then settles — same curve, keeps the pop readable. */
+/* Dropdown rests a touch lower, then settles — same curve, keeps the pop readable.
+   Exit accelerates (Fluent motion rule) while entry stays decelerate. */
+.sh-travel-masthead .sr-dropdown { transition: opacity 160ms ease, transform 200ms cubic-bezier(0.1, 0.9, 0.2, 1), visibility 0s linear 200ms; }
+.sh-travel-masthead .search-wrap:not(.open) .sr-dropdown { transition: opacity 140ms cubic-bezier(0.8, 0, 0.78, 1), transform 160ms cubic-bezier(0.8, 0, 0.78, 1), visibility 0s linear 160ms; }
+html[data-theme="dark"] .sh-travel-masthead .trv-scrim { background: rgba(5, 12, 20, 0.45); }
+html[data-theme="dark"] .sh-travel-masthead .trv-plate-scrim { background: rgba(9, 21, 37, 0.30); }
+/* No-GPU fallback (D-016): opaque tints instead of live backdrop blur — same read, no per-frame cost. */
+html.sh-no-gpu .sh-travel-masthead .trv-scrim {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: rgba(238, 244, 251, 0.85);
+}
+html.sh-no-gpu .sh-travel-masthead .trv-plate-scrim {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: rgba(255, 255, 255, 0.55);
+}
+html.sh-no-gpu[data-theme="dark"] .sh-travel-masthead .trv-scrim { background: rgba(7, 14, 24, 0.88); }
+html.sh-no-gpu[data-theme="dark"] .sh-travel-masthead .trv-plate-scrim { background: rgba(11, 26, 45, 0.62); }
