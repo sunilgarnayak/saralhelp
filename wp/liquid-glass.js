@@ -123,6 +123,7 @@
   var searchLayer = $('shSearchLayer');
   var searchInput = $('shSearchInput');
   var searchCloseBtn = $('shSearchClose');
+  var searchHeader = document.querySelector('.sh-lg-header');
   var PLACEHOLDER_LONG = 'Search news, schemes, banks, tax tools...';
   var PLACEHOLDER_SHORT = 'Search SaralHelp...';
   function syncSearchPlaceholder() {
@@ -137,6 +138,10 @@
     searchLayer.hidden = false;
     if (searchScrim) searchScrim.hidden = false;
     document.body.classList.add('sh-search-open');
+    // Compensate the scrollbar that overflow:hidden removes, so the page does not shift.
+    var sbw = window.innerWidth - document.documentElement.clientWidth;
+    document.body.style.paddingRight = sbw > 0 ? sbw + 'px' : '';
+    if (searchHeader && 'inert' in searchHeader) searchHeader.inert = true;
     if (searchBtn) searchBtn.setAttribute('aria-expanded', 'true');
     if (searchInput) searchInput.focus();
   }
@@ -145,6 +150,8 @@
     searchLayer.hidden = true;
     if (searchScrim) searchScrim.hidden = true;
     document.body.classList.remove('sh-search-open');
+    document.body.style.paddingRight = '';
+    if (searchHeader && 'inert' in searchHeader) searchHeader.inert = false;
     if (searchBtn) {
       searchBtn.setAttribute('aria-expanded', 'false');
       if (restoreFocus) searchBtn.focus();

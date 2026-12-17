@@ -1,5 +1,5 @@
 /* SaralHelp Liquid Glass header + footer styles (source: Liquid Glass Headers/Footers HTMLs).
-   Served from R2 at https://saralhelp.com/media/site/liquid-glass.v1.css (immutable). */
+   Served from R2 at https://saralhelp.com/media/site/liquid-glass.v5.css (immutable; bump the version on every change). */
 /* Theme tokens: keep quiet-newsroom (--sh-*) and liquid glass (data-theme) in step. */
   html[data-theme="light"] {
     color-scheme: light;
@@ -289,25 +289,23 @@
 
   /* Search spotlight: long conic-beam bar (source: code (1).html, "Long Search Bar 1")
      centred under the capsule over a blurred page backdrop. Capped at ~33vw on desktop. */
-  @property --sh-angle {
-    syntax: '<angle>';
-    initial-value: 0deg;
-    inherits: false;
+  @keyframes sh-aurora-spin {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to { transform: translate(-50%, -50%) rotate(360deg); }
   }
-  @keyframes sh-aurora-spin { to { --sh-angle: 360deg; } }
   @keyframes sh-search-in {
     from { opacity: 0; transform: translate(-50%, -10px) scale(0.98); }
     to { opacity: 1; transform: translate(-50%, 0) scale(1); }
   }
-  @keyframes sh-scrim-in { from { opacity: 0; } to { opacity: 1; } }
   .sh-lg.sh-search-scrim {
     position: fixed;
     inset: 0;
-    z-index: 78;
+    /* Above the sticky header (80) so the header + footer blur with the rest of the page.
+       Shown instantly (no opacity fade): fading a full-viewport backdrop-filter re-blurs every frame and janks. */
+    z-index: 84;
     background: rgba(7, 18, 30, 0.28);
-    -webkit-backdrop-filter: blur(16px) saturate(140%);
-    backdrop-filter: blur(16px) saturate(140%);
-    animation: sh-scrim-in 180ms ease both;
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    backdrop-filter: blur(12px) saturate(140%);
     cursor: pointer;
   }
   :root[data-theme="light"] .sh-lg.sh-search-scrim { background: rgba(238, 244, 252, 0.46); }
@@ -323,7 +321,8 @@
     max-width: calc(100vw - 24px);
     z-index: 86;
     box-sizing: border-box;
-    animation: sh-search-in 220ms var(--e-spr) both;
+    animation: sh-search-in 240ms var(--e-spr) both;
+    will-change: transform, opacity;
   }
   body.admin-bar .sh-lg.sh-search-layer { top: 136px; }
   @media (max-width: 782px) { body.admin-bar .sh-lg.sh-search-layer { top: 146px; } }
@@ -332,17 +331,33 @@
     width: 100%;
     border-radius: 999px;
     padding: 2px;
-    background: conic-gradient(from var(--sh-angle), var(--neel), var(--teal), var(--dhaan), var(--haldi), var(--kesari), var(--neel));
-    animation: sh-aurora-spin 6s linear infinite;
+    background: var(--line);
+    overflow: hidden;
+    isolation: isolate;
     box-shadow: var(--sh-pop);
-    transition: transform 220ms cubic-bezier(.32,.72,0,1), box-shadow 220ms ease;
+    transition: transform 220ms cubic-bezier(.32,.72,0,1);
   }
-  .sh-lg .sh-search-beam:focus-within {
-    transform: scale(1.01);
-    animation-duration: 3.2s;
+  /* Rotating conic gradient on a composited transform (no per-frame repaint).
+     Side = 104% of the bar width: its inscribed circle still covers the bar's corners, keeping the layer small. */
+  .sh-lg .sh-search-beam::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 104%;
+    aspect-ratio: 1;
+    background: conic-gradient(from 0deg, var(--neel), var(--teal), var(--dhaan), var(--haldi), var(--kesari), var(--neel));
+    transform: translate(-50%, -50%) rotate(0deg);
+    animation: sh-aurora-spin 6s linear infinite;
+    will-change: transform;
+    pointer-events: none;
+    z-index: 0;
   }
+  .sh-lg .sh-search-beam:focus-within { transform: scale(1.01); }
   .sh-lg .sh-search-beam form { display: block; margin: 0; }
   .sh-lg .sh-search-beam-inner {
+    position: relative;
+    z-index: 1;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -350,8 +365,6 @@
     padding: 0 8px 0 18px;
     border-radius: 999px;
     background: var(--surface);
-    -webkit-backdrop-filter: blur(18px) saturate(160%);
-    backdrop-filter: blur(18px) saturate(160%);
   }
   .sh-lg .sh-search-ic {
     width: 20px; height: 20px; flex: none;
@@ -604,6 +617,6 @@
     }
     .sh-lg .live-pill i { animation: none !important; }
     .sh-lg .v1-lens { transition: none !important; }
-    .sh-lg .sh-search-beam { animation: none !important; }
-    .sh-lg.sh-search-scrim, .sh-lg.sh-search-layer { animation: none !important; }
+    .sh-lg .sh-search-beam::before { animation: none !important; }
+    .sh-lg.sh-search-layer { animation: none !important; }
   }
