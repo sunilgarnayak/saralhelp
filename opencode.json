@@ -1,0 +1,27 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "playwright": {
+        "type": "local",
+        "command": [
+          "C:\\Windows\\System32\\cmd.exe",
+          "/c",
+          "C:\\Program Files\\nodejs\\npx.cmd",
+          "-y",
+          "@playwright/mcp@latest",
+          "--headless",
+          "--browser",
+          "chrome",
+          "--isolated"
+        ],
+        "environment": {
+          "PATH": "C:\\Program Files\\nodejs;{env:PATH}"
+        },
+        "timeout": {
+          "startup": 60000
+        }
+      }
+    }
+  }
+}

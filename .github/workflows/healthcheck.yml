@@ -1,0 +1,37 @@
+name: Healthcheck
+
+on:
+  schedule:
+    - cron: "30 20 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  healthcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Validate catalogue JSON and taxonomy
+        run: |
+          node -e "const c=require('./data/images/catalogue.json'); const ids=new Set(c.images.map(i=>i.id)); if(ids.size!==c.images.length) process.exit(1); console.log('catalogue_ok records='+c.images.length)"
+      - name: Check WordPress REST and credentials
+        env:
+          WP_BASE_URL: ${{ secrets.WP_BASE_URL }}
+          WP_USER: ${{ secrets.WP_USER }}
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+        run: |
+          if [ -z "$WP_BASE_URL" ] || [ -z "$WP_USER" ] || [ -z "$WP_APP_PASSWORD" ]; then
+            echo "WP secrets not configured - skipped"; exit 0
+          fi
+          code=$(curl -sS -o /tmp/wp.json -w "%{http_code}" -u "$WP_USER:$WP_APP_PASSWORD" "$WP_BASE_URL/wp-json/wp/v2/posts?context=edit&per_page=1")
+          echo "wp_rest_status=$code"
+          test "$code" = "200"
+      - name: Check on-demand image selector self-test
+        run: node agent/images/on-demand.mjs --self-test

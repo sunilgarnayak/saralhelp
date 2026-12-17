@@ -1,0 +1,162 @@
+name: Content pipeline
+
+on:
+  schedule:
+    - cron: "5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  WP_BASE_URL: ${{ secrets.WP_BASE_URL }}
+  WP_USER: ${{ secrets.WP_USER }}
+  WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+  CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+  CF_ZONE_ID: ${{ secrets.CF_ZONE_ID }}
+  R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+  R2_ACCESS_KEY: ${{ secrets.R2_ACCESS_KEY }}
+  R2_SECRET_KEY: ${{ secrets.R2_SECRET_KEY }}
+  R2_BUCKET: ${{ secrets.R2_BUCKET }}
+  MEDIA_BASE_URL: ${{ secrets.MEDIA_BASE_URL }}
+  MEDIA_LOCAL_DIR: ${{ github.workspace }}/../saralhelp-media
+  MASTERS_DIR: ${{ github.workspace }}/../saralhelp-masters
+
+jobs:
+  generate:
+    name: Ingest, cluster and draft
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Run content generation entrypoint (when present)
+        env:
+          NVIDIA_KEY_1: ${{ secrets.NVIDIA_KEY_1 }}
+          NVIDIA_KEY_2: ${{ secrets.NVIDIA_KEY_2 }}
+          NVIDIA_KEY_3: ${{ secrets.NVIDIA_KEY_3 }}
+          NVIDIA_KEY_4: ${{ secrets.NVIDIA_KEY_4 }}
+          NVIDIA_KEY_5: ${{ secrets.NVIDIA_KEY_5 }}
+          NVIDIA_KEY_6: ${{ secrets.NVIDIA_KEY_6 }}
+          DATA_GOV_IN_KEY: ${{ secrets.DATA_GOV_IN_KEY }}
+          GUARDIAN_API_KEY: ${{ secrets.GUARDIAN_API_KEY }}
+          NYT_API_KEY: ${{ secrets.NYT_API_KEY }}
+          FINNHUB_KEY: ${{ secrets.FINNHUB_KEY }}
+          ALPHAVANTAGE_KEY: ${{ secrets.ALPHAVANTAGE_KEY }}
+          TWELVEDATA_KEY: ${{ secrets.TWELVEDATA_KEY }}
+          GOLDAPI_KEY: ${{ secrets.GOLDAPI_KEY }}
+          METALS_DEV_KEY: ${{ secrets.METALS_DEV_KEY }}
+          PEXELS_KEY: ${{ secrets.PEXELS_KEY }}
+          UNSPLASH_KEY: ${{ secrets.UNSPLASH_KEY }}
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+        run: |
+          if [ -f agent/ingest/run.mjs ]; then
+            node agent/ingest/run.mjs
+          else
+            echo "No agent/ingest/run.mjs yet - generate step skipped"
+          fi
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: drafts
+          path: state/drafts
+          if-no-files-found: ignore
+          retention-days: 7
+
+  images:
+    name: On-demand images (single catalogue writer)
+    needs: generate
+    runs-on: ubuntu-latest
+    # Single writer for data/images/catalogue.json + data/images/embeddings.json.
+    concurrency:
+      group: image-catalogue-single-writer
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Download drafts
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: drafts
+          path: state/drafts
+      - name: Generate per-article images (catalogue hit -> NVIDIA on demand -> typographic header)
+        env:
+          NVIDIA_KEY_1: ${{ secrets.NVIDIA_KEY_1 }}
+          NVIDIA_KEY_2: ${{ secrets.NVIDIA_KEY_2 }}
+          NVIDIA_KEY_3: ${{ secrets.NVIDIA_KEY_3 }}
+          NVIDIA_KEY_4: ${{ secrets.NVIDIA_KEY_4 }}
+          NVIDIA_KEY_5: ${{ secrets.NVIDIA_KEY_5 }}
+          NVIDIA_KEY_6: ${{ secrets.NVIDIA_KEY_6 }}
+        run: |
+          shopt -s nullglob
+          files=(state/drafts/*.json)
+          if [ ${#files[@]} -eq 0 ]; then echo "No drafts - no on-demand image work"; exit 0; fi
+          for f in "${files[@]}"; do
+            node agent/images/on-demand.mjs --article "$f" > "${f%.json}.image.json" || true
+          done
+      - name: Commit catalogue, embeddings and prompt cache
+        run: |
+          git config user.name "saralhelp-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/images state
+          git diff --cached --quiet || git commit -m "chore(images): on-demand image updates"
+          git push || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: image-results
+          path: state/drafts
+          if-no-files-found: ignore
+          retention-days: 7
+
+  publish:
+    name: Publish to WordPress and purge Cloudflare
+    needs: images
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Download generated drafts
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: image-results
+          path: state/drafts
+      - name: Publish drafts to WordPress
+        env:
+          WP_BASE_URL: ${{ secrets.WP_BASE_URL }}
+          WP_USER: ${{ secrets.WP_USER }}
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY: ${{ secrets.R2_ACCESS_KEY }}
+          R2_SECRET_KEY: ${{ secrets.R2_SECRET_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          MEDIA_BASE_URL: ${{ secrets.MEDIA_BASE_URL }}
+        run: |
+          if [ -f agent/publish/publish.mjs ]; then
+            shopt -s nullglob
+            for f in state/drafts/*.json; do
+              case "$f" in *.image.json) continue ;; esac
+              node agent/publish/publish.mjs "$f"
+            done
+          else
+            echo "No agent/publish/publish.mjs yet - WordPress publish step skipped"
+          fi
+      - name: Purge Cloudflare cache after publish
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ZONE_ID: ${{ secrets.CF_ZONE_ID }}
+        run: |
+          node agent/publish/purge-cache.mjs --urls "https://saralhelp.com/,https://saralhelp.com/news/"

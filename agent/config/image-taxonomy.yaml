@@ -1,0 +1,140 @@
+# SaralHelp controlled image taxonomy — Blueprint v2 §13.2.
+# Top-level keys are category slugs; each lists its allowed subject slugs.
+# The writer and image selector may only pick subjects from this list.
+# New subjects are proposals from the Catalogue Builder and need owner approval.
+law:
+  - court-gavel
+  - law-books-shelf
+  - scales-of-justice
+  - courtroom-empty
+  - legal-documents-pen
+  - court-building-exterior-generic
+  - lawyer-desk-hands
+parliament-politics:
+  - parliament-hall-generic
+  - ballot-box-voting-booth
+  - ink-finger-voter-hand
+  - podium-microphones-empty
+  - election-queue-silhouette
+  - government-file-desk
+civic-local:
+  - municipal-office
+  - road-repair
+  - streetlight-city-evening
+  - water-tap-village
+  - garbage-collection
+  - bus-stop
+  - public-hospital-corridor
+  - government-school-classroom
+economy-banking:
+  - rbi-style-bank-building-generic
+  - rupee-notes-coins
+  - bank-counter
+  - atm-hand
+  - upi-phone-scan-hand
+  - fd-passbook-desk
+  - loan-documents-keys
+markets:
+  - stock-board-generic
+  - candlestick-screen-abstract-flat
+  - trading-desk-monitors-empty
+  - bull-bear-statues-generic
+  - calculator-charts-desk
+companies:
+  - office-towers-skyline-generic
+  - factory-floor
+  - warehouse-logistics
+  - boardroom-empty
+  - startup-desk-laptops
+mutual-funds-insurance:
+  - sip-calendar-coins-plant
+  - health-insurance-stethoscope-papers
+  - term-plan-family-silhouette
+  - vehicle-insurance-keys-papers
+  - investment-documents-desk
+tax-personal-finance:
+  - tax-forms-calculator
+  - gst-invoice-desk
+  - itr-laptop-hands
+  - household-budget-notebook
+  - savings-jar-coins
+  - gold-jewellery-bars-generic
+bullion:
+  - gold-bars
+  - gold-coins
+  - silver-bars
+  - jewellery-shop-counter-generic
+schemes-welfare:
+  - ration-shop-grains
+  - farmer-field-hands
+  - women-self-help-group-silhouette
+  - housing-construction-site
+  - lpg-cylinder
+  - application-form-pen
+  - aadhaar-style-card-generic-blank
+agriculture-mandi:
+  - mandi-vegetables
+  - grain-sacks-market
+  - wheat-field-golden-hour
+  - paddy-field
+  - tractor-field
+  - cotton-field
+  - onion-pile
+  - fruit-market
+energy-fuel:
+  - petrol-pump-generic
+  - fuel-nozzle-closeup
+  - cng-station
+  - solar-panels-field
+  - power-lines-evening
+  - ev-charging-generic
+education-jobs:
+  - exam-hall-empty-desks
+  - student-writing-hands
+  - library-shelves
+  - graduation-caps-generic
+  - job-interview-room-empty
+  - resume-pen-desk
+  - coaching-notes-desk
+tech-cyber:
+  - smartphone-lock-screen-blank
+  - laptop-security-padlock-flat
+  - data-centre-racks
+  - hands-typing-dark-room
+  - sim-card-phone
+  - wifi-router
+international:
+  - globe-map-flat
+  - container-port-cranes
+  - airport-runway-generic
+  - diplomatic-table-flags-neutral
+  - world-map-trade-routes-flat
+entertainment:
+  - cinema-hall-seats-empty
+  - film-reel-clapperboard
+  - concert-stage-empty
+  - ott-tv-remote
+horoscope-panchang:
+  - diya-flame
+  - rangoli-floor
+  - temple-bells
+  - zodiac-wheel-flat
+  - marigold-garland
+  - moon-phases-flat
+travel-rail-road:
+  - train-platform-generic
+  - railway-track-converging
+  - bus-highway
+  - toll-plaza-generic
+  - suitcase-map-desk
+  - boarding-pass-hands
+  - mountain-road
+  - heritage-fort-generic
+weather:
+  - monsoon-rain-street
+  - dark-clouds-field
+  - flooded-street-no-people
+  - heat-haze-road
+  - fog-morning-fields
+  - cyclone-satellite-flat
+  - winter-mist-lake

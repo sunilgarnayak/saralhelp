@@ -1,0 +1,19 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+
+# Local drafts / quarantine / inbox (may contain unpublished or sensitive text)
+state/drafts/
+state/quarantine/
+inbox/
+
+# Runtime / tooling
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.log
+.DS_Store
+Thumbs.db

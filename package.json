@@ -1,0 +1,19 @@
+{
+  "name": "saralhelp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "India-first explainers and tools for ordinary citizens: tax, schemes, money, jobs, travel and local rates. Built at $0/month infrastructure cost.",
+  "type": "module",
+  "scripts": {
+    "images:gaps": "node agent/images/catalogue.mjs gaps",
+    "images:stats": "node agent/images/catalogue.mjs stats",
+    "images:plan": "node agent/images/plan-batch.mjs",
+    "images:ingest": "node agent/images/catalogue.mjs ingest-batch",
+    "images:on-demand": "node agent/images/on-demand.mjs",
+    "images:selftest": "node agent/images/on-demand.mjs --self-test"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "sharp": "^0.35.6"
+  }
+}

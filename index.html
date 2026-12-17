@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#061724">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Latest news — Newsroom | Fluent 2 design preview</title>
+  <meta name="description" content="Design preview of a news front page: three sample stories from News, Finance and Local in a Fluent 2 card row. Not real reporting.">
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="assets/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="masthead">
+    <div class="container masthead__inner">
+      <a class="masthead__brand" href="./">Newsroom<span class="masthead__brand-mark" aria-hidden="true">.</span></a>
+      <ul class="masthead__desks" aria-label="Desks">
+        <li>News</li>
+        <li>Finance</li>
+        <li>Local</li>
+        <li>Education</li>
+      </ul>
+      <span class="masthead__badge">Demo preview</span>
+    </div>
+  </header>
+
+  <main id="main-content" class="site-main" tabindex="-1">
+    <section class="front-page" aria-labelledby="latest-news-title">
+      <div class="container">
+        <header class="page-head">
+          <div class="page-head__lead">
+            <h1 id="latest-news-title">Latest news</h1>
+            <p class="page-head__dek">The stories leading the front page today, from city hall and the markets to your own street.</p>
+          </div>
+          <p class="page-head__note">
+            <span class="page-head__date">Thursday, 17 December 2026</span>
+            <span>Sample content for design preview</span>
+          </p>
+        </header>
+
+        <div class="news-grid" data-status="demo">
+          <article class="news-card" data-status="demo" aria-labelledby="story-news-title">
+            <figure class="news-card__media">
+              <img src="assets/news-bus.jpg" alt="Passengers seated inside a city bus" width="960" height="640" decoding="async" fetchpriority="high">
+            </figure>
+            <div class="news-card__body">
+              <div class="news-card__meta">
+                <span class="news-card__desk">News</span>
+                <span class="news-card__sample">Sample story</span>
+              </div>
+              <h2 class="news-card__title" id="story-news-title">Overnight bus trial for the east side</h2>
+              <p class="news-card__summary">The six-month pilot adds two late-night routes and free transfers after 11pm. Officials will review ridership and safety data before deciding whether to extend it.</p>
+              <footer class="news-card__footer">Byline and date to be added</footer>
+            </div>
+          </article>
+
+          <article class="news-card" data-status="demo" aria-labelledby="story-finance-title">
+            <figure class="news-card__media">
+              <img src="assets/finance-office.jpg" alt="Lit windows of a city office tower at night" width="960" height="640" loading="lazy" decoding="async">
+            </figure>
+            <div class="news-card__body">
+              <div class="news-card__meta">
+                <span class="news-card__desk">Finance</span>
+                <span class="news-card__sample">Sample story</span>
+              </div>
+              <h2 class="news-card__title" id="story-finance-title">Who pays to turn offices into flats?</h2>
+              <p class="news-card__summary">Developers see a housing opportunity in ageing city-centre towers. Lenders, leaseholders and planners are all asking who covers the conversion.</p>
+              <footer class="news-card__footer">Byline and date to be added</footer>
+            </div>
+          </article>
+
+          <article class="news-card" data-status="demo" aria-labelledby="story-local-title">
+            <figure class="news-card__media">
+              <img src="assets/local-bookshop.jpg" alt="Books stacked on a bookshop shelf in warm light" width="960" height="640" loading="lazy" decoding="async">
+            </figure>
+            <div class="news-card__body">
+              <div class="news-card__meta">
+                <span class="news-card__desk">Local</span>
+                <span class="news-card__sample">Sample story</span>
+              </div>
+              <h2 class="news-card__title" id="story-local-title">The corner bookshop is moving next door</h2>
+              <p class="news-card__summary">After two years of rent talks, the independent shop has found a smaller home on the same high street. Its owners say the book club and late-night openings will stay.</p>
+              <footer class="news-card__footer">Byline and date to be added</footer>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Design preview — sample stories and stock photos, not real reporting.</p>
+    </div>
+  </footer>
+</body>
+</html>

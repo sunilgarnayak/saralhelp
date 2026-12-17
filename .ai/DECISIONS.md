@@ -1,0 +1,127 @@
+# Decisions Log
+
+Append-only: add new decisions at the bottom with a stable ID. Supersede older entries by referencing their ID; do not delete history.
+
+---
+
+## D-001 — 2026-12-17 — Initialize project with V2 native skills/subagents and `.ai/` memory
+
+- **Context:** Project starts empty; global agent environment was set up for persistent multi-agent website development.
+- **Decision:** This project inherits global instructions and 16 specialist subagents from `~/.config/opencode/`. Project rules live in `AGENTS.md`; durable state in `.ai/`; Playwright MCP is configured in `opencode.json`.
+- **Alternatives rejected:** Per-project copies of global skills (duplication); installing Oh My OpenCode plugin (not active on OpenCode V2).
+- **Consequences:** Changes to global skills/agents affect this project. Keep project-specific overrides in this repo.
+- **Status:** Accepted
+
+---
+
+### D-002 — 2026-12-17 — Mandatory automatic skill selection + Microsoft `frontend-design-review`
+
+- **Context:** User requires skills to be loaded automatically (not merely mentioned) for design/frontend and SEO work, and requires Microsoft's `frontend-design-review` for design reviews.
+- **Finding:** `frontend-design-review` is not in `microsoft/agent-academy`; it is in `microsoft/skills` at `.github/skills/frontend-design-review/` (MIT).
+- **Decision:** Installed `frontend-design-review` (SKILL.md + 4 references + LICENSE) into `~/.config/opencode/skills/frontend-design-review/`. Updated global `AGENTS.md`, project `AGENTS.md`, `design-director`, `frontend-quality-gate`, and relevant agent prompts to make loading mandatory: design/frontend work → `design-director` + `ui-ux-pro-max` + `impeccable`; design review → `frontend-design-review` + `impeccable`; SEO/page/route changes → `seo-autopilot` + relevant SEO skills; Fluent 2 only when appropriate. Direction must be established before implementation; rendered visual review required after implementation.
+- **Verified:** API reports 72 skills; `frontend-design-review` discoverable. Smoke session `ses_d7f8bac34ffeLnpF6F3XnopOii` (prompt did not name skills) auto-loaded `design-director`, `ui-ux-pro-max`, `impeccable`, `frontend-design`, `seo-autopilot`, `seo-title-optimization`, and correctly deferred `frontend-design-review`/`frontend-quality-gate` until a rendered page/review exists.
+- **Status:** Accepted
+
+---
+
+---
+
+## D-003 — 2026-12-17 — Fluent 2 front-page preview with a 3-up news card row
+
+- **Context:** User is interested in Fluent 2 and asked for three news cards that sit in a row on the front page. The project is still greenfield: no brand name, real content, or production stack exists (T-01/T-03 open).
+- **Decision:** Use **Fluent 2 (web)** for this front-page preview. Build a dependency-free static prototype (`index.html`, `styles.css`) from official `@fluentui/tokens@1.0.0-alpha.25` values mapped to CSS custom properties (light default; dark via `prefers-color-scheme`). Direction: neutral editorial canvas (`colorNeutralBackground3`), white cards on `colorNeutralBackground1`, subtle Fluent stroke + `shadow2`, 6px card radius, Segoe UI type ramp, brandWeb accent used only for section tags (`brandBackground2` + `brandForeground2`), 12-column max-width 1200px container with 24px gaps, split section header, 3 equal cards in one row at ≥768px and a single column below. Card order: News / Finance / Local (three of the site's desks). Cards are non-interactive until real article routes exist. All copy is visible demo placeholder content (`data-status="demo"`, "Sample" label); no schema, no fake links.
+- **Rejected:** Scaffolding React + `@fluentui/react-components` before the production stack decision (T-01); gradient/glass/3-icon-feature-card styling (anti-slop); linking cards to non-existent routes.
+- **Consequences:** The prototype is disposable and should be ported into the chosen framework. Production stack decision remains open. Dark theme currently follows OS preference only (no manual toggle).
+- **Status:** Accepted
+
+---
+
+## D-004 — 2026-12-17 — Amend D-003 preview layout, card surface, and labels after rendered review
+
+- **Context:** An independent `ui-visual-designer` review of rendered screenshots (light/dark at 1440, 768, 375, 320) found the 3-up row cramped at 768px (~174px text column), light cards flat (`#fafafa` on `#f5f5f5`), the 20px Regular intro off Fluent's type ramp, a mid-header floating demo note, and repetitive "pending" footers.
+- **Decision (amends D-003; the rest of D-003 stands):**
+  - **Layout:** 3 equal cards in one row at **≥1024px**; at **768–1023px**, two cards in the first row and the third as a full-width horizontal card (title + summary side by side); single column **<768px**. Breakpoint checks at 320/375/600/767/768/900/1023/1024/1440/1920 show no overflow.
+  - **Card surface:** cards use `colorNeutralBackground1` (**#ffffff** light on `#f5f5f5` canvas; **#292929** dark on `#141414` canvas) + `shadow4`; the official `colorNeutralCardBackground` alias (#fafafa / #333333) is noted in `styles.css` but not used, for legibility of card boundaries in light mode.
+  - **Type:** section intro is Fluent `body2` (16/22 Regular); h1 stays 40/52 at ≥1024px and 32/40 below.
+  - **Labels:** demo note is top-aligned with the heading row; card footer is one left-aligned muted line ("Byline and date to be added"); every card retains "Sample story" and `data-status="demo"`.
+  - **Tokens:** section paddings, 64px header height, and 1248px container are named CSS variables in 8px multiples beyond Fluent's 32px alias scale; negative heading tracking is documented as editorial. Cards remain non-interactive.
+- **Alternatives rejected:** 3-up at 768px (too cramped); 1 column at 768px (loses the row); keeping `colorNeutralCardBackground` + `shadow2` (cards blended into the canvas in light mode).
+- **Consequences:** D-003's "3 equal cards in one row at ≥768px" is superseded by the 768/1024 split above. Production port should restore interactive link/focus/hover states once real article routes exist.
+- **Status:** Accepted
+
+## D-005 — 2026-12-17 — Replace the wireframe look with an editorial "ink and Fluent blue" front page
+
+- **Context:** The first preview was compliant but read as a wireframe: the heading and summaries described the prototype itself ("Three sample stories, arranged as a responsive Fluent 2 card row…"), cards were text-only identical boxes, and "pending" labels repeated on every card. User feedback: "you had skills, still why this looks ugly."
+- **Decision:** Replace the visual presentation while keeping Fluent 2 as the foundation and the 3-cards-in-a-row requirement:
+  - **Direction:** editorial newsroom in ink and Fluent blue. Deep brandWeb ink masthead (`#061724`) with a serif wordmark, desk list (News, Finance, Local, Education), and one "Demo preview" chip.
+  - **Type:** self-hosted **Source Serif 4** (OFL, variable 400–800, Latin woff2 in `assets/fonts/`) for the wordmark, page title, and card headlines; Segoe UI (Fluent base stack) for decks, summaries, labels, and metadata. Supersedes the "Segoe UI only" detail of D-003.
+  - **Cards:** 3:2 editorial photos on top (real CC0 StockSnap photos downloaded into `assets/`, credits in `assets/CREDITS.md`), rounded 8px card, white surface + `shadow4` in light, `#292929` in dark; desk tag, "Sample story" label, serif headline, sans deck, single muted meta line.
+  - **Content:** three illustrative sample stories (News: overnight bus trial; Finance: office-to-flats conversions; Local: bookshop moving next door) that read like a real front page. Clearly labelled demo content, not real reporting: "Demo preview" chip, "Sample story" on every card, `data-status="demo"`, footer disclaimer, `noindex, nofollow`.
+  - **Layout:** 3 equal cards ≥1024px; 2 cards + full-width horizontal (image-left) third card at 768–1023px; single column <768px. Section header pairs the page title + a real editorial dek with the date and a sample-content note.
+- **Rejected:** keeping placeholder-only copy and polishing the wireframe; AI image generation (tool failed: OpenCode API balance empty); random Wikimedia CC0 photos (poor art direction); invented benchmarks/stats/authors (none included).
+- **Consequences:** Light/dark, axe, keyboard, contrast, and overflow checks must be re-run on the new page; production port should replace sample photos and copy with real reporting. D-004 layout/token rules not contradicted here still apply.
+- **Post-QA refinement (2026-12-17):** the dateline/sample-content note is left-aligned at 768–1023px so the date stays flush inside its 199px block when the note wraps below the dek at ~768–880px; right-aligned at ≥1024px, where it fits on the dek row.
+- **Status:** Accepted
+
+## D-006 — 2026-12-17 — Adopt the SaralHelp Master Blueprint v2 as the binding operating manual
+
+- **Context:** User supplied `SaralHelp Master Blueprint v2 (AI Agent Edition).md` (also saved as `.docx` in the repo root) and confirmed the project lives at `D:\project\website`. Existing files (`index.html`, `styles.css`, `assets/`, `.ai/`) are a legacy generic four-section "Newsroom." preview with no real brand or content.
+- **Decision:** The blueprint is the binding operating manual for this repository. It supersedes the earlier product scope and visual direction:
+  - Brand **SaralHelp**; six pillars (`/news/` with 15 fixed category slugs, `/finance/`, `/schemes/`, `/education/`, `/local/`, `/travel/`); no standalone Tools page.
+  - Stack fixed by Blueprint §1: WordPress + LiteSpeed Cache on MilesWeb, Cloudflare edge, GitHub + GitHub Actions automation, jsDelivr static JSON over this repo, NVIDIA NIM (6 rotating keys), OpenCode locally.
+  - Visual direction: Blueprint §12 "quiet newsroom" (flat, typographic, one accent `#0b5c8a`, radius ≤4 px, no shadows/gradients/pills, text-first homepage, Source Serif 4 headlines) — overrides D-003/D-005 visuals. Section 12 wins over every other section, including the old preview.
+  - Repo layout per Blueprint §1.1; `state/editorial-lock.json` enforces max 1 Opinion & Editorial per IST day; §13 image policy replaces the old photo-card approach.
+- **Alternatives rejected:** continuing the generic News/Finance/Local/Education site; keeping the Fluent 2 photo-card preview as production direction (conflicts with §12); choosing a JS framework first (blueprint already fixes the stack).
+- **Consequences:** T-01 (framework choice) is resolved by the blueprint (WordPress + static data, no app framework). `AGENTS.md`, `PRODUCT.md`, `.ai/ARCHITECTURE.md`, `.ai/PROJECT_STATE.md` still describe the legacy preview and must be rewritten to the blueprint. Legacy `index.html`, `styles.css`, `assets/` are kept until the quiet-newsroom front page replaces them. Old D-003/D-005 remain as history only.
+
+## D-007 — 2026-12-17 — Image catalogue pipeline: NVIDIA NIM planner/QA + Arena.ai generator + sharp encoder
+
+- **Context:** Blueprint §13 requires an owned, India-first image catalogue (`data/images/catalogue.json`, 19 categories / 117 subjects, ≥4 variants per subject). NVIDIA NIM (already in `.env` as `NVIDIA_KEY_1..6`) has no image-generation endpoint (flux endpoint 410 Gone) but does serve `nvidia/nemotron-3-ultra-550b-a55b`, `nvidia/nemotron-3.5-super-vl-120b-a12b`, `nvidia/nemotron-3.5-embed-1b`. Arena.ai (logged-in Chrome via CDP 9222) generates images with `gpt-image-2.6-flare (medium)` → 1672×941 PNG.
+- **Decision:**
+  - **Generation:** Arena.ai image tab on the user's Chrome via a CDP driver kept outside the repo (`%TEMP%\opencode\arena-gen.mjs`, `arena-batch.mjs`). One tab sequentially (parallel same-account tabs cross-contaminate); every image starts a fresh `/image/direct` conversation; generator `gpt-image-2.6-flare (medium)`.
+  - **Planning:** `agent/images/plan-batch.mjs` asks the NIM ultra model for the top 10 gap subjects × 4 descriptors (never more), using the §13.5 prompt template verbatim from `agent/images/prompts.mjs`; writes `data/images/requests/batch-NNN.json` and `inbox/queue/batch-NNN/p_XXXX.txt`.
+  - **Cataloguing:** `agent/images/catalogue.mjs` (`sharp@0.35.6` pinned in `package.json`, `"type": "module"`, private): intake checks (PNG/JPG/WebP, width ≥1600, ratio 1.6–1.9) → SHA-256 + 64-bit DCT perceptual hash (Hamming ≤6 = duplicate) → master archived untouched to `$MASTERS_DIR/<category>/<subject>/<utc-ts>-<id>.png` → crop 4% each edge + 1600×900 → NIM vision QA `nvidia/nemotron-3.5-super-vl-120b-a12b` (reject score <0.75, text/logo, flag/emblem, recognisable person, minor, defects, style issues, generator mark; the boilerplate "staged stock cliche" flag only counts when people are described) → metadata from the same call (title ≤8 words, alt ≤125 chars, tags incl. Hindi transliterations) → encode hero 1600×900 WebP q78→60 ≤150 KB, thumb 400×225 WebP q72→60 ≤25 KB, og 1200×630 JPEG q82→60 ≤150 KB (reject if still over at q60) → processed files staged in `$MEDIA_LOCAL_DIR/catalogue/...` (default `D:/saralhelp-media`; URLs `/media/catalogue/...` built with `MEDIA_BASE_URL`) → append record (incl. `caption_default: "Illustration (AI-generated)"`, license `owned`, status `active`, usage counters) to `data/images/catalogue.json` → embed `title + description + tags + entities_ok_for` with `nvidia/nemotron-3.5-embed-1b` into `data/images/embeddings.json` → accepted inbox files move to `inbox/done/`, rejects to `inbox/rejected/<name>-<ts>/reason.txt`.
+  - **Commands:** `node agent/images/catalogue.mjs gaps|stats|ingest-batch <N>|ingest ...|recheck`.
+- **Alternatives rejected:** Arena "Agent" mode / NVIDIA NIM image generation (no selectable model; NIM has no image-gen endpoint); word/PDF-local image tools (Python/ImageMagick/ffmpeg not installed — sharp is the encoder); parallel Arena tabs (cross-contamination); storing images in git (Blueprint: masters private on server/R2).
+- **Consequences:** Generated files and masters stay out of git (`data/images/requests/`, `inbox/` are staging; catalogue.json + embeddings.json are the tracked index). Upload to R2/SFTP and `MEDIA_BASE_URL` remain open, so catalogue `files` URLs are relative until then. Upload path and media host must be filled in `.env`. Two sessions were briefly working on the catalogue with different layouts — incident logged in `%TEMP%\opencode\COORDINATION.md`; one owner must be chosen before more generation.
+- **Status:** Accepted
+
+## D-008 — 2026-12-17 — Generate catalogue images with NVIDIA `flux-3-image-klein`, not Arena/Gemini (AGENTS.md §9)
+
+- **Context:** Global `AGENTS.md` gained §9 (user preference, 2026-12-17): generate images through the user's NVIDIA account, never Gemini, do not automate arena.ai login. Verified endpoint `POST https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux-3-image-klein` `{prompt,width,height}` → JPEG in `artifacts[0].base64`, ~6–10 s. Limits: sides 512–1568 (multiple of 16), area ≤ 1,062,400, prompt ≤ 2000 chars. Arena.ai (D-007) also cross-contaminated across parallel tabs and produced 1672×941 PNGs ~2 MB.
+- **Decision:**
+  - New `agent/images/generate-nvidia.mjs <batch> [requestIdCsv]`: one worker per key `NVIDIA_KEY_1..6` from `.env`, calls the endpoint at **1280×720** (16:9, the size AGENTS.md documents; 1376×768 and 1344×768 came back pillarboxed with white bars for some prompts), retries 429/5xx, rejects outputs with white letterbox bars (bar detector, retried), writes `inbox/images/<category>/<subject>/<request_id>.jpg` and stamps `generator: "flux-3-image-klein (NVIDIA)"` on the manifest request. Skips requests already in `inbox/images` or `inbox/done`.
+  - `catalogue.mjs`: intake minimum width lowered 1600 → **1280** (native flux size); ratio 1.6–1.9 unchanged; hero still encoded 1600×900 after the 4% edge crop (Lanczos upscale from ~1178×663, ~1.36×); default `generator` label for new records `flux-3-image-klein (NVIDIA)` (the 5 Arena-made records keep `gpt-image-2.6-flare (medium)`).
+  - Arena.ai generation is retired for this repo: no more Arena automation, tabs or `arena-gen.mjs` runs. `%TEMP%\opencode\arena-*.mjs` stay as scratch only.
+- **Alternatives rejected:** Arena.ai gpt-image-2.6-flare (violates §9; cross-contamination); Gemini (forbidden by §9); keeping 1600-wide masters (impossible under the endpoint's area cap).
+- **Consequences:** Masters are 1280×720 JPEGs; hero variant is a 1.36× upscale (soft at 1600 wide, acceptable at card/thumbnail sizes; revisit if NVIDIA exposes larger outputs). Pillarboxed outputs are dropped automatically. Per-request `generator` is recorded in the manifest and copied to the catalogue record.
+- **Status:** Accepted
+
+## D-009 — 2026-12-17 — Image pipeline throughput & text-free prompt hygiene
+
+- **Context:** Serial QA (~20 s/image) + strict VL QA (any text/logo/flag/emblem → reject) made batch-001 yield 13/38. Flux paints Indian street scenes with signage, posters, stamps and printed currency unless told otherwise. Content filter also deterministically refuses the word "brick" in prompts.
+- **Decision:**
+  - `catalogue.mjs`: `ingest` split into `prepare` (intake, dup check, master archive, 4 % crop, VL QA, metadata checks) and `commit` (re-check dup vs fresh catalogue, encode, write variants, index + embedding). `ingest-batch` runs `prepare` with a worker pool (`QA_CONCURRENCY`, default 4, 6 NIM keys available) and serialises commits through a promise-chain lock. QA request `max_tokens` 4000 with 3 parse/empty retries.
+  - `plan-batch.mjs`: planner prompt adds explicit text-hygiene rules (bare walls/plain surfaces; blank papers, unmarked bars, plain-faced coins; no boards/posters/labels/displays; "screen with no letters"). Request ids are offset per batch: batch N starts at `p_{(N-1)*40+1}`.
+  - `gaps`: `next_batch` round-robins across categories (10 subjects) instead of taking taxonomy order, so each batch spreads coverage on alphabetical ties.
+  - `generate-nvidia.mjs`: skips requests already in `data/images/catalogue.json` (`generator_prompt_id`) or sitting in `inbox/images`; never run it concurrently with `ingest-batch` (both move files in/out of `inbox/images`).
+  - Prompt wording that works: "plain unmarked gold bar with no stamping", "plain unbranded grey fuel dispenser with a blank face and no lettering", "unmarked wooden box", "stone" in place of "brick", "plain paper notes and plain metal coins".
+- **Alternatives rejected:** loosening QA flags (violates §13.1 hard rules); raising the hero quality floor (violates §13.6 q-step to floor 60); serial ingestion (too slow: ~3.5 h for 500 images).
+- **Consequences:** `embeddings.json` entries stay one per record; parallel prepare may archive a master for an item later rejected at commit (rare dup race) — acceptable. Extra accepted duplicates can occur if generate-nvidia is re-run mid-ingest (happened once in batch-001: +9 extra variants, all QA-passed and kept).
+- **Status:** Accepted
+
+## D-010 — 2026-12-17 — Probe-before-patch for stubborn image rejects (scratch tooling)
+
+- **Context:** Re-rolling a failed prompt (content filter, pillarbox, VL-QA text/defect/mismatch) is slow through generate→ingest because ingest needs ~20 s of QA per file and moves files; batches 3–6 had 30–50 % first-pass rejects.
+- **Decision:** Keep batch prompt fixes in `%TEMP%\opencode\nv\` scratch scripts (not in repo): `flux-batch-probe.mjs <variants.json> <outDir>` generates candidate prompts outside the inbox and prints contentBox (full-bleed 0,0,1279,719 = usable), and `qa-multi.mjs <file>|<category>|<subject> ...` runs the exact QA prompt in parallel to confirm `match=true` + clean flags before patching `data/images/requests/batch-00N.json` + `inbox/queue/batch-00N/<id>.txt` and regenerating only those ids (`generate-nvidia.mjs N <idCsv>`).
+- **Wording rules that emerged (flux-3-image-klein + nemotron VL):**
+  - Content-filter triggers: "brick" (use "stone"); "hand-truck" in a loading bay; "diplomatic…flag(s)" wording. Generation filter is flaky on ordinary prompts too (classroom, chair, mandi, EV) — simple short rewording usually passes.
+  - Pillarbox/letterbox: prompts mentioning "tall window" + side view, "seen from the back of the room"+morning, or overhead layouts of a classroom tend to come back framed; keep the planner-style wording that worked (e.g. "camera raised at the back, looking down the rows toward the board" + "soft afternoon light from the side windows" was full-bleed).
+  - Text/logos: jute sacks, silver bars, loan documents, film reels/clapperboards, fuel nozzles, EV chargers, brass flag stands, paper passbooks → say "plain unmarked … with no printing / no stamping / no labels / no writing / blank cover / unbranded … with no lettering". A "passbook" without "bank/fixed deposit … dark blue cover" gets QA-detected as a notebook.
+  - Hero >150 KB at q60: fine textures (jute weave, loose coins, powder rangoli, gravel, paddy) — simplify to smooth surfaces / single object / fewer elements.
+  - Subject `international/diplomatic-table-flags-neutral`: any visible flag → QA `contains_flag_or_emblem` (blueprint §13.1 forbids flags), so depict a table with **empty** brass table-flag stands / flagpoles ("small empty brass flag stands … no flags"). QA then matches the subject cleanly.
+- **Alternatives rejected:** committing probe scripts to the repo (scratch only, batch-specific); loosening QA thresholds (violates §13.1/§13.6).
+- **Consequences:** Faster convergence (~1–3 probe rounds per stubborn image), QA stochasticity still causes occasional re-roll. Probe outputs stay in `%TEMP%` only.
+- **Status:** Accepted
+
+<!-- Add D-011+ below. Include: date, decision, context, alternatives, consequences. -->
