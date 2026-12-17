@@ -19,6 +19,12 @@ Status values: `todo`, `doing`, `blocked`, `done`, `dropped`. Keep ordered by pr
 
 Notes (2026-12-17): T-11 was rebuilt under D-005 after the user rejected the first wireframe-like preview; the pre-D-005 `ui-visual-designer` review applies to the old build. Fresh independent review of the D-005 build and a real-browser forced-colors check are outstanding (see `.ai/PROJECT_STATE.md`). Sample stories/photos and the "Newsroom." name are demo placeholders pending T-03.
 
+## News masthead follow-ups (D-017, 2026-12-17)
+
+- **todo** — Hide the stock theme `.is-style-sticky-bottom` search widget site-wide in `liquid-glass.css` (currently hidden only on pages containing `.sh-masthead`; bump to `liquid-glass.v10.*`, update WPCode #29).
+- **todo** — Supply `/favicon.ico` (site icon) — currently 404 site-wide, logged as a console error on every page.
+- **todo** — Add a meta description to `/news/` (theme prints none) and set `noindex` while the page is blank or replace with a real news index once articles exist.
+
 ## Backlog / ideas
 
 - Search page (must be `noindex`; never index empty/search results).

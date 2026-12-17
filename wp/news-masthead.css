@@ -1,0 +1,571 @@
+/* SaralHelp News masthead — V2 Centered Editorial & Horizontal Arc Ribbon (/news/ only).
+   Source: "SaralHelp V2 — Centered Editorial & Horizontal Arc Ribbon.html".
+   Served from R2 at https://saralhelp.com/media/site/news-masthead.v1.css (immutable; bump the version on every change).
+   Theme comes from the site root html[data-theme="light"|"dark"]; all tokens are scoped to .sh-masthead. */
+
+/* With the masthead present, the stock page-title block steps aside: the masthead owns the page's single h1. */
+body:has(.sh-masthead) main > .wp-block-group:has(> .wp-block-post-title) { display: none; }
+/* The stock theme's floating search-bar part duplicates the header spotlight and this hero search. */
+body:has(.sh-masthead) .is-style-sticky-bottom { display: none !important; }
+
+.sh-masthead {
+  --serif: 'Source Serif 4', Georgia, serif;
+  --ui: 'Segoe UI Variable', 'Selawik', 'Segoe UI', system-ui, 'Noto Sans', sans-serif;
+  --e-fluent: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --ink: #0A1F33;
+  --ink2: #2D4358;
+  --muted: #566A7F;
+  --surface: #FFFFFF;
+  --acrylic-strong: rgba(255, 255, 255, 0.90);
+  --plate-bg: rgba(255, 255, 255, 0.62);
+  --plate-solid: rgba(255, 255, 255, 0.88);      /* no-GPU fallback: opaque-ish plate, no live backdrop blur */
+  --dropdown-solid: rgba(255, 255, 255, 0.97);   /* no-GPU fallback */
+  --gb: rgba(255, 255, 255, 0.86);
+  --line: rgba(10, 31, 51, 0.10);
+  --line-strong: rgba(10, 31, 51, 0.18);
+
+  --accent: #0B5FFF;
+  --teal: #00808F;
+  --pos: #0B8F3E;
+  --haldi: #FFB000;
+  --kesari: #FF7A00;
+  --brass: #C9973E;
+  --accent-soft: rgba(11, 95, 255, 0.10);
+
+  /* Pillar accents: --c-* draws the 2px top hairline; --k-* is the small-text-safe tone (>= 4.5:1 on the card surface). */
+  --c-fin: #0B5FFF;    --k-fin: #0B5FFF;
+  --c-teal: #00808F;   --k-teal: #00808F;
+  --c-pos: #0B8F3E;    --k-pos: #0A7A34;
+  --c-kesari: #FF7A00; --k-kesari: #B94E00;
+  --c-brass: #C9973E;  --k-brass: #8A6316;
+
+  --orb-1: rgba(11, 95, 255, 0.22);
+  --orb-2: rgba(0, 128, 143, 0.20);
+  --orb-3: rgba(201, 151, 62, 0.22);
+  --orb-4: rgba(255, 122, 0, 0.15);
+  --h1-grad: linear-gradient(90deg, #0B5FFF 0%, #00808F 38%, #C9973E 72%, #FF7A00 100%);
+
+  --card-sheen: linear-gradient(155deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.12) 48%, rgba(255, 255, 255, 0) 100%);
+  --sh-md: 0 8px 28px rgba(10, 31, 51, 0.12);
+  --sh-lg: 0 12px 30px rgba(10, 31, 51, 0.14), 0 26px 58px rgba(10, 31, 51, 0.16);
+  --sh-plate: 0 2px 6px rgba(10, 31, 51, 0.06), 0 22px 54px rgba(10, 31, 51, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.90);
+  --sh-card-front: 0 1px 2px rgba(10, 31, 51, 0.06), 0 14px 36px rgba(10, 31, 51, 0.14), 0 28px 60px rgba(10, 31, 51, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  --sh-card-front-hover: 0 2px 6px rgba(10, 31, 51, 0.08), 0 18px 42px rgba(10, 31, 51, 0.17), 0 32px 68px rgba(10, 31, 51, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  --sh-card-back: 0 1px 2px rgba(10, 31, 51, 0.05), 0 8px 22px rgba(10, 31, 51, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+
+  color-scheme: light;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 36px 20px 56px;
+  background: transparent;
+  color: var(--ink);
+  font: 400 15px/1.55 var(--ui);
+  -webkit-font-smoothing: antialiased;
+  text-align: left;
+}
+:root[data-theme="dark"] .sh-masthead {
+  --ink: #F2F7FC;
+  --ink2: #C2D3E3;
+  --muted: #8FA5BC;
+  --surface: #0E1D2E;
+  --acrylic-strong: rgba(14, 29, 46, 0.90);
+  --plate-bg: rgba(14, 29, 46, 0.62);
+  --plate-solid: rgba(14, 29, 46, 0.90);
+  --dropdown-solid: rgba(14, 29, 46, 0.97);
+  --gb: rgba(255, 255, 255, 0.14);
+  --line: rgba(255, 255, 255, 0.10);
+  --line-strong: rgba(255, 255, 255, 0.20);
+
+  --accent: #5B9BFF;
+  --teal: #2FD0DE;
+  --pos: #35C46B;
+  --haldi: #FFC53D;
+  --kesari: #FF9A3D;
+  --brass: #E0B25A;
+  --accent-soft: rgba(91, 155, 255, 0.16);
+
+  --c-fin: #5B9BFF;    --k-fin: #5B9BFF;
+  --c-teal: #2FD0DE;   --k-teal: #2FD0DE;
+  --c-pos: #35C46B;    --k-pos: #35C46B;
+  --c-kesari: #FF9A3D; --k-kesari: #FF9A3D;
+  --c-brass: #E0B25A;  --k-brass: #E0B25A;
+
+  --orb-1: rgba(28, 108, 232, 0.34);
+  --orb-2: rgba(0, 174, 192, 0.26);
+  --orb-3: rgba(201, 151, 62, 0.22);
+  --orb-4: rgba(255, 122, 0, 0.18);
+  --h1-grad: linear-gradient(90deg, #5B9BFF 0%, #2FD0DE 38%, #FFC53D 72%, #FF9A3D 100%);
+
+  --card-sheen: linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 48%, rgba(255, 255, 255, 0) 100%);
+  --sh-md: 0 10px 32px rgba(0, 0, 0, 0.45);
+  --sh-lg: 0 14px 36px rgba(0, 0, 0, 0.52), 0 28px 64px rgba(0, 0, 0, 0.60);
+  --sh-plate: 0 4px 12px rgba(0, 0, 0, 0.38), 0 28px 64px rgba(0, 0, 0, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --sh-card-front: 0 2px 6px rgba(0, 0, 0, 0.42), 0 18px 42px rgba(0, 0, 0, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --sh-card-front-hover: 0 4px 10px rgba(0, 0, 0, 0.48), 0 22px 50px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  --sh-card-back: 0 2px 4px rgba(0, 0, 0, 0.32), 0 10px 24px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color-scheme: dark;
+}
+.sh-masthead *,
+.sh-masthead *::before,
+.sh-masthead *::after { box-sizing: border-box; }
+.sh-masthead ::selection { background: var(--accent-soft); color: var(--ink); }
+.sh-masthead .ic { width: 18px; height: 18px; fill: currentColor; flex: none; color: var(--muted); }
+
+@keyframes sh-ma-spin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to   { transform: translate(-50%, -50%) rotate(360deg); }
+}
+@keyframes sh-ma-h1-flow {
+  0%, 100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
+}
+@keyframes sh-ma-orb-1 {
+  0%   { transform: translate3d(0, 0, 0) scale(1); opacity: 0.78; }
+  50%  { transform: translate3d(30px, 22px, 0) scale(1.08); opacity: 0.95; }
+  100% { transform: translate3d(-16px, 12px, 0) scale(0.98); opacity: 0.80; }
+}
+@keyframes sh-ma-orb-2 {
+  0%   { transform: translate3d(0, 0, 0) scale(1); opacity: 0.74; }
+  50%  { transform: translate3d(-26px, -18px, 0) scale(1.07); opacity: 0.92; }
+  100% { transform: translate3d(18px, -10px, 0) scale(0.97); opacity: 0.78; }
+}
+
+/* ===== Masthead plate ===== */
+.sh-masthead .unified-plate {
+  position: relative;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 48px 40px 42px;
+  border-radius: 24px;
+  background: var(--plate-bg);
+  -webkit-backdrop-filter: blur(28px) saturate(165%);
+  backdrop-filter: blur(28px) saturate(165%);
+  border: 1px solid var(--gb);
+  box-shadow: var(--sh-plate);
+  overflow: hidden;
+}
+.sh-masthead .unified-plate > *:not(.local-aurora) { position: relative; z-index: 2; }
+.sh-masthead .unified-plate > .v2-top { z-index: 5; }   /* lets the search suggestions paint over the arc cards */
+
+/* Drifting aurora orbs, strictly inside the plate */
+.sh-masthead .local-aurora {
+  position: absolute;
+  inset: -18%;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+}
+.sh-masthead .orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(68px);
+  will-change: transform, opacity;
+}
+.sh-masthead .orb-1 { width: 340px; height: 340px; left: 4%; top: 4%; background: var(--orb-1); animation: sh-ma-orb-1 15s ease-in-out infinite alternate; }
+.sh-masthead .orb-2 { width: 300px; height: 300px; right: 4%; top: 8%; background: var(--orb-2); animation: sh-ma-orb-2 17s ease-in-out infinite alternate; }
+.sh-masthead .orb-3 { width: 300px; height: 300px; left: 28%; bottom: 2%; background: var(--orb-3); animation: sh-ma-orb-1 19s ease-in-out infinite alternate-reverse; }
+.sh-masthead .orb-4 { width: 260px; height: 260px; right: 14%; bottom: 4%; background: var(--orb-4); animation: sh-ma-orb-2 14s ease-in-out infinite alternate-reverse; }
+
+/* ===== Centered editorial top ===== */
+.sh-masthead .v2-top {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 34px;
+}
+.sh-masthead h1.hero-h1 {
+  margin: 0 0 12px;
+  font: 800 clamp(32px, 3.6vw + 10px, 52px)/1.07 var(--serif);
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.sh-masthead .h1-line-1 { display: block; }
+.sh-masthead .h1-line-2-wrap {
+  display: block;
+  position: relative;
+  min-height: 1.18em;
+  overflow: hidden;
+  margin-top: 3px;
+}
+.sh-masthead .h1-phrase {
+  display: inline-block;
+  background-image: var(--h1-grad);
+  background-size: 240% 240%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: sh-ma-h1-flow 6.5s ease-in-out infinite;
+  transition: transform 420ms var(--e-fluent), opacity 360ms ease;
+  will-change: transform, opacity, background-position;
+}
+.sh-masthead .h1-phrase.exit { opacity: 0; transform: translateY(-28px); }
+.sh-masthead .h1-phrase.enter { opacity: 0; transform: translateY(28px); transition: none; }
+.sh-masthead .hero-sub {
+  margin: 0 auto 24px;
+  font: 400 15.5px/1.55 var(--ui);
+  color: var(--ink2);
+  max-width: 56ch;
+  text-wrap: pretty;
+}
+
+/* ===== Hero command bar (conic beam on a composited transform, no per-frame repaint) ===== */
+.sh-masthead .search-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 600px;
+  text-align: left;
+}
+.sh-masthead .sr-beam {
+  position: relative;
+  margin: 0;
+  border-radius: 999px;
+  padding: 2px;
+  background: var(--line-strong);
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: var(--sh-md);
+  transition: transform 220ms var(--e-fluent), box-shadow 220ms ease;
+}
+.sh-masthead .sr-beam::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 104%;
+  aspect-ratio: 1;
+  background: conic-gradient(from 0deg, var(--accent), var(--teal), var(--pos), var(--haldi), var(--kesari), var(--accent));
+  transform: translate(-50%, -50%) rotate(0deg);
+  animation: sh-ma-spin 6s linear infinite;
+  will-change: transform;
+  pointer-events: none;
+  z-index: 0;
+}
+.sh-masthead .sr-beam:focus-within {
+  transform: scale(1.01);
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.sh-masthead .sr-beam-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 50px;
+  padding: 0 3px 0 20px;
+  border-radius: 999px;
+  background: var(--surface);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+}
+.sh-masthead .sr-beam-inner .ic { width: 20px; height: 20px; }
+.sh-masthead .sr-beam input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  padding: 0;
+  background: none;
+  color: var(--ink);
+  caret-color: var(--accent);
+  font: 400 15.5px/1.2 var(--ui);
+  appearance: none;
+  -webkit-appearance: none;
+}
+.sh-masthead .sr-beam input::placeholder { color: var(--muted); opacity: 1; }
+.sh-masthead .sr-beam input:focus-visible { outline: none; }
+.sh-masthead .sr-clear {
+  display: none;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease;
+}
+.sh-masthead .search-wrap.has-val .sr-clear { display: inline-flex; }
+.sh-masthead .sr-clear:hover { background: var(--line); color: var(--ink); }
+.sh-masthead .sr-clear .ic { width: 16px; height: 16px; color: currentColor; }
+.sh-masthead .sr-clear:focus-visible,
+.sh-masthead .arc-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Frosted suggestions dropdown */
+.sh-masthead .sr-dropdown {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 10px);
+  z-index: 45;
+  border-radius: 16px;
+  background: var(--acrylic-strong);
+  -webkit-backdrop-filter: blur(28px) saturate(175%);
+  backdrop-filter: blur(28px) saturate(175%);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--sh-lg);
+  padding: 8px;
+  max-height: 300px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px) scale(0.99);
+  pointer-events: none;
+  transition: opacity 160ms ease, transform 200ms var(--e-fluent), visibility 0s linear 200ms;
+}
+.sh-masthead .search-wrap.open .sr-dropdown {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  pointer-events: auto;
+  transition: opacity 160ms ease, transform 200ms var(--e-fluent), visibility 0s;
+}
+.sh-masthead .sr-group-label {
+  font: 700 10.5px/1 var(--ui);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  padding: 8px 12px 4px;
+}
+.sh-masthead .sr-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  color: var(--ink);
+  font: 500 13.5px/1.3 var(--ui);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+.sh-masthead .sr-item:hover,
+.sh-masthead .sr-item.active { background: var(--accent-soft); color: var(--accent); }
+.sh-masthead .sr-item.sr-all { font-weight: 600; }
+.sh-masthead .sr-item small { font: 600 11px/1 var(--ui); color: var(--muted); white-space: nowrap; }
+.sh-masthead .sr-empty { padding: 14px 12px; text-align: center; color: var(--muted); font-size: 13px; }
+
+/* ===== Horizontal Arc Ribbon ===== */
+/* Without JS the ribbon is a plain responsive grid of links; JS adds .is-arc for the 3D arc stage. */
+.sh-masthead .arc-stage {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sh-masthead .arc-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 20px 22px 16px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-top: 2px solid var(--c, var(--accent));
+  box-shadow: var(--sh-card-back);
+  color: var(--ink);
+  text-decoration: none;
+  overflow: hidden;
+}
+.sh-masthead .arc-card[data-p="finance"]   { --c: var(--c-fin);    --k: var(--k-fin); }
+.sh-masthead .arc-card[data-p="teal"]      { --c: var(--c-teal);   --k: var(--k-teal); }
+.sh-masthead .arc-card[data-p="pos"]       { --c: var(--c-pos);    --k: var(--k-pos); }
+.sh-masthead .arc-card[data-p="kesari"]    { --c: var(--c-kesari); --k: var(--k-kesari); }
+.sh-masthead .arc-card[data-p="brass"]     { --c: var(--c-brass);  --k: var(--k-brass); }
+.sh-masthead .arc-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--card-sheen);
+  pointer-events: none;
+  z-index: 0;
+}
+.sh-masthead .arc-card > * { position: relative; z-index: 1; }
+.sh-masthead .arc-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+.sh-masthead .arc-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.sh-masthead .arc-kicker {
+  font: 700 10.5px/1 var(--ui);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--k, var(--accent));
+}
+.sh-masthead .arc-time {
+  font: 600 11px/1 var(--ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.sh-masthead .arc-card h3 {
+  margin: 0 0 5px;
+  font: 700 18px/1.22 var(--serif);
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.sh-masthead .arc-dek {
+  margin: 0 0 14px;
+  font: 400 12.5px/1.45 var(--ui);
+  color: var(--ink2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sh-masthead .arc-data {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.sh-masthead .arc-metric { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.sh-masthead .arc-val {
+  font: 700 22px/1.05 var(--ui);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.sh-masthead .arc-delta {
+  font: 600 11.5px/1.2 var(--ui);
+  color: var(--muted);
+}
+.sh-masthead .arc-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-top: 11px;
+  font: 500 11.5px/1 var(--ui);
+  color: var(--muted);
+}
+.sh-masthead .arc-read {
+  font: 600 11.5px/1 var(--ui);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  transition: transform 200ms var(--e-fluent), color 180ms ease;
+}
+.sh-masthead .arc-card:hover .arc-read,
+.sh-masthead .arc-card:focus-visible .arc-read {
+  color: var(--k, var(--accent));
+  transform: translateX(3px);
+}
+
+/* Arc mode (JS adds .is-arc to the stage) */
+.sh-masthead .arc-stage.is-arc {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 274px;
+  perspective: 1200px;
+  overflow: hidden;
+}
+.sh-masthead .arc-stage.is-arc .arc-card {
+  position: absolute;
+  width: min(326px, 100%);   /* fits inside the plate's content box at 320/375 */
+  cursor: pointer;
+  transition: transform 560ms var(--e-fluent), opacity 460ms ease, filter 420ms ease, box-shadow 420ms ease;
+  will-change: transform, opacity;
+}
+.sh-masthead .arc-stage.is-arc .arc-card.is-front { box-shadow: var(--sh-card-front); }
+.sh-masthead .arc-stage.is-arc .arc-card.is-front:hover { box-shadow: var(--sh-card-front-hover); }
+
+/* Rotation pause/play control */
+.sh-masthead .arc-ctrl { display: none; justify-content: center; margin-top: 4px; }
+.sh-masthead.arc-ready .arc-ctrl { display: flex; }
+.sh-masthead .arc-ctrl[hidden] { display: none !important; }
+.sh-masthead .arc-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: 600 12px/1 var(--ui);
+  cursor: pointer;
+  transition: color 150ms ease, background 150ms ease;
+}
+.sh-masthead .arc-toggle:hover { color: var(--ink); background: var(--line); }
+.sh-masthead .arc-toggle .ic { width: 10px; height: 10px; color: currentColor; }
+.sh-masthead .arc-toggle .ic-play { display: none; }
+.sh-masthead .arc-toggle.is-paused .ic-pause { display: none; }
+.sh-masthead .arc-toggle.is-paused .ic-play { display: block; }
+
+@media (max-width: 720px) {
+  .sh-masthead { padding: 20px 14px 40px; }
+  .sh-masthead .unified-plate { padding: 32px 18px 28px; }
+  .sh-masthead .sr-beam-inner { height: 50px; padding: 0 3px 0 16px; gap: 10px; }
+  .sh-masthead .sr-beam input { font-size: 16px; }  /* >= 16px stops iOS Safari zooming on focus */
+}
+
+/* ===== No-GPU fallback (html.sh-no-gpu is set by liquid-glass.js on software rendering, D-016) =====
+   Keep the same look with static layers: no live plate blur, no drifting orbs, no spinning beam, instant card moves. */
+html.sh-no-gpu .sh-masthead .unified-plate {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--plate-solid);
+}
+html.sh-no-gpu .sh-masthead .orb,
+html.sh-no-gpu .sh-masthead .sr-beam::before,
+html.sh-no-gpu .sh-masthead .h1-phrase { animation: none; will-change: auto; }
+html.sh-no-gpu .sh-masthead .sr-beam-inner,
+html.sh-no-gpu .sh-masthead .sr-dropdown {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html.sh-no-gpu .sh-masthead .sr-dropdown { background: var(--dropdown-solid); }
+html.sh-no-gpu .sh-masthead .arc-stage.is-arc .arc-card { transition: none; will-change: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sh-masthead *,
+  .sh-masthead *::before,
+  .sh-masthead *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  .sh-masthead .orb,
+  .sh-masthead .sr-beam::before,
+  .sh-masthead .h1-phrase { animation: none !important; }
+  .sh-masthead .arc-stage.is-arc .arc-card { transition: none !important; }
+}

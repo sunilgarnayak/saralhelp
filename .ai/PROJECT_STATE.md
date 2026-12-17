@@ -97,6 +97,13 @@ Page head note (date + sample-content line): left-aligned at 768–1023px (flush
 - **Skill `gemini-watermark-remover`** (global `C:\Users\sunil\.config\opencode\skills\gemini-watermark-remover\`, from `GargantuaX/gemini-watermark-remover` v1.0.48, MIT): removes the visible Gemini sparkle watermark from local images; does not touch SynthID/invisible provenance. Backed by npm-global `@pilio/gemini-watermark-remover@1.0.48` + `sharp@0.34.5` (`%APPDATA%\npm\gwr.cmd`, user PATH). The skill was copied from the v1.0.48 tag because the `skills` CLI needs `git` (not installed); `scripts/run.mjs` carries a local patch so it also resolves the npm-global `bin/gwr.mjs` when `%APPDATA%\npm` is absent from the agent shell PATH — re-apply it if the skill is updated. Verified on upstream `docs/demo-before.webp` → `demo-clean.webp` (48×48 watermark at 981,928 removed, `qualityStatus: clean`, corner crop visually clean).
 - Usage: `node C:\Users\sunil\.config\opencode\skills\gemini-watermark-remover\scripts\run.mjs remove <input> --output <out>` (or `<input-dir> --out-dir <dir>`; `--json` gives verbose diagnostics; `--overwrite` replaces the input in place).
 
+## Current live WP site (2026-12-17, D-011..D-017)
+
+- **Live:** `https://saralhelp.com` — WP 7.2 on MilesWeb behind Cloudflare; blank section pages + legal pages (IDs 15–27) all 200; 15 categories.
+- **Site chrome:** Liquid Glass v9 header/footer/search spotlight (`media/site/liquid-glass.v9.css\|.js`, WPCode #29/#30/#31) with theme toggle (`html[data-theme]`, localStorage `sh-lg-headers-theme`) and no-GPU fallback (D-016).
+- **News masthead (D-017):** V2 "Centered Editorial & Horizontal Arc Ribbon" on `/news/` only — `wp/news-masthead.css/.js` → `media/site/news-masthead.v2.css/.js` on R2; markup in page 15 `wp:html` block (`wp/saralhelp-news-masthead.html`). Live-verified 1440/768/375/320, light/dark, reduced motion, no-GPU, keyboard, axe 0 violations (details in D-017).
+- **Deploy pattern for masthead edits:** edit `wp/news-masthead.*` → run `%TEMP%\opencode\upload_news_masthead.mjs vN` → bump the two URLs in `wp/saralhelp-news-masthead.html` → run `%TEMP%\opencode\deploy_news_masthead.mjs` (REST POST page 15 + link check).
+
 ## How to run/test
 
 - **Local preview (currently running):** Node static server on `http://127.0.0.1:4173/` (script `%TEMP%\website-preview-server.js`, started with `Start-Process -FilePath "C:\Program Files\nodejs\node.exe" -ArgumentList "$env:TEMP\website-preview-server.js" -WorkingDirectory "D:\project\website" -WindowStyle Hidden -PassThru`; stop with `Stop-Process -Id <PID> -Force`). Equivalent: `C:\Program Files\nodejs\npx.cmd -y http-server -p 4173` from `D:\project\website`, or open `index.html` directly.
