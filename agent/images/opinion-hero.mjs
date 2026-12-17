@@ -49,7 +49,7 @@ export function opinionOverlaySvg(lines, fontSize, subline) {
 <path d="${edge}" fill="none" stroke="url(#aurora)" stroke-width="${5 * S}" stroke-opacity="0.95"/>
 <path d="${edge}" fill="none" stroke="#FFFFFF" stroke-width="${1.6 * S}" stroke-opacity="0.95" transform="translate(0,-2)"/>
 ${lines.map((l, i) => `<text x="1280" y="${Math.round(baseY - (n - 1 - i) * lineH)}" text-anchor="middle" font-family="Georgia, 'Liberation Serif', 'DejaVu Serif', serif" font-weight="700" font-size="${fs}" fill="#101010">${esc(l)}</text>`).join('\n')}
-<text x="1280" y="${Math.round(baseY + 82)}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="${19 * S}" letter-spacing="${2 * S}" fill="#5A5A5A">${esc(subline)}</text>
+<text x="1280" y="${Math.round(baseY + 82)}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="${19 * S}" letter-spacing="${2 * S}" fill="#800020">${esc(subline)}</text>
 </svg>`;
 }
 
