@@ -62,7 +62,8 @@ export async function typesetOpinionHero(baseJpeg, title, dateLabel) {
   const layout = layoutHeadline(title);
   if (!layout) throw new Error('empty headline');
   const overlay = await sharp(Buffer.from(opinionOverlaySvg(layout.lines, layout.fontSize, `${dateLabel}  ·  ${OPINION_BYLINE}`))).resize(FLUX_WIDTH, FLUX_HEIGHT).png().toBuffer();
-  return sharp(baseJpeg).resize(FLUX_WIDTH, FLUX_HEIGHT).composite([{ input: overlay }]).jpeg({ quality: 90, progressive: true, mozjpeg: true }).toBuffer();
+  // WebP q90 effort 6: visually lossless, smaller than JPEG (automatic in pipeline; uploaded to R2).
+  return sharp(baseJpeg).resize(FLUX_WIDTH, FLUX_HEIGHT).composite([{ input: overlay }]).webp({ quality: 90, effort: 6 }).toBuffer();
 }
 
 /**
@@ -93,14 +94,14 @@ export async function createOpinionHero(article, opts = {}) {
   try {
     const localDir = join(cfg.mediaLocalDir, 'heroes');
     mkdirSync(localDir, { recursive: true });
-    writeFileSync(join(localDir, `${slug}--hero.jpg`), hero);
+    writeFileSync(join(localDir, `${slug}--hero.webp`), hero);
     writeFileSync(join(localDir, `${slug}--thumb.webp`), thumb);
     writeFileSync(join(localDir, `${slug}--og.jpg`), og);
   } catch (e) { console.error('opinion-hero: local stage skipped:', String(e.message || e).slice(0, 120)); } // shortcut: MEDIA_LOCAL_DIR may be absent on CI; R2 is the source of truth.
 
   const hero_image = {
     id: `opinion-hero-${slug}`, source_type: 'ai_generated',
-    url_hero: `${cfg.mediaBaseUrl || ''}/media/heroes/${slug}--hero.jpg`,
+    url_hero: `${cfg.mediaBaseUrl || ''}/media/heroes/${slug}--hero.webp`,
     url_thumb: `${cfg.mediaBaseUrl || ''}/media/heroes/${slug}--thumb.webp`,
     url_og: `${cfg.mediaBaseUrl || ''}/media/heroes/${slug}--og.jpg`,
     width: FLUX_WIDTH, height: FLUX_HEIGHT,
@@ -111,7 +112,7 @@ export async function createOpinionHero(article, opts = {}) {
     const put = opts.putFn || ((args) => putR2Object({ ...args, cfg }));
     try {
       for (const [name, buf, type] of [
-        [`${slug}--hero.jpg`, hero, 'image/jpeg'],
+        [`${slug}--hero.webp`, hero, 'image/webp'],
         [`${slug}--thumb.webp`, thumb, 'image/webp'],
         [`${slug}--og.jpg`, og, 'image/jpeg'],
       ]) await put({ key: `media/heroes/${name}`, body: buf, contentType: type });
@@ -139,10 +140,10 @@ async function selfTest() {
 
   const base = await sharp({ create: { width: FLUX_WIDTH, height: FLUX_HEIGHT, channels: 3, background: '#d8dde3' } }).jpeg().toBuffer();
   const out = await typesetOpinionHero(base, 'Data Privacy Is a Right, Not a Feature', '17 December 2026');
-  assert(out.subarray(0, 3).toString('hex') === 'ffd8ff', 'typeset output is JPEG');
+  assert(out.subarray(0, 4).toString('ascii') === 'RIFF' && out.subarray(8, 12).toString('ascii') === 'WEBP', 'typeset output is WebP');
   const meta = await sharp(out).metadata();
   assert(meta.width === 1280 && meta.height === 720, 'hero stays 1280x720');
-  console.log('SELFTEST PASS: opinion-hero 5 checks (prompt, svg parts, date, jpeg, dimensions)');
+  console.log('SELFTEST PASS: opinion-hero 5 checks (prompt, svg parts, date, webp, dimensions)');
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
