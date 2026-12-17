@@ -8,7 +8,7 @@
 <!-- Earth JS: local-earth.v2.js imports three.webgpu.js (self-contained; the WP head importmap
      would shadow a page importmap, so bare three imports are avoided). Bump versions on every change. -->
 <link rel="stylesheet" href="https://saralhelp.com/media/site/news-masthead.v6.css">
-<link rel="stylesheet" href="https://saralhelp.com/media/site/local-masthead.v1.css">
+<link rel="stylesheet" href="https://saralhelp.com/media/site/local-masthead.v3.css">
 <div class="sh-local-scrim" aria-hidden="true"></div>
 <section class="sh-masthead sh-local-masthead alignfull" aria-label="SaralHelp Local masthead">
   <div class="unified-plate">
@@ -36,6 +36,19 @@
         <div class="sr-dropdown" id="searchDropdown" role="listbox" aria-label="Nearby suggestions"></div>
       </div>
     </div>
+
+    <h2 class="sh-sr-only">Local help</h2>
+    <ul class="loc-cards">
+      <li><a href="tel:112"><span class="loc-card-name">Emergency 112</span><span class="loc-card-desc">All-India emergency line — police 100, ambulance 108, fire 101 also work.</span><span class="loc-card-note">Works today</span></a></li>
+      <li><div class="loc-soon-card"><span class="loc-card-name">Daily essentials</span><span class="loc-card-desc">Pharmacies, groceries and household needs around you.</span><span class="loc-card-note is-soon">Directory coming soon</span></div></li>
+      <li><div class="loc-soon-card"><span class="loc-card-name">Care &amp; clinics</span><span class="loc-card-desc">Clinics, hospitals and blood banks, with sources.</span><span class="loc-card-note is-soon">Directory coming soon</span></div></li>
+      <li><div class="loc-soon-card"><span class="loc-card-name">Home repairs</span><span class="loc-card-desc">Plumbers, electricians and everyday fixing help.</span><span class="loc-card-note is-soon">Directory coming soon</span></div></li>
+    </ul>
+
+    <nav class="loc-topics" aria-label="Related local coverage">
+      <a href="/category/india-civic/">India &amp; Civic</a>
+      <a href="/category/travel-weather/">Travel &amp; Weather</a>
+    </nav>
   </div>
 </section>
 <div class="sh-local-toast" id="locToast" role="status" aria-live="polite"></div>
