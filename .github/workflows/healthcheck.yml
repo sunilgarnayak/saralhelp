@@ -37,3 +37,5 @@ jobs:
         run: node agent/images/on-demand.mjs --self-test
       - name: Check news hero self-test
         run: node agent/images/news-hero.mjs --self-test
+      - name: Check opinion hero self-test
+        run: node agent/images/opinion-hero.mjs --self-test

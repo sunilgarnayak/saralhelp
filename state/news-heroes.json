@@ -15,6 +15,22 @@
         "ai_generated": true
       },
       "at": "2026-12-17T17:38:45.034Z"
+    },
+    "c7d3d8ba40d64e4a54f650bf4c1703cde38192918f0250e89aa70269d83003a3": {
+      "hero_image": {
+        "id": "opinion-hero-opinion-data-privacy-right-not-feature",
+        "source_type": "ai_generated",
+        "url_hero": "https://saralhelp.com/media/heroes/opinion-data-privacy-right-not-feature--hero.jpg",
+        "url_thumb": "https://saralhelp.com/media/heroes/opinion-data-privacy-right-not-feature--thumb.webp",
+        "url_og": "https://saralhelp.com/media/heroes/opinion-data-privacy-right-not-feature--og.jpg",
+        "width": 1280,
+        "height": 720,
+        "alt": "Data Privacy Is a Right, Not a Feature",
+        "caption": "Illustration (AI-generated)",
+        "credit": "Illustration (AI-generated)",
+        "ai_generated": true
+      },
+      "at": "2026-12-17T18:00:14.785Z"
     }
   }
 }

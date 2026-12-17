@@ -235,3 +235,10 @@ Append-only: add new decisions at the bottom with a stable ID. Supersede older e
 
 
 
+
+## D-024 - Opinion/Editorial hero: surreal illustration + cloud/aurora headline band (2026-12-17)
+- **Request:** user picked the luxury-2 variant (no kicker, strong aurora rim): headline typeset on a white cloud whose outline carries an Apple-style aurora rim; published date + 'By the Editorial Board' directly below the headline; headline must be the page H1; configure it online.
+- **Decision:** new gent/images/opinion-hero.mjs mirrors the news-hero plumbing (D-023): FLUX generates a full-frame ultra-minimalist surreal B&W watercolor editorial illustration from the headline (user template condensed to <=2000 chars, one strong central metaphor, accents <=5%, no text in the image), then a deterministic 2x SVG overlay adds the cloud (two-layer, front fill 92-100% white), aurora rim (blue->cyan->green->gold->orange->coral gradient stroke + blurred halo + white highlight), centered serif headline and the subline 'D Month YYYY . By the Editorial Board' (IST). Variants hero 1280x720 jpg / thumb 400x225 webp (no text) / og 1200x630 jpg -> $MEDIA_LOCAL_DIR/heroes/ + R2 media/heroes/, cache state/news-heroes.json keyed 'opinion|slug|title'.
+- **Routing:** on-demand.mjs -> opinion category uses createOpinionHero (mode opinion_hero), other full posts keep createNewsHero; failures fall back to catalogue/typographic. editorial/run.mjs now generates the hero per daily editorial, embeds the sh-hero figure (alt = headline, caption 'Illustration (AI-generated)') and sets the WP featured image.
+- **H1:** verified live via a temporary probe post (created, inspected, deleted): the WP theme renders the post title as the single <h1 class="wp-block-post-title">; post titles ARE the headlines in both flows, and hero alt text carries the headline - no content h1 added (would duplicate).
+- **Verified:** self-tests opinion-hero 5 + news-hero 6 + on-demand 7 pass; live run produced https://saralhelp.com/media/heroes/opinion-data-privacy-right-not-feature--hero.jpg (HTTP 200, 132KB) with correct date/byline and crisp text; healthcheck.yml runs the opinion-hero self-test.

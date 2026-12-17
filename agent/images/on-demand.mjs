@@ -14,7 +14,8 @@ import { REPO_ROOT, loadEnv } from '../lib/env.mjs';
 import { loadTaxonomy } from '../lib/taxonomy.mjs';
 import { EMBED_MODEL, nimEmbed } from '../lib/nvidia.mjs';
 import { generateFluxImage, FLUX_MODEL, FLUX_WIDTH, FLUX_HEIGHT, KEY_STATE_PATH } from './nvidia-flux.mjs';
-import { createNewsHero, NEWS_HERO_CATEGORIES_EXCLUDED } from './news-hero.mjs';
+import { createNewsHero } from './news-hero.mjs';
+import { createOpinionHero } from './opinion-hero.mjs';
 import { uploadCatalogueRecordMedia } from '../lib/r2.mjs';
 
 loadEnv();
@@ -217,11 +218,12 @@ export async function selectImageForArticle(article, opts = {}) {
   const paths = { ...PATHS, ...(opts.paths || {}) };
   if (article?.image_sensitive === true) return typographicHeader('image_sensitive');
 
-  // D-023: news full posts (not opinion) get a realistic photo with the headline typeset on a bottom white gradient.
+  // D-023/D-024: news full posts get a realistic photo with the headline on a white gradient; opinion/editorial get the surreal illustration with the headline on a cloud + aurora rim.
   // Drafts from generate/run.mjs carry category_slug; self-test fixtures omit it on purpose and stay on the catalogue path.
-  if (article?.category_slug && !NEWS_HERO_CATEGORIES_EXCLUDED.includes(article.category_slug)) {
-    const nh = await (opts.newsHeroFn || createNewsHero)(article, { ...opts, paths });
-    if (nh) return { mode: 'news_hero', via: 'nvidia_flux+typeset', ai_generated: true, hero_image: nh };
+  if (article?.category_slug) {
+    const opinion = article.category_slug === 'opinion';
+    const nh = await (opts.newsHeroFn || (opinion ? createOpinionHero : createNewsHero))(article, { ...opts, paths });
+    if (nh) return { mode: opinion ? 'opinion_hero' : 'news_hero', via: 'nvidia_flux+typeset', ai_generated: true, hero_image: nh };
   }
 
   const hit = await selectCatalogueCandidate(article, opts);
