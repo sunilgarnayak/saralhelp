@@ -2,12 +2,12 @@
 // SaralHelp catalogue image generator — NVIDIA flux-3-image-klein (AGENTS.md §9: use NVIDIA, not Gemini/Arena).
 // usage: node agent/images/generate-nvidia.mjs <batchNumber> [requestIdCsv]
 // Reads data/images/requests/batch-NNN.json; writes JPEGs to inbox/images/<category>/<subject>/<request_id>.jpg.
-// One worker per NVIDIA key from .env (NVIDIA_KEY_1..6); skips requests already present in inbox/images or inbox/done.
+// One worker per key: dedicated NVIDIA_IMAGE_KEY_1..2 first (else NVIDIA_KEY_1..6), via imageKeys() in nvidia-flux.mjs; skips requests already present in inbox/images or inbox/done.
 import { existsSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { REPO_ROOT, loadEnv } from '../lib/env.mjs';
-import { nimKeys } from '../lib/nvidia.mjs';
+import { imageKeys } from './nvidia-flux.mjs';
 
 loadEnv();
 const ENDPOINT = 'https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux-3-image-klein';
@@ -28,8 +28,8 @@ const hasInbox = (r) => ['.jpg', '.jpeg', '.png', '.webp'].some((e) => existsSyn
 const catPath = join(REPO_ROOT, 'data', 'images', 'catalogue.json');
 const accepted = new Set((existsSync(catPath) ? JSON.parse(readFileSync(catPath, 'utf8')).images : []).map((i) => i.generator_prompt_id).filter(Boolean));
 const pending = manifest.requests.filter((r) => (!filter || filter.has(r.request_id)) && !hasInbox(r) && !accepted.has(r.request_id));
-const keys = nimKeys();
-if (!keys.length) { console.error('no NVIDIA keys in .env (NVIDIA_KEY_1..6)'); process.exit(2); }
+const keys = imageKeys().map((k) => k.key);
+if (!keys.length) { console.error('no NVIDIA keys in .env (NVIDIA_IMAGE_KEY_1..2 or NVIDIA_KEY_1..6)'); process.exit(2); }
 console.log(`batch ${batch}: total=${manifest.requests.length} pending=${pending.length} model=${GEN_MODEL} size=${W}x${H}`);
 
 // flux occasionally returns white pillarbox bars; those images are unusable and get retried.
