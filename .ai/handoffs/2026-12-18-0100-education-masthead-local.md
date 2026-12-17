@@ -1,4 +1,4 @@
-# Handoff: Education masthead + page shell — local v1
+# Handoff: Education masthead + page shell — local v1, **deployed live 2026-12-18 ~01:45 IST**
 
 - **Date/time:** 2026-12-18 01:04 (+05:30)
 - **Agent/model:** OpenCode main agent (this session)
@@ -54,7 +54,18 @@
 - Commit: my new repo files + `.ai/TASK_QUEUE.md` are committed; **D-026 in `.ai/DECISIONS.md` is left uncommitted** because that file also holds another session's uncommitted edits — do not commit it piecemeal.
 - Not re-run: Lighthouse/CWV (static local page, same assets as verified News plate), forced-colors emulation, full-page axe outside the masthead.
 
+## 7. Deploy record (2026-12-18, user requested)
+
+- **R2:** `media/site/education-masthead.v1.css` uploaded via `agent/lib/r2.mjs` `putR2Object` (3387 B) → **https://saralhelp.com/media/site/education-masthead.v1.css = 200 `text/css; charset=utf-8`**, contains `.sh-education-masthead`.
+- **WordPress page 19** (`/education/`, slug confirmed before write; was empty `rawLen:0`): content set to the `wp:html` block (raw 3495 chars, css + H1 markers present), status publish, POST 200. Script: `%TEMP%\opencode\deploy_education_masthead.mjs` (R2 + REST + purge + verify in one pass).
+- **Cloudflare purge:** targeted files purge `{status:200, success:true}` (CSS + `/education/`).
+- **Live page https://saralhelp.com/education/ = 200**, `x-litespeed-cache: miss` (fresh render), contains `sh-education-masthead`, H1 "India Education, Explained Simply", both CSS refs.
+- **Rendered (Playwright, live):** 1440 — no overflow, plate **1200 @x=120**, cards 365×3, education CSS loaded. 375 — no overflow, plate **299 @x=38**, cards 261 stacked. H1 check: stock WP "Education" title hidden (`display:none` via news-masthead.v6.css `body:has(.sh-masthead)` rule), the visible H1 is the masthead's — same pattern as News/Schemes. Console: only the pre-existing site-wide `/favicon.ico` 404.
+- **375 plate inset is the known site-wide deviation** (theme margins + scrollbar, DESIGN_SPEC §1): the live `/schemes/` page measures the identical 299 @x=38 — Education matches the deployed sections exactly; not an Education bug.
+- **Commit:** wp files + handoff committed after deploy; `.ai/DECISIONS.md` (D-026) deliberately left unstaged per instruction — it still carries another session's uncommitted edits.
+
 ## 6. Commands
+
 
 ```powershell
 # Preview server already listening on 127.0.0.1:4174 (news-preview-server.mjs)
