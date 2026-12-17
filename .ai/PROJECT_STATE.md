@@ -117,3 +117,10 @@ Page head note (date + sample-content line): left-aligned at 768–1023px (flush
 
 
 
+
+## Remote WordPress access (2026-12-18)
+
+- **SSH:** `ssh milesweb` (alias in `C:\Users\sunil\.ssh\config`, host `45.199.139.30`, port 22, user `saralhel1`, key `C:\Users\sunil\.ssh\milesweb_ed25519`). Public key installed via mPanel → Developer Tools → SSH Keys (`saralhelp-agent 2026-12-18`, SHA256:pxQUtLQXBR9w2n3HbzvgSjJVK6Hjn41m2XKNgMpZfeE).
+- **WordPress:** root `/var/www/fe0e50e5-1f82-4aa1-a7d1-9efa1572010e/public_html`; WP-CLI `/usr/bin/wp`; WP 7.2, PHP 8.2.36. Active plugins: litespeed-cache, wp-cli-login-server, insert-headers-and-footers; theme ipsum.
+- **Examples:** `ssh milesweb "wp --path=\$HOME/public_html core version"`; `ssh milesweb "wp --path=\$HOME/public_html plugin list --status=active"`; `sftp milesweb`.
+- `.env` `SFTP_*` now populated; private key is local only.

@@ -72,6 +72,18 @@ D:\project\website\
 - None for the static preview.
 - TBD for production (CMS/analytics/Search Console).
 
+## Remote access (2026-12-18)
+
+- **SSH host alias:** `milesweb` in `C:\Users\sunil\.ssh\config` → host `45.199.139.30`, port `22`, user `saralhel1`, key `C:\Users\sunil\.ssh\milesweb_ed25519` (`IdentitiesOnly yes`). Private key stays local; never commit it.
+- **Key install:** added via mPanel → Developer Tools → SSH Keys as `saralhelp-agent 2026-12-18`; fingerprint `SHA256:pxQUtLQXBR9w2n3HbzvgSjJVK6Hjn41m2XKNgMpZfeE` (ED25519, no passphrase so automation can connect). No other SSH keys were present in the panel.
+- **SFTP:** `.env` `SFTP_HOST` / `SFTP_USER` / `SFTP_KEY_PATH` now point at the same host/user/key; `sftp milesweb` works.
+- **WordPress root:** `/var/www/fe0e50e5-1f82-4aa1-a7d1-9efa1572010e/public_html`; **WP-CLI** `/usr/bin/wp` (WordPress 7.2, PHP 8.2.36). Active plugins: LiteSpeed Cache, WP-CLI Login Server, Insert Headers and Footers; active theme: `ipsum`.
+- **Browserless commands:**
+  - `ssh milesweb "wp --path=\$HOME/public_html core version"`
+  - `ssh milesweb "wp --path=\$HOME/public_html plugin list --status=active"`
+  - `ssh milesweb "wp --path=\$HOME/public_html option get home"`
+- **Initial panel step needed a browser** (mPanel login + SSH key); after that, SSH/WP-CLI work without one.
+
 ## Integrations
 
 - Playwright MCP via `opencode.json` (local, headless Chrome, isolated). MCP working directory resolves to the OpenCode Default Project (`C:\Users\sunil\OneDrive\ドキュメント\Default Project`), so screenshot/console artifacts land in its `.playwright-mcp/` folder.
