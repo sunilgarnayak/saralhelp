@@ -1,5 +1,5 @@
 /* SaralHelp Liquid Glass header behaviour (Variation 1: Floating Capsule Nav).
-   Served from R2 at https://saralhelp.com/media/site/liquid-glass.v1.js (immutable). */
+   Served from R2 at https://saralhelp.com/media/site/liquid-glass.v6.js (immutable; bump the version on every change). */
 (function () {
   'use strict';
   var root = document.documentElement;
@@ -76,13 +76,25 @@
 
   // Sliding liquid-glass lens under the active pillar.
   var lens = $('shLens');
+  var lensTm;
   function syncLens() {
     if (!nav || !lens) return;
     var act = nav.querySelector('a.active');
+    clearTimeout(lensTm);
     if (!act || !act.offsetWidth) { lens.style.width = '0px'; lens.style.opacity = '0'; return; }
     lens.style.opacity = '1';
     lens.style.width = act.offsetWidth + 'px';
     lens.style.transform = 'translateX(' + act.offsetLeft + 'px)';
+    // Land the lens exactly on the active link once the 320ms transition should be done;
+    // guards against a stalled width transition (seen in headless Chromium).
+    lensTm = setTimeout(function () {
+      if (!act.offsetWidth) return;
+      lens.style.transition = 'none';
+      lens.style.width = act.offsetWidth + 'px';
+      lens.style.transform = 'translateX(' + act.offsetLeft + 'px)';
+      void lens.offsetWidth;
+      lens.style.transition = '';
+    }, 340);
   }
   syncLens();
   if (window.requestAnimationFrame) requestAnimationFrame(syncLens);
@@ -92,6 +104,31 @@
     clearTimeout(resizeTm);
     resizeTm = setTimeout(syncLens, 60);
   });
+
+  // Header shrink on scroll: compact while scrolled, restored at the top.
+  var headerWrap = document.querySelector('.sh-lg-header');
+  if (headerWrap) {
+    var isShrunk = false;
+    var scrollRaf = false;
+    var applyScrollState = function () {
+      scrollRaf = false;
+      var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+      // Hysteresis stops flicker around the threshold.
+      var next = isShrunk ? y > 16 : y > 40;
+      if (next === isShrunk) return;
+      isShrunk = next;
+      headerWrap.classList.toggle('is-scrolled', isShrunk);
+      document.body.classList.toggle('sh-head-shrink', isShrunk);
+      syncLens();
+      setTimeout(syncLens, 460); // after the 420ms size transition ends
+    };
+    window.addEventListener('scroll', function () {
+      if (scrollRaf) return;
+      scrollRaf = true;
+      if (window.requestAnimationFrame) requestAnimationFrame(applyScrollState); else setTimeout(applyScrollState, 16);
+    }, { passive: true });
+    applyScrollState();
+  }
 
   // "More" glass popover.
   function closeMore() {
@@ -178,6 +215,53 @@
   qsa('[data-sh-signin]').forEach(function (b) {
     b.addEventListener('click', function () { showToast('Reader sign-in is coming soon.'); });
   });
+
+  // Emergency pill: rolls through 112 (all-in-one), 100 (police), 108 (ambulance); tapping dials the number shown.
+  var EMG_ORDER = ['112', '100', '108'];
+  var emgStep = 0, emgTimer = null, emgPaused = false;
+  var emgPills = qsa('[data-sh-emg]');
+  var emgStill = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function emgApply(animate) {
+    var num = EMG_ORDER[emgStep];
+    emgPills.forEach(function (pill) {
+      pill.setAttribute('href', 'tel:' + num);
+      var wrap = pill.querySelector('[data-sh-emg-wrap]');
+      var cur = wrap && wrap.querySelector('.emg-num.cur');
+      if (!cur || cur.textContent === num) return;
+      if (!animate) { cur.textContent = num; return; }
+      var next = document.createElement('span');
+      next.className = 'emg-num enter';
+      next.textContent = num;
+      wrap.appendChild(next);
+      void next.offsetWidth; // commit the enter state so the glide transitions
+      next.classList.remove('enter');
+      next.classList.add('cur');
+      cur.classList.remove('cur');
+      cur.classList.add('leave');
+      setTimeout(function () { if (cur.parentNode) cur.parentNode.removeChild(cur); }, 420);
+    });
+  }
+  function emgStart() {
+    if (emgStill || emgTimer || !emgPills.length) return;
+    emgTimer = setInterval(function () {
+      if (emgPaused) return;
+      emgStep = (emgStep + 1) % EMG_ORDER.length;
+      emgApply(true);
+    }, 2600);
+  }
+  if (emgPills.length) {
+    emgPills.forEach(function (pill) {
+      pill.addEventListener('pointerenter', function () { emgPaused = true; });
+      pill.addEventListener('pointerleave', function () { emgPaused = false; });
+      pill.addEventListener('focusin', function () { emgPaused = true; });
+      pill.addEventListener('focusout', function () { emgPaused = false; });
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { clearInterval(emgTimer); emgTimer = null; } else emgStart();
+    });
+    emgApply(false);
+    emgStart();
+  }
 
   // Mobile drawer.
   var drawer = $('shMobileDrawer');

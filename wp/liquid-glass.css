@@ -1,5 +1,5 @@
 /* SaralHelp Liquid Glass header + footer styles (source: Liquid Glass Headers/Footers HTMLs).
-   Served from R2 at https://saralhelp.com/media/site/liquid-glass.v5.css (immutable; bump the version on every change). */
+   Served from R2 at https://saralhelp.com/media/site/liquid-glass.v7.css (immutable; bump the version on every change). */
 /* Theme tokens: keep quiet-newsroom (--sh-*) and liquid glass (data-theme) in step. */
   html[data-theme="light"] {
     color-scheme: light;
@@ -124,6 +124,7 @@
     align-items: center;
     gap: 5px;
     white-space: nowrap;
+    transition: font-size 420ms var(--e-spr);
   }
   .sh-lg .wm i { font-style: normal; color: var(--neel); }
   .sh-lg .wm-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--neel); flex: none; }
@@ -133,9 +134,16 @@
     width: 34px; height: 34px; padding: 0;
     border-radius: 50%; border: 0; background: transparent; color: var(--ink);
     display: grid; place-items: center; cursor: pointer; flex: none;
-    transition: background 150ms ease, color 150ms ease;
+    transition: background 150ms ease, color 150ms ease, width 420ms var(--e-spr), height 420ms var(--e-spr);
   }
   .sh-lg .ic-btn:hover { background: var(--glass-hover); color: var(--neel); }
+  /* Colourful sun/moon theme toggle. */
+  .sh-lg [data-sh-theme] .ic {
+    width: 19px; height: 19px;
+    transition: transform 300ms var(--e-spr);
+  }
+  .sh-lg [data-sh-theme]:hover .ic { transform: rotate(14deg) scale(1.08); }
+  .sh-lg [data-sh-theme]:active .ic { transform: scale(0.92); }
   .sh-lg .ic {
     width: 17px; height: 17px; fill: none; stroke: currentColor;
     stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
@@ -161,6 +169,7 @@
     justify-content: center;
     pointer-events: none;
     box-sizing: border-box;
+    transition: padding 420ms var(--e-spr);
   }
   body.admin-bar .sh-lg-header { top: 32px; }
   @media (max-width: 782px) { body.admin-bar .sh-lg-header { top: 46px; } }
@@ -174,6 +183,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
+    transition: height 420ms var(--e-spr), width 420ms var(--e-spr), padding 420ms var(--e-spr);
   }
   .sh-lg .v1-left { display: flex; align-items: center; gap: 6px; flex: none; }
   .sh-lg .hamb-btn { display: none; }
@@ -198,7 +208,7 @@
     color: var(--ink2);
     font: 600 13px/1 var(--ui);
     white-space: nowrap;
-    transition: color 180ms ease;
+    transition: color 180ms ease, height 420ms var(--e-spr), padding 420ms var(--e-spr), font-size 420ms var(--e-spr);
   }
   .sh-lg .v1-nav a:hover { color: var(--ink); }
   .sh-lg .v1-nav a.active { color: var(--ink); font-weight: 700; }
@@ -234,7 +244,7 @@
     font: 700 13px/1 var(--ui);
     white-space: nowrap;
     box-shadow: var(--sh-lens);
-    transition: background 150ms ease, border-color 150ms ease, transform 150ms var(--e-spr);
+    transition: background 150ms ease, border-color 150ms ease, transform 150ms var(--e-spr), height 420ms var(--e-spr), padding 420ms var(--e-spr), font-size 420ms var(--e-spr);
   }
   .sh-lg .sh-emg-pill:hover { border-color: #ef4444; background: color-mix(in srgb, #ef4444 13%, var(--glass-lens)); }
   .sh-lg .sh-emg-pill:active { transform: scale(0.97); }
@@ -242,8 +252,28 @@
     width: 10px; height: 10px; border-radius: 50%; flex: none;
     background: #dc2626;
     box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.16);
+    transition: width 420ms var(--e-spr), height 420ms var(--e-spr);
   }
-  .sh-lg .emg-short { display: none; }
+  /* Rolling emergency numbers (112 / 100 / 108): one slot, numbers glide up through it. */
+  .sh-lg .emg-num-wrap {
+    position: relative;
+    display: inline-block;
+    min-width: 3ch;
+    height: 1.2em;
+    line-height: 1.2;
+    overflow: hidden;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .sh-lg .emg-num {
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    transition: transform 380ms var(--e-spr), opacity 300ms ease;
+    will-change: transform, opacity;
+  }
+  .sh-lg .emg-num.enter { transform: translateY(105%); opacity: 0; }
+  .sh-lg .emg-num.cur { transform: translateY(0); opacity: 1; }
+  .sh-lg .emg-num.leave { transform: translateY(-105%); opacity: 0; }
   .sh-lg .sh-signin-pill {
     position: relative;
     height: 36px;
@@ -261,7 +291,7 @@
     box-shadow: var(--sh-lens);
     -webkit-backdrop-filter: blur(18px) saturate(180%);
     backdrop-filter: blur(18px) saturate(180%);
-    transition: transform 150ms var(--e-spr), background 150ms ease;
+    transition: transform 150ms var(--e-spr), background 150ms ease, height 420ms var(--e-spr), padding 420ms var(--e-spr), font-size 420ms var(--e-spr);
   }
   .sh-lg .sh-signin-pill::before {
     content: "";
@@ -283,6 +313,7 @@
     width: 24px; height: 24px; border-radius: 50%;
     background: #fff; display: grid; place-items: center;
     box-shadow: 0 1px 2px rgba(10, 31, 51, 0.16), 0 0 0 1px rgba(10, 31, 51, 0.06);
+    transition: width 420ms var(--e-spr), height 420ms var(--e-spr);
   }
   .sh-lg .sh-auth-ic + .sh-auth-ic { margin-left: -8px; }
   .sh-lg .sh-auth-ic svg { width: 13px; height: 13px; display: block; }
@@ -323,9 +354,14 @@
     box-sizing: border-box;
     animation: sh-search-in 240ms var(--e-spr) both;
     will-change: transform, opacity;
+    transition: top 420ms var(--e-spr);
   }
   body.admin-bar .sh-lg.sh-search-layer { top: 136px; }
   @media (max-width: 782px) { body.admin-bar .sh-lg.sh-search-layer { top: 146px; } }
+  /* Keep the bar tucked under the capsule when the header is in its scrolled (compact) state. */
+  body.sh-head-shrink .sh-lg.sh-search-layer { top: 86px; }
+  @media (max-width: 720px) { body.sh-head-shrink .sh-lg.sh-search-layer { top: 76px; } }
+  @media (max-width: 480px) { body.sh-head-shrink .sh-lg.sh-search-layer { top: 72px; } }
   .sh-lg .sh-search-beam {
     position: relative;
     width: 100%;
@@ -407,7 +443,7 @@
     font: 600 13px/1 var(--ui);
     display: inline-flex; align-items: center; gap: 4px;
     cursor: pointer; white-space: nowrap;
-    transition: background 150ms ease, color 150ms ease;
+    transition: background 150ms ease, color 150ms ease, height 420ms var(--e-spr);
   }
   .sh-lg-header .more-btn:hover,
   .sh-lg-header .more-wrap.open .more-btn { background: var(--glass-hover); color: var(--ink); }
@@ -439,6 +475,19 @@
   }
   .sh-lg-header .more-pop a:hover { background: var(--glass-hover); color: var(--neel); }
 
+  /* Shrink on scroll (class toggled by liquid-glass.js): compact capsule, restored at the top. */
+  .sh-lg-header.is-scrolled { padding-top: 8px; padding-bottom: 8px; }
+  .sh-lg-header.is-scrolled .v1-capsule { height: 44px; width: min(100%, 980px); padding: 0 8px 0 14px; }
+  .sh-lg-header.is-scrolled .wm { font-size: 17px; }
+  .sh-lg-header.is-scrolled .v1-nav a { height: 28px; padding: 0 11px; font-size: 12.5px; }
+  .sh-lg-header.is-scrolled .ic-btn { width: 30px; height: 30px; }
+  .sh-lg-header.is-scrolled .more-btn { height: 30px; }
+  .sh-lg-header.is-scrolled .sh-emg-pill { height: 30px; padding: 0 11px; font-size: 12px; }
+  .sh-lg-header.is-scrolled .emg-dot { width: 8px; height: 8px; }
+  .sh-lg-header.is-scrolled .sh-signin-pill { height: 30px; padding: 0 11px 0 4px; font-size: 12px; }
+  .sh-lg-header.is-scrolled .sh-auth-ic { width: 21px; height: 21px; }
+  .sh-lg-header.is-scrolled .sh-auth-ic svg { width: 11px; height: 11px; }
+
   @media (max-width: 1150px) { .sh-lg .v1-nav a { padding: 0 10px; } }
   @media (max-width: 1000px) {
     .sh-lg-header .more-wrap { display: none; }
@@ -454,8 +503,6 @@
     .sh-lg .sh-emg-pill { height: 34px; padding: 0 11px; gap: 7px; }
   }
   @media (max-width: 480px) {
-    .sh-lg-header .emg-full { display: none; }
-    .sh-lg-header .emg-short { display: inline; }
     .sh-lg-header .sh-emg-pill { padding: 0 10px; }
   }
 
