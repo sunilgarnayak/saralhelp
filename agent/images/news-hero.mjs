@@ -21,6 +21,7 @@ loadEnv();
 const sha256 = (s) => createHash('sha256').update(s).digest('hex');
 const loadJson = (p, fallback) => { try { return JSON.parse(readFileSync(p, 'utf8')); } catch { return fallback; } };
 const saveJson = (p, obj) => { mkdirSync(join(p, '..'), { recursive: true }); writeFileSync(p, JSON.stringify(obj, null, 2) + '\n'); };
+const slugify = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-').replace(/-+/g, '-').slice(0, 80).replace(/^-|-$/g, '') || 'news';
 
 export const NEWS_HERO_CATEGORIES_EXCLUDED = ['opinion'];
 
@@ -85,6 +86,7 @@ export async function typesetHeadline(baseJpeg, title) {
 export async function createNewsHero(article, opts = {}) {
   const title = String(article?.title || '').trim();
   const slug = String(article?.slug || '').trim();
+  const fileSlug = slugify(title) || slug; // filename is based on headline (alt text also = headline)
   if (!title || !slug) return null;
   const cachePath = opts.paths?.newsHeroes || join(REPO_ROOT, 'state', 'news-heroes.json');
   const cache = loadJson(cachePath, { entries: {} });
@@ -106,16 +108,16 @@ export async function createNewsHero(article, opts = {}) {
   try {
     const localDir = join(cfg.mediaLocalDir, 'heroes');
     mkdirSync(localDir, { recursive: true });
-    writeFileSync(join(localDir, `${slug}--hero.webp`), hero);
-    writeFileSync(join(localDir, `${slug}--thumb.webp`), thumb);
-    writeFileSync(join(localDir, `${slug}--og.jpg`), og);
+    writeFileSync(join(localDir, `${fileSlug}--hero.webp`), hero);
+    writeFileSync(join(localDir, `${fileSlug}--thumb.webp`), thumb);
+    writeFileSync(join(localDir, `${fileSlug}--og.jpg`), og);
   } catch (e) { console.error('news-hero: local stage skipped:', String(e.message || e).slice(0, 120)); } // shortcut: MEDIA_LOCAL_DIR may be absent on CI; R2 is the source of truth.
 
   const hero_image = {
     id: `news-hero-${slug}`, source_type: 'ai_generated',
-    url_hero: `${cfg.mediaBaseUrl || ''}/media/heroes/${slug}--hero.webp`,
-    url_thumb: `${cfg.mediaBaseUrl || ''}/media/heroes/${slug}--thumb.webp`,
-    url_og: `${cfg.mediaBaseUrl || ''}/media/heroes/${slug}--og.jpg`,
+    url_hero: `${cfg.mediaBaseUrl || ''}/media/heroes/${fileSlug}--hero.webp`,
+    url_thumb: `${cfg.mediaBaseUrl || ''}/media/heroes/${fileSlug}--thumb.webp`,
+    url_og: `${cfg.mediaBaseUrl || ''}/media/heroes/${fileSlug}--og.jpg`,
     width: FLUX_WIDTH, height: FLUX_HEIGHT,
     alt: title, caption: 'Illustration (AI-generated)', credit: 'Illustration (AI-generated)', ai_generated: true,
   };
@@ -124,9 +126,9 @@ export async function createNewsHero(article, opts = {}) {
     const put = opts.putFn || ((args) => putR2Object({ ...args, cfg }));
     try {
       for (const [name, buf, type] of [
-        [`${slug}--hero.webp`, hero, 'image/webp'],
-        [`${slug}--thumb.webp`, thumb, 'image/webp'],
-        [`${slug}--og.jpg`, og, 'image/jpeg'],
+        [`${fileSlug}--hero.webp`, hero, 'image/webp'],
+        [`${fileSlug}--thumb.webp`, thumb, 'image/webp'],
+        [`${fileSlug}--og.jpg`, og, 'image/jpeg'],
       ]) await put({ key: `media/heroes/${name}`, body: buf, contentType: type });
       r2 = { ok: true };
     } catch (e) { r2 = { ok: false, reason: String(e.message || e).slice(0, 200) }; }
