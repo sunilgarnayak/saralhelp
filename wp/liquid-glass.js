@@ -1,9 +1,28 @@
 /* SaralHelp Liquid Glass header behaviour (Variation 1: Floating Capsule Nav).
-   Served from R2 at https://saralhelp.com/media/site/liquid-glass.v6.js (immutable; bump the version on every change). */
+   Served from R2 at https://saralhelp.com/media/site/liquid-glass.v9.js (immutable; bump the version on every change). */
 (function () {
   'use strict';
   var root = document.documentElement;
   var THEME_KEY = 'sh-lg-headers-theme';
+
+  // Software rendering (no GPU / hardware acceleration off): WebGL exists only with a major performance caveat
+  // or reports a CPU rasteriser. Tag <html> so CSS swaps the per-frame full-viewport backdrop blur for a
+  // cached layer blur of the same radius. WebGL blocked entirely (privacy browsers) also takes the cheaper path.
+  (function () {
+    var soft = true;
+    try {
+      var c = document.createElement('canvas');
+      var gl = c.getContext('webgl', { failIfMajorPerformanceCaveat: true });
+      if (gl) {
+        var ext = gl.getExtension('WEBGL_debug_renderer_info');
+        var name = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || '') : '';
+        soft = /swiftshader|llvmpipe|softpipe|lavapipe|basic render|basic display|warp|software/i.test(name);
+        var lose = gl.getExtension('WEBGL_lose_context');
+        if (lose) lose.loseContext();
+      }
+    } catch (e) {}
+    if (soft) root.classList.add('sh-no-gpu');
+  })();
   var PILLARS = [
     { key: 'news', label: 'News', url: 'https://saralhelp.com/news/' },
     { key: 'local', label: 'Local', url: 'https://saralhelp.com/local/' },
@@ -181,6 +200,24 @@
     if (searchHeader && 'inert' in searchHeader) searchHeader.inert = true;
     if (searchBtn) searchBtn.setAttribute('aria-expanded', 'true');
     if (searchInput) searchInput.focus();
+    probeSlow();
+  }
+  // Self-heal for devices the WebGL check missed (masked renderer string, throttled CPU): if the spotlight still runs
+  // slow after its 240ms open animation, switch this page view to the cached-blur path (html.sh-no-gpu).
+  var slowChecked = false;
+  function probeSlow() {
+    if (slowChecked || !window.requestAnimationFrame || root.classList.contains('sh-no-gpu')) return;
+    slowChecked = true;
+    var prev = 0, start = 0, slow = 0, n = 0;
+    var tick = function (t) {
+      if (!start) start = t;
+      if (t - start < 300) { prev = t; window.requestAnimationFrame(tick); return; }
+      if (prev) { n++; if (t - prev > 28) slow++; }
+      prev = t;
+      if (n < 12) { window.requestAnimationFrame(tick); return; }
+      if (!document.hidden && slow >= 9) root.classList.add('sh-no-gpu');
+    };
+    window.requestAnimationFrame(tick);
   }
   function closeSearch(restoreFocus) {
     if (!searchLayer || searchLayer.hidden) return;
@@ -245,6 +282,8 @@
     if (emgStill || emgTimer || !emgPills.length) return;
     emgTimer = setInterval(function () {
       if (emgPaused) return;
+      // Keep the blurred layer still while the no-GPU spotlight is open (rolling text would re-invalidate it every frame).
+      if (root.classList.contains('sh-no-gpu') && document.body.classList.contains('sh-search-open')) return;
       emgStep = (emgStep + 1) % EMG_ORDER.length;
       emgApply(true);
     }, 2600);

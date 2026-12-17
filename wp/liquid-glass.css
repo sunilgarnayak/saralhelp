@@ -1,5 +1,5 @@
 /* SaralHelp Liquid Glass header + footer styles (source: Liquid Glass Headers/Footers HTMLs).
-   Served from R2 at https://saralhelp.com/media/site/liquid-glass.v8.css (immutable; bump the version on every change). */
+   Served from R2 at https://saralhelp.com/media/site/liquid-glass.v9.css (immutable; bump the version on every change). */
 /* Theme tokens: keep quiet-newsroom (--sh-*) and liquid glass (data-theme) in step. */
   html[data-theme="light"] {
     color-scheme: light;
@@ -658,6 +658,30 @@
     .sh-lg-footer .f3-island { padding: 22px 20px; border-radius: 22px; }
     .sh-lg-footer .f3-links-grid { grid-template-columns: 1fr 1fr; gap: 16px; }
     .sh-lg-footer .f-bottom { margin-top: 18px; }
+  }
+
+  /* ===== No-GPU fallback (html.sh-no-gpu is set by liquid-glass.js on software rendering) =====
+     Software compositing re-runs a full-viewport backdrop-filter every frame while the beam spins.
+     Paint the same 12px blur once as a cached filter on the page layers instead; the scrim keeps its tint. */
+  html.sh-no-gpu .sh-lg.sh-search-scrim {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  html.sh-no-gpu body.sh-search-open .wp-site-blocks,
+  html.sh-no-gpu body.sh-search-open .sh-lg-header,
+  html.sh-no-gpu body.sh-search-open .sh-lg-footer {
+    -webkit-filter: blur(12px);
+    filter: blur(12px);
+  }
+  /* Decorative loops behind the blurred layers would re-invalidate them every frame. */
+  html.sh-no-gpu body.sh-search-open .live-pill i { animation: none; }
+  /* Mobile drawer slide: flat tint instead of a live 32px backdrop blur (the 74% opaque surface already looks near-identical). */
+  html.sh-no-gpu .drawer-scrim {
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+    background: rgba(7, 18, 30, 0.62);
+  }
+  html.sh-no-gpu .sh-lg-drawer {
+    -webkit-backdrop-filter: none; backdrop-filter: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
