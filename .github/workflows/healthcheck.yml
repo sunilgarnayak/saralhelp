@@ -35,3 +35,5 @@ jobs:
           test "$code" = "200"
       - name: Check on-demand image selector self-test
         run: node agent/images/on-demand.mjs --self-test
+      - name: Check news hero self-test
+        run: node agent/images/news-hero.mjs --self-test

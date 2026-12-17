@@ -1,0 +1,20 @@
+{
+  "entries": {
+    "7aa9eecd5a7591315a530d0addda4ef0d9bb2a0dbfc3e31270c437b7579dc3a8": {
+      "hero_image": {
+        "id": "news-hero-heavy-monsoon-rain-floods-mumbai-streets",
+        "source_type": "ai_generated",
+        "url_hero": "https://saralhelp.com/media/heroes/heavy-monsoon-rain-floods-mumbai-streets--hero.jpg",
+        "url_thumb": "https://saralhelp.com/media/heroes/heavy-monsoon-rain-floods-mumbai-streets--thumb.webp",
+        "url_og": "https://saralhelp.com/media/heroes/heavy-monsoon-rain-floods-mumbai-streets--og.jpg",
+        "width": 1280,
+        "height": 720,
+        "alt": "Heavy monsoon rain floods Mumbai streets",
+        "caption": "Illustration (AI-generated)",
+        "credit": "Illustration (AI-generated)",
+        "ai_generated": true
+      },
+      "at": "2026-12-17T17:38:45.034Z"
+    }
+  }
+}

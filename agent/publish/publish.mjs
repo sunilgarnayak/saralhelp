@@ -36,7 +36,7 @@ export function renderArticleHtml(d) {
   const s2 = sec[0] || { heading: '', paragraphs: [] }, s3 = sec[1] || { heading: '', paragraphs: [] };
   const extra = sec.slice(2).map((s) => `<h2>${esc(s.heading)}</h2>\n${(s.paragraphs || []).map((p) => `<p>${esc(p)}</p>`).join('\n')}`).join('\n');
   const d2 = d.direct_answer || '';
-  const hero = d.hero_image && d.hero_image.url_hero ? `<figure class="sh-hero">\n<img src="${esc(d.hero_image.url_hero)}" width="1600" height="900" alt="${esc(d.hero_image.alt || '')}" fetchpriority="high" decoding="async" srcset="${esc(d.hero_image.url_thumb)} 400w, ${esc(d.hero_image.url_hero)} 1600w" sizes="(max-width: 720px) 100vw, 720px">\n<figcaption>${esc(d.hero_image.caption || 'Illustration (AI-generated)')}</figcaption>\n</figure>\n` : '';
+  const hero = d.hero_image && d.hero_image.url_hero ? `<figure class="sh-hero">\n<img src="${esc(d.hero_image.url_hero)}" width="${Number(d.hero_image.width) || 1600}" height="${Number(d.hero_image.height) || 900}" alt="${esc(d.hero_image.alt || '')}" fetchpriority="high" decoding="async" srcset="${esc(d.hero_image.url_thumb)} 400w, ${esc(d.hero_image.url_hero)} ${Number(d.hero_image.width) || 1600}w" sizes="(max-width: 720px) 100vw, 720px">\n<figcaption>${esc(d.hero_image.caption || 'Illustration (AI-generated)')}</figcaption>\n</figure>\n` : '';
   tpl = tpl.replace('<nav class="sh-crumbs"', hero + '<nav class="sh-crumbs"');
   const map = {
     CATEGORY_SLUG: esc(d.category_slug), CLUSTER_ID: esc(d.cluster_id), CATEGORY_LABEL: categoryLabel, PUBLISHED_IST: esc(d.publish_date_ist || istNow()), UPDATED_LINE_OR_EMPTY: esc(d.updated_line || ''),
