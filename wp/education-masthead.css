@@ -1,0 +1,51 @@
+/* SaralHelp Education masthead v1 — loaded AFTER news-masthead.css (plate system reused, DESIGN_SPEC 1200/1120).
+   Static hero/search/topic cards only: no courses, institutions, fees, dates or schema until real Education data exists (T-03).
+   Served from R2 at media/site/education-masthead.vN.css (immutable; bump version on every change). */
+.sh-masthead.sh-education-masthead {
+  --edu-accent: #1C3F63; /* policy-navy (agent/config/categories.yaml: education-jobs theme) */
+  --edu-accent-ink: #1C3F63;
+  --h1-grad: linear-gradient(90deg, #1E40AF 0%, #0B5C8A 55%, #0C4A6E 100%);
+}
+:root[data-theme="dark"] .sh-masthead.sh-education-masthead {
+  --edu-accent: #8FB3D6;
+  --edu-accent-ink: #8FB3D6;
+  --h1-grad: linear-gradient(90deg, #93C5FD 0%, #38BDF8 55%, #7DD3FC 100%);
+}
+/* No arc JS on this page (0 published posts), so the submit arrow stays visible instead of waiting for .has-val. */
+.sh-education-masthead .sr-clear { display: inline-flex; }
+.sh-education-masthead .sr-clear:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.edu-note { margin: 14px auto 0; max-width: 640px; font-size: 13px; line-height: 1.45; color: var(--muted); text-align: center; }
+
+.edu-cards { margin: 28px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; grid-template-columns: 1fr; }
+.edu-cards a {
+  display: block; height: 100%; box-sizing: border-box; padding: 16px 18px;
+  background: var(--card-solid, #fff); border: 1px solid var(--card-line, rgba(10,31,51,.12));
+  border-top: 3px solid var(--edu-accent); border-radius: 6px; text-decoration: none; color: inherit;
+}
+.edu-cards a:hover { border-color: var(--edu-accent-ink); }
+.edu-cards a:focus-visible { outline: 3px solid var(--accent, #0B5FFF); outline-offset: 2px; }
+.edu-card-name { display: block; font-family: var(--serif); font-size: 19px; font-weight: 700; line-height: 1.25; color: var(--ink); }
+.edu-card-desc { display: block; margin-top: 6px; font-size: 14px; line-height: 1.45; color: var(--ink2); }
+.edu-card-note { display: block; margin-top: 10px; font-size: 12px; font-weight: 600; color: var(--edu-accent-ink); }
+
+.edu-topics { margin: 22px 0 4px; display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: center; }
+.edu-topics a { color: var(--edu-accent-ink); font-size: 14px; font-weight: 600; text-underline-offset: 3px; }
+.edu-topics a:focus-visible { outline: 3px solid var(--accent, #0B5FFF); outline-offset: 2px; }
+
+@media (min-width: 721px) { .edu-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: no-preference) { .edu-cards a { transition: border-color .18s ease; } }
+
+/* Page shell (DESIGN_SPEC §3, verbatim values). Carried here until the sitewide tokens land in
+   wp/liquid-glass.css (another session owns that file) — then dedupe these three rules from there. */
+.sh-page-shell {
+  --sh-page-max: 1200px; --sh-content-max: 1120px;
+  --sh-gutter: 20px; --sh-page-pad: 40px;
+  --sh-gutter-sm: 14px; --sh-page-pad-sm: 18px;
+  box-sizing: border-box; width: 100%; max-width: none; margin: 0; padding-inline: var(--sh-gutter);
+}
+.sh-page-container { box-sizing: border-box; max-width: var(--sh-page-max); margin-inline: auto; padding-inline: var(--sh-page-pad); }
+@media (max-width: 720px) {
+  .sh-page-shell { padding-inline: var(--sh-gutter-sm); }
+  .sh-page-container { padding-inline: var(--sh-page-pad-sm); }
+}

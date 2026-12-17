@@ -29,6 +29,12 @@ Notes (2026-12-17): T-11 was rebuilt under D-005 after the user rejected the fir
 - **todo** — Supply `/favicon.ico` (site icon) — currently 404 site-wide, logged as a console error on every page.
 - **todo** — Add a meta description to `/news/` (theme prints none) and set `noindex` while the page is blank or replace with a real news index once articles exist.
 
+## Education masthead follow-ups (D-026, 2026-12-18)
+
+- **done** — Local Education masthead v1 + page shell: `wp/education-masthead.css`, `wp/saralhelp-education-masthead.html` (News plate system, policy-navy accent, static hero/search/cards, DESIGN_SPEC §3 shell classes); preview `http://127.0.0.1:4174/education.html`; verified 1440/1176/768/375/320; handoff `2026-12-18-0100-education-masthead-local.md`. Not deployed.
+- **todo** — Dedupe DESIGN_SPEC §3 shell tokens/classes into `wp/liquid-glass.css` when its owning session lands the sitewide tokens; remove the carried copy from `education-masthead.css`.
+- **todo** — Deploy `/education/` masthead only on user request: upload R2 `media/site/education-masthead.v1.css`, set the `/education/` page content, purge Cloudflare, verify live; add meta description + `noindex` while the page has no real content.
+
 ## Backlog / ideas
 
 - Search page (must be `noindex`; never index empty/search results).
