@@ -1,0 +1,75 @@
+/* SaralHelp masthead search experience v1 — shared across section mastheads (/finance/ /schemes/ /education/ + /news/ scrims).
+   Gives every in-page search bar the News/Travel "Fluent pop" behaviour: focusing pops the bar over a
+   blurred page (viewport scrim z 84 + in-plate scrim z 30), typing opens the acrylic dropdown (styles
+   inherited from news-masthead.v6.css), the plate elevates (z 86, unclipped) and the background goes inert.
+   Section JS: wp/masthead-search.js injects the scrims/dropdown and wires the combobox.
+   Loaded AFTER news-masthead.v6.css + the section override css. Served from R2 media/site/masthead-search.vN.css.
+   The open state is keyed on the section class .sh-msearch-open (set by either search JS). */
+
+/* Viewport scrim: fixed child of the section (which creates no stacking context) — blurs page + site header. */
+.sh-masthead .sh-ms-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 84;
+  background: rgba(14, 29, 46, 0.18);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+/* In-plate scrim: News CSS caps plate children at z 2 with a (0,4,0) rule — this (0,4,0) rule loads later
+   and must win, and needs explicit position:absolute or it collapses to a 0-height strip. */
+.sh-masthead .unified-plate > .sh-ms-plate-scrim { position: absolute; z-index: 30; }
+.sh-masthead .sh-ms-plate-scrim {
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(255, 255, 255, 0.12);
+  -webkit-backdrop-filter: blur(10px) saturate(130%);
+  backdrop-filter: blur(10px) saturate(130%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+.sh-masthead.sh-msearch-open .sh-ms-scrim,
+.sh-masthead.sh-msearch-open .sh-ms-plate-scrim { opacity: 1; pointer-events: auto; }
+/* While search is open the plate (bar + dropdown) paints above both scrims and unclips for the dropdown;
+   the aurora (inset -18%) leaves the layout instead of bleeding past the plate. */
+.sh-masthead.sh-msearch-open .unified-plate { z-index: 86; overflow: visible; }
+.sh-masthead.sh-msearch-open .unified-plate > .v2-top { z-index: 40; }
+.sh-masthead.sh-msearch-open .local-aurora { display: none; }
+/* Fluent pop: the bar lifts; while open it carries ONE halo — the tricolour beam pauses its spin and the
+   focus ring recolours to the section accent (var(--ms-accent) if a section sets it) instead of blue. */
+.sh-masthead .sr-beam { transition: transform 200ms cubic-bezier(0.1, 0.9, 0.2, 1), box-shadow 200ms cubic-bezier(0.1, 0.9, 0.2, 1); }
+.sh-masthead .sr-beam:focus-within {
+  transform: scale(1.02);
+  box-shadow: 0 0 2px rgba(10, 31, 51, 0.16), 0 8px 16px rgba(10, 31, 51, 0.16), 0 16px 32px rgba(10, 31, 51, 0.12);
+}
+.sh-masthead.sh-msearch-open .sr-beam { outline: 2px solid var(--ms-accent, var(--accent)); outline-offset: 3px; }
+.sh-masthead.sh-msearch-open .sr-beam::before { animation-play-state: paused; }
+/* One glyph set per bar: the native search-cancel X duplicates the submit chevron. */
+.sh-masthead .sr-beam input::-webkit-search-cancel-button,
+.sh-masthead .sr-beam input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
+/* Any section disclaimer (suffix convention) recedes behind the panel instead of colliding with it. */
+.sh-masthead [class$="-disclaimer"] { transition: opacity 200ms cubic-bezier(0.1, 0.9, 0.2, 1); }
+.sh-masthead.sh-msearch-open [class$="-disclaimer"] { opacity: 0.35; }
+/* Exit accelerates (Fluent motion rule); entry keeps the 200ms decelerate from news-masthead.css. */
+.sh-masthead .search-wrap:not(.open) .sr-dropdown { transition: opacity 140ms cubic-bezier(0.8, 0, 0.78, 1), transform 160ms cubic-bezier(0.8, 0, 0.78, 1), visibility 0s linear 160ms; }
+/* Phones: the panel shares the bar's edges instead of floating centred wider than the bar. */
+@media (max-width: 720px) {
+  .sh-masthead .sr-dropdown { left: 0; right: 0; width: auto; transform: none; }
+  .sh-masthead .search-wrap.open .sr-dropdown { transform: none; }
+}
+/* No-GPU fallback (D-016): opaque tints instead of live backdrop blur — same read, no per-frame cost. */
+html.sh-no-gpu .sh-masthead .sh-ms-scrim {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: rgba(238, 244, 251, 0.85);
+}
+html.sh-no-gpu .sh-masthead .sh-ms-plate-scrim {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: rgba(255, 255, 255, 0.55);
+}
+html.sh-no-gpu[data-theme="dark"] .sh-masthead .sh-ms-scrim { background: rgba(7, 14, 24, 0.88); }
+html.sh-no-gpu[data-theme="dark"] .sh-masthead .sh-ms-plate-scrim { background: rgba(11, 26, 45, 0.62); }

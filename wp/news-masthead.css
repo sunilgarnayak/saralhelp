@@ -662,3 +662,21 @@ html.sh-no-gpu .sh-masthead .plate-shot { transition: none; will-change: auto; }
   .sh-masthead .h1-line-2 { animation: none !important; }
   .sh-masthead .arc-stage.is-arc .arc-card { transition: none !important; }
 }
+
+/* ===== v7 — near-full-bleed plates below desktop + halved header gap (user request 2026-12-18).
+   Desktop (>=1024px) is untouched: the plate stays 1200px centred with 20px gutters.
+   Below desktop the theme `main` keeps 24px inline padding (v10/v11 neutralisers cover
+   .wp-site-blocks only), so this block also neutralises main on masthead pages, then
+   stretches the plate to a 10px gutter ("stretch to the edge but don't touch it") and
+   halves the header-to-plate gap (28px -> 14px, 20px -> 10px on phones). ===== */
+body:has(.sh-masthead) main { padding-inline: 0 !important; }
+.sh-masthead { padding-top: 14px; }   /* header gap halved on all screens (28px -> 14px) */
+@media (max-width: 1023px) {
+  .sh-masthead { padding-inline: 10px; }
+  .sh-masthead .unified-plate { border-radius: 20px; }
+}
+@media (max-width: 720px) {
+  .sh-masthead { padding-top: 10px; }
+}
+
+/* v7 marker */

@@ -129,8 +129,19 @@
     }
     function open(on) {
       wrap.classList.toggle('open', on);
+      mast.classList.toggle('sh-msearch-open', on);   // shared masthead-search.css keys the scrims/pop/z-elevation on this
       input.setAttribute('aria-expanded', on ? 'true' : 'false');
+      setMsInert(on);
       if (!on) setActive(-1);
+    }
+    // While the search pop is open the blurred background must not stay focusable (WCAG 2.4.3/2.4.11, D-012).
+    var MS_INERT_SEL = ['.arc-stage', '.sh-lg-header', '.sh-lg-footer'];
+    function setMsInert(on) {
+      for (var i = 0; i < MS_INERT_SEL.length; i++) {
+        var el = document.querySelector(MS_INERT_SEL[i]);
+        if (!el) continue;
+        if (on) el.setAttribute('inert', ''); else el.removeAttribute('inert');
+      }
     }
     function render() {
       var raw = input.value.trim();
