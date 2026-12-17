@@ -1,0 +1,68 @@
+<!-- SaralHelp Travel masthead + page shell v1 (page content of /travel/, WordPress Custom HTML block).
+     Reuses the News plate CSS (news-masthead.v6) + travel overrides on R2; bump versions on every change.
+     Static only: guide anchors + topic links. No fares/timings/distances/estimates until real sourced Travel data exists.
+     Shell stubs use .sh-page-shell/.sh-page-container (DESIGN_SPEC 1200/1120, tokens in liquid-glass.css). -->
+<link rel="stylesheet" href="https://saralhelp.com/media/site/news-masthead.v6.css">
+<link rel="stylesheet" href="https://saralhelp.com/media/site/travel-masthead.v1.css">
+<section class="sh-masthead sh-travel-masthead alignfull" aria-label="SaralHelp Travel masthead">
+  <div class="unified-plate">
+    <div class="plate-art" aria-hidden="true">
+      <span class="plate-shot a is-on"></span>
+      <span class="plate-shot b"></span>
+      <span class="plate-veil"></span>
+    </div>
+    <div class="local-aurora" aria-hidden="true">
+      <div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div><div class="orb orb-4"></div>
+    </div>
+
+    <div class="v2-top">
+      <h1 class="hero-h1">
+        <span class="h1-line-1">India Travel, Explained Simply</span>
+        <span class="h1-line-2" id="heroLead">Trips, in plain words.</span>
+      </h1>
+      <p class="hero-line-3" id="heroDek">Rail guides, road costs and trip checklists — with sources and dates.</p>
+
+      <div class="search-wrap" id="srWrap">
+        <form class="sr-beam" action="/" method="get" role="search">
+          <div class="sr-beam-inner">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+            <label class="sh-sr-only" for="trvSrInput">Search SaralHelp</label>
+            <input id="trvSrInput" name="s" type="search" placeholder="Search travel..." autocomplete="off" enterkeyhint="search">
+            <button class="sr-clear" type="submit" aria-label="Search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg></button>
+          </div>
+        </form>
+      </div>
+      <p class="trv-disclaimer">Fares, timings and rules change often. When figures are shown, they carry their official source and date — always confirm with the operator before you book.</p>
+    </div>
+
+    <h2 class="sh-sr-only">Travel guides</h2>
+    <ul class="trv-tools">
+      <li><a href="#rail-guide"><span class="trv-tool-name">Rail Guide</span><span class="trv-tool-desc">PNR status, quotas and Tatkal booking windows, explained step by step.</span><span class="trv-tool-note">Guide section below</span></a></li>
+      <li><a href="#road-costs"><span class="trv-tool-name">Road Costs</span><span class="trv-tool-desc">Road distance, fuel and toll costs, estimated before you set out.</span><span class="trv-tool-note">Guide section below</span></a></li>
+      <li><a href="#trip-checklist"><span class="trv-tool-name">Trip Checklist</span><span class="trv-tool-desc">Documents, packing basics and seasonal advisories in one checklist.</span><span class="trv-tool-note">Guide section below</span></a></li>
+    </ul>
+
+    <nav class="trv-topics" aria-label="Travel topics">
+      <a href="/category/travel-weather/">Travel &amp; Weather News</a>
+      <a href="/local/">Weather for Your District</a>
+      <a href="/news/">Latest News</a>
+    </nav>
+  </div>
+</section>
+
+<div class="sh-page-shell">
+  <div class="sh-page-container">
+    <section id="rail-guide" class="trv-stub" tabindex="-1" aria-labelledby="rail-guide-h">
+      <h2 id="rail-guide-h">Rail Guide</h2>
+      <p>PNR status, quotas and Tatkal booking windows, explained step by step from official Indian Railways and IRCTC sources. This guide is being built. Travel news with sources is published under <a href="/category/travel-weather/">Travel &amp; Weather</a> as it arrives.</p>
+    </section>
+    <section id="road-costs" class="trv-stub" tabindex="-1" aria-labelledby="road-costs-h">
+      <h2 id="road-costs-h">Road Costs</h2>
+      <p>Road distance, fuel and toll estimates before you set out, with the source and date shown for every figure. This guide is being built. Travel news with sources is published under <a href="/category/travel-weather/">Travel &amp; Weather</a> as it arrives.</p>
+    </section>
+    <section id="trip-checklist" class="trv-stub" tabindex="-1" aria-labelledby="trip-checklist-h">
+      <h2 id="trip-checklist-h">Trip Checklist</h2>
+      <p>Documents, packing basics and seasonal travel advisories in one checklist, linked to weather warnings for your route. This checklist is being built. Check <a href="/local/">weather for your district</a> before you travel.</p>
+    </section>
+  </div>
+</div>

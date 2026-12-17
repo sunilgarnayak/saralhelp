@@ -1,0 +1,62 @@
+/* SaralHelp Travel masthead v1 — loaded AFTER news-masthead.css (plate system reused, DESIGN_SPEC 1200/1120).
+   Static guide links only: no fares, timings, distances or estimates until real sourced Travel data/tools exist.
+   Served from R2 at media/site/travel-masthead.vN.css (immutable; bump version on every change). */
+.sh-masthead.sh-travel-masthead {
+  --trv-accent: #1F5F63; /* rail-teal (categories.yaml travel-weather theme) */
+  --trv-accent-ink: #144B4F;
+  --h1-grad: linear-gradient(90deg, #0F766E 0%, #0E7490 55%, #155E75 100%);
+}
+html[data-theme="dark"] .sh-masthead.sh-travel-masthead {
+  --trv-accent: #7FB8BB;
+  --trv-accent-ink: #A8D8DB;
+  --h1-grad: linear-gradient(90deg, #2DD4BF 0%, #22D3EE 55%, #67E8F9 100%);
+}
+/* News CSS hides the arc when empty; Travel has no arc, so keep the plate body visible. */
+.sh-travel-masthead .arc-stage, .sh-travel-masthead .arc-ctrl { display: none !important; }
+/* No arc JS on this page (0 published posts), so the submit arrow stays visible instead of waiting for .has-val. */
+.sh-travel-masthead .sr-clear { display: inline-flex; }
+.sh-travel-masthead .sr-clear:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.trv-disclaimer { margin: 14px auto 0; max-width: 640px; font-size: 13px; line-height: 1.45; color: var(--muted); text-align: center; }
+
+.trv-tools { margin: 28px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; grid-template-columns: 1fr; }
+.trv-tools a {
+  display: block; height: 100%; box-sizing: border-box; padding: 16px 18px;
+  background: var(--card-solid, #fff); border: 1px solid var(--card-line, rgba(10,31,51,.12));
+  border-top: 3px solid var(--trv-accent); border-radius: 6px; text-decoration: none; color: inherit;
+}
+.trv-tools a:hover { border-color: var(--trv-accent-ink); }
+.trv-tools a:focus-visible { outline: 3px solid var(--accent, #0B5FFF); outline-offset: 2px; }
+.trv-tool-name { display: block; font-family: var(--serif); font-size: 19px; font-weight: 700; line-height: 1.25; color: var(--ink); }
+.trv-tool-desc { display: block; margin-top: 6px; font-size: 14px; line-height: 1.45; color: var(--ink2); }
+.trv-tool-note { display: block; margin-top: 10px; font-size: 12px; font-weight: 600; color: var(--trv-accent-ink); }
+
+.trv-topics { margin: 22px 0 4px; display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: center; }
+.trv-topics a { color: var(--trv-accent-ink); font-size: 14px; font-weight: 600; text-underline-offset: 3px; }
+.trv-topics a:focus-visible { outline: 3px solid var(--accent, #0B5FFF); outline-offset: 2px; }
+
+@media (min-width: 721px) { .trv-tools { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: no-preference) { .trv-tools a { transition: border-color .18s ease; } }
+
+/* Page-shell guide stubs below the masthead (DESIGN_SPEC .sh-page-shell/.sh-page-container, from liquid-glass.css). */
+.trv-stub { padding: 26px 0 6px; }
+.trv-stub + .trv-stub { border-top: 1px solid var(--sh-line, rgba(10,31,51,.12)); margin-top: 20px; padding-top: 26px; }
+.trv-stub h2 { margin: 0 0 8px; font-family: 'Source Serif 4', Georgia, serif; font-size: 24px; font-weight: 700; line-height: 1.2; color: var(--sh-ink, #1b1f23); }
+.trv-stub p { margin: 0; max-width: 65ch; font-size: 15.5px; line-height: 1.55; color: var(--sh-muted, #5b6670); }
+.trv-stub a { color: var(--trv-accent-ink); font-weight: 600; text-underline-offset: 3px; }
+html[data-theme="dark"] .trv-stub a { color: var(--trv-accent-ink); }
+.trv-stub a:focus-visible { outline: 3px solid var(--trv-accent, #1F5F63); outline-offset: 2px; }
+
+/* Page shell (DESIGN_SPEC §3, verbatim values). Carried here until the sitewide tokens land in
+   wp/liquid-glass.css (another session owns that file) — then dedupe these three rules from there. */
+.sh-page-shell {
+  --sh-page-max: 1200px; --sh-content-max: 1120px;
+  --sh-gutter: 20px; --sh-page-pad: 40px;
+  --sh-gutter-sm: 14px; --sh-page-pad-sm: 18px;
+  box-sizing: border-box; width: 100%; max-width: none; margin: 0; padding-inline: var(--sh-gutter);
+}
+.sh-page-container { box-sizing: border-box; max-width: var(--sh-page-max); margin-inline: auto; padding-inline: var(--sh-page-pad); }
+@media (max-width: 720px) {
+  .sh-page-shell { padding-inline: var(--sh-gutter-sm); }
+  .sh-page-container { padding-inline: var(--sh-page-pad-sm); }
+}
