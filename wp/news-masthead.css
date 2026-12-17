@@ -11,6 +11,7 @@ body:has(.sh-masthead) .is-style-sticky-bottom { display: none !important; }
   --serif: 'Source Serif 4', Georgia, serif;
   --ui: 'Segoe UI Variable', 'Selawik', 'Segoe UI', system-ui, 'Noto Sans', sans-serif;
   --e-fluent: cubic-bezier(0.32, 0.72, 0, 1);
+  --e-silk: cubic-bezier(0.22, 0.61, 0.36, 1);
 
   --ink: #0A1F33;
   --ink2: #2D4358;
@@ -40,8 +41,8 @@ body:has(.sh-masthead) .is-style-sticky-bottom { display: none !important; }
 
   /* Plate backdrop: Parliament wash (Gemini watermark removed, WebP 1920x1080) under a white veil so the copy stays readable. */
   --art-url: url("https://saralhelp.com/media/site/news-masthead-bg.v1.webp");
-  --art-overlay: linear-gradient(90deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.62) 17%, rgba(255, 255, 255, 0.88) 34%, rgba(255, 255, 255, 0.90) 100%);
-  --art-hero: radial-gradient(90% 62% at 50% 14%, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.42) 55%, rgba(255, 255, 255, 0) 100%);
+  --art-overlay: linear-gradient(90deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.28) 16%, rgba(255, 255, 255, 0.84) 32%, rgba(255, 255, 255, 0.90) 100%);
+  --art-hero: radial-gradient(76% 58% at 58% 12%, rgba(255, 255, 255, 0.76) 0%, rgba(255, 255, 255, 0.40) 55%, rgba(255, 255, 255, 0) 100%);
   /* News cards: solid white faces; the hero image fades into the white under the headline (same veil idea as the plate). */
   --card-solid: #FFFFFF;
   --card-line: rgba(10, 31, 51, 0.10);
@@ -138,20 +139,47 @@ body:has(.sh-masthead) .is-style-sticky-bottom { display: none !important; }
   position: relative;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 36px 40px 30px;
+  padding: 36px 40px 14px;
   border-radius: 24px;
   background-color: var(--plate-bg);
-  background-image: var(--art-hero), var(--art-overlay), var(--art-url);
-  background-position: center top, left top, left top;
-  background-size: cover, cover, cover;
-  background-repeat: no-repeat, no-repeat, no-repeat;
   -webkit-backdrop-filter: blur(28px) saturate(165%);
   backdrop-filter: blur(28px) saturate(165%);
   border: 1px solid var(--gb);
   box-shadow: var(--sh-plate);
   overflow: hidden;
 }
-.sh-masthead .unified-plate > *:not(.local-aurora) { position: relative; z-index: 2; }
+/* Plate artwork: two stacked shots crossfade to the focused category's illustration (JS), under the veils. */
+.sh-masthead .plate-art {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sh-masthead .plate-shot {
+  position: absolute;
+  inset: 0;
+  background-position: center top;
+  background-size: cover;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transform: scale(1.035);
+  transition: opacity 1050ms cubic-bezier(0.4, 0, 0.2, 1), transform 1900ms var(--e-silk);
+  will-change: opacity, transform;
+}
+.sh-masthead .plate-shot.a { background-image: var(--art-url); }
+.sh-masthead .plate-shot.is-on { opacity: 1; transform: scale(1); }
+.sh-masthead .plate-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background-image: var(--art-hero), var(--art-overlay);
+  background-position: center top, left top;
+  background-size: cover, cover;
+  background-repeat: no-repeat, no-repeat;
+}
+.sh-masthead .unified-plate > *:not(.local-aurora):not(.plate-art) { position: relative; z-index: 2; }
 .sh-masthead .unified-plate > .v2-top { z-index: 5; }   /* lets the search suggestions paint over the arc cards */
 
 /* Drifting aurora orbs, strictly inside the plate */
@@ -180,7 +208,7 @@ body:has(.sh-masthead) .is-style-sticky-bottom { display: none !important; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-bottom: 22px;
+  margin-bottom: 40px;
 }
 .sh-masthead h1.hero-h1 {
   margin: 0 0 8px;
@@ -201,6 +229,7 @@ body:has(.sh-masthead) .is-style-sticky-bottom { display: none !important; }
   color: transparent;
   -webkit-text-fill-color: transparent;
   animation: sh-ma-h1-flow 6.5s ease-in-out infinite;
+  transition: opacity 190ms ease, transform 320ms var(--e-silk);
 }
 .sh-masthead .hero-line-3 {
   margin: 0 auto 16px;
@@ -208,7 +237,10 @@ body:has(.sh-masthead) .is-style-sticky-bottom { display: none !important; }
   color: var(--ink2);
   max-width: 62ch;
   text-wrap: pretty;
+  transition: opacity 190ms ease, transform 320ms var(--e-silk);
 }
+.sh-masthead .h1-line-2.is-swapping,
+.sh-masthead .hero-line-3.is-swapping { opacity: 0; transform: translateY(5px); }
 
 /* ===== Hero command bar (conic beam on a composited transform, no per-frame repaint) ===== */
 .sh-masthead .search-wrap {
@@ -375,7 +407,7 @@ body:has(.sh-masthead) .is-style-sticky-bottom { display: none !important; }
   position: relative;
   display: block;
   width: 100%;
-  height: 238px;
+  height: 262px;   /* 10% taller than the previous 238px */
   border-radius: 18px;
   background: var(--card-solid);
   border: 1px solid var(--card-line);
@@ -491,7 +523,7 @@ body:has(.sh-masthead) .is-style-sticky-bottom { display: none !important; }
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 264px;
+  height: 290px;
   perspective: 1200px;
   overflow: hidden;
   margin: 0 -40px;
@@ -501,17 +533,23 @@ body:has(.sh-masthead) .is-style-sticky-bottom { display: none !important; }
 }
 .sh-masthead .arc-stage.is-arc .arc-card {
   position: absolute;
-  width: min(326px, 100%);   /* fits inside the plate's content box at 320/375 */
+  width: clamp(190px, 20vw, 262px);   /* three cards on the right leave the plate art visible on the left */
   cursor: pointer;
-  transition: transform 560ms var(--e-fluent), box-shadow 420ms ease;
-  will-change: transform;
+  transition: transform 640ms var(--e-silk), box-shadow 520ms ease, opacity 440ms ease, filter 520ms ease;
+  will-change: transform, opacity;
 }
 .sh-masthead .arc-stage.is-arc .arc-card.is-front { box-shadow: var(--sh-card-front); }
 .sh-masthead .arc-stage.is-arc .arc-card.is-front:hover { box-shadow: var(--sh-card-front-hover); }
 
 /* Card position slider: hairline rail + filled part, native range on top for keyboard/touch.
    --p is the filled width in px, set by the JS; touching the slider stops the auto-rotation. */
-.sh-masthead .arc-ctrl { display: none; justify-content: center; margin-top: 0; }
+.sh-masthead .arc-ctrl {
+  display: none;
+  justify-content: center;
+  margin-top: 0;
+  transform: translateX(var(--arc-shift, 0px));   /* sits under the card group, not the plate centre */
+  transition: transform 640ms var(--e-silk);
+}
 .sh-masthead.arc-ready .arc-ctrl { display: flex; }
 .sh-masthead .arc-slider { position: relative; display: flex; align-items: center; width: 132px; height: 44px; }
 .sh-masthead .arc-slider::before,
@@ -526,7 +564,7 @@ body:has(.sh-masthead) .is-style-sticky-bottom { display: none !important; }
   pointer-events: none;
 }
 .sh-masthead .arc-slider::before { right: 0; background: var(--line-strong); }
-.sh-masthead .arc-slider::after { width: var(--p, 6px); background: var(--ink2); }
+.sh-masthead .arc-slider::after { width: var(--p, 6px); background: var(--ink2); transition: width 520ms var(--e-silk); }
 .sh-masthead .arc-range {
   -webkit-appearance: none;
   appearance: none;
@@ -570,14 +608,17 @@ body:has(.sh-masthead) .is-style-sticky-bottom { display: none !important; }
 @media (max-width: 720px) {
   /* Tall narrow plate: the wash fills the height from the left; a vertical white veil keeps the stacked copy readable. */
   .sh-masthead {
-    --art-overlay: linear-gradient(180deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.78) 45%, rgba(255, 255, 255, 0.84) 100%);
+    --art-overlay: linear-gradient(180deg, rgba(255, 255, 255, 0.60) 0%, rgba(255, 255, 255, 0.72) 45%, rgba(255, 255, 255, 0.82) 100%);
     padding: 20px 14px 40px;
   }
   :root[data-theme="dark"] .sh-masthead {
     --art-overlay: linear-gradient(180deg, rgba(9, 22, 38, 0.78) 0%, rgba(10, 24, 41, 0.85) 45%, rgba(11, 26, 44, 0.90) 100%);
   }
-  .sh-masthead .unified-plate { padding: 32px 18px 28px; }
-  .sh-masthead .arc-stage.is-arc {   /* phones: the side cards peek; fade their cut edge into the plate */
+  .sh-masthead .unified-plate { padding: 32px 18px 10px; }
+  .sh-masthead .v2-top { margin-bottom: 32px; }
+  .sh-masthead .plate-shot { background-position: left top; }   /* narrow plate: keep the illustration (left side) in frame */
+  .sh-masthead .arc-stage.is-arc .arc-card { width: min(326px, 100%); }
+  .sh-masthead .arc-stage.is-arc {   /* phones: front card only; fade its cut edge into the plate */
     margin: 0;
     width: 100%;
     -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);
@@ -605,7 +646,8 @@ html.sh-no-gpu .sh-masthead .sr-dropdown {
 }
 html.sh-no-gpu .sh-masthead .sr-dropdown { background: var(--dropdown-solid); }
 html.sh-no-gpu .sh-masthead .arc-stage.is-arc .arc-card,
-html.sh-no-gpu .sh-masthead .arc-thumb { transition: none; will-change: auto; }
+html.sh-no-gpu .sh-masthead .arc-thumb,
+html.sh-no-gpu .sh-masthead .plate-shot { transition: none; will-change: auto; }
 
 @media (prefers-reduced-motion: reduce) {
   .sh-masthead *,

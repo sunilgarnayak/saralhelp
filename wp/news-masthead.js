@@ -1,4 +1,4 @@
-/* SaralHelp News masthead behaviour — V3 Centered Editorial & Latest-News Arc Ribbon (/news/ only).
+﻿/* SaralHelp News masthead behaviour — V3 Centered Editorial & Latest-News Arc Ribbon (/news/ only).
    Served from R2 at https://saralhelp.com/media/site/news-masthead.vN.js (immutable; bump the version on every change).
    H1 line 1 stays constant; lines 2 (gradient) and 3 follow the card in focus. Also adds search suggestions,
    and the 3D arc of latest-per-category news cards filled from WP REST (data-api). */
@@ -25,14 +25,63 @@
     entertainment: { lead: 'Culture, without the clutter.', dek: 'Releases, awards and box office, verified.' },
     sports: { lead: 'Local grounds to the big stage.', dek: 'Results, fixtures and the stories behind them.' }
   };
+  // Plate illustrations: each category fades in its own compressed WebP wash behind the veils (slow crossfade + drift).
+  var BASE_ART = 'https://saralhelp.com/media/site/news-masthead-bg.v1.webp';
+  var ART = {
+    opinion: 'https://saralhelp.com/media/site/news-art.opinion.v2.webp',
+    'india-civic': 'https://saralhelp.com/media/site/news-art.india-civic.v2.webp',
+    politics: 'https://saralhelp.com/media/site/news-art.politics.v2.webp',
+    'schemes-policy': 'https://saralhelp.com/media/site/news-art.schemes-policy.v2.webp',
+    international: 'https://saralhelp.com/media/site/news-art.international.v2.webp',
+    entertainment: 'https://saralhelp.com/media/site/news-art.entertainment.v2.webp',
+    sports: 'https://saralhelp.com/media/site/news-art.sports.v2.webp'
+  };
+  var artShots = Array.prototype.slice.call(document.querySelectorAll('.plate-shot'));
+  var artIdx = 0, artUrl = '', artToken = 0;
+  function setArt(url) {
+    if (!url || url === artUrl || artShots.length < 2) return;
+    var token = ++artToken;
+    var im = new Image();
+    var apply = function () {
+      if (token !== artToken || artUrl === url) return;   // a newer card won, or already painted
+      artUrl = url;
+      var next = artShots[1 - artIdx], cur = artShots[artIdx];
+      next.style.backgroundImage = 'url("' + url + '")';
+      void next.offsetHeight;   // paint the new image at opacity 0 so the class toggle fades it in
+      next.classList.add('is-on');
+      cur.classList.remove('is-on');
+      artIdx = 1 - artIdx;
+    };
+    im.onload = apply;   // never fade to a half-downloaded illustration
+    im.src = url;
+    if (im.complete && im.naturalWidth) apply();
+  }
+  function preloadArt() {   // only on pages that actually show cards (live has none yet)
+    Object.keys(ART).forEach(function (k) { var im = new Image(); im.src = ART[k]; });
+  }
+
+  var heroSwapTimer = null;
   function syncHero(slug) {
     if (slug === heroCat) return;
     var copy = HERO_COPY[slug];
     if (!copy) return;
     heroCat = slug;
-    mast.setAttribute('data-focus', slug);
-    if (heroLead) heroLead.textContent = copy.lead;
-    if (heroDek) heroDek.textContent = copy.dek;
+    setArt(ART[slug] || BASE_ART);   // the wash starts moving while the words hand over
+    var paint = function () {
+      mast.setAttribute('data-focus', slug);
+      if (heroLead) heroLead.textContent = copy.lead;
+      if (heroDek) heroDek.textContent = copy.dek;
+    };
+    if (still || !heroLead || !heroDek) { paint(); return; }
+    if (heroSwapTimer) clearTimeout(heroSwapTimer);
+    heroLead.classList.add('is-swapping');
+    heroDek.classList.add('is-swapping');
+    heroSwapTimer = setTimeout(function () {
+      paint();
+      heroLead.classList.remove('is-swapping');
+      heroDek.classList.remove('is-swapping');
+      heroSwapTimer = null;
+    }, 175);
   }
 
   // ---------- Hero search: combobox over news categories only; typing + Enter searches news posts only (post_type=post) ----------
@@ -192,26 +241,32 @@
       var cards = Array.prototype.slice.call(stage.querySelectorAll('.arc-card'));
       if (!cards.length) return;
       var n = cards.length, idx = 0, timer = null, hover = false, focusIn = false, pinned = false;
-      var slider = $('arcSlider'), sliderWrap = $('arcSliderWrap');
+      var slider = $('arcSlider'), sliderWrap = $('arcSliderWrap'), ctrl = $('arcCtrl');
 
-      function gapFor() {
-        if (window.innerWidth < 680) return 220;
-        /* Fit the outer pair (about 120px past two gaps once turned and foreshortened) inside the stage with a 34px margin, clear of the edge mask. */
-        return Math.min(272, Math.max(80, (stage.clientWidth / 2 - 154) / 1.75));
-      }
       function layout() {
-        var gap = gapFor();
+        /* Three cards only, parked on the right so the focused category's plate art stays clear on the left.
+           The previous/next cards wrap, so all categories still take a turn at the front. */
+        var w = cards[0].offsetWidth || 262;
+        var gap = Math.round(w * 0.08);
+        var slot = w + gap;
+        var groupW = w * 3 + gap * 2;
+        var shift = Math.max(0, stage.clientWidth / 2 - groupW / 2 - Math.max(24, stage.clientWidth * 0.04));
+        var phone = window.innerWidth <= 720;   // phones show the front card only
+        if (ctrl) ctrl.style.setProperty('--arc-shift', shift + 'px');
         cards.forEach(function (el, i) {
           var d = i - idx;
           if (d > n / 2) d -= n;
           if (d < -n / 2) d += n;
-          var a = Math.abs(d);
-          var sc = Math.max(0.78, 1 - a * 0.09);
+          var a = Math.abs(d), shown = phone ? a === 0 : a <= 1;
+          var sc = Math.max(0.9, 1 - a * 0.05);
           el.classList.toggle('is-front', a === 0);
-          el.style.transform = 'translate3d(' + (d * gap) + 'px, ' + (a * 10) + 'px, ' + (-a * 86) + 'px) rotateY(' + (-d * 16) + 'deg) scale(' + sc.toFixed(3) + ')';
-          el.style.opacity = a <= 2 ? '1' : '0';   /* solid cards: depth comes from the cooler face + scale, not see-through */
-          el.style.filter = a === 0 ? 'none' : 'saturate(' + (a === 1 ? 0.78 : 0.55) + ')';
+          el.style.transform = 'translate3d(' + (d * slot + shift) + 'px, ' + (a * 8) + 'px, ' + (-a * 60) + 'px) rotateY(' + (-d * 10) + 'deg) scale(' + sc.toFixed(3) + ')';
+          el.style.opacity = shown ? '1' : '0';
+          el.style.filter = a === 0 ? 'none' : 'saturate(0.85)';
           el.style.zIndex = String(10 - a);
+          // Off-window cards must leave the tab order and the a11y tree too.
+          if (shown) { el.removeAttribute('aria-hidden'); el.removeAttribute('tabindex'); el.style.pointerEvents = ''; }
+          else { el.setAttribute('aria-hidden', 'true'); el.setAttribute('tabindex', '-1'); el.style.pointerEvents = 'none'; }
         });
         if (slider) {
           slider.value = String(idx);
@@ -234,6 +289,7 @@
       function select(i) { idx = ((i % n) + n) % n; layout(); start(); }
 
       stage.classList.add('is-arc');
+      preloadArt();
       if (n > 1) {
         mast.classList.add('arc-ready');
         if (slider) {
