@@ -19,8 +19,9 @@ Status values: `todo`, `doing`, `blocked`, `done`, `dropped`. Keep ordered by pr
 
 Notes (2026-12-17): T-11 was rebuilt under D-005 after the user rejected the first wireframe-like preview; the pre-D-005 `ui-visual-designer` review applies to the old build. Fresh independent review of the D-005 build and a real-browser forced-colors check are outstanding (see `.ai/PROJECT_STATE.md`). Sample stories/photos and the "Newsroom." name are demo placeholders pending T-03.
 
-## News masthead follow-ups (D-017, 2026-12-17)
+## News masthead follow-ups (D-017..D-024, 2026-12-17/18)
 
+- **doing** — Local masthead refinement on the standalone preview `http://127.0.0.1:4174/masthead.html` (masthead only, demo data, Light/Dark toggle). Iterate there with `wp/news-masthead.css|.js` + `wp/saralhelp-news-masthead.html`; rebuild via `%TEMP%\opencode\build_masthead_preview.mjs`; no deploys unless the user asks.
 - **done** — Deploy the news masthead (D-019..D-024): Sports (29) and Economy (30) categories created, category art WebPs on R2, `media/site/news-masthead.v6.css|.js` uploaded, page 15 on v6, Cloudflare purged; live verified 1440/1176/768/375 with test-intercepted posts.
 - **todo** — Publish the first real news posts; each category's newest post then fills its arc card automatically. Until then the arc and position slider stay hidden.
 - **todo** — Verify the arc/slider on live once posts exist (featured image, headline, side-card click, reduced motion/no-GPU).
