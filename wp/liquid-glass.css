@@ -1,5 +1,5 @@
 /* SaralHelp Liquid Glass header + footer styles (source: Liquid Glass Headers/Footers HTMLs).
-   Served from R2 at https://saralhelp.com/media/site/liquid-glass.v7.css (immutable; bump the version on every change). */
+   Served from R2 at https://saralhelp.com/media/site/liquid-glass.v8.css (immutable; bump the version on every change). */
 /* Theme tokens: keep quiet-newsroom (--sh-*) and liquid glass (data-theme) in step. */
   html[data-theme="light"] {
     color-scheme: light;
@@ -362,6 +362,10 @@
   body.sh-head-shrink .sh-lg.sh-search-layer { top: 86px; }
   @media (max-width: 720px) { body.sh-head-shrink .sh-lg.sh-search-layer { top: 76px; } }
   @media (max-width: 480px) { body.sh-head-shrink .sh-lg.sh-search-layer { top: 72px; } }
+  /* Logged-in admin bar pushes the whole header down: keep the same 34px gap under the compact capsule. */
+  body.admin-bar.sh-head-shrink .sh-lg.sh-search-layer { top: 118px; }
+  @media (max-width: 782px) { body.admin-bar.sh-head-shrink .sh-lg.sh-search-layer { top: 122px; } }
+  @media (max-width: 480px) { body.admin-bar.sh-head-shrink .sh-lg.sh-search-layer { top: 118px; } }
   .sh-lg .sh-search-beam {
     position: relative;
     width: 100%;
