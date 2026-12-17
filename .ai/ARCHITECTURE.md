@@ -37,6 +37,8 @@ D:\project\website\
 
 ## Design system (D-005, on D-003/D-004 foundations)
 
+> **Live-site layout (2026-12-18):** `.ai/DESIGN_SPEC.md` is binding — every page uses a **1200px outer / 1120px content column**, header and footer included. The 1248px preview container described below is legacy and is **not** the live reference.
+
 - **Art direction:** editorial newsroom in "ink and Fluent blue" — deep brandWeb ink masthead (`#061724`) with serif wordmark and desk list, light neutral canvas, serif headlines, real photography on every card, brandWeb accent limited to desk tags and the wordmark dot. No gradients, glass, glows, blobs, or icon decoration.
 - **Typography:**
   - Display face: **Source Serif 4** (preloaded, `font-display: swap`) — wordmark 30px Bold (26px <640), h1 `clamp(2.25rem, 1.5rem + 2.2vw, 3.5rem)` (36px @320/375 → 56px @1920) Bold / 1.06 / -0.02em, card title 24px (26px ≥1024) SemiBold / 1.2 / -0.01em, both `text-wrap: balance`.

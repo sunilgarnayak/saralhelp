@@ -78,7 +78,7 @@ Repo commits: V6 `9bf333c`; docs renumber/cleanup `79d2ec7`, `297e684`; pushed t
 
 ## 8. Exact next actions
 
-1. **Start/switch to the new session** in `D:\project\website` and read this handoff, `.ai/PROJECT_STATE.md`, and `.ai/DECISIONS.md` D-019..D-024.
+1. **Start/switch to the new session** in `D:\project\website` and read this handoff, `.ai/PROJECT_STATE.md`, `.ai/DESIGN_SPEC.md` and `.ai/DECISIONS.md` D-019..D-024. Apply the **1200px outer / 1120px content** spec to every page (header/footer included) so the site is uniform.
 2. Confirm the preview server is listening on `127.0.0.1:4174` (`Get-NetTCPConnection -LocalPort 4174 -State Listen`). If not, start it (command below) and open **`http://127.0.0.1:4174/masthead.html`** in the in-app browser.
 3. Ask the user what masthead change they want. Edit `wp/news-masthead.css` / `.js` / `saralhelp-news-masthead.html` in the repo.
 4. Rebuild the standalone preview: `node "$env:TEMP\opencode\build_masthead_preview.mjs"`; for the old full-page preview use `build_news_preview.mjs`.
