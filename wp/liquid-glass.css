@@ -1,6 +1,44 @@
 /* SaralHelp Liquid Glass header + footer styles (source: Liquid Glass Headers/Footers HTMLs).
-   Served from R2 at https://saralhelp.com/media/site/liquid-glass.v9.css (immutable; bump the version on every change). */
+   Served from R2 at https://saralhelp.com/media/site/liquid-glass.v10.css (immutable; bump the version on every change). */
 /* Theme tokens: keep quiet-newsroom (--sh-*) and liquid glass (data-theme) in step. */
+
+/* ===== Site-wide layout column (binding: .ai/DESIGN_SPEC.md) =====
+   Every page uses the news masthead plate's 1200px outer / 1120px content
+   column: 40px inner padding on desktop, 14px outer gutters + 18px inner
+   padding on phones. Header and footer align to the same column. */
+:root {
+  --sh-page-max: 1200px;       /* outer */
+  --sh-content-max: 1120px;    /* inner content */
+  --sh-gutter: 20px;           /* masthead section / page side padding */
+  --sh-page-pad: 40px;         /* inner padding on desktop */
+  --sh-gutter-sm: 14px;        /* ≤720px */
+  --sh-page-pad-sm: 18px;      /* ≤720px */
+}
+/* Page shell / container pair: shell supplies the gutters, container caps
+   the column. Wrap ordinary page content in .sh-page-container. */
+.sh-page-shell { width: 100%; max-width: none; margin: 0; padding-inline: var(--sh-gutter); box-sizing: border-box; }
+.sh-page-container {
+  max-width: var(--sh-page-max);
+  margin-inline: auto;
+  padding-inline: var(--sh-page-pad);
+  box-sizing: border-box;
+}
+@media (max-width: 720px) {
+  .sh-page-shell { padding-inline: var(--sh-gutter-sm); }
+  .sh-page-container { padding-inline: var(--sh-page-pad-sm); }
+}
+/* WordPress neutralisers: theme global padding / constrained widths /
+   alignfull offsets make pages narrower than the 1200px column. Scoped to
+   pages that use the shell or the reference masthead so unwrapped stock
+   WP content keeps its theme measure until it is wrapped. */
+body:has(.sh-page-shell) .wp-site-blocks,
+body:has(.sh-masthead) .wp-site-blocks { padding-inline: 0 !important; }
+body:has(.sh-page-shell) .wp-block-post-content,
+body:has(.sh-page-shell) .entry-content,
+body:has(.sh-masthead) .wp-block-post-content,
+body:has(.sh-masthead) .entry-content { max-width: none !important; padding-inline: 0 !important; }
+body:has(.sh-page-shell) .alignfull,
+body:has(.sh-masthead) .alignfull { margin-inline: 0 !important; }
   html[data-theme="light"] {
     color-scheme: light;
     --sh-ink: #1b1f23; --sh-muted: #5b6670; --sh-surface: #ffffff; --sh-bg: #f6f5f2;
@@ -164,7 +202,7 @@
     top: 0;
     z-index: 80;
     width: 100%;
-    padding: 14px 18px 12px;
+    padding: 14px var(--sh-gutter) 12px;
     display: flex;
     justify-content: center;
     pointer-events: none;
@@ -173,9 +211,10 @@
   }
   body.admin-bar .sh-lg-header { top: 32px; }
   @media (max-width: 782px) { body.admin-bar .sh-lg-header { top: 46px; } }
+  @media (max-width: 720px) { .sh-lg-header { padding-inline: var(--sh-gutter-sm); } }
   .sh-lg-header .v1-capsule {
     pointer-events: auto;
-    width: min(100%, 1080px);
+    width: min(100%, var(--sh-page-max));
     height: 56px;
     padding: 0 10px 0 16px;
     border-radius: 999px;
@@ -481,7 +520,9 @@
 
   /* Shrink on scroll (class toggled by liquid-glass.js): compact capsule, restored at the top. */
   .sh-lg-header.is-scrolled { padding-top: 8px; padding-bottom: 8px; }
-  .sh-lg-header.is-scrolled .v1-capsule { height: 44px; width: min(100%, 980px); padding: 0 8px 0 14px; }
+  /* Scrolled state shrinks height/typography only — width stays on the
+     1200px column (DESIGN_SPEC §4); the 34px search-spotlight gap is kept. */
+  .sh-lg-header.is-scrolled .v1-capsule { height: 44px; padding: 0 8px 0 14px; }
   .sh-lg-header.is-scrolled .wm { font-size: 17px; }
   .sh-lg-header.is-scrolled .v1-nav a { height: 28px; padding: 0 11px; font-size: 12.5px; }
   .sh-lg-header.is-scrolled .ic-btn { width: 30px; height: 30px; }
@@ -501,13 +542,18 @@
     .sh-lg .hamb-btn { display: grid; }
   }
   @media (max-width: 560px) {
-    .sh-lg-header { padding: 12px 12px 10px; }
+    .sh-lg-header { padding: 12px var(--sh-gutter-sm) 10px; }
     .sh-lg-header .v1-capsule { height: 54px; padding: 0 8px 0 12px; gap: 8px; }
     .sh-lg-header .sh-signin-pill { display: none; }
     .sh-lg .sh-emg-pill { height: 34px; padding: 0 11px; gap: 7px; }
   }
   @media (max-width: 480px) {
     .sh-lg-header .sh-emg-pill { padding: 0 10px; }
+    /* Keep the capsule actions inside the capsule at 320px (no page overflow). */
+    .sh-lg-header .v1-capsule { gap: 4px; padding: 0 6px 0 10px; }
+    .sh-lg .v1-actions { gap: 2px; }
+    .sh-lg .sh-emg-pill { padding: 0 8px; gap: 5px; }
+    .sh-lg .ic-btn { width: 32px; height: 32px; }
   }
 
   /* ===== Frosted mobile menu drawer ===== */
@@ -579,11 +625,12 @@
   .sh-lg .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
   /* ===== Footer — Variation 3: Split Two-Island Liquid Footer ===== */
+  /* Footer = page shell (gutters) + capped container (1200 outer / 1120
+     content), so its islands line up with the masthead plate's edges. */
   .sh-lg-footer {
     width: 100%;
-    max-width: 1240px;
-    margin: 56px auto 0;
-    padding: 0 18px 28px;
+    margin: 56px 0 0;
+    padding: 0 var(--sh-gutter) 28px;
     box-sizing: border-box;
   }
   .sh-lg-footer .f3-split {
@@ -591,6 +638,14 @@
     gap: 16px;
     grid-template-columns: 1fr 1.65fr;
     align-items: stretch;
+    max-width: var(--sh-page-max);
+    margin-inline: auto;
+    padding-inline: var(--sh-page-pad);
+    box-sizing: border-box;
+  }
+  @media (max-width: 720px) {
+    .sh-lg-footer { padding-inline: var(--sh-gutter-sm); }
+    .sh-lg-footer .f3-split { padding-inline: var(--sh-page-pad-sm); }
   }
   .sh-lg-footer .f3-island {
     border-radius: 24px;
@@ -654,7 +709,7 @@
   .sh-lg-footer .ist-stamp { font-variant-numeric: tabular-nums; }
   @media (max-width: 860px) { .sh-lg-footer .f3-split { grid-template-columns: 1fr; } }
   @media (max-width: 560px) {
-    .sh-lg-footer { padding: 0 12px 22px; margin-top: 44px; }
+    .sh-lg-footer { padding: 0 var(--sh-gutter-sm) 22px; margin-top: 44px; }
     .sh-lg-footer .f3-island { padding: 22px 20px; border-radius: 22px; }
     .sh-lg-footer .f3-links-grid { grid-template-columns: 1fr 1fr; gap: 16px; }
     .sh-lg-footer .f-bottom { margin-top: 18px; }
