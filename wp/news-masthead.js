@@ -1,6 +1,7 @@
-/* SaralHelp News masthead behaviour — V2 Centered Editorial & Horizontal Arc Ribbon (/news/ only).
-   Served from R2 at https://saralhelp.com/media/site/news-masthead.v1.js (immutable; bump the version on every change).
-   Declarative cards + links stay in the HTML; this only adds phrase cycling, search suggestions and the 3D arc. */
+/* SaralHelp News masthead behaviour — V3 Centered Editorial & Latest-News Arc Ribbon (/news/ only).
+   Served from R2 at https://saralhelp.com/media/site/news-masthead.vN.js (immutable; bump the version on every change).
+   H1 line 1 stays constant; lines 2 (gradient) and 3 follow the card in focus. Also adds search suggestions,
+   and the 3D arc of latest-per-category news cards filled from WP REST (data-api). */
 (function () {
   'use strict';
   var root = document.documentElement;
@@ -11,42 +12,36 @@
   // Software rendering (html.sh-no-gpu, set by liquid-glass.js): keep the static look, skip decorative loops (D-016).
   var still = reduce || root.classList.contains('sh-no-gpu');
 
-  // ---------- Cycling second line of the H1 ----------
-  var phrases = [
-    'verified from official sources.',
-    'in plain English, updated daily.',
-    'built for quick citizen decisions.',
-    'zero clutter, zero guesswork.'
-  ];
-  var phraseEl = $('srPhrase');
-  if (phraseEl && !reduce) {
-    var pIdx = 0;
-    setInterval(function () {
-      if (document.hidden) return;
-      phraseEl.classList.add('exit');
-      setTimeout(function () {
-        pIdx = (pIdx + 1) % phrases.length;
-        phraseEl.textContent = phrases[pIdx];
-        phraseEl.classList.remove('exit');
-        phraseEl.classList.add('enter');
-        void phraseEl.offsetWidth; // commit the enter state so the glide transitions
-        window.requestAnimationFrame(function () { phraseEl.classList.remove('enter'); });
-      }, 360);
-    }, 3200);
+  // ---------- Hero lines 2 and 3: follow the latest-news card in focus (line 1 is constant) ----------
+  var heroLead = $('heroLead'), heroDek = $('heroDek'), heroCat = null;
+  // Each pair suits its category card; keep them short so line 2 stays on one line at 768px+ and line 3 on one line at desktop.
+  var HERO_COPY = {
+    opinion: { lead: 'Opinion, without the noise.', dek: 'Editorials and analysis, explained simply.' },
+    'india-civic': { lead: 'Your ward, decoded.', dek: 'Civic rules and local services, explained.' },
+    politics: { lead: 'Parliament, in plain English.', dek: 'Bills, debates and votes, explained.' },
+    'schemes-policy': { lead: 'Schemes that reach you.', dek: 'Eligibility and how to apply, step by step.' },
+    'tech-cyber': { lead: 'A step ahead of scams.', dek: 'Fraud alerts and safety steps you can use.' },
+    international: { lead: 'The world, explained for India.', dek: 'Global events and their impact on India.' },
+    entertainment: { lead: 'Culture, without the clutter.', dek: 'Releases, awards and box office, verified.' },
+    sports: { lead: 'Local grounds to the big stage.', dek: 'Results, fixtures and the stories behind them.' }
+  };
+  function syncHero(slug) {
+    if (slug === heroCat) return;
+    var copy = HERO_COPY[slug];
+    if (!copy) return;
+    heroCat = slug;
+    mast.setAttribute('data-focus', slug);
+    if (heroLead) heroLead.textContent = copy.lead;
+    if (heroDek) heroDek.textContent = copy.dek;
   }
 
-  // ---------- Hero search: combobox over real site destinations; typing + Enter runs the site search ----------
+  // ---------- Hero search: combobox over news categories only; typing + Enter searches news posts only (post_type=post) ----------
   var catalog = [
-    { cat: 'Pillars', label: 'News — top stories & daily briefings', meta: 'News', href: '/news/', k: 'news headlines today briefing' },
-    { cat: 'Pillars', label: 'Local — district rates, weather & updates', meta: 'Local', href: '/local/', k: 'local district city petrol diesel gold rate weather mandi pincode ifsc' },
-    { cat: 'Pillars', label: 'Finance — tax, mutual funds & markets', meta: 'Finance', href: '/finance/', k: 'finance money tax income tax gst slab regime sip mutual fund emi market nifty sensex rbi' },
-    { cat: 'Pillars', label: 'Schemes — central & state government schemes', meta: 'Schemes', href: '/schemes/', k: 'schemes yojana pmegp mudra pm-kisan subsidy pmay eligibility' },
-    { cat: 'Pillars', label: 'Education — exams, jobs & form tools', meta: 'Education', href: '/education/', k: 'education exam upsc ssc job result photo signature resizer' },
-    { cat: 'Pillars', label: 'Travel — routes, fuel & toll estimates', meta: 'Travel', href: '/travel/', k: 'travel route distance toll pnr tatkal trip' },
     { cat: 'News categories', label: 'Top Stories', meta: 'Category', href: '/category/top-stories/', k: 'top stories headlines' },
     { cat: 'News categories', label: 'India & Civic', meta: 'Category', href: '/category/india-civic/', k: 'india civic' },
     { cat: 'News categories', label: 'Politics', meta: 'Category', href: '/category/politics/', k: 'politics parliament' },
     { cat: 'News categories', label: 'Schemes & Policy', meta: 'Category', href: '/category/schemes-policy/', k: 'schemes policy government' },
+    { cat: 'News categories', label: 'Economy', meta: 'Category', href: '/category/economy/', k: 'economy gdp inflation rbi budget trade fiscal' },
     { cat: 'News categories', label: 'Stock Market', meta: 'Category', href: '/category/stock-market/', k: 'stock market nifty sensex shares' },
     { cat: 'News categories', label: 'Company News', meta: 'Category', href: '/category/company-news/', k: 'company news corporate' },
     { cat: 'News categories', label: 'Mutual Funds & Insurance', meta: 'Category', href: '/category/mf-insurance/', k: 'mutual funds insurance sip' },
@@ -55,6 +50,7 @@
     { cat: 'News categories', label: 'Tech & Cyber Safety', meta: 'Category', href: '/category/tech-cyber/', k: 'tech cyber safety online fraud' },
     { cat: 'News categories', label: 'International', meta: 'Category', href: '/category/international/', k: 'international world' },
     { cat: 'News categories', label: 'Celebrity & Entertainment', meta: 'Category', href: '/category/entertainment/', k: 'celebrity entertainment cinema' },
+    { cat: 'News categories', label: 'Sports', meta: 'Category', href: '/category/sports/', k: 'sports cricket football hockey olympics athletics' },
     { cat: 'News categories', label: 'Horoscope & Panchang', meta: 'Category', href: '/category/horoscope-panchang/', k: 'horoscope panchang rashifal' },
     { cat: 'News categories', label: 'Travel & Weather', meta: 'Category', href: '/category/travel-weather/', k: 'travel weather forecast' },
     { cat: 'News categories', label: 'Opinion & Editorial', meta: 'Category', href: '/category/opinion/', k: 'opinion editorial' }
@@ -96,7 +92,7 @@
         if (!q || catalog[i].hay.indexOf(q) > -1) items.push(catalog[i]);
       }
       if (raw) {
-        items.push({ cat: '', label: 'Search SaralHelp for \u201C' + raw + '\u201D', meta: 'Site search', href: '/?s=' + encodeURIComponent(raw), all: true });
+        items.push({ cat: '', label: 'Search news for \u201C' + raw + '\u201D', meta: 'News search', href: '/?s=' + encodeURIComponent(raw) + '&post_type=post', all: true });
       }
       matches = items;
       var html = '', lastCat = null;
@@ -130,7 +126,7 @@
         setActive(Math.max(active - 1, 0));
         e.preventDefault();
       } else if (e.key === 'Enter' && isOpen) {
-        if (active > -1) { e.preventDefault(); pick(active); }   // no active option: the form submits to /?s=...
+        if (active > -1) { e.preventDefault(); pick(active); }   // no active option: the form submits to /?s=...&post_type=post
       } else if (e.key === 'Escape' && isOpen) {
         open(false);
         e.preventDefault();
@@ -147,81 +143,152 @@
     if (clear) {
       clear.addEventListener('click', function () { input.value = ''; render(); open(true); input.focus(); });
     }
-    // Short placeholder on narrow screens so the prompt is not cut mid-word.
-    var narrow = window.matchMedia('(max-width: 520px)');
-    function setPlaceholder() { input.placeholder = narrow.matches ? 'Search SaralHelp...' : 'Search RBI rules, tax slabs, schemes, gold rate...'; }
-    setPlaceholder();
-    if (narrow.addEventListener) narrow.addEventListener('change', setPlaceholder);
   }
 
-  // ---------- Horizontal Arc Ribbon ----------
+  // ---------- Horizontal Arc Ribbon: latest post from each news category (WP REST), hero image + headline only ----------
   var stage = $('arcStage');
-  var cards = stage ? Array.prototype.slice.call(stage.querySelectorAll('.arc-card')) : [];
-  if (cards.length) {
-    var n = cards.length, idx = 0, timer = null, hover = false, focusIn = false, pinned = false;
-    var toggle = $('arcToggle');
-    var ctrl = $('arcCtrl');
+  if (stage) {
+    var ARC_SLUGS = ['opinion', 'india-civic', 'politics', 'schemes-policy', 'tech-cyber', 'international', 'entertainment', 'sports'];
+    var api = (stage.getAttribute('data-api') || '').replace(/\/+$/, '');
+    function plain(html) {   // decode REST-rendered titles ("&#8217;", "&amp;") without touching the live DOM
+      try { return new DOMParser().parseFromString('<p>' + String(html == null ? '' : html) + '</p>', 'text/html').body.textContent.replace(/\s+/g, ' ').trim(); }
+      catch (e) { return String(html == null ? '' : html); }
+    }
+    function getJSON(url) {
+      return fetch(url, { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; });
+    }
+    function mediaFor(post) {
+      var em = post && post._embedded && post._embedded['wp:featuredmedia'] && post._embedded['wp:featuredmedia'][0];
+      if (!em || em.code) return '';
+      var s = em.media_details && em.media_details.sizes, pick = s && (s.medium_large || s.large || s.medium);
+      return (pick && pick.source_url) || em.source_url || '';
+    }
+    function cardFor(cat, post, i) {
+      var a = document.createElement('a');
+      a.className = 'arc-card';
+      a.setAttribute('data-cat', cat.slug);
+      a.href = post.link || '#';
+      var src = mediaFor(post);
+      if (src) {
+        var img = document.createElement('img');
+        img.className = 'arc-thumb';
+        img.alt = '';
+        img.width = 640; img.height = 360;
+        img.decoding = 'async';
+        img.loading = i < 3 ? 'eager' : 'lazy';
+        img.src = src;
+        a.appendChild(img);
+      }
+      var scrim = document.createElement('span'); scrim.className = 'arc-scrim'; scrim.setAttribute('aria-hidden', 'true');
+      var body = document.createElement('span'); body.className = 'arc-body';
+      var kicker = document.createElement('span'); kicker.className = 'arc-kicker'; kicker.textContent = plain(cat.name) || cat.slug;
+      var hl = document.createElement('h3'); hl.className = 'arc-hl'; hl.textContent = plain(post.title && post.title.rendered) || plain(cat.name);
+      body.appendChild(kicker); body.appendChild(hl);
+      a.appendChild(scrim); a.appendChild(body);
+      return a;
+    }
 
-    function layout() {
-      var gap = window.innerWidth < 680 ? 220 : 272;
-      cards.forEach(function (el, i) {
-        var d = i - idx;
-        if (d > n / 2) d -= n;
-        if (d < -n / 2) d += n;
-        var a = Math.abs(d);
-        var sc = Math.max(0.78, 1 - a * 0.09);
-        el.classList.toggle('is-front', a === 0);
-        el.style.transform = 'translate3d(' + (d * gap) + 'px, ' + (a * 14) + 'px, ' + (-a * 86) + 'px) rotateY(' + (-d * 16) + 'deg) scale(' + sc.toFixed(3) + ')';
-        el.style.opacity = a === 0 ? '1' : a === 1 ? '0.80' : a === 2 ? '0.48' : '0';
-        el.style.filter = a === 0 ? 'none' : 'saturate(' + (a === 1 ? 0.78 : 0.55) + ')';
-        el.style.zIndex = String(10 - a);
+    function initArc() {
+      var cards = Array.prototype.slice.call(stage.querySelectorAll('.arc-card'));
+      if (!cards.length) return;
+      var n = cards.length, idx = 0, timer = null, hover = false, focusIn = false, pinned = false;
+      var slider = $('arcSlider'), sliderWrap = $('arcSliderWrap');
+
+      function gapFor() {
+        if (window.innerWidth < 680) return 220;
+        /* Fit the outer pair (about 120px past two gaps once turned and foreshortened) inside the stage with a 34px margin, clear of the edge mask. */
+        return Math.min(272, Math.max(80, (stage.clientWidth / 2 - 154) / 1.75));
+      }
+      function layout() {
+        var gap = gapFor();
+        cards.forEach(function (el, i) {
+          var d = i - idx;
+          if (d > n / 2) d -= n;
+          if (d < -n / 2) d += n;
+          var a = Math.abs(d);
+          var sc = Math.max(0.78, 1 - a * 0.09);
+          el.classList.toggle('is-front', a === 0);
+          el.style.transform = 'translate3d(' + (d * gap) + 'px, ' + (a * 10) + 'px, ' + (-a * 86) + 'px) rotateY(' + (-d * 16) + 'deg) scale(' + sc.toFixed(3) + ')';
+          el.style.opacity = a <= 2 ? '1' : '0';   /* solid cards: depth comes from the cooler face + scale, not see-through */
+          el.style.filter = a === 0 ? 'none' : 'saturate(' + (a === 1 ? 0.78 : 0.55) + ')';
+          el.style.zIndex = String(10 - a);
+        });
+        if (slider) {
+          slider.value = String(idx);
+          var fk = cards[idx].querySelector('.arc-kicker');
+          if (fk) slider.setAttribute('aria-valuetext', fk.textContent);
+          if (sliderWrap) sliderWrap.style.setProperty('--p', (6 + (n > 1 ? idx / (n - 1) : 0) * (Math.max(slider.clientWidth || 132, 12) - 12)) + 'px');
+        }
+        syncHero(cards[idx].getAttribute('data-cat'));
+      }
+      function stop() { if (timer) { clearInterval(timer); timer = null; } }
+      function start() {
+        stop();
+        if (still || pinned || n < 2) return;
+        timer = setInterval(function () {
+          if (document.hidden || hover || focusIn) return;
+          idx = (idx + 1) % n;
+          layout();
+        }, 4000);
+      }
+      function select(i) { idx = ((i % n) + n) % n; layout(); start(); }
+
+      stage.classList.add('is-arc');
+      if (n > 1) {
+        mast.classList.add('arc-ready');
+        if (slider) {
+          slider.max = String(n - 1);
+          // Pointing at or tabbing to the slider holds the rotation; moving it stops the rotation for good.
+          if (sliderWrap) {
+            sliderWrap.addEventListener('pointerenter', function () { hover = true; });
+            sliderWrap.addEventListener('pointerleave', function () { hover = false; });
+          }
+          slider.addEventListener('focus', function () { focusIn = true; });
+          slider.addEventListener('blur', function () { focusIn = false; });
+          slider.addEventListener('input', function () { pinned = true; select(Number(slider.value)); });
+        }
+      }
+      stage.addEventListener('click', function (e) {
+        var card = e.target.closest('.arc-card');
+        if (!card) return;
+        var i = cards.indexOf(card);
+        if (i === idx) return; // front card: follow its link
+        e.preventDefault();    // side card: bring it to the front first
+        select(i);
       });
-    }
-    function stop() { if (timer) { clearInterval(timer); timer = null; } }
-    function start() {
-      stop();
-      if (still || pinned) return;
-      timer = setInterval(function () {
-        if (document.hidden || hover || focusIn) return;
-        idx = (idx + 1) % n;
-        layout();
-      }, 4000);
-    }
-    function select(i) { idx = ((i % n) + n) % n; layout(); start(); }
-
-    stage.classList.add('is-arc');
-    mast.classList.add('arc-ready');
-    if (toggle) {
-      // No auto-rotation under reduced motion or software rendering, so there is nothing to pause.
-      if (still && ctrl) ctrl.hidden = true;
-      toggle.addEventListener('click', function () {
-        pinned = !pinned;
-        toggle.classList.toggle('is-paused', pinned);
-        toggle.querySelector('span').textContent = pinned ? 'Play rotation' : 'Pause rotation';
-        start();
+      stage.addEventListener('pointerenter', function () { hover = true; });
+      stage.addEventListener('pointerleave', function () { hover = false; });
+      stage.addEventListener('focusin', function () {
+        focusIn = true;
+        var card = document.activeElement && document.activeElement.closest ? document.activeElement.closest('.arc-card') : null;
+        var i = card ? cards.indexOf(card) : -1;
+        if (i > -1 && i !== idx) select(i);
       });
-    }
-    stage.addEventListener('click', function (e) {
-      var card = e.target.closest('.arc-card');
-      if (!card) return;
-      var i = cards.indexOf(card);
-      if (i === idx) return; // front card: follow its link
-      e.preventDefault();    // side card: bring it to the front first
-      select(i);
-    });
-    stage.addEventListener('pointerenter', function () { hover = true; });
-    stage.addEventListener('pointerleave', function () { hover = false; });
-    stage.addEventListener('focusin', function () {
-      focusIn = true;
-      var card = document.activeElement && document.activeElement.closest ? document.activeElement.closest('.arc-card') : null;
-      var i = card ? cards.indexOf(card) : -1;
-      if (i > -1 && i !== idx) select(i);
-    });
-    stage.addEventListener('focusout', function (e) { if (!stage.contains(e.relatedTarget)) focusIn = false; });
-    window.addEventListener('resize', layout);
+      stage.addEventListener('focusout', function (e) { if (!stage.contains(e.relatedTarget)) focusIn = false; });
+      window.addEventListener('resize', layout);
 
-    idx = 0;
-    layout();
-    start();
+      idx = 0;
+      layout();
+      start();
+    }
+
+    getJSON(api + '/categories?slug=' + ARC_SLUGS.join(',') + '&per_page=20&_fields=id,slug,name').then(function (cats) {
+      var bySlug = {};
+      (Array.isArray(cats) ? cats : []).forEach(function (c) { bySlug[c.slug] = c; });
+      var ordered = ARC_SLUGS.map(function (s) { return bySlug[s]; }).filter(Boolean);
+      return Promise.all(ordered.map(function (cat) {
+        return getJSON(api + '/posts?categories=' + encodeURIComponent(cat.id) + '&per_page=1&orderby=date&order=desc&_embed=1').then(function (list) {
+          return { cat: cat, post: Array.isArray(list) && list[0] ? list[0] : null };
+        });
+      }));
+    }).then(function (items) {
+      var i = 0;
+      items.forEach(function (it) { if (it.post) stage.appendChild(cardFor(it.cat, it.post, i++)); });
+      if (!i) {   // no published news yet: keep the hero slim instead of showing an empty stage
+        stage.style.display = 'none';
+        return;   // the slider stays hidden until .arc-ready is set by initArc()
+      }
+      initArc();
+    }).catch(function () {});
   }
 })();

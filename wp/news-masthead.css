@@ -1,6 +1,5 @@
-/* SaralHelp News masthead — V2 Centered Editorial & Horizontal Arc Ribbon (/news/ only).
-   Source: "SaralHelp V2 — Centered Editorial & Horizontal Arc Ribbon.html".
-   Served from R2 at https://saralhelp.com/media/site/news-masthead.v1.css (immutable; bump the version on every change).
+/* SaralHelp News masthead — V3 Centered Editorial & Latest-News Arc Ribbon (/news/ only).
+   Served from R2 at https://saralhelp.com/media/site/news-masthead.vN.css (immutable; bump the version on every change).
    Theme comes from the site root html[data-theme="light"|"dark"]; all tokens are scoped to .sh-masthead. */
 
 /* With the masthead present, the stock page-title block steps aside: the masthead owns the page's single h1. */
@@ -33,20 +32,21 @@ body:has(.sh-masthead) .is-style-sticky-bottom { display: none !important; }
   --brass: #C9973E;
   --accent-soft: rgba(11, 95, 255, 0.10);
 
-  /* Pillar accents: --c-* draws the 2px top hairline; --k-* is the small-text-safe tone (>= 4.5:1 on the card surface). */
-  --c-fin: #0B5FFF;    --k-fin: #0B5FFF;
-  --c-teal: #00808F;   --k-teal: #00808F;
-  --c-pos: #0B8F3E;    --k-pos: #0A7A34;
-  --c-kesari: #FF7A00; --k-kesari: #B94E00;
-  --c-brass: #C9973E;  --k-brass: #8A6316;
-
   --orb-1: rgba(11, 95, 255, 0.22);
   --orb-2: rgba(0, 128, 143, 0.20);
   --orb-3: rgba(201, 151, 62, 0.22);
   --orb-4: rgba(255, 122, 0, 0.15);
   --h1-grad: linear-gradient(90deg, #0B5FFF 0%, #00808F 38%, #C9973E 72%, #FF7A00 100%);
 
-  --card-sheen: linear-gradient(155deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.12) 48%, rgba(255, 255, 255, 0) 100%);
+  /* Plate backdrop: Parliament wash (Gemini watermark removed, WebP 1920x1080) under a white veil so the copy stays readable. */
+  --art-url: url("https://saralhelp.com/media/site/news-masthead-bg.v1.webp");
+  --art-overlay: linear-gradient(90deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.62) 17%, rgba(255, 255, 255, 0.88) 34%, rgba(255, 255, 255, 0.90) 100%);
+  --art-hero: radial-gradient(90% 62% at 50% 14%, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.42) 55%, rgba(255, 255, 255, 0) 100%);
+  /* News cards: solid white faces; the hero image fades into the white under the headline (same veil idea as the plate). */
+  --card-solid: #FFFFFF;
+  --card-line: rgba(10, 31, 51, 0.10);
+  --card-scrim: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0) 32%, rgba(255, 255, 255, 0.70) 47%, rgba(255, 255, 255, 0.97) 58%, #FFFFFF 65%, #FFFFFF 100%);
+
   --sh-md: 0 8px 28px rgba(10, 31, 51, 0.12);
   --sh-lg: 0 12px 30px rgba(10, 31, 51, 0.14), 0 26px 58px rgba(10, 31, 51, 0.16);
   --sh-plate: 0 2px 6px rgba(10, 31, 51, 0.06), 0 22px 54px rgba(10, 31, 51, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.90);
@@ -59,7 +59,7 @@ body:has(.sh-masthead) .is-style-sticky-bottom { display: none !important; }
   width: 100%;
   max-width: none !important;
   margin: 0 !important;
-  padding: 36px 20px 56px;
+  padding: 28px 20px 44px;
   background: transparent;
   color: var(--ink);
   font: 400 15px/1.55 var(--ui);
@@ -87,19 +87,19 @@ body:has(.sh-masthead) .is-style-sticky-bottom { display: none !important; }
   --brass: #E0B25A;
   --accent-soft: rgba(91, 155, 255, 0.16);
 
-  --c-fin: #5B9BFF;    --k-fin: #5B9BFF;
-  --c-teal: #2FD0DE;   --k-teal: #2FD0DE;
-  --c-pos: #35C46B;    --k-pos: #35C46B;
-  --c-kesari: #FF9A3D; --k-kesari: #FF9A3D;
-  --c-brass: #E0B25A;  --k-brass: #E0B25A;
-
   --orb-1: rgba(28, 108, 232, 0.34);
   --orb-2: rgba(0, 174, 192, 0.26);
   --orb-3: rgba(201, 151, 62, 0.22);
   --orb-4: rgba(255, 122, 0, 0.18);
   --h1-grad: linear-gradient(90deg, #5B9BFF 0%, #2FD0DE 38%, #FFC53D 72%, #FF9A3D 100%);
 
-  --card-sheen: linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 48%, rgba(255, 255, 255, 0) 100%);
+  /* Dark veil over the wash so light text and cards keep their contrast. */
+  --art-overlay: linear-gradient(90deg, rgba(9, 21, 37, 0.80) 0%, rgba(10, 24, 41, 0.86) 24%, rgba(11, 26, 45, 0.90) 100%);
+  --art-hero: radial-gradient(90% 62% at 50% 14%, rgba(10, 24, 41, 0.80) 0%, rgba(10, 24, 41, 0.45) 55%, rgba(10, 24, 41, 0) 100%);
+  --card-solid: #12253B;
+  --card-line: rgba(255, 255, 255, 0.12);
+  --card-scrim: linear-gradient(180deg, rgba(13, 27, 45, 0) 0%, rgba(13, 27, 45, 0) 32%, rgba(13, 27, 45, 0.72) 47%, rgba(13, 27, 45, 0.97) 58%, #12253B 65%, #12253B 100%);
+
   --sh-md: 0 10px 32px rgba(0, 0, 0, 0.45);
   --sh-lg: 0 14px 36px rgba(0, 0, 0, 0.52), 0 28px 64px rgba(0, 0, 0, 0.60);
   --sh-plate: 0 4px 12px rgba(0, 0, 0, 0.38), 0 28px 64px rgba(0, 0, 0, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.12);
@@ -138,9 +138,13 @@ body:has(.sh-masthead) .is-style-sticky-bottom { display: none !important; }
   position: relative;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 48px 40px 42px;
+  padding: 36px 40px 30px;
   border-radius: 24px;
-  background: var(--plate-bg);
+  background-color: var(--plate-bg);
+  background-image: var(--art-hero), var(--art-overlay), var(--art-url);
+  background-position: center top, left top, left top;
+  background-size: cover, cover, cover;
+  background-repeat: no-repeat, no-repeat, no-repeat;
   -webkit-backdrop-filter: blur(28px) saturate(165%);
   backdrop-filter: blur(28px) saturate(165%);
   border: 1px solid var(--gb);
@@ -176,25 +180,20 @@ body:has(.sh-masthead) .is-style-sticky-bottom { display: none !important; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-bottom: 34px;
+  margin-bottom: 22px;
 }
 .sh-masthead h1.hero-h1 {
-  margin: 0 0 12px;
+  margin: 0 0 8px;
   font: 800 clamp(32px, 3.6vw + 10px, 52px)/1.07 var(--serif);
   letter-spacing: -0.025em;
   color: var(--ink);
   text-wrap: balance;
 }
 .sh-masthead .h1-line-1 { display: block; }
-.sh-masthead .h1-line-2-wrap {
+/* Line 2 is the focused card's category gradient; line 3 is its short, single-line dek. */
+.sh-masthead .h1-line-2 {
   display: block;
-  position: relative;
-  min-height: 1.18em;
-  overflow: hidden;
   margin-top: 3px;
-}
-.sh-masthead .h1-phrase {
-  display: inline-block;
   background-image: var(--h1-grad);
   background-size: 240% 240%;
   -webkit-background-clip: text;
@@ -202,16 +201,12 @@ body:has(.sh-masthead) .is-style-sticky-bottom { display: none !important; }
   color: transparent;
   -webkit-text-fill-color: transparent;
   animation: sh-ma-h1-flow 6.5s ease-in-out infinite;
-  transition: transform 420ms var(--e-fluent), opacity 360ms ease;
-  will-change: transform, opacity, background-position;
 }
-.sh-masthead .h1-phrase.exit { opacity: 0; transform: translateY(-28px); }
-.sh-masthead .h1-phrase.enter { opacity: 0; transform: translateY(28px); transition: none; }
-.sh-masthead .hero-sub {
-  margin: 0 auto 24px;
+.sh-masthead .hero-line-3 {
+  margin: 0 auto 16px;
   font: 400 15.5px/1.55 var(--ui);
   color: var(--ink2);
-  max-width: 56ch;
+  max-width: 62ch;
   text-wrap: pretty;
 }
 
@@ -219,7 +214,7 @@ body:has(.sh-masthead) .is-style-sticky-bottom { display: none !important; }
 .sh-masthead .search-wrap {
   position: relative;
   width: 100%;
-  max-width: 600px;
+  max-width: 300px;   /* half the old 600px command bar */
   text-align: left;
 }
 .sh-masthead .sr-beam {
@@ -257,15 +252,15 @@ body:has(.sh-masthead) .is-style-sticky-bottom { display: none !important; }
   z-index: 1;
   display: flex;
   align-items: center;
-  gap: 12px;
-  height: 50px;
-  padding: 0 3px 0 20px;
+  gap: 10px;
+  height: 46px;
+  padding: 0 3px 0 16px;
   border-radius: 999px;
   background: var(--surface);
   -webkit-backdrop-filter: blur(18px) saturate(160%);
   backdrop-filter: blur(18px) saturate(160%);
 }
-.sh-masthead .sr-beam-inner .ic { width: 20px; height: 20px; }
+.sh-masthead .sr-beam-inner .ic { width: 18px; height: 18px; }
 .sh-masthead .sr-beam input {
   flex: 1;
   min-width: 0;
@@ -276,7 +271,7 @@ body:has(.sh-masthead) .is-style-sticky-bottom { display: none !important; }
   background: none;
   color: var(--ink);
   caret-color: var(--accent);
-  font: 400 15.5px/1.2 var(--ui);
+  font: 400 14.5px/1.2 var(--ui);
   appearance: none;
   -webkit-appearance: none;
 }
@@ -300,17 +295,16 @@ body:has(.sh-masthead) .is-style-sticky-bottom { display: none !important; }
 .sh-masthead .search-wrap.has-val .sr-clear { display: inline-flex; }
 .sh-masthead .sr-clear:hover { background: var(--line); color: var(--ink); }
 .sh-masthead .sr-clear .ic { width: 16px; height: 16px; color: currentColor; }
-.sh-masthead .sr-clear:focus-visible,
-.sh-masthead .arc-toggle:focus-visible {
+.sh-masthead .sr-clear:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-/* Frosted suggestions dropdown */
+/* Frosted suggestions dropdown — wider than the slim bar, centred under it */
 .sh-masthead .sr-dropdown {
   position: absolute;
-  left: 0;
-  right: 0;
+  left: 50%;
+  width: min(440px, calc(100vw - 48px));
   top: calc(100% + 10px);
   z-index: 45;
   border-radius: 16px;
@@ -325,14 +319,14 @@ body:has(.sh-masthead) .is-style-sticky-bottom { display: none !important; }
   overscroll-behavior: contain;
   opacity: 0;
   visibility: hidden;
-  transform: translateY(-6px) scale(0.99);
+  transform: translate(-50%, -6px) scale(0.99);
   pointer-events: none;
   transition: opacity 160ms ease, transform 200ms var(--e-fluent), visibility 0s linear 200ms;
 }
 .sh-masthead .search-wrap.open .sr-dropdown {
   opacity: 1;
   visibility: visible;
-  transform: none;
+  transform: translate(-50%, 0);
   pointer-events: auto;
   transition: opacity 160ms ease, transform 200ms var(--e-fluent), visibility 0s;
 }
@@ -365,7 +359,7 @@ body:has(.sh-masthead) .is-style-sticky-bottom { display: none !important; }
 .sh-masthead .sr-empty { padding: 14px 12px; text-align: center; color: var(--muted); font-size: 13px; }
 
 /* ===== Horizontal Arc Ribbon ===== */
-/* Without JS the ribbon is a plain responsive grid of links; JS adds .is-arc for the 3D arc stage. */
+/* JS builds one solid-white news card per category (hero image + headline) from WP REST and adds .is-arc for the 3D arc stage. */
 .sh-masthead .arc-stage {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
@@ -375,166 +369,220 @@ body:has(.sh-masthead) .is-style-sticky-bottom { display: none !important; }
   padding: 0;
   list-style: none;
 }
+/* Latest-news card: solid white face, hero image on top fading into the white under the headline only. */
 .sh-masthead .arc-card {
+  --cat: var(--muted);
   position: relative;
-  display: flex;
-  flex-direction: column;
+  display: block;
   width: 100%;
-  padding: 20px 22px 16px;
-  border-radius: 14px;
-  background: var(--surface);
-  border: 1px solid var(--line-strong);
-  border-top: 2px solid var(--c, var(--accent));
+  height: 238px;
+  border-radius: 18px;
+  background: var(--card-solid);
+  border: 1px solid var(--card-line);
   box-shadow: var(--sh-card-back);
   color: var(--ink);
   text-decoration: none;
   overflow: hidden;
+  isolation: isolate;
 }
-.sh-masthead .arc-card[data-p="finance"]   { --c: var(--c-fin);    --k: var(--k-fin); }
-.sh-masthead .arc-card[data-p="teal"]      { --c: var(--c-teal);   --k: var(--k-teal); }
-.sh-masthead .arc-card[data-p="pos"]       { --c: var(--c-pos);    --k: var(--k-pos); }
-.sh-masthead .arc-card[data-p="kesari"]    { --c: var(--c-kesari); --k: var(--k-kesari); }
-.sh-masthead .arc-card[data-p="brass"]     { --c: var(--c-brass);  --k: var(--k-brass); }
+/* Category accents: Blueprint §12 muted theme accents (flat, low-saturation, no hue 255-330, AA on the card surface).
+   editorial-umber = opinion/entertainment; civic-slate = india-civic/politics/international; policy-navy = schemes-policy;
+   rail-teal = tech-cyber; market-green = sports (the guide names no tech/sports theme, so the nearest muted accent is used). */
+.sh-masthead .arc-card[data-cat="opinion"],
+.sh-masthead .arc-card[data-cat="entertainment"] { --cat: #6B4F33; }
+.sh-masthead .arc-card[data-cat="india-civic"],
+.sh-masthead .arc-card[data-cat="politics"],
+.sh-masthead .arc-card[data-cat="international"] { --cat: #45596B; }
+.sh-masthead .arc-card[data-cat="schemes-policy"] { --cat: #1C3F63; }
+.sh-masthead .arc-card[data-cat="tech-cyber"] { --cat: #1F5F63; }
+.sh-masthead .arc-card[data-cat="sports"] { --cat: #1E6B3A; }
+:root[data-theme="dark"] .sh-masthead .arc-card[data-cat="opinion"],
+:root[data-theme="dark"] .sh-masthead .arc-card[data-cat="entertainment"] { --cat: #C2A27E; }
+:root[data-theme="dark"] .sh-masthead .arc-card[data-cat="india-civic"],
+:root[data-theme="dark"] .sh-masthead .arc-card[data-cat="politics"],
+:root[data-theme="dark"] .sh-masthead .arc-card[data-cat="international"] { --cat: #A3B4C4; }
+:root[data-theme="dark"] .sh-masthead .arc-card[data-cat="schemes-policy"] { --cat: #8FB3D6; }
+:root[data-theme="dark"] .sh-masthead .arc-card[data-cat="tech-cyber"] { --cat: #7FB8BB; }
+:root[data-theme="dark"] .sh-masthead .arc-card[data-cat="sports"] { --cat: #7FC397; }
+/* H1 line 2 takes the same focused category's accent pair (JS sets data-focus on the section). */
+.sh-masthead[data-focus="opinion"],
+.sh-masthead[data-focus="entertainment"] { --h1-grad: linear-gradient(90deg, #8A6642, #6B4F33); }
+.sh-masthead[data-focus="india-civic"],
+.sh-masthead[data-focus="politics"],
+.sh-masthead[data-focus="international"] { --h1-grad: linear-gradient(90deg, #5E7488, #45596B); }
+.sh-masthead[data-focus="schemes-policy"] { --h1-grad: linear-gradient(90deg, #2C577F, #1C3F63); }
+.sh-masthead[data-focus="tech-cyber"] { --h1-grad: linear-gradient(90deg, #2F7A7E, #1F5F63); }
+.sh-masthead[data-focus="sports"] { --h1-grad: linear-gradient(90deg, #2E8049, #1E6B3A); }
+:root[data-theme="dark"] .sh-masthead[data-focus="opinion"],
+:root[data-theme="dark"] .sh-masthead[data-focus="entertainment"] { --h1-grad: linear-gradient(90deg, #D8B991, #C2A27E); }
+:root[data-theme="dark"] .sh-masthead[data-focus="india-civic"],
+:root[data-theme="dark"] .sh-masthead[data-focus="politics"],
+:root[data-theme="dark"] .sh-masthead[data-focus="international"] { --h1-grad: linear-gradient(90deg, #C4D2DF, #A3B4C4); }
+:root[data-theme="dark"] .sh-masthead[data-focus="schemes-policy"] { --h1-grad: linear-gradient(90deg, #A9C6E2, #8FB3D6); }
+:root[data-theme="dark"] .sh-masthead[data-focus="tech-cyber"] { --h1-grad: linear-gradient(90deg, #A3D2D4, #7FB8BB); }
+:root[data-theme="dark"] .sh-masthead[data-focus="sports"] { --h1-grad: linear-gradient(90deg, #A8D9B8, #7FC397); }
+/* Thin accent rule across the top of the card, as Blueprint §12 theme accents do. */
 .sh-masthead .arc-card::before {
   content: "";
   position: absolute;
-  inset: 0;
-  background: var(--card-sheen);
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--cat);
+  z-index: 3;
   pointer-events: none;
-  z-index: 0;
 }
-.sh-masthead .arc-card > * { position: relative; z-index: 1; }
-.sh-masthead .arc-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-
-.sh-masthead .arc-top {
+.sh-masthead .arc-thumb {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
+  z-index: 0;
+  transition: transform 900ms var(--e-fluent);
+}
+.sh-masthead .arc-stage.is-arc .arc-card.is-front:hover .arc-thumb { transform: scale(1.045); }
+.sh-masthead .arc-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: var(--card-scrim);
+}
+.sh-masthead .arc-body {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 10px;
-  margin-bottom: 10px;
+  flex-direction: column;
+  gap: 5px;
+  padding: 0 18px 15px;
 }
 .sh-masthead .arc-kicker {
-  font: 700 10.5px/1 var(--ui);
+  font: 700 10px/1.1 var(--ui);
   text-transform: uppercase;
-  letter-spacing: 0.09em;
-  color: var(--k, var(--accent));
+  letter-spacing: 0.11em;
+  color: var(--cat);
 }
-.sh-masthead .arc-time {
-  font: 600 11px/1 var(--ui);
-  font-variant-numeric: tabular-nums;
-  color: var(--muted);
-  white-space: nowrap;
-}
-.sh-masthead .arc-card h3 {
-  margin: 0 0 5px;
-  font: 700 18px/1.22 var(--serif);
-  letter-spacing: -0.015em;
+.sh-masthead .arc-hl {
+  margin: 0;
+  font: 700 18px/1.24 var(--serif);
+  letter-spacing: -0.012em;
   color: var(--ink);
+  text-wrap: pretty;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.sh-masthead .arc-dek {
-  margin: 0 0 14px;
-  font: 400 12.5px/1.45 var(--ui);
-  color: var(--ink2);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.sh-masthead .arc-data {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 11px 0;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-}
-.sh-masthead .arc-metric { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.sh-masthead .arc-val {
-  font: 700 22px/1.05 var(--ui);
-  letter-spacing: -0.02em;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-.sh-masthead .arc-delta {
-  font: 600 11.5px/1.2 var(--ui);
-  color: var(--muted);
-}
-.sh-masthead .arc-foot {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  padding-top: 11px;
-  font: 500 11.5px/1 var(--ui);
-  color: var(--muted);
-}
-.sh-masthead .arc-read {
-  font: 600 11.5px/1 var(--ui);
-  color: var(--ink);
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  white-space: nowrap;
-  transition: transform 200ms var(--e-fluent), color 180ms ease;
-}
-.sh-masthead .arc-card:hover .arc-read,
-.sh-masthead .arc-card:focus-visible .arc-read {
-  color: var(--k, var(--accent));
-  transform: translateX(3px);
-}
+.sh-masthead .arc-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
-/* Arc mode (JS adds .is-arc to the stage) */
+/* Arc mode (JS adds .is-arc to the stage). The stage bleeds into the plate's side padding so the two outer cards fit whole;
+   the edge mask softens them where a narrow stage cannot fit them, instead of slicing them. */
 .sh-masthead .arc-stage.is-arc {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 274px;
+  height: 264px;
   perspective: 1200px;
   overflow: hidden;
+  margin: 0 -40px;
+  width: calc(100% + 80px);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 2%, #000 98%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 2%, #000 98%, transparent 100%);
 }
 .sh-masthead .arc-stage.is-arc .arc-card {
   position: absolute;
   width: min(326px, 100%);   /* fits inside the plate's content box at 320/375 */
   cursor: pointer;
-  transition: transform 560ms var(--e-fluent), opacity 460ms ease, filter 420ms ease, box-shadow 420ms ease;
-  will-change: transform, opacity;
+  transition: transform 560ms var(--e-fluent), box-shadow 420ms ease;
+  will-change: transform;
 }
 .sh-masthead .arc-stage.is-arc .arc-card.is-front { box-shadow: var(--sh-card-front); }
 .sh-masthead .arc-stage.is-arc .arc-card.is-front:hover { box-shadow: var(--sh-card-front-hover); }
 
-/* Rotation pause/play control */
-.sh-masthead .arc-ctrl { display: none; justify-content: center; margin-top: 4px; }
+/* Card position slider: hairline rail + filled part, native range on top for keyboard/touch.
+   --p is the filled width in px, set by the JS; touching the slider stops the auto-rotation. */
+.sh-masthead .arc-ctrl { display: none; justify-content: center; margin-top: 0; }
 .sh-masthead.arc-ready .arc-ctrl { display: flex; }
-.sh-masthead .arc-ctrl[hidden] { display: none !important; }
-.sh-masthead .arc-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 8px 14px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--muted);
-  font: 600 12px/1 var(--ui);
-  cursor: pointer;
-  transition: color 150ms ease, background 150ms ease;
+.sh-masthead .arc-slider { position: relative; display: flex; align-items: center; width: 132px; height: 44px; }
+.sh-masthead .arc-slider::before,
+.sh-masthead .arc-slider::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  border-radius: 1px;
+  pointer-events: none;
 }
-.sh-masthead .arc-toggle:hover { color: var(--ink); background: var(--line); }
-.sh-masthead .arc-toggle .ic { width: 10px; height: 10px; color: currentColor; }
-.sh-masthead .arc-toggle .ic-play { display: none; }
-.sh-masthead .arc-toggle.is-paused .ic-pause { display: none; }
-.sh-masthead .arc-toggle.is-paused .ic-play { display: block; }
+.sh-masthead .arc-slider::before { right: 0; background: var(--line-strong); }
+.sh-masthead .arc-slider::after { width: var(--p, 6px); background: var(--ink2); }
+.sh-masthead .arc-range {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.sh-masthead .arc-range:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.sh-masthead .arc-range::-webkit-slider-runnable-track { height: 44px; background: transparent; }
+.sh-masthead .arc-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  margin-top: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--card-solid);
+  background: var(--ink);
+  box-shadow: 0 1px 4px rgba(10, 31, 51, 0.28);
+  transition: transform 150ms ease;
+}
+.sh-masthead .arc-range:hover::-webkit-slider-thumb,
+.sh-masthead .arc-range:active::-webkit-slider-thumb { transform: scale(1.15); }
+.sh-masthead .arc-range::-moz-range-track { height: 44px; background: transparent; }
+.sh-masthead .arc-range::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--card-solid);
+  background: var(--ink);
+  box-shadow: 0 1px 4px rgba(10, 31, 51, 0.28);
+}
 
 @media (max-width: 720px) {
-  .sh-masthead { padding: 20px 14px 40px; }
+  /* Tall narrow plate: the wash fills the height from the left; a vertical white veil keeps the stacked copy readable. */
+  .sh-masthead {
+    --art-overlay: linear-gradient(180deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.78) 45%, rgba(255, 255, 255, 0.84) 100%);
+    padding: 20px 14px 40px;
+  }
+  :root[data-theme="dark"] .sh-masthead {
+    --art-overlay: linear-gradient(180deg, rgba(9, 22, 38, 0.78) 0%, rgba(10, 24, 41, 0.85) 45%, rgba(11, 26, 44, 0.90) 100%);
+  }
   .sh-masthead .unified-plate { padding: 32px 18px 28px; }
-  .sh-masthead .sr-beam-inner { height: 50px; padding: 0 3px 0 16px; gap: 10px; }
+  .sh-masthead .arc-stage.is-arc {   /* phones: the side cards peek; fade their cut edge into the plate */
+    margin: 0;
+    width: 100%;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);
+  }
+  .sh-masthead .arc-body { padding: 0 15px 14px; }
+  .sh-masthead .arc-hl { font-size: 16.5px; }
   .sh-masthead .sr-beam input { font-size: 16px; }  /* >= 16px stops iOS Safari zooming on focus */
 }
 
@@ -543,18 +591,19 @@ body:has(.sh-masthead) .is-style-sticky-bottom { display: none !important; }
 html.sh-no-gpu .sh-masthead .unified-plate {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  background: var(--plate-solid);
+  background-color: var(--plate-solid);   /* keeps the static wash + veil layers */
 }
 html.sh-no-gpu .sh-masthead .orb,
 html.sh-no-gpu .sh-masthead .sr-beam::before,
-html.sh-no-gpu .sh-masthead .h1-phrase { animation: none; will-change: auto; }
+html.sh-no-gpu .sh-masthead .h1-line-2 { animation: none; }
 html.sh-no-gpu .sh-masthead .sr-beam-inner,
 html.sh-no-gpu .sh-masthead .sr-dropdown {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 html.sh-no-gpu .sh-masthead .sr-dropdown { background: var(--dropdown-solid); }
-html.sh-no-gpu .sh-masthead .arc-stage.is-arc .arc-card { transition: none; will-change: auto; }
+html.sh-no-gpu .sh-masthead .arc-stage.is-arc .arc-card,
+html.sh-no-gpu .sh-masthead .arc-thumb { transition: none; will-change: auto; }
 
 @media (prefers-reduced-motion: reduce) {
   .sh-masthead *,
@@ -566,6 +615,6 @@ html.sh-no-gpu .sh-masthead .arc-stage.is-arc .arc-card { transition: none; will
   }
   .sh-masthead .orb,
   .sh-masthead .sr-beam::before,
-  .sh-masthead .h1-phrase { animation: none !important; }
+  .sh-masthead .h1-line-2 { animation: none !important; }
   .sh-masthead .arc-stage.is-arc .arc-card { transition: none !important; }
 }
