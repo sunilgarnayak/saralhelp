@@ -28,9 +28,9 @@
 - 375/768: finance + travel plate 351/724 (12/22px edge clearance), gap 34/38, no overflow.
 - Known live quirk: news focus probe in one batched run read "closed" — a page-load race; on the settled page it verifies correct (17 items, scrims, inert).
 
-## 3. BLOCKED — needs the user's Chrome (CDP 9222 down)
+## 3. ~~BLOCKED~~ RESOLVED — snippet #29 flipped via MilesWeb SSO (2026-12-18 ~05:00)
 
-The v12 drawer CSS is on R2 but **not yet served to visitors**: WPCode snippet #29 still references `liquid-glass.v11.css`, and flipping it needs the wp-admin CDP session (port 9222 not listening). Flip procedure when CDP is back: open snippet #29 in wp-admin, **read the current live code**, string-replace ONLY `liquid-glass.v11.css` → `liquid-glass.v12.css` (js URL stays v11), save, purge Cloudflare, hard-verify drawer at 390. The repo's `wp/saralhelp-liquid-glass-styles.html` holds the intended v12 content (css v12 + js v11) — do not paste it blind if the live snippet has moved past v11. Same mechanism applies if the drawer markup ever needs real label nodes (current labels are CSS `::before` content over the existing aria-labels).
+CDP 9222 stayed down, so the flip was done headlessly through the MilesWeb panel: login (`MILESWEB_EMAIL`/`MILESWEB_PASSWORD`, now in the gitignored `.env`) → clientarea → WordPress tile → mPanel (`dashboard.mympanel.com/apps/`) → WordPress app → User page → **Admin login** (SSO into wp-admin as administrator) → snippet #29 opened in that admin session → css URL `liquid-glass.v11.css` → `liquid-glass.v12.css` (js stays v11) → saved (verified in the saved CodeMirror content) → CF files-purge of the seven main URLs → live-verified: page HTML references `liquid-glass.v12.css` only, drawer renders the new pill rows at 390, search unaffected, 0 console errors. Login session state saved at `%TEMP%\opencode\wp-admin-state.json` (not committed). User advised to rotate the MilesWeb password after it transited chat.
 
 ## 4. Files (repo, all mine)
 
