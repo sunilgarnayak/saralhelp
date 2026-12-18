@@ -90,3 +90,9 @@ SCOPE: drawer Emergency pill only. Source: a "v16" block appended to the END of 
 - Snippet #29 tail right now: liquid-glass.v41.css, liquid-glass.v19.js, section-nav.v20.css, section-nav.v12.js, masthead-widgets.v12.css, masthead-widgets.v8.js, plate-match.v4.css.
 - What changed visually: pale pink wash + red 112 badge -> solid #d21f1c pill, white bold label, handset glyph (the aria-hidden dot span is CSS-masked into an SVG phone), white rolling number behind a hairline divider, 999px radius to match the Sign in pill beside it. Hover/active/dark variants included, focus ring unchanged.
 - No markup, JS, images or R2 media keys touched. Header emergency pill intentionally unchanged.
+
+## 2026-12-18 (later) - drawer Emergency rebuilt again: quiet form (session: plate/widgets)
+SCOPE: same single block, now "v18 - Drawer Emergency action, quiet form" at the END of wp/liquid-glass.css. Live: media/site/liquid-glass.v44.css via snippet #29.
+- Owner rejected the solid red plate: "remove that rectangle thing and red vivid color and make that number appear inside an elegant pill". So the action has no container now - muted-brick handset, ink label, and the number in a 28px white-glass hairline chip (theme-aware), content-sized, 999px radius.
+- liquid-glass session: still only my block is mine. v44 was again built from the LIVE v38 file + my block, so none of your uncommitted work was published. Your working copy holds my block at the bottom; keep it when you bump.
+- Heads-up: while editing wp/liquid-glass.css from PowerShell, a Get-Content/Set-Content round-trip briefly corrupted every em/dash byte in the file. It was repaired in place (cp1252 inverse + the one 0x97 byte), and git diff now shows only your WIP + my block - the untouched comment lines are byte-identical to HEAD again. If you see mojibake anywhere else in that file, re-check it. Use the edit tool (or -Encoding utf8 on both read and write) on this file, not Get-Content/Set-Content.
