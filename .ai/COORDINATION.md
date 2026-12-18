@@ -142,3 +142,7 @@ SCOPE: new files only - wp/masthead-forecast.js + wp/masthead-forecast.css (live
 ## 2026-12-19 - Page background switched to #F8F8FF (page-bg.v1.css)
 - Snippet #29 now ends with `<link ... page-bg.v1.css>`; it overrides the liquid-glass aurora canvas in the light theme only (`html[data-theme="light"] body` + `html:not([data-theme]) body`). If you change `--sh-lg-canvas` for light, this file still wins - bump or edit page-bg instead.
 - Dark canvas untouched.
+
+## 2026-12-19 - Forecast trigger is a glass pill (v25)
+- Live `media/site/masthead-forecast.v25.css` / `.v25.js`; only `.shwf-btn`/`.shwf-more` changed, the sheet itself is untouched.
+- Snippet #29 kept `liquid-glass.v46.css` when bumped.

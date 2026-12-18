@@ -5,31 +5,60 @@
    uppercase micro-labels, Fluent shared + status colours, soft layered depth.
    Prefix stays `shwf-` (news-feed owns `shf-`). */
 
-/* ---------- trigger: Fluent subtle button in the weather card footer ---------- */
-.shwf-more { display: flex; justify-content: flex-end; margin-top: 8px; }
+/* ---------- trigger: liquid-glass pill in the weather card footer ---------- */
+.shwf-more { display: flex; justify-content: flex-end; margin-top: 4px; }
 /* Keep the row height close to the price cards: the footer pays for itself. */
 .shw-wx .shw-days { margin-top: 9px; }
 .shw-wx .shw-day { height: 116px; }
 
 .shwf-btn {
+  --shwf-font: "Segoe UI Variable", Selawik, "Segoe UI", system-ui, "Noto Sans", sans-serif;
+  --shwf-brand: #0b5c8a;
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  height: 28px;
-  padding: 0 8px;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  background: transparent;
+  gap: 3px;
+  height: 30px;
+  padding: 0 10px 0 14px;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  border-radius: 999px;
+  /* glass lens: white sheen on top, a faint blue tint under, the card behind blurred */
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.62) 46%, rgba(232, 241, 249, 0.76) 100%);
   color: var(--shwf-brand);
   font: 600 12px/16px var(--shwf-font);
   cursor: pointer;
-  transition: background 150ms cubic-bezier(0.33, 0, 0.67, 1), border-color 150ms;
+  white-space: nowrap;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.05),
+    0 8px 16px -12px rgba(15, 23, 42, 0.5);
+  -webkit-backdrop-filter: blur(14px) saturate(170%);
+  backdrop-filter: blur(14px) saturate(170%);
+  transition: background 150ms ease, box-shadow 150ms ease, transform 150ms cubic-bezier(0.33, 0, 0.67, 1);
 }
-.shwf-btn:hover { background: var(--shwf-brand-tint); }
-.shwf-btn:active { background: var(--shwf-brand-tint-2); }
+.shwf-btn:hover {
+  background: linear-gradient(180deg, #ffffff 0%, #f7fbfe 46%, #dce9f4 100%);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(15, 23, 42, 0.06),
+    0 10px 20px -12px rgba(15, 23, 42, 0.55);
+  transform: translateY(-1px);
+}
+.shwf-btn:active { transform: scale(0.97); }
 .shwf-btn:focus-visible {
   outline: 2px solid var(--shwf-brand);
-  outline-offset: 1px;
+  outline-offset: 2px;
+}
+html[data-theme="dark"] .shwf-btn {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.17) 0%, rgba(255, 255, 255, 0.07) 50%, rgba(255, 255, 255, 0.04) 100%);
+  color: #9ecbe8;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 8px 16px -12px rgba(0, 0, 0, 0.72);
+}
+html[data-theme="dark"] .shwf-btn:hover {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.23) 0%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.06) 100%);
+  color: #c6e3f5;
 }
 .shwf-chev { width: 12px; height: 12px; flex: none; }
 

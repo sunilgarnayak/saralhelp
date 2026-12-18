@@ -360,3 +360,11 @@ Append-only: add new decisions at the bottom with a stable ID. Supersede older e
 - **Light theme only:** `#F8F8FF` canvas plus four faint blooms in the same family (`#ededff` top-left, `#f2f6ff` top-right, `#fafaff` bottom-left, `#f6f3ff` bottom-right), fixed attachment. Dark theme keeps `#07121E` - a near-white page would break dark mode.
 - Matches `html[data-theme="light"] body` and `html:not([data-theme]) body`, so pages without the theme attribute get it too.
 - **Verified:** computed body bg `rgb(248,248,255)` + the four radial layers on /, finance light and dark unchanged, 0 console errors.
+
+## 2026-12-19 - "Full forecast" is now a liquid-glass pill
+- **Owner:** wrap the plain "Full forecast >" text in a liquid-glass pill.
+- **Recipe (same language as the header`s sign-in pill):** 999px radius, 30px tall, white sheen gradient top -> faint blue tint bottom, 1px hairline, `inset 0 1px 0 #fff` lens highlight, soft drop shadow, `backdrop-filter: blur(14px) saturate(170%)`. Brand `#0b5c8a` text, 1px lift on hover, `scale(.97)` on press, 2px focus-visible ring.
+- **Dark theme:** frosted white 17% -> 4% gradient over the #121212 card, `#9ecbe8` text.
+- Footer margin 8 -> 4px so the widget card stays 252px and the plate keeps its 1120x548 geometry on all six pages (measured).
+- Live: `media/site/masthead-forecast.v25.css` / `.v25.js`.
+- **Verified:** six pages 1120x548 / card 426x252 / pill 107x30, light + dark + hover, 0 console errors.
