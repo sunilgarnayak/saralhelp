@@ -1024,11 +1024,96 @@ html body .sh-masthead .sr-beam-inner {
 html[data-theme="dark"] body .sh-masthead .sr-beam-inner { background: #0E1D2E; }
 html body .sh-masthead .sr-beam-inner .ic { width: 16px; height: 16px; }
 html body .sh-masthead .sr-beam input { font-size: 14px; }
-/* Search: the pill lifts to 1.5x over the page, its surface turns to lens glass. */
-html body .sh-masthead .search-wrap .sr-beam { transition: transform 240ms cubic-bezier(0.32, 0.72, 0, 1), box-shadow 240ms ease; }
+/* Search: the pill lifts to 1.5x over the page. One soft spring (slight overshoot, no bounce),
+   the rim brightens with it, the shadow blooms rather than snaps. */
+html body .sh-masthead .search-wrap .sr-beam {
+  will-change: transform;
+  transition: transform 340ms cubic-bezier(0.26, 1.16, 0.36, 1), box-shadow 340ms cubic-bezier(0.26, 0.8, 0.4, 1);
+}
+html body .sh-masthead .search-wrap.open .sr-beam {
+  background: linear-gradient(115deg, rgba(11, 95, 255, 0.72), rgba(18, 181, 168, 0.68) 38%, rgba(245, 165, 36, 0.72) 74%, rgba(11, 95, 255, 0.6));
+}
 html body .sh-masthead .search-wrap.open .sr-beam {
   transform: scale(1.5);
-  box-shadow: 0 6px 14px rgba(10, 31, 51, 0.12), 0 18px 46px rgba(10, 31, 51, 0.2);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.55),
+    0 1px 2px rgba(10, 31, 51, 0.08),
+    0 12px 26px rgba(10, 31, 51, 0.14),
+    0 30px 68px rgba(10, 31, 51, 0.20);
+}
+html[data-theme="dark"] body .sh-masthead .search-wrap.open .sr-beam {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    0 12px 26px rgba(0, 0, 0, 0.45),
+    0 30px 68px rgba(0, 0, 0, 0.5);
+}
+/* While the field is in use the whole page blurs behind the floating pill (liquid-glass.js moves
+   the pill onto <body> into .sh-search-lift and appends this veil above the page). */
+html.sh-search-lift .sh-search-veil {
+  position: fixed; inset: 0; z-index: 95;
+  background: rgba(10, 31, 51, 0.16);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms ease;
+}
+html.sh-search-lift:has(.search-wrap.open) .sh-search-veil { opacity: 1; pointer-events: auto; }
+html[data-theme="dark"].sh-search-lift .sh-search-veil { background: rgba(2, 8, 16, 0.44); }
+html.sh-no-gpu.sh-search-lift .sh-search-veil { background: rgba(10, 31, 51, 0.52); }
+/* The host repeats the pill's box and carries .sh-masthead for styling; strip the section's
+   page-level layout so it stays exactly that box. */
+html body .sh-search-lift.sh-masthead { padding: 0; margin: 0; border: 0; min-height: 0; background: none; box-shadow: none; }
+.sh-search-lift { position: fixed; z-index: 96; }
+html body .sh-search-lift .search-wrap { max-width: none; }
+@keyframes sh-veil-in { from { opacity: 0; } to { opacity: 1; } }
+/* Empty / prompt copy inside the panel matches the item type instead of the page's 18px body. */
+html body .sr-dropdown .sr-empty,
+html body .sr-dropdown .sr-prompt-title,
+html body .sr-dropdown .sr-prompt-hint { font-size: 13.5px; line-height: 1.5; }
+/* /local/ renders its rows as bare <button class="sr-item"> with no styling of their own, so it
+   showed UA outset borders inside the glass panel. Normalise rows, group labels and the prompt
+   for every page here; hard fallbacks because the panel can sit outside the section's token scope. */
+html body .sr-dropdown .sr-item {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  font: 500 14px/1.35 var(--ui, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+  color: var(--ink, #0A1F33);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+html body .sr-dropdown .sr-item small { font: 600 11px/1 var(--ui, system-ui, sans-serif); color: var(--muted, #5B6B7C); white-space: nowrap; }
+html body .sr-dropdown .sr-item.sr-all { font-weight: 600; }
+html body .sr-dropdown .sr-item:hover,
+html body .sr-dropdown .sr-item[aria-selected="true"] { background: rgba(11, 95, 255, 0.09); }
+html body .sr-dropdown .sr-group-label {
+  padding: 8px 12px 4px;
+  font: 700 10.5px/1.2 var(--ui, system-ui, sans-serif);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted, #5B6B7C);
+}
+html body .sr-dropdown .sr-prompt { padding: 10px 12px 8px; margin-bottom: 4px; border-bottom: 1px solid rgba(10, 31, 51, 0.1); }
+html[data-theme="dark"] body .sr-dropdown .sr-item { color: #EAF2FB; }
+html[data-theme="dark"] body .sr-dropdown .sr-item small,
+html[data-theme="dark"] body .sr-dropdown .sr-group-label { color: #A8BACC; }
+html[data-theme="dark"] body .sr-dropdown .sr-item:hover,
+html[data-theme="dark"] body .sr-dropdown .sr-item[aria-selected="true"] { background: rgba(120, 175, 255, 0.16); }
+@media (prefers-reduced-motion: reduce) {
+  html.sh-search-lift .sh-search-veil { animation: none; }
+  html body .sh-masthead .search-wrap .sr-beam { transition-duration: 1ms; }
 }
 /* The scale leaves the wrap box alone, so the pill overhangs its height by 25%: start the panel
    a further 25% down (the scale's overshoot) plus the usual 10px gap, and match the pill's width. */
@@ -1040,27 +1125,30 @@ html body .sh-local-scrim { max-width: none !important; margin: 0 !important; }
    resting pill: same gap, applied as a margin instead. */
 html body.sh-loc-search-open > .sr-dropdown { margin-top: 10px; }
 /* Suggestion panel: liquid glass. Explicit tints — /local/ portals its panel to <body>,
-   where the .sh-lg tokens are not inherited. */
+   where the .sh-lg tokens are not inherited. The veil behind it is already blurred, so a
+   half-transparent tint frosts instead of letting page copy read through. */
 html body .sh-masthead .sr-dropdown,
 html body.sh-loc-search-open > .sr-dropdown {
   border-radius: 22px;
-  background: rgba(255, 255, 255, 0.62);
+  padding: 8px;
+  box-sizing: border-box;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.54));
   -webkit-backdrop-filter: blur(26px) saturate(185%);
   backdrop-filter: blur(26px) saturate(185%);
   border: 1px solid rgba(10, 31, 51, 0.12);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), var(--sh-pop, 0 18px 46px rgba(10, 31, 51, 0.2));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), var(--sh-pop, 0 18px 46px rgba(10, 31, 51, 0.2));
 }
 html[data-theme="dark"] body .sh-masthead .sr-dropdown,
 html[data-theme="dark"] body.sh-loc-search-open > .sr-dropdown {
-  background: rgba(14, 29, 46, 0.66);
+  background: linear-gradient(180deg, rgba(20, 38, 58, 0.68), rgba(14, 29, 46, 0.62));
   border-color: rgba(255, 255, 255, 0.16);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), var(--sh-pop, 0 18px 46px rgba(0, 0, 0, 0.5));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), var(--sh-pop, 0 18px 46px rgba(0, 0, 0, 0.5));
 }
 /* /local/ portals its panel with inline coordinates taken from the resting pill; centre and widen
    it to the popped pill instead. */
 @media (min-width: 721px) {
   html body.sh-loc-search-open > .sr-dropdown {
-    left: 50% !important;
+    left: var(--sh-sr-cx, 50%) !important;
     width: min(480px, calc(100vw - 32px)) !important;
     transform: translateX(-50%) !important;
   }
@@ -1070,13 +1158,17 @@ html.sh-no-gpu body .sh-masthead .sr-dropdown,
 html.sh-no-gpu body.sh-loc-search-open > .sr-dropdown { background: var(--dropdown-solid, var(--surface)); }
 /* The header spotlight is the same pill, popped: same rim weight. */
 .sh-lg .sh-search-beam { padding: 1.5px; }
-/* One focus ring for every page: keyboard focus on the input only (the pop already signals a
-   mouse click), replacing /local/'s own :focus-within ring so all six look alike. */
-html body .sh-masthead .search-wrap .sr-beam:focus-within { outline: none; }
-html body .sh-masthead .search-wrap:has(input:focus-visible) .sr-beam {
-  outline: 2px solid rgba(11, 95, 255, 0.6);
-  outline-offset: 4px;
+/* Rim: a still hairline gradient. The section rim is a spinning rainbow; retired here so the pop
+   has one calm edge (the 1px rim grows with the 1.5x scale, which keeps it crisp). */
+html body .sh-masthead .sr-beam {
+  padding: 1px;
+  background: linear-gradient(115deg, rgba(11, 95, 255, 0.42), rgba(18, 181, 168, 0.40) 38%, rgba(245, 165, 36, 0.44) 74%, rgba(11, 95, 255, 0.32));
 }
+html body .sh-masthead .sr-beam::before { display: none; }
+/* The pop itself is the focus signal, so no second ring on top of the rim; the section's
+   `:focus-within` growth is dropped too, otherwise it out-specifies the 1.5x pop. */
+html body .sh-masthead .search-wrap .sr-beam:focus-within { outline: none; }
+html body .sh-masthead .search-wrap:not(.open) .sr-beam:focus-within { transform: none; }
 @media (max-width: 1023px) {
   /* 46px keeps the tap target the mobile block already enforces; 16px text stops iOS zooming. */
   html body .sh-masthead .sr-beam-inner { height: 46px; padding: 0 6px 0 14px; }
@@ -1088,7 +1180,8 @@ html body .sh-masthead .search-wrap:has(input:focus-visible) .sr-beam {
   html body .sh-masthead .search-wrap.open .sr-beam { transform: none; }
   html body .sh-masthead .search-wrap.open .sr-beam-inner { height: 57px; }
   html body .sh-masthead .search-wrap.open .sr-beam input { font-size: 17px; }
-  html body .sh-masthead .search-wrap.open .sr-dropdown { top: calc(100% + 10px); }
+  /* The pill is full-bleed here, so the panel matches its width exactly instead of the 480px cap. */
+  html body .sh-masthead .search-wrap.open .sr-dropdown { top: calc(100% + 10px); width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   html body .sh-masthead .search-wrap .sr-beam { transition: none; }

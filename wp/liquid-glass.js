@@ -375,4 +375,65 @@
     closeMore();
     if (searchLayer && !searchLayer.hidden) closeSearch(true);
   });
+
+  /* Masthead search: while the field is in use, lift the pill onto <body> into a fixed host that
+     repeats its box, so the veil above the page can blur the whole page (masthead card included)
+     and the pill still floats crisp on top. The host carries .sh-masthead so the pill keeps its
+     section styling. Lifting starts on pointerdown, before focus, so the move never blurs the
+     field mid-open. Delegated because this file loads in <head>, before the masthead exists. */
+  var srWrap = null, srHost = null, srHolder = null, srVeil = null, srBound = null;
+  var asSearch = function (t) { return t && t.closest ? t.closest('.sh-masthead .search-wrap') : null; };
+  var liftSearch = function () {
+    if (srHost || (srWrap.closest && srWrap.closest('.sh-search-lift'))) return;
+    var r = srWrap.getBoundingClientRect();
+    var srInput = srWrap.querySelector('input');
+    srHolder = document.createComment('search');
+    srWrap.parentNode.insertBefore(srHolder, srWrap);
+    srVeil = document.createElement('div');
+    srVeil.className = 'sh-search-veil';
+    srVeil.addEventListener('mousedown', function (e) { e.preventDefault(); if (srInput) srInput.blur(); });
+    srHost = document.createElement('div');
+    srHost.className = 'sh-masthead sh-search-lift';
+    srHost.style.left = r.left + 'px';
+    srHost.style.top = r.top + 'px';
+    srHost.style.width = r.width + 'px';
+    srHost.appendChild(srWrap);
+    document.body.appendChild(srVeil);
+    document.body.appendChild(srHost);
+    document.documentElement.classList.add('sh-search-lift');
+    /* /local/ portals its panel to <body> and centres it on this value. */
+    document.documentElement.style.setProperty('--sh-sr-cx', (r.left + r.width / 2) + 'px');
+  };
+  var dropSearch = function () {
+    if (!srHost) return;
+    /* Clear the state first: moving a focused node fires focusout synchronously, which re-enters. */
+    var host = srHost, holder = srHolder, veil = srVeil;
+    srHost = srHolder = srVeil = null;
+    document.documentElement.classList.remove('sh-search-lift');
+    document.documentElement.style.removeProperty('--sh-sr-cx');
+    holder.parentNode.insertBefore(srWrap, holder);
+    holder.remove();
+    host.remove();
+    veil.remove();
+  };
+  var bindSearch = function (w) {
+    srWrap = w;
+    if (srBound === w) return;
+    srBound = w;
+    /* Esc closes the section's panel without moving focus; put the pill back on the page then. */
+    new MutationObserver(function () {
+      if (srHost && !w.classList.contains('open')) dropSearch();
+    }).observe(w, { attributes: true, attributeFilter: ['class'] });
+  };
+  document.addEventListener('pointerdown', function (e) {
+    var w = asSearch(e.target);
+    if (w) { bindSearch(w); liftSearch(); }
+  }, true);
+  document.addEventListener('focusin', function (e) {
+    var w = asSearch(e.target);
+    if (w) { bindSearch(w); liftSearch(); }
+  });
+  document.addEventListener('focusout', function (e) {
+    if (srHost && !srHost.contains(e.relatedTarget)) dropSearch();
+  });
 })();
