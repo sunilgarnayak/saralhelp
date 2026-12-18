@@ -310,3 +310,15 @@ Append-only: add new decisions at the bottom with a stable ID. Supersede older e
 - **Fix:** `scrollbar-width: none` + `::-webkit-scrollbar { width: 0 }` on `.shwf-panel`; wheel, touch, keyboard and the cut-off 10-day section still convey that the sheet scrolls. The 24-hour strip keeps its thin styled scrollbar.
 - **Deployed:** `media/site/masthead-forecast.v11.css` / `.v11.js`.
 - **Verified:** in-app browser 1000px wide, corners clean, 0 console errors.
+
+## 2026-12-19 - Forecast sheet rebuilt on the widget (Fluent 2) system
+- **Owner feedback:** the specimen-palette sheet read as AI slop. The sheet must use the design system of the masthead weather/petrol cards - Microsoft Fluent 2 - properly.
+- **What that means here:** the cards already *are* Fluent (font `"Segoe UI Variable", Selawik, "Segoe UI", system-ui, "Noto Sans"`, white / `#121212` surfaces, 42/34px radii, 2px dashed rules, 1px hairlines, 600-weight figures at -0.03em, uppercase 10-11px labels, soft `0 18px 36px -18px` depth). The sheet now borrows exactly that vocabulary instead of a separate palette.
+- **Sheet:** 34px radius, `#fff` / `#121212`, 1px hairline, Fluent shadow pair; header = uppercase eyebrow, 24/32 semibold title, meta line with a live dot + "Updated … IST"; close is a 32px Fluent subtle icon button (6px radius, 2px brand focus ring).
+- **Current-conditions block:** the weather card's own anatomy - 50px glyph, 50px/600 figure with a small °C, condition line, hi/lo chevron stack on the right - inside a `#f5f5f5` / `#1f1f1f` panel with radius 24, closed by the card's signature 2px dashed rule that now carries the sunrise-sunset track.
+- **Tiles and rows:** 12px Fluent cards on `#fafafa`, uppercase micro labels, 24/28 figures; status shown as a dot **plus** the word (Good / Moderate / Unhealthy / High…) in Fluent status colours (`#0e700e` / `#bc4b00` / `#b10e1c`, dark `#6ccb5f` / `#fce100` / `#ff99a4`), so colour never carries meaning alone. Brand `#0b5c8a` / `#6aa9d1` drives links, the "Now" hour, the wind arrow and the 10-day bars.
+- **Icons:** Fluent shared colours - sun `#ffb900`, cloud grey, rain `#0078d4` (`#4a9fe0` dark), storm bolt `#f7630c`.
+- **Removed:** atmosphere gradient, serif title, Haldi/Kesari accents, thick coloured tile bars, pulsing dot, pill overload.
+- **Contrast:** the widget's `--shw-sub #7a8190` is 3.9:1 on white, below AA at 11-12px, so the sheet uses `#6b7280` (4.9:1) - same grey, AA-clean. `#525866` stays for the condition line (7.0:1).
+- **Deployed:** `media/site/masthead-forecast.v14.css` / `.v14.js` (v12 = first Fluent pass, v13-14 = narrow-screen + contrast fixes).
+- **Verified:** 1440 light top/end + dark, 390, 320 (all notes and the condition wrap instead of clipping), no page overflow, 0 console errors, 0 failed requests, Escape closes and returns focus, in-app browser (classic scrollbars) clean.

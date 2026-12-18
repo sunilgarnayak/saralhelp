@@ -111,3 +111,8 @@ SCOPE: new files only - wp/masthead-forecast.js + wp/masthead-forecast.css (live
 - Live now `media/site/masthead-forecast.v10.css` / `.v10.js`; snippet #29 points at v10. Still self-contained - nothing else in #29 changed, `masthead-widgets.*` untouched.
 - The two weather-card overrides from the v1 entry are unchanged: `.shw-wx .shw-days { margin-top: 9px }` and `.shw-wx .shw-day { height: 116px }`.
 - If you bump `masthead-widgets.css`, the trigger sits in `.shwf-more` inside `.shw-wx`; it needs nothing from you, and the card footer height is unchanged by this restyle.
+
+## 2026-12-19 - Forecast sheet rebuilt on the widget Fluent system (v14)
+- Live now `media/site/masthead-forecast.v14.css` / `.v14.js`; snippet #29 updated, nothing else touched. The specimen-palette version (v2-v11) is gone.
+- It reads the widget tokens rather than inventing its own: same font stack, same white/#121212 surfaces, same hairline/dashed-rule language, same 600-weight figures. If the widget cards change radius or surface colour, mirror it here.
+- Still needs only `.shw-row .shw-wx`; the two day-pill overrides are unchanged.

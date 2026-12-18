@@ -29,10 +29,14 @@
     partly: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.4" r="3.4" fill="var(--shwf-sun)"/><path d="M6.2 19.4h11a4.1 4.1 0 0 0 .5-8.2 5.7 5.7 0 0 0-10.9-.8 3.7 3.7 0 0 0-.6 9Z" fill="var(--shwf-cloud)"/></svg>',
     night: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.2 4.6a6.4 6.4 0 1 0 4.2 9.1 5.2 5.2 0 0 1-4.2-9.1Z" fill="var(--shwf-sun)"/><path d="M6.4 19.8h11a3.8 3.8 0 0 0 .6-7.5 5.4 5.4 0 0 0-10.3-.6 3.5 3.5 0 0 0-1.3 8.1Z" fill="var(--shwf-cloud)"/></svg>',
     rain: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + CLOUD + '" fill="var(--shwf-cloud)"/><g stroke="var(--shwf-rain)" stroke-width="1.8" stroke-linecap="round"><path d="M8.6 17.8l-.8 2.4M12 17.8l-.8 2.4M15.4 17.8l-.8 2.4"/></g></svg>',
-    storm: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + CLOUD + '" transform="translate(0 -1.4)" fill="var(--shwf-cloud)"/><path d="M12.6 15.2l-2.8 3.6h2l-1 2.8 3.4-3.9h-2.1l1-2.5Z" fill="var(--shwf-warm)"/></svg>',
+    storm: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + CLOUD + '" transform="translate(0 -1.4)" fill="var(--shwf-cloud)"/><path d="M12.6 15.2l-2.8 3.6h2l-1 2.8 3.4-3.9h-2.1l1-2.5Z" fill="var(--shwf-bolt)"/></svg>',
     snow: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + CLOUD + '" transform="translate(0 -1.6)" fill="var(--shwf-cloud)"/><g fill="var(--shwf-rain)"><circle cx="8.6" cy="19" r="1.1"/><circle cx="12" cy="20" r="1.1"/><circle cx="15.4" cy="19" r="1.1"/></g></svg>',
     fog: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + CLOUD + '" transform="translate(0 -2.2)" fill="var(--shwf-cloud)"/><g stroke="var(--shwf-cloud)" stroke-width="1.8" stroke-linecap="round"><path d="M4.6 16.6h14.8M6.6 19.4h10.8"/></g></svg>'
   };
+
+  /* hi/lo chevrons, the same pair the weather card shows beside its temperature */
+  var UP = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 7.4 6 4.4l3 3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var DOWN = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.6 6 7.6l3-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   /* WMO weather code -> [label, icon]. */
   function codeInfo(code, isNight) {
@@ -51,23 +55,24 @@
     return ['Cloudy', I.cloud];
   }
 
-  /* US AQI -> [word, specimen colour token]. */
+  /* US AQI -> [word, Fluent status]. Colour never carries the meaning alone:
+     the same word is always printed next to the dot. */
   function aqiBand(a) {
     if (a == null) return null;
-    if (a <= 50) return ['Good', 'pos'];
-    if (a <= 100) return ['Moderate', 'haldi'];
-    if (a <= 150) return ['Unhealthy for some', 'kesari'];
-    if (a <= 200) return ['Unhealthy', 'kumkum'];
-    if (a <= 300) return ['Very unhealthy', 'kumkum'];
-    return ['Hazardous', 'kumkum'];
+    if (a <= 50) return ['Good', 'ok'];
+    if (a <= 100) return ['Moderate', 'warn'];
+    if (a <= 150) return ['Unhealthy for some', 'bad'];
+    if (a <= 200) return ['Unhealthy', 'bad'];
+    if (a <= 300) return ['Very unhealthy', 'bad'];
+    return ['Hazardous', 'bad'];
   }
 
   function uvBand(u) {
-    if (u < 3) return ['Low', 'pos'];
-    if (u < 6) return ['Moderate', 'haldi'];
-    if (u < 8) return ['High', 'kesari'];
-    if (u < 11) return ['Very high', 'kumkum'];
-    return ['Extreme', 'kumkum'];
+    if (u < 3) return ['Low', ''];
+    if (u < 6) return ['Moderate', 'warn'];
+    if (u < 8) return ['High', 'warn'];
+    if (u < 11) return ['Very high', 'bad'];
+    return ['Extreme', 'bad'];
   }
 
   /* "2026-12-18T15:00" -> "3 pm" / "3:05 pm"; never parsed as a Date, so no timezone drift. */
@@ -127,20 +132,26 @@
   /* ---------- markup ---------- */
   var DLG = '<dialog class="shwf-dlg" aria-labelledby="shwfTitle">' +
     '<div class="shwf-panel">' +
-    '<header class="shwf-hero">' +
-    '<div class="shwf-hero-in">' +
-    '<div class="shwf-tags">' +
-    '<span class="shwf-tag shwf-tag-live"><i></i>Live</span>' +
-    '<span class="shwf-tag" data-shwf="city"></span>' +
-    '</div>' +
+    '<header class="shwf-hd">' +
+    '<div class="shwf-hd-row">' +
+    '<div>' +
+    '<span class="shwf-k">Weather</span>' +
     '<h2 class="shwf-title" id="shwfTitle">Full forecast</h2>' +
-    '<div class="shwf-ink"><div data-shwf="now"></div><div class="shwf-arc" data-shwf="arc"></div></div>' +
+    '<p class="shwf-meta">' +
+    '<span class="shwf-live" aria-hidden="true"></span>' +
+    '<span data-shwf="city"></span>' +
+    '<span class="shwf-sep" aria-hidden="true">\u00B7</span>' +
+    'Updated <span data-shwf="upd"></span> IST</p>' +
     '</div>' +
     '<button class="shwf-x" type="button" aria-label="Close forecast">' +
-    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>' +
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>' +
     '</button>' +
+    '</div>' +
     '</header>' +
-    '<div class="shwf-rule"></div>' +
+    '<section class="shwf-now">' +
+    '<div class="shwf-now-row" data-shwf="now"></div>' +
+    '<div class="shwf-arc" data-shwf="arc"></div>' +
+    '</section>' +
     '<div class="shwf-body">' +
     '<div class="shwf-chips" data-shwf="chips"></div>' +
     '<h3 class="shwf-h">Next 24 hours</h3>' +
@@ -149,7 +160,7 @@
     '<div class="shwf-days" data-shwf="days"></div>' +
     '<h3 class="shwf-h">Sun and wind</h3>' +
     '<div class="shwf-details" data-shwf="details"></div>' +
-    '<p class="shwf-src">Forecast and air quality by Open-Meteo, updated hourly. Model data, refreshed <span data-shwf="upd"></span> IST — not an official warning service.</p>' +
+    '<p class="shwf-src">Forecast and air quality by Open-Meteo, model data refreshed hourly. Not an official warning service.</p>' +
     '<p class="shwf-state" data-shwf="state" role="status" aria-live="polite"></p>' +
     '</div>' +
     '</div>' +
@@ -170,17 +181,18 @@
     putText('city', city);
     putText('upd', clock(cur.time, true));
 
-    /* ink panel: the specimen's rate panel — label, haldi figure, quiet meta */
+    /* current conditions: same anatomy as the masthead weather card -
+       glyph, 50px figure, condition line, hi/lo stack on the right */
     put('now',
-      '<div class="shwf-ink-main">' +
-      '<span class="shwf-ink-ic">' + now[1] + '</span>' +
-      '<div class="shwf-ink-tx">' +
-      '<span class="shwf-k">' + now[0] + ' · feels like ' + Math.round(cur.apparent_temperature) + DEG + 'C</span>' +
-      '<span class="shwf-big">' + Math.round(cur.temperature_2m) + '<small>' + DEG + 'C</small></span>' +
+      '<span class="shwf-now-ic">' + now[1] + '</span>' +
+      '<div class="shwf-now-tx">' +
+      '<span class="shwf-temp">' + Math.round(cur.temperature_2m) + '<small>' + DEG + 'C</small></span>' +
+      '<span class="shwf-cond">' + now[0] + ' \u00B7 feels like ' + Math.round(cur.apparent_temperature) + DEG + '</span>' +
       '</div>' +
-      '</div>' +
-      '<span class="shwf-k shwf-ink-meta">High ' + Math.round(day.temperature_2m_max[0]) + DEG +
-      ' · Low ' + Math.round(day.temperature_2m_min[0]) + DEG + ' · rain ' + rainToday + '%</span>');
+      '<div class="shwf-hl">' +
+      '<div>' + UP + Math.round(day.temperature_2m_max[0]) + DEG + '</div>' +
+      '<div>' + DOWN + Math.round(day.temperature_2m_min[0]) + DEG + '</div>' +
+      '</div>');
 
     /* sun arc between today's sunrise and sunset */
     var rise = minutes(day.sunrise[0]), set = minutes(day.sunset[0]), nowM = minutes(cur.time);
@@ -192,17 +204,17 @@
       '<i style="left:' + pct.toFixed(1) + '%"></i></span>' +
       '<span class="shwf-arc-r">' + clock(day.sunset[0], true) + '</span>');
 
-    /* stat tiles: specimen cards with a thick top bar in the beat colour */
+    /* metric tiles: Fluent cards, status dot only where the reading has a band */
     var band = aqiBand(data.aqi);
     var windDir = compass(cur.wind_direction_10m);
     put('chips',
-      tile('mor', 'Rain today', rainToday + '%', 'peak chance') +
-      tile('mor', 'Humidity', Math.round(cur.relative_humidity_2m) + '%', 'right now') +
-      tile('accent', 'Wind',
+      tile('', 'Rain today', rainToday + '%', 'peak chance') +
+      tile('', 'Humidity', Math.round(cur.relative_humidity_2m) + '%', 'right now') +
+      tile('', 'Wind',
         '<span class="shwf-wind"><i style="transform:rotate(' + (cur.wind_direction_10m + 180) + 'deg)"></i>' +
         Math.round(cur.wind_speed_10m) + '<small>km/h</small></span>', 'from ' + windDir) +
-      tile(band ? band[1] : 'line', 'Air quality', data.aqi == null ? '—' : Math.round(data.aqi),
-        band ? band[0] + ' · US AQI' : 'unavailable'));
+      tile(band ? band[1] : '', 'Air quality', data.aqi == null ? '\u2014' : Math.round(data.aqi),
+        band ? band[0] + ' \u00B7 US AQI' : 'unavailable'));
 
     /* next 24 hours from the current hour */
     var hStamp = String(cur.time).slice(0, 13);
@@ -218,7 +230,7 @@
         '<span class="shwf-hr-i">' + hi[1] + '</span>' +
         '<span class="shwf-hr-d">' + Math.round(d.hourly.temperature_2m[j]) + DEG + '</span>' +
         (pop >= 10
-          ? '<span class="shwf-hr-r"><i style="width:' + Math.min(100, pop) + '%;background:var(--shwf-' + (pop >= 60 ? 'kesari' : 'mor') + ')"></i></span>'
+          ? '<span class="shwf-hr-r"><i style="width:' + Math.min(100, pop) + '%"></i></span>'
           : '<span class="shwf-hr-gap"></span>') +
         '</div>';
     }
@@ -250,26 +262,32 @@
     var uvNum = Math.round(day.uv_index_max[0]);
     var uv = uvBand(uvNum);
     put('details',
-      detail('haldi', 'Sunrise', clock(day.sunrise[0], true), nowM >= rise ? duration(nowM - rise) + ' ago' : 'in ' + duration(rise - nowM)) +
-      detail('kesari', 'Sunset', clock(day.sunset[0], true), nowM <= set ? duration(set - nowM) + ' of light left' : 'night now') +
-      detail(uv[1], 'UV index', uvNum, uv[0] + ' · peak today') +
-      detail('mor', 'Gusts', Math.round(day.wind_speed_10m_max[0]) + ' <small>km/h</small>', 'strongest today'));
+      fact('', 'Sunrise', clock(day.sunrise[0], true), nowM >= rise ? duration(nowM - rise) + ' ago' : 'in ' + duration(rise - nowM)) +
+      fact('', 'Sunset', clock(day.sunset[0], true), nowM <= set ? duration(set - nowM) + ' of light left' : 'night now') +
+      fact(uv[1], 'UV index', uvNum, uv[0] + ' \u00B7 peak today') +
+      fact('', 'Gusts', Math.round(day.wind_speed_10m_max[0]) + ' <small>km/h</small>', 'strongest today'));
 
     putText('state', '');
   }
 
-  function tile(colour, label, value, note) {
-    return '<div class="shwf-chip" style="--c:var(--shwf-' + colour + ')">' +
-      '<span class="shwf-k">' + label + '</span>' +
-      '<span class="shwf-v">' + value + '</span>' +
-      '<span class="shwf-note">' + note + '</span></div>';
+  function note(status, text) {
+    return '<span class="shwf-note">' +
+      (status ? '<i class="shwf-st shwf-st-' + status + '" aria-hidden="true"></i>' : '') +
+      text + '</span>';
   }
 
-  function detail(colour, label, value, note) {
-    return '<div class="shwf-dt" style="--c:var(--shwf-' + colour + ')">' +
+  function tile(status, label, value, text) {
+    return '<div class="shwf-chip">' +
       '<span class="shwf-k">' + label + '</span>' +
       '<span class="shwf-v">' + value + '</span>' +
-      '<span class="shwf-note">' + note + '</span></div>';
+      note(status, text) + '</div>';
+  }
+
+  function fact(status, label, value, text) {
+    return '<div class="shwf-dt">' +
+      '<span class="shwf-k">' + label + '</span>' +
+      '<span class="shwf-v">' + value + '</span>' +
+      note(status, text) + '</div>';
   }
 
   function open(city) {
