@@ -1002,3 +1002,94 @@ body .sh-lg-drawer .sh-signin-pill::before { background: none; }
   body .sh-lg-drawer .sh-drawer-quick .sh-signin-pill,
   body .sh-lg-drawer .sh-drawer-quick .sh-emg-pill { padding: 0 10px; }
 }
+
+/* ===== v15 — One search pill on every page (2026-12-18, user request).
+   Look: "Header Nav Compact Pill" (search bar.html) — 1.5px conic rim, 999 radius, flat surface
+   at rest. Behaviour: focusing pops the pill to 1.5x over the blurred scrim the section JS already
+   injects, and the suggestion panel turns liquid glass.
+   Selectors carry html+body: the section stylesheets load after this file. ===== */
+html body .sh-masthead .search-wrap { width: 100%; max-width: 320px; margin-inline: auto; }
+html body .sh-masthead .sr-beam { padding: 1.5px; border-radius: 999px; }
+html body .sh-masthead .sr-beam-inner {
+  height: 38px;
+  padding: 0 4px 0 14px;
+  gap: 8px;
+  border-radius: 999px;
+  /* Opaque: the conic rim paints behind the surface, so a translucent one would flood the pill
+     with the rim gradient. Tints are explicit — --surface only exists on .sh-lg. */
+  background: #FFFFFF;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-theme="dark"] body .sh-masthead .sr-beam-inner { background: #0E1D2E; }
+html body .sh-masthead .sr-beam-inner .ic { width: 16px; height: 16px; }
+html body .sh-masthead .sr-beam input { font-size: 14px; }
+/* Search: the pill lifts to 1.5x over the page, its surface turns to lens glass. */
+html body .sh-masthead .search-wrap .sr-beam { transition: transform 240ms cubic-bezier(0.32, 0.72, 0, 1), box-shadow 240ms ease; }
+html body .sh-masthead .search-wrap.open .sr-beam {
+  transform: scale(1.5);
+  box-shadow: 0 6px 14px rgba(10, 31, 51, 0.12), 0 18px 46px rgba(10, 31, 51, 0.2);
+}
+/* The scale leaves the wrap box alone, so the pill overhangs its height by 25%: start the panel
+   a further 25% down (the scale's overshoot) plus the usual 10px gap, and match the pill's width. */
+html body .sh-masthead .search-wrap.open .sr-dropdown { top: calc(125% + 10px); width: min(480px, calc(100vw - 48px)); }
+/* /local/ injects its scrim inside .entry-content, where WP's constrained layout forces children to
+   the 640px content column with auto margins — which shrinks a fixed full-viewport blur. */
+html body .sh-local-scrim { max-width: none !important; margin: 0 !important; }
+/* /local/ portals its panel to <body> before the transition starts, so it is placed from the
+   resting pill: same gap, applied as a margin instead. */
+html body.sh-loc-search-open > .sr-dropdown { margin-top: 10px; }
+/* Suggestion panel: liquid glass. Explicit tints — /local/ portals its panel to <body>,
+   where the .sh-lg tokens are not inherited. */
+html body .sh-masthead .sr-dropdown,
+html body.sh-loc-search-open > .sr-dropdown {
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.62);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
+  backdrop-filter: blur(26px) saturate(185%);
+  border: 1px solid rgba(10, 31, 51, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), var(--sh-pop, 0 18px 46px rgba(10, 31, 51, 0.2));
+}
+html[data-theme="dark"] body .sh-masthead .sr-dropdown,
+html[data-theme="dark"] body.sh-loc-search-open > .sr-dropdown {
+  background: rgba(14, 29, 46, 0.66);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), var(--sh-pop, 0 18px 46px rgba(0, 0, 0, 0.5));
+}
+/* /local/ portals its panel with inline coordinates taken from the resting pill; centre and widen
+   it to the popped pill instead. */
+@media (min-width: 721px) {
+  html body.sh-loc-search-open > .sr-dropdown {
+    left: 50% !important;
+    width: min(480px, calc(100vw - 32px)) !important;
+    transform: translateX(-50%) !important;
+  }
+}
+/* No GPU (D-016): opaque tint instead of the live blur. */
+html.sh-no-gpu body .sh-masthead .sr-dropdown,
+html.sh-no-gpu body.sh-loc-search-open > .sr-dropdown { background: var(--dropdown-solid, var(--surface)); }
+/* The header spotlight is the same pill, popped: same rim weight. */
+.sh-lg .sh-search-beam { padding: 1.5px; }
+/* One focus ring for every page: keyboard focus on the input only (the pop already signals a
+   mouse click), replacing /local/'s own :focus-within ring so all six look alike. */
+html body .sh-masthead .search-wrap .sr-beam:focus-within { outline: none; }
+html body .sh-masthead .search-wrap:has(input:focus-visible) .sr-beam {
+  outline: 2px solid rgba(11, 95, 255, 0.6);
+  outline-offset: 4px;
+}
+@media (max-width: 1023px) {
+  /* 46px keeps the tap target the mobile block already enforces; 16px text stops iOS zooming. */
+  html body .sh-masthead .sr-beam-inner { height: 46px; padding: 0 6px 0 14px; }
+  html body .sh-masthead .sr-beam input { min-height: 44px; font-size: 16px; }
+}
+@media (max-width: 720px) {
+  html body .sh-masthead .search-wrap { max-width: 100%; }
+  /* 1.5x of a full-bleed pill clips on a phone: grow the height, keep the edges. */
+  html body .sh-masthead .search-wrap.open .sr-beam { transform: none; }
+  html body .sh-masthead .search-wrap.open .sr-beam-inner { height: 57px; }
+  html body .sh-masthead .search-wrap.open .sr-beam input { font-size: 17px; }
+  html body .sh-masthead .search-wrap.open .sr-dropdown { top: calc(100% + 10px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body .sh-masthead .search-wrap .sr-beam { transition: none; }
+}
