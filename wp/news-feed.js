@@ -25,25 +25,15 @@
   sec.setAttribute('aria-label', 'News feed');
 
   sec.innerHTML =
-    '<div class="shf-head">' +
-      '<h2 class="shf-title" id="shfTitle">Top Stories</h2>' +
-      '<span class="shf-day-tag" id="shfDayTag"></span>' +
-      '<span class="shf-count" id="shfCount"></span>' +
-    '</div>' +
-    '<div id="shfGrid" role="feed" aria-busy="true"></div>' +
-    '<div class="shf-days" id="shfDays" hidden>' +
-      '<button type="button" class="shf-nav-btn" id="shfPrev" aria-label="Newer day"></button>' +
-      '<div class="shf-days-lst" id="shfDayLst" role="group" aria-label="Days of news"></div>' +
-      '<button type="button" class="shf-nav-btn" id="shfNext" aria-label="Older day"></button>' +
-    '</div>' +
+    '<div id="shfGrid" class="shf-grid3" role="feed" aria-busy="true"></div>' +
+    '<div class="shf-pages" id="shfPages" hidden></div>' +
+    '<div class="shf-sentinel" id="shfSent"></div>' +
     '<div class="shf-sr" role="status" aria-live="polite" id="shfSr"></div>';
 
   var $ = function (id) { return sec.querySelector("#" + id); };   // sec may still be detached at ref time
-  var grid = $('shfGrid'), title = $('shfTitle'), dayTag = $('shfDayTag'), count = $('shfCount');
-  var daysBar = $('shfDays'), dayLst = $('shfDayLst'), prev = $('shfPrev'), next = $('shfNext'), sr = $('shfSr');
+  var grid = $('shfGrid'), pages = $('shfPages'), sent = $('shfSent'), sr = $('shfSr');
   var CHEV_L = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>';
   var CHEV_R = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>';
-  prev.innerHTML = CHEV_L; next.innerHTML = CHEV_R;
 
   // ---------- categories from the live catbar (never invents chips) ----------
   var catByName = {};
@@ -58,7 +48,7 @@
   if (!chips.length) return;   // page without a category bar: nothing to filter
   (anchor.parentNode || document.body).insertBefore(sec, anchor.nextSibling);
 
-  // ---------- tool rows: real destinations only ----------
+  // ---------- desk bylines + tool rows ----------
   var DESK = {
     'top-stories': 'News Desk', opinion: 'Editorial Board', 'india-civic': 'Civic Desk', politics: 'Parliament Desk',
     'schemes-policy': 'Policy Desk', 'stock-market': 'Markets Desk', 'company-news': 'Business Desk',
@@ -69,26 +59,6 @@
     'tech-ai': 'AI Desk', 'climate-science': 'Science Desk', 'global-sports': 'Sports Desk', 'culture-entertainment': 'Culture Desk',
     'opinion-explainers': 'Explainers Desk'
   };
-  var TOOL = {
-    'economy': { n: 'Finance desk explainers', u: '/finance/' },
-    'stock-market': { n: 'Markets desk explainers', u: '/finance/' },
-    'company-news': { n: 'Company & earnings explainers', u: '/finance/' },
-    'mf-insurance': { n: 'Mutual funds & insurance guides', u: '/finance/' },
-    'finance-tax': { n: 'Money & tax guides', u: '/finance/' },
-    'schemes-policy': { n: 'Scheme eligibility guides', u: '/schemes/' },
-    'education-jobs': { n: 'Education & jobs desk', u: '/education/' },
-    'travel-weather': { n: 'Travel & weather desk', u: '/travel/' },
-    'india-civic': { n: 'Local civic guide', u: '/local/' }
-  };
-  var TOOL_ICONS = {
-    calc: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>',
-    map: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>',
-    doc: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>'
-  };
-  function toolFor(slugs) {
-    for (var i = 0; i < slugs.length; i++) if (TOOL[slugs[i]]) return TOOL[slugs[i]];
-    return null;
-  }
 
   // ---------- decorative art for image-less stories (line washes, not photos) ----------
   var ART = {
@@ -135,7 +105,6 @@
   var items = [];          // normalized stories, newest first
   var sample = false;
   var curCat = chips[0].slug;
-  var curDay = '';         // YYYY-MM-DD (site TZ date part), '' until set
   var todayKey = '';
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -317,170 +286,105 @@
   function bookMarkSVG(on) {
     return '<svg width="14" height="14" viewBox="0 0 24 24" fill="' + (on ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
   }
-  function toolRow(story, kicker) {
-    var t = toolFor(story.cats);
-    if (!t) return null;
-    var a = el('a', 'shf-tool');
-    a.href = t.u;
-    a.innerHTML =
-      '<span class="shf-tool-ic">' + TOOL_ICONS[story.art === 'money' ? 'calc' : story.art === 'civic' ? 'map' : 'doc'] + '</span>' +
-      '<span class="shf-tool-tx"><span class="shf-tool-k">' + (kicker || 'Relevant guide') + '</span><span class="shf-tool-n">' + esc(t.n) + '</span></span>' +
-      '<svg class="shf-tool-arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';
-    return a;
-  }
-  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-
-  function cardFull(story, ratio) {
+  // ---------- uniform card (equal size: media + meta + clamped title + clamped summary + footer) ----------
+  function card(story) {
     var art = el('article', 'shf-card');
-    art.appendChild(mediaEl(story, ratio || 'shf-r-tall'));
+    art.appendChild(mediaEl(story, 'shf-r-mid'));
     art.appendChild(metaRow(story));
     var h = el('h3', 'shf-ttl'); var a = el('a', 'shf-link'); a.href = story.url; a.textContent = story.title; h.appendChild(a);
     art.appendChild(h);
-    if (story.summary) { var p = el('p', 'shf-sum'); p.textContent = story.summary; art.appendChild(p); }
-    if (story.bullets.length) {
-      var box = el('div', 'shf-impact');
-      var lbl = el('div', 'shf-impact-lbl'); lbl.textContent = 'What it means for you';
-      var ul = el('ul');
-      story.bullets.forEach(function (b) { var li = el('li'); li.textContent = b; ul.appendChild(li); });
-      box.appendChild(lbl); box.appendChild(ul); art.appendChild(box);
-    }
-    var tool = toolRow(story); if (tool) art.appendChild(tool); else art.classList.add('no-tool-foot');
-    var foot = footRow(story); if (!tool) foot.classList.add('no-tool');
-    art.appendChild(foot);
-    return art;
-  }
-  function cardHalf(story) {
-    var art = el('article', 'shf-card compact');
-    art.appendChild(mediaEl(story, 'shf-r-short'));
-    art.appendChild(metaRow(story));
-    var h = el('h3', 'shf-ttl'); var a = el('a', 'shf-link'); a.href = story.url; a.textContent = story.title; h.appendChild(a);
-    art.appendChild(h);
-    var line = story.bullets[0] || story.summary;
-    if (line) { var p = el('p', 'shf-sum'); p.textContent = line; art.appendChild(p); }
-    var tool = toolRow(story); if (tool) art.appendChild(tool);
+    var p = el('p', 'shf-sum'); p.textContent = story.summary || (story.bullets[0] || ''); art.appendChild(p);
     art.appendChild(footRow(story));
     return art;
   }
-  function cardMini(story) {
-    var art = el('article', 'shf-card mini');
-    art.appendChild(mediaEl(story, 'shf-r-short', true));
-    var body = el('div', 'shf-mbody');
-    body.appendChild(metaRow(story));
-    var h = el('h3', 'shf-ttl'); var a = el('a', 'shf-link'); a.href = story.url; a.textContent = story.title; h.appendChild(a);
-    body.appendChild(h);
-    // no tool row here: the compact side-thumb has no room for it (the brief card below carries the spotlight).
-    art.appendChild(body);
-    return art;
-  }
-  function cardBrief(story) {
-    var art = el('article', 'shf-card brief');
-    var m = el('div', 'shf-meta'); var s0 = el('span'); s0.textContent = 'Live Pulse \u00B7 Quick Brief'; m.appendChild(s0);
-    art.appendChild(m);
-    var h = el('h3', 'shf-ttl'); var a = el('a', 'shf-link'); a.href = story.url; a.textContent = story.title; h.appendChild(a);
-    art.appendChild(h);
-    var p = el('p', 'shf-sum'); p.textContent = story.bullets.slice(0, 2).join(' ') || story.summary;
-    art.appendChild(p);
-    var tool = toolRow(story, 'Tool spotlight'); if (tool) art.appendChild(tool);
-    return art;
-  }
 
-  // ---------- grid composition: uneven rows, hero + pair, then reversed ----------
-  function renderGrid(dayItems) {
-    grid.innerHTML = '';
-    grid.setAttribute('aria-busy', 'false');
-    if (!dayItems.length) {
-      var e = el('div', 'shf-empty');
-      var b = el('b'); b.textContent = title.textContent + ' \u2014 nothing filed for ' + (curDay === todayKey ? 'today' : fmtKey(curDay, false)) + ' yet.';
-      var s = el('span'); s.textContent = chips.length > 1 ? 'Use the day pills below, or pick another category.' : 'New stories publish through the day.';
-      e.appendChild(b); e.appendChild(s); grid.appendChild(e);
-      return;
-    }
-    var i = 0, flip = false;
-    while (dayItems.length - i >= 3) {
-      var row = el('div', 'shf-row ' + (flip ? 'shf-row-b' : 'shf-row-a'));
-      var col = el('div', 'shf-col');
-      if (!flip) {
-        row.appendChild(cardFull(dayItems[i]));
-        col.appendChild(cardHalf(dayItems[i + 1]));
-        col.appendChild(cardHalf(dayItems[i + 2]));
-        row.appendChild(col);
-      } else {
-        col.appendChild(cardMini(dayItems[i]));
-        col.appendChild(cardBrief(dayItems[i + 1]));
-        row.appendChild(col);
-        row.appendChild(cardFull(dayItems[i + 2], 'shf-r-mid'));
-      }
-      grid.appendChild(row);
-      i += 3; flip = !flip;
-    }
-    var rest = dayItems.length - i;
-    if (rest === 2) {
-      var r2 = el('div', 'shf-row shf-row-b');
-      var c2 = el('div', 'shf-col');
-      c2.appendChild(cardHalf(dayItems[i]));
-      r2.appendChild(c2);
-      r2.appendChild(cardFull(dayItems[i + 1], 'shf-r-mid'));
-      grid.appendChild(r2);
-    } else if (rest === 1) {
-      var r3 = el('div', 'shf-row shf-solo');
-      r3.appendChild(cardFull(dayItems[i], 'shf-r-mid'));
-      grid.appendChild(r3);
-    }
-  }
+  // ---------- pagination: numbered circles + auto-load next page on scroll ----------
+  var PAGE = 9;
+  var curPage = 1, totalPages = 1;
 
-  // ---------- day pills ----------
-  function renderDays(dayKeys, counts) {
-    dayLst.innerHTML = '';   // render() already guarantees todayKey is first
-    dayKeys.forEach(function (k) {
-      var b = el('button', 'shf-day');
-      b.type = 'button';
-      var n = el('span', 'shf-day-n');
-      n.textContent = k === todayKey ? 'Today' : (k === shiftDay(todayKey, -1) ? 'Yesterday' : fmtKey(k, false));
-      var d = el('span', 'shf-day-d');
-      d.textContent = k === todayKey ? fmtKey(k, false) : fmtKey(k, true);
-      if (counts[k]) { b.classList.add('has-more'); n.setAttribute('data-n', String(counts[k])); }
-      if (k === curDay) b.setAttribute('aria-current', 'true');
-      b.appendChild(n); b.appendChild(d);
-      b.addEventListener('click', function () { setDay(k); });
-      dayLst.appendChild(b);
-    });
-    daysBar.hidden = false;
-    var pos = dayKeys.indexOf(curDay);
-    prev.disabled = pos <= 0;
-    next.disabled = pos < 0 || pos >= dayKeys.length - 1;
-  }
-
-  // ---------- filtering ----------
   function filtered(slug) {
     return items.filter(function (st) { return st.cats.indexOf(slug) > -1; });
   }
+  function paint(append) {
+    var f = filtered(curCat);
+    var upto = Math.min(curPage * PAGE, f.length);
+    if (append) {
+      var from = grid.querySelectorAll('.shf-card').length;
+      for (var i = from; i < upto; i++) grid.appendChild(card(f[i]));
+    } else {
+      grid.innerHTML = '';
+      if (!f.length) {
+        var e = el('div', 'shf-empty');
+        var b = el('b'); b.textContent = (catByName[curCat] || curCat) + ' \u2014 no stories filed here yet.';
+        var s = el('span'); s.textContent = 'Pick another category above; new stories publish through the day.';
+        e.appendChild(b); e.appendChild(s); grid.appendChild(e);
+      }
+      for (var j = 0; j < upto; j++) grid.appendChild(card(f[j]));
+    }
+    grid.setAttribute('aria-busy', 'false');
+    renderPages();
+  }
+  function pageList(cur, n) {   // 1 2 3 ... 12 13 pattern
+    var out = [];
+    for (var i = 1; i <= n; i++) {
+      if (i === 1 || i === n || Math.abs(i - cur) <= 1) out.push(i);
+      else if (out[out.length - 1] !== 'dots') out.push('dots');
+    }
+    return out;
+  }
+  function renderPages() {
+    pages.innerHTML = '';
+    if (totalPages <= 1) { pages.hidden = true; return; }
+    pages.hidden = false;
+    var pv = el('button', 'shf-pnav'); pv.type = 'button'; pv.innerHTML = CHEV_L;
+    pv.setAttribute('aria-label', 'Previous page'); pv.disabled = curPage <= 1;
+    pv.addEventListener('click', function () { goPage(curPage - 1); });
+    pages.appendChild(pv);
+    pageList(curPage, totalPages).forEach(function (n) {
+      if (n === 'dots') { var d = el('span', 'shf-pdots'); d.textContent = '\u2026'; pages.appendChild(d); return; }
+      var b = el('button', 'shf-pg'); b.type = 'button'; b.textContent = n;
+      b.setAttribute('aria-label', 'Page ' + n);
+      if (n === curPage) b.setAttribute('aria-current', 'page');
+      b.addEventListener('click', function () { goPage(n); });
+      pages.appendChild(b);
+    });
+    var nx = el('button', 'shf-pnav'); nx.type = 'button'; nx.innerHTML = CHEV_R;
+    nx.setAttribute('aria-label', 'Next page'); nx.disabled = curPage >= totalPages;
+    nx.addEventListener('click', function () { goPage(curPage + 1); });
+    pages.appendChild(nx);
+  }
+  function feedTop() {   // grid top just under the sticky header + category bar
+    var nav = document.querySelector('.sh-catnav');
+    var hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sh-header-h')) || 82;
+    var off = hdr + (nav ? nav.offsetHeight + 12 : 56);
+    return Math.max(0, sec.getBoundingClientRect().top + window.scrollY - off);
+  }
+  var lastJump = 0;
+  function goPage(n) {
+    if (n < 1 || n > totalPages || n === curPage) return;
+    var growing = n === curPage + 1;
+    curPage = n;
+    paint(growing);
+    lastJump = Date.now();
+    navMode = 'push'; syncHash();
+    sr.textContent = 'Page ' + curPage + ' of ' + totalPages + ': ' + (catByName[curCat] || curCat) + '.';
+    if (!growing || scrollY < feedTop() - 60) window.scrollTo({ top: feedTop(), behavior: 'smooth' });
+  }
+  if (window.IntersectionObserver) {
+    new IntersectionObserver(function (es) {
+      if (es.some(function (e) { return e.isIntersecting; }) && curPage < totalPages && Date.now() - lastJump > 1500) {
+        curPage++;
+        paint(true);
+        syncHash();
+      }
+    }, { rootMargin: '800px 0px 0px 0px' }).observe(sent);
+  }
+
   function render() {
     var f = filtered(curCat);
-    var dayKeys = [];
-    var counts = {};
-    f.forEach(function (st) {
-      if (dayKeys.indexOf(st.key) === -1) dayKeys.push(st.key);
-      counts[st.key] = (counts[st.key] || 0) + 1;
-    });
-    if (dayKeys.indexOf(todayKey) === -1) { dayKeys.unshift(todayKey); }
-    if (dayKeys.indexOf(curDay) === -1) curDay = todayKey;
-    var dayItems = f.filter(function (st) { return st.key === curDay; });
-    if (!dayItems.length && curDay === todayKey && dayKeys.length > 1) {
-      // Nothing published today yet (or before the first story of the day): show the newest day with stories.
-      for (var di = 0; di < dayKeys.length; di++) if (dayKeys[di] !== todayKey) { curDay = dayKeys[di]; break; }
-      dayItems = f.filter(function (st) { return st.key === curDay; });
-    }
-    title.textContent = catByName[curCat] || curCat;
-    dayTag.textContent = curDay === todayKey ? 'Today \u00B7 ' + fmtKey(todayKey, true) : fmtKey(curDay, false);
-    count.textContent = dayItems.length ? dayItems.length + (dayItems.length === 1 ? ' story' : ' stories') : '';
-    if (sample && !document.getElementById('shfSampleTag')) {
-      var tag = el('span', 'shf-sample-tag', 'Sample stories');
-      tag.id = 'shfSampleTag';
-      tag.title = 'Placeholder stories until the first publish \u2014 real stories load automatically.';
-      title.parentNode.appendChild(tag);
-    }
-    renderGrid(dayItems);
-    renderDays(dayKeys, counts);
+    totalPages = Math.max(1, Math.ceil(f.length / PAGE));
+    if (curPage > totalPages) curPage = totalPages;
+    paint(false);
     syncHash();
   }
   function syncChips() {
@@ -493,21 +397,18 @@
   }
   function setCat(slug, focus) {
     curCat = slug;
-    curDay = todayKey;
+    curPage = 1;
     navMode = 'push';
     syncChips();
     render();
-    sr.textContent = 'Showing ' + (catByName[slug] || slug) + ' \u2014 ' + fmtKey(todayKey, false) + '.';
-    if (focus && sec.getBoundingClientRect) {
-      var y = sec.getBoundingClientRect().top + window.scrollY - 120;
-      window.scrollTo({ top: y, behavior: 'smooth' });
-    }
+    sr.textContent = 'Showing ' + (catByName[slug] || slug) + '.';
+    if (focus && sec.getBoundingClientRect) window.scrollTo({ top: feedTop(), behavior: 'smooth' });
   }
-  function setDay(k) { curDay = k; render(); }
+
 
   var booted = false, navMode = 'replace';
   function syncHash() {
-    var want = '#feed/' + curCat + (curDay === todayKey ? '' : '/' + curDay);
+    var want = '#feed/' + curCat + (curPage > 1 ? '/p/' + curPage : '');
     if (location.hash !== want) {
       try {
         if (booted && navMode === 'push') history.pushState(null, '', location.pathname + location.search + want);
@@ -551,6 +452,24 @@
     toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2500);
   }
 
+  // ---------- category bar: pinned while scrolling down, released while scrolling up (user scrolls only) ----------
+  var lastY = window.scrollY, userIntent = 0;
+  ['wheel', 'touchmove', 'keydown'].forEach(function (ev) {
+    window.addEventListener(ev, function () { userIntent = Date.now(); }, { passive: true });
+  });
+  window.addEventListener('scroll', function () {
+    var y = window.scrollY;
+    // programmatic jumps (pagination, chip clicks) keep the bar pinned
+    if (Date.now() - lastJump < 1400 || Date.now() - userIntent > 250) {
+      lastY = y;
+      if (y > 140) document.body.classList.remove('shf-scr-up');
+      return;
+    }
+    if (y > lastY + 6) document.body.classList.remove('shf-scr-up');
+    else if (y < lastY - 6 && y > 140) document.body.classList.add('shf-scr-up');
+    lastY = y;
+  }, { passive: true });
+
   // ---------- chip interception: category chips filter in place, no navigation ----------
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('.sh-catnav a[href*="/category/"]');
@@ -562,8 +481,8 @@
   });
 
   function hashRoute() {
-    var m = location.hash.match(/^#?feed\/([a-z0-9-]+)(?:\/(\d{4}-\d{2}-\d{2}))?/);
-    if (m && catByName[m[1]]) { curCat = m[1]; curDay = m[2] || todayKey; return true; }
+    var m = location.hash.match(/^#?feed\/([a-z0-9-]+)(?:\/p\/(\d+))?/);
+    if (m && catByName[m[1]]) { curCat = m[1]; curPage = parseInt(m[2], 10) || 1; return true; }
     return false;
   }
 
