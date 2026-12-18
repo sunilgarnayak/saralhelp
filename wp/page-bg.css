@@ -1,0 +1,13 @@
+/* SaralHelp - page background (owner: use the #F8F8FF Titan White gradient on
+   every page). Loaded after liquid-glass.css so it replaces the aurora canvas
+   in the light theme; the dark canvas is left alone. */
+
+html[data-theme="light"] body,
+html:not([data-theme]) body {
+  background-color: #f8f8ff;
+  background-image:
+    radial-gradient(58vw 58vw at -6% -10%, #ededff 0%, rgba(237, 237, 255, 0) 68%),
+    radial-gradient(52vw 52vw at 106% 2%, #f2f6ff 0%, rgba(242, 246, 255, 0) 68%),
+    radial-gradient(54vw 54vw at 14% 114%, #fafaff 0%, rgba(250, 250, 255, 0) 70%),
+    radial-gradient(48vw 48vw at 92% 108%, #f6f3ff 0%, rgba(246, 243, 255, 0) 70%);
+}

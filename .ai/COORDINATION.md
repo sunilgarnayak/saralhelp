@@ -138,3 +138,7 @@ SCOPE: new files only - wp/masthead-forecast.js + wp/masthead-forecast.css (live
 ## 2026-12-19 - Forecast icons reworked (v22)
 - Live `media/site/masthead-forecast.v22.css` / `.v22.js`. Shared icon family is now outline+soft-fill clouds; partly/night put the sun/moon behind the cloud shoulder.
 - Snippet #29 kept the liquid-glass session''s `liquid-glass.v45.css` when bumped - no conflict.
+
+## 2026-12-19 - Page background switched to #F8F8FF (page-bg.v1.css)
+- Snippet #29 now ends with `<link ... page-bg.v1.css>`; it overrides the liquid-glass aurora canvas in the light theme only (`html[data-theme="light"] body` + `html:not([data-theme]) body`). If you change `--sh-lg-canvas` for light, this file still wins - bump or edit page-bg instead.
+- Dark canvas untouched.

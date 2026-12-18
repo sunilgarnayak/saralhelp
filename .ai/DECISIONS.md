@@ -353,3 +353,10 @@ Append-only: add new decisions at the bottom with a stable ID. Supersede older e
 - **Sizes:** hourly 26 -> 28px, 10-day 24 -> 26px, current conditions stays 50px.
 - Live: `media/site/masthead-forecast.v22.css` / `.v22.js`.
 - **Verified:** hourly strip, 10-day rows and current conditions at 1440 light + dark, 0 console errors, 0 failed requests.
+
+## 2026-12-19 - Page background: Titan White gradient on every page
+- **Owner:** use https://gradient.page/hex/F8F8FF as the background of every page.
+- **Implementation:** new `wp/page-bg.css` (live `media/site/page-bg.v1.css`), loaded last in WPCode #29 so it wins over liquid-glass''s aurora canvas without editing that session''s file.
+- **Light theme only:** `#F8F8FF` canvas plus four faint blooms in the same family (`#ededff` top-left, `#f2f6ff` top-right, `#fafaff` bottom-left, `#f6f3ff` bottom-right), fixed attachment. Dark theme keeps `#07121E` - a near-white page would break dark mode.
+- Matches `html[data-theme="light"] body` and `html:not([data-theme]) body`, so pages without the theme attribute get it too.
+- **Verified:** computed body bg `rgb(248,248,255)` + the four radial layers on /, finance light and dark unchanged, 0 console errors.
