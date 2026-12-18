@@ -304,3 +304,9 @@ Append-only: add new decisions at the bottom with a stable ID. Supersede older e
 - **Two rendering bugs found by inspecting the render, not the code:** every cloud-based icon was invisible because the shared cloud path was double-wrapped in `<path>`; and the tile accent bars showed a gap because a 15px radius on a 4px bar is scaled down to ~4px. Bars are now painted flush and clipped by the card (ring via inset shadow instead of border).
 - **Deployed:** `media/site/masthead-forecast.v10.css` / `.v10.js`, snippet #29 bumped (v1 -> v10 through the restyle passes).
 - **Verified:** 1440 light top/mid/end + dark, 390 light top/end, 320 (300x696 dialog, no page overflow), six pages identical plate `1120x548` with weather card `426x252`, 0 console errors, 0 failed requests, Escape closes and returns focus to the trigger, `overflow-x` scroller intact on the 24-hour strip.
+
+## 2026-12-19 - Forecast sheet: hide the native panel scrollbar
+- **Bug:** in the in-app Chromium (classic, non-overlay scrollbars) the `.shwf-panel` scrollbar drew a grey track across the sheet's 28px rounded corner - invisible in headless Playwright, where scrollbars are overlay.
+- **Fix:** `scrollbar-width: none` + `::-webkit-scrollbar { width: 0 }` on `.shwf-panel`; wheel, touch, keyboard and the cut-off 10-day section still convey that the sheet scrolls. The 24-hour strip keeps its thin styled scrollbar.
+- **Deployed:** `media/site/masthead-forecast.v11.css` / `.v11.js`.
+- **Verified:** in-app browser 1000px wide, corners clean, 0 console errors.
