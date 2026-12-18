@@ -278,7 +278,7 @@
     put('details',
       tile('rise', '', T.rise, 'Sunrise', clock(day.sunrise[0], true), nowM >= rise ? duration(nowM - rise) + ' ago' : 'in ' + duration(rise - nowM)) +
       tile('set', '', T.set, 'Sunset', clock(day.sunset[0], true), nowM <= set ? duration(set - nowM) + ' of light left' : 'night now') +
-      tile('uv', uv[1], T.uv, 'UV index', uvNum, uv[0] + ' \u00B7 peak today') +
+      tile('uv', uv[1], T.uv, 'UV index', uvNum, uv[0] + ' \u00B7 peak') +
       tile('gust', '', T.gust, 'Gusts', Math.round(day.wind_speed_10m_max[0]) + ' <small>km/h</small>', 'strongest today'));
 
     putText('state', '');

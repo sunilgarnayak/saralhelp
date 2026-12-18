@@ -282,22 +282,25 @@ html[data-theme="dark"] .shwf-dlg {
   --cb: var(--shwf-brand-tint);
   min-width: 0;
   padding: 12px 14px 14px;
-  border: 1px solid var(--shwf-hair);
-  border-radius: 12px;
-  background: var(--shwf-bg2);
+  border: 1px solid transparent;
+  border-radius: 14px;
+  /* the card surface is the reading's own tint, the figure its own hue */
+  background: var(--cb);
 }
-/* icon badge: the widget card's 46px glyph, scaled to a tile, on its own tint */
+/* icon badge: solid in the reading's hue, white glyph - the widget card's
+   glyph, scaled to a tile */
 .shwf-badge {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   margin-bottom: 10px;
   border-radius: 12px;
-  background: var(--cb);
-  color: var(--c);
+  background: var(--c);
+  color: #ffffff;
 }
-.shwf-badge svg { display: block; width: 19px; height: 19px; }
+.shwf-badge svg { display: block; width: 20px; height: 20px; }
+html[data-theme="dark"] .shwf-badge { color: #121212; }
 .shwf-chip.is-rain { --c: var(--shwf-rain-c); --cb: var(--shwf-rain-b); }
 .shwf-chip.is-hum { --c: var(--shwf-hum-c); --cb: var(--shwf-hum-b); }
 .shwf-chip.is-wind { --c: var(--shwf-wind-c); --cb: var(--shwf-wind-b); }
@@ -313,14 +316,14 @@ html[data-theme="dark"] .shwf-dlg {
 .shwf-v {
   display: block;
   margin-top: 6px;
-  font: 600 24px/28px var(--shwf-font);
-  letter-spacing: -0.02em;
-  color: var(--shwf-ink);
+  font: 600 30px/34px var(--shwf-font);
+  letter-spacing: -0.03em;
+  color: var(--c);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.shwf-v small { font-size: 0.52em; font-weight: 500; letter-spacing: 0; color: var(--shwf-sub); margin-left: 2px; }
+.shwf-v small { font-size: 0.46em; font-weight: 500; letter-spacing: 0; color: var(--shwf-sub); margin-left: 2px; }
 .shwf-note {
   display: flex;
   align-items: center;
@@ -342,7 +345,7 @@ html[data-theme="dark"] .shwf-dlg {
   width: 12px;
   height: 12px;
   flex: none;
-  background: var(--shwf-brand);
+  background: currentColor;
   clip-path: polygon(50% 6%, 72% 66%, 50% 55%, 28% 66%);
 }
 
@@ -414,9 +417,9 @@ html[data-theme="dark"] .shwf-dlg {
 
 /* sunrise, sunset, UV, gusts: same tiles, one step quieter */
 .shwf-details { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-.shwf-details .shwf-badge { width: 32px; height: 32px; border-radius: 10px; }
-.shwf-details .shwf-badge svg { width: 20px; height: 20px; }
-.shwf-details .shwf-v { font-size: 20px; line-height: 26px; }
+.shwf-details .shwf-badge { width: 34px; height: 34px; border-radius: 10px; }
+.shwf-details .shwf-badge svg { width: 19px; height: 19px; }
+.shwf-details .shwf-v { font-size: 26px; line-height: 30px; }
 
 .shwf-src {
   margin: 18px 0 0;

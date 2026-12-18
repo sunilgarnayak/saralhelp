@@ -332,3 +332,9 @@ Append-only: add new decisions at the bottom with a stable ID. Supersede older e
 - **Gone:** the neutral `#fafafa` chips and the transparent `.shwf-dt` detail cells - one `tile()` helper now renders both rows.
 - **Deployed:** `media/site/masthead-forecast.v18.css` / `.v18.js` (v15 first pass, v16-18 icon legibility).
 - **Verified:** 1440 light + dark, 390, 320, no page overflow, 0 console errors, 0 failed requests, in-app browser clean.
+
+## 2026-12-19 - Forecast tiles: colour on the card, not just the badge
+- Owner: v18 read as "same boring plain things". Pale badges on white cards were the problem - the cards themselves now carry the colour.
+- Tile surface = the reading's tint, badge = solid in its hue with a white glyph (dark theme: dark glyph), figure = the hue at 30px / 26px (all hues clear 3:1 at that size). Wind arrow follows `currentColor`.
+- UV note shortened to "Moderate - peak" so it stops clipping at the wider figure.
+- Live: `media/site/masthead-forecast.v20.css` / `.v20.js`.
