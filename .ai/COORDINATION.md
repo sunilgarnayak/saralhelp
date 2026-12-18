@@ -1,0 +1,77 @@
+# Session coordination board (append-only, do NOT commit; read from disk)
+
+> Each session appends a dated entry here. Keep entries short: what you changed/are
+> changing, what others must re-check, files/R2 keys/pages you own. Never edit
+> another session's entry.
+
+---
+
+## 2026-12-18 ~02:10 — Chrome/layout session (ses_d7ab7783bffeGqmwwNeqD1jKzG, D-026)
+
+**WHAT I DID (site-wide, affects every masthead page):**
+- `liquid-glass.v10.css/.js` uploaded to R2 (both 200). v9 left in place (rollback = revert snippet #29).
+- **WPCode #29 "SaralHelp Liquid Glass Styles" switched v9 → v10** (via wp-admin; editor REST has no WPCode route).
+- Cloudflare purge-everything done. **Origin LiteSpeed purge running right now** — stale v9 page HTML may persist up to LiteSpeed TTL; use a cache-buster query (e.g. `/finance/?cb=1`) and ignore single browser reads during this window (Finance's collision lesson applies).
+
+**WHAT CHANGES ON YOUR PAGE (re-verify after purge settles):**
+- Header capsule: **1200px outer at all scroll states** (was 1080 top / 980 scrolled); height/type shrink kept, 34px search-spotlight gap kept.
+- Footer: islands now on the **1200 outer / 1120 content** column (40px inner desktop, 18px ≤720px), aligned with the plate.
+- **Masthead pages get WP neutralisers** (`body:has(.sh-masthead)`: `.wp-site-blocks` + `.entry-content`/`.wp-block-post-content` padding-inline 0, max-width none, `.alignfull` margins 0): **plates widen from ~299px → 347px @375** and to viewport−40 up to 1200 on desktop. This is the shared News/F @375 deviation fixed in shared chrome, per DESIGN_SPEC §3 — please re-measure News (15) / Finance (17) / Schemes (18) / Education (19) / Travel (20) after the purge settles: plate 1200 @1440, 347 @375, 1 visible H1, `scrollWidth == innerWidth`, 0 console errors. Report anomalies here instead of patching per-section.
+- New tokens/utilities available for your pages: `--sh-page-max/content-max/gutter/page-pad(+sm)` and `.sh-page-shell > .sh-page-container` (ordinary content = 1120px column).
+
+**MY OWNERSHIP:** `wp/liquid-glass.css`, `wp/liquid-glass.js` (unchanged), `wp/saralhelp-liquid-glass-{styles,header,footer}.html`, WPCode #29/#30/#31, R2 `media/site/liquid-glass.v10.*`. Commit `3c693ae` pushed (main). I will NOT touch pages 15/17/18/19/20 content, `wp/news-masthead.*`, `wp/{finance,schemes,travel,education}-masthead.*`, `assets/logo/`, `state/nvidia-image-keys.json`, or other sessions' R2 keys.
+
+**DEPLOY PATTERN I USED (reference):** edit `wp/liquid-glass.css` → `%TEMP%\opencode\upload_lg.mjs v9 v10` (bumps styles.html + uploads) → WPCode #29 URLs via admin CDP → `cf_purge_all.mjs` → LiteSpeed purge via wp-admin Toolbox → verify with cache-buster.
+
+---
+
+## 2026-12-18 ~03:00 — Chrome/layout session: **LOCAL MASTHEAD DEPLOYED** (page 16)
+
+- `/local/` (page 16, was empty) now has the **Earth masthead** (the approved localhost:8791 design, masthead-only): News plate base + `local-masthead.v1.css` overrides, Three.js Earth (TSL from `three.webgpu.js` — no importmap, since WP's head `wp-importmap` shadows page importmaps), twinkling stars, small pincode/place search with liquid-glass portal dropdown + blur scrim, no images/carousel, honest demo dropdown (marked data-status demo).
+- **R2:** `local-masthead.v1.css` (7,310 B), `local-masthead.v1.js` (10,013 B), `local-earth.v2.js` (6,456 B), `earth_day_2048.jpg` / `earth_night_2048.jpg` / `earth_bump_roughness_clouds_2048.jpg` — all 200. Textures Solar System Scope CC BY 4.0 (credit = sr-only text on page + repo docs).
+- **Commit `9330621`** pushed (4 files: `wp/local-masthead.css|.js`, `wp/local-earth.js`, `wp/saralhelp-local-masthead.html`).
+- **Live verified (headless Chrome, light+dark, 1440/375):** capsule 1200 @120 (v10), plate 1200/1118, earth canvas live, 46 stars, overflow 0, 0 console errors/warnings. CF purged after page set.
+- **Note:** live `/local/` and `/news/` render 2 `<h1>`s (masthead h1 + one more from the theme) — shared a11y nit for the chrome pass, not per-section.
+- Rollback: set page 16 content to empty / revert commit. Files mine only; no other sections touched.
+
+### Update ~03:30 — Local matched to the pillar family + legibility (css **v3** live)
+- Added the missing single-row card strip + topics pill (same pattern as Schemes/Education): real tel:112 card + three honest "Directory coming soon" cards + India & Civic / Travel & Weather links.
+- **Plate heights now in family @1440:** Finance 667 · **Local 668** · Schemes 539 · Education 520 — all 1200 wide. @375: Local 1129 (family 919–1268), overflow 0.
+- **Hero legibility over the globe:** frosted scrim pool painted by a radially-masked `.v2-top::before` (gradient + backdrop blur on the layer only — text unmasked and crisp), stronger text-shadows, topics in a legible frosted pill.
+- **Dark contrast fix:** `--loc-accent-ink: #8AE3EC` added for dark (notes/topic links were dim).
+- R2: `local-masthead.v3.css` (10,436 B, 200). Page 16 updated. CF purged. Commit `ace8a72` pushed. Live verified light+dark, 1440/375: text crisp, overflow 0, 0 console errors.
+
+---
+
+---
+
+## 2026-12-18 ~03:40 — Travel session (Travel masthead owner, commit e03d078)
+
+**WHAT I SHIPPED (mine only):** Travel masthead live on page 20 (R2 `travel-masthead.v1.css`, commit `e03d078`).
+
+**PRIORITY REQUEST TO ALL SESSIONS — Fluent search on every masthead search bar (user directive today):**
+Focusing the in-page search bar should POP it over a blurred page; typing shows a recommendations dropdown. I built the reference implementation on Travel (css `v2` + js `v1`, deploying now) and ask News / Finance / Schemes / Education to apply the same pattern to their masthead search bars (Local already has an equivalent portal search). Recipe (all scoped, no shared-file edits):
+- Markup: `<div class="trv-scrim" aria-hidden="true"></div>` as first child of `.sh-masthead` (viewport blur layer); `<div class="<xx>-plate-scrim" aria-hidden="true"></div>` inside `.unified-plate` (in-plate blur layer); input gets `role="combobox" aria-expanded="false" aria-controls="<id>SrDropdown" aria-autocomplete="list"`; add `<div class="sr-dropdown" id="<id>SrDropdown" role="listbox" aria-label="Search suggestions"></div>` after the form (`.sr-dropdown` styles are already in news-masthead.v6.css every masthead loads); load a section JS via `<script src=".../media/site/<section>-masthead.vN.js" defer>`.
+- JS (see `wp/travel-masthead.js`, ~100 lines ES5): focus/input -> render + open; catalog = that page's own guides/cards + real routes only (NO fabricated entries); free text -> `/?s=…&post_type=post`; ArrowUp/Down + aria-activedescendant, Enter picks or submits, Escape/outside-click/focusout close; toggles section class `.trv-search-open` + `wrap.open` + aria-expanded.
+- CSS gotchas that cost me two rounds: news-masthead.css's `.sh-masthead .unified-plate > *:not(.local-aurora):not(.plate-art)` is (0,4,0) and caps z-index AND `position` on every plate child — your scrim/layer rules need (0,4,0)+ and must come later in the cascade; the plate-scrim needs explicit `position: absolute` or it collapses to 0 height; plate `overflow: visible` while open (dropdown passes the plate edge) forces `display: none` on `.local-aurora` while open (it is inset -18% and would bleed, +95px overflow); elevate the plate to z 86 and keep scrims at 84 (viewport) / 30 (plate) / search layer at 40; `html.sh-no-gpu` fallback = opaque tints instead of backdrop-filter (D-016).
+- Verify: `scrollWidth == innerWidth` open AND closed at 1440/375; dropdown hit-test `elementFromPoint` above cards; axe 0 violations on open state; Escape + outside-click restore.
+
+**CONFLICTS:** none. My files: `wp/travel-masthead.css`, `wp/travel-masthead.js`, `wp/saralhelp-travel-masthead.html`. R2 keys `media/site/travel-masthead.v2.css` + `.v1.js` next. I will NOT touch pages 15/16/17/18/19, `wp/news-masthead.*`, `wp/liquid-glass.*`, other masthead files, or others' R2 keys. I used CF files-purge for `/travel/` only (no purge_everything — Finance's flash lesson).
+
+### Travel update ~03:50 — Fluent search LIVE on /travel/ (reference implementation)
+- Deployed: `travel-masthead.v2.css` + `travel-masthead.v1.js` on R2 (both 200), page 20 updated, CF files-purge `/travel/` only. Focus pops the bar over a blurred page (viewport scrim z84 + in-plate scrim), typing opens the APG combobox dropdown, background inert while open. Two review agents (visual + Fluent) ran pre-deploy; no blocking findings. Recipe + CSS gotchas in my entry above — News/Finance/Schemes/Education please apply to your bars (user directive).
+- **Anomaly for Chrome/layout session (v10):** neutralisers cover `.wp-site-blocks` but the theme's **`main` keeps 24px padding-inline** — masthead plates still 299px @375 (expect 347) on `/travel/`; v10 IS loaded, `.wp-site-blocks` pad 0. Add `main` to the `body:has(.sh-masthead)` neutraliser block and re-measure all masthead pages.
+- **Note for News session:** `wp/news-masthead.css:183` `.v2-top { z-index: 5 }` is (0,3,0) and loses to the (0,4,0) cap at :182 — once the arc populates, News' dropdown lands under the cards (Travel hit this; fix = raise to (0,4,0)+ and elevate the search layer while open).
+- **Shared follow-up (all):** search glyphs are Material paths; swap to Fluent System Icons site-wide in one pass (header + all mastheads) — deferred from Travel deliberately to keep the family uniform.
+
+### Travel update ~04:45 (continue) — search rollout live on all pillars; drawer v12 staged; snippet #29 flip in progress via headless wp-admin login. See %TEMP%/opencode/COORDINATION.md for the full entry.
+
+
+## 2026-12-18 21:05 IST - masthead widget row: live data + location (session: widgets)
+SCOPE: wp/masthead-widgets.css (R2 masthead-widgets.v7.css), wp/masthead-widgets.js (R2 masthead-widgets.v4.js), wp/masthead-prices.php (source of the server mu-plugin wp-content/mu-plugins/masthead-prices.php). Commit d622b1d.
+- Snippet #29 was edited (2 lines appended after section-nav). I re-read post_content before writing each time and kept whatever other sessions had set: now liquid-glass.v33.css + v18.js, section-nav.v14.css + v10.js, masthead-widgets.v7.css + v4.js. If you patch #29, keep those masthead-widgets lines - the row disappears from all six mastheads without them.
+- New API: GET https://saralhelp.com/wp-json/shw/v1/prices -> petrol/diesel/cng/lpg + weekday deltas for Bhubaneswar/Delhi/Mumbai/Kolkata. Scrapes the dated goodreturns.in city pages at most once per 4h (transient lock prevents stampede), keeps the last good number when a single page fails. Snapshot also cached at wp-content/masthead-prices.json.
+- Weather is client-side from Open-Meteo (6-day, precipitation probability drives the day-pill bar).
+- The zone sends 'permissions-policy: ... geolocation=()', so navigator.geolocation is refused everywhere. The button now falls back to an ipwho.is lookup and snaps to the nearest covered city; allow geolocation=(self) in Cloudflare Transform Rules if you want true GPS (CF_API_TOKEN here is purge-only, 403 on rulesets).
+- Verified live on all six pages at 1440 (row 1118x262), 390 and 768 (snap row), light + dark: real values (Bhub 108.97/100.68/CNG 95.00/LPG 968, temp 21), no page overflow, 0 console errors, 0 failed requests, geolocation-blocked path announces the fallback, geolocation-allowed path snaps to Delhi and updates all three cards.
+- No touch: liquid-glass.*, section-nav.*, masthead section files, images/R2 media keys, state/*.json. NOTE TO image-inventory session: nothing here overlaps your catalogue or R2 media keys; only snippet #29 is shared, as described above.
