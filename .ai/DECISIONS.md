@@ -338,3 +338,18 @@ Append-only: add new decisions at the bottom with a stable ID. Supersede older e
 - Tile surface = the reading's tint, badge = solid in its hue with a white glyph (dark theme: dark glyph), figure = the hue at 30px / 26px (all hues clear 3:1 at that size). Wind arrow follows `currentColor`.
 - UV note shortened to "Moderate - peak" so it stops clipping at the wider figure.
 - Live: `media/site/masthead-forecast.v20.css` / `.v20.js`.
+
+## 2026-12-19 - Header theme toggle rebuilt as a liquid-glass switch (v19)
+- Requested look: liquidglassdesign.com/gallery/liquid-glass-switch. Same button, same JS, same markup: the knob is the existing `<svg class="ic">` (24px glass disc, 5px padding), the `Dark`/`Light` label is a `::before` that flips on `:root[data-theme]`, and the state change is one `translateX` (58px desktop / 18px at <=560px, 440ms `--e-spr`). Zero markup or behaviour change, so WPCode #31 and liquid-glass.js are untouched.
+- Label reads as the theme you get on tap, matching the icon the JS already swaps (light shows moon + "Dark", dark shows sun + "Light"); `aria-label`/`aria-pressed` keep the action semantics for screen readers and the pseudo label is never announced.
+- Sized to the capsule: 88x30 (was a 30px round icon button), knob-only 48px at <=560px so the actions row still fits 360/375 without overflow.
+- Deployed as `media/site/liquid-glass.v45.css` (live v44 + this block, appended as the "v19" section at the end of `wp/liquid-glass.css`), snippet #29 flipped v44 -> v45, WPCode cache rebuilt, LiteSpeed purge-all + Cloudflare purge-everything. Verified live: 88x30, label/knob swap on click, choice persisted in `localStorage`, 0 console errors.
+- Known, not fixed here: dark mode still paints `h2.wp-block-post-title > a` at `rgba(0,0,0,.75)` on `#07121E` (news-feed CSS), so feed titles are unreadable on `/`. Owned by the news-feed session.
+
+## 2026-12-19 - Weather icons: outlined clouds instead of flat grey blobs
+- Owner (with a screenshot of the hourly strip): the clouds were grey silhouettes that read as blobs at 26-30px.
+- **New family:** cloud = soft fill (`--shwf-cloud-fill`, rgba(40,70,110,.14) light / rgba(255,255,255,.14) dark) inside a 1.5px rim (`--shwf-cloud-line`, #7d7b79 / #a19f9d). Rounder path with a flat base. Rain drops, snowflakes, bolt and fog lines ride outside the path so they stay crisp.
+- **Partly cloudy:** the sun disc sits behind the cloud's top-right shoulder and the translucent fill lets it read through (tested four positions at 26 and 46px; the tucked version won). Night variant uses a crescent the same way.
+- **Sizes:** hourly 26 -> 28px, 10-day 24 -> 26px, current conditions stays 50px.
+- Live: `media/site/masthead-forecast.v22.css` / `.v22.js`.
+- **Verified:** hourly strip, 10-day rows and current conditions at 1440 light + dark, 0 console errors, 0 failed requests.

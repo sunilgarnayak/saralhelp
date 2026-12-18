@@ -56,6 +56,8 @@
   --shwf-bad: #b10e1c;
   --shwf-sun: #ffb900;
   --shwf-cloud: #8a8886;
+  --shwf-cloud-line: #7d7b79;
+  --shwf-cloud-fill: rgba(40, 70, 110, 0.14);
   --shwf-rain: #0078d4;
   --shwf-bolt: #f7630c;
   /* one hue per reading: badge glyph (c) on its own soft tint (b). All pairs
@@ -112,6 +114,8 @@ html[data-theme="dark"] .shwf-dlg {
   --shwf-warn: #fce100;
   --shwf-bad: #ff99a4;
   --shwf-cloud: #a19f9d;
+  --shwf-cloud-line: #a19f9d;
+  --shwf-cloud-fill: rgba(255, 255, 255, 0.14);
   --shwf-rain: #4a9fe0;
   --shwf-rain-c: #5cb0f0; --shwf-rain-b: rgba(0, 120, 212, 0.22);
   --shwf-hum-c: #3fc3c9; --shwf-hum-b: rgba(3, 131, 135, 0.24);
@@ -380,7 +384,7 @@ html[data-theme="dark"] .shwf-badge { color: #121212; }
 .shwf-hour.is-now { background: var(--shwf-brand-tint); }
 .shwf-hr-t { font: 400 12px/16px var(--shwf-font); color: var(--shwf-sub); white-space: nowrap; }
 .shwf-hour.is-now .shwf-hr-t { color: var(--shwf-brand); font-weight: 600; }
-.shwf-hr-i { width: 26px; height: 26px; }
+.shwf-hr-i { width: 28px; height: 28px; }
 .shwf-hr-i svg { width: 100%; height: 100%; }
 .shwf-hr-d { font: 600 14px/20px var(--shwf-font); color: var(--shwf-ink); }
 .shwf-hr-r { width: 28px; height: 3px; border-radius: 3px; background: var(--shwf-rule); overflow: hidden; }
@@ -400,7 +404,7 @@ html[data-theme="dark"] .shwf-badge { color: #121212; }
 }
 .shwf-day:last-child { border-bottom: 0; }
 .shwf-day-n { font-weight: 500; color: var(--shwf-ink); }
-.shwf-day-i { width: 24px; height: 24px; }
+.shwf-day-i { width: 26px; height: 26px; }
 .shwf-day-i svg { width: 100%; height: 100%; }
 .shwf-day-r { font-size: 12px; color: var(--shwf-sub); }
 .shwf-day-r.is-wet { color: var(--shwf-ink); font-weight: 600; }

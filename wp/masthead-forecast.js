@@ -21,17 +21,30 @@
   var CACHE_MS = 6 * 60 * 1000;
 
   /* ---------- icons (one family: 24px grid, 1.7 stroke / flat fills) ---------- */
-  var CLOUD = 'M6.6 18.4h10.6a4.1 4.1 0 0 0 .5-8.2 5.7 5.7 0 0 0-10.9-.8 3.7 3.7 0 0 0-.2 9Z';
+  /* outlined cloud: soft fill inside a mid-grey rim - a flat grey silhouette
+     at 24-30px just reads as a blob */
+  var CLOUD = 'M7.2 18.3h9.7a4.2 4.2 0 0 0 .6-8.3 6 6 0 0 0-11.3-.9 3.9 3.9 0 0 0 1 9.2Z';
+  function cloudSvg(behind, after, dy) {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (behind || '') +
+      '<path d="' + CLOUD + '" transform="translate(0 ' + (dy || 0) + ')" fill="var(--shwf-cloud-fill)" stroke="var(--shwf-cloud-line)" stroke-width="1.5" stroke-linejoin="round"/>' +
+      (after || '') + '</svg>';
+  }
+  var DROPS = '<g stroke="var(--shwf-rain)" stroke-width="1.8" stroke-linecap="round"><path d="M9 17.8l-.8 2.4M12.4 17.8l-.8 2.4M15.8 17.8l-.8 2.4"/></g>';
+  var BOLT = '<path d="M12.9 15.6l-2.9 3.7h2.1l-1 2.9 3.5-4h-2.2l1-2.6Z" fill="var(--shwf-bolt)"/>';
+  var FLAKES = '<g fill="var(--shwf-rain)"><circle cx="9" cy="19.2" r="1.15"/><circle cx="12.4" cy="20.2" r="1.15"/><circle cx="15.8" cy="19.2" r="1.15"/></g>';
+  var FOG = '<g stroke="var(--shwf-cloud-line)" stroke-width="1.7" stroke-linecap="round"><path d="M4.4 16.8h15.2M6.8 20h10.4"/></g>';
+  var MOONBALL = '<path d="M19.4 3.4a5.4 5.4 0 1 0 2.4 7.2 4.4 4.4 0 0 1-2.4-7.2Z" fill="var(--shwf-sun)"/>';
+
   var I = {
-    sun: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="var(--shwf-sun)"/><g stroke="var(--shwf-sun)" stroke-width="1.7" stroke-linecap="round"><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.4 5.4l1.4 1.4M17.2 17.2l1.4 1.4M18.6 5.4l-1.4 1.4M6.8 17.2l-1.4 1.4"/></g></svg>',
-    moon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 3.4a9 9 0 1 0 5.2 11.9A7.2 7.2 0 0 1 15.4 3.4Z" fill="var(--shwf-sun)"/></svg>',
-    cloud: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + CLOUD + '" fill="var(--shwf-cloud)"/></svg>',
-    partly: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.4" r="3.4" fill="var(--shwf-sun)"/><path d="M6.2 19.4h11a4.1 4.1 0 0 0 .5-8.2 5.7 5.7 0 0 0-10.9-.8 3.7 3.7 0 0 0-.6 9Z" fill="var(--shwf-cloud)"/></svg>',
-    night: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.2 4.6a6.4 6.4 0 1 0 4.2 9.1 5.2 5.2 0 0 1-4.2-9.1Z" fill="var(--shwf-sun)"/><path d="M6.4 19.8h11a3.8 3.8 0 0 0 .6-7.5 5.4 5.4 0 0 0-10.3-.6 3.5 3.5 0 0 0-1.3 8.1Z" fill="var(--shwf-cloud)"/></svg>',
-    rain: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + CLOUD + '" fill="var(--shwf-cloud)"/><g stroke="var(--shwf-rain)" stroke-width="1.8" stroke-linecap="round"><path d="M8.6 17.8l-.8 2.4M12 17.8l-.8 2.4M15.4 17.8l-.8 2.4"/></g></svg>',
-    storm: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + CLOUD + '" transform="translate(0 -1.4)" fill="var(--shwf-cloud)"/><path d="M12.6 15.2l-2.8 3.6h2l-1 2.8 3.4-3.9h-2.1l1-2.5Z" fill="var(--shwf-bolt)"/></svg>',
-    snow: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + CLOUD + '" transform="translate(0 -1.6)" fill="var(--shwf-cloud)"/><g fill="var(--shwf-rain)"><circle cx="8.6" cy="19" r="1.1"/><circle cx="12" cy="20" r="1.1"/><circle cx="15.4" cy="19" r="1.1"/></g></svg>',
-    fog: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + CLOUD + '" transform="translate(0 -2.2)" fill="var(--shwf-cloud)"/><g stroke="var(--shwf-cloud)" stroke-width="1.8" stroke-linecap="round"><path d="M4.6 16.6h14.8M6.6 19.4h10.8"/></g></svg>'
+    sun: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.4" fill="var(--shwf-sun)"/><g stroke="var(--shwf-sun)" stroke-width="1.7" stroke-linecap="round"><path d="M12 2.8v1.8M12 19.4v1.8M2.8 12h1.8M19.4 12h1.8M5.6 5.6l1.3 1.3M17.1 17.1l1.3 1.3M18.4 5.6l-1.3 1.3M6.9 17.1l-1.3 1.3"/></g></svg>',
+    moon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 3.6a9 9 0 1 0 4.8 11.6A7.2 7.2 0 0 1 15.6 3.6Z" fill="var(--shwf-sun)"/></svg>',
+    cloud: cloudSvg('', ''),
+    partly: cloudSvg('<circle cx="16.6" cy="7.4" r="4.4" fill="var(--shwf-sun)"/>', '', 1.6),
+    night: cloudSvg(MOONBALL, '', 2),
+    rain: cloudSvg('', DROPS, 0),
+    storm: cloudSvg('', BOLT, -2),
+    snow: cloudSvg('', FLAKES, -1.4),
+    fog: cloudSvg('', FOG, -2)
   };
 
   /* metric glyphs for the stat tiles: same 24px grid, 1.7 stroke, currentColor

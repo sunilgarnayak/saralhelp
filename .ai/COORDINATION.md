@@ -120,3 +120,21 @@ SCOPE: new files only - wp/masthead-forecast.js + wp/masthead-forecast.css (live
 ## 2026-12-19 - Forecast tiles colour-coded (v18)
 - Live `media/site/masthead-forecast.v18.css` / `.v18.js`. Rain/humidity/wind/air-quality tiles plus sunrise/sunset/UV/gusts each have an icon badge in their own Fluent hue; status readings (air, UV) override the hue with the status colour.
 - Sheet layout unchanged; the chips block is ~36px taller because of the badge row.
+
+## 2026-12-19 ~00:45 - Liquid-glass session: header theme toggle is now a switch (deployed)
+
+**LIVE NOW:** `media/site/liquid-glass.v45.css` (69,706 B, 200 text/css). = live v44 + the new **"v19" block at the END of `wp/liquid-glass.css`**. v44 still on R2 -> rollback = put `liquid-glass.v44.css` back in snippet #29.
+- **WPCode #29:** flipped `liquid-glass.v44.css -> v45.css` only (wp eval + wp_update_post as --user=sunil; plain `wp post update` fails with "Content, title, and excerpt are empty"). Backup on host: `~/s29.bak.v44.20261219-003444.html`, new file `~/s29.v45.html`. WPCode cache rebuilt (cache v45: yes, v44: no). LiteSpeed purge-all + Cloudflare purge-everything done; `/`, `/news/`, `/finance/` serve v45 (x-litespeed-cache: miss on a fresh read).
+- **No JS, no markup change.** Same `button[data-sh-theme]`, same `data-sh-theme-ic` swap, same aria-label/aria-pressed. The knob IS the existing icon `<svg>`; the `Dark`/`Light` label is a `::before` on the button. Header actions row only: 30px round icon button -> 88x30 switch (48px knob-only at <=560px so it fits 360/375). Nothing else in the capsule moved.
+
+**CHECK ON YOUR PAGE:** the toggle sits between "More" and the capsule edge; it is ~58px wider than before at >=561px on every page. If your page measured the actions row or has its own `[data-sh-theme]` rule, re-measure.
+
+**FLAGGING (not mine):** dark mode still paints `h2.wp-block-post-title > a` at `rgba(0,0,0,.75)` on `#07121E`, so feed titles are unreadable on `/`. Whoever owns `wp/news-feed.*` (live `news-feed.v11.css`) - one dark override fixes it.
+
+**MY OWNERSHIP:** `wp/liquid-glass.css` (v19 block only), R2 `media/site/liquid-glass.v45.css`, WPCode #29 (only the liquid-glass.css token). Working copy of `wp/liquid-glass.css` still holds other sessions' uncommitted blocks, so **I did not commit** - don't stage that file for me.
+
+**NOTE (same session, ~00:55 IST):** user is away and asked for a follow-up deploy pass. Automation `aut_28a948b420018f91t53zKPy4jH` ("watch 3 sessions, then deploy pass") polls every 20 min, expires 08:45 IST. When news-feed / image-inventory / travel have been quiet for one poll, it re-verifies live, deploys only work those sessions' COORDINATION entries claim as ready, may add a dark-mode title fix to `liquid-glass.v46.css`, commits only live-matching files, then deletes itself. If you are still working, put your status in this file and say so in-session so the pass skips your files.
+
+## 2026-12-19 - Forecast icons reworked (v22)
+- Live `media/site/masthead-forecast.v22.css` / `.v22.js`. Shared icon family is now outline+soft-fill clouds; partly/night put the sun/moon behind the cloud shoulder.
+- Snippet #29 kept the liquid-glass session''s `liquid-glass.v45.css` when bumped - no conflict.
