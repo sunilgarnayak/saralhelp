@@ -86,23 +86,24 @@
 
   // ---------- Hero search: combobox over news categories only; typing + Enter searches news posts only (post_type=post) ----------
   var catalog = [
-    { cat: 'News categories', label: 'Top Stories', meta: 'Category', href: '/category/top-stories/', k: 'top stories headlines' },
-    { cat: 'News categories', label: 'India & Civic', meta: 'Category', href: '/category/india-civic/', k: 'india civic' },
-    { cat: 'News categories', label: 'Politics', meta: 'Category', href: '/category/politics/', k: 'politics parliament' },
-    { cat: 'News categories', label: 'Schemes & Policy', meta: 'Category', href: '/category/schemes-policy/', k: 'schemes policy government' },
-    { cat: 'News categories', label: 'Economy', meta: 'Category', href: '/category/economy/', k: 'economy gdp inflation rbi budget trade fiscal' },
-    { cat: 'News categories', label: 'Stock Market', meta: 'Category', href: '/category/stock-market/', k: 'stock market nifty sensex shares' },
-    { cat: 'News categories', label: 'Company News', meta: 'Category', href: '/category/company-news/', k: 'company news corporate' },
-    { cat: 'News categories', label: 'Mutual Funds & Insurance', meta: 'Category', href: '/category/mf-insurance/', k: 'mutual funds insurance sip' },
-    { cat: 'News categories', label: 'Personal Finance & Tax', meta: 'Category', href: '/category/finance-tax/', k: 'personal finance tax income tax gst' },
-    { cat: 'News categories', label: 'Education & Jobs', meta: 'Category', href: '/category/education-jobs/', k: 'education jobs exam upsc ssc' },
-    { cat: 'News categories', label: 'Tech & Cyber Safety', meta: 'Category', href: '/category/tech-cyber/', k: 'tech cyber safety online fraud' },
-    { cat: 'News categories', label: 'International', meta: 'Category', href: '/category/international/', k: 'international world' },
-    { cat: 'News categories', label: 'Celebrity & Entertainment', meta: 'Category', href: '/category/entertainment/', k: 'celebrity entertainment cinema' },
-    { cat: 'News categories', label: 'Sports', meta: 'Category', href: '/category/sports/', k: 'sports cricket football hockey olympics athletics' },
-    { cat: 'News categories', label: 'Horoscope & Panchang', meta: 'Category', href: '/category/horoscope-panchang/', k: 'horoscope panchang rashifal' },
-    { cat: 'News categories', label: 'Travel & Weather', meta: 'Category', href: '/category/travel-weather/', k: 'travel weather forecast' },
-    { cat: 'News categories', label: 'Opinion & Editorial', meta: 'Category', href: '/category/opinion/', k: 'opinion editorial' }
+    { cat: 'India news', label: 'Top Stories', meta: 'Category', href: '/category/top-stories/', k: 'top stories headlines breaking india' },
+    { cat: 'India news', label: 'India & Civic', meta: 'Category', href: '/category/india-civic/', k: 'india civic courts legal infrastructure weather' },
+    { cat: 'India news', label: 'Politics', meta: 'Category', href: '/category/politics/', k: 'politics parliament elections assemblies parties' },
+    { cat: 'India news', label: 'Economy', meta: 'Category', href: '/category/economy/', k: 'economy markets banking trade inflation business gdp rbi budget' },
+    { cat: 'India news', label: 'Schemes & Policy', meta: 'Category', href: '/category/schemes-policy/', k: 'schemes policy government welfare regulatory' },
+    { cat: 'India news', label: 'Tech & Cyber Safety', meta: 'Category', href: '/category/tech-cyber/', k: 'tech cyber safety ai gadgets digital policy fraud' },
+    { cat: 'India news', label: 'Entertainment', meta: 'Category', href: '/category/entertainment/', k: 'entertainment bollywood regional cinema ott celebrity' },
+    { cat: 'India news', label: 'Sports', meta: 'Category', href: '/category/sports/', k: 'sports cricket ipl chess national' },
+    { cat: 'India news', label: 'Opinion & Editorial', meta: 'Category', href: '/category/opinion/', k: 'opinion editorial analysis commentary' },
+    { cat: 'International news', label: 'Geopolitics & Conflict', meta: 'Category', href: '/category/geopolitics-conflict/', k: 'geopolitics conflict diplomacy summits wars sanctions un nato' },
+    { cat: 'International news', label: 'US & Americas', meta: 'Category', href: '/category/us-americas/', k: 'us americas white house congress canada latin america' },
+    { cat: 'International news', label: 'Asia & Neighbourhood', meta: 'Category', href: '/category/asia-neighbourhood/', k: 'asia china pakistan bangladesh sri lanka middle east' },
+    { cat: 'International news', label: 'Global Economy & Markets', meta: 'Category', href: '/category/global-economy-markets/', k: 'global economy fed reserve oil commodities tariffs inflation earnings' },
+    { cat: 'International news', label: 'Tech & AI', meta: 'Category', href: '/category/tech-ai/', k: 'tech ai big tech chips regulation cybersecurity launches' },
+    { cat: 'International news', label: 'Climate & Science', meta: 'Category', href: '/category/climate-science/', k: 'climate science cop weather space medical breakthroughs' },
+    { cat: 'International news', label: 'Global Sports', meta: 'Category', href: '/category/global-sports/', k: 'global sports football premier league fifa tennis f1' },
+    { cat: 'International news', label: 'Culture & Entertainment', meta: 'Category', href: '/category/culture-entertainment/', k: 'culture hollywood cinema streaming lifestyle' },
+    { cat: 'International news', label: 'Opinion & Explainers', meta: 'Category', href: '/category/opinion-explainers/', k: 'opinion explainers backgrounders treaties' }
   ];
   catalog.forEach(function (it) { it.hay = (it.label + ' ' + it.meta + ' ' + it.k).toLowerCase(); });
 

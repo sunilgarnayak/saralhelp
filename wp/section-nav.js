@@ -9,15 +9,19 @@
   var INDIA = [TOP,
     C('India & Civic', '/category/india-civic/'), C('Politics', '/category/politics/'),
     C('Economy', '/category/economy/'), C('Schemes & Policy', '/category/schemes-policy/'),
-    C('Stock Market', '/category/stock-market/'), C('Company News', '/category/company-news/'),
-    C('Mutual Funds & Insurance', '/category/mf-insurance/'), C('Personal Finance & Tax', '/category/finance-tax/'),
-    C('Education & Jobs', '/category/education-jobs/'), C('Tech & Cyber Safety', '/category/tech-cyber/'),
-    C('Celebrity & Entertainment', '/category/entertainment/'), C('Sports', '/category/sports/'),
-    C('Horoscope & Panchang', '/category/horoscope-panchang/'), C('Travel & Weather', '/category/travel-weather/'),
-    C('Opinion & Editorial', '/category/opinion/')];
+    C('Tech & Cyber Safety', '/category/tech-cyber/'), C('Entertainment', '/category/entertainment/'),
+    C('Sports', '/category/sports/'), C('Opinion & Editorial', '/category/opinion/')];
+
+  var INTERNATIONAL = [C('Top Stories', '/category/top-stories/'),
+    C('Geopolitics & Conflict', '/category/geopolitics-conflict/'), C('US & Americas', '/category/us-americas/'),
+    C('Asia & Neighbourhood', '/category/asia-neighbourhood/'), C('Global Economy & Markets', '/category/global-economy-markets/'),
+    C('Tech & AI', '/category/tech-ai/'), C('Climate & Science', '/category/climate-science/'),
+    C('Global Sports', '/category/global-sports/'), C('Culture & Entertainment', '/category/culture-entertainment/'),
+    C('Opinion & Explainers', '/category/opinion-explainers/')];
+  INTERNATIONAL[0].lead = true;
 
   var PAGES = {
-    '/news/': { regions: { India: INDIA, International: [TOP, C('International', '/category/international/')] } },
+    '/news/': { regions: { India: INDIA, International: INTERNATIONAL } },
     '/finance/': { items: [C('Economy', '/category/economy/'), C('Stock Market', '/category/stock-market/'),
       C('Company News', '/category/company-news/'), C('Mutual Funds & Insurance', '/category/mf-insurance/'),
       C('Personal Finance & Tax', '/category/finance-tax/')] },

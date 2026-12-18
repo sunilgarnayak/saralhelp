@@ -82,21 +82,23 @@ html[data-theme="dark"] .sh-region-pill {
 .sh-region-btn {
   position: relative;
   z-index: 1;
-  padding: 6px 16px;
+  height: 30px;
+  padding: 0 14px;
   border: 0;
   border-radius: 999px;
   background: none;
-  font: 600 0.84rem/1.2 inherit;
+  display: inline-flex;
+  align-items: center;
+  font: 600 13px/1 inherit;
   font-family: inherit;
   letter-spacing: -0.01em;
-  color: var(--sh-muted, #5b6670);
+  color: var(--ink2, #5b6670);
   cursor: pointer;
   white-space: nowrap;
   transition: color 0.22s ease;
 }
-.sh-region-btn:hover { color: var(--sh-ink, #1b1f23); }
-.sh-region-btn[aria-selected="true"] { color: #1d4ed8; }
-html[data-theme="dark"] .sh-region-btn[aria-selected="true"] { color: #9cc4ff; }
+.sh-region-btn:hover { color: var(--ink, #1b1f23); }
+.sh-region-btn[aria-selected="true"] { color: var(--ink, #1b1f23); font-weight: 700; }
 
 /* 2. Category bar. */
 .sh-catbar {
@@ -168,24 +170,21 @@ html[data-theme="dark"] .sh-cat-pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 38px;
-  padding: 8px 14px;
+  height: 32px;
+  padding: 0 13px;
   border-radius: 999px;
   font-family: inherit;
-  font-size: 0.84rem;
-  font-weight: 500;
-  line-height: 1.25;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
   letter-spacing: -0.01em;
-  color: var(--sh-muted, #5b6670);
+  color: var(--ink2, #5b6670);
   text-decoration: none;
   white-space: nowrap;
   transition: color 0.22s ease;
 }
-.sh-cat:hover { color: var(--sh-ink, #1b1f23); text-decoration: none; }
-.sh-cat.is-active { color: #1d4ed8; font-weight: 600; }
-html[data-theme="dark"] .sh-cat { color: #a8bacc; }
-html[data-theme="dark"] .sh-cat:hover { color: #eaf2fb; }
-html[data-theme="dark"] .sh-cat.is-active { color: #9cc4ff; }
+.sh-cat:hover { color: var(--ink, #1b1f23); text-decoration: none; }
+.sh-cat.is-active { color: var(--ink, #1b1f23); font-weight: 700; }
 
 /* Top Stories: solid red at all times, text slides vertically (no blink). */
 .sh-cat.is-lead {
@@ -224,8 +223,8 @@ html[data-theme="dark"] .sh-cat.is-active { color: #9cc4ff; }
 @media (max-width: 720px) {
   .sh-catnav { padding: 10px 0 0; }
   .sh-catnav-inner { padding-inline: var(--sh-page-pad-sm, 18px); }
-  .sh-cat { min-height: 44px; padding: 9px 13px; font-size: 0.82rem; }
-  .sh-region-btn { padding: 8px 16px; }
+  .sh-cat { height: 44px; padding: 0 14px; font-size: 13px; }
+  .sh-region-btn { height: 40px; padding: 0 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
