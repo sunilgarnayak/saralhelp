@@ -75,15 +75,7 @@ html[data-theme="dark"] .sh-feed {
 .shf-row {
   display: grid;
   gap: 18px;
-  align-items: stretch;
-}
-/* Hero/pair rows: let the single big card's media grow to match the stacked pair's height,
-   so the image absorbs the extra space instead of leaving a dead zone (object-fit: cover crops). */
-.shf-row-a > .shf-card, .shf-row-b > .shf-card { height: 100%; }
-.shf-row-a > .shf-card > .shf-media, .shf-row-b > .shf-card > .shf-media {
-  flex: 1 1 auto;
-  min-height: 180px;
-  aspect-ratio: auto;
+  align-items: start;
 }
 .shf-row + .shf-row { margin-top: 18px; }
 .shf-row-a { grid-template-columns: 1.08fr 0.92fr; }
@@ -124,10 +116,45 @@ html[data-theme="dark"] .sh-feed {
 .shf-r-short { aspect-ratio: 21 / 9; }
 .shf-r-mid { aspect-ratio: 16 / 9; }
 
-.shf-meta {
+/* pills overlaid on the media (mock: LIVE + category chip) */
+.shf-mov {
+  position: absolute;
+  top: 10px; left: 10px; right: 10px;
   display: flex;
   align-items: center;
   gap: 7px;
+  pointer-events: none;
+}
+.shf-mcat,
+.shf-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(9, 13, 20, 0.62);
+  color: #F4F6F9;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.shf-live { background: rgba(158, 17, 27, 0.9); border-color: rgba(255, 255, 255, 0.28); color: #FFFFFF; }
+.shf-live-dot { width: 6px; height: 6px; border-radius: 50%; background: #FFFFFF; animation: shf-pulse 1.8s ease-in-out infinite; }
+@keyframes shf-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.82); } }
+.shf-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--f-accent); flex: none; display: inline-block; }
+.shf-dot.gold { background: var(--f-haldi); }
+.shf-dot.green { background: #34d399; }
+.shf-dot.teal { background: #2dd4bf; }
+
+.shf-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 7px;
   margin-bottom: 8px;
   font-size: 10.5px;
   font-weight: 700;
@@ -148,6 +175,7 @@ html[data-theme="dark"] .sh-feed {
   color: var(--f-ink);
 }
 .shf-ttl a:hover { color: var(--f-accent); }
+.shf-card:not(.compact):not(.mini):not(.brief) .shf-ttl { font-size: 24px; }
 .shf-card.compact .shf-ttl { font-size: 18px; line-height: 1.26; margin-bottom: 6px; }
 .shf-sum {
   margin: 0 0 14px;
@@ -246,7 +274,9 @@ a.shf-tool:hover .shf-tool-arw { transform: translateX(3px); color: var(--f-acce
 .shf-card.mini .shf-media { width: 112px; height: 84px; margin-bottom: 0; flex-shrink: 0; }
 .shf-card.mini .shf-mbody { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .shf-card.mini .shf-meta { flex-wrap: nowrap; }
-.shf-card.mini .shf-meta > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shf-card.mini .shf-meta .shf-dot { display: none; }
+.shf-card.mini .shf-meta > :nth-last-child(-n+2) { display: none; }   /* drop the "· N min read" tail */
+.shf-card.mini .shf-meta > span:nth-child(2) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .shf-card.mini .shf-ttl { font-size: 15.5px; -webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* live-pulse brief card (text only) */
@@ -362,13 +392,7 @@ button.shf-day.has-more .shf-day-n::after { content: attr(data-n); font-size: 9.
   .shf-row-a, .shf-row-b { grid-template-columns: 1fr; }
   .shf-title { font-size: 22px; }
   .shf-solo .shf-card { max-width: none; }
-  /* single column: nothing to match height against, so restore the media's natural ratio */
-  .shf-row-a > .shf-card, .shf-row-b > .shf-card { height: auto; }
-  .shf-row-a > .shf-card > .shf-media, .shf-row-b > .shf-card > .shf-media {
-    flex: 0 0 auto;
-    aspect-ratio: 16 / 10;
-    min-height: 0;
-  }
+  .shf-card:not(.compact):not(.mini):not(.brief) .shf-ttl { font-size: 20px; }
 }
 @media (max-width: 480px) {
   .sh-feed { width: min(100% - 24px, 100%); margin-top: 18px; }
@@ -379,4 +403,5 @@ button.shf-day.has-more .shf-day-n::after { content: attr(data-n); font-size: 9.
 @media (prefers-reduced-motion: reduce) {
   .shf-card, a.shf-tool, .shf-tool-arw, .shf-nav-btn, .shf-toast { transition: none !important; }
   .shf-card:hover { transform: none; }
+  .shf-live-dot { animation: none; }
 }

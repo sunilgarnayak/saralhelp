@@ -59,6 +59,16 @@
   (anchor.parentNode || document.body).insertBefore(sec, anchor.nextSibling);
 
   // ---------- tool rows: real destinations only ----------
+  var DESK = {
+    'top-stories': 'News Desk', opinion: 'Editorial Board', 'india-civic': 'Civic Desk', politics: 'Parliament Desk',
+    'schemes-policy': 'Policy Desk', 'stock-market': 'Markets Desk', 'company-news': 'Business Desk',
+    'mf-insurance': 'Money Desk', 'finance-tax': 'Tax Desk', 'education-jobs': 'Education Desk', 'tech-cyber': 'Cyber Desk',
+    international: 'Foreign Desk', entertainment: 'Entertainment Desk', 'horoscope-panchang': 'Astro Desk',
+    'travel-weather': 'Weather Desk', sports: 'Sports Desk', economy: 'Economy Desk', 'geopolitics-conflict': 'Global Desk',
+    'us-americas': 'Americas Desk', 'asia-neighbourhood': 'Neighbourhood Desk', 'global-economy-markets': 'World Markets Desk',
+    'tech-ai': 'AI Desk', 'climate-science': 'Science Desk', 'global-sports': 'Sports Desk', 'culture-entertainment': 'Culture Desk',
+    'opinion-explainers': 'Explainers Desk'
+  };
   var TOOL = {
     'economy': { n: 'Finance desk explainers', u: '/finance/' },
     'stock-market': { n: 'Markets desk explainers', u: '/finance/' },
@@ -129,7 +139,7 @@
   var todayKey = '';
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
-  function wallIST() { return Date.now() + (330 + new Date().getTimezoneOffset()) * 60000; } // IST wall clock ms
+  function wallIST() { return Date.now() + 198e5; } // epoch shifted so getUTC* parts read the IST wall clock (fixed +05:30)
   function keyOf(wall) { var t = new Date(wall); return t.getUTCFullYear() + '-' + pad(t.getUTCMonth() + 1) + '-' + pad(t.getUTCDate()); }
   function wallFromLocal(dateStr) {  // WP local date 'YYYY-MM-DDTHH:mm:ss' -> IST wall ms
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(String(dateStr));
@@ -159,7 +169,7 @@
     var cb = Math.floor(Date.now() / 600000);   // 10-min bucket busts LiteSpeed's long cookieless REST cache; stays cached within the window
     var all = [];
     function page(n) {
-      return getJSON(api + '/posts?per_page=100&page=' + n + '&orderby=date&order=desc&_fields=id,link,title,excerpt,date,categories&cb=' + cb)
+      return getJSON(api + '/posts?per_page=100&page=' + n + '&orderby=date&order=desc&_fields=id,link,title,excerpt,content,date,categories&cb=' + cb)
         .catch(function () { return []; })
         .then(function (rs) {
           if (Array.isArray(rs)) all = all.concat(rs);
@@ -182,18 +192,25 @@
         items = posts.map(function (p) {
           var slugs = (p.categories || []).map(function (id) { return cats[id] ? cats[id].slug : ''; }).filter(Boolean);
           var names = (p.categories || []).map(function (id) { return cats[id] ? cats[id].name : ''; }).filter(Boolean);
-          var em = p._embedded && p._embedded['wp:featuredmedia'] && p._embedded['wp:featuredmedia'][0];
-          var sizes = em && em.media_details && em.media_details.sizes;
-          var pick = sizes && (sizes.medium_large || sizes.large || sizes.full);
           var wall = wallFromLocal(p.date);
+          var bullets = [];
+          try {
+            if (p.content && p.content.rendered) {
+              var cd = new DOMParser().parseFromString(p.content.rendered, 'text/html');
+              Array.prototype.forEach.call(cd.querySelectorAll('.shf-impact li'), function (li) {
+                var tx = li.textContent.replace(/\s+/g, ' ').trim();
+                if (tx) bullets.push(tx);
+              });
+            }
+          } catch (e) {}
           return {
             id: 'p' + p.id, url: p.link, title: plain(p.title && p.title.rendered),
-            summary: plain(p.excerpt && p.excerpt.rendered), bullets: [],
+            summary: plain(p.excerpt && p.excerpt.rendered), bullets: bullets,
             cats: slugs, catName: (slugs.map(function (s) { return catByName[s]; }).filter(Boolean)[0]) || names[0] || 'News',
             wall: wall,
             key: keyOf(wall),
-            img: (pick && pick.source_url) || '', art: ART_BY_SLUG[slugs[0]] || 'globe',
-            desk: '', sample: false
+            img: '', art: ART_BY_SLUG[slugs[0]] || 'globe',
+            desk: DESK[slugs[0]] || '', read: 3 + (p.id % 5), sample: false
           };
         });
       } else {
@@ -211,7 +228,7 @@
       return {
         id: s.id, url: '/news/', title: s.t, summary: s.s, bullets: s.b || [],
         cats: s.c, catName: catByName[s.c[0]] || s.c[0], wall: wall, key: keyOf(wall), img: '', art: s.a,
-        desk: s.desk, sample: true
+        desk: s.desk, read: 4, sample: true
       };
     });
   }
@@ -235,16 +252,21 @@
 
   // ---------- card builders (real DOM: REST titles never touch innerHTML) ----------
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function isFresh(story) { return story.key === todayKey && (wallIST() - story.wall) < 54e5; }
+  function dotCls(art) { return art === 'money' ? ' gold' : art === 'play' ? ' green' : art === 'civic' ? ' teal' : ''; }
   function metaRow(story) {
     var m = el('div', 'shf-meta');
+    var d = el('span', 'shf-dot' + dotCls(story.art));
     var c = el('span', null); c.textContent = story.catName;
     var s = el('span', 'meta-sep'); s.textContent = '\u00B7';
-    var t = el('span', 'meta-time'); t.textContent = timeLabel(story);
-    m.appendChild(c); m.appendChild(s); m.appendChild(t);
+    var dt = el('span', 'meta-time'); dt.textContent = story.key === todayKey ? 'Today' : fmtKey(story.key, true);
+    var s2 = el('span', 'meta-sep'); s2.textContent = '\u00B7';
+    var rd = el('span', 'meta-time'); rd.textContent = (story.read || 4) + ' min read';
+    m.appendChild(d); m.appendChild(c); m.appendChild(s); m.appendChild(dt); m.appendChild(s2); m.appendChild(rd);
     return m;
   }
-  function mediaEl(story, ratioCls) {
-    var media = el('div', 'shf-media ' + ratioCls);
+  function mediaEl(story, ratioCls, bare) {
+    var media = el('div', 'shf-media ' + (ratioCls || 'shf-r-tall'));
     if (story.img) {
       var img = document.createElement('img');
       img.alt = ''; img.decoding = 'async'; img.loading = 'lazy';
@@ -252,6 +274,19 @@
       media.appendChild(img);
     } else {
       media.innerHTML = ART[story.art] || ART.globe;
+    }
+    if (!bare) {
+      var ov = el('div', 'shf-mov');
+      if (isFresh(story)) {
+        var lv = el('span', 'shf-live');
+        lv.innerHTML = '<span class="shf-live-dot"></span>LIVE';
+        ov.appendChild(lv);
+      }
+      var cp = el('span', 'shf-mcat');
+      cp.innerHTML = '<span class="shf-dot' + dotCls(story.art) + '"></span>';
+      cp.appendChild(document.createTextNode(story.catName));
+      ov.appendChild(cp);
+      media.appendChild(ov);
     }
     return media;
   }
@@ -328,7 +363,7 @@
   }
   function cardMini(story) {
     var art = el('article', 'shf-card mini');
-    art.appendChild(mediaEl(story, 'shf-r-short'));
+    art.appendChild(mediaEl(story, 'shf-r-short', true));
     var body = el('div', 'shf-mbody');
     body.appendChild(metaRow(story));
     var h = el('h3', 'shf-ttl'); var a = el('a', 'shf-link'); a.href = story.url; a.textContent = story.title; h.appendChild(a);
@@ -430,6 +465,11 @@
     if (dayKeys.indexOf(todayKey) === -1) { dayKeys.unshift(todayKey); }
     if (dayKeys.indexOf(curDay) === -1) curDay = todayKey;
     var dayItems = f.filter(function (st) { return st.key === curDay; });
+    if (!dayItems.length && curDay === todayKey && dayKeys.length > 1) {
+      // Nothing published today yet (or before the first story of the day): show the newest day with stories.
+      for (var di = 0; di < dayKeys.length; di++) if (dayKeys[di] !== todayKey) { curDay = dayKeys[di]; break; }
+      dayItems = f.filter(function (st) { return st.key === curDay; });
+    }
     title.textContent = catByName[curCat] || curCat;
     dayTag.textContent = curDay === todayKey ? 'Today \u00B7 ' + fmtKey(todayKey, true) : fmtKey(curDay, false);
     count.textContent = dayItems.length ? dayItems.length + (dayItems.length === 1 ? ' story' : ' stories') : '';
