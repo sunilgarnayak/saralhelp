@@ -286,3 +286,11 @@ Append-only: add new decisions at the bottom with a stable ID. Supersede older e
 - **Why not red:** emergency reads from the word and the handset; a loud red plate fought the white active nav row directly beneath it.
 - **Deployed:** media/site/liquid-glass.v44.css = live v38 + this block (v39-v44 were successive refinements of the block; v44 is final).
 - **Verified:** 390 light/dark, 360 dark, 320 light, plus 1440 - chip 49x28, no horizontal overflow, 0 console errors, 0 failed requests, roll frames captured mid-transition with the digits clipped correctly inside the chip, focus ring visible and tight around the cluster.
+
+## 2026-12-18 - Masthead weather: "Full forecast" dialog
+- **Ask:** keep a "Full forecast" option on the weather card that opens a detail view (roughly what MSN shows) as a pop-up over a blurred background, not a new window.
+- **Files (new, self-contained):** `wp/masthead-forecast.js` + `wp/masthead-forecast.css`, live as `media/site/masthead-forecast.v1.js` / `.v1.css`, appended to snippet #29 after `plate-match`. The shared `masthead-widgets.*` files are untouched so concurrent bumps there cannot break it.
+- **Trigger:** a compact "Full forecast" pill in the card footer (reuses the card's `--shw-*` tokens); the day pills lose 8px and the card gains a footer, so the desktop plate goes 524 -> 546 and mobile stays 657. All six section pages still measure identically.
+- **Dialog:** native `<dialog>` + `::backdrop` blur(16px), 30px radius, max 680x86vh, internal scroll; sections = current conditions, 4 detail chips (rain/humidity/wind/US AQI), scrolling 24-hour strip, 10-day rows with a shared lo/hi temperature scale, sunrise/sunset/UV/gusts. Themes via `html[data-theme="dark"]`; Escape + backdrop click close and focus returns to the trigger.
+- **Data:** Open-Meteo forecast + air-quality API (no key, CORS *), 6-minute in-memory cache, WMO code -> label/icon map, city read from the weather card so the GPS switcher carries over.
+- **Namespace:** the prefix is `shwf-`. A first build used `shf-` and collided with the news feed block (`news-feed.v4.js` already owns `.shf-head/.shf-title/.shf-days/.shf-nav-btn/#shfTitle`), which broke the dialog and duplicated an id. Do not reuse `shf-`.

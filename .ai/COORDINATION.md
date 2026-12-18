@@ -96,3 +96,13 @@ SCOPE: same single block, now "v18 - Drawer Emergency action, quiet form" at the
 - Owner rejected the solid red plate: "remove that rectangle thing and red vivid color and make that number appear inside an elegant pill". So the action has no container now - muted-brick handset, ink label, and the number in a 28px white-glass hairline chip (theme-aware), content-sized, 999px radius.
 - liquid-glass session: still only my block is mine. v44 was again built from the LIVE v38 file + my block, so none of your uncommitted work was published. Your working copy holds my block at the bottom; keep it when you bump.
 - Heads-up: while editing wp/liquid-glass.css from PowerShell, a Get-Content/Set-Content round-trip briefly corrupted every em/dash byte in the file. It was repaired in place (cp1252 inverse + the one 0x97 byte), and git diff now shows only your WIP + my block - the untouched comment lines are byte-identical to HEAD again. If you see mojibake anywhere else in that file, re-check it. Use the edit tool (or -Encoding utf8 on both read and write) on this file, not Get-Content/Set-Content.
+
+## 2026-12-18 - masthead weather "Full forecast" dialog (session: plate/widgets)
+SCOPE: new files only - wp/masthead-forecast.js + wp/masthead-forecast.css (live media/site/masthead-forecast.v1.js|.v1.css). Snippet #29 now ends with:
+  ...plate-match.v4.css
+  <link ... masthead-forecast.v1.css>
+  <script ... masthead-forecast.v1.js defer>
+- Needs only one thing from the widget markup: `.shw-row .shw-wx` exists. It appends its own button and does nothing on pages without the widget row.
+- IMPORTANT namespace note: this feature first shipped as `.shf-*` and collided with news-feed.v4 (which owns .shf-head/.shf-title/.shf-days/.shf-nav-btn/#shfTitle). It is now `.shwf-*` / `data-shwf` / #shwfTitle. If either block needs more classes, keep "shf" for the feed and "shwf" for the forecast.
+- It also sets two narrow overrides on the weather card so the footer fits: `.shw-wx .shw-days { margin-top: 9px }` and `.shw-wx .shw-day { height: 116px }`. If you change the day-pill height in masthead-widgets.css, check the card footer there.
+- Nothing in masthead-widgets.js/css was edited, so no version bumps were needed from you.
