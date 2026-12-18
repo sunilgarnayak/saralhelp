@@ -421,27 +421,28 @@
   }
   function railCard(c, list) {
     var art = el('article', 'shf-card shf-rail');
+    var name = catByName[c.slug] || c.slug;
     var body = el('div', 'shf-rail-body');
     var idx = 0;
     var cnt = el('span', 'shf-rail-n');
     function fill() {
       body.innerHTML = '';
-      storyBody(body, list[idx]);
-      cnt.textContent = (catByName[c.slug] || c.slug) + ' \u00b7 ' + (idx + 1) + '/' + list.length;
+      var st = Object.assign({}, list[idx]); st.catName = name;   // pill says the desk, not "Top Stories"
+      storyBody(body, st);
+      cnt.textContent = (idx + 1) + '/' + list.length;
     }
     function step(d) {
       idx = (idx + d + list.length) % list.length;
       fill();
       art.classList.remove('shf-swap'); void art.offsetWidth; art.classList.add('shf-swap');
     }
-    var name = catByName[c.slug] || c.slug;
     var prev = el('button', 'shf-gbtn'); prev.type = 'button'; prev.innerHTML = CHEV_L; prev.setAttribute('aria-label', 'Previous story in ' + name);
     var next = el('button', 'shf-gbtn'); next.type = 'button'; next.innerHTML = CHEV_R; next.setAttribute('aria-label', 'Next story in ' + name);
     prev.addEventListener('click', function () { step(-1); });
     next.addEventListener('click', function () { step(1); });
-    var ctl = el('div', 'shf-rail-ctl');
-    ctl.appendChild(cnt); ctl.appendChild(prev); ctl.appendChild(next);
-    art.appendChild(body); art.appendChild(ctl);
+    var pg = el('div', 'shf-rail-pg');   // glass pager chip, top-right of the card
+    pg.appendChild(prev); pg.appendChild(cnt); pg.appendChild(next);
+    art.appendChild(body); art.appendChild(pg);
     fill();
     return art;
   }
