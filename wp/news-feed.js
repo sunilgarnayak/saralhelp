@@ -1,10 +1,9 @@
-/* SaralHelp News Feed \u2014 uneven Fluent 2 story grid under the category bar.
+/* SaralHelp News Feed \u2014 uniform 3-column story grid under the category bar.
    Served from R2 at https://saralhelp.com/media/site/news-feed.vN.js (immutable; bump version on every change).
-   Behaviour: Top Stories default; clicking a /category/ chip in the bar filters this feed IN PLACE (no page
-   change, state lives in the #feed/slug/date hash); the first page shows only today's stories, earlier days
-   get date-pill pagination. Data comes from WP REST; while the pipeline has published nothing the feed shows
-   clearly-labelled sample stories so the layout can be judged (shortcut: remove DEMO once real posts exist).
-   Replaces the old #arcStage ribbon on this page. Tool rows link ONLY to destinations that exist on the site. */
+   Behaviour: category chips filter IN PLACE (state lives in #feed/slug/p/n); 9 cards per page with numbered
+   circles, and the next page auto-appends as the scroll nears the bottom. The bar pins while scrolling down
+   and releases while scrolling up. Data comes from WP REST; on failure the feed shows clearly-labelled
+   sample stories so the layout can be judged (shortcut: remove DEMO once real posts exist). */
 (function () {
   'use strict';
   var mast = document.querySelector('.sh-masthead');
@@ -13,7 +12,7 @@
   var stage = document.getElementById('arcStage');
   var api = (stage && stage.getAttribute('data-api')) || '/wp-json/wp/v2';
   api = api.replace(/\/+$/, '');
-  // The feed supersedes the arc ribbon: drop its nodes so news-masthead.js paints into nothing.
+  // The feed supersedes the old #arcStage ribbon on this page: drop its nodes so nothing paints into them.
   var arcCtrl = document.getElementById('arcCtrl');
   if (stage) stage.parentNode.removeChild(stage);
   if (arcCtrl) arcCtrl.parentNode.removeChild(arcCtrl);
@@ -25,26 +24,36 @@
   sec.setAttribute('aria-label', 'News feed');
 
   sec.innerHTML =
-    '<div id="shfGrid" class="shf-grid3" role="feed" aria-busy="true"></div>' +
+    '<div id="shfGrid" class="shf-grid3" role="feed" aria-busy="true" aria-label="News stories"></div>' +
     '<div class="shf-pages" id="shfPages" hidden></div>' +
     '<div class="shf-sentinel" id="shfSent"></div>' +
-    '<div class="shf-sr" role="status" aria-live="polite" id="shfSr"></div>';
+    '<div class="shf-sr" role="status" aria-live="polite" id="shfSr"></div>' +
+    '<div id="shfCatsWrap" hidden>' +
+    '<h2 class="shf-cats-h">By category &mdash; latest in every desk</h2>' +
+    '<div class="shf-grid3" id="shfCats" aria-label="Latest story in each category"></div>' +
+    '</div>';
 
   var $ = function (id) { return sec.querySelector("#" + id); };   // sec may still be detached at ref time
   var grid = $('shfGrid'), pages = $('shfPages'), sent = $('shfSent'), sr = $('shfSr');
+  var catsWrap = $('shfCatsWrap'), catsGrid = $('shfCats');
   var CHEV_L = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>';
   var CHEV_R = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>';
 
-  // ---------- categories from the live catbar (never invents chips) ----------
+  // ---------- categories from the live catbar (rebuilt on region switch; never invents chips) ----------
   var catByName = {};
   var chips = [];
-  Array.prototype.forEach.call(document.querySelectorAll('.sh-catnav a[href*="/category/"]'), function (a) {
-    var m = a.getAttribute('href').match(/category\/([a-z0-9-]+)/);
-    if (!m || catByName[m[1]]) return;
-    // aria-label, not textContent: the chip holds a marquee ticker with the label twice.
-    catByName[m[1]] = (a.getAttribute("aria-label") || a.textContent).trim();
-    chips.push({ slug: m[1], el: a });
-  });
+  function collectChips() {
+    chips = [];
+    Array.prototype.forEach.call(document.querySelectorAll('.sh-catnav a[href*="/category/"]'), function (a) {
+      var m = a.getAttribute('href').match(/category\/([a-z0-9-]+)/);
+      if (!m) return;
+      // aria-label, not textContent: the chip holds a marquee ticker with the label twice.
+      if (!catByName[m[1]]) catByName[m[1]] = (a.getAttribute("aria-label") || a.textContent).trim();
+      for (var i = 0; i < chips.length; i++) if (chips[i].slug === m[1]) return;
+      chips.push({ slug: m[1], el: a });
+    });
+  }
+  collectChips();
   if (!chips.length) return;   // page without a category bar: nothing to filter
   (anchor.parentNode || document.body).insertBefore(sec, anchor.nextSibling);
 
@@ -138,7 +147,7 @@
     var cb = Math.floor(Date.now() / 600000);   // 10-min bucket busts LiteSpeed's long cookieless REST cache; stays cached within the window
     var all = [];
     function page(n) {
-      return getJSON(api + '/posts?per_page=100&page=' + n + '&orderby=date&order=desc&_fields=id,link,title,excerpt,content,date,categories&cb=' + cb)
+      return getJSON(api + '/posts?per_page=100&page=' + n + '&orderby=date&order=desc&_fields=id,link,title,excerpt,date,categories&cb=' + cb)
         .catch(function () { return []; })
         .then(function (rs) {
           if (Array.isArray(rs)) all = all.concat(rs);
@@ -162,19 +171,9 @@
           var slugs = (p.categories || []).map(function (id) { return cats[id] ? cats[id].slug : ''; }).filter(Boolean);
           var names = (p.categories || []).map(function (id) { return cats[id] ? cats[id].name : ''; }).filter(Boolean);
           var wall = wallFromLocal(p.date);
-          var bullets = [];
-          try {
-            if (p.content && p.content.rendered) {
-              var cd = new DOMParser().parseFromString(p.content.rendered, 'text/html');
-              Array.prototype.forEach.call(cd.querySelectorAll('.shf-impact li'), function (li) {
-                var tx = li.textContent.replace(/\s+/g, ' ').trim();
-                if (tx) bullets.push(tx);
-              });
-            }
-          } catch (e) {}
           return {
             id: 'p' + p.id, url: p.link, title: plain(p.title && p.title.rendered),
-            summary: plain(p.excerpt && p.excerpt.rendered), bullets: bullets,
+            summary: plain(p.excerpt && p.excerpt.rendered), bullets: [],
             cats: slugs, catName: (slugs.map(function (s) { return catByName[s]; }).filter(Boolean)[0]) || names[0] || 'News',
             wall: wall,
             key: keyOf(wall),
@@ -298,9 +297,9 @@
     return art;
   }
 
-  // ---------- pagination: numbered circles + auto-load next page on scroll ----------
+  // ---------- pagination: numbered circles + auto-append next page near the bottom ----------
   var PAGE = 9;
-  var curPage = 1, totalPages = 1;
+  var curPage = 1, totalPages = 1, viewStart = 1;   // viewStart = first page currently shown (deep links show one page only)
 
   function filtered(slug) {
     return items.filter(function (st) { return st.cats.indexOf(slug) > -1; });
@@ -309,17 +308,21 @@
     var f = filtered(curCat);
     var upto = Math.min(curPage * PAGE, f.length);
     if (append) {
-      var from = grid.querySelectorAll('.shf-card').length;
-      for (var i = from; i < upto; i++) grid.appendChild(card(f[i]));
+      for (var i = Math.min((curPage - 1) * PAGE, f.length); i < upto; i++) grid.appendChild(card(f[i]));
     } else {
       grid.innerHTML = '';
-      if (!f.length) {
+      if (!upto) {
         var e = el('div', 'shf-empty');
         var b = el('b'); b.textContent = (catByName[curCat] || curCat) + ' \u2014 no stories filed here yet.';
         var s = el('span'); s.textContent = 'Pick another category above; new stories publish through the day.';
         e.appendChild(b); e.appendChild(s); grid.appendChild(e);
       }
-      for (var j = 0; j < upto; j++) grid.appendChild(card(f[j]));
+      for (var j = (viewStart - 1) * PAGE; j < upto; j++) grid.appendChild(card(f[j]));
+    }
+    if (sample && !document.getElementById('shfSampleNote')) {
+      var note = el('div', 'shf-sample-note');
+      note.textContent = 'Sample stories \u2014 placeholder content while the newsroom pipeline is empty. Published posts replace these automatically.';
+      sec.insertBefore(note, grid);
     }
     grid.setAttribute('aria-busy', 'false');
     renderPages();
@@ -333,6 +336,7 @@
     return out;
   }
   function renderPages() {
+    var hadFocus = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('shf-pg') ? document.activeElement.textContent.trim() : '';
     pages.innerHTML = '';
     if (totalPages <= 1) { pages.hidden = true; return; }
     pages.hidden = false;
@@ -352,6 +356,10 @@
     nx.setAttribute('aria-label', 'Next page'); nx.disabled = curPage >= totalPages;
     nx.addEventListener('click', function () { goPage(curPage + 1); });
     pages.appendChild(nx);
+    if (hadFocus) {   // keep keyboard focus on the pager across repaints
+      var again = Array.prototype.filter.call(pages.querySelectorAll('.shf-pg'), function (x) { return x.textContent.trim() === hadFocus; })[0] || pages.querySelector('.shf-pg');
+      if (again) again.focus();
+    }
   }
   function feedTop() {   // grid top just under the sticky header + category bar
     var nav = document.querySelector('.sh-catnav');
@@ -362,36 +370,58 @@
   var lastJump = 0;
   function goPage(n) {
     if (n < 1 || n > totalPages || n === curPage) return;
-    var growing = n === curPage + 1;
-    curPage = n;
-    paint(growing);
+    viewStart = curPage = n;   // a page click shows that page; scrolling down then appends the next ones
+    paint(false);
     lastJump = Date.now();
     navMode = 'push'; syncHash();
     sr.textContent = 'Page ' + curPage + ' of ' + totalPages + ': ' + (catByName[curCat] || curCat) + '.';
-    if (!growing || scrollY < feedTop() - 60) window.scrollTo({ top: feedTop(), behavior: 'smooth' });
+    window.scrollTo({ top: feedTop(), behavior: 'smooth' });
+  }
+  function checkSentinel() {
+    if (curPage >= totalPages) return;
+    if (sent.getBoundingClientRect().top > window.innerHeight + 800) return;   // same preload distance as rootMargin
+    if (Date.now() - lastJump <= 1500) return;   // just jumped: the next scroll/observer event retries
+    curPage++;
+    paint(true);
+    syncHash();
+    setTimeout(checkSentinel, 400);   // tall viewports: keep loading while the sentinel stays in view
   }
   if (window.IntersectionObserver) {
     new IntersectionObserver(function (es) {
-      if (es.some(function (e) { return e.isIntersecting; }) && curPage < totalPages && Date.now() - lastJump > 1500) {
-        curPage++;
-        paint(true);
-        syncHash();
-      }
-    }, { rootMargin: '800px 0px 0px 0px' }).observe(sent);
+      if (es.some(function (e) { return e.isIntersecting; })) checkSentinel();
+    }, { rootMargin: '0px 0px 800px 0px' }).observe(sent);
   }
+  // the sentinel stays "intersecting" across appends, so the observer alone can miss pages — scroll events re-check
+  window.addEventListener('scroll', checkSentinel, { passive: true });
 
   function render() {
     var f = filtered(curCat);
     totalPages = Math.max(1, Math.ceil(f.length / PAGE));
     if (curPage > totalPages) curPage = totalPages;
+    viewStart = curPage;
+    lastJump = Date.now();   // stop the observer instantly re-appending after a category switch / popstate
     paint(false);
     syncHash();
+  }
+
+  // ---------- "By category": one latest card per category, under the Top Stories feed ----------
+  function renderCats() {
+    if (!items.length) return;
+    catsGrid.innerHTML = '';
+    var n = 0;
+    chips.forEach(function (c) {
+      if (c.slug === 'top-stories') return;
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].cats.indexOf(c.slug) > -1) { catsGrid.appendChild(card(items[i])); n++; break; }
+      }
+    });
+    catsWrap.hidden = !n;
   }
   function syncChips() {
     chips.forEach(function (c) {
       var on = c.slug === curCat;
       c.el.classList.toggle('is-active', on);
-      if (on) c.el.setAttribute('aria-current', 'page'); else c.el.removeAttribute('aria-current');
+      if (on) c.el.setAttribute('aria-current', 'true'); else c.el.removeAttribute('aria-current');
     });
     if (window.dispatchEvent) window.dispatchEvent(new Event('resize'));   // let the catbar pill retarget
   }
@@ -418,7 +448,8 @@
     booted = true; navMode = 'replace';
   }
   window.addEventListener('popstate', function () {
-    if (hashRoute()) { syncChips(); render(); }
+    if (hashRoute()) { syncChips(); render(); return; }
+    curCat = chips[0].slug; curPage = 1; syncChips(); render();   // back to a plain /news/ URL: reset the feed too
   });
 
   // ---------- bookmarks + share ----------
@@ -437,7 +468,7 @@
     var tmp = el('textarea'); tmp.value = u + ' \u2014 ' + story.title;
     tmp.style.position = 'fixed'; tmp.style.opacity = '0';
     document.body.appendChild(tmp); tmp.select();
-    try { document.execCommand('copy'); toast('Link copied to clipboard'); } catch (e) { toast('Copy this link: ' + u.slice(0, 32) + '...'); }
+    try { if (document.execCommand('copy')) toast('Link copied to clipboard'); else toast('Copy this link: ' + u.slice(0, 32) + '...'); } catch (e) { toast('Copy this link: ' + u.slice(0, 32) + '...'); }
     document.body.removeChild(tmp);
   }
   var toastTimer = null;
@@ -454,13 +485,17 @@
 
   // ---------- category bar: pinned while scrolling down, released while scrolling up (user scrolls only) ----------
   var lastY = window.scrollY, userIntent = 0;
-  ['wheel', 'touchmove', 'keydown'].forEach(function (ev) {
-    window.addEventListener(ev, function () { userIntent = Date.now(); }, { passive: true });
+  function markIntent() { userIntent = Date.now(); }
+  ['wheel', 'touchmove', 'touchend'].forEach(function (ev) {   // touchend keeps momentum scrolling counted
+    window.addEventListener(ev, markIntent, { passive: true });
+  });
+  window.addEventListener('keydown', function (e) {           // only page-scroll keys, not typing in search
+    if (/^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| |Spacebar)$/.test(e.key)) markIntent();
   });
   window.addEventListener('scroll', function () {
     var y = window.scrollY;
     // programmatic jumps (pagination, chip clicks) keep the bar pinned
-    if (Date.now() - lastJump < 1400 || Date.now() - userIntent > 250) {
+    if (Date.now() - lastJump < 1400 || Date.now() - userIntent > 900) {
       lastY = y;
       if (y > 140) document.body.classList.remove('shf-scr-up');
       return;
@@ -472,10 +507,16 @@
 
   // ---------- chip interception: category chips filter in place, no navigation ----------
   document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('.sh-catnav button')) {
+      // India/International switch rebuilds the bar: re-collect chips so filtering stays in place
+      setTimeout(function () { collectChips(); syncChips(); renderCats(); }, 80);
+    }
     var a = e.target.closest && e.target.closest('.sh-catnav a[href*="/category/"]');
     if (!a) return;
     var m = a.getAttribute('href').match(/category\/([a-z0-9-]+)/);
-    if (!m || !catByName[m[1]]) return;   // unknown category: let the real link navigate
+    if (!m) return;
+    if (!catByName[m[1]]) collectChips();          // region switch may have rebuilt the bar since boot
+    if (!catByName[m[1]]) return;                  // still unknown: let the real link navigate
     e.preventDefault();
     setCat(m[1], true);
   });
@@ -488,7 +529,7 @@
 
   // ---------- boot ----------
   todayKey = keyOf(wallIST());
-  function boot() { hashRoute(); syncChips(); render(); }
+  function boot() { hashRoute(); syncChips(); render(); renderCats(); }
   load().then(boot).catch(function () {
     sample = true;
     items = buildDemo();

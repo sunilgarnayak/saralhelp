@@ -174,7 +174,7 @@ html[data-theme="dark"] .sh-feed {
   padding-bottom: 1px;
 }
 .shf-card .shf-sum { margin-bottom: 11px; }
-.shf-desk { font-size: 11.5px; font-weight: 500; color: var(--f-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shf-desk { flex: 1; min-width: 0; font-size: 11.5px; font-weight: 500; color: var(--f-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .shf-acts { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
 .shf-ibtn {
   width: 28px; height: 28px;
@@ -222,6 +222,20 @@ html[data-theme="dark"] .shf-pg[aria-current="page"] { color: #07121E; }
 .shf-pdots { min-width: 20px; text-align: center; color: var(--f-muted); font-size: 14px; }
 .shf-pages[hidden] { display: none; }
 .shf-sentinel { height: 1px; }
+
+/* REST failed / empty site: label the demo content so it never reads as real news */
+.shf-sample-note {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--f-haldi-soft);
+  color: var(--f-haldi);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* "By category" digest under the feed */
+.shf-cats-h { margin: 30px 0 14px; font-family: var(--f-serif); font-size: 21px; font-weight: 700; color: var(--f-ink); }
 
 /* category bar: sticky on scroll-down only; released back into flow while scrolling up */
 body.shf-scr-up .sh-catnav { position: relative; top: auto; }
@@ -285,6 +299,22 @@ body.shf-scr-up .sh-catnav { position: relative; top: auto; }
   .shf-sum { min-height: 0; }
   .shf-pages { gap: 5px; margin-top: 20px; }
   .shf-pg, .shf-pnav { min-width: 34px; height: 34px; }
+}
+
+/* dark theme: keep card + media edges readable against the dark page */
+html[data-theme="dark"] .shf-card { border-color: rgba(255, 255, 255, 0.12); }
+html[data-theme="dark"] .shf-media { border-color: rgba(255, 255, 255, 0.16); }
+
+/* dark theme: WP query-loop block titles (homepage news list) inherit the theme's ink-black link */
+html[data-theme="dark"] h2.wp-block-post-title > a { color: #F2F7FC; }
+html[data-theme="dark"] h2.wp-block-post-title > a:hover { color: #5B9BFF; }
+
+/* break the same-art-on-every-card look: rotate hue across the 3 columns */
+.shf-card:nth-child(3n+2) .shf-media svg { filter: hue-rotate(35deg) saturate(1.1); }
+.shf-card:nth-child(3n) .shf-media svg { filter: hue-rotate(-30deg) saturate(1.15); }
+
+@media (pointer: coarse) {
+  .shf-ibtn { width: 36px; height: 36px; }   /* mock chrome 30px, raised for touch */
 }
 
 @media (prefers-reduced-motion: reduce) {
