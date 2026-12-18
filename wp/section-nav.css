@@ -1,0 +1,241 @@
+﻿/* SaralHelp section nav - liquid glass category bar under the masthead (+ India | International on /news/).
+   Served from R2 at https://saralhelp.com/media/site/section-nav.v8.css (immutable; bump the version on every change).
+   Only real destinations: each section's own /category/ pages and on-page anchors that exist. */
+
+/* Sticky lives on the nav, not the bar: sticky is bounded by its parent box, and the bar's
+   parent is only one bar tall. The nav's parent (.entry-content) spans the whole page. */
+.sh-catnav {
+  position: sticky;
+  top: var(--sh-header-h, 82px);
+  z-index: 40;
+  width: 100%;
+  /* WP's constrained layout caps injected children at the 640px reading column. */
+  max-width: none !important;
+  margin-inline: 0 !important;
+  box-sizing: border-box;
+  padding: 8px 0 0;
+  font-family: var(--wp--preset--font-family--inter, var(--ui, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif));
+}
+.sh-catnav-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: var(--sh-page-max, 1200px);
+  margin-inline: auto;
+  box-sizing: border-box;
+  padding-inline: var(--sh-page-pad, 40px);
+}
+
+/* Glass capsule shared by the switch and the bar. */
+.sh-catnav .sh-glass {
+  box-sizing: border-box;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.74) 55%, rgba(242, 249, 255, 0.8) 100%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  box-shadow:
+    0 16px 38px -14px rgba(15, 23, 42, 0.16),
+    0 4px 12px -6px rgba(11, 92, 138, 0.1),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -1.5px 3px rgba(15, 23, 42, 0.05);
+}
+html[data-theme="dark"] .sh-catnav .sh-glass {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: linear-gradient(135deg, rgba(30, 46, 66, 0.88) 0%, rgba(18, 30, 44, 0.78) 55%, rgba(23, 41, 60, 0.82) 100%);
+  box-shadow:
+    0 16px 38px -14px rgba(0, 0, 0, 0.55),
+    0 4px 12px -6px rgba(0, 0, 0, 0.4),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.14),
+    inset 0 -1.5px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* 1. India | International - plain text sliding switch (news only). */
+.sh-region {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+  flex: 0 0 auto;
+}
+.sh-region-pill {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  height: calc(100% - 8px);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(241, 245, 249, 0.9) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 6px 16px -4px rgba(15, 23, 42, 0.16), inset 0 1px 0.5px #fff;
+  pointer-events: none;
+  z-index: 0;
+  transition: transform 0.46s cubic-bezier(0.34, 1.48, 0.64, 1), width 0.38s cubic-bezier(0.34, 1.32, 0.64, 1);
+}
+html[data-theme="dark"] .sh-region-pill {
+  background: linear-gradient(180deg, rgba(60, 82, 106, 0.96) 0%, rgba(40, 58, 78, 0.92) 100%);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.5), inset 0 1px 0.5px rgba(255, 255, 255, 0.18);
+}
+.sh-region-btn {
+  position: relative;
+  z-index: 1;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font: 600 0.84rem/1.2 inherit;
+  font-family: inherit;
+  letter-spacing: -0.01em;
+  color: var(--sh-muted, #5b6670);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.22s ease;
+}
+.sh-region-btn:hover { color: var(--sh-ink, #1b1f23); }
+.sh-region-btn[aria-selected="true"] { color: #1d4ed8; }
+html[data-theme="dark"] .sh-region-btn[aria-selected="true"] { color: #9cc4ff; }
+
+/* 2. Category bar. */
+.sh-catbar {
+  position: relative;
+  width: 100%;
+  padding: 4px;
+  overflow: hidden;
+  isolation: isolate;
+}
+.sh-catbar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(220px circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.5), transparent 68%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sh-catbar:hover::after { opacity: 1; }
+}
+.sh-track {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 1px;
+}
+.sh-track::-webkit-scrollbar { display: none; }
+.sh-track > * { flex: 0 0 auto; }
+/* Few enough categories to fit: centre them so a short bar does not hang left. */
+.sh-track:not(.has-overflow) { justify-content: center; }
+/* More categories than fit: the edge fade is set from JS so the first chip stays crisp at rest
+   and the fade only appears on the side that actually has more content. */
+.sh-track.has-overflow { -webkit-mask-image: none; mask-image: none; }
+
+.sh-cat-pill {
+  position: absolute;
+  top: 1px;
+  left: 0;
+  height: calc(100% - 2px);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(241, 245, 249, 0.9) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 6px 16px -4px rgba(15, 23, 42, 0.16), inset 0 1px 0.5px #fff;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition: transform 0.48s cubic-bezier(0.34, 1.44, 0.64, 1), width 0.4s cubic-bezier(0.34, 1.32, 0.64, 1), opacity 0.18s ease;
+}
+.sh-cat-pill.is-on { opacity: 1; }
+html[data-theme="dark"] .sh-cat-pill {
+  background: linear-gradient(180deg, rgba(60, 82, 106, 0.96) 0%, rgba(40, 58, 78, 0.92) 100%);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.5), inset 0 1px 0.5px rgba(255, 255, 255, 0.18);
+}
+
+.sh-cat {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--sh-muted, #5b6670);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.22s ease;
+}
+.sh-cat:hover { color: var(--sh-ink, #1b1f23); text-decoration: none; }
+.sh-cat.is-active { color: #1d4ed8; font-weight: 600; }
+html[data-theme="dark"] .sh-cat { color: #a8bacc; }
+html[data-theme="dark"] .sh-cat:hover { color: #eaf2fb; }
+html[data-theme="dark"] .sh-cat.is-active { color: #9cc4ff; }
+
+/* Top Stories: solid red at all times, text slides vertically (no blink). */
+.sh-cat.is-lead {
+  color: #fff;
+  font-weight: 600;
+  background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+  border: 1px solid rgba(254, 202, 202, 0.72);
+  box-shadow: 0 4px 14px -2px rgba(220, 38, 38, 0.42), inset 0 1px 0.5px rgba(255, 255, 255, 0.4);
+}
+.sh-cat.is-lead:hover,
+.sh-cat.is-lead.is-active { color: #fff; }
+.sh-ticker { display: inline-block; height: 1.25em; line-height: 1.25em; overflow: hidden; vertical-align: middle; }
+.sh-ticker-track {
+  display: flex;
+  flex-direction: column;
+  animation: shTopStoriesSlideY 3.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+.sh-ticker-track > span { display: block; height: 1.25em; line-height: 1.25em; white-space: nowrap; }
+@keyframes shTopStoriesSlideY {
+  0%, 28% { transform: translateY(0); }
+  45%, 78% { transform: translateY(-50%); }
+  95%, 100% { transform: translateY(0); }
+}
+
+/* Focus: an inset ring, so the track's overflow never clips it. */
+.sh-catnav :is(.sh-cat, .sh-region-btn):focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--sh-accent, #0b5c8a);
+}
+
+/* Anchor targets land below the sticky header + bar (JS sets the real offset). */
+:root { --sh-cat-offset: calc(var(--sh-header-h, 82px) + 84px); }
+#exams-results, #courses-admissions, #jobs-skills,
+#rail-guide, #road-costs, #trip-checklist { scroll-margin-top: var(--sh-cat-offset); }
+
+@media (max-width: 720px) {
+  .sh-catnav { padding: 10px 0 0; }
+  .sh-catnav-inner { padding-inline: var(--sh-page-pad-sm, 18px); }
+  .sh-cat { min-height: 44px; padding: 9px 13px; font-size: 0.82rem; }
+  .sh-region-btn { padding: 8px 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sh-catnav *,
+  .sh-catnav *::before,
+  .sh-catnav *::after { transition-duration: 1ms !important; animation: none !important; scroll-behavior: auto !important; }
+}
+
+/* No GPU / no backdrop support: solid tint so text stays legible. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .sh-catnav .sh-glass { background: rgba(255, 255, 255, 0.94); }
+  html[data-theme="dark"] .sh-catnav .sh-glass { background: rgba(18, 30, 44, 0.94); }
+}

@@ -1,0 +1,204 @@
+/* SaralHelp section nav — builds the liquid glass category bar under the masthead.
+   Served from R2 at https://saralhelp.com/media/site/section-nav.v1.js (immutable; bump the version on every change).
+   Only real destinations: a section's own /category/ pages and on-page anchors that exist on that page. */
+(function () {
+  var C = function (t, h) { return { t: t, h: h }; };
+  var TOP = C('Top Stories', '/category/top-stories/');
+  TOP.lead = true;
+
+  var INDIA = [TOP,
+    C('India & Civic', '/category/india-civic/'), C('Politics', '/category/politics/'),
+    C('Economy', '/category/economy/'), C('Schemes & Policy', '/category/schemes-policy/'),
+    C('Stock Market', '/category/stock-market/'), C('Company News', '/category/company-news/'),
+    C('Mutual Funds & Insurance', '/category/mf-insurance/'), C('Personal Finance & Tax', '/category/finance-tax/'),
+    C('Education & Jobs', '/category/education-jobs/'), C('Tech & Cyber Safety', '/category/tech-cyber/'),
+    C('Celebrity & Entertainment', '/category/entertainment/'), C('Sports', '/category/sports/'),
+    C('Horoscope & Panchang', '/category/horoscope-panchang/'), C('Travel & Weather', '/category/travel-weather/'),
+    C('Opinion & Editorial', '/category/opinion/')];
+
+  var PAGES = {
+    '/news/': { regions: { India: INDIA, International: [TOP, C('International', '/category/international/')] } },
+    '/finance/': { items: [C('Economy', '/category/economy/'), C('Stock Market', '/category/stock-market/'),
+      C('Company News', '/category/company-news/'), C('Mutual Funds & Insurance', '/category/mf-insurance/'),
+      C('Personal Finance & Tax', '/category/finance-tax/')] },
+    '/local/': { items: [C('India & Civic', '/category/india-civic/'), C('Travel & Weather', '/category/travel-weather/')] },
+    '/schemes/': { items: [C('Schemes & Policy', '/category/schemes-policy/'), C('India & Civic', '/category/india-civic/'),
+      C('Politics', '/category/politics/'), C('Economy', '/category/economy/')] },
+    '/education/': { items: [C('Education & Jobs', '/category/education-jobs/'), C('Schemes', '/schemes/'), C('News', '/news/')] },
+    '/travel/': { items: [C('Travel & Weather', '/category/travel-weather/'), C('Rail Guide', '#rail-guide'),
+      C('Road Costs', '#road-costs'), C('Trip Checklist', '#trip-checklist')] }
+  };
+
+  var path = location.pathname.replace(/index\.php$/, '');
+  if (path.slice(-1) !== '/') path += '/';
+  var cfg = PAGES[path];
+  var masthead = document.querySelector('.sh-masthead');
+  if (!cfg || !masthead) return;
+
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function set(el, attr, val) { if (el) el.style[attr] = val; }
+
+  function item(a) {
+    var el = document.createElement('a');
+    el.className = 'sh-cat' + (a.lead ? ' is-lead' : '');
+    el.href = a.h;
+    if (a.lead) {
+      el.setAttribute('aria-label', a.t);
+      el.innerHTML = '<span class="sh-ticker" aria-hidden="true"><span class="sh-ticker-track"><span>' + a.t +
+        '</span><span>' + a.t + '</span></span></span>';
+    } else {
+      el.textContent = a.t;
+    }
+    if (a.h.charAt(0) !== '#' && a.h === path) { el.classList.add('is-active'); el.setAttribute('aria-current', 'page'); }
+    return el;
+  }
+
+  var nav = document.createElement('div');
+  /* alignfull: WP constrains non-aligned children to its 640px reading column. */
+  nav.className = 'sh-catnav alignfull';
+  var inner = document.createElement('div');
+  inner.className = 'sh-catnav-inner';
+  nav.appendChild(inner);
+
+  // Region switch (news only): plain-text India | International, sliding pill.
+  var region = null, regionPill = null, regionBtns = [], current = 'India';
+  if (cfg.regions) {
+    current = Object.keys(cfg.regions)[0];
+    region = document.createElement('div');
+    region.className = 'sh-region sh-glass';
+    region.setAttribute('role', 'tablist');
+    region.setAttribute('aria-label', 'News region');
+    regionPill = document.createElement('div');
+    regionPill.className = 'sh-region-pill';
+    regionPill.setAttribute('aria-hidden', 'true');
+    region.appendChild(regionPill);
+    Object.keys(cfg.regions).forEach(function (name, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sh-region-btn';
+      b.textContent = name;
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+      b.addEventListener('click', function () { pickRegion(name); });
+      region.appendChild(b);
+      regionBtns.push(b);
+    });
+    region.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      var i = regionBtns.indexOf(document.activeElement);
+      var next = regionBtns[(i + (e.key === 'ArrowRight' ? 1 : regionBtns.length - 1)) % regionBtns.length];
+      next.focus();
+      pickRegion(next.textContent);
+    });
+    inner.appendChild(region);
+  }
+
+  var bar = document.createElement('div');
+  bar.className = 'sh-catbar sh-glass';
+  var track = document.createElement('nav');
+  track.className = 'sh-track';
+  track.setAttribute('aria-label', (path === '/news/' ? 'News' : path.replace(/\//g, ' ').trim()) + ' categories');
+  var catPill = document.createElement('div');
+  catPill.className = 'sh-cat-pill';
+  catPill.setAttribute('aria-hidden', 'true');
+  track.appendChild(catPill);
+  bar.appendChild(track);
+  inner.appendChild(bar);
+
+  function placeRegion() {
+    var b = regionBtns[current === 'India' ? 0 : 1];
+    if (!b || !regionPill) return;
+    set(regionPill, 'width', b.offsetWidth + 'px');
+    set(regionPill, 'transform', 'translateX(' + (b.offsetLeft - 4) + 'px)');
+  }
+
+  function placePill(a) {
+    if (!a || a.classList.contains('is-lead')) { catPill.classList.remove('is-on'); return; }
+    set(catPill, 'width', a.offsetWidth + 'px');
+    set(catPill, 'transform', 'translateX(' + (a.offsetLeft - track.scrollLeft - 1) + 'px)');
+    catPill.classList.add('is-on');
+  }
+
+  function activeCat() { return track.querySelector('.sh-cat.is-active'); }
+
+  function edgeFade() {
+    var ov = track.scrollWidth > track.clientWidth + 2;
+    track.classList.toggle('has-overflow', ov);
+    if (!ov) { track.style.maskImage = ''; track.style.webkitMaskImage = ''; return; }
+    var l = track.scrollLeft > 2;
+    var r = track.scrollLeft + track.clientWidth < track.scrollWidth - 2;
+    var g = 'linear-gradient(90deg,' + (l ? 'transparent 0,#000 20px' : '#000 0') + ',' +
+      (r ? '#000 calc(100% - 24px),transparent 100%' : '#000 100%') + ')';
+    track.style.maskImage = g;
+    track.style.webkitMaskImage = g;
+  }
+
+  function render() {
+    track.querySelectorAll('.sh-cat').forEach(function (el) { el.remove(); });
+    (cfg.regions ? cfg.regions[current] : cfg.items).forEach(function (a) {
+      var el = item(a);
+      el.addEventListener('mouseenter', function () { placePill(el); });
+      el.addEventListener('focus', function () { placePill(el); });
+      el.addEventListener('click', function (e) {
+        if (a.h.charAt(0) !== '#') return;
+        var target = document.getElementById(a.h.slice(1));
+        if (!target) return;
+        e.preventDefault();
+        target.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' });
+      });
+      track.appendChild(el);
+    });
+    track.addEventListener('mouseleave', function () { placePill(activeCat()); });
+    track.addEventListener('focusout', function () { placePill(activeCat()); });
+    track.scrollLeft = 0;
+    requestAnimationFrame(function () { placePill(activeCat()); edgeFade(); });
+  }
+
+  function pickRegion(name) {
+    current = name;
+    regionBtns.forEach(function (b) {
+      var on = b.textContent === name;
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    placeRegion();
+    render();
+  }
+
+  // Sticky nav sits just under the sticky site header; both heights vary by breakpoint
+  // and the header can shrink once scrolled, so this re-measures on scroll too.
+  // The anchor offset needs the nav's own height, or a jump hides its heading.
+  function setVar(name, val) {
+    if (document.documentElement.style.getPropertyValue(name) !== val) document.documentElement.style.setProperty(name, val);
+  }
+  function measureHeader() {
+    var header = document.querySelector('.sh-lg') || document.querySelector('header');
+    var h = header ? Math.round(header.getBoundingClientRect().height) : 0;
+    if (h) setVar('--sh-header-h', h + 'px');
+    setVar('--sh-cat-offset', (h + nav.offsetHeight + 20) + 'px');
+  }
+  var raf = 0;
+  addEventListener('scroll', function () {
+    if (raf) return;
+    raf = requestAnimationFrame(function () { raf = 0; measureHeader(); });
+  }, { passive: true });
+
+  // Cursor-following sheen on the bar (fine pointers only).
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    bar.addEventListener('mousemove', function (e) {
+      var r = bar.getBoundingClientRect();
+      bar.style.setProperty('--gx', (e.clientX - r.left) + 'px');
+      bar.style.setProperty('--gy', (e.clientY - r.top) + 'px');
+    });
+  }
+
+  track.addEventListener('scroll', function () { placePill(activeCat()); edgeFade(); });
+  addEventListener('resize', function () { measureHeader(); placeRegion(); placePill(activeCat()); edgeFade(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { measureHeader(); placeRegion(); placePill(activeCat()); edgeFade(); });
+
+  masthead.insertAdjacentElement('afterend', nav);
+  render();
+  measureHeader();
+  placeRegion();
+})();
