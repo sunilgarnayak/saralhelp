@@ -155,10 +155,25 @@
   function getJSON(url) {
     return fetch(url, { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); });
   }
+  function fetchAllPosts() {
+    var cb = Math.floor(Date.now() / 600000);   // 10-min bucket busts LiteSpeed's long cookieless REST cache; stays cached within the window
+    var all = [];
+    function page(n) {
+      return getJSON(api + '/posts?per_page=100&page=' + n + '&orderby=date&order=desc&_fields=id,link,title,excerpt,date,categories&cb=' + cb)
+        .catch(function () { return []; })
+        .then(function (rs) {
+          if (Array.isArray(rs)) all = all.concat(rs);
+          if (Array.isArray(rs) && rs.length === 100 && n < 5) return page(n + 1);   // cap 500 posts
+          return all;
+        });
+    }
+    return page(1);
+  }
   function load() {
+    var cb = Math.floor(Date.now() / 600000);
     return Promise.all([
-      getJSON(api + '/posts?per_page=48&orderby=date&order=desc&_embed=1&_fields=id,link,title,excerpt,date,categories,_embedded').catch(function () { return []; }),
-      getJSON(api + '/categories?per_page=100&_fields=id,slug,name').catch(function () { return []; })
+      fetchAllPosts(),
+      getJSON(api + '/categories?per_page=100&_fields=id,slug,name&cb=' + cb).catch(function () { return []; })
     ]).then(function (rs) {
       var posts = Array.isArray(rs[0]) ? rs[0] : [];
       var cats = {};
