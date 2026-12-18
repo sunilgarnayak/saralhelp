@@ -34,6 +34,19 @@
     fog: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + CLOUD + '" transform="translate(0 -2.2)" fill="var(--shwf-cloud)"/><g stroke="var(--shwf-cloud)" stroke-width="1.8" stroke-linecap="round"><path d="M4.6 16.6h14.8M6.6 19.4h10.8"/></g></svg>'
   };
 
+  /* metric glyphs for the stat tiles: same 24px grid, 1.7 stroke, currentColor
+     so each tile's own hue paints its badge */
+  var T = {
+    rain: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7.3 14.4h9.2a3.2 3.2 0 0 0 .4-6.4 4.6 4.6 0 0 0-8.9-.7 3 3 0 0 0-.7 7.1Z"/><path d="M9.2 17.4l-.7 2.2M12.2 17.4l-.7 2.2M15.2 17.4l-.7 2.2"/></g></svg>',
+    hum: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8c3 3.4 4.7 5.8 4.7 8a4.7 4.7 0 1 1-9.4 0c0-2.2 1.7-4.6 4.7-8Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>',
+    wind: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.6h9.4a2.5 2.5 0 1 0-2.5-2.5"/><path d="M4 13h13.8"/><path d="M4 17.4h8a2.3 2.3 0 1 1-2.3 2.3"/></g></svg>',
+    gust: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 7.4h8.2a2.2 2.2 0 1 0-2.2-2.2"/><path d="M3.2 12h12.4a2.2 2.2 0 1 1-2.2 2.2"/><path d="M3.2 16.6h6.4"/></g></svg>',
+    air: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19.6 4.6C11.2 5 5.2 9.6 5.2 16.4c0 1 .1 2 .4 3 6.8.3 11.4-5.6 14-14.8Z"/><path d="M6.8 17.4c2.8-3.8 6.4-7 10.4-9.2M4.4 20.6l1.2-1.2"/></g></svg>',
+    uv: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></g></svg>',
+    rise: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.8 20a5.2 5.2 0 0 1 10.4 0Z" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M12 2.6v3.8M9.9 4.5 12 2.4l2.1 2.1"/></g></svg>',
+    set: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.8 20a5.2 5.2 0 0 1 10.4 0Z" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M12 2.6v3.8M9.9 4.7 12 6.8l2.1-2.1"/></g></svg>'
+  };
+
   /* hi/lo chevrons, the same pair the weather card shows beside its temperature */
   var UP = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 7.4 6 4.4l3 3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var DOWN = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.6 6 7.6l3-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -204,16 +217,17 @@
       '<i style="left:' + pct.toFixed(1) + '%"></i></span>' +
       '<span class="shwf-arc-r">' + clock(day.sunset[0], true) + '</span>');
 
-    /* metric tiles: Fluent cards, status dot only where the reading has a band */
+    /* metric tiles: the widget card's anatomy (glyph badge, micro label, 600
+       figure) with one hue per reading; status words stay beside the value */
     var band = aqiBand(data.aqi);
     var windDir = compass(cur.wind_direction_10m);
     put('chips',
-      tile('', 'Rain today', rainToday + '%', 'peak chance') +
-      tile('', 'Humidity', Math.round(cur.relative_humidity_2m) + '%', 'right now') +
-      tile('', 'Wind',
+      tile('rain', '', T.rain, 'Rain today', rainToday + '%', 'peak chance') +
+      tile('hum', '', T.hum, 'Humidity', Math.round(cur.relative_humidity_2m) + '%', 'right now') +
+      tile('wind', '', T.wind, 'Wind',
         '<span class="shwf-wind"><i style="transform:rotate(' + (cur.wind_direction_10m + 180) + 'deg)"></i>' +
         Math.round(cur.wind_speed_10m) + '<small>km/h</small></span>', 'from ' + windDir) +
-      tile(band ? band[1] : '', 'Air quality', data.aqi == null ? '\u2014' : Math.round(data.aqi),
+      tile('air', band ? band[1] : '', T.air, 'Air quality', data.aqi == null ? '\u2014' : Math.round(data.aqi),
         band ? band[0] + ' \u00B7 US AQI' : 'unavailable'));
 
     /* next 24 hours from the current hour */
@@ -262,10 +276,10 @@
     var uvNum = Math.round(day.uv_index_max[0]);
     var uv = uvBand(uvNum);
     put('details',
-      fact('', 'Sunrise', clock(day.sunrise[0], true), nowM >= rise ? duration(nowM - rise) + ' ago' : 'in ' + duration(rise - nowM)) +
-      fact('', 'Sunset', clock(day.sunset[0], true), nowM <= set ? duration(set - nowM) + ' of light left' : 'night now') +
-      fact(uv[1], 'UV index', uvNum, uv[0] + ' \u00B7 peak today') +
-      fact('', 'Gusts', Math.round(day.wind_speed_10m_max[0]) + ' <small>km/h</small>', 'strongest today'));
+      tile('rise', '', T.rise, 'Sunrise', clock(day.sunrise[0], true), nowM >= rise ? duration(nowM - rise) + ' ago' : 'in ' + duration(rise - nowM)) +
+      tile('set', '', T.set, 'Sunset', clock(day.sunset[0], true), nowM <= set ? duration(set - nowM) + ' of light left' : 'night now') +
+      tile('uv', uv[1], T.uv, 'UV index', uvNum, uv[0] + ' \u00B7 peak today') +
+      tile('gust', '', T.gust, 'Gusts', Math.round(day.wind_speed_10m_max[0]) + ' <small>km/h</small>', 'strongest today'));
 
     putText('state', '');
   }
@@ -276,15 +290,9 @@
       text + '</span>';
   }
 
-  function tile(status, label, value, text) {
-    return '<div class="shwf-chip">' +
-      '<span class="shwf-k">' + label + '</span>' +
-      '<span class="shwf-v">' + value + '</span>' +
-      note(status, text) + '</div>';
-  }
-
-  function fact(status, label, value, text) {
-    return '<div class="shwf-dt">' +
+  function tile(tone, status, icon, label, value, text) {
+    return '<div class="shwf-chip is-' + tone + (status ? ' is-' + status : '') + '">' +
+      '<span class="shwf-badge" aria-hidden="true">' + icon + '</span>' +
       '<span class="shwf-k">' + label + '</span>' +
       '<span class="shwf-v">' + value + '</span>' +
       note(status, text) + '</div>';

@@ -116,3 +116,7 @@ SCOPE: new files only - wp/masthead-forecast.js + wp/masthead-forecast.css (live
 - Live now `media/site/masthead-forecast.v14.css` / `.v14.js`; snippet #29 updated, nothing else touched. The specimen-palette version (v2-v11) is gone.
 - It reads the widget tokens rather than inventing its own: same font stack, same white/#121212 surfaces, same hairline/dashed-rule language, same 600-weight figures. If the widget cards change radius or surface colour, mirror it here.
 - Still needs only `.shw-row .shw-wx`; the two day-pill overrides are unchanged.
+
+## 2026-12-19 - Forecast tiles colour-coded (v18)
+- Live `media/site/masthead-forecast.v18.css` / `.v18.js`. Rain/humidity/wind/air-quality tiles plus sunrise/sunset/UV/gusts each have an icon badge in their own Fluent hue; status readings (air, UV) override the hue with the status colour.
+- Sheet layout unchanged; the chips block is ~36px taller because of the badge row.

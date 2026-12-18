@@ -58,6 +58,19 @@
   --shwf-cloud: #8a8886;
   --shwf-rain: #0078d4;
   --shwf-bolt: #f7630c;
+  /* one hue per reading: badge glyph (c) on its own soft tint (b). All pairs
+     clear 3:1 for non-text graphics on the #fafafa tile. */
+  --shwf-rain-c: #0078d4; --shwf-rain-b: #e8f2fc;
+  --shwf-hum-c: #038387; --shwf-hum-b: #e5f2f3;
+  --shwf-wind-c: #7550a8; --shwf-wind-b: #f1ecf9;
+  --shwf-gust-c: #004e8c; --shwf-gust-b: #e7eef7;
+  --shwf-air-c: #107c10; --shwf-air-b: #e6f2e6;
+  --shwf-rise-c: #96690a; --shwf-rise-b: #fff5da;
+  --shwf-set-c: #c44f0a; --shwf-set-b: #fdeee4;
+  --shwf-uv-c: #8764b8; --shwf-uv-b: #f1ecf9;
+  --shwf-ok-c: #107c10; --shwf-ok-b: #e6f2e6;
+  --shwf-warn-c: #bc4b00; --shwf-warn-b: #fdf1e0;
+  --shwf-bad-c: #b10e1c; --shwf-bad-b: #fbe9ea;
   --shwf-shadow-card: 0 18px 36px -18px rgba(15, 23, 42, 0.18);
   --shwf-shadow-sheet: 0 32px 64px -24px rgba(15, 23, 42, 0.5), 0 2px 6px rgba(15, 23, 42, 0.12);
 
@@ -100,6 +113,17 @@ html[data-theme="dark"] .shwf-dlg {
   --shwf-bad: #ff99a4;
   --shwf-cloud: #a19f9d;
   --shwf-rain: #4a9fe0;
+  --shwf-rain-c: #5cb0f0; --shwf-rain-b: rgba(0, 120, 212, 0.22);
+  --shwf-hum-c: #3fc3c9; --shwf-hum-b: rgba(3, 131, 135, 0.24);
+  --shwf-wind-c: #b39be0; --shwf-wind-b: rgba(135, 100, 184, 0.24);
+  --shwf-gust-c: #7fb0e8; --shwf-gust-b: rgba(0, 78, 140, 0.32);
+  --shwf-air-c: #6ccb5f; --shwf-air-b: rgba(108, 203, 95, 0.16);
+  --shwf-rise-c: #ffc83d; --shwf-rise-b: rgba(255, 185, 0, 0.18);
+  --shwf-set-c: #ff9a5c; --shwf-set-b: rgba(202, 80, 16, 0.24);
+  --shwf-uv-c: #b39be0; --shwf-uv-b: rgba(135, 100, 184, 0.24);
+  --shwf-ok-c: #6ccb5f; --shwf-ok-b: rgba(108, 203, 95, 0.16);
+  --shwf-warn-c: #fce100; --shwf-warn-b: rgba(252, 225, 0, 0.14);
+  --shwf-bad-c: #ff99a4; --shwf-bad-b: rgba(255, 153, 164, 0.16);
   --shwf-shadow-card: 0 22px 46px -18px rgba(0, 0, 0, 0.52);
   --shwf-shadow-sheet: 0 32px 64px -24px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.04);
 }
@@ -253,14 +277,39 @@ html[data-theme="dark"] .shwf-dlg {
   gap: 10px;
   margin-top: 16px;
 }
-.shwf-chip,
-.shwf-dt {
+.shwf-chip {
+  --c: var(--shwf-brand);
+  --cb: var(--shwf-brand-tint);
   min-width: 0;
   padding: 12px 14px 14px;
   border: 1px solid var(--shwf-hair);
   border-radius: 12px;
   background: var(--shwf-bg2);
 }
+/* icon badge: the widget card's 46px glyph, scaled to a tile, on its own tint */
+.shwf-badge {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background: var(--cb);
+  color: var(--c);
+}
+.shwf-badge svg { display: block; width: 19px; height: 19px; }
+.shwf-chip.is-rain { --c: var(--shwf-rain-c); --cb: var(--shwf-rain-b); }
+.shwf-chip.is-hum { --c: var(--shwf-hum-c); --cb: var(--shwf-hum-b); }
+.shwf-chip.is-wind { --c: var(--shwf-wind-c); --cb: var(--shwf-wind-b); }
+.shwf-chip.is-gust { --c: var(--shwf-gust-c); --cb: var(--shwf-gust-b); }
+.shwf-chip.is-air { --c: var(--shwf-air-c); --cb: var(--shwf-air-b); }
+.shwf-chip.is-rise { --c: var(--shwf-rise-c); --cb: var(--shwf-rise-b); }
+.shwf-chip.is-set { --c: var(--shwf-set-c); --cb: var(--shwf-set-b); }
+.shwf-chip.is-uv { --c: var(--shwf-uv-c); --cb: var(--shwf-uv-b); }
+/* status wins over the reading's own hue, and the same word is always printed */
+.shwf-chip.is-ok { --c: var(--shwf-ok-c); --cb: var(--shwf-ok-b); }
+.shwf-chip.is-warn { --c: var(--shwf-warn-c); --cb: var(--shwf-warn-b); }
+.shwf-chip.is-bad { --c: var(--shwf-bad-c); --cb: var(--shwf-bad-b); }
 .shwf-v {
   display: block;
   margin-top: 6px;
@@ -363,10 +412,11 @@ html[data-theme="dark"] .shwf-dlg {
   background: var(--shwf-brand);
 }
 
-/* sunrise, sunset, UV, gusts */
+/* sunrise, sunset, UV, gusts: same tiles, one step quieter */
 .shwf-details { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-.shwf-dt { background: transparent; }
-.shwf-dt .shwf-v { font-size: 20px; line-height: 26px; }
+.shwf-details .shwf-badge { width: 32px; height: 32px; border-radius: 10px; }
+.shwf-details .shwf-badge svg { width: 20px; height: 20px; }
+.shwf-details .shwf-v { font-size: 20px; line-height: 26px; }
 
 .shwf-src {
   margin: 18px 0 0;

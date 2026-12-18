@@ -322,3 +322,13 @@ Append-only: add new decisions at the bottom with a stable ID. Supersede older e
 - **Contrast:** the widget's `--shw-sub #7a8190` is 3.9:1 on white, below AA at 11-12px, so the sheet uses `#6b7280` (4.9:1) - same grey, AA-clean. `#525866` stays for the condition line (7.0:1).
 - **Deployed:** `media/site/masthead-forecast.v14.css` / `.v14.js` (v12 = first Fluent pass, v13-14 = narrow-screen + contrast fixes).
 - **Verified:** 1440 light top/end + dark, 390, 320 (all notes and the condition wrap instead of clipping), no page overflow, 0 console errors, 0 failed requests, Escape closes and returns focus, in-app browser (classic scrollbars) clean.
+
+## 2026-12-19 - Forecast stat tiles: one hue per reading, widget-card anatomy
+- **Owner ask:** the four metric tiles should look like the masthead widget cards and each carry its own colour (rain, humidity, wind, air quality), and the sun/wind tiles too.
+- **Anatomy borrowed from `masthead-widgets.css`:** icon badge (the card's 46px glyph, scaled to a 34px / 12px-radius tinted square), uppercase micro label, 600 figure with the same -0.03em tracking. Details row uses a 32px badge and a 20px figure so it reads one step quieter.
+- **Hues (light glyph / tint):** rain `#0078d4` / `#e8f2fc`, humidity `#038387` / `#e5f2f3`, wind `#7550a8` / `#f1ecf9`, gusts `#004e8c` / `#e7eef7`, sunrise `#96690a` / `#fff5da`, sunset `#c44f0a` / `#fdeee4`, UV `#8764b8` / `#f1ecf9`. Dark theme flips to lighter glyphs over 14-32% alpha tints.
+- **Air quality and UV take their status colour** (good/moderate/bad), not their category hue, and always print the word beside the dot - colour never carries the meaning alone.
+- **Glyphs:** 24px grid, 1.7 stroke, `currentColor` so the tile's hue paints the badge. Wind vs gusts differ by hook count; sunrise/sunset are a filled half sun on the horizon with an up / down arrow.
+- **Gone:** the neutral `#fafafa` chips and the transparent `.shwf-dt` detail cells - one `tile()` helper now renders both rows.
+- **Deployed:** `media/site/masthead-forecast.v18.css` / `.v18.js` (v15 first pass, v16-18 icon legibility).
+- **Verified:** 1440 light + dark, 390, 320, no page overflow, 0 console errors, 0 failed requests, in-app browser clean.
