@@ -1,9 +1,10 @@
 /* SaralHelp News Feed \u2014 uniform 3-column story grid under the category bar.
    Served from R2 at https://saralhelp.com/media/site/news-feed.vN.js (immutable; bump version on every change).
-   Behaviour: category chips filter IN PLACE (state lives in #feed/slug/p/n); 9 cards per page with numbered
-   circles, and the next page auto-appends as the scroll nears the bottom. The bar pins while scrolling down
-   and releases while scrolling up. Data comes from WP REST; on failure the feed shows clearly-labelled
-   sample stories so the layout can be judged (shortcut: remove DEMO once real posts exist). */
+   Behaviour: Top Stories shows ONE card per category, each paged through that category's posts with
+   liquid-glass arrow buttons; clicking any other chip shows that category's full paginated feed (9 per page,
+   newest first, next page auto-appends near the bottom). State lives in #feed/slug/p/n. The bar pins while
+   scrolling down and releases while scrolling up. Data comes from WP REST; on failure the feed shows
+   clearly-labelled sample stories (shortcut: remove DEMO once real posts exist). */
 (function () {
   'use strict';
   var mast = document.querySelector('.sh-masthead');
@@ -27,15 +28,10 @@
     '<div id="shfGrid" class="shf-grid3" role="feed" aria-busy="true" aria-label="News stories"></div>' +
     '<div class="shf-pages" id="shfPages" hidden></div>' +
     '<div class="shf-sentinel" id="shfSent"></div>' +
-    '<div class="shf-sr" role="status" aria-live="polite" id="shfSr"></div>' +
-    '<div id="shfCatsWrap" hidden>' +
-    '<h2 class="shf-cats-h">By category &mdash; latest in every desk</h2>' +
-    '<div class="shf-grid3" id="shfCats" aria-label="Latest story in each category"></div>' +
-    '</div>';
+    '<div class="shf-sr" role="status" aria-live="polite" id="shfSr"></div>';
 
   var $ = function (id) { return sec.querySelector("#" + id); };   // sec may still be detached at ref time
   var grid = $('shfGrid'), pages = $('shfPages'), sent = $('shfSent'), sr = $('shfSr');
-  var catsWrap = $('shfCatsWrap'), catsGrid = $('shfCats');
   var CHEV_L = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>';
   var CHEV_R = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>';
 
@@ -286,14 +282,17 @@
     return '<svg width="14" height="14" viewBox="0 0 24 24" fill="' + (on ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
   }
   // ---------- uniform card (equal size: media + meta + clamped title + clamped summary + footer) ----------
+  function storyBody(box, story) {
+    box.appendChild(mediaEl(story, 'shf-r-mid'));
+    box.appendChild(metaRow(story));
+    var h = el('h3', 'shf-ttl'); var a = el('a', 'shf-link'); a.href = story.url; a.textContent = story.title; h.appendChild(a);
+    box.appendChild(h);
+    var p = el('p', 'shf-sum'); p.textContent = story.summary || (story.bullets[0] || ''); box.appendChild(p);
+    box.appendChild(footRow(story));
+  }
   function card(story) {
     var art = el('article', 'shf-card');
-    art.appendChild(mediaEl(story, 'shf-r-mid'));
-    art.appendChild(metaRow(story));
-    var h = el('h3', 'shf-ttl'); var a = el('a', 'shf-link'); a.href = story.url; a.textContent = story.title; h.appendChild(a);
-    art.appendChild(h);
-    var p = el('p', 'shf-sum'); p.textContent = story.summary || (story.bullets[0] || ''); art.appendChild(p);
-    art.appendChild(footRow(story));
+    storyBody(art, story);
     return art;
   }
 
@@ -319,13 +318,16 @@
       }
       for (var j = (viewStart - 1) * PAGE; j < upto; j++) grid.appendChild(card(f[j]));
     }
+    ensureNote();
+    grid.setAttribute('aria-busy', 'false');
+    renderPages();
+  }
+  function ensureNote() {
     if (sample && !document.getElementById('shfSampleNote')) {
-      var note = el('div', 'shf-sample-note');
+      var note = el('div', 'shf-sample-note'); note.id = 'shfSampleNote';
       note.textContent = 'Sample stories \u2014 placeholder content while the newsroom pipeline is empty. Published posts replace these automatically.';
       sec.insertBefore(note, grid);
     }
-    grid.setAttribute('aria-busy', 'false');
-    renderPages();
   }
   function pageList(cur, n) {   // 1 2 3 ... 12 13 pattern
     var out = [];
@@ -395,27 +397,53 @@
   window.addEventListener('scroll', checkSentinel, { passive: true });
 
   function render() {
+    lastJump = Date.now();   // stop the observer instantly re-appending after a category switch / popstate
+    if (curCat === 'top-stories') { curPage = viewStart = totalPages = 1; renderRail(); syncHash(); return; }
     var f = filtered(curCat);
     totalPages = Math.max(1, Math.ceil(f.length / PAGE));
     if (curPage > totalPages) curPage = totalPages;
     viewStart = curPage;
-    lastJump = Date.now();   // stop the observer instantly re-appending after a category switch / popstate
     paint(false);
     syncHash();
   }
 
-  // ---------- "By category": one latest card per category, under the Top Stories feed ----------
-  function renderCats() {
-    if (!items.length) return;
-    catsGrid.innerHTML = '';
-    var n = 0;
+  // ---------- Top Stories view: one card per category; liquid-glass arrows page through that category ----------
+  function renderRail() {
+    grid.innerHTML = '';
     chips.forEach(function (c) {
       if (c.slug === 'top-stories') return;
-      for (var i = 0; i < items.length; i++) {
-        if (items[i].cats.indexOf(c.slug) > -1) { catsGrid.appendChild(card(items[i])); n++; break; }
-      }
+      var list = filtered(c.slug);
+      if (list.length) grid.appendChild(railCard(c, list));
     });
-    catsWrap.hidden = !n;
+    ensureNote();
+    grid.setAttribute('aria-busy', 'false');
+    pages.hidden = true;
+  }
+  function railCard(c, list) {
+    var art = el('article', 'shf-card shf-rail');
+    var body = el('div', 'shf-rail-body');
+    var idx = 0;
+    var cnt = el('span', 'shf-rail-n');
+    function fill() {
+      body.innerHTML = '';
+      storyBody(body, list[idx]);
+      cnt.textContent = (catByName[c.slug] || c.slug) + ' \u00b7 ' + (idx + 1) + '/' + list.length;
+    }
+    function step(d) {
+      idx = (idx + d + list.length) % list.length;
+      fill();
+      art.classList.remove('shf-swap'); void art.offsetWidth; art.classList.add('shf-swap');
+    }
+    var name = catByName[c.slug] || c.slug;
+    var prev = el('button', 'shf-gbtn'); prev.type = 'button'; prev.innerHTML = CHEV_L; prev.setAttribute('aria-label', 'Previous story in ' + name);
+    var next = el('button', 'shf-gbtn'); next.type = 'button'; next.innerHTML = CHEV_R; next.setAttribute('aria-label', 'Next story in ' + name);
+    prev.addEventListener('click', function () { step(-1); });
+    next.addEventListener('click', function () { step(1); });
+    var ctl = el('div', 'shf-rail-ctl');
+    ctl.appendChild(cnt); ctl.appendChild(prev); ctl.appendChild(next);
+    art.appendChild(body); art.appendChild(ctl);
+    fill();
+    return art;
   }
   function syncChips() {
     chips.forEach(function (c) {
@@ -509,7 +537,7 @@
   document.addEventListener('click', function (e) {
     if (e.target.closest && e.target.closest('.sh-catnav button')) {
       // India/International switch rebuilds the bar: re-collect chips so filtering stays in place
-      setTimeout(function () { collectChips(); syncChips(); renderCats(); }, 80);
+      setTimeout(function () { collectChips(); syncChips(); if (!catByName[curCat]) curCat = 'top-stories'; render(); }, 80);
     }
     var a = e.target.closest && e.target.closest('.sh-catnav a[href*="/category/"]');
     if (!a) return;
@@ -529,7 +557,7 @@
 
   // ---------- boot ----------
   todayKey = keyOf(wallIST());
-  function boot() { hashRoute(); syncChips(); render(); renderCats(); }
+  function boot() { hashRoute(); syncChips(); render(); }
   load().then(boot).catch(function () {
     sample = true;
     items = buildDemo();
