@@ -106,3 +106,8 @@ SCOPE: new files only - wp/masthead-forecast.js + wp/masthead-forecast.css (live
 - IMPORTANT namespace note: this feature first shipped as `.shf-*` and collided with news-feed.v4 (which owns .shf-head/.shf-title/.shf-days/.shf-nav-btn/#shfTitle). It is now `.shwf-*` / `data-shwf` / #shwfTitle. If either block needs more classes, keep "shf" for the feed and "shwf" for the forecast.
 - It also sets two narrow overrides on the weather card so the footer fits: `.shw-wx .shw-days { margin-top: 9px }` and `.shw-wx .shw-day { height: 116px }`. If you change the day-pill height in masthead-widgets.css, check the card footer there.
 - Nothing in masthead-widgets.js/css was edited, so no version bumps were needed from you.
+
+## 2026-12-19 - Forecast dialog restyle (same files, new versions)
+- Live now `media/site/masthead-forecast.v10.css` / `.v10.js`; snippet #29 points at v10. Still self-contained - nothing else in #29 changed, `masthead-widgets.*` untouched.
+- The two weather-card overrides from the v1 entry are unchanged: `.shw-wx .shw-days { margin-top: 9px }` and `.shw-wx .shw-day { height: 116px }`.
+- If you bump `masthead-widgets.css`, the trigger sits in `.shwf-more` inside `.shw-wx`; it needs nothing from you, and the card footer height is unchanged by this restyle.

@@ -1,8 +1,9 @@
 /* SaralHelp — "Full forecast" for the masthead weather card.
    Adds one button to .shw-wx and opens a native <dialog> over a blurred backdrop:
-   current conditions, next 24 hours, 10-day outlook, details.
-   Data: Open-Meteo forecast + air-quality (no key, CORS *). Self-contained: renders
-   nothing without the widget row, and never edits masthead-widgets.css/js. */
+   current conditions, next 24 hours, 10-day outlook, sun and wind.
+   Data: Open-Meteo forecast + air-quality (no key, CORS *).
+   Palette and shape come from the SaralHelp design specimen (Neel, Haldi, Kesari,
+   Kumkum, Mor, Dhaan on ink/canvas neutrals; flat fills, 16px cards, 28px sheet). */
 (function () {
   'use strict';
   if (window.__shwfForecast) return;
@@ -15,24 +16,25 @@
     Mumbai: [19.0760, 72.8777],
     Kolkata: [22.5726, 88.3639]
   };
-  var UNIT = '\u00B0';
+  var DEG = '\u00B0';
   var WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   var CACHE_MS = 6 * 60 * 1000;
 
-  /* ---------- icons (theme-aware fills, no external assets) ---------- */
+  /* ---------- icons (one family: 24px grid, 1.7 stroke / flat fills) ---------- */
+  var CLOUD = 'M6.6 18.4h10.6a4.1 4.1 0 0 0 .5-8.2 5.7 5.7 0 0 0-10.9-.8 3.7 3.7 0 0 0-.2 9Z';
   var I = {
-    sun: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="#f5b544"/><g stroke="#f5b544" stroke-width="1.7" stroke-linecap="round"><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.4 5.4l1.4 1.4M17.2 17.2l1.4 1.4M18.6 5.4l-1.4 1.4M6.8 17.2l-1.4 1.4"/></g></svg>',
-    moon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 3.4a9 9 0 1 0 5.2 11.9A7.2 7.2 0 0 1 15.4 3.4Z" fill="#f5b544"/></svg>',
-    cloud: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 18.4h10.6a4.1 4.1 0 0 0 .5-8.2 5.7 5.7 0 0 0-10.9-.8 3.7 3.7 0 0 0-.2 9Z" fill="var(--shwf-cloud)"/></svg>',
-    partly: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.4" r="3.4" fill="#f5b544"/><path d="M6.2 19.4h11a4.1 4.1 0 0 0 .5-8.2 5.7 5.7 0 0 0-10.9-.8 3.7 3.7 0 0 0-.6 9Z" fill="var(--shwf-cloud)"/></svg>',
-    night: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.2 4.6a6.4 6.4 0 1 0 4.2 9.1 5.2 5.2 0 0 1-4.2-9.1Z" fill="#f5b544"/><path d="M6.4 19.8h11a3.8 3.8 0 0 0 .6-7.5 5.4 5.4 0 0 0-10.3-.6 3.5 3.5 0 0 0-1.3 8.1Z" fill="var(--shwf-cloud)"/></svg>',
-    rain: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 15.6h10.6a4.1 4.1 0 0 0 .5-8.2 5.7 5.7 0 0 0-10.9-.8 3.7 3.7 0 0 0-.2 9Z" fill="var(--shwf-cloud)"/><g stroke="var(--shwf-rain)" stroke-width="1.8" stroke-linecap="round"><path d="M8.6 17.8l-.8 2.4M12 17.8l-.8 2.4M15.4 17.8l-.8 2.4"/></g></svg>',
-    storm: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 14.6h10.6a4.1 4.1 0 0 0 .5-8.2 5.7 5.7 0 0 0-10.9-.8 3.7 3.7 0 0 0-.2 9Z" fill="var(--shwf-cloud)"/><path d="M12.6 15.2l-2.8 3.6h2l-1 2.8 3.4-3.9h-2.1l1-2.5Z" fill="#f5b544"/></svg>',
-    snow: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 14.6h10.6a4.1 4.1 0 0 0 .5-8.2 5.7 5.7 0 0 0-10.9-.8 3.7 3.7 0 0 0-.2 9Z" fill="var(--shwf-cloud)"/><g fill="var(--shwf-rain)"><circle cx="8.6" cy="18.6" r="1.1"/><circle cx="12" cy="19.6" r="1.1"/><circle cx="15.4" cy="18.6" r="1.1"/></g></svg>',
-    fog: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 13.4h10.6a4.1 4.1 0 0 0 .5-8.2 5.7 5.7 0 0 0-10.9-.8 3.7 3.7 0 0 0-.2 9Z" fill="var(--shwf-cloud)"/><g stroke="var(--shwf-cloud)" stroke-width="1.8" stroke-linecap="round"><path d="M4.6 16.6h14.8M6.6 19.4h10.8"/></g></svg>'
+    sun: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="var(--shwf-sun)"/><g stroke="var(--shwf-sun)" stroke-width="1.7" stroke-linecap="round"><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.4 5.4l1.4 1.4M17.2 17.2l1.4 1.4M18.6 5.4l-1.4 1.4M6.8 17.2l-1.4 1.4"/></g></svg>',
+    moon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 3.4a9 9 0 1 0 5.2 11.9A7.2 7.2 0 0 1 15.4 3.4Z" fill="var(--shwf-sun)"/></svg>',
+    cloud: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + CLOUD + '" fill="var(--shwf-cloud)"/></svg>',
+    partly: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.4" r="3.4" fill="var(--shwf-sun)"/><path d="M6.2 19.4h11a4.1 4.1 0 0 0 .5-8.2 5.7 5.7 0 0 0-10.9-.8 3.7 3.7 0 0 0-.6 9Z" fill="var(--shwf-cloud)"/></svg>',
+    night: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.2 4.6a6.4 6.4 0 1 0 4.2 9.1 5.2 5.2 0 0 1-4.2-9.1Z" fill="var(--shwf-sun)"/><path d="M6.4 19.8h11a3.8 3.8 0 0 0 .6-7.5 5.4 5.4 0 0 0-10.3-.6 3.5 3.5 0 0 0-1.3 8.1Z" fill="var(--shwf-cloud)"/></svg>',
+    rain: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + CLOUD + '" fill="var(--shwf-cloud)"/><g stroke="var(--shwf-rain)" stroke-width="1.8" stroke-linecap="round"><path d="M8.6 17.8l-.8 2.4M12 17.8l-.8 2.4M15.4 17.8l-.8 2.4"/></g></svg>',
+    storm: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + CLOUD + '" transform="translate(0 -1.4)" fill="var(--shwf-cloud)"/><path d="M12.6 15.2l-2.8 3.6h2l-1 2.8 3.4-3.9h-2.1l1-2.5Z" fill="var(--shwf-warm)"/></svg>',
+    snow: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + CLOUD + '" transform="translate(0 -1.6)" fill="var(--shwf-cloud)"/><g fill="var(--shwf-rain)"><circle cx="8.6" cy="19" r="1.1"/><circle cx="12" cy="20" r="1.1"/><circle cx="15.4" cy="19" r="1.1"/></g></svg>',
+    fog: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + CLOUD + '" transform="translate(0 -2.2)" fill="var(--shwf-cloud)"/><g stroke="var(--shwf-cloud)" stroke-width="1.8" stroke-linecap="round"><path d="M4.6 16.6h14.8M6.6 19.4h10.8"/></g></svg>'
   };
 
-  /* WMO weather code -> label + icon. */
+  /* WMO weather code -> [label, icon]. */
   function codeInfo(code, isNight) {
     if (code === 0) return [isNight ? 'Clear' : 'Sunny', isNight ? I.moon : I.sun];
     if (code === 1) return ['Mainly clear', isNight ? I.night : I.partly];
@@ -49,23 +51,41 @@
     return ['Cloudy', I.cloud];
   }
 
+  /* US AQI -> [word, specimen colour token]. */
   function aqiBand(a) {
     if (a == null) return null;
-    if (a <= 50) return 'Good';
-    if (a <= 100) return 'Moderate';
-    if (a <= 150) return 'Unhealthy for sensitive groups';
-    if (a <= 200) return 'Unhealthy';
-    if (a <= 300) return 'Very unhealthy';
-    return 'Hazardous';
+    if (a <= 50) return ['Good', 'pos'];
+    if (a <= 100) return ['Moderate', 'haldi'];
+    if (a <= 150) return ['Unhealthy for some', 'kesari'];
+    if (a <= 200) return ['Unhealthy', 'kumkum'];
+    if (a <= 300) return ['Very unhealthy', 'kumkum'];
+    return ['Hazardous', 'kumkum'];
   }
 
-  /* "2026-12-18T15:00" -> "3 pm" / "3:15 pm"; never parsed as a Date, so no TZ drift. */
+  function uvBand(u) {
+    if (u < 3) return ['Low', 'pos'];
+    if (u < 6) return ['Moderate', 'haldi'];
+    if (u < 8) return ['High', 'kesari'];
+    if (u < 11) return ['Very high', 'kumkum'];
+    return ['Extreme', 'kumkum'];
+  }
+
+  /* "2026-12-18T15:00" -> "3 pm" / "3:05 pm"; never parsed as a Date, so no timezone drift. */
   function clock(iso, withMinutes) {
     var t = String(iso).slice(11, 16).split(':');
     var h = +t[0], m = +t[1];
     var ap = h >= 12 ? 'pm' : 'am';
     var h12 = h % 12 === 0 ? 12 : h % 12;
     return withMinutes ? h12 + ':' + (m < 10 ? '0' + m : m) + ' ' + ap : h12 + ' ' + ap;
+  }
+
+  function minutes(iso) {
+    var t = String(iso).slice(11, 16).split(':');
+    return +t[0] * 60 + +t[1];
+  }
+
+  function duration(mins) {
+    return Math.floor(mins / 60) + 'h ' + (mins % 60) + 'm';
   }
 
   function compass(deg) {
@@ -107,125 +127,164 @@
   /* ---------- markup ---------- */
   var DLG = '<dialog class="shwf-dlg" aria-labelledby="shwfTitle">' +
     '<div class="shwf-panel">' +
-    '<div class="shwf-head">' +
-    '<div>' +
+    '<header class="shwf-hero">' +
+    '<div class="shwf-hero-in">' +
+    '<div class="shwf-tags">' +
+    '<span class="shwf-tag shwf-tag-live"><i></i>Live</span>' +
+    '<span class="shwf-tag" data-shwf="city"></span>' +
+    '</div>' +
     '<h2 class="shwf-title" id="shwfTitle">Full forecast</h2>' +
-    '<p class="shwf-sub"><span data-shwf="city"></span><span class="shwf-sep">\u00B7</span>Updated <span data-shwf="upd"></span> IST</p>' +
+    '<div class="shwf-ink"><div data-shwf="now"></div><div class="shwf-arc" data-shwf="arc"></div></div>' +
     '</div>' +
     '<button class="shwf-x" type="button" aria-label="Close forecast">' +
-    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>' +
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>' +
     '</button>' +
-    '</div>' +
-    '<div class="shwf-now">' +
-    '<span class="shwf-now-ic" data-shwf="nowIcon"></span>' +
-    '<div class="shwf-now-main">' +
-    '<div class="shwf-now-temp"><span data-shwf="nowTemp"></span><small>' + UNIT + 'C</small></div>' +
-    '<div class="shwf-now-cond" data-shwf="nowCond"></div>' +
-    '<div class="shwf-now-feel">Feels like <span data-shwf="nowFeel"></span>' + UNIT + 'C</div>' +
-    '</div>' +
-    '</div>' +
-    '<ul class="shwf-chips">' +
-    '<li><span class="shwf-k">Rain today</span><span class="shwf-v" data-shwf="rain"></span></li>' +
-    '<li><span class="shwf-k">Humidity</span><span class="shwf-v" data-shwf="hum"></span></li>' +
-    '<li><span class="shwf-k">Wind</span><span class="shwf-v" data-shwf="wind"></span></li>' +
-    '<li><span class="shwf-k">Air quality</span><span class="shwf-v" data-shwf="aqi"></span></li>' +
-    '</ul>' +
+    '</header>' +
+    '<div class="shwf-rule"></div>' +
+    '<div class="shwf-body">' +
+    '<div class="shwf-chips" data-shwf="chips"></div>' +
     '<h3 class="shwf-h">Next 24 hours</h3>' +
     '<div class="shwf-hours" data-shwf="hours" role="list"></div>' +
     '<h3 class="shwf-h">10-day forecast</h3>' +
     '<div class="shwf-days" data-shwf="days"></div>' +
-    '<h3 class="shwf-h">Details</h3>' +
-    '<dl class="shwf-details" data-shwf="details"></dl>' +
-    '<p class="shwf-src">Forecast and air quality by Open-Meteo. Model data, refreshed hourly \u2014 not an official warning service.</p>' +
+    '<h3 class="shwf-h">Sun and wind</h3>' +
+    '<div class="shwf-details" data-shwf="details"></div>' +
+    '<p class="shwf-src">Forecast and air quality by Open-Meteo, updated hourly. Model data, refreshed <span data-shwf="upd"></span> IST — not an official warning service.</p>' +
     '<p class="shwf-state" data-shwf="state" role="status" aria-live="polite"></p>' +
+    '</div>' +
     '</div>' +
     '</dialog>';
 
   var dlg = null, opener = null;
 
   function part(name) { return dlg.querySelector('[data-shwf="' + name + '"]'); }
-  function put(name, text) { var el = part(name); if (el) el.textContent = text; }
-  function putHtml(name, html) { var el = part(name); if (el) el.innerHTML = html; }
+  function put(name, html) { var el = part(name); if (el) el.innerHTML = html; }
+  function putText(name, text) { var el = part(name); if (el) el.textContent = text; }
 
   function render(city, data) {
     var d = data.wx, cur = d.current, day = d.daily;
-    var now = codeInfo(cur.weather_code, String(cur.is_day) === '0');
+    var isNight = String(cur.is_day) === '0';
+    var now = codeInfo(cur.weather_code, isNight);
+    var rainToday = Math.round(day.precipitation_probability_max[0] || 0);
 
-    put('city', city);
-    put('upd', clock(cur.time, true));
-    putHtml('nowIcon', now[1]);
-    put('nowTemp', Math.round(cur.temperature_2m));
-    put('nowCond', now[0]);
-    put('nowFeel', Math.round(cur.apparent_temperature));
-    put('rain', Math.round(day.precipitation_probability_max[0] || 0) + '%');
-    put('hum', Math.round(cur.relative_humidity_2m) + '%');
-    put('wind', Math.round(cur.wind_speed_10m) + ' km/h ' + compass(cur.wind_direction_10m));
+    putText('city', city);
+    putText('upd', clock(cur.time, true));
+
+    /* ink panel: the specimen's rate panel — label, haldi figure, quiet meta */
+    put('now',
+      '<div class="shwf-ink-main">' +
+      '<span class="shwf-ink-ic">' + now[1] + '</span>' +
+      '<div class="shwf-ink-tx">' +
+      '<span class="shwf-k">' + now[0] + ' · feels like ' + Math.round(cur.apparent_temperature) + DEG + 'C</span>' +
+      '<span class="shwf-big">' + Math.round(cur.temperature_2m) + '<small>' + DEG + 'C</small></span>' +
+      '</div>' +
+      '</div>' +
+      '<span class="shwf-k shwf-ink-meta">High ' + Math.round(day.temperature_2m_max[0]) + DEG +
+      ' · Low ' + Math.round(day.temperature_2m_min[0]) + DEG + ' · rain ' + rainToday + '%</span>');
+
+    /* sun arc between today's sunrise and sunset */
+    var rise = minutes(day.sunrise[0]), set = minutes(day.sunset[0]), nowM = minutes(cur.time);
+    var pct = Math.max(0, Math.min(97.5, ((nowM - rise) / (set - rise)) * 100));
+    var daylight = nowM >= rise && nowM <= set;
+    put('arc',
+      '<span class="shwf-arc-l">' + clock(day.sunrise[0], true) + '</span>' +
+      '<span class="shwf-arc-t' + (daylight ? '' : ' is-night') + '">' +
+      '<i style="left:' + pct.toFixed(1) + '%"></i></span>' +
+      '<span class="shwf-arc-r">' + clock(day.sunset[0], true) + '</span>');
+
+    /* stat tiles: specimen cards with a thick top bar in the beat colour */
     var band = aqiBand(data.aqi);
-    put('aqi', data.aqi == null ? '\u2014' : Math.round(data.aqi) + ' \u00B7 ' + band);
-    part('aqi').setAttribute('title', band ? 'US AQI, ' + band : 'Air quality unavailable');
+    var windDir = compass(cur.wind_direction_10m);
+    put('chips',
+      tile('mor', 'Rain today', rainToday + '%', 'peak chance') +
+      tile('mor', 'Humidity', Math.round(cur.relative_humidity_2m) + '%', 'right now') +
+      tile('accent', 'Wind',
+        '<span class="shwf-wind"><i style="transform:rotate(' + (cur.wind_direction_10m + 180) + 'deg)"></i>' +
+        Math.round(cur.wind_speed_10m) + '<small>km/h</small></span>', 'from ' + windDir) +
+      tile(band ? band[1] : 'line', 'Air quality', data.aqi == null ? '—' : Math.round(data.aqi),
+        band ? band[0] + ' · US AQI' : 'unavailable'));
 
-    /* next 24 hours, starting at the current hour */
+    /* next 24 hours from the current hour */
     var hStamp = String(cur.time).slice(0, 13);
-    var start = 0, times = d.hourly.time;
+    var times = d.hourly.time, start = 0;
     for (var i = 0; i < times.length; i++) { if (times[i].slice(0, 13) >= hStamp) { start = i; break; } }
     var hours = '';
     for (var j = start; j < Math.min(start + 24, times.length); j++) {
       var nightHour = String(d.hourly.is_day ? d.hourly.is_day[j] : 1) === '0';
       var hi = codeInfo(d.hourly.weather_code[j], nightHour);
-      hours += '<div class="shwf-hour" role="listitem">' +
+      var pop = Math.round(d.hourly.precipitation_probability ? (d.hourly.precipitation_probability[j] || 0) : 0);
+      hours += '<div class="shwf-hour' + (j === start ? ' is-now' : '') + '" role="listitem">' +
         '<span class="shwf-hr-t">' + (j === start ? 'Now' : clock(times[j], false)) + '</span>' +
         '<span class="shwf-hr-i">' + hi[1] + '</span>' +
-        '<span class="shwf-hr-d">' + Math.round(d.hourly.temperature_2m[j]) + UNIT + '</span>' +
-        '<span class="shwf-hr-r">' + Math.round(d.hourly.precipitation_probability ? (d.hourly.precipitation_probability[j] || 0) : 0) + '%</span>' +
+        '<span class="shwf-hr-d">' + Math.round(d.hourly.temperature_2m[j]) + DEG + '</span>' +
+        (pop >= 10
+          ? '<span class="shwf-hr-r"><i style="width:' + Math.min(100, pop) + '%;background:var(--shwf-' + (pop >= 60 ? 'kesari' : 'mor') + ')"></i></span>'
+          : '<span class="shwf-hr-gap"></span>') +
         '</div>';
     }
-    putHtml('hours', hours);
+    put('hours', hours);
 
-    /* 10-day outlook with a shared temperature scale */
+    /* 10-day outlook on one shared low-to-high scale */
     var lows = day.temperature_2m_min.slice(0, 10), highs = day.temperature_2m_max.slice(0, 10);
-    var lo = Math.min.apply(null, lows), hi = Math.max.apply(null, highs);
-    var span = Math.max(1, hi - lo);
+    var lo = Math.min.apply(null, lows), hiMax = Math.max.apply(null, highs);
+    var span = Math.max(1, hiMax - lo);
     var rows = '';
     for (var k = 0; k < Math.min(10, day.time.length); k++) {
       var wd = WEEK[new Date(day.time[k] + 'T12:00:00').getDay()];
       var ci = codeInfo(day.weather_code[k], false);
-      var left = Math.round(((lows[k] - lo) / span) * 100);
-      var width = Math.max(9, Math.round(((highs[k] - lows[k]) / span) * 100));
+      var popDay = Math.round(day.precipitation_probability_max[k] || 0);
       rows += '<div class="shwf-day">' +
         '<span class="shwf-day-n">' + (k === 0 ? 'Today' : wd) + '</span>' +
         '<span class="shwf-day-i">' + ci[1] + '</span>' +
-        '<span class="shwf-day-r">' + Math.round(day.precipitation_probability_max[k] || 0) + '%</span>' +
-        '<span class="shwf-day-lo">' + Math.round(lows[k]) + UNIT + '</span>' +
-        '<span class="shwf-day-bar"><i style="left:' + left + '%;width:' + width + '%"></i></span>' +
-        '<span class="shwf-day-hi">' + Math.round(highs[k]) + UNIT + '</span>' +
-        '<span class="shwf-sr-only">' + ci[0] + '</span>' +
+        '<span class="shwf-day-r' + (popDay >= 60 ? ' is-wet' : popDay === 0 ? ' is-dry' : '') + '">' + popDay + '%</span>' +
+        '<span class="shwf-day-lo">' + Math.round(lows[k]) + DEG + '</span>' +
+        '<span class="shwf-day-bar"><i style="left:' +
+        (((lows[k] - lo) / span) * 100).toFixed(1) + '%;width:' +
+        Math.max(8, ((highs[k] - lows[k]) / span) * 100).toFixed(1) + '%"></i></span>' +
+        '<span class="shwf-day-hi">' + Math.round(highs[k]) + DEG + '</span>' +
+        '<span class="shwf-sr">' + ci[0] + ', ' + popDay + '% chance of rain</span>' +
         '</div>';
     }
-    putHtml('days', rows);
+    put('days', rows);
 
-    putHtml('details',
-      '<div><dt>Sunrise</dt><dd>' + clock(day.sunrise[0], true) + '</dd></div>' +
-      '<div><dt>Sunset</dt><dd>' + clock(day.sunset[0], true) + '</dd></div>' +
-      '<div><dt>UV index</dt><dd>' + Math.round(day.uv_index_max[0]) + ' <span class="shwf-note">peak today</span></dd></div>' +
-      '<div><dt>Wind gusts</dt><dd>' + Math.round(day.wind_speed_10m_max[0]) + ' km/h <span class="shwf-note">max today</span></dd></div>');
-    put('state', '');
+    var uvNum = Math.round(day.uv_index_max[0]);
+    var uv = uvBand(uvNum);
+    put('details',
+      detail('haldi', 'Sunrise', clock(day.sunrise[0], true), nowM >= rise ? duration(nowM - rise) + ' ago' : 'in ' + duration(rise - nowM)) +
+      detail('kesari', 'Sunset', clock(day.sunset[0], true), nowM <= set ? duration(set - nowM) + ' of light left' : 'night now') +
+      detail(uv[1], 'UV index', uvNum, uv[0] + ' · peak today') +
+      detail('mor', 'Gusts', Math.round(day.wind_speed_10m_max[0]) + ' <small>km/h</small>', 'strongest today'));
+
+    putText('state', '');
+  }
+
+  function tile(colour, label, value, note) {
+    return '<div class="shwf-chip" style="--c:var(--shwf-' + colour + ')">' +
+      '<span class="shwf-k">' + label + '</span>' +
+      '<span class="shwf-v">' + value + '</span>' +
+      '<span class="shwf-note">' + note + '</span></div>';
+  }
+
+  function detail(colour, label, value, note) {
+    return '<div class="shwf-dt" style="--c:var(--shwf-' + colour + ')">' +
+      '<span class="shwf-k">' + label + '</span>' +
+      '<span class="shwf-v">' + value + '</span>' +
+      '<span class="shwf-note">' + note + '</span></div>';
   }
 
   function open(city) {
-    if (!dlg) return;
-    if (dlg.open) return;
+    if (!dlg || dlg.open) return;
     opener = document.activeElement;
+    putText('city', city);
+    putText('state', 'Loading the forecast\u2026');
     dlg.showModal();
     document.documentElement.classList.add('shwf-lock');
-    put('city', city);
-    put('state', 'Loading the forecast\u2026');
     var stale = cache[city] && cache[city].d;
     if (stale) render(city, stale);
     load(city).then(function (data) {
-      if (!dlg.open) return;
-      render(city, data);
+      if (dlg.open) render(city, data);
     }).catch(function () {
-      put('state', 'The forecast could not be loaded. Check the connection and try again.');
+      putText('state', 'The forecast could not be loaded. Check the connection and try again.');
     });
   }
 
