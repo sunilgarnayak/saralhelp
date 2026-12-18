@@ -250,7 +250,17 @@ body:has(.sh-masthead) .alignfull { margin-inline: 0 !important; }
     transition: color 180ms ease, height 420ms var(--e-spr), padding 420ms var(--e-spr), font-size 420ms var(--e-spr);
   }
   .sh-lg .v1-nav a:hover { color: var(--ink); }
-  .sh-lg .v1-nav a.active { color: var(--ink); font-weight: 700; }
+  /* Active pillar mirrors the news bar's Top Stories pill: solid red, white text. */
+  .sh-lg .v1-nav a.active {
+    color: #fff;
+    font-weight: 600;
+    background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+    border: 1px solid rgba(254, 202, 202, 0.72);
+    box-shadow: 0 4px 14px -2px rgba(220, 38, 38, 0.42), inset 0 1px 0.5px rgba(255, 255, 255, 0.4);
+  }
+  .sh-lg .v1-nav a.active:hover { color: #fff; }
+  /* The red pill replaces the old white lens highlight. */
+  .sh-lg .v1-lens { display: none; }
   .sh-lg .v1-lens {
     position: absolute;
     top: 3px;
@@ -1065,7 +1075,9 @@ html.sh-no-gpu.sh-search-lift .sh-search-veil { background: rgba(10, 31, 51, 0.5
 /* The host repeats the pill's box and carries .sh-masthead for styling; strip the section's
    page-level layout so it stays exactly that box. */
 html body .sh-search-lift.sh-masthead { padding: 0; margin: 0; border: 0; min-height: 0; background: none; box-shadow: none; }
-.sh-search-lift { position: fixed; z-index: 96; }
+/* Scope to the host: <html> also carries .sh-search-lift, and an unscoped rule made the root
+   `position: fixed` (shrink-to-fit), which shifted the whole masthead left on every page. */
+.sh-search-lift.sh-masthead { position: fixed; z-index: 96; }
 html body .sh-search-lift .search-wrap { max-width: none; }
 @keyframes sh-veil-in { from { opacity: 0; } to { opacity: 1; } }
 /* Empty / prompt copy inside the panel matches the item type instead of the page's 18px body. */

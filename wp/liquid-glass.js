@@ -383,15 +383,30 @@
      field mid-open. Delegated because this file loads in <head>, before the masthead exists. */
   var srWrap = null, srHost = null, srHolder = null, srVeil = null, srBound = null;
   var asSearch = function (t) { return t && t.closest ? t.closest('.sh-masthead .search-wrap') : null; };
+  /* Closing is the section's job (aria, inert, /local/'s portalled panel); every section's script
+     closes on a document click outside the wrap, so hand it one. Without this, /local/ kept its
+     open state and the pill stayed at 1.5x after the lift was dropped. */
+  var dismiss = function () {
+    if (srWrap && srWrap.classList.contains('open')) {
+      document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      if (srWrap.classList.contains('open')) {
+        srWrap.classList.remove('open');
+        document.body.classList.remove('sh-loc-search-open');
+      }
+    }
+    dropSearch();
+    var inp = srWrap && srWrap.querySelector('input');
+    if (inp && document.activeElement === inp) inp.blur();
+  };
   var liftSearch = function () {
     if (srHost || (srWrap.closest && srWrap.closest('.sh-search-lift'))) return;
     var r = srWrap.getBoundingClientRect();
-    var srInput = srWrap.querySelector('input');
     srHolder = document.createComment('search');
     srWrap.parentNode.insertBefore(srHolder, srWrap);
     srVeil = document.createElement('div');
     srVeil.className = 'sh-search-veil';
-    srVeil.addEventListener('mousedown', function (e) { e.preventDefault(); if (srInput) srInput.blur(); });
+    /* pointerdown covers mouse, touch and pen; stopping it also stops a tap leaking to the page. */
+    srVeil.addEventListener('pointerdown', function (e) { e.preventDefault(); dismiss(); });
     srHost = document.createElement('div');
     srHost.className = 'sh-masthead sh-search-lift';
     srHost.style.left = r.left + 'px';
@@ -434,6 +449,9 @@
     if (w) { bindSearch(w); liftSearch(); }
   });
   document.addEventListener('focusout', function (e) {
-    if (srHost && !srHost.contains(e.relatedTarget)) dropSearch();
+    if (!srHost) return;
+    /* Moving into the portalled suggestion panel is not a dismissal. */
+    if (srHost.contains(e.relatedTarget) || (e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.sr-dropdown'))) return;
+    dismiss();
   });
 })();
