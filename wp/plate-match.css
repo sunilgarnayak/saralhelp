@@ -1,0 +1,86 @@
+/* SaralHelp - one plate geometry for every masthead page (News is the reference).
+   Loaded after the section masthead CSS, so every selector carries one extra class of
+   specificity to win the cascade. Nothing here changes colours or type; it only makes the
+   plate box, its inner rhythm and its contents identical across /news/ /local/ /finance/
+   /schemes/ /education/ /travel/.
+
+   What News has inside the plate: hero (h1 + one line + search) and the widget row.
+   Section-only rows (card strips, topic pill bars, disclaimer notes) are switched off so
+   every plate is exactly the same size. Remove a line below if a section wants one back. */
+
+/* 1. Same outer gutter and plate padding as News (news-masthead.css: .sh-masthead 10px
+   gutter below desktop, plate 36/40/14 desktop and 32/18/10 on phones). */
+body:has(.sh-masthead) .sh-masthead { padding-inline: 0; }
+body:has(.sh-masthead) .sh-masthead .unified-plate {
+  padding: 36px 40px 14px;
+  border-radius: 24px;
+}
+@media (max-width: 1023px) {
+  body:has(.sh-masthead) .sh-masthead { padding-inline: 10px; }
+  body:has(.sh-masthead) .sh-masthead .unified-plate { border-radius: 20px; }
+}
+@media (max-width: 720px) {
+  body:has(.sh-masthead) .sh-masthead .unified-plate { padding: 32px 18px 10px; }
+}
+
+/* Local keeps 150px of plate padding for the globe; News has 14/10. */
+body:has(.sh-masthead) .sh-masthead.sh-local-masthead .unified-plate { padding-bottom: 14px; }
+@media (max-width: 720px) {
+  body:has(.sh-masthead) .sh-masthead.sh-local-masthead .unified-plate { padding-bottom: 10px; }
+}
+
+/* 2. Plate contents: hero + widget row only. */
+body:has(.sh-masthead) .unified-plate > .loc-cards,
+body:has(.sh-masthead) .unified-plate > .loc-topics,
+body:has(.sh-masthead) .unified-plate > .fin-topics,
+body:has(.sh-masthead) .unified-plate > .sch-cards,
+body:has(.sh-masthead) .unified-plate > .sch-topics,
+body:has(.sh-masthead) .unified-plate > .edu-cards,
+body:has(.sh-masthead) .unified-plate > .edu-topics,
+body:has(.sh-masthead) .unified-plate > .trv-tools,
+body:has(.sh-masthead) .unified-plate > .trv-topics,
+body:has(.sh-masthead) .unified-plate > .fin-disclaimer,
+body:has(.sh-masthead) .unified-plate > .sch-disclaimer,
+body:has(.sh-masthead) .unified-plate > .edu-note,
+body:has(.sh-masthead) .unified-plate > .trv-disclaimer,
+body:has(.sh-masthead) .sh-masthead .v2-top > .fin-disclaimer,
+body:has(.sh-masthead) .sh-masthead .v2-top > .sch-disclaimer,
+body:has(.sh-masthead) .sh-masthead .v2-top > .edu-note,
+body:has(.sh-masthead) .sh-masthead .v2-top > .trv-disclaimer {
+  display: none;
+}
+
+/* Local pulls its plate 12px past the gutter (earth bleed); News does not. */
+body:has(.sh-masthead) .sh-masthead.sh-local-masthead .unified-plate { margin-inline: auto; }
+
+/* 3. Fixed hero band. News measures 228px desktop / 211px tablet / 267px phones; holding that
+   height on every page keeps the search bar, the widget row and therefore the plate bottom in
+   the same place, while the headline stays top-aligned inside it. */
+body:has(.sh-masthead) .sh-masthead .v2-top {
+  height: 228px;
+  display: flex;
+  flex-direction: column;
+}
+body:has(.sh-masthead) .sh-masthead .v2-top > .hero-h1 { flex: 0 0 auto; }
+/* Search pinned to the bottom of the band: same offset from the widget row on every page. */
+body:has(.sh-masthead) .sh-masthead .v2-top > .search-wrap { margin-top: auto; }
+@media (max-width: 1023px) {
+  body:has(.sh-masthead) .sh-masthead .v2-top { height: 211px; }
+}
+@media (max-width: 720px) {
+  body:has(.sh-masthead) .sh-masthead .v2-top { height: 267px; }
+}
+/* Smallest phones: the longest headline needs one more line than the band has. */
+@media (max-width: 360px) {
+  body:has(.sh-masthead) .sh-masthead .v2-top { height: 302px; }
+}
+
+/* 4. One subtitle rhythm everywhere (Local used 15px top/bottom, the rest 8/16). */
+body:has(.sh-masthead) .sh-masthead .v2-top > .hero-sub,
+body:has(.sh-masthead) .sh-masthead .v2-top > .hero-line-3 { margin: 8px 0 16px; }
+
+/* Local caps its subtitle at ~332px, which wraps to three lines on tablets and pushes its search
+   bar 8px lower than every other page. Let it run wider there. */
+@media (min-width: 721px) and (max-width: 1023px) {
+  body:has(.sh-masthead) .sh-masthead .v2-top > .hero-sub { max-width: 46em; }
+}
