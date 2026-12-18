@@ -773,13 +773,14 @@ body:has(.sh-masthead) .alignfull { margin-inline: 0 !important; }
   body .sh-lg-drawer.show { transition: transform 250ms cubic-bezier(0.1, 0.9, 0.2, 1), visibility 0s; }
   body .sh-lg-drawer .drawer-head { padding-bottom: 14px; }
   body .sh-lg-drawer .drawer-head .wm { font-size: 21px; }
+  body .sh-lg-drawer .drawer-head .ic-btn { width: 44px; height: 44px; }
   body .drawer-scrim { transition: opacity 200ms cubic-bezier(0.8, 0, 0.78, 1); }
   body .sh-lg-drawer .drawer-grp h4 {
     margin: 0 0 4px 12px; padding: 0;
     font: 600 12px/16px var(--ui);
     letter-spacing: 0.02em; text-transform: none;
   }
-  body .sh-lg-drawer .drawer-grp > div { display: flex; flex-direction: column; gap: 2px; }
+  body .sh-lg-drawer .drawer-grp > div, body .sh-lg-drawer .drawer-grp > nav { display: flex; flex-direction: column; gap: 2px; }
   body .sh-lg-drawer .drawer-grp a {
     display: flex; align-items: center;
     min-height: 48px; padding: 0 12px; border-radius: 8px;
@@ -794,9 +795,9 @@ body:has(.sh-masthead) .alignfull { margin-inline: 0 !important; }
   body .sh-lg-drawer .sh-drawer-quick .sh-emg-pill, body .sh-lg-drawer .sh-drawer-quick .sh-signin-pill { height: 44px; font-size: 14px; }
 
   /* ---------- Header touch targets (Fluent comfortable) ---------- */
-  body .sh-lg-header .ic-btn { width: 40px; height: 40px; }
+  body .sh-lg-header .ic-btn { width: 44px; height: 44px; }
   body .sh-lg-header .ic-btn .ic { width: 20px; height: 20px; }
-  body .sh-lg-header .sh-emg-pill { height: 40px; padding: 0 12px; }
+  body .sh-lg-header .sh-emg-pill { height: 44px; padding: 0 12px; }
   body .sh-lg-header .hamb-btn { margin-right: 2px; }
 
   /* ---------- Compact section plates ---------- */
@@ -814,7 +815,9 @@ body:has(.sh-masthead) .alignfull { margin-inline: 0 !important; }
   body .sr-item { min-height: 44px; display: flex; align-items: center; }
   body .sh-masthead { overflow-x: clip; }
   body .sh-masthead [class$=-disclaimer], body .sh-masthead .fin-disclaimer, body .sh-masthead .sch-disclaimer, body .sh-masthead .trv-disclaimer, body .sh-masthead .edu-note, body .sh-masthead .loc-note {
-    font-size: 11.5px; line-height: 1.45; margin-top: 8px;
+    font-size: 12.5px; line-height: 1.45; margin-top: 8px;
+    width: fit-content; max-width: 92%; margin-inline: auto; text-align: center;
+    background: rgba(255, 255, 255, 0.78); color: var(--ink); padding: 5px 10px; border-radius: 10px;
   }
 
   /* Card lists: compact 2-up tiles on phones (descriptions return on tablet) */
@@ -841,15 +844,40 @@ body:has(.sh-masthead) .alignfull { margin-inline: 0 !important; }
     margin-top: 14px; padding: 0;
   }
   body .sh-masthead nav[class$=-topics] a {
-    display: inline-flex; align-items: center; min-height: 32px;
+    display: inline-flex; align-items: center; min-height: 40px;
     padding: 0 12px; border-radius: 999px;
-    background: var(--glass-lens); border: 1px solid var(--gb);
+    background: rgba(255, 255, 255, 0.85); border: 1px solid var(--gb);
     font: 600 12px/1 var(--ui); text-decoration: none;
   }
   body .sh-masthead nav[class$=-topics] a:active { background: var(--glass-hover); }
 
-  /* Local: tame the globe */
+  /* Local: tame the globe + dead band + rhythm */
   body .sh-local-masthead .unified-plate > .earth-globe { left: -150px; bottom: -580px; width: 660px; height: 660px; }
+  body .sh-masthead.sh-local-masthead { padding-top: 10px; }
+  body .sh-masthead.sh-local-masthead .unified-plate { padding-bottom: 14px; margin-inline: -12px; }
+  body .sh-local-masthead ul.loc-cards > li:first-child { grid-column: 1 / -1; }
+  body .sh-local-masthead ul.loc-cards > li:first-child .loc-card-desc { display: block; -webkit-line-clamp: unset; }
+
+  /* Finance: raise glass opacity so disclaimer/pills hit AA over the dark photo */
+  body .sh-masthead.sh-finance-masthead .unified-plate { background: rgba(255, 255, 255, 0.78); }
+  /* a11y: gradient hero line must hit 3:1 over the plate */
+  body .sh-masthead.sh-finance-masthead { --h1-grad: linear-gradient(90deg, #1E6B3A 0%, #0B5C4F 45%, #0B5C8A 100%); }
+  body .sh-masthead.sh-local-masthead { --h1-grad: linear-gradient(90deg, #0B5FFF 0%, #00808F 38%, #8A5A12 72%, #B84A00 100%); }
+
+  /* Education: longest hero text block on the site */
+  body .sh-education-masthead h1.hero-h1 { font-size: clamp(19px, 5.2vw, 23px); line-height: 1.12; }
+
+  /* Orphan third tile spans the full row (no ragged half-column) */
+  body .sh-masthead ul.sch-cards > li:last-child:nth-child(odd), body .sh-masthead ul.edu-cards > li:last-child:nth-child(odd), body .sh-masthead ul.trv-tools > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+  /* Fluent 2 is flat fill + 1px stroke: drop the rainbow conic rings on mobile */
+  body .sh-masthead .sr-beam::before, body .sh-signin-pill::before { background: none; }
+  body .sh-masthead .sr-beam { border: 1px solid rgba(10, 31, 51, 0.14); }
+
+  /* Pill wraps read editorial, not accidental */
+  body .sh-masthead nav[class$="-topics"] { justify-content: flex-start; }
+  body .sh-masthead .search-wrap { margin-top: 10px; }
+  body .sh-masthead ul.loc-cards, body .sh-masthead ul.trv-tools, body .sh-masthead ul.sch-cards, body .sh-masthead ul.edu-cards { margin-top: 10px; }
 }
 
 /* Tablet: plates breathe, cards go 2-up */
@@ -875,7 +903,9 @@ body:has(.sh-masthead) .alignfull { margin-inline: 0 !important; }
 }
 
 @media (max-width: 1023px) and (prefers-reduced-motion: reduce) {
-  body .sh-lg-drawer, body .drawer-scrim { transition-duration: 1ms; }
+  /* visibility must stay instant here, or closeBtn.focus() no-ops and the trap is bypassed */
+  body .sh-lg-drawer, body .sh-lg-drawer.show { transition: transform 1ms linear, visibility 0s; }
+  body .drawer-scrim { transition-duration: 1ms; }
 }
 
 

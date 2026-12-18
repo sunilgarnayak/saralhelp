@@ -303,10 +303,40 @@
   }
 
   // Mobile drawer.
+  // Server-markup self-heal: the FSE template still ships legacy <aside> + div groups; normalize client-side.
+  (function () {
+    var d = document.getElementById('shMobileDrawer');
+    if (d && d.tagName !== 'DIV') {
+      var n = document.createElement('div');
+      for (var i = 0; i < d.attributes.length; i++) n.setAttribute(d.attributes[i].name, d.attributes[i].value);
+      while (d.firstChild) n.appendChild(d.firstChild);
+      d.parentNode.replaceChild(n, d);
+    }
+    ['shDrawerPillars', 'shDrawerPolicies'].forEach(function (id, k) {
+      var el = document.getElementById(id);
+      if (el && el.tagName !== 'NAV') {
+        var nav = document.createElement('nav');
+        nav.id = id;
+        nav.setAttribute('aria-label', k ? 'About and policies' : 'Site sections');
+        while (el.firstChild) nav.appendChild(el.firstChild);
+        el.parentNode.replaceChild(nav, el);
+      }
+    });
+  })();
   var drawer = $('shMobileDrawer');
   var scrim = $('shDrawerScrim');
   var openBtn = document.querySelector('[data-sh-open-drawer]');
   var closeBtn = $('shCloseDrawer');
+  // Fluent dialog pattern: keep Tab focus inside the drawer while it is open.
+  function trapFocus(e) {
+    if (e.key !== 'Tab' || !drawer) return;
+    var f = drawer.querySelectorAll('a[href], button:not([disabled])');
+    if (!f.length) return;
+    var first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    else if (!drawer.contains(document.activeElement)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+  }
   function setDrawer(open, restoreFocus) {
     if (!drawer) return;
     drawer.classList.toggle('show', open);
@@ -315,7 +345,8 @@
     if ('inert' in drawer) drawer.inert = !open;
     if (openBtn) openBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     document.body.classList.toggle('sh-drawer-open', open);
-    if (open) { if (closeBtn) closeBtn.focus(); }
+    document.removeEventListener('keydown', trapFocus, true);
+    if (open) { document.addEventListener('keydown', trapFocus, true); requestAnimationFrame(function () { if (closeBtn) closeBtn.focus(); }); setTimeout(function () { if (drawer.classList.contains('show') && !drawer.contains(document.activeElement) && closeBtn) closeBtn.focus(); }, 80); }
     else if (restoreFocus && openBtn) openBtn.focus();
   }
   if (drawer) {
