@@ -309,7 +309,7 @@ html[data-theme="dark"] .shw-card {
 
   .shw-card { flex: 0 0 auto; scroll-snap-align: start; }
 
-  .shw-wx { width: min(82vw, 380px); }
+  .shw-wx { width: min(78vw, 380px); }
   .shw-sq { width: min(62vw, 280px); }
 
   .shw-wx { border-radius: 48px; padding: 14px 18px 16px; }
