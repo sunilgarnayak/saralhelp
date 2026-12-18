@@ -1,0 +1,124 @@
+/* SaralHelp news section - scroll morph for the category bar.
+   Served from R2 at https://saralhelp.com/media/site/news-scroll-morph.v1.css (immutable; bump on change).
+   Collapsed state: India | International slides to the left edge and the bar lifts onto the same
+   row carrying only the selected category, right-aligned. Only transform and opacity change, and
+   the nav keeps its own height, so nothing under it ever moves (no layout shift, no reflow jank).
+   Scoped to the news bar (:has(.sh-region)); every other section is untouched.
+   Owner: liquid-glass session. Revert: remove the two links from snippet #29. */
+
+.sh-catnav:has(.sh-region) .sh-region,
+.sh-catnav:has(.sh-region) .sh-catbar,
+.sh-catnav:has(.sh-region) .sh-track {
+  transition: transform 0.48s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+/* 1. The bar's glass moves onto ::before, so it can fade out without taking the chip with it
+      and without interpolating a gradient (gradients do not transition). */
+.sh-catnav:has(.sh-region) .sh-catbar.sh-glass {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.sh-catnav:has(.sh-region) .sh-catbar.sh-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.74) 55%, rgba(242, 249, 255, 0.8) 100%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  box-shadow:
+    0 16px 38px -14px rgba(15, 23, 42, 0.16),
+    0 4px 12px -6px rgba(11, 92, 138, 0.1),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -1.5px 3px rgba(15, 23, 42, 0.05);
+  transition: opacity 0.36s ease;
+  pointer-events: none;
+}
+html[data-theme="dark"] .sh-catnav:has(.sh-region) .sh-catbar.sh-glass::before {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: linear-gradient(135deg, rgba(30, 46, 66, 0.88) 0%, rgba(18, 30, 44, 0.78) 55%, rgba(23, 41, 60, 0.82) 100%);
+  box-shadow:
+    0 16px 38px -14px rgba(0, 0, 0, 0.55),
+    0 4px 12px -6px rgba(0, 0, 0, 0.4),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.14),
+    inset 0 -1.5px 3px rgba(0, 0, 0, 0.3);
+}
+.sh-catnav:has(.sh-region).is-compact .sh-catbar.sh-glass::before { opacity: 0; }
+
+/* 2. Collapse: the switch goes left, the bar carries one chip to the right edge. */
+.sh-catnav:has(.sh-region).is-compact .sh-region {
+  transform: translateX(calc(var(--m-dx-region, 0px) + var(--m-pad, 0px)));
+}
+.sh-catnav:has(.sh-region).is-compact .sh-catbar {
+  transform: translate(calc(var(--m-dx-bar, 0px) - var(--m-pad, 0px)), var(--m-dy-bar, 0px));
+}
+/* Below the desktop grid the bar spans the viewport edge to edge, so both capsules keep a margin. */
+@media (max-width: 1023px) {
+  .sh-catnav:has(.sh-region).is-compact { --m-pad: 12px; }
+}
+
+/* The collapsed row has no bar behind it any more, so page text would run into the two
+   capsules. A paper-coloured fade keeps them legible without bringing the full bar back. */
+.sh-catnav:has(.sh-region)::before {
+  content: "";
+  position: absolute;
+  inset: -8px 0 auto 0;
+  height: 70px;
+  z-index: -1;
+  background: #f8f8ff;
+  opacity: 0;
+  transition: opacity 0.36s ease;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 9px), transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 9px), transparent 100%);
+}
+html[data-theme="dark"] .sh-catnav:has(.sh-region)::before {
+  background: #07121e;
+}
+.sh-catnav:has(.sh-region).is-compact::before { opacity: 1; }
+
+/* 6. Motion is decoration here: with reduced motion the same states snap instead of sliding. */
+@media (prefers-reduced-motion: reduce) {
+  .sh-catnav:has(.sh-region) .sh-region,
+  .sh-catnav:has(.sh-region) .sh-catbar,
+  .sh-catnav:has(.sh-region) .sh-track,
+  .sh-catnav:has(.sh-region) .sh-cat,
+  .sh-catnav:has(.sh-region) .sh-catbar.sh-glass::before,
+  .sh-catnav:has(.sh-region)::before {
+    transition: none !important;
+  }
+}
+
+/* 3. Only the selected category stays; the rest fade out and leave the tab order. */
+.sh-catnav:has(.sh-region) .sh-cat {
+  transition: color 0.22s ease, opacity 0.28s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+}
+.sh-catnav:has(.sh-region).is-compact .sh-cat:not(.sh-morph-show) {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.28s ease, visibility 0s linear 0.3s;
+}
+.sh-catnav:has(.sh-region).is-compact .sh-cat-pill { opacity: 0; }
+
+/* The shown chip carries its own capsule (a shadow ring, so its box never resizes). */
+.sh-catnav:has(.sh-region).is-compact .sh-cat.sh-morph-show:not(.is-lead) {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(241, 245, 249, 0.9) 100%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.95),
+    0 6px 16px -4px rgba(15, 23, 42, 0.16),
+    inset 0 1px 0.5px #fff;
+}
+html[data-theme="dark"] .sh-catnav:has(.sh-region).is-compact .sh-cat.sh-morph-show:not(.is-lead) {
+  background: linear-gradient(180deg, rgba(60, 82, 106, 0.96) 0%, rgba(40, 58, 78, 0.92) 100%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.16),
+    0 6px 16px -4px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.18);
+}
