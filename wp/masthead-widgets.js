@@ -1,11 +1,19 @@
 /* SaralHelp - masthead city widgets.
    Injects one row (weather, petrol & diesel, LPG & CNG) inside .sh-masthead .unified-plate,
    directly below .v2-top. Safe to load site-wide: it renders nothing without a masthead.
-   Colours/radii live in masthead-widgets.css; this file only builds and updates the DOM. */
+   Colours/radii live in masthead-widgets.css; this file only builds and updates the DOM.
+   Live data: Open-Meteo (weather), /wp-content/masthead-prices.json (fuel, refreshed by the
+   masthead-prices mu-plugin). Built-in values are the last known snapshot used until they arrive. */
 (function () {
   'use strict';
   if (window.__shwWidgets) return;
   window.__shwWidgets = true;
+
+  var PRICES_URL = '/wp-json/shw/v1/prices';
+  var WX_URL = 'https://api.open-meteo.com/v1/forecast?latitude=%LAT%&longitude=%LON%' +
+    '&current=temperature_2m,weather_code' +
+    '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
+    '&forecast_days=6&timezone=Asia%2FKolkata';
 
   /* Grain filter + the palette the approved icons are drawn with. */
   var DEFS =
@@ -60,26 +68,24 @@
     gps: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="7.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/></svg>'
   };
 
-  /* shortcut: approved static snapshot per city; swap for a live feed when one is available. */
+  /* shortcut: snapshot values (goodreturns.in, 2026-12-18) shown until the live feeds land; keep in step with the source. */
   var CITIES = {
-    Bhubaneswar: { lat: 20.2961, lon: 85.8245, cond: 'Partly cloudy', temp: '31', hi: '31', lo: '27', petrol: '101.06', diesel: '92.64', fuelDelta: '0.12', fuelDir: 'up', cng: '86.50', lpg: '853', gasDelta: '0.50', gasDir: 'down' },
-    Delhi: { lat: 28.6139, lon: 77.2090, cond: 'Hazy sun', temp: '24', hi: '26', lo: '14', petrol: '94.72', diesel: '87.62', fuelDelta: '0.00', fuelDir: 'up', cng: '75.09', lpg: '803', gasDelta: '0.00', gasDir: 'down' },
-    Mumbai: { lat: 19.0760, lon: 72.8777, cond: 'Breezy clear', temp: '32', hi: '33', lo: '24', petrol: '103.44', diesel: '89.97', fuelDelta: '0.05', fuelDir: 'up', cng: '77.00', lpg: '802', gasDelta: '0.25', gasDir: 'down' },
-    Kolkata: { lat: 22.5726, lon: 88.3639, cond: 'Mild mist', temp: '27', hi: '29', lo: '18', petrol: '104.95', diesel: '91.76', fuelDelta: '0.08', fuelDir: 'up', cng: '82.00', lpg: '829', gasDelta: '0.10', gasDir: 'down' }
+    Bhubaneswar: { lat: 20.2961, lon: 85.8245, cond: 'Partly cloudy', temp: 21, hi: 27, lo: 14, petrol: '108.97', diesel: '100.68', cng: '95.00', lpg: '968' },
+    Delhi: { lat: 28.6139, lon: 77.2090, cond: 'Hazy sun', temp: 13, hi: 19, lo: 9, petrol: '102.12', diesel: '95.20', cng: '86.98', lpg: '942' },
+    Mumbai: { lat: 19.0760, lon: 72.8777, cond: 'Breezy clear', temp: 26, hi: 32, lo: 19, petrol: '111.21', diesel: '97.83', cng: '91.50', lpg: '941.50' },
+    Kolkata: { lat: 22.5726, lon: 88.3639, cond: 'Mild mist', temp: 17, hi: 23, lo: 13, petrol: '113.51', diesel: '99.82', cng: '103.00', lpg: '968' }
   };
 
+  /* Placeholder week so the card keeps its height until Open-Meteo answers. */
   var DAYS = [
-    ['Mon', I.partly, '27'],
-    ['Tue', I.rain, '27', 45],
-    ['Wed', I.sun, '27'],
-    ['Thu', I.partly, '27'],
-    ['Fri', I.partly, '27'],
-    ['Sat', I.rain, '27', 30]
+    ['Mon', I.partly, '27', 0], ['Tue', I.rain, '27', 45], ['Wed', I.sun, '27', 0],
+    ['Thu', I.partly, '27', 0], ['Fri', I.partly, '27', 0], ['Sat', I.rain, '27', 30]
   ];
+  var WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
   var DEG = '\u00B0';
   var RUPEE = '\u20B9';
-  var state = { city: 'Bhubaneswar', gps: false, loading: false };
+  var state = { city: 'Bhubaneswar', source: '', loading: false, prices: null, wx: {} };
   var row = null;
   var status = null;
 
@@ -89,7 +95,7 @@
       '<div class="shw-val' + (secondary ? ' is-secondary' : '') + '"><small>' + RUPEE + '</small><span data-shw="' + valueKey + '"></span></div>' +
       '<div class="shw-lbl" data-shw="' + labelKey + '"></div>' +
       '</div>' +
-      (deltaKey ? '<span class="shw-delta"><span data-shw="' + deltaKey + '"></span><span data-shw="' + deltaKey + 'Icon"></span></span>' : '') +
+      (deltaKey ? '<span class="shw-delta" data-shw="' + deltaKey + 'Chip" hidden><span data-shw="' + deltaKey + '"></span><span data-shw="' + deltaKey + 'Icon"></span></span>' : '') +
       '</div>';
   }
 
@@ -103,18 +109,22 @@
 
   function daysMarkup() {
     return DAYS.map(function (d) {
-      var fill = d[3] ? '<div class="shw-fill" style="height:' + d[3] + '%"></div>' : '';
-      return '<div class="shw-day">' + fill +
+      return '<div class="shw-day">' + fill(d[3]) +
         '<div class="shw-dn">' + d[0] + '</div>' +
         '<div class="shw-di">' + d[1] + '</div>' +
         '<div class="shw-dt">' + d[2] + DEG + '</div></div>';
     }).join('');
   }
 
+  /* The bar under each day is that day's chance of rain. */
+  function fill(pct) {
+    return pct > 0 ? '<div class="shw-fill" style="height:' + Math.min(96, Math.round(pct)) + '%"></div>' : '';
+  }
+
   function markup() {
     return '<section class="shw-card shw-wx" aria-label="Weather">' +
       '<div class="shw-top">' +
-      '<span class="shw-mi">' + I.partly + '</span>' +
+      '<span class="shw-mi" data-shw="wxIcon">' + I.partly + '</span>' +
       '<div class="shw-info">' +
       '<div class="shw-city"><span data-shw="city"></span>' +
       '<button class="shw-gps" type="button" aria-label="Use my location for these widgets" title="Use my location">' + I.gps + '</button></div>' +
@@ -136,43 +146,127 @@
     if (el) el.textContent = text;
   }
 
-  function setDelta(key, value, dir) {
-    set(key, (dir === 'down' ? '-' : '+') + value);
-    var icon = row && row.querySelector('[data-shw="' + key + 'Icon"]');
-    if (icon) icon.innerHTML = dir === 'down' ? I.down : I.up;
+  function setHtml(key, html) {
+    var el = row && row.querySelector('[data-shw="' + key + '"]');
+    if (el) el.innerHTML = html;
+  }
+
+  /* Delta chip: text + arrow, or hidden when the source has not moved the rate. */
+  function setDelta(key, value) {
+    var chip = row && row.querySelector('[data-shw="' + key + 'Chip"]');
+    var n = typeof value === 'number' ? value : 0;
+    if (chip) chip.hidden = !n;
+    set(key, (n > 0 ? '+' : '') + n.toFixed(2));
+    setHtml(key + 'Icon', n < 0 ? I.down : I.up);
+  }
+
+  function money(value, whole) {
+    var n = parseFloat(value);
+    if (isNaN(n)) return '--';
+    var s = n.toFixed(2);
+    return whole ? s.replace(/\.00$/, '') : s;
+  }
+
+  function live(city) {
+    return (state.prices && state.prices[city]) || null;
   }
 
   function paint() {
     if (!row) return;
-    var c = CITIES[state.city] || CITIES.Bhubaneswar;
+    var base = CITIES[state.city] || CITIES.Bhubaneswar;
+    var fx = live(state.city);
+    var wx = state.wx[state.city] || base;
+
     set('city', state.city);
-    set('cond', c.cond);
-    set('temp', c.temp);
-    set('hi', c.hi + DEG);
-    set('lo', c.lo + DEG);
+    set('cond', wx.cond);
+    set('temp', String(Math.round(wx.temp)));
+    set('hi', Math.round(wx.hi) + DEG);
+    set('lo', Math.round(wx.lo) + DEG);
+    if (wx.days) paintDays(wx.days);
+
     var labels = row.querySelectorAll('[data-shw="cityLabel"]');
     for (var i = 0; i < labels.length; i++) labels[i].textContent = state.city;
-    set('fuelVal', c.petrol);
-    set('fuelVal2', c.diesel);
+
+    var d = (fx && fx.delta) || {};
+    set('fuelVal', money(fx ? fx.petrol : base.petrol));
+    set('fuelVal2', money(fx ? fx.diesel : base.diesel));
     set('fuelLbl', 'Petrol price');
     set('fuelLbl2', 'Diesel price');
-    setDelta('fuelDelta', c.fuelDelta, c.fuelDir);
-    set('gasVal', c.cng);
-    set('gasVal2', c.lpg);
+    setDelta('fuelDelta', d.petrol);
+    set('gasVal', money(fx ? fx.cng : base.cng));
+    set('gasVal2', money(fx ? fx.lpg : base.lpg, true));
     set('gasLbl', 'CNG price');
     set('gasLbl2', 'LPG price');
-    setDelta('gasDelta', c.gasDelta, c.gasDir);
+    setDelta('gasDelta', d.cng);
+
     var gpsBtn = row.querySelector('.shw-gps');
     if (gpsBtn) {
-      gpsBtn.classList.toggle('is-active', state.gps);
+      gpsBtn.classList.toggle('is-active', !!state.source);
       gpsBtn.classList.toggle('is-loading', state.loading);
-      gpsBtn.setAttribute('aria-pressed', state.gps ? 'true' : 'false');
+      gpsBtn.setAttribute('aria-pressed', state.source ? 'true' : 'false');
       gpsBtn.setAttribute('aria-busy', state.loading ? 'true' : 'false');
     }
   }
 
+  function paintDays(days) {
+    var host = row.querySelector('.shw-days');
+    if (!host) return;
+    host.innerHTML = days.map(function (d) {
+      return '<div class="shw-day">' + fill(d.rain) +
+        '<div class="shw-dn">' + d.label + '</div>' +
+        '<div class="shw-di">' + d.icon + '</div>' +
+        '<div class="shw-dt">' + Math.round(d.max) + DEG + '</div></div>';
+    }).join('');
+  }
+
   function announce(text) {
     if (status) status.textContent = text;
+  }
+
+  /* WMO weather codes -> one of the three approved icons plus a short label. */
+  function wxInfo(code) {
+    if (code === 0) return ['Clear sky', I.sun];
+    if (code === 1) return ['Mainly clear', I.partly];
+    if (code === 2) return ['Partly cloudy', I.partly];
+    if (code === 3) return ['Overcast', I.partly];
+    if (code === 45 || code === 48) return ['Fog', I.partly];
+    if (code >= 51 && code <= 67) return ['Rain', I.rain];
+    if (code >= 80 && code <= 82) return ['Showers', I.rain];
+    if (code >= 95) return ['Thunderstorm', I.rain];
+    return ['Light rain', I.rain];
+  }
+
+  function loadWeather() {
+    var c = CITIES[state.city] || CITIES.Bhubaneswar;
+    var url = WX_URL.replace('%LAT%', c.lat).replace('%LON%', c.lon);
+    fetch(url).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.current || !d.daily) return;
+      var info = wxInfo(d.current.weather_code);
+      state.wx[state.city] = {
+        cond: info[0],
+        temp: d.current.temperature_2m,
+        hi: d.daily.temperature_2m_max[0],
+        lo: d.daily.temperature_2m_min[0],
+        days: d.daily.time.map(function (iso, i) {
+          return {
+            label: WEEK[new Date(iso + 'T12:00:00').getDay()],
+            icon: wxInfo(d.daily.weather_code[i])[1],
+            max: d.daily.temperature_2m_max[i],
+            rain: d.daily.precipitation_probability_max ? (d.daily.precipitation_probability_max[i] || 0) : 0
+          };
+        })
+      };
+      setHtml('wxIcon', info[1]);
+      paint();
+    }).catch(function () { /* keep the snapshot */ });
+  }
+
+  function loadPrices() {
+    fetch(PRICES_URL, { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.data) return;
+      state.prices = d.data;
+      paint();
+    }).catch(function () { /* keep the snapshot */ });
   }
 
   function nearestCity(lat, lon) {
@@ -186,27 +280,44 @@
     return best;
   }
 
+  function located(lat, lon, via) {
+    state.city = nearestCity(lat, lon);
+    state.loading = false;
+    state.source = via;
+    paint();
+    loadWeather();
+    announce(via === 'gps'
+      ? 'Showing weather and prices for ' + state.city + '.'
+      : 'Showing weather and prices for ' + state.city + ', the nearest covered city to your network location.');
+  }
+
+  function failed() {
+    state.loading = false;
+    paint();
+    announce('Could not find your location. Showing ' + state.city + '.');
+  }
+
+  /* IP lookup works where the browser blocks GPS (for example a locked-down site policy). */
+  function locateByNetwork() {
+    fetch('https://ipwho.is/').then(function (r) { return r.json(); }).then(function (d) {
+      if (d && d.success !== false && typeof d.latitude === 'number' && typeof d.longitude === 'number') {
+        located(d.latitude, d.longitude, 'ip');
+      } else {
+        failed();
+      }
+    }).catch(failed);
+  }
+
   function onGps() {
     if (state.loading) return;
-    if (!navigator.geolocation) {
-      announce('Location is not available in this browser. Showing ' + state.city + '.');
-      return;
-    }
     state.loading = true;
     paint();
-    navigator.geolocation.getCurrentPosition(function (pos) {
-      state.city = nearestCity(pos.coords.latitude, pos.coords.longitude);
-      state.loading = false;
-      state.gps = true;
-      paint();
-      announce('Showing weather and prices for ' + state.city + '.');
-    }, function (err) {
-      state.loading = false;
-      paint();
-      announce(err && err.code === 1
-        ? 'Location access is off, so ' + state.city + ' is shown. Allow location in your browser to use your city.'
-        : 'Could not get your location. Showing ' + state.city + '.');
-    }, { timeout: 8000, maximumAge: 600000 });
+    if (!navigator.geolocation) { locateByNetwork(); return; }
+    navigator.geolocation.getCurrentPosition(
+      function (pos) { located(pos.coords.latitude, pos.coords.longitude, 'gps'); },
+      locateByNetwork,
+      { timeout: 8000, maximumAge: 600000 }
+    );
   }
 
   function boot() {
@@ -234,6 +345,8 @@
     var gpsBtn = row.querySelector('.shw-gps');
     if (gpsBtn) gpsBtn.addEventListener('click', onGps);
     paint();
+    loadPrices();
+    loadWeather();
   }
 
   if (document.readyState === 'loading') {

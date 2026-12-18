@@ -279,6 +279,7 @@ html[data-theme="dark"] .shw-card {
 }
 
 .shw-delta svg { width: 12px; height: 12px; }
+.shw-delta[hidden] { display: none; }
 
 /* Utility line kept out of the visual flow but available to screen readers. */
 .shw-sr {
