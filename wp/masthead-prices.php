@@ -4,6 +4,8 @@
  * Description: Feeds masthead-widgets.js with petrol, diesel, CNG and LPG rates for the four
  *              widget cities (GET /wp-json/shw/v1/prices). Reads the dated goodreturns.in price
  *              pages at most once every 4 hours, keeps the last good numbers when a page fails.
+ *              Deltas are day-over-day: petrol/diesel read the page's dated history table,
+ *              CNG/LPG compare against yesterday's stored snapshot (rolled at midnight IST).
  */
 
 if (!defined('ABSPATH')) {
@@ -43,6 +45,23 @@ function shw_prices_parse($html, $fuel)
     return preg_match($pattern, $html, $m) ? (float) $m[1] : null;
 }
 
+/** Yesterday's rate from the page's dated history table (first row dated before today IST). */
+function shw_prices_prev($html)
+{
+    if (!preg_match_all('/<td>([A-Za-z]+ \d{1,2}, \d{4})<\/td>\s*<td>(?:&#x20b9;|₹|Rs\.?)\s*([0-9]+(?:\.[0-9]+)?)<\/td>/i', $html, $ms, PREG_SET_ORDER)) {
+        return null;
+    }
+    $tz = new DateTimeZone('Asia/Kolkata');
+    $today = (int) (new DateTimeImmutable('now', $tz))->format('Ymd');
+    foreach ($ms as $m) {
+        $d = DateTimeImmutable::createFromFormat('F j, Y', trim($m[1]), $tz);
+        if ($d && (int) $d->format('Ymd') < $today) {
+            return (float) $m[2];
+        }
+    }
+    return null;
+}
+
 function shw_prices_refresh($force = false)
 {
     $current = shw_prices_read();
@@ -56,6 +75,21 @@ function shw_prices_refresh($force = false)
     $previous = isset($current['data']) && is_array($current['data']) ? $current['data'] : array();
     $data = array();
 
+    // Day-over-day baseline for CNG/LPG (their pages have no history table): the last
+    // snapshot becomes "yesterday" whenever the IST date has moved on.
+    $today_ist = (new DateTimeImmutable('now', new DateTimeZone('Asia/Kolkata')))->format('Y-m-d');
+    $prev_day = isset($current['prev_day']) && is_array($current['prev_day']) ? $current['prev_day'] : array();
+    if (empty($current['day']) || $current['day'] !== $today_ist) {
+        $prev_day = array();
+        foreach ($previous as $city => $row) {
+            foreach (SHW_PRICES_FUELS as $fuel) {
+                if (isset($row[$fuel]) && is_numeric($row[$fuel])) {
+                    $prev_day[$city][$fuel] = (float) $row[$fuel];
+                }
+            }
+        }
+    }
+
     foreach (SHW_PRICES_CITIES as $city => $slug) {
         $row = array('delta' => array());
         foreach (SHW_PRICES_FUELS as $fuel) {
@@ -68,16 +102,22 @@ function shw_prices_refresh($force = false)
                 )
             );
             $value = null;
+            $body = '';
             if (!is_wp_error($res) && 200 === (int) wp_remote_retrieve_response_code($res)) {
-                $value = shw_prices_parse(wp_remote_retrieve_body($res), $fuel);
+                $body = wp_remote_retrieve_body($res);
+                $value = shw_prices_parse($body, $fuel);
             }
             // Keep the last good number rather than blanking a card because one page failed.
             if (null === $value && isset($previous[$city][$fuel]) && is_numeric($previous[$city][$fuel])) {
                 $value = (float) $previous[$city][$fuel];
             }
             $row[$fuel] = $value;
-            if (null !== $value && isset($previous[$city][$fuel]) && is_numeric($previous[$city][$fuel])) {
-                $row['delta'][$fuel] = round($value - (float) $previous[$city][$fuel], 2);
+            $prev = in_array($fuel, array('petrol', 'diesel'), true) ? shw_prices_prev($body) : null;
+            if (null === $prev && isset($prev_day[$city][$fuel]) && is_numeric($prev_day[$city][$fuel])) {
+                $prev = (float) $prev_day[$city][$fuel];
+            }
+            if (null !== $value && null !== $prev) {
+                $row['delta'][$fuel] = round($value - $prev, 2);
             }
         }
         $data[$city] = $row;
@@ -85,11 +125,15 @@ function shw_prices_refresh($force = false)
 
     $payload = array(
         'updated_at' => gmdate('c'),
+        'day'        => $today_ist,
+        'prev_day'   => $prev_day,
         'source'     => 'goodreturns.in city fuel price pages',
         'data'       => $data,
     );
     $tmp = shw_prices_path() . '.tmp';
     if (false !== file_put_contents($tmp, wp_json_encode($payload)) && rename($tmp, shw_prices_path())) {
+        // LiteSpeed caches cookieless GETs for days; drop the stale feed copy on every rebuild.
+        do_action('litespeed_purge', home_url('/wp-json/shw/v1/prices'));
         return $payload;
     }
     return $current;
