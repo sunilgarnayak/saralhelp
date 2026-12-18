@@ -915,11 +915,13 @@ body:has(.sh-masthead) .alignfull { margin-inline: 0 !important; }
    52px rows, visible labels, chip-styled rolling number, no wasted backdrop blur on the flat drawer
    surface. Scoped to .sh-lg-drawer .sh-drawer-quick only - header pills are untouched.
    Everything below is additive; the v11 mobile block above stays intact. ===== */
-body .sh-lg-drawer .drawer-grp > .sh-drawer-quick { display: flex; flex-direction: column; gap: 10px; }
+/* v14: the two quick actions sit side by side as two header pills, not stacked rows. */
+body .sh-lg-drawer .drawer-grp > .sh-drawer-quick { display: flex; flex-direction: row; gap: 10px; }
+body .sh-lg-drawer .sh-drawer-quick > * { flex: 1 1 auto; min-width: 0; justify-content: center; }
 body .sh-lg-drawer .sh-drawer-quick .sh-emg-pill {
-  padding: 0 14px 0 12px;
-  gap: 9px;
-  justify-content: flex-start;
+  padding: 0 12px;
+  gap: 8px;
+  justify-content: center;
   background: color-mix(in srgb, #ef4444 10%, var(--glass-lens));
   border-color: color-mix(in srgb, #ef4444 36%, transparent);
   -webkit-backdrop-filter: none;
@@ -928,13 +930,14 @@ body .sh-lg-drawer .sh-drawer-quick .sh-emg-pill {
 body .sh-lg-drawer .sh-emg-pill::before {
   content: "Emergency";
   order: 1;
-  margin-right: auto;
+  white-space: nowrap;
   letter-spacing: 0.01em;
 }
 body .sh-lg-drawer .sh-emg-pill .emg-dot { order: 0; width: 9px; height: 9px; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.14); }
 body .sh-lg-drawer .sh-emg-pill .emg-num-wrap {
   order: 2;
-  min-width: 0;
+  flex: none;
+  min-width: 3ch;
   height: 22px;
   line-height: 22px;
   font-size: 14px;
@@ -947,9 +950,9 @@ body .sh-lg-drawer .sh-emg-pill .emg-num-wrap {
 body .sh-lg-drawer .sh-emg-pill:hover { background: color-mix(in srgb, #ef4444 16%, var(--glass-lens)); transform: translateY(-1px); }
 body .sh-lg-drawer .sh-emg-pill:active { transform: scale(0.97); }
 body .sh-lg-drawer .sh-drawer-quick .sh-signin-pill {
-  padding: 0 14px 0 10px;
-  gap: 10px;
-  justify-content: flex-start;
+  padding: 0 12px;
+  gap: 8px;
+  justify-content: center;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
@@ -963,3 +966,39 @@ body .sh-lg-drawer .sh-drawer-quick button:focus-visible { outline: 2px solid va
 /* Same skin without GPU (D-016): lens tints only, animations already inert. */
 html.sh-no-gpu body .sh-lg-drawer .sh-emg-pill,
 html.sh-no-gpu body .sh-lg-drawer .sh-signin-pill { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ===== v14 — Drawer menu, read as menu (2026-12-18, user request).
+   No "Quick actions / Pillars / About & Policies" headings (removed in liquid-glass.js),
+   quick actions side by side as header pills, and the policy list trimmed to two
+   side-by-side pills (About · Contact); the rest of the policies stay in the footer
+   and the header "More" popover. ===== */
+body .sh-lg-drawer #shDrawerPolicies {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+body .sh-lg-drawer #shDrawerPolicies a {
+  flex: 1 1 0; min-width: 0;
+  justify-content: center;
+  height: 44px; min-height: 44px; padding: 0 14px;
+  border-radius: 999px;
+  background: var(--glass-lens);
+  border: 1px solid var(--gb);
+  box-shadow: var(--sh-lens);
+  font-size: 14px;
+}
+body .sh-lg-drawer #shDrawerPolicies a:hover { background: var(--glass-hover); }
+/* Sign in reads as a flat stroke pill like its neighbours (the rainbow conic ring never actually
+   switched off on mobile: the kill rule in the v11 block lost to the base rule on specificity). */
+body .sh-lg-drawer .sh-signin-pill { border: 1px solid var(--gb); }
+body .sh-lg-drawer .sh-signin-pill::before { background: none; }
+/* 320px: drop the Emergency word (the header pill is dot + number there too). */
+@media (max-width: 360px) {
+  body .sh-lg-drawer .sh-emg-pill::before { display: none; }
+  body .sh-lg-drawer .sh-drawer-quick > * { flex: 1 1 0; }
+  body .sh-lg-drawer .sh-signin-pill .sh-auth-ic { width: 22px; height: 22px; }
+  body .sh-lg-drawer .sh-drawer-quick .sh-signin-pill,
+  body .sh-lg-drawer .sh-drawer-quick .sh-emg-pill { padding: 0 10px; }
+}

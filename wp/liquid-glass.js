@@ -85,12 +85,16 @@
   function mkPolicies() {
     return POLICIES.map(function (p) { return '<a href="' + p.url + '">' + p.label + '</a>'; }).join('');
   }
+  // Drawer keeps only About + Contact; the rest stay in the footer and the "More" popover.
+  function mkDrawerPolicies() {
+    return POLICIES.slice(0, 2).map(function (p) { return '<a href="' + p.url + '">' + p.label + '</a>'; }).join('');
+  }
   var nav = $('shPrimaryNav');
   if (nav) nav.insertAdjacentHTML('beforeend', mkPillars());
   var drawerPillars = $('shDrawerPillars');
   if (drawerPillars) drawerPillars.innerHTML = mkPillars();
   var drawerPolicies = $('shDrawerPolicies');
-  if (drawerPolicies) drawerPolicies.innerHTML = mkPolicies();
+  if (drawerPolicies) drawerPolicies.innerHTML = mkDrawerPolicies();
   qsa('[data-sh-pop]').forEach(function (el) { el.innerHTML = mkPolicies(); });
 
   // Sliding liquid-glass lens under the active pillar.
@@ -322,6 +326,8 @@
         el.parentNode.replaceChild(nav, el);
       }
     });
+    // Group headings ("Quick actions", "Pillars", "About & Policies") are gone: the navs are labelled.
+    Array.prototype.slice.call(document.querySelectorAll('#shMobileDrawer .drawer-grp > h1, #shMobileDrawer .drawer-grp > h2, #shMobileDrawer .drawer-grp > h3, #shMobileDrawer .drawer-grp > h4')).forEach(function (h) { h.remove(); });
   })();
   var drawer = $('shMobileDrawer');
   var scrim = $('shDrawerScrim');
