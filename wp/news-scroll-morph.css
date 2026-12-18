@@ -53,10 +53,10 @@ html[data-theme="dark"] .sh-catnav:has(.sh-region) .sh-catbar.sh-glass::before {
 
 /* 2. Collapse: the switch goes left, the bar carries one chip to the right edge. */
 .sh-catnav:has(.sh-region).is-compact .sh-region {
-  transform: translateX(calc(var(--m-dx-region, 0px) + var(--m-pad) + var(--m-inset, 6px)));
+  transform: translateX(calc(var(--m-dx-region, 0px) + var(--m-pad)));
 }
 .sh-catnav:has(.sh-region).is-compact .sh-catbar {
-  transform: translate(calc(var(--m-dx-bar, 0px) - var(--m-pad) - var(--m-inset, 6px)), var(--m-dy-bar, 0px));
+  transform: translate(calc(var(--m-dx-bar, 0px) - var(--m-pad)), var(--m-dy-bar, 0px));
 }
 /* Below the desktop grid the bar spans the viewport edge to edge, so both capsules keep a margin. */
 .sh-catnav:has(.sh-region) { --m-pad: 0px; }
@@ -64,33 +64,22 @@ html[data-theme="dark"] .sh-catnav:has(.sh-region) .sh-catbar.sh-glass::before {
   .sh-catnav:has(.sh-region) { --m-pad: 12px; }
 }
 
-/* The collapsed row has no bar behind it any more, so page text would run into the two
-   capsules. It gets its own rail instead: same glass recipe and shadow as the header capsule,
-   same left and right edges, so the two read as one piece of chrome. */
-.sh-catnav:has(.sh-region)::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: calc(var(--m-rail-l, 0px) + var(--m-pad));
-  top: var(--m-rail-t, 0px);
-  width: calc(var(--m-rail-w, 100%) - var(--m-pad) * 2);
-  height: var(--m-rail-h, 56px);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.80);
-  border: 1px solid rgba(255, 255, 255, 0.90);
-  box-shadow: 0 2px 6px rgba(10, 31, 51, 0.06), 0 14px 36px rgba(10, 31, 51, 0.10);
-  -webkit-backdrop-filter: blur(18px) saturate(135%);
-  backdrop-filter: blur(18px) saturate(135%);
-  opacity: 0;
-  transition: opacity 0.36s ease;
-  pointer-events: none;
+/* No rail behind the collapsed row (user request, 2026-12-19): the two capsules float on their
+   own the way the header does. Nothing is painted here, so no band can mismatch the page.
+   Page text now passes behind them, so the region switch gets the same dense fill as the
+   category capsule - otherwise headlines read straight through its glass. */
+.sh-catnav:has(.sh-region).is-compact .sh-region {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(241, 245, 249, 0.94) 100%);
+  border-color: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.6), 0 6px 16px -4px rgba(15, 23, 42, 0.16);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
-html[data-theme="dark"] .sh-catnav:has(.sh-region)::before {
-  background: rgba(12, 25, 40, 0.86);
-  border-color: rgba(255, 255, 255, 0.12);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.34), 0 18px 44px rgba(0, 0, 0, 0.46);
+html[data-theme="dark"] .sh-catnav:has(.sh-region).is-compact .sh-region {
+  background: linear-gradient(180deg, rgba(60, 82, 106, 0.96) 0%, rgba(40, 58, 78, 0.94) 100%);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 6px 16px -4px rgba(0, 0, 0, 0.5);
 }
-.sh-catnav:has(.sh-region).is-compact::before { opacity: 1; }
 
 /* 6. Motion is decoration here: with reduced motion the same states snap instead of sliding. */
 @media (prefers-reduced-motion: reduce) {
@@ -98,8 +87,7 @@ html[data-theme="dark"] .sh-catnav:has(.sh-region)::before {
   .sh-catnav:has(.sh-region) .sh-catbar,
   .sh-catnav:has(.sh-region) .sh-track,
   .sh-catnav:has(.sh-region) .sh-cat,
-  .sh-catnav:has(.sh-region) .sh-catbar.sh-glass::before,
-  .sh-catnav:has(.sh-region)::before {
+  .sh-catnav:has(.sh-region) .sh-catbar.sh-glass::before {
     transition: none !important;
   }
 }

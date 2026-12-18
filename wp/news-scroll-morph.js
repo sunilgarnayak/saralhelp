@@ -52,15 +52,9 @@
     var ics = getComputedStyle(inner);
     var left = ir.left + (parseFloat(ics.paddingLeft) || 0);        // content edge, not border edge
     var right = ir.right - (parseFloat(ics.paddingRight) || 0);
-    var nr = nav.getBoundingClientRect();
     setProp('--m-dx-region', (left - (rg.left - rs.x)).toFixed(1) + 'px');
     setProp('--m-dy-bar', ((rg.top + rg.height / 2 - bb.height / 2) - (bb.top - bs.y)).toFixed(1) + 'px');
     setProp('--m-dx-bar', (right - (cr.right - bs.x)).toFixed(1) + 'px');
-    // The rail the row sits on: the content column, 12px of breathing room around the capsules.
-    setProp('--m-rail-l', (left - nr.left).toFixed(1) + 'px');
-    setProp('--m-rail-w', (right - left).toFixed(1) + 'px');
-    setProp('--m-rail-t', (rg.top - rs.y - nr.top - 12).toFixed(1) + 'px');
-    setProp('--m-rail-h', (rg.height + 24).toFixed(1) + 'px');
   }
 
   function apply() {
