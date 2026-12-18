@@ -198,6 +198,7 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { measureHeader(); placeRegion(); placePill(activeCat()); edgeFade(); });
 
   masthead.insertAdjacentElement('afterend', nav);
+  document.documentElement.classList.add('sh-catnav-on');
   render();
   measureHeader();
   placeRegion();
