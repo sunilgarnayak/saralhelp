@@ -1,0 +1,39 @@
+/* SaralHelp - unslop pass: labels in sentence case + hallmark floor rules.
+   Why this file exists: the tracked-uppercase labels (10-11px, 0.4-0.6px tracking) were
+   set by 13 separate rules in the masthead/feed/widget files. Those files have their own
+   owners, so this is loaded LAST in snippet #29 and wins on order without editing them.
+   Owner: liquid-glass session. Revert: remove the <link> from snippet #29. */
+
+/* 1. No tracked uppercase labels. Sizes and weights are left alone so nothing reflows;
+      the figures under these labels go tabular so they line up. */
+.sh-lg-drawer .drawer-grp h4,
+.sh-lg-footer .f-col h4,
+html body .sr-dropdown .sr-group-label,
+.shwf-k,
+.shwf-h,
+.shw-cond,
+.shw-sq-city,
+.shw-lbl,
+.shf-live,
+.shf-meta,
+.shf-mcat,
+.sh-masthead .sr-group-label,
+.sh-masthead .arc-kicker,
+.sh-badge {
+  text-transform: none;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 2. Floor: nothing may scroll sideways. `clip` (not `hidden`) so `position: sticky`
+      inside the page keeps working. */
+html,
+body {
+  overflow-x: clip;
+}
+
+/* 3. Floor: one visible focus ring for keyboard users, everywhere. */
+body :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--sh-accent, #0B5FFF);
+  outline-offset: 2px;
+}
