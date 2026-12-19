@@ -1400,8 +1400,8 @@
     var o = {
       color: '#6E3EB8', speed: 0.7, direction: 'forward', scale: 1.15, twist: 1.1,
       wave: 1.4, softness: 0.85, shine: 2.0, brightness: 1.0, grain: 0.05,
-      quality: 0.6, mouseInteractive: true, intro: true, fade: 0.5, opacity: 0.68,
-      lightMode: false, dpr: 0
+      quality: 0.6, mouseInteractive: true, intro: true, fade: 0.5, opacity: 0.65,
+      lightMode: true, dpr: 0
     };
     for (var key in (opts || {})) o[key] = opts[key];
     o.scale = Math.max(0.1, o.scale);
