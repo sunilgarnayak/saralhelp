@@ -169,6 +169,10 @@
     });
     list.addEventListener('pointerleave', lensOff);
     panel.appendChild(list);
+    var head = h('div', 'hw-head');
+    head.appendChild(h('h3', 'hw-title', 'Horoscope'));
+    head.appendChild(h('p', 'hw-tagline', 'Your sun sign, today\u2019s sky \u2014 in plain words.'));
+    root.appendChild(head);
     root.appendChild(panel);
 
     var title = h('h2', 'hw-sr', 'Today\u2019s horoscope');
