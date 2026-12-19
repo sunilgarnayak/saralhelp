@@ -14,7 +14,7 @@ import sharp from 'sharp';
 import { REPO_ROOT, loadEnv } from '../lib/env.mjs';
 import { generateFluxImage, FLUX_WIDTH, FLUX_HEIGHT } from './nvidia-flux.mjs';
 import { putR2Object, r2Config, r2Ready } from '../lib/r2.mjs';
-import { layoutHeadline, storyImageDetails, joinFittingParts } from './news-hero.mjs';
+import { storyImageDetails, joinFittingParts } from './news-hero.mjs';
 
 loadEnv();
 
@@ -24,6 +24,33 @@ const saveJson = (p, obj) => { mkdirSync(join(p, '..'), { recursive: true }); wr
 const slugify = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-').replace(/-+/g, '-').slice(0, 80).replace(/^-|-$/g, '') || 'opinion';
 
 export const OPINION_BYLINE = 'By the Editorial Board';
+
+// Headline wrap/fit for the opinion typeset (D-024 keeps text on opinion heroes by design;
+// the 2026-12-20 no-baked-text rule is for NEWS post images). Moved here from news-hero.mjs,
+// its only consumer, when news heroes went text-free.
+function bestWrap(words, n) {
+  if (n === 1) return [words.join(' ')];
+  let best = null;
+  for (let i = 1; i <= words.length - (n - 1); i++) {
+    const head = words.slice(0, i).join(' ');
+    const rest = bestWrap(words.slice(i), n - 1);
+    const maxLen = Math.max(head.length, ...rest.map((r) => r.length));
+    if (!best || maxLen < best.maxLen) best = { maxLen, lines: [head, ...rest] };
+  }
+  return best.lines;
+}
+
+export function layoutHeadline(title) {
+  const words = String(title || '').trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return null;
+  for (const n of [1, 2, 3]) {
+    const lines = bestWrap(words, n);
+    const maxLen = Math.max(...lines.map((l) => l.length));
+    const fontSize = Math.min(50, Math.max(32, Math.floor((FLUX_WIDTH - 160) / (0.52 * maxLen))));
+    if (n === 3 || fontSize >= (n === 1 ? 46 : 40)) return { lines, fontSize };
+  }
+  return null;
+}
 
 export function buildOpinionHeroPrompt(input) {
   const a = typeof input === 'string' ? { title: input } : (input || {});
