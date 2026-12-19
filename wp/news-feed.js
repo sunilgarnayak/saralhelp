@@ -25,7 +25,7 @@
   sec.setAttribute('aria-label', 'News feed');
 
   sec.innerHTML =
-    '<div id="shfGrid" class="shf-grid3" role="feed" aria-busy="true" aria-label="News stories"></div>' +
+    '<div id="shfGrid" class="shf-masonry" role="feed" aria-busy="true" aria-label="News stories"></div>' +
     '<div class="shf-pages" id="shfPages" hidden></div>' +
     '<div class="shf-sentinel" id="shfSent"></div>' +
     '<div class="shf-sr" role="status" aria-live="polite" id="shfSr"></div>';
@@ -73,7 +73,7 @@
     money: '<svg viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="225" fill="#1F1912"/><g stroke="rgba(255,255,255,0.10)" fill="none"><line x1="34" y1="184" x2="366" y2="184"/><line x1="34" y1="142" x2="366" y2="142" stroke-dasharray="3 5"/><line x1="34" y1="100" x2="366" y2="100" stroke-dasharray="3 5"/></g><path d="M44 90 L118 90 L158 118 L242 118 L278 136 L354 136" fill="none" stroke="#D7B98A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="158" cy="118" r="3.8" fill="#D7B98A"/><circle cx="354" cy="136" r="5" fill="#F2EFE9"/></svg>',
     civic2: '<svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="240" fill="#101A2E"/><path d="M200 52 L292 96 L108 96 Z" fill="rgba(91,155,255,0.16)" stroke="rgba(147,197,253,0.5)" stroke-width="1.2"/><g stroke="rgba(147,197,253,0.5)" stroke-width="1.2"><line x1="130" y1="102" x2="130" y2="170"/><line x1="175" y1="102" x2="175" y2="170"/><line x1="225" y1="102" x2="225" y2="170"/><line x1="270" y1="102" x2="270" y2="170"/></g><line x1="90" y1="176" x2="310" y2="176" stroke="rgba(255,197,61,0.55)" stroke-width="2"/></svg>',
     play: '<svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="250" fill="#0E2417"/><ellipse cx="200" cy="125" rx="150" ry="86" fill="none" stroke="rgba(134,239,172,0.35)" stroke-width="1.4"/><circle cx="200" cy="125" r="30" fill="none" stroke="rgba(134,239,172,0.5)"/><line x1="200" y1="60" x2="200" y2="95" stroke="rgba(255,197,61,0.6)" stroke-width="2"/><rect x="188" y="42" width="24" height="14" rx="3" fill="rgba(255,197,61,0.35)"/></svg>',
-    film: '<svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="240" fill="#221226"/><rect x="60" y="52" width="280" height="140" rx="10" fill="rgba(255,122,0,0.07)" stroke="rgba(255,154,61,0.45)" stroke-width="1.3"/><g fill="rgba(255,197,61,0.5)"><rect x="46" y="60" width="9" height="12" rx="2"/><rect x="46" y="92" width="9" height="12" rx="2"/><rect x="46" y="124" width="9" height="12" rx="2"/><rect x="46" y="156" width="9" height="12" rx="2"/><rect x="345" y="60" width="9" height="12" rx="2"/><rect x="345" y="92" width="9" height="12" rx="2"/><rect x="345" y="124" width="9" height="12" rx="2"/><rect x="345" y="156" width="9" height="12" rx="2"/></g></svg>',
+    film: '<svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="240" fill="#191410"/><rect x="60" y="52" width="280" height="140" rx="10" fill="rgba(255,122,0,0.07)" stroke="rgba(255,154,61,0.45)" stroke-width="1.3"/><g fill="rgba(255,197,61,0.5)"><rect x="46" y="60" width="9" height="12" rx="2"/><rect x="46" y="92" width="9" height="12" rx="2"/><rect x="46" y="124" width="9" height="12" rx="2"/><rect x="46" y="156" width="9" height="12" rx="2"/><rect x="345" y="60" width="9" height="12" rx="2"/><rect x="345" y="92" width="9" height="12" rx="2"/><rect x="345" y="124" width="9" height="12" rx="2"/><rect x="345" y="156" width="9" height="12" rx="2"/></g></svg>',
     globe: '<svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="240" fill="#0A1F33"/><circle cx="200" cy="120" r="76" fill="none" stroke="rgba(91,155,255,0.45)" stroke-width="1.3"/><ellipse cx="200" cy="120" rx="34" ry="76" fill="none" stroke="rgba(91,155,255,0.30)"/><line x1="124" y1="120" x2="276" y2="120" stroke="rgba(91,155,255,0.30)"/><path d="M136 82 Q200 102 264 82 M136 158 Q200 138 264 158" fill="none" stroke="rgba(255,197,61,0.4)"/></svg>'
   };
   var ART_BY_SLUG = {
@@ -143,7 +143,7 @@
     var cb = Math.floor(Date.now() / 600000);   // 10-min bucket busts LiteSpeed's long cookieless REST cache; stays cached within the window
     var all = [];
     function page(n) {
-      return getJSON(api + '/posts?per_page=100&page=' + n + '&orderby=date&order=desc&_fields=id,link,title,excerpt,date,categories&cb=' + cb)
+      return getJSON(api + '/posts?per_page=100&page=' + n + '&orderby=date&order=desc&_fields=id,link,title,excerpt,date,categories,featured_media&cb=' + cb)
         .catch(function () { return []; })
         .then(function (rs) {
           if (Array.isArray(rs)) all = all.concat(rs);
@@ -152,6 +152,41 @@
         });
     }
     return page(1);
+  }
+  function pickImg(m) {   // card-sized crop preferred over the full-size original
+    if (!m) return '';
+    var s = m.media_details && m.media_details.sizes;
+    return (s && ((s.medium_large && s.medium_large.source_url) || (s.large && s.large.source_url) || (s.medium && s.medium.source_url))) || m.source_url || '';
+  }
+  var mediaMap = {};   // featured-media id -> media object; filled after first paint
+  function fetchMediaMap(ids, cb) {   // REST drops _embedded when _fields is set, so resolve featured media in bulk instead
+    var out = {};
+    if (!ids.length) return Promise.resolve(out);
+    var chunks = [];
+    for (var i = 0; i < ids.length; i += 100) chunks.push(ids.slice(i, i + 100));
+    return Promise.all(chunks.map(function (chunk) {
+      return getJSON(api + '/media?include=' + chunk.join(',') + '&per_page=100&_fields=id,source_url,media_details&cb=' + cb).catch(function () { return []; });
+    })).then(function (groups) {
+      groups.forEach(function (g) { (Array.isArray(g) ? g : []).forEach(function (m) { out[m.id] = m; }); });
+      return out;
+    });
+  }
+  function applyImages() {   // swap SVG art for the real photo on cards already on screen
+    var withImg = {};
+    items.forEach(function (st) { if (st.img) withImg[st.id] = st; });
+    Array.prototype.forEach.call(sec.querySelectorAll('.shf-card'), function (cardEl) {
+      var st = withImg[cardEl.getAttribute('data-shf-id')];
+      if (!st) return;
+      var media = cardEl.querySelector('.shf-media');
+      if (!media || media.querySelector('img')) return;
+      var img = document.createElement('img');
+      img.alt = ''; img.decoding = 'async'; img.loading = 'lazy';
+      img.width = 640; img.height = 360; img.src = st.img;
+      var mov = media.querySelector('.shf-mov');
+      media.innerHTML = '';
+      media.appendChild(img);
+      if (mov) media.appendChild(mov);
+    });
   }
   function load() {
     var cb = Math.floor(Date.now() / 600000);
@@ -162,6 +197,8 @@
       var posts = Array.isArray(rs[0]) ? rs[0] : [];
       var cats = {};
       (Array.isArray(rs[1]) ? rs[1] : []).forEach(function (c) { cats[c.id] = c; });
+      var mediaIds = [];
+      posts.forEach(function (p) { if (p.featured_media && mediaIds.indexOf(p.featured_media) === -1) mediaIds.push(p.featured_media); });
       if (posts.length) {
         items = posts.map(function (p) {
           var slugs = (p.categories || []).map(function (id) { return cats[id] ? cats[id].slug : ''; }).filter(Boolean);
@@ -173,7 +210,7 @@
             cats: slugs, catName: (slugs.map(function (s) { return catByName[s]; }).filter(Boolean)[0]) || names[0] || 'News',
             wall: wall,
             key: keyOf(wall),
-            img: '', art: ART_BY_SLUG[slugs[0]] || 'globe',
+            fm: p.featured_media || 0, img: pickImg(mediaMap[p.featured_media]), art: ART_BY_SLUG[slugs[0]] || 'globe',
             desk: DESK[slugs[0]] || '', read: 3 + (p.id % 5), sample: false
           };
         });
@@ -184,6 +221,11 @@
       items.sort(function (a, b) { return a.wall - b.wall; });
       items.reverse();
       todayKey = keyOf(wallIST());
+      if (mediaIds.length) fetchMediaMap(mediaIds, cb).then(function (map) {   // never blocks paint: cards draw with art, photos swap in when ready
+        mediaMap = map;
+        items.forEach(function (st) { if (st.fm && !st.img) st.img = pickImg(map[st.fm]); });
+        applyImages();
+      }).catch(function () {});
     });
   }
   function buildDemo() {
@@ -217,16 +259,14 @@
   // ---------- card builders (real DOM: REST titles never touch innerHTML) ----------
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function isFresh(story) { return story.key === todayKey && (wallIST() - story.wall) < 54e5; }
-  function dotCls(art) { return art === 'money' ? ' gold' : art === 'play' ? ' green' : art === 'civic' ? ' teal' : ''; }
   function metaRow(story) {
     var m = el('div', 'shf-meta');
-    var d = el('span', 'shf-dot' + dotCls(story.art));
-    var c = el('span', null); c.textContent = story.catName;
-    var s = el('span', 'meta-sep'); s.textContent = '\u00B7';
+    var c = el('span', 'shf-chip');                       // category chip: the card's one tinted element
+    c.appendChild(document.createTextNode(story.catName));
     var dt = el('span', 'meta-time'); dt.textContent = story.key === todayKey ? 'Today' : fmtKey(story.key, true);
-    var s2 = el('span', 'meta-sep'); s2.textContent = '\u00B7';
+    var s = el('span', 'meta-sep'); s.textContent = '\u00B7';
     var rd = el('span', 'meta-time'); rd.textContent = (story.read || 4) + ' min read';
-    m.appendChild(d); m.appendChild(c); m.appendChild(s); m.appendChild(dt); m.appendChild(s2); m.appendChild(rd);
+    m.appendChild(c); m.appendChild(dt); m.appendChild(s); m.appendChild(rd);
     return m;
   }
   function mediaEl(story, ratioCls, bare) {
@@ -238,18 +278,14 @@
       media.appendChild(img);
     } else {
       media.innerHTML = ART[story.art] || ART.globe;
+      var svg = media.firstElementChild;   // fill the frame like a photo instead of letterboxing blank bands
+      if (svg && svg.tagName.toLowerCase() === 'svg') svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
     }
-    if (!bare) {
+    if (!bare && isFresh(story)) {   // LIVE flag on the media; the category is the chip under it
       var ov = el('div', 'shf-mov');
-      if (isFresh(story)) {
-        var lv = el('span', 'shf-live');
-        lv.innerHTML = '<span class="shf-live-dot"></span>LIVE';
-        ov.appendChild(lv);
-      }
-      var cp = el('span', 'shf-mcat');
-      cp.innerHTML = '<span class="shf-dot' + dotCls(story.art) + '"></span>';
-      cp.appendChild(document.createTextNode(story.catName));
-      ov.appendChild(cp);
+      var lv = el('span', 'shf-live');
+      lv.innerHTML = '<span class="shf-live-dot"></span>LIVE';
+      ov.appendChild(lv);
       media.appendChild(ov);
     }
     return media;
@@ -258,32 +294,13 @@
     var f = el('footer', 'card-footer shf-foot');
     var d = el('span', 'shf-desk');
     d.textContent = (story.desk ? story.desk + ' \u00B7 ' : story.catName + ' \u00B7 ') + timeLabel(story);
-    var acts = el('div', 'shf-acts');
-    var bm = el('button', 'shf-ibtn' + (mark(story) ? ' on' : ''), bookMarkSVG(mark(story)));
-    bm.type = 'button';
-    bm.setAttribute('aria-label', 'Save to reading list');
-    bm.setAttribute('aria-pressed', mark(story) ? 'true' : 'false');
-    bm.addEventListener('click', function (ev) {
-      ev.preventDefault(); ev.stopPropagation();
-      toggleMark(story);
-      bm.className = 'shf-ibtn' + (mark(story) ? ' on' : '');
-      bm.innerHTML = bookMarkSVG(mark(story));
-      bm.setAttribute('aria-pressed', mark(story) ? 'true' : 'false');
-      toast(mark(story) ? 'Saved to reading list' : 'Removed from reading list');
-    });
-    var sh = el('button', 'shf-ibtn', '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>');
-    sh.type = 'button'; sh.setAttribute('aria-label', 'Share article');
-    sh.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); share(story); });
-    acts.appendChild(bm); acts.appendChild(sh);
-    f.appendChild(d); f.appendChild(acts);
+    f.appendChild(d);
     return f;
-  }
-  function bookMarkSVG(on) {
-    return '<svg width="14" height="14" viewBox="0 0 24 24" fill="' + (on ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
   }
   // ---------- uniform card (equal size: media + meta + clamped title + clamped summary + footer) ----------
   function storyBody(box, story) {
-    box.appendChild(mediaEl(story, 'shf-r-mid'));
+    // ratio from the story id, so neighbouring cards never repeat and the columns stagger like a pinboard
+    box.appendChild(mediaEl(story, ['shf-r-tall', 'shf-r-mid', 'shf-r-short'][Math.abs(story.id || 0) % 3]));
     box.appendChild(metaRow(story));
     var h = el('h3', 'shf-ttl'); var a = el('a', 'shf-link'); a.href = story.url; a.textContent = story.title; h.appendChild(a);
     box.appendChild(h);
@@ -292,9 +309,378 @@
   }
   function card(story) {
     var art = el('article', 'shf-card');
+    art.setAttribute('data-shf-id', story.id);   // late-arriving featured images find their card through this
     storyBody(art, story);
     return art;
   }
+
+  // ---------- masonry: fixed columns, each card dropped into the shortest one ----------
+  // Columns are wrappers so a later page appends below a column and never re-balances the cards
+  // already on screen (CSS `columns` would reshuffle everything on every append).
+  var colEls = [];
+  function colCount() {   // read the tracks the CSS actually built, so the breakpoints cannot drift apart
+    var tpl = getComputedStyle(grid).gridTemplateColumns || '';
+    return Math.max(1, Math.min(3, tpl.split(' ').filter(Boolean).length || 1));
+  }
+  function masonryReset() {
+    grid.innerHTML = '';
+    grid.className = 'shf-masonry';
+    colEls = [];
+    for (var i = 0, n = colCount(); i < n; i++) {
+      var c = el('div', 'shf-col');
+      c.setAttribute('role', 'none');   // keep the articles as feed children in the a11y tree
+      grid.appendChild(c);
+      colEls.push(c);
+    }
+    lastCols = colEls.length;
+  }
+  // Top Stories: the reel owns the right two columns for the first two rows, so the first two cards
+  // take the left column beside it instead of the pinboard.
+  function leadCol() {
+    if (!reelTop) return null;
+    var lead = reelTop.querySelector('.shf-lead');
+    var split = colCount() === 3;
+    reelTop.classList.toggle('is-split', split);
+    if (!split) {
+      if (lead) reelTop.removeChild(lead);
+      return null;
+    }
+    if (!lead) {
+      lead = el('div', 'shf-col shf-lead');
+      lead.setAttribute('role', 'none');
+      reelTop.insertBefore(lead, reelBox);
+    }
+    return lead;
+  }
+  function placeAll(cards) {
+    var lead = leadCol();
+    if (lead) lead.innerHTML = '';   // re-renders (region switch, back) must not stack stale lead cards
+    var list = cards.slice();
+    if (horoCard) list.splice(Math.min(3, list.length), 0, horoCard);   // the night plate sits among the news cards
+    var i = 0;
+    if (lead) for (; i < 1 && i < list.length; i++) lead.appendChild(list[i]);   // one card, stretched to the deck's height
+    for (; i < list.length; i++) place(list[i]);
+    levelCols();
+  }
+  // Pinterest ends flush: a column that runs short grows the art of its last cards, never the cards
+  // themselves, so no white wedge is left under the pinboard.
+  function levelCols() {
+    var bottoms = [];
+    colEls.forEach(function (c) {
+      Array.prototype.forEach.call(c.children, function (cardEl) {
+        var m = cardEl.querySelector('.shf-media');
+        if (m) m.style.height = '';
+      });
+    });
+    colEls.forEach(function (c) { bottoms.push(c.lastElementChild ? c.lastElementChild.getBoundingClientRect().bottom : 0); });
+    var max = Math.max.apply(null, bottoms);
+    colEls.forEach(function (c, i) {
+      var deficit = Math.round(max - bottoms[i]);
+      if (deficit < 4) return;
+      var kids = Array.prototype.slice.call(c.children).reverse();
+      for (var k = 0; k < kids.length && deficit >= 4; k++) {
+        var m = kids[k].querySelector('.shf-media');
+        if (!m) continue;
+        var grow = Math.min(deficit, 150);
+        m.style.height = Math.round(m.getBoundingClientRect().height + grow) + 'px';
+        deficit -= grow;
+      }
+    });
+  }
+  function place(cardEl) {
+    var best = colEls[0], bh = best.getBoundingClientRect().height;
+    for (var i = 1; i < colEls.length; i++) {
+      var h = colEls[i].getBoundingClientRect().height;
+      if (h < bh - 1) { best = colEls[i]; bh = h; }
+    }
+    best.appendChild(cardEl);
+  }
+  // column count changes with the viewport: re-place once the width settles
+  var lastCols = 0, resizeT = 0;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeT);
+    resizeT = setTimeout(function () {
+      if (!colEls.length) { lastCols = 0; return; }
+      var n = colCount();
+      if (n === lastCols) return;
+      var cards = Array.prototype.slice.call(sec.querySelectorAll('.shf-card:not(.shf-reel-card):not(.shf-horo)'));   // lead column first, then the pinboard
+      masonryReset();
+      placeAll(cards);
+    }, 160);
+  }, { passive: true });
+
+  // ---------- celeb & film reel: port of the Framer "infinite-3d-carousel" component ----------
+  // Same geometry and motion as framer.com/m/infinite-3d-carousel (5 slots, spring + momentum drag,
+  // depth blur), rewritten against plain DOM so the page still loads no React and no Framer runtime.
+  var REEL = {
+    cw: 430, ch: 440, radius: 24, blur: 6, drag: 1, speed: 28, dir: -1,
+    perspective: 1800, sideRotation: 14, sideTilt: 6, stepRatio: 130 / 430   // cardWidth 430 - overlap 300
+  };
+  var REEL_CHEV_L = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var REEL_CHEV_R = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var reelBox = null, reelTop = null, reelStage = null, reelCap = null, reelCards = [], reelArts = [], reelItems = [];
+  var reelCtl = null, reelPrev = null, reelDots = null, reelNext = null, reelDotEls = [], reelCur = -1, reelIdleUntil = 0;
+  var reelStep = 130, reelCycle = 0, reelRaf = null, reelLast = 0, reelVisible = false;
+  var reelTarget = 0, reelRendered = 0, reelMomentum = 0, reelSpringVel = 0;
+  var reelPointer = null, reelMoved = false, reelPaused = false, reelLastX = 0, reelLastT = 0;
+  var reelReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function reelList() {   // celeb and film desks only, newest first, one entry per story
+    var seen = {}, out = [];
+    items.forEach(function (st) {
+      if (st.cats.indexOf('entertainment') < 0 && st.cats.indexOf('culture-entertainment') < 0) return;
+      if (seen[st.id]) return;
+      seen[st.id] = 1;
+      out.push(st);
+    });
+    return out;
+  }
+  function smoothstep(e0, e1, x) {
+    if (e0 === e1) return x < e0 ? 0 : 1;
+    var t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+    return t * t * (3 - 2 * t);
+  }
+  function signedWrap(v, cycle) {
+    if (cycle <= 0) return 0;
+    return ((v + cycle / 2) % cycle + cycle) % cycle - cycle / 2;
+  }
+  function reelArt(st) {   // story illustration shown whole inside the card, the way a poster sits in a frame
+    var svg = (ART[st.art] || ART.globe).replace('xMidYMid slice', 'xMidYMid meet');
+    var base = svg.match(/#[0-9a-fA-F]{6}/);
+    return { html: svg, bg: base ? base[0] : '#101A2E' };
+  }
+  function reelMetrics() {   // card box, slot pitch and loop length, straight from the component's own defaults
+    var sw = (reelStage && reelStage.clientWidth) || window.innerWidth;
+    // smaller than the component's 430 so the deck sits calmly in its block instead of filling it
+    var cw = Math.round(window.innerWidth < 640 ? Math.min(340, sw * 0.78) : Math.min(395, sw * 0.46));   // 0.78 on phones: enough neighbour showing for the 3D to read
+    REEL.cw = cw;
+    REEL.ch = Math.round(cw * 4 / 3);   // 3:4 portrait cards, as asked
+    reelStep = Math.max(70, cw * REEL.stepRatio);
+    // one full turn covers every story, not just the 5 rendered slots: otherwise the fold teleports the centre
+    reelCycle = (reelItems.length || reelCards.length) * reelStep;
+    reelCards.forEach(function (c) {
+      c.style.width = cw + 'px';
+      c.style.minWidth = cw + 'px';
+      c.style.height = REEL.ch + 'px';
+    });
+    if (reelStage) reelStage.style.height = Math.round(REEL.ch * 1.12) + 'px';   // 1.12 (was 1.18): reserves room for the caption + controls row
+  }
+  function reelFrame(rendered) {
+    if (!reelCards.length) return;
+    var signed = signedWrap(rendered, reelCycle);
+    var active = -signed / reelStep;
+    var nearest = Math.round(active);
+    var front = null, frontAbs = 9, frontIdx = 0;
+    reelCards.forEach(function (cardEl, slot) {
+      var virtual = nearest + (slot - 2);
+      var n = reelItems.length;
+      var itemIdx = ((virtual % n) + n) % n;
+      var st = reelItems[itemIdx];
+      var raw = virtual - active, abs = Math.abs(raw);
+      var clamped = Math.min(abs, 2.25);
+      var dir = raw === 0 ? 0 : raw > 0 ? 1 : -1;
+      var depth = Math.pow(Math.min(1, clamped / 2), 0.9);
+      var blurPx = REEL.blur <= 0 ? 0 : REEL.blur * smoothstep(0.35, 2.25, abs);
+      var sh = smoothstep(0, 1.5, abs);
+      cardEl.style.zIndex = String(1000 - Math.round(clamped * 100));
+      cardEl.style.opacity = String(Math.max(0, Math.min(1, 1 - smoothstep(1.35, 2.85, abs))));
+      cardEl.style.transform = 'translate3d(calc(-50% + ' + (raw * reelStep) + 'px), -50%, ' + (110 - depth * 160) + 'px)'
+        + ' rotateY(' + (-dir * depth * REEL.sideRotation) + 'deg)'
+        + ' rotateZ(' + (dir * depth * REEL.sideTilt) + 'deg)'
+        + ' scale(' + (1 - depth * 0.24) + ')';
+      cardEl.style.filter = blurPx > 0 ? 'blur(' + blurPx + 'px)' : 'none';
+      cardEl.style.boxShadow = '0 ' + (20 - sh * 8) + 'px ' + (40 - sh * 12) + 'px rgba(10, 31, 51, ' + Math.max(0.10, 0.30 - sh * 0.09) + ')';   // ink-tinted, not neutral black
+      if (cardEl.reelIdx !== itemIdx) {   // only touch the DOM when the slot shows a different story
+        cardEl.reelIdx = itemIdx;
+        cardEl.href = st.url;
+        cardEl.setAttribute('aria-label', 'Open story: ' + st.title);
+        var art = reelArt(st);
+        reelArts[slot].innerHTML = art.html;
+        reelArts[slot].style.background = art.bg;
+        cardEl.style.background = art.bg;   // card takes its artwork's colour, so no white slab behind the deck
+      }
+      if (abs < frontAbs) { frontAbs = abs; front = st; frontIdx = itemIdx; }
+    });
+    if (front && reelCap.st !== front) {   // the caption names whichever story is upright
+      reelCap.st = front;
+      reelCap.textContent = front.title;
+      reelCap.href = front.url;
+      if (frontIdx !== reelCur) {
+        reelCur = frontIdx;
+        var win = window.innerWidth < 400 ? 3 : 4;   // seven dots at 320px keeps both arrows on screen
+        reelDotEls.forEach(function (d, i) {
+          var gap = Math.min(Math.abs(i - reelCur), reelDotEls.length - Math.abs(i - reelCur));   // wraps round the deck
+          d.hidden = gap > win;                  // a window, not a strip: the row never crowds the arrows
+          if (i === reelCur) d.setAttribute('aria-current', 'true');
+          else d.removeAttribute('aria-current');
+        });
+      }
+    }
+  }
+  function reelTick(t) {
+    reelRaf = null;
+    var dt = reelLast > 0 ? Math.min(Math.max((t - reelLast) / 1000, 1 / 240), 1 / 30) : 1 / 60;
+    reelLast = t;
+    if (reelReduced) {
+      reelTarget = reelRendered;
+      reelMomentum = reelSpringVel = 0;
+    } else {
+      if (reelVisible && reelPointer === null && !reelPaused && t >= reelIdleUntil) reelTarget += REEL.dir * REEL.speed * dt;
+      reelTarget += reelMomentum * dt;
+      reelMomentum *= Math.pow(0.94, dt * 60);
+      if (Math.abs(reelMomentum) < 0.2) reelMomentum = 0;
+      var k = reelPointer !== null ? 240 : 170, c = reelPointer !== null ? 30 : 24;
+      reelSpringVel += ((reelTarget - reelRendered) * k - reelSpringVel * c) * dt;
+      reelRendered += reelSpringVel * dt;
+    }
+    reelFrame(reelRendered);
+    if (!reelReduced || reelPointer !== null
+      || Math.abs(reelTarget - reelRendered) > 0.015 || Math.abs(reelSpringVel) > 0.015 || Math.abs(reelMomentum) > 0.015) {
+      reelRaf = requestAnimationFrame(reelTick);
+    }
+  }
+  function reelRun() {
+    if (reelRaf === null) { reelLast = 0; reelRaf = requestAnimationFrame(reelTick); }
+  }
+  function reelSettle() {   // reduced motion: jump, never animate
+    reelRendered = reelTarget;
+    reelMomentum = reelSpringVel = 0;
+    reelFrame(reelRendered);
+  }
+  function reelCurIdx() {   // the story under the centre slot: reelCur is kept in sync by reelFrame, so the buttons can never disagree with the dots
+    return reelCur < 0 ? 0 : reelCur;
+  }
+  function reelGoTo(i) {   // dots and step buttons: animate to story i the shortest way round the loop
+    var n = reelItems.length;
+    if (!n || !reelStep) return;
+    var delta = i - reelCurIdx();
+    if (delta > n / 2) delta -= n;
+    if (delta < -n / 2) delta += n;
+    reelTarget -= delta * reelStep;
+    reelMomentum = reelSpringVel = 0;
+    reelIdleUntil = (performance.now ? performance.now() : Date.now()) + 7000;   // let the chosen story be read before the drift resumes
+    if (reelReduced) reelSettle(); else reelRun();
+  }
+  function buildReel() {
+    var list = reelList();
+    if (list.length < 3) return;   // the wrap needs a couple of stories either side
+    reelItems = list;
+    reelBox = el('section', 'shf-reel');
+    reelBox.tabIndex = 0;
+    reelBox.setAttribute('role', 'region');
+    reelBox.setAttribute('aria-roledescription', 'carousel');
+    reelBox.setAttribute('aria-label', 'Celebrity and film stories. Drag, or use the left and right arrow keys.');
+    var stageEl = reelStage = el('div', 'shf-reel-stage');
+    for (var s = 0; s < 5; s++) {
+      var a = el('a', 'shf-card shf-reel-card');
+      a.draggable = false;
+      var art = el('div', 'shf-media shf-reel-art');
+      a.appendChild(art);
+      stageEl.appendChild(a);
+      reelCards.push(a);
+      reelArts.push(art);
+    }
+    reelBox.appendChild(stageEl);
+    reelCap = el('a', 'shf-reel-cap');
+    reelBox.appendChild(reelCap);
+    reelCtl = el('div', 'shf-reel-ctl');
+    reelPrev = el('button', 'shf-reel-btn');
+    reelPrev.type = 'button';
+    reelPrev.setAttribute('aria-label', 'Previous story');
+    reelPrev.innerHTML = REEL_CHEV_L;
+    reelDots = el('div', 'shf-reel-dots');
+    reelDots.setAttribute('role', 'group');
+    reelDots.setAttribute('aria-label', 'Choose a story');
+    reelNext = el('button', 'shf-reel-btn');
+    reelNext.type = 'button';
+    reelNext.setAttribute('aria-label', 'Next story');
+    reelNext.innerHTML = REEL_CHEV_R;
+    reelCtl.appendChild(reelPrev);
+    reelCtl.appendChild(reelDots);
+    reelCtl.appendChild(reelNext);
+    reelBox.appendChild(reelCtl);
+    reelPrev.addEventListener('click', function () { reelGoTo((reelCurIdx() - 1 + reelItems.length) % reelItems.length); });
+    reelNext.addEventListener('click', function () { reelGoTo((reelCurIdx() + 1) % reelItems.length); });
+    reelDotEls = [];
+    list.forEach(function (st, i) {
+      var d = el('button', 'shf-reel-dot');
+      d.type = 'button';
+      d.setAttribute('aria-label', 'Show story ' + (i + 1) + ' of ' + list.length + ': ' + st.title);
+      d.addEventListener('click', function () { reelGoTo(i); });
+      reelDots.appendChild(d);
+      reelDotEls.push(d);
+    });
+    reelCur = -1;
+    reelTop = el('div', 'shf-top');
+    reelTop.appendChild(reelBox);
+    sec.insertBefore(reelTop, grid);
+    reelTop.hidden = curCat !== 'top-stories';
+    reelMetrics();
+    reelFrame(0);
+
+    reelBox.addEventListener('pointerdown', function (e) {
+      if (e.button > 0) return;
+      reelPointer = e.pointerId;
+      reelMoved = false;
+      reelLastX = e.clientX;
+      reelLastT = e.timeStamp;
+      reelTarget = reelRendered;
+      reelMomentum = reelSpringVel = 0;
+      reelRun();   // no pointer capture yet: capturing here retargets the click to the reel and eats card links
+    });
+    reelBox.addEventListener('pointermove', function (e) {
+      if (reelPointer !== e.pointerId) return;
+      var dx = e.clientX - reelLastX;
+      if (!reelMoved && Math.abs(dx) > 3) { reelMoved = true; reelBox.setPointerCapture(e.pointerId); }
+      var dt = Math.max((e.timeStamp - reelLastT) / 1000, 0.001);
+      reelLastX = e.clientX;
+      reelLastT = e.timeStamp;
+      var sdx = dx * REEL.drag;
+      reelTarget += sdx;
+      if (reelReduced) reelSettle();
+      else {
+        var max = Math.max(1400, reelStep * 14);
+        var inst = Math.max(-max, Math.min(max, sdx / dt));
+        reelMomentum += (inst - reelMomentum) * (1 - Math.exp(-20 * dt));
+      }
+    });
+    function reelRelease(e) {
+      if (reelPointer !== e.pointerId) return;
+      reelPointer = null;
+      if (reelBox.hasPointerCapture(e.pointerId)) reelBox.releasePointerCapture(e.pointerId);
+      if (reelReduced) reelSettle(); else reelRun();
+    }
+    reelBox.addEventListener('pointerup', reelRelease);
+    reelBox.addEventListener('pointercancel', reelRelease);
+    reelBox.addEventListener('focusin', function () { reelPaused = true; });     // the card under the ring must not slide away
+    reelBox.addEventListener('focusout', function () { reelPaused = false; reelRun(); });
+    reelBox.addEventListener('click', function (e) {   // a drag is not a click on the card underneath
+      if (reelMoved) { reelMoved = false; e.preventDefault(); e.stopPropagation(); }
+    }, true);
+    reelBox.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      reelTarget += (e.key === 'ArrowRight' ? -1 : 1) * reelStep;
+      if (reelReduced) reelSettle(); else reelRun();
+    });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (rs) {
+        reelVisible = rs[0].isIntersecting;
+        if (reelVisible) reelRun();
+      }, { threshold: 0.2 }).observe(reelBox);
+    } else {
+      reelVisible = true;
+    }
+    if (reelReduced) reelSettle(); else reelRun();
+  }
+  var reelRz = 0;
+  window.addEventListener('resize', function () {
+    clearTimeout(reelRz);
+    reelRz = setTimeout(function () {
+      if (!reelBox) return;
+      reelMetrics();
+      reelFrame(reelRendered);
+    }, 160);
+  }, { passive: true });
 
   // ---------- pagination: numbered circles + auto-append next page near the bottom ----------
   var PAGE = 9;
@@ -307,16 +693,16 @@
     var f = filtered(curCat);
     var upto = Math.min(curPage * PAGE, f.length);
     if (append) {
-      for (var i = Math.min((curPage - 1) * PAGE, f.length); i < upto; i++) grid.appendChild(card(f[i]));
+      for (var i = Math.min((curPage - 1) * PAGE, f.length); i < upto; i++) place(card(f[i]));
     } else {
-      grid.innerHTML = '';
+      masonryReset();
       if (!upto) {
         var e = el('div', 'shf-empty');
         var b = el('b'); b.textContent = (catByName[curCat] || curCat) + ' \u2014 no stories filed here yet.';
         var s = el('span'); s.textContent = 'Pick another category above; new stories publish through the day.';
         e.appendChild(b); e.appendChild(s); grid.appendChild(e);
       }
-      for (var j = (viewStart - 1) * PAGE; j < upto; j++) grid.appendChild(card(f[j]));
+      for (var j = (viewStart - 1) * PAGE; j < upto; j++) place(card(f[j]));
     }
     ensureNote();
     grid.setAttribute('aria-busy', 'false');
@@ -398,7 +784,12 @@
 
   function render() {
     lastJump = Date.now();   // stop the observer instantly re-appending after a category switch / popstate
-    if (curCat === 'top-stories') { curPage = viewStart = totalPages = 1; renderRail(); syncHash(); return; }
+    if (!sportBox && sportsStories().length) buildSports();   // the feed can land after boot(): build it then
+    if (!horoCard && horoStories().length) buildHoro();
+    if (reelTop) reelTop.hidden = curCat !== 'top-stories';   // celeb & film reel belongs to the landing view
+    if (sportBox) sportBox.hidden = curCat !== 'top-stories';   // sports band belongs to the landing view too
+    if (horoCard && horoCard.parentNode && curCat !== 'top-stories') horoCard.parentNode.removeChild(horoCard);
+    if (curCat === 'top-stories') { curPage = viewStart = totalPages = 1; renderRail(); paintSports(); syncHash(); return; }
     var f = filtered(curCat);
     totalPages = Math.max(1, Math.ceil(f.length / PAGE));
     if (curPage > totalPages) curPage = totalPages;
@@ -407,14 +798,309 @@
     syncHash();
   }
 
+  // ---------- sports band: newest sports story over the photo of the sport its text names ----------
+  // The photos are section art, not reportage: the image is chosen from the story's own words, so a new
+  // or edited sports post picks a different picture on the next load.
+  var sportBox = null, sportImg = null, sportHead = null, sportLink = null, sportSum = null,
+    sportMeta = null, sportCta = null, sportMore = null, sportList = null, sportAll = null, sportImgAlt = null, sportBand = null;
+  var ARROW_R = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>';
+  var SPORT_WORDS = {
+    football: ['football', 'soccer', 'striker', 'midfielder', 'keeper', 'goalkeeper', 'offside', 'derby', 'league', 'transfer', 'loan', 'trophy', 'fixture', 'clubs', 'pitch', 'boot'],
+    'ice-hockey': ['ice hockey', 'puck', 'rink', 'slap shot'],
+    'field-hockey': ['hockey', 'penalty corner'],
+    cricket: ['cricket', 'wicket', 'innings', 'stumps', 'batting', 'batsman', 'bowler', 'pacer', 'spinner', 'test match', 'odi', 't20', 'run-rate', 'cover drive'],
+    tennis: ['tennis', 'grand-slam', 'grand slam', 'wimbledon', 'ace', 'baseline', 'tiebreak'],
+    basketball: ['basketball', 'hoop', 'dunk', 'three-pointer', 'free throw', 'nba'],
+    archery: ['archery', 'bow and arrow', 'arrow', 'recurve', 'bullseye'],
+    curling: ['curling', 'the stone', 'hammer'],
+    billiards: ['billiards', 'snooker', 'pool table', 'cue', 'cushion'],
+    skiing: ['skiing', 'ski', 'slalom', 'downhill', 'alpine'],
+    surfing: ['surfing', 'surf', 'swell', 'board'],
+    swimming: ['swimming', 'swimmer', 'freestyle', 'butterfly', 'backstroke', 'medley', 'lifeguard'],
+    badminton: ['badminton', 'shuttlecock', 'shuttle', 'smash'],
+    bowling: ['bowling', 'tenpin', 'lane', 'spare', 'split'],
+    'beach-volleyball': ['beach volleyball', 'volleyball', 'sand court'],
+    racquetball: ['racquetball', 'squash', 'racquet', 'racket court'],
+    'table-tennis': ['table tennis', 'ping pong', 'paddle', 'table-tennis'],
+    'water-polo': ['water polo', 'polo'],
+    darts: ['darts', 'dart', 'bull', 'treble', 'checkout'],
+    'disc-golf': ['disc golf', 'frisbee', 'chains', 'disc'],
+    golf: ['golf', 'golfer', 'birdie', 'bogey', 'tee', 'fairway', 'green', 'caddie']
+  };
+  var SPORT_FALLBACK = 'football';   // nothing in the text names a sport: the section's generic field photo
+  function sportArt(st) {
+    var hay = (st.title + ' ' + (st.summary || '') + ' ' + (st.bullets || []).join(' ')).toLowerCase();
+    var head = st.title.toLowerCase(), best = '', bestScore = 0;
+    Object.keys(SPORT_WORDS).forEach(function (slug) {
+      var score = 0;
+      SPORT_WORDS[slug].forEach(function (w) {
+        if (hay.indexOf(w) === -1) return;
+        score += 1 + (head.indexOf(w) !== -1 ? 2 : 0);   // a sport named in the headline outranks one in passing
+      });
+      if (score > bestScore) { bestScore = score; best = slug; }
+    });
+    return best || SPORT_FALLBACK;
+  }
+  function sportsStories() {
+    // the current region's own sports desk: whichever chip of the visible bar is about sport
+    var slugs = chips.filter(function (c) { return /sport/.test(c.slug); }).map(function (c) { return c.slug; });
+    if (!slugs.length) return [];
+    return items.filter(function (s) {
+      return slugs.some(function (x) { return s.cats.indexOf(x) !== -1; });
+    });
+  }
+  // pointing at or tabbing to a row previews that story's own art on the poster, so the desk answers the eye
+  var sportGen = 0;   // bumped per region so a late image load cannot paint the other region's art
+  function previewOn(a, st) {
+    var src = 'https://saralhelp.com/media/site/sports/' + sportArt(st) + '.webp';
+    var gen = sportGen, want = false;
+    a.setAttribute('data-art', src);   // the warm-up reads it, so a preview never fades in empty
+    function apply() {
+      if (gen !== sportGen) return;
+      if (!want) { sportImgAlt.classList.remove('is-on'); return; }
+      if (sportImgAlt.getAttribute('src') !== src) sportImgAlt.setAttribute('src', src);
+      if (sportImgAlt.complete && sportImgAlt.naturalWidth) sportImgAlt.classList.add('is-on');
+      else sportImgAlt.onload = apply;   // fade in only once the art is there: never a dark hole
+    }
+    a.addEventListener('pointerenter', function () { want = true; apply(); });
+    a.addEventListener('focus', function () { want = true; apply(); });
+    a.addEventListener('pointerleave', function () { want = false; apply(); });
+    a.addEventListener('blur', function () { want = false; apply(); });
+  }
+  function paintSports() {
+    var pool = sportsStories();
+    if (!sportBox) return;
+    if (!pool.length) { sportBox.hidden = true; return; }   // the other region may have no sports story
+    var lead = pool[0];
+    sportImg.src = 'https://saralhelp.com/media/site/sports/' + sportArt(lead) + '.webp';
+    sportLink.href = lead.url;
+    sportLink.textContent = lead.title;
+    sportSum.textContent = lead.summary || (lead.bullets && lead.bullets[0]) || '';
+    sportSum.hidden = !sportSum.textContent;
+    sportMeta.innerHTML = '';
+    [lead.desk || 'Sports Desk', timeLabel(lead), (lead.read || 4) + ' min read'].forEach(function (txt) {
+      var cell = el('span', 'shf-sport-metai');
+      cell.textContent = txt;
+      sportMeta.appendChild(cell);
+    });
+    sportCta.href = lead.url;
+    var desk = chips.filter(function (c) { return /sport/.test(c.slug); })[0];
+    if (desk) sportAll.href = desk.el.getAttribute('href');   // the region's own sports desk, from the live bar
+    sportAll.hidden = !desk;
+    sportGen++;   // a late preview load from the previous region is now ignored
+    sportImgAlt.classList.remove('is-on');   // a new region starts on its own lead poster
+    sportImgAlt.removeAttribute('src');
+    sportList.innerHTML = '';
+    pool.slice(1, 4).forEach(function (st, i) {   // the rest of the sports desk beside the lead
+      var li = el('li', 'shf-sport-li');
+      var a = el('a', 'shf-sport-morelink');
+      a.href = st.url;
+      previewOn(a, st);
+      a.appendChild(el('span', 'shf-sport-n', '0' + (i + 1)));
+      var ttl = el('span', 'shf-sport-moret');
+      ttl.textContent = st.title;
+      a.appendChild(ttl);
+      var t = el('span', 'shf-sport-time');
+      t.textContent = timeLabel(st);
+      a.appendChild(t);   // time inside the link so the whole row is one target
+      li.appendChild(a);
+      sportList.appendChild(li);
+    });
+    sportMore.hidden = !sportList.children.length;
+    sportBox.hidden = curCat !== 'top-stories';
+    if ('IntersectionObserver' in window) {   // one reveal, once: the index rises into place as the desk arrives
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (x) { if (x.isIntersecting) { sportBand.classList.add('is-in'); io.disconnect(); } });
+      }, { rootMargin: '0px 0px -12% 0px' });
+      io.observe(sportBand);
+    }
+  }
+  function buildSports() {
+    if (!sportsStories().length) return;
+    sportBox = el('section', 'shf-sports');        // wrapper: the band plus the cards under it
+    sportBox.setAttribute('aria-label', 'Sports');
+    sportBand = el('div', 'shf-sport');
+    var body = el('div', 'shf-sport-body');
+    var media = el('div', 'shf-sport-media');
+    sportImg = el('img', 'shf-sport-img');
+    sportImg.alt = '';                    // section art; the story is named in the text beside it
+    sportImg.width = 1440; sportImg.height = 867;   // reserves the box, so the band cannot shift on load
+    sportImg.decoding = 'async'; sportImg.fetchPriority = 'low';
+    sportImg.loading = 'lazy';            // sits far below the fold: keep it off the LCP path
+    media.appendChild(sportImg);
+    sportImgAlt = el('img', 'shf-sport-img shf-sport-img--alt');   // the preview layer: the desk answers the eye
+    sportImgAlt.alt = '';
+    sportImgAlt.setAttribute('aria-hidden', 'true');
+    sportImgAlt.width = 1440; sportImgAlt.height = 867;
+    sportImgAlt.decoding = 'async';
+    media.appendChild(sportImgAlt);
+    body.appendChild(media);
+
+    var main = el('div', 'shf-sport-main');
+    var kick = el('p', 'shf-sport-kick'); kick.textContent = 'Sports';
+    main.appendChild(kick);
+    sportHead = el('h2', 'shf-sport-h');
+    sportLink = el('a', 'shf-sport-link');
+    sportHead.appendChild(sportLink);
+    main.appendChild(sportHead);
+    sportSum = el('p', 'shf-sport-sum');
+    main.appendChild(sportSum);
+    sportMeta = el('div', 'shf-sport-meta');
+    main.appendChild(sportMeta);
+    sportCta = el('a', 'shf-sport-cta', 'Read the story' + ARROW_R);
+    main.appendChild(sportCta);
+    body.appendChild(main);
+
+    sportMore = el('div', 'shf-sport-more');
+    var mh = el('h3', 'shf-sport-moreh'); mh.textContent = 'More in sports';
+    var head = el('div', 'shf-sport-morehead');
+    head.appendChild(mh);
+    sportAll = el('a', 'shf-sport-all', 'All sports' + ARROW_R);   // the way out to the whole desk
+    head.appendChild(sportAll);
+    sportMore.appendChild(head);
+    sportList = el('ul', 'shf-sport-list');
+    // first pointer or tab on the desk fetches the previews, so the poster swaps without a wait
+    if (window.matchMedia && window.matchMedia('(hover: hover)').matches) {
+      var warmed = false;
+      var warm = function () {
+        if (warmed) return;
+        warmed = true;
+        Array.prototype.forEach.call(sportList.querySelectorAll('a[data-art]'), function (a) { (new Image()).src = a.getAttribute('data-art'); });
+      };
+      sportList.addEventListener('pointerenter', warm);
+      sportList.addEventListener('focusin', warm);
+    }
+    sportMore.appendChild(sportList);
+    body.appendChild(sportMore);
+    sportBand.appendChild(body);
+
+    sportBox.appendChild(sportBand);
+
+    sec.appendChild(sportBox);   // fourth row of Top Stories: below the pinboard, above the footer
+    paintSports();
+  }
+  // ---------- horoscope card: a night plate that sits between the news cards ----------
+  // No forecast prose is written here. The CTA opens a real horoscope-panchang post, and each sign
+  // states only its element and traditional ruling planet - fixed reference facts, not predictions.
+  // Sign line art is the Tabler zodiac set (MIT).
+  var horoCard = null, horoDateEl = null, horoPool = [];
+  var ZI = {
+    aries: 'M12 5a5 5 0 1 0-4 8m8 0a5 5 0 1 0-4-8m0 16V5',
+    taurus: 'M6 3a6 6 0 0 0 12 0|M6 15a6 6 0 1 0 12 0a6 6 0 1 0-12 0',
+    gemini: 'M3 3a21 21 0 0 0 18 0M3 21a21 21 0 0 1 18 0M7 4.5v15m10-15v15',
+    cancer: 'M3 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0m12 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0|M3 12a10 6.5 0 0 1 14-6.5m4 6.5a10 6.5 0 0 1-14 6.5',
+    leo: 'M13 17a4 4 0 1 0 8 0M3 16a3 3 0 1 0 6 0a3 3 0 1 0-6 0m4-9a4 4 0 1 0 8 0a4 4 0 1 0-8 0|M7 7c0 3 2 5 2 9m6-9c0 4-2 6-2 10',
+    virgo: 'M3 4a2 2 0 0 1 2 2v9m0-9a2 2 0 0 1 4 0v9m0-9a2 2 0 0 1 4 0v10a7 5 0 0 0 7 5|M12 21a7 5 0 0 0 7-5v-2a3 3 0 0 0-6 0',
+    libra: 'M5 20h14M5 17h5v-.3a7 7 0 1 1 4 0v.3h5',
+    scorpio: 'M3 4a2 2 0 0 1 2 2v9m0-9a2 2 0 0 1 4 0v9m0-9a2 2 0 0 1 4 0v10a3 3 0 0 0 3 3h5l-3-3m0 6l3-3',
+    sagittarius: 'M4 20L20 4m-7 0h7v7M6.5 12.5l5 5',
+    capricorn: 'M4 4a3 3 0 0 1 3 3v9m0-9a3 3 0 0 1 6 0v11a3 3 0 0 1-3 3m3-4a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
+    aquarius: 'm3 10l3-3l3 3l3-3l3 3l3-3l3 3M3 17l3-3l3 3l3-3l3 3l3-3l3 3',
+    pisces: 'M5 3a21 21 0 0 1 0 18M19 3a21 21 0 0 0 0 18M5 12h14'
+  };
+  var SIGNS = [
+    ['aries', 'Aries', 'Fire', 'Mars'],
+    ['taurus', 'Taurus', 'Earth', 'Venus'],
+    ['gemini', 'Gemini', 'Air', 'Mercury'],
+    ['cancer', 'Cancer', 'Water', 'Moon'],
+    ['leo', 'Leo', 'Fire', 'Sun'],
+    ['virgo', 'Virgo', 'Earth', 'Mercury'],
+    ['libra', 'Libra', 'Air', 'Venus'],
+    ['scorpio', 'Scorpio', 'Water', 'Mars'],
+    ['sagittarius', 'Sagittarius', 'Fire', 'Jupiter'],
+    ['capricorn', 'Capricorn', 'Earth', 'Saturn'],
+    ['aquarius', 'Aquarius', 'Air', 'Saturn'],
+    ['pisces', 'Pisces', 'Water', 'Jupiter']
+  ];
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function horoStories() {
+    return items.filter(function (s) { return s.cats.indexOf('horoscope-panchang') !== -1; });
+  }
+  function longDate(k) {
+    var p = k.split('-');
+    return (+p[2]) + ' ' + MONTHS[+p[1] - 1] + ' ' + p[0];
+  }
+  function zicon(key) {
+    var paths = ZI[key].split('|').map(function (d) { return '<path d="' + d + '"/>'; }).join('');
+    return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + paths + '</svg>';
+  }
+  function closeSigns(except) {
+    if (!horoCard) return;
+    Array.prototype.forEach.call(horoCard.querySelectorAll('.shf-horo-sign'), function (li) {
+      if (li === except) return;
+      li.classList.remove('on');
+      var b = li.querySelector('.shf-horo-disc');
+      if (b) b.setAttribute('aria-expanded', 'false');
+    });
+  }
+  function buildHoro() {
+    var pool = horoStories();
+    if (!pool.length) return;
+    horoPool = pool;
+    var c = el('article', 'shf-card shf-horo');
+    c.setAttribute('aria-labelledby', 'shfHoroH');
+
+    var sky = el('div', 'shf-horo-sky');   // drawn sky sits behind, so the glass has something to refract
+    sky.setAttribute('aria-hidden', 'true');
+    c.appendChild(sky);
+
+    var top = el('div', 'shf-horo-top');
+    var kick = el('p', 'shf-horo-kick'); kick.textContent = 'Horoscope';
+    var h = el('h2', 'shf-horo-h'); h.id = 'shfHoroH'; h.textContent = 'Today\u2019s rashifal';
+    horoDateEl = el('p', 'shf-horo-date');
+    top.appendChild(kick); top.appendChild(h); top.appendChild(horoDateEl);
+    c.appendChild(top);
+
+    var grid = el('ul', 'shf-horo-signs');
+    grid.setAttribute('aria-label', 'The twelve signs');
+    SIGNS.forEach(function (s) {
+      var li = el('li', 'shf-horo-sign');
+      var btn = el('button', 'shf-horo-disc');
+      btn.type = 'button';
+      btn.setAttribute('aria-expanded', 'false');
+      btn.setAttribute('aria-label', s[1] + ': ' + s[2] + ', ruled by ' + s[3]);
+      btn.innerHTML = zicon(s[0]);
+      var pop = el('div', 'shf-horo-pop');
+      var nm = el('strong', 'shf-horo-pnm'); nm.textContent = s[1];
+      var meta = el('span', 'shf-horo-pmeta'); meta.textContent = s[2] + ' \u00B7 ruled by ' + s[3];
+      pop.appendChild(nm); pop.appendChild(meta);
+      btn.addEventListener('click', function () {   // phones have no hover: tap toggles the same popover
+        var on = !li.classList.contains('on');
+        closeSigns(li);
+        li.classList.toggle('on', on);
+        btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+      });
+      li.appendChild(btn); li.appendChild(pop);
+      grid.appendChild(li);
+    });
+    c.appendChild(grid);
+
+    var cta = el('a', 'shf-horo-cta');
+    cta.appendChild(document.createTextNode('Read today\u2019s rashifal'));
+    cta.appendChild(el('span', '', '\u2192'));
+    c.appendChild(cta);
+
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSigns(null); });
+    horoCard = c;
+    paintHoro();
+  }
+  function paintHoro() {
+    if (!horoCard || !horoPool.length) return;
+    horoDateEl.textContent = longDate(todayKey) + ' \u00B7 IST';
+    horoCard.querySelector('.shf-horo-cta').href = horoPool[0].url;
+  }
+
   // ---------- Top Stories view: one card per category; liquid-glass arrows page through that category ----------
   function renderRail() {
-    grid.innerHTML = '';
+    masonryReset();   // same pinboard as a category feed, so /news/ opens on it
+    var cards = [];
     chips.forEach(function (c) {
       if (c.slug === 'top-stories') return;
       var list = filtered(c.slug);
-      if (list.length) grid.appendChild(railCard(c, list));
+      if (list.length) cards.push(railCard(c, list));
     });
+    placeAll(cards);
+    if (reelBox) { reelMetrics(); reelFrame(reelRendered); }   // stage width depends on the split above
     ensureNote();
     grid.setAttribute('aria-busy', 'false');
     pages.hidden = true;
@@ -424,12 +1110,10 @@
     var name = catByName[c.slug] || c.slug;
     var body = el('div', 'shf-rail-body');
     var idx = 0;
-    var cnt = el('span', 'shf-rail-n');
     function fill() {
       body.innerHTML = '';
       var st = Object.assign({}, list[idx]); st.catName = name;   // pill says the desk, not "Top Stories"
       storyBody(body, st);
-      cnt.textContent = (idx + 1) + '/' + list.length;
     }
     function step(d) {
       idx = (idx + d + list.length) % list.length;
@@ -440,8 +1124,8 @@
     var next = el('button', 'shf-gbtn'); next.type = 'button'; next.innerHTML = CHEV_R; next.setAttribute('aria-label', 'Next story in ' + name);
     prev.addEventListener('click', function () { step(-1); });
     next.addEventListener('click', function () { step(1); });
-    var pg = el('div', 'shf-rail-pg');   // glass pager chip, top-right of the card
-    pg.appendChild(prev); pg.appendChild(cnt); pg.appendChild(next);
+    var pg = el('div', 'shf-rail-nav');   // two liquid-glass circles, no counter: the deck is self-evident
+    pg.appendChild(prev); pg.appendChild(next);
     art.appendChild(body); art.appendChild(pg);
     fill();
     return art;
@@ -535,11 +1219,17 @@
   }, { passive: true });
 
   // ---------- chip interception: category chips filter in place, no navigation ----------
+  // India/International switch (section-nav) rebuilds the bar: adopt the new chip list, and if the
+  // category we were showing belongs to the other region, open that region's Top Stories instead.
+  var routing = false;
+  document.addEventListener('sh-region', function () {
+    collectChips();
+    if (routing) return;   // hashRoute() paints the linked category itself
+    if (!chips.some(function (c) { return c.slug === curCat; })) { curCat = chips[0].slug; curPage = 1; navMode = 'push'; }
+    syncChips();
+    render();
+  });
   document.addEventListener('click', function (e) {
-    if (e.target.closest && e.target.closest('.sh-catnav button')) {
-      // India/International switch rebuilds the bar: re-collect chips so filtering stays in place
-      setTimeout(function () { collectChips(); syncChips(); if (!catByName[curCat]) curCat = 'top-stories'; render(); }, 80);
-    }
     var a = e.target.closest && e.target.closest('.sh-catnav a[href*="/category/"]');
     if (!a) return;
     var m = a.getAttribute('href').match(/category\/([a-z0-9-]+)/);
@@ -552,13 +1242,25 @@
 
   function hashRoute() {
     var m = location.hash.match(/^#?feed\/([a-z0-9-]+)(?:\/p\/(\d+))?/);
-    if (m && catByName[m[1]]) { curCat = m[1]; curPage = parseInt(m[2], 10) || 1; return true; }
-    return false;
+    if (!m) return false;
+    var inBar = chips.some(function (c) { return c.slug === m[1]; });
+    if (!inBar && window.shRegionNav) {   // a shared link into the other region: that region's bar comes first
+      var reg = window.shRegionNav.owner(m[1]);
+      if (reg && reg !== window.shRegionNav.current()) {
+        routing = true;
+        window.shRegionNav.pick(reg);
+        routing = false;
+        collectChips();
+      }
+    }
+    if (!catByName[m[1]]) return false;             // unknown slug: stay put
+    curCat = m[1]; curPage = parseInt(m[2], 10) || 1;
+    return true;
   }
 
   // ---------- boot ----------
   todayKey = keyOf(wallIST());
-  function boot() { hashRoute(); syncChips(); render(); }
+  function boot() { hashRoute(); syncChips(); buildReel(); buildSports(); buildHoro(); render(); }
   load().then(boot).catch(function () {
     sample = true;
     items = buildDemo();
