@@ -57,10 +57,12 @@ export async function generateAll(opts = {}) {
   const triagePrompt = fillPrompt(shared + '\n\n' + readPrompt('prompt-t-triage.md'), 'News');
   const triRowOf = (it) => ({ id: it.id, title: it.title, summary: String(it.summary || '').slice(0, 300), url: it.url, source: it.source, category_hint: it.category_hint || null, published_at: it.published_at_utc });
   const triRows = [];
-  for (let i = 0; i < items.length; i += 60) {
-    const chunk = items.slice(i, i + 60);
+  for (let i = 0; i < items.length; i += 20) {
+    const chunk = items.slice(i, i + 20);
     // Transient upstream storms (model degradation, 429 bursts) recover in seconds; retry the
     // whole batch with backoff before giving up - triage failure crashes the entire run.
+    // 20-row batches: probed 12-26s/model 2026-12-20; 60-row batches blew the 120s timeout
+    // in CI (run 50546347894) and starved every fallback model in the chain.
     let tri = null, triErr = null;
     for (let retry = 0; retry < 3 && !tri; retry++) {
       if (retry) await new Promise((r) => setTimeout(r, 20000 * retry));

@@ -21,7 +21,8 @@
       "poolside/laguna-xs-2.1 (0.5s)",
       "thinkingmachines/inkling-2-small (19.8s)"
     ],
-    "excluded": "minimaxai/minimax-m3.1-flash (confirmed: TIMEOUT after 240s, 2026-12-20) + stepfun-ai/step-5-preview (hangs >45s, 240s attempt cut by shell cap) - do not route"
+    "excluded": "minimaxai/minimax-m3.1-flash (confirmed: TIMEOUT after 240s, 2026-12-20) + stepfun-ai/step-5-preview (hangs >45s, 240s attempt cut by shell cap) - do not route",
+  "excluded_upstream": "nvidia/nemotron-3-ultra-550b-a55b REMOVED from all chains 2026-12-20: dead upstream (NIM 400 'DEGRADED function cannot be invoked', function id 948fe171, confirmed in CI run 50546347894 22:37Z + memo evidence). Killed 4 CI runs as triage chain tail / article primary. Re-probe with nimModels() before reinstating anywhere."
   },
   "limits": {
     "attempts_per_task": 8,
@@ -41,7 +42,7 @@
         "thinkingmachines/inkling-2-mini",
         "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
         "nvidia/nemotron-3.5-super-vl-120b-a12b",
-        "nvidia/nemotron-3-ultra-550b-a55b"
+        "poolside/laguna-xs-2.1"
       ],
       "temperature": 0.1,
       "json_only": true
@@ -56,9 +57,8 @@
       "then": "title-token Jaccard"
     },
     "article": {
-      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "fallbacks": [
-        "nvidia/nemotron-3.5-super-vl-120b-a12b",
         "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
         "nvidia/nemotron-3.5-lightning-30b-a3b",
         "poolside/laguna-xs-2.1",
@@ -71,7 +71,6 @@
     "opinion": {
       "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
       "fallbacks": [
-        "nvidia/nemotron-3-ultra-550b-a55b",
         "nvidia/nemotron-3.5-super-vl-120b-a12b",
         "nvidia/nemotron-3.5-lightning-30b-a3b",
         "thinkingmachines/inkling-2-small"
