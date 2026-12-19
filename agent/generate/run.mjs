@@ -142,18 +142,30 @@ export async function generateAll(opts = {}) {
     // The validator requires the disclaimer sentence verbatim in the article JSON; the model can only include it if the prompt states it.
     const disclaimer = DISCLAIMERS[ymyl] ? `\n\nMANDATORY DISCLAIMER: end the final section with this exact sentence as its own short paragraph: "${DISCLAIMERS[ymyl]}"` : '';
     const system = fillPrompt(shared + '\n\n' + readPrompt('prompt-c-article.md') + (modFile ? '\n\n' + readPrompt(modFile) : '') + disclaimer + '\n\n' + styleGuard, cat.label);
+    // Stage B is a focused UPSC-desk call: one giant 19-field JSON made models write terse prose (D-046/D-047).
+    const bitsSystem = fillPrompt(shared + '\n\n' + readPrompt('prompt-e-upsc-bits.md') + (modFile ? '\n\n' + readPrompt(modFile) : ''), cat.label);
     let article = null, errors = [];
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
         const res = await chatJson({ models: chain(route), system, user: JSON.stringify({ cluster: clusterPay(c), category_module: modFile, previous_errors: attempt ? errors : undefined }), temperature: route.temperature ?? 0.3, max_tokens: route.max_tokens ?? 7000, timeoutMs: 240000 });
         article = normalizeArticle(res.json, ymyl); article.generated_by = res.model;
+        let bits = null, bitErr = '';
+        for (let b = 0; b < 2; b++) {
+          try {
+            const resB = await chatJson({ models: chain(route), system: bitsSystem, user: JSON.stringify({ cluster: clusterPay(c), article: { title: article.title, direct_answer: article.direct_answer, body_sections: article.body_sections }, previous_errors: b ? bitErr : undefined }), temperature: 0.3, max_tokens: 4500, timeoutMs: 240000 });
+            const bj = Array.isArray(resB.json) ? resB.json : resB.json?.upsc_bits;
+            if (Array.isArray(bj) && bj.length === 5) { bits = bj; break; }
+            bitErr = 'return exactly 5 bit objects as a JSON array';
+          } catch (e) { bitErr = String(e.message || e).slice(0, 200); }
+        }
+        if (bits) article.upsc_bits = bits;
         let v = validateArticle(article, { category: t.category_slug, ymyl, word_range: cat.word_range });
         if (!v.ok) {
           try {
-            const rep = await repairArticle(article, v.errors, route, clusterPay(c), 'You revise a news article JSON to pass validation. You receive the article, the exact validation errors and the source cluster. Return the COMPLETE corrected article JSON object. Rules: fix only what the errors name; never invent a fact beyond the cluster and the article; do not change fields the errors do not mention; plain Indian English; keep every fact, source anchor and static: prefix exactly.');
+            const rep = await repairArticle(article, v.errors, route, clusterPay(c));
             article = normalizeArticle(rep, ymyl); article.generated_by = article.generated_by || res.model;
             v = validateArticle(article, { category: t.category_slug, ymyl, word_range: cat.word_range });
-          } catch { /* fall through with original errors */ }
+          } catch (e) { console.error(`repair ${c.cluster_id}:`, String(e.message || e).slice(0, 140)); }
         }
         if (v.ok) { errors = []; break; }
         errors = v.errors;
@@ -234,7 +246,8 @@ function normalizeCard(c) {
 }
 // Models undershoot/overshoot lengths and mix up structures on regenerate; one repair call that
 // receives the exact validation errors + cluster facts converges (D-046).
-async function repairArticle(article, errors, route, cluster, repairSystem) {
+async function repairArticle(article, errors, route, cluster) {
+  const sys = 'You revise a news article JSON to pass validation. You receive the article, the exact validation errors and the source cluster. Return the COMPLETE corrected article JSON object. Rules: fix only what the errors name; never invent a fact beyond the cluster and the article; do not change fields the errors do not mention; plain Indian English; keep every fact, source anchor and static: prefix exactly.';
   const user = JSON.stringify({
     errors,
     targets: {
@@ -250,7 +263,7 @@ async function repairArticle(article, errors, route, cluster, repairSystem) {
     cluster,
     article,
   });
-  const res = await chatJson({ models: chain(route), system: repairSystem, user, temperature: 0.2, max_tokens: 8000, timeoutMs: 240000 });
+  const res = await chatJson({ models: chain(route), system: sys, user, temperature: 0.2, max_tokens: 8000, timeoutMs: 240000 });
   return res.json;
 }
 
