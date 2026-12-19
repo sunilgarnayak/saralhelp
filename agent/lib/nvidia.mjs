@@ -6,8 +6,9 @@
 //   NVIDIA_KEY_7..13   — local burst capacity (same pool locally; CI uses them once added).
 //   NVIDIA_IMAGE_KEY_1..2 — image-generation primaries (agent/images/nvidia-flux.mjs; also
 //                        chat-eligible there as last resort).
-// MODEL ROLES: articles ultra -> super-vl -> nano-omni -> lightning; triage/cards/micro
-// lightning-first; embeds nemotron-3.5-embed-1b/8b. A key that answers 429 cools down for
+// MODEL ROLES: articles ultra -> super-vl -> nano-omni -> lightning -> laguna/inkling-2-small;
+// triage/cards/micro lightning-first -> inkling-2-mini -> ...; embeds nemotron-3.5-embed-1b/8b.
+// Partner-org models (thinkingmachines/poolside) run on the SAME key pool (models.yaml 2026-12-20). A key that answers 429 cools down for
 // its Retry-After (default 30s) and is skipped until then, so runs never stall on a cap.
 import { loadEnv } from './env.mjs';
 
