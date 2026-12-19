@@ -1,10 +1,9 @@
-/* SaralHelp - masthead city widgets.
-   Injects one row (weather, petrol & diesel, LPG & CNG) inside .sh-masthead .unified-plate,
+/* SaralHelp - masthead city widgets (v9 markup: "Glass almanac").
+   Injects one row (weather, petrol & diesel, CNG & LPG) inside .sh-masthead .unified-plate,
    directly below .v2-top. Safe to load site-wide: it renders nothing without a masthead.
-   Design ported from the approved "Responsive Widgets Showcase (2)" mockup: solid cards,
-   sparkline + delta pill per price row, 1.45fr weather column, mobile swipe with dots.
    Live data: Open-Meteo (weather), /wp-json/shw/v1/prices (fuel, refreshed by the
-   masthead-prices mu-plugin). Built-in values are the last known snapshot used until they arrive. */
+   masthead-prices mu-plugin). Built-in values are the last known snapshot used until they arrive.
+   Markup contract kept for masthead-forecast.js: .shw-row, .shw-wx, [data-shw="city"]. */
 (function () {
   'use strict';
   if (window.__shwWidgets) return;
@@ -16,80 +15,78 @@
     '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
     '&forecast_days=6&timezone=Asia%2FKolkata';
 
-  /* Grain filter + the palette the approved icons are drawn with. */
-  var DEFS =
-    '<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">' +
-    '<defs>' +
-    '<filter id="shwGr" x="-5%" y="-5%" width="110%" height="110%">' +
-    '<feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="4" result="n"/>' +
-    '<feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -1.6 1.25" result="s"/>' +
-    '<feComposite in="s" in2="SourceGraphic" operator="in" result="s2"/>' +
-    '<feBlend in="SourceGraphic" in2="s2" mode="multiply"/>' +
-    '</filter>' +
-    '<linearGradient id="shwCl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9b9bb"/><stop offset="1" stop-color="#8a8a8d"/></linearGradient>' +
-    '<radialGradient id="shwSn" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#ff9a8f"/><stop offset="1" stop-color="#ff6f78"/></radialGradient>' +
-    '<radialGradient id="shwSp" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#ffb0b8"/><stop offset="1" stop-color="#ff7e8c"/></radialGradient>' +
-    '<linearGradient id="shwPump" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9a9e"/><stop offset="1" stop-color="#ff5e78"/></linearGradient>' +
-    '<linearGradient id="shwHose" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6cc4f2"/><stop offset="1" stop-color="#2d8fd0"/></linearGradient>' +
-    '<linearGradient id="shwCyl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fe0c4"/><stop offset="1" stop-color="#2fae92"/></linearGradient>' +
-    '<radialGradient id="shwFlm" cx=".5" cy=".7" r=".7"><stop offset="0" stop-color="#ffd28a"/><stop offset="1" stop-color="#ff8a3d"/></radialGradient>' +
+  function icon(inner) {
+    return '<svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true" focusable="false">' + inner + '</svg>';
+  }
+
+  /* One shared gradient set for the weather glyphs (cloud, sun, moon); fixed artwork
+     tones so they read on both the light frosted card and the dark night glass. */
+  var DEFS = '<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs>' +
+    '<linearGradient id="shwCloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#93b2d4"/></linearGradient>' +
+    '<radialGradient id="shwSunG" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#ffd37a"/><stop offset="1" stop-color="#ef992f"/></radialGradient>' +
+    '<linearGradient id="shwMoon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5faff"/><stop offset="1" stop-color="#b7d1ee"/></linearGradient>' +
     '</defs></svg>';
 
-  function svg(inner) {
-    return '<svg viewBox="0 0 120 110" width="100%" height="100%" aria-hidden="true" focusable="false">' + inner + '</svg>';
+  /* One cloud union on a 24 grid: flat rounded base, three soft mounds. */
+  var CLOUD = '<g fill="url(#shwCloud)">' +
+    '<circle cx="8.3" cy="14.6" r="3.5"/><circle cx="13.2" cy="11.9" r="4.4"/>' +
+    '<circle cx="16.4" cy="14.6" r="3.5"/><rect x="8.3" y="15" width="8.1" height="3.1"/></g>';
+
+  function cloudUp(dy, scale) {
+    return '<g transform="translate(' + (scale ? (12 - 12 * scale).toFixed(2) : '0') + ' ' + (dy || 0) + ')' +
+      (scale ? ' scale(' + scale + ')' : '') + '">' + CLOUD + '</g>';
   }
 
-  var CLOUD = '<path filter="url(#shwGr)" fill="url(#shwCl)" d="M26 78c-11 0-19-8-19-18 0-9 7-17 16-18 3-11 13-19 25-19 13 0 23 8 26 20 9 1 16 8 16 17 0 10-8 18-19 18z"/>';
-  var DROPS = '<path d="M38 92l-3 9M58 92l-3 9M78 92l-3 9" stroke="#2d9cdb" stroke-width="5" stroke-linecap="round"/>';
+  var SUN_RAYS = '<g stroke="var(--shw-sun-ray, #e08a2e)" stroke-width="1.8" stroke-linecap="round">' +
+    '<path d="M12 2.4v2.1M12 19.5v2.1M2.4 12h2.1M19.5 12h2.1M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5"/></g>';
 
   var I = {
-    partly: svg('<circle filter="url(#shwGr)" fill="url(#shwSp)" cx="76" cy="38" r="26"/>' + CLOUD),
-    rain: svg('<g transform="translate(0,-8)">' + CLOUD + '</g>' + DROPS),
-    sun: svg('<circle filter="url(#shwGr)" fill="url(#shwSn)" cx="60" cy="60" r="38"/>'),
-    petrol: svg(
-      '<g filter="url(#shwGr)">' +
-      '<rect x="24" y="16" width="52" height="76" rx="12" fill="url(#shwPump)"/>' +
-      '<rect x="34" y="28" width="32" height="22" rx="5" fill="#fff" opacity=".88"/>' +
-      '<rect x="18" y="88" width="64" height="10" rx="5" fill="#8a8a8d"/>' +
-      '<path d="M76 34h8a10 10 0 0 1 10 10v30a8 8 0 0 1-16 0V54" fill="none" stroke="url(#shwHose)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>' +
-      '<circle cx="50" cy="68" r="7" fill="#fff" opacity=".45"/>' +
-      '</g>'
-    ),
-    lpg: svg(
-      '<g filter="url(#shwGr)">' +
-      '<path d="M44 26h32v10H44z" fill="#8a8a8d"/>' +
-      '<rect x="40" y="16" width="40" height="8" rx="4" fill="#8a8a8d"/>' +
-      '<rect x="28" y="34" width="64" height="60" rx="22" fill="url(#shwCyl)"/>' +
-      '<rect x="28" y="54" width="64" height="8" fill="#fff" opacity=".28"/>' +
-      '<path d="M60 48c7 8 11 13 11 19a11 11 0 1 1-22 0c0-6 4-11 11-19z" fill="url(#shwFlm)"/>' +
-      '</g>'
-    ),
-    up: '<svg viewBox="0 0 24 24" fill="none" stroke="#ff8a63" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 15l7-7 7 7"/></svg>',
-    down: '<svg viewBox="0 0 24 24" fill="none" stroke="#2d9cdb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 9l7 7 7-7"/></svg>',
-    cloudy: svg(CLOUD),
-    fog: svg('<g transform="translate(0,-10)">' + CLOUD + '</g>' +
-      '<path d="M30 88h60M38 100h44" stroke="#b9b9bb" stroke-width="6" stroke-linecap="round"/>'),
-    snow: svg('<g transform="translate(0,-8)">' + CLOUD + '</g>' +
-      '<path d="M40 86v12M34 92h12M60 90v12M54 96h12M80 86v12M74 92h12" stroke="#bcdcf5" stroke-width="4.5" stroke-linecap="round"/>'),
-    storm: svg('<g transform="translate(0,-10)">' + CLOUD + '</g>' +
-      '<path d="M66 68 50 92h8l-6 18 22-26h-10l6-16z" fill="#ffd24a" stroke="#f5a623" stroke-width="2" stroke-linejoin="round"/>'),
-    moon: svg('<path filter="url(#shwGr)" fill="#cdd7e6" d="M76 14a42 42 0 1 0 30 70 34 34 0 1 1-30-70z"/>'),
-    gps: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="7.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/></svg>'
+    sun: icon('<circle cx="12" cy="12" r="4.5" fill="url(#shwSunG)"/>' + SUN_RAYS),
+    partly: icon(
+      '<circle cx="16.4" cy="6.6" r="3.2" fill="url(#shwSunG)"/>' +
+      '<g stroke="var(--shw-sun-ray, #e08a2e)" stroke-width="1.7" stroke-linecap="round">' +
+      '<path d="M16.4 1.4v1.7M21.4 6.6h1.7M20.3 2.7l-1.2 1.2M20.6 10.5l1.2 1.2"/></g>' +
+      cloudUp(3.4, 0.8)),
+    cloudy: icon(
+      '<g fill="#b9cde2" opacity="0.9">' +
+      '<circle cx="7.4" cy="9.8" r="2.4"/><circle cx="10.4" cy="8.5" r="3"/><circle cx="12.9" cy="9.9" r="2.3"/></g>' +
+      '<g transform="translate(1.6 2.6) scale(0.86)">' + CLOUD + '</g>'),
+    rain: icon(
+      cloudUp(-2.8) +
+      '<g stroke="var(--shw-drop, #2f86cf)" stroke-width="1.9" stroke-linecap="round">' +
+      '<path d="M9 18.2l-.9 2.6M12.8 18.4l-.9 2.6M16.4 18.2l-.9 2.6"/></g>'),
+    drizzle: icon(
+      cloudUp(-2.8) +
+      '<g fill="var(--shw-drop, #2f86cf)"><circle cx="9.2" cy="19.2" r="1.1"/><circle cx="12.2" cy="20.6" r="1.1"/>' +
+      '<circle cx="15.2" cy="19.2" r="1.1"/><circle cx="17.6" cy="20.4" r="1"/></g>'),
+    snow: icon(
+      cloudUp(-2.8) +
+      '<g fill="#ffffff" stroke="var(--shw-cloud-line, #8fa6bd)" stroke-width="1">' +
+      '<circle cx="9.4" cy="19.2" r="1.3"/><circle cx="13" cy="20.5" r="1.3"/><circle cx="16.6" cy="19.2" r="1.3"/></g>'),
+    storm: icon(
+      cloudUp(-3) +
+      '<path d="M13.3 16.4l-2.7 3.8h2.5l-1.3 3.5 4.3-4.3h-2.5l1.4-3z" fill="var(--shw-bolt, #f0a020)"/>'),
+    fog: icon(
+      cloudUp(-2.8) +
+      '<g stroke="var(--shw-cloud-line, #8fa6bd)" stroke-width="1.7" stroke-linecap="round">' +
+      '<path d="M5.4 19.1h13.2M8.4 21.8h7.2"/></g>'),
+    moon: icon(
+      '<path d="M15.4 3.4a8.3 8.3 0 1 0 5.2 12.4 7.2 7.2 0 0 1-5.2-12.4z" fill="url(#shwMoon)" stroke="var(--shw-moon-line, #9db8d4)" stroke-width="0.8"/>'),
+    petrol: icon(
+      '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M5.5 20.5V6.8a2 2 0 0 1 2-2h4.8a2 2 0 0 1 2 2v13.7"/>' +
+      '<path d="M3.8 20.5h11.8"/>' +
+      '<path d="M14.3 10.5h1.5a1.7 1.7 0 0 1 1.7 1.7v4.9a1.6 1.6 0 0 0 3.2 0V11l-1.6-1.6"/></g>' +
+      '<rect x="7.4" y="7.8" width="4.8" height="3.6" rx="0.9" fill="currentColor"/>'),
+    lpg: icon(
+      '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M8 9.3a3 3 0 0 1 3-3h2a3 3 0 0 1 3 3v8.2a3 3 0 0 1-3 3h-2a3 3 0 0 1-3-3z"/>' +
+      '<path d="M11.2 6.3V4.6M12.8 6.3V4.6M10.4 4.6h3.2"/></g>' +
+      '<path d="M12 11.1c1.1 1.2 1.7 2 1.7 2.9a1.7 1.7 0 1 1-3.4 0c0-.9.6-1.7 1.7-2.9z" fill="currentColor"/>'),
+    upSm: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9.8V2.4M2.9 5.5 6 2.4l3.1 3.1"/></svg>',
+    downSm: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 2.2v7.4M2.9 6.5 6 9.6l3.1-3.1"/></svg>',
+    gps: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21s6.2-5.4 6.2-10.3a6.2 6.2 0 1 0-12.4 0C5.8 15.6 12 21 12 21z"/><circle cx="12" cy="10.4" r="2.2"/></svg>'
   };
-
-  /* shortcut: the feed exposes only the daily change, so the sparkline is a schematic of
-     that direction (rising/falling/flat), not a price history. Upgrade if history lands. */
-  var SPARK = {
-    up: ['M3 17 L14 15 L25 16 L36 12 L47 13 L58 9 L69 6', 6],
-    flat: ['M3 12 L14 12 L25 12 L36 12 L47 12 L58 12 L69 12', 12],
-    down: ['M3 7 L14 8 L25 10 L36 10 L47 13 L58 15 L69 18', 18]
-  };
-  function spark(cls, color) {
-    var p = SPARK[cls] || SPARK.flat;
-    return '<svg viewBox="0 0 72 24" aria-hidden="true" focusable="false">' +
-      '<path d="' + p[0] + '" fill="none" stroke="' + color + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
-      '<circle cx="69" cy="' + p[1] + '" r="2.8" fill="' + color + '"/></svg>';
-  }
 
   /* shortcut: snapshot values (goodreturns.in, 2026-12-18) shown until the live feeds land; keep in step with the source. */
   var CITIES = {
@@ -101,48 +98,64 @@
 
   /* Placeholder week so the card keeps its height until Open-Meteo answers. */
   var DAYS = [
-    ['Mon', I.partly, '27', 0], ['Tue', I.rain, '27', 45], ['Wed', I.sun, '27', 0],
-    ['Thu', I.partly, '27', 0], ['Fri', I.partly, '27', 0], ['Sat', I.rain, '27', 30]
+    { label: 'Mon', icon: I.partly, max: 27, rain: 0, cond: 'Partly cloudy' },
+    { label: 'Tue', icon: I.rain, max: 27, rain: 45, cond: 'Rain' },
+    { label: 'Wed', icon: I.sun, max: 28, rain: 0, cond: 'Clear sky' },
+    { label: 'Thu', icon: I.partly, max: 28, rain: 0, cond: 'Partly cloudy' },
+    { label: 'Fri', icon: I.partly, max: 27, rain: 0, cond: 'Partly cloudy' },
+    { label: 'Sat', icon: I.rain, max: 26, rain: 30, cond: 'Rain' }
   ];
   var WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
   var DEG = '\u00B0';
   var RUPEE = '\u20B9';
-  var UP_TRI = ' \u25B2';
-  var DOWN_TRI = ' \u25BC';
-  var FLAT_DASH = ' \u2014';
   var state = { city: 'Bhubaneswar', source: '', loading: false, prices: null, wx: {} };
   var row = null;
   var status = null;
 
-  function priceRow(valueKey, label, deltaKey, sparkKey, secondary) {
+  /* The arrow carries the sign, so the figure never reads "+" twice; flat stays quiet. */
+  function deltaMarkup(n) {
+    if (n > 0) return I.upSm + '<span>' + RUPEE + Math.abs(n).toFixed(2) + '</span><span class="shw-delta-note">vs yesterday</span>';
+    if (n < 0) return I.downSm + '<span>' + RUPEE + Math.abs(n).toFixed(2) + '</span><span class="shw-delta-note">vs yesterday</span>';
+    return '<span class="shw-delta-note">No change</span>';
+  }
+
+  function priceRow(label, unit, valueKey, deltaKey) {
     return '<div class="shw-price-row"><div class="shw-price-left">' +
-      '<div class="shw-val' + (secondary ? ' secondary' : '') + '"><small>' + RUPEE + '</small><span data-shw="' + valueKey + '"></span></div>' +
-      '<div class="shw-lbl">' + label + '</div>' +
+      '<span class="shw-lbl">' + label + '</span><span class="shw-unit">' + unit + '</span>' +
       '</div><div class="shw-price-right">' +
-      '<span class="shw-spark" data-shw="' + sparkKey + '"></span>' +
-      '<span class="shw-delta" data-shw="' + deltaKey + '">0.00' + FLAT_DASH + '</span>' +
+      '<div class="shw-val"><small>' + RUPEE + '</small><span data-shw="' + valueKey + '"></span></div>' +
+      '<span class="shw-delta flat" data-shw="' + deltaKey + '"></span>' +
       '</div></div>';
   }
 
-  function squareCard(icon, aria, row1, row2) {
+  function squareCard(iconSvg, badgeClass, aria, title, row1, row2) {
     return '<section class="shw-card shw-sq" aria-label="' + aria + '">' +
-      '<div class="shw-sq-top"><span class="shw-mi">' + icon + '</span><span class="shw-sq-city" data-shw="cityLabel"></span></div>' +
-      '<div class="shw-sq-dash"></div>' +
-      '<div class="shw-prices">' + row1 + '<div class="shw-row-rule"></div>' + row2 + '</div>' +
+      '<div class="shw-sq-top"><span class="shw-badge ' + badgeClass + '" aria-hidden="true">' + iconSvg + '</span>' +
+      '<div class="shw-sq-head"><span class="shw-sq-title">' + title + '</span>' +
+      '<span class="shw-sq-city" data-shw="cityLabel"></span></div></div>' +
+      '<div class="shw-rule" aria-hidden="true"></div>' +
+      '<div class="shw-prices">' + row1 + '<div class="shw-row-rule" aria-hidden="true"></div>' + row2 + '</div>' +
       '</section>';
   }
 
-  function daysMarkup() {
-    return DAYS.map(function (d) {
-      return '<div class="shw-day">' + fill(d[3]) +
-        '<div class="shw-dn">' + d[0] + '</div>' +
-        '<div class="shw-di">' + d[1] + '</div>' +
-        '<div class="shw-dt">' + d[2] + DEG + '</div></div>';
-    }).join('');
+  function dayMarkup(d) {
+    var pct = d.rain > 0 ? Math.min(100, Math.round(d.rain)) : 0;
+    var wet = pct >= 10 ? ' is-wet' : '';
+    var label = d.label + ', ' + (d.cond || '') + ', high ' + Math.round(d.max) + DEG +
+      ', ' + (pct > 0 ? pct + '% chance of rain' : 'no rain expected');
+    return '<div class="shw-day' + wet + '" role="listitem" aria-label="' + label + '">' + fill(pct) +
+      '<span class="shw-dn">' + d.label + '</span>' +
+      '<span class="shw-di" aria-hidden="true">' + d.icon + '</span>' +
+      '<span class="shw-dt">' + Math.round(d.max) + DEG + '</span>' +
+      '<span class="shw-dp">' + (pct > 0 ? pct + '%' : '') + '</span></div>';
   }
 
-  /* The bar under each day is that day's chance of rain. */
+  function daysMarkup() {
+    return DAYS.map(dayMarkup).join('');
+  }
+
+  /* The water line under each day is that day's chance of rain. */
   function fill(pct) {
     return pct > 0 ? '<div class="shw-fill" style="height:' + Math.min(96, Math.round(pct)) + '%"></div>' : '';
   }
@@ -150,25 +163,27 @@
   function markup() {
     return '<section class="shw-card shw-wx" aria-label="Weather">' +
       '<div class="shw-top">' +
-      '<span class="shw-mi" data-shw="wxIcon">' + I.partly + '</span>' +
+      '<span class="shw-sky" aria-hidden="true"><span class="shw-mi" data-shw="wxIcon">' + I.partly + '</span></span>' +
       '<div class="shw-info">' +
-      '<div class="shw-city"><span data-shw="city"></span>' +
-      '<button class="shw-gps" type="button" aria-label="Use my location for these widgets" aria-pressed="false" title="Use my location">' + I.gps + '</button></div>' +
+      '<div class="shw-city"><span data-shw="city"></span></div>' +
       '<div class="shw-cond" data-shw="cond"></div>' +
+      '<div class="shw-range">' +
+      '<span class="shw-rng"><i class="shw-rng-k">H</i><span data-shw="hi"></span></span>' +
+      '<span class="shw-rng"><i class="shw-rng-k">L</i><span data-shw="lo"></span></span>' +
       '</div>' +
-      '<div class="shw-temp">' +
+      '</div>' +
       '<div class="shw-big"><span data-shw="temp"></span><small>' + DEG + '</small></div>' +
-      '<div class="shw-hl"><div><span data-shw="hi"></span>' + I.up + '</div><div><span data-shw="lo"></span>' + I.down + '</div></div>' +
       '</div>' +
-      '</div>' +
-      '<div class="shw-days">' + daysMarkup() + '</div>' +
+      '<div class="shw-rule" aria-hidden="true"></div>' +
+      '<div class="shw-days" role="list" aria-label="Six-day forecast">' + daysMarkup() + '</div>' +
+      '<button class="shw-gps" type="button" aria-label="Use my location for these widgets" aria-pressed="false" title="Use my location">' + I.gps + '</button>' +
       '</section>' +
-      squareCard(I.petrol, 'Petrol and diesel prices',
-        priceRow('fuelVal', 'Petrol price', 'fuelDelta', 'fuelSpark', false),
-        priceRow('fuelVal2', 'Diesel price', 'dieselDelta', 'dieselSpark', true)) +
-      squareCard(I.lpg, 'CNG and LPG prices',
-        priceRow('gasVal', 'CNG price', 'gasDelta', 'gasSpark', false),
-        priceRow('gasVal2', 'LPG price', 'lpgDelta', 'lpgSpark', true));
+      squareCard(I.petrol, 'shw-badge-fuel', 'Petrol and diesel prices', 'Petrol &amp; diesel',
+        priceRow('Petrol', 'per litre', 'fuelVal', 'fuelDelta'),
+        priceRow('Diesel', 'per litre', 'fuelVal2', 'dieselDelta')) +
+      squareCard(I.lpg, 'shw-badge-gas', 'CNG and LPG prices', 'CNG &amp; LPG',
+        priceRow('CNG', 'per kg', 'gasVal', 'gasDelta'),
+        priceRow('LPG', 'per 14.2 kg cylinder', 'gasVal2', 'lpgDelta'));
   }
 
   function set(key, text) {
@@ -181,25 +196,23 @@
     if (el) el.innerHTML = html;
   }
 
-  /* Delta pill + matching trend line, one per price row (showcase style: always visible). */
-  function setPrice(valueKey, deltaKey, sparkKey, value, delta, color) {
+  /* Delta line + arrow, one per price row: real day-over-day change only (no schematic series). */
+  function setPrice(valueKey, deltaKey, value, delta) {
     set(valueKey, value);
     var n = typeof delta === 'number' ? delta : 0;
     var cls = n > 0 ? 'up' : n < 0 ? 'down' : 'flat';
     var chip = row && row.querySelector('[data-shw="' + deltaKey + '"]');
     if (chip) {
       chip.className = 'shw-delta ' + cls;
-      chip.textContent = (n > 0 ? '+' + n.toFixed(2) : n < 0 ? n.toFixed(2) : '0.00') +
-        (n > 0 ? UP_TRI : n < 0 ? DOWN_TRI : FLAT_DASH);
+      chip.innerHTML = deltaMarkup(n);
     }
-    setHtml(sparkKey, spark(cls, color));
   }
 
-  function money(value, whole) {
+  /* One figure format across the ledger: two decimals, tabular. */
+  function money(value) {
     var n = parseFloat(value);
     if (isNaN(n)) return '--';
-    var s = n.toFixed(2);
-    return whole ? s.replace(/\.00$/, '') : s;
+    return n.toFixed(2);
   }
 
   function live(city) {
@@ -223,10 +236,10 @@
     for (var i = 0; i < labels.length; i++) labels[i].textContent = state.city;
 
     var d = (fx && fx.delta) || {};
-    setPrice('fuelVal', 'fuelDelta', 'fuelSpark', money(fx ? fx.petrol : base.petrol), d.petrol, '#ff7e8c');
-    setPrice('fuelVal2', 'dieselDelta', 'dieselSpark', money(fx ? fx.diesel : base.diesel), d.diesel, '#479ef5');
-    setPrice('gasVal', 'gasDelta', 'gasSpark', money(fx ? fx.cng : base.cng), d.cng, '#3fc1a5');
-    setPrice('gasVal2', 'lpgDelta', 'lpgSpark', money(fx ? fx.lpg : base.lpg, true), d.lpg, '#ff8a3d');
+    setPrice('fuelVal', 'fuelDelta', money(fx ? fx.petrol : base.petrol), d.petrol);
+    setPrice('fuelVal2', 'dieselDelta', money(fx ? fx.diesel : base.diesel), d.diesel);
+    setPrice('gasVal', 'gasDelta', money(fx ? fx.cng : base.cng), d.cng);
+    setPrice('gasVal2', 'lpgDelta', money(fx ? fx.lpg : base.lpg), d.lpg);
 
     var gpsBtn = row.querySelector('.shw-gps');
     if (gpsBtn) {
@@ -240,12 +253,7 @@
   function paintDays(days) {
     var host = row.querySelector('.shw-days');
     if (!host) return;
-    host.innerHTML = days.map(function (d) {
-      return '<div class="shw-day">' + fill(d.rain) +
-        '<div class="shw-dn">' + d.label + '</div>' +
-        '<div class="shw-di">' + d.icon + '</div>' +
-        '<div class="shw-dt">' + Math.round(d.max) + DEG + '</div></div>';
-    }).join('');
+    host.innerHTML = days.map(dayMarkup).join('');
   }
 
   function announce(text) {
@@ -260,7 +268,7 @@
     if (code === 2) return ['Partly cloudy', I.partly];
     if (code === 3) return ['Overcast', I.cloudy];
     if (code === 45 || code === 48) return ['Fog', I.fog];
-    if (code >= 51 && code <= 57) return ['Drizzle', I.rain];
+    if (code >= 51 && code <= 57) return ['Drizzle', I.drizzle];
     if (code >= 61 && code <= 67) return ['Rain', I.rain];
     if (code >= 71 && code <= 77) return ['Snow', I.snow];
     if (code === 85 || code === 86) return ['Snow showers', I.snow];
@@ -282,9 +290,11 @@
         hi: d.daily.temperature_2m_max[0],
         lo: d.daily.temperature_2m_min[0],
         days: d.daily.time.map(function (iso, i) {
+          var dayInfo = wxInfo(d.daily.weather_code[i]);
           return {
             label: WEEK[new Date(iso + 'T12:00:00').getDay()],
-            icon: wxInfo(d.daily.weather_code[i])[1],
+            icon: dayInfo[1],
+            cond: dayInfo[0],
             max: d.daily.temperature_2m_max[i],
             rain: d.daily.precipitation_probability_max ? (d.daily.precipitation_probability_max[i] || 0) : 0
           };
@@ -296,8 +306,8 @@
   }
 
   function loadPrices() {
-    /* ?cb= is deliberate: LiteSpeed caches cookieless GETs for days and ignores the
-       endpoint's max-age=300; the refresh itself is TTL-locked server-side, so this stays cheap. */
+    /* ?cb= is deliberate: LiteSpeed caches cookieless GETs for days and ignores
+       the endpoint's max-age=300; the refresh itself is TTL-locked server-side, so this stays cheap. */
     fetch(PRICES_URL + "?cb=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
       if (!d || !d.data) return;
       state.prices = d.data;
@@ -356,7 +366,7 @@
     );
   }
 
-  /* Mobile swipe: dots + gentle auto-advance (showcase behaviour). */
+  /* Mobile swipe: dots + gentle auto-advance. */
   function carousel() {
     var cards = row.querySelectorAll('.shw-card');
     if (!cards.length) return;
@@ -364,7 +374,7 @@
     wrap.className = 'shw-dots';
     wrap.setAttribute('role', 'tablist');
     wrap.setAttribute('aria-label', 'Widget slides');
-    var names = ['Weather widget', 'Petrol and Diesel widget', 'LPG and CNG widget'];
+    var names = ['Weather widget', 'Petrol and diesel widget', 'CNG and LPG widget'];
     for (var i = 0; i < names.length; i++) {
       wrap.insertAdjacentHTML('beforeend',
         '<button type="button" class="shw-dot' + (i === 0 ? ' active' : '') + '" role="tab" aria-label="' + names[i] + '" data-slide="' + i + '"></button>');

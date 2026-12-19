@@ -1,14 +1,56 @@
-﻿/* SaralHelp - masthead city widgets (weather + fuel + gas).
-   Port of "SaralHelp Responsive Widgets Showcase (2)" (user-approved, 2026-12-18):
-   solid dark/light cards, sparklines + delta pills, 1.45fr weather column,
-   mobile swipe carousel with pagination dots. Injected by masthead-widgets.js
-   below .v2-top inside .sh-masthead .unified-plate. Base styles = light theme;
-   html[data-theme="dark"] carries the showcase's default (dark) look. */
+/* SaralHelp - masthead city widgets v14: "Glass almanac".
+   Direction: Fluent 2 acrylic surfaces (Segoe UI Variable ramp, hairline strokes, soft
+   neutral elevation, 150-200ms ease) + liquid-glass rims over the masthead plate +
+   one painted weather moment (sky lens, dawn/night atmosphere wash, six-day rain glass)
+   + an editorial rates ledger (Source Serif 4 place name, tabular figures, honest
+   day-over-day deltas). No schematic sparklines, no tracked caps, no pill overload.
+   Injected by masthead-widgets.js below .v2-top inside .sh-masthead .unified-plate.
+   Base = light theme; html[data-theme="dark"] carries the night-glass tokens. */
 
+/* ---------- tokens (Fluent 2 alias -> SaralHelp glass) ---------- */
 .shw-row {
+  --shw-font: var(--ui, "Segoe UI Variable", "Segoe UI", system-ui, "Noto Sans", sans-serif);
+  --shw-serif: var(--serif, "Source Serif 4", Georgia, serif);
+  --shw-ink: #12171d;
+  --shw-ink2: #39444f;
+  --shw-ink3: #55606c;
+  --shw-brand: var(--sh-accent, #0b5c8a);
+  --shw-pos: #1e6b3a;
+  --shw-neg: #a1262c;
+  --shw-rain-ink: #15608f;
+  --shw-water-a: rgba(64, 146, 220, 0.24);
+  --shw-water-b: rgba(64, 146, 220, 0.06);
+  --shw-water-line: rgba(64, 146, 220, 0.42);
+  --shw-chip-bg: rgba(255, 255, 255, 0.42);
+  --shw-chip-hover: rgba(11, 92, 138, 0.08);
+  --shw-rule: rgba(10, 31, 51, 0.09);
+  --shw-stroke: rgba(10, 31, 51, 0.13);
+  --shw-stroke-soft: rgba(10, 31, 51, 0.06);
+  --shw-ring: rgba(10, 31, 51, 0.09);
+  --shw-hi: rgba(255, 255, 255, 0.92);
+  --shw-glass-a: rgba(255, 255, 255, 0.82);
+  --shw-glass-b: rgba(247, 251, 255, 0.62);
+  --shw-rim: rgba(255, 255, 255, 0.92);
+  --shw-shadow: 0 1px 2px rgba(10, 31, 51, 0.05), 0 16px 34px -20px rgba(10, 31, 51, 0.38);
+  --shw-sky-a: #ffffff;
+  --shw-sky-b: #b4dafb;
+  --shw-sky-c: #6aabe6;
+  --shw-sun-ray: #e08a2e;
+  --shw-cloud-line: #7d97b3;
+  --shw-drop: #1f78c4;
+  --shw-bolt: #f0a020;
+  --shw-moon: #dbe8f8;
+  --shw-moon-line: #9db8d4;
+  --shw-fuel-c: #a8462a;
+  --shw-fuel-bg: rgba(232, 128, 100, 0.13);
+  --shw-fuel-bd: rgba(168, 70, 42, 0.22);
+  --shw-gas-c: #1a6b5e;
+  --shw-gas-bg: rgba(60, 170, 150, 0.14);
+  --shw-gas-bd: rgba(26, 107, 94, 0.22);
+
   display: grid;
   grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 1fr);
-  gap: 12px;
+  gap: 14px;
   align-items: stretch;
   width: 100%;
   margin: 16px 0 0;
@@ -19,246 +61,315 @@
   font-feature-settings: "tnum" 1;
 }
 
-/* The plate's own 40px gap under .v2-top is replaced by the row's margin. */
+html[data-theme="dark"] .shw-row {
+  --shw-ink: #f2f7fb;
+  --shw-ink2: #c3cfdd;
+  --shw-ink3: #93a6ba;
+  --shw-brand: var(--sh-accent, #6aa9d1);
+  --shw-pos: #63c98a;
+  --shw-neg: #ff94a0;
+  --shw-rain-ink: #8cc6f2;
+  --shw-water-a: rgba(88, 168, 236, 0.26);
+  --shw-water-b: rgba(88, 168, 236, 0.07);
+  --shw-water-line: rgba(120, 190, 245, 0.5);
+  --shw-chip-bg: rgba(255, 255, 255, 0.06);
+  --shw-chip-hover: rgba(106, 169, 209, 0.16);
+  --shw-rule: rgba(255, 255, 255, 0.1);
+  --shw-stroke: rgba(255, 255, 255, 0.14);
+  --shw-stroke-soft: rgba(255, 255, 255, 0.07);
+  --shw-ring: rgba(255, 255, 255, 0.08);
+  --shw-hi: rgba(255, 255, 255, 0.18);
+  --shw-glass-a: rgba(30, 56, 84, 0.58);
+  --shw-glass-b: rgba(9, 22, 37, 0.5);
+  --shw-rim: rgba(255, 255, 255, 0.15);
+  --shw-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 18px 38px -20px rgba(0, 0, 0, 0.7);
+  --shw-sky-a: rgba(118, 172, 230, 0.5);
+  --shw-sky-b: rgba(30, 66, 106, 0.85);
+  --shw-sky-c: rgba(8, 22, 40, 0.96);
+  --shw-sun-ray: #ffb347;
+  --shw-cloud-line: #9db4cc;
+  --shw-drop: #6bb6ee;
+  --shw-bolt: #ffc857;
+  --shw-moon: #dbe8f8;
+  --shw-moon-line: #93b1d2;
+  --shw-fuel-c: #ffab97;
+  --shw-fuel-bg: rgba(255, 140, 118, 0.14);
+  --shw-fuel-bd: rgba(255, 150, 128, 0.26);
+  --shw-gas-c: #6fd8c4;
+  --shw-gas-bg: rgba(80, 195, 174, 0.15);
+  --shw-gas-bd: rgba(105, 210, 190, 0.26);
+}
+
+/* The plate's own gap under .v2-top is replaced by the row's margin. */
 .sh-masthead .unified-plate > .v2-top.shw-after { margin-bottom: 0; }
 
+/* ---------- card base: frosted Fluent acrylic with a glass rim ---------- */
 .shw-card {
-  --shw-fg: #14171c;
-  --shw-mut: #525866;
-  --shw-sub: #7a8190;
-  --shw-dash: rgba(15, 23, 42, 0.14);
-  --shw-edge: rgba(15, 23, 42, 0.11);
-  --shw-rule: rgba(15, 23, 42, 0.08);
-  --shw-rain: #d3ebf7;
-  --shw-shadow: 0 18px 36px -18px rgba(15, 23, 42, 0.18);
   position: relative;
   overflow: hidden;
   box-sizing: border-box;
-  background: #ffffff;
-  color: var(--shw-fg);
-  border: 1px solid rgba(15, 23, 42, 0.07);
-  box-shadow: var(--shw-shadow);
-  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
-}
-html[data-theme="dark"] .shw-card {
-  --shw-fg: #f3f4f6;
-  --shw-mut: #b5bcc8;
-  --shw-sub: #8b93a1;
-  --shw-dash: rgba(255, 255, 255, 0.16);
-  --shw-edge: rgba(255, 255, 255, 0.12);
-  --shw-rule: rgba(255, 255, 255, 0.08);
-  --shw-rain: #0e4560;
-  --shw-shadow: 0 22px 46px -18px rgba(0, 0, 0, 0.52);
-  background: #121212;
-  border-color: rgba(255, 255, 255, 0.07);
+  height: 252px;
+  background: linear-gradient(180deg, var(--shw-glass-a) 0%, var(--shw-glass-b) 100%);
+  color: var(--shw-ink);
+  border: 1px solid var(--shw-rim);
+  box-shadow:
+    inset 0 0 0 1px var(--shw-stroke-soft),
+    inset 0 1px 0 var(--shw-hi),
+    0 0 0 1px var(--shw-ring),
+    var(--shw-shadow);
+  -webkit-backdrop-filter: blur(20px) saturate(1.45);
+  backdrop-filter: blur(20px) saturate(1.45);
+  transition: background 200ms cubic-bezier(0.33, 0, 0.67, 1), border-color 200ms cubic-bezier(0.33, 0, 0.67, 1), box-shadow 200ms cubic-bezier(0.33, 0, 0.67, 1);
+  font-family: var(--shw-font);
 }
 .shw-card * { box-sizing: border-box; }
 .shw-mi, .shw-di { display: block; }
-.shw-mi svg, .shw-di svg, .shw-spark svg { display: block; width: 100%; height: 100%; }
+.shw-mi svg, .shw-di svg { display: block; width: 100%; height: 100%; }
+.shw-rule { height: 1px; margin: 10px 0 6px; background: var(--shw-rule); }
 
-/* ---------- Weather card ---------- */
+/* ---------- weather card: the sky moment ---------- */
 .shw-wx {
-  border-radius: 42px;
-  padding: 14px 18px;
+  border-radius: 24px;
+  padding: 14px 18px 14px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
 }
-
-.shw-top {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding-bottom: 11px;
-  border-bottom: 2px dashed var(--shw-dash);
-  min-width: 0;
+/* painted atmosphere: dawn light from the east, cool air from the west. */
+.shw-wx::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0) 44%),
+    radial-gradient(58% 92% at 90% -16%, rgba(255, 178, 92, 0.42) 0%, rgba(255, 178, 92, 0) 64%),
+    radial-gradient(52% 86% at 0% 0%, rgba(92, 152, 226, 0.28) 0%, rgba(92, 152, 226, 0) 68%);
 }
+html[data-theme="dark"] .shw-wx {
+  background: linear-gradient(180deg, rgba(30, 58, 88, 0.58) 0%, rgba(8, 21, 36, 0.52) 100%);
+}
+html[data-theme="dark"] .shw-wx::before {
+  background:
+    radial-gradient(58% 92% at 90% -16%, rgba(255, 178, 92, 0.2) 0%, rgba(255, 178, 92, 0) 64%),
+    radial-gradient(52% 86% at 0% 0%, rgba(86, 148, 220, 0.26) 0%, rgba(86, 148, 220, 0) 68%);
+}
+.shw-wx > * { position: relative; z-index: 1; }
 
-.shw-mi { width: 50px; height: 50px; flex: none; }
-.shw-info { flex: 1; min-width: 0; }
+.shw-top { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.shw-sky {
+  flex: none;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(120% 120% at 30% 14%, var(--shw-sky-a) 0%, var(--shw-sky-b) 48%, var(--shw-sky-c) 100%);
+  border: 1px solid var(--shw-rim);
+  box-shadow: inset 0 1px 0 var(--shw-hi), inset 0 -8px 14px rgba(31, 86, 148, 0.1), 0 2px 6px -2px rgba(10, 31, 51, 0.22);
+}
+html[data-theme="dark"] .shw-sky {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -8px 14px rgba(0, 0, 0, 0.32), 0 2px 8px -2px rgba(0, 0, 0, 0.5);
+}
+.shw-sky .shw-mi { width: 36px; height: 36px; }
 
+.shw-info { flex: 1 1 auto; min-width: 0; }
 .shw-city {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 20px;
+  display: block;
+  font-family: var(--shw-serif);
+  font-size: 22px;
   font-weight: 600;
-  line-height: 1.08;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--shw-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.shw-city > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
 .shw-cond {
   margin-top: 3px;
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--shw-mut);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 18px;
+  color: var(--shw-ink3);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.shw-range { display: flex; align-items: baseline; gap: 10px; margin-top: 3px; }
+.shw-rng {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 16px;
+  color: var(--shw-ink2);
+  white-space: nowrap;
+}
+.shw-rng-k {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--shw-ink3);
+}
 
-.shw-gps {
-  width: 26px;
-  height: 26px;
+.shw-big {
   flex: none;
-  border-radius: 50%;
-  border: 1px solid var(--shw-edge);
-  background: transparent;
-  color: var(--shw-mut);
+  display: flex;
+  align-items: flex-start;
+  align-self: center;
+  margin-left: auto;
+  font-size: 54px;
+  font-weight: 300;
+  line-height: 48px;
+  letter-spacing: -0.04em;
+  color: var(--shw-ink);
+}
+.shw-big small {
+  font-size: 0.4em;
+  font-weight: 400;
+  line-height: 1;
+  margin: 6px 0 0 2px;
+  letter-spacing: 0;
+  color: var(--shw-ink3);
+}
+
+/* six-day rain glass: day columns with a rising water line for rain chance. */
+.shw-days {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  min-height: 0;
+}
+.shw-day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 0;
+  overflow: hidden;
+  min-width: 0;
+}
+.shw-day + .shw-day::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 14%;
+  bottom: 14%;
+  width: 1px;
+  background: var(--shw-rule);
+}
+.shw-fill {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 2px;
+  border-radius: 8px 8px 10px 10px;
+  background: linear-gradient(180deg, var(--shw-water-a) 0%, var(--shw-water-b) 100%);
+  box-shadow: 0 -1px 0 var(--shw-water-line);
+  pointer-events: none;
+}
+.shw-dn, .shw-di, .shw-dt, .shw-dp { position: relative; }
+.shw-dn { font-size: 12px; font-weight: 500; line-height: 16px; color: var(--shw-ink3); }
+.shw-di { width: 28px; height: 28px; margin-top: 3px; }
+.shw-dt { margin-top: 2px; font-size: 15px; font-weight: 600; line-height: 20px; color: var(--shw-ink); }
+.shw-dp { min-height: 16px; margin-top: 1px; font-size: 12px; font-weight: 500; line-height: 16px; color: var(--shw-ink3); }
+.shw-day.is-wet .shw-dp { color: var(--shw-rain-ink); }
+
+/* location button: bottom-left rail, 30px visual / 44px hit area. */
+.shw-gps {
+  position: absolute;
+  left: 18px;
+  bottom: 14px;
+  z-index: 2;
+  width: 30px;
+  height: 30px;
+  padding: 0;
   display: grid;
   place-items: center;
-  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--shw-stroke);
+  background: var(--shw-chip-bg);
+  color: var(--shw-ink2);
   cursor: pointer;
-  transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+  transition: color 150ms cubic-bezier(0.33, 0, 0.67, 1), border-color 150ms cubic-bezier(0.33, 0, 0.67, 1), background 150ms cubic-bezier(0.33, 0, 0.67, 1);
 }
-.shw-gps:hover, .shw-gps.is-active {
-  color: #ff7e8c;
-  border-color: #ff7e8c;
-  background: rgba(255, 126, 140, 0.12);
-}
-.shw-gps:focus-visible { outline: 2px solid #ff7e8c; outline-offset: 2px; }
+.shw-gps::after { content: ""; position: absolute; inset: -7px; }
+.shw-gps svg { width: 15px; height: 15px; display: block; }
+.shw-gps:hover, .shw-gps.is-active { color: var(--shw-brand); border-color: var(--shw-brand); background: var(--shw-chip-hover); }
+.shw-gps:focus-visible { outline: 2px solid var(--shw-brand); outline-offset: 2px; }
 .shw-gps.is-loading svg { animation: shw-pulse 1s ease-in-out infinite; }
 @keyframes shw-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
 
-.shw-temp { display: flex; align-items: center; gap: 8px; flex: none; }
-
-.shw-big {
-  font-size: 50px;
-  font-weight: 600;
-  line-height: 0.96;
-  letter-spacing: -0.03em;
-}
-.shw-big small {
-  font-size: 0.44em;
-  font-weight: 500;
-  color: var(--shw-sub);
-  margin-right: 2px;
-  letter-spacing: 0;
-}
-
-.shw-hl {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 1;
-  color: var(--shw-sub);
-}
-.shw-hl div { display: flex; align-items: center; gap: 3px; white-space: nowrap; }
-.shw-hl svg { width: 13px; height: 13px; }
-
-.shw-days {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 7px;
-  margin-top: 11px;
-  flex: 1;
-}
-
-.shw-day {
-  position: relative;
-  height: 124px;
-  border-radius: 999px;
-  border: 1px solid var(--shw-edge);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 11px 0 12px;
-}
-.shw-fill { position: absolute; left: 0; right: 0; bottom: 0; background: var(--shw-rain); }
-.shw-dn, .shw-di, .shw-dt { position: relative; }
-.shw-dn { font-size: 11px; font-weight: 500; color: var(--shw-fg); }
-.shw-di { width: 34px; height: 34px; margin-top: 8px; }
-.shw-dt { margin-top: auto; font-size: 13px; font-weight: 600; }
-
-/* ---------- Petrol/Diesel + LPG/CNG cards ---------- */
+/* ---------- rates cards: the editorial ledger ---------- */
+/* Rates ledger. Badge hue codes the card; no extra tint washes. */
 .shw-sq {
-  width: 100%;
-  border-radius: 34px;
-  padding: 14px 16px;
+  border-radius: 24px;
+  padding: 14px 16px 14px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  height: 100%;
 }
-
-.shw-sq-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.shw-sq .shw-mi { width: 46px; height: 46px; }
-
+.shw-sq-top { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 65px; }
+.shw-badge {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+}
+.shw-badge svg { width: 22px; height: 22px; display: block; }
+.shw-badge-fuel { color: var(--shw-fuel-c); background: var(--shw-fuel-bg); border-color: var(--shw-fuel-bd); }
+.shw-badge-gas { color: var(--shw-gas-c); background: var(--shw-gas-bg); border-color: var(--shw-gas-bd); }
+.shw-sq-head { flex: 1 1 auto; min-width: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.shw-sq-title { font-size: 14px; font-weight: 600; line-height: 20px; color: var(--shw-ink); white-space: nowrap; }
 .shw-sq-city {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--shw-mut);
-  text-align: right;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  color: var(--shw-ink3);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  text-align: right;
 }
-
-.shw-sq-dash { border-top: 2px dashed var(--shw-dash); margin: 9px 0; }
-
-.shw-prices {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  flex: 1;
-  gap: 10px;
-}
-
+.shw-sq .shw-rule { margin: 10px 0 2px; }
+.shw-prices { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-evenly; min-height: 0; }
 .shw-price-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .shw-row-rule { border-top: 1px solid var(--shw-rule); }
-
-.shw-price-left { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.shw-price-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
-
+.shw-price-left { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.shw-lbl { font-size: 13.5px; font-weight: 600; line-height: 18px; color: var(--shw-ink); }
+.shw-unit { font-size: 12px; font-weight: 400; line-height: 16px; color: var(--shw-ink3); }
+.shw-price-right { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
 .shw-val {
-  font-size: 32px;
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  font-size: 30px;
   font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.03em;
+  line-height: 32px;
+  letter-spacing: -0.025em;
+  color: var(--shw-ink);
   white-space: nowrap;
 }
-.shw-val.secondary { font-size: 26px; }
-.shw-val small {
-  font-size: 0.48em;
-  font-weight: 500;
-  color: var(--shw-sub);
-  margin-right: 2px;
-  letter-spacing: 0;
-}
-
-.shw-lbl {
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--shw-sub);
-}
-
-.shw-spark { width: 52px; height: 16px; display: block; }
-
+.shw-val small { font-size: 18px; font-weight: 500; line-height: 1; letter-spacing: 0; color: var(--shw-ink2); }
 .shw-delta {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  font-size: 10px;
+  gap: 3px;
+  font-size: 12px;
   font-weight: 600;
-  padding: 2px 7px;
-  border-radius: 999px;
-  border: 1px solid var(--shw-edge);
+  line-height: 16px;
+  color: var(--shw-ink3);
   white-space: nowrap;
-  color: var(--shw-sub);
-  background: rgba(148, 163, 184, 0.08);
 }
-.shw-delta.up { color: #c81e3a; background: rgba(225, 29, 72, 0.08); border-color: rgba(225, 29, 72, 0.22); }
-.shw-delta.down { color: #0f766e; background: rgba(13, 148, 136, 0.08); border-color: rgba(13, 148, 136, 0.22); }
-html[data-theme="dark"] .shw-delta.up { color: #ff8a95; background: rgba(255, 126, 140, 0.12); border-color: rgba(255, 126, 140, 0.3); }
-html[data-theme="dark"] .shw-delta.down { color: #5eead4; background: rgba(63, 193, 165, 0.12); border-color: rgba(63, 193, 165, 0.3); }
+.shw-delta svg { width: 10px; height: 10px; flex: none; display: block; }
+.shw-delta.up { color: var(--shw-neg); }
+.shw-delta.down { color: var(--shw-pos); }
+.shw-delta .shw-delta-note { font-weight: 400; color: var(--shw-ink3); }
 
 /* Live-region text kept out of the visual flow. */
 .shw-sr {
@@ -274,30 +385,33 @@ html[data-theme="dark"] .shw-delta.down { color: #5eead4; background: rgba(63, 1
   border: 0;
 }
 
-/* ---------- Pagination dots (mobile only) ---------- */
+/* ---------- pagination dots (mobile only, outside .shw-row) ---------- */
 .shw-dots {
   display: none;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 8px;
   margin-top: 12px;
 }
 .shw-dot {
   width: 7px;
   height: 7px;
-  border-radius: 999px;
-  border: none;
   padding: 0;
-  background: #4b5563;
-  opacity: 0.38;
+  border: none;
+  border-radius: 999px;
+  background: #39444f;
+  opacity: 0.34;
   cursor: pointer;
-  transition: width 0.22s ease, opacity 0.22s ease, background 0.22s ease;
+  transform: scaleX(1);
+  transition: transform 220ms cubic-bezier(0.33, 0, 0.67, 1), opacity 220ms cubic-bezier(0.33, 0, 0.67, 1), background 220ms cubic-bezier(0.33, 0, 0.67, 1);
 }
+.shw-dot.active { transform: scaleX(3.14); opacity: 1; background: var(--sh-accent, #0b5c8a); }
+.shw-dot:focus-visible { outline: 2px solid var(--sh-accent, #0b5c8a); outline-offset: 2px; }
 html[data-theme="dark"] .shw-dot { background: rgba(255, 255, 255, 0.68); }
-.shw-dot.active { width: 22px; opacity: 1; background: #479ef5; }
-.shw-dot:focus-visible { outline: 2px solid #479ef5; outline-offset: 2px; }
+html[data-theme="dark"] .shw-dot.active { background: var(--sh-accent, #6aa9d1); }
+html[data-theme="dark"] .shw-dot:focus-visible { outline-color: var(--sh-accent, #6aa9d1); }
 
-/* ---------- Tablet / mobile: swipe carousel ---------- */
+/* ---------- tablet / mobile: swipe carousel ---------- */
 @media (max-width: 959px) {
   .shw-row {
     display: flex;
@@ -310,36 +424,67 @@ html[data-theme="dark"] .shw-dot { background: rgba(255, 255, 255, 0.68); }
     scroll-behavior: smooth;
     padding-bottom: 4px;
     margin: 16px 0 0;
+    gap: 12px;
   }
   .shw-row::-webkit-scrollbar { display: none; }
-  .shw-row > * { flex: 0 0 90%; scroll-snap-align: start; height: auto; } /* height:auto lets flex stretch equalize cards; height:100% freezes the short ones above the dots */
+  .shw-row > * { flex: 0 0 90%; scroll-snap-align: start; }
+  .shw-wx, .shw-sq { height: 252px; }
+  .shw-sq-top { min-height: 65px; }
   .shw-dots { display: flex; margin-bottom: 14px; }
-
-  .shw-wx { border-radius: 34px; padding: 14px; }
-  .shw-sq { border-radius: 32px; padding: 14px 16px; min-height: 204px; }
-  .shw-val { font-size: 28px; }
-  .shw-val.secondary { font-size: 24px; }
 }
 
 @media (max-width: 640px) {
-  .shw-top { flex-wrap: wrap; gap: 8px; padding-bottom: 10px; }
-  .shw-mi { width: 44px; height: 44px; }
-  .shw-sq .shw-mi { width: 44px; height: 44px; }
-  .shw-city { font-size: 18px; }
-  .shw-temp { width: 100%; justify-content: flex-end; }
-  .shw-big { font-size: 42px; }
-  .shw-hl { font-size: 16px; }
-  .shw-cond { white-space: normal; }
-  .shw-days { gap: 5px; margin-top: 10px; }
-  .shw-day { height: 112px; padding: 9px 0 10px; }
-  .shw-dn { font-size: 10.5px; }
-  .shw-di { width: 24px; height: 24px; margin-top: 6px; }
-  .shw-dt { font-size: 11.5px; }
+  .shw-wx, .shw-sq { height: 295px; }
+  .shw-card { -webkit-backdrop-filter: blur(14px) saturate(1.35); backdrop-filter: blur(14px) saturate(1.35); }
+  .shw-wx { padding: 14px 14px 14px; }
+  .shw-sq { padding: 14px 14px 14px; }
+  .shw-top { gap: 9px; }
+  .shw-sky { width: 44px; height: 44px; }
+  .shw-sky .shw-mi { width: 28px; height: 28px; }
+  .shw-info { align-self: center; }
+  .shw-city { font-size: 19px; }
+  .shw-cond { margin-top: 2px; font-size: 12.5px; line-height: 17px; }
+  .shw-range { gap: 8px; margin-top: 2px; }
+  .shw-rng { font-size: 12px; line-height: 15px; }
+  .shw-big { font-size: 44px; line-height: 40px; }
+  .shw-big small { margin-top: 5px; }
+  .shw-gps { left: 14px; bottom: 14px; }
+  .shw-day { padding: 6px 0; justify-content: space-evenly; }
+  .shw-di { width: 32px; height: 32px; margin-top: 4px; }
+  .shw-dt { margin-top: 3px; font-size: 16px; line-height: 22px; }
+  .shw-dp { margin-top: 2px; }
+  .shw-sq-top { gap: 9px; min-height: 57px; }
+  .shw-badge { width: 38px; height: 38px; border-radius: 11px; }
+  .shw-price-left { max-width: 50%; }
+  .shw-unit { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .shw-delta { font-size: 12px; }
+}
+
+@media (max-width: 350px) {
+  .shw-top { gap: 6px; }
+  .shw-sky { width: 38px; height: 38px; }
+  .shw-sky .shw-mi { width: 24px; height: 24px; }
+  .shw-city { font-size: 17px; }
+  .shw-cond { font-size: 12px; }
+  .shw-rng { font-size: 11.5px; }
+  .shw-big { font-size: 36px; line-height: 34px; }
+  .shw-big small { margin-top: 4px; }
+  .shw-di { width: 28px; height: 28px; }
+  .shw-val { font-size: 27px; line-height: 30px; }
+  .shw-val small { font-size: 16px; }
+  .shw-delta { font-size: 12px; }
+  .shw-sq-title { font-size: 13px; }
+}
+
+/* Solid fallback when the browser cannot blur the backdrop. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .shw-row { --shw-glass-a: rgba(255, 255, 255, 0.94); --shw-glass-b: rgba(246, 250, 255, 0.92); }
+  html[data-theme="dark"] .shw-row { --shw-glass-a: rgba(24, 46, 70, 0.96); --shw-glass-b: rgba(10, 24, 40, 0.96); }
 }
 
 /* Visitors who ask for less motion get a static carousel. */
 @media (prefers-reduced-motion: reduce) {
-  .shw-card, .shw-dot { transition: none; }
+  .shw-card, .shw-dot, .shw-gps { transition: none; }
   .shw-row { scroll-behavior: auto; }
   .shw-gps.is-loading svg { animation: none; }
 }

@@ -1,82 +1,74 @@
-/* SaralHelp - "Full forecast" trigger + sheet.
-   Styled to the masthead widget cards (masthead-widgets.css), which follow
-   Fluent 2: Segoe UI Variable stack, white / #121212 surfaces, 42-34px card
-   radii, 2px dashed rules, 1px hairlines, 600-weight figures at -0.03em,
-   uppercase micro-labels, Fluent shared + status colours, soft layered depth.
-   Prefix stays `shwf-` (news-feed owns `shf-`). */
+/* SaralHelp - "Full forecast" trigger + sheet (v26).
+   Fluent 2 sheet retinted to the v14 widget cards ("Glass almanac"): ink-blue surfaces
+   (#0f1c2b family in dark, frosted white in light), Segoe UI Variable stack, hairline
+   strokes, soft neutral elevation, and a quiet liquid-glass trigger pill on the weather
+   card's bottom rail. Prefix stays `shwf-` (news-feed owns `shf-`). */
 
-/* ---------- trigger: liquid-glass pill in the weather card footer ---------- */
-.shwf-more { display: flex; justify-content: flex-end; margin-top: 4px; }
-/* Keep the row height close to the price cards: the footer pays for itself. */
-.shw-wx .shw-days { margin-top: 9px; }
-.shw-wx .shw-day { height: 116px; }
+/* ---------- trigger: glass pill on the weather card's bottom rail ---------- */
+.shwf-more { display: flex; justify-content: flex-end; margin-top: 6px; }
 
 .shwf-btn {
-  --shwf-font: "Segoe UI Variable", Selawik, "Segoe UI", system-ui, "Noto Sans", sans-serif;
-  --shwf-brand: #0b5c8a;
+  --shwf-font: var(--ui, "Segoe UI Variable", "Segoe UI", system-ui, "Noto Sans", sans-serif);
+  --shwf-brand: var(--sh-accent, #0b5c8a);
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
   height: 30px;
-  padding: 0 10px 0 14px;
-  border: 1px solid rgba(15, 23, 42, 0.1);
+  padding: 0 8px 0 12px;
+  border: 1px solid rgba(10, 31, 51, 0.14);
   border-radius: 999px;
-  /* glass lens: white sheen on top, a faint blue tint under, the card behind blurred */
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.62) 46%, rgba(232, 241, 249, 0.76) 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.44) 100%);
   color: var(--shwf-brand);
   font: 600 12px/16px var(--shwf-font);
   cursor: pointer;
   white-space: nowrap;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    inset 0 -1px 0 rgba(15, 23, 42, 0.05),
-    0 8px 16px -12px rgba(15, 23, 42, 0.5);
-  -webkit-backdrop-filter: blur(14px) saturate(170%);
-  backdrop-filter: blur(14px) saturate(170%);
-  transition: background 150ms ease, box-shadow 150ms ease, transform 150ms cubic-bezier(0.33, 0, 0.67, 1);
+    0 1px 2px rgba(10, 31, 51, 0.08);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  backdrop-filter: blur(10px) saturate(140%);
+  transition: background 150ms cubic-bezier(0.33, 0, 0.67, 1), border-color 150ms cubic-bezier(0.33, 0, 0.67, 1), color 150ms cubic-bezier(0.33, 0, 0.67, 1), transform 150ms cubic-bezier(0.33, 0, 0.67, 1);
 }
 .shwf-btn:hover {
-  background: linear-gradient(180deg, #ffffff 0%, #f7fbfe 46%, #dce9f4 100%);
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(15, 23, 42, 0.06),
-    0 10px 20px -12px rgba(15, 23, 42, 0.55);
-  transform: translateY(-1px);
+  background: linear-gradient(180deg, #ffffff 0%, rgba(255, 255, 255, 0.72) 100%);
+  border-color: rgba(11, 92, 138, 0.3);
 }
-.shwf-btn:active { transform: scale(0.97); }
+.shwf-btn:active { transform: translateY(1px); }
 .shwf-btn:focus-visible {
   outline: 2px solid var(--shwf-brand);
   outline-offset: 2px;
 }
 html[data-theme="dark"] .shwf-btn {
-  border-color: rgba(255, 255, 255, 0.16);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.17) 0%, rgba(255, 255, 255, 0.07) 50%, rgba(255, 255, 255, 0.04) 100%);
-  color: #9ecbe8;
+  border-color: rgba(255, 255, 255, 0.18);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.05) 100%);
+  color: var(--shwf-brand);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 8px 16px -12px rgba(0, 0, 0, 0.72);
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 1px 2px rgba(0, 0, 0, 0.4);
 }
 html[data-theme="dark"] .shwf-btn:hover {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.23) 0%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.06) 100%);
-  color: #c6e3f5;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.09) 100%);
+  border-color: rgba(106, 169, 209, 0.45);
 }
+.shwf-btn::after { content: ""; position: absolute; inset: -7px; }
 .shwf-chev { width: 12px; height: 12px; flex: none; }
 
 /* ---------- tokens ---------- */
 .shwf-dlg {
-  /* Fluent 2 alias tokens, mapped onto the widget card palette. */
-  --shwf-font: "Segoe UI Variable", Selawik, "Segoe UI", system-ui, "Noto Sans", sans-serif;
-  --shwf-ink: #14171c;
-  --shwf-mut: #525866;
-  /* the widget's #7a8190 is 3.9:1 on white; this keeps the same grey but clears AA */
-  --shwf-sub: #6b7280;
-  --shwf-bg1: #ffffff;
-  --shwf-bg2: #fafafa;
-  --shwf-bg3: #f5f5f5;
-  --shwf-hair: rgba(15, 23, 42, 0.07);
-  --shwf-edge: rgba(15, 23, 42, 0.11);
-  --shwf-rule: rgba(15, 23, 42, 0.08);
-  --shwf-dash: rgba(15, 23, 42, 0.14);
+  /* Fluent 2 alias tokens, mapped onto the v14 "Glass almanac" ink-blue palette. */
+  --shwf-font: var(--ui, "Segoe UI Variable", "Segoe UI", system-ui, "Noto Sans", sans-serif);
+  --shwf-ink: #12171d;
+  --shwf-mut: #39444f;
+  /* muted tertiary tuned to clear AA on the frosted sheet */
+  --shwf-sub: #5b6774;
+  --shwf-bg1: #fbfdff;
+  --shwf-bg2: #f3f7fb;
+  --shwf-bg3: #edf3f9;
+  --shwf-hair: rgba(10, 31, 51, 0.08);
+  --shwf-edge: rgba(10, 31, 51, 0.12);
+  --shwf-rule: rgba(10, 31, 51, 0.08);
+  --shwf-dash: rgba(10, 31, 51, 0.14);
   --shwf-brand: #0b5c8a;
   --shwf-brand-tint: rgba(11, 92, 138, 0.08);
   --shwf-brand-tint-2: rgba(11, 92, 138, 0.14);
@@ -102,8 +94,8 @@ html[data-theme="dark"] .shwf-btn:hover {
   --shwf-ok-c: #107c10; --shwf-ok-b: #e6f2e6;
   --shwf-warn-c: #bc4b00; --shwf-warn-b: #fdf1e0;
   --shwf-bad-c: #b10e1c; --shwf-bad-b: #fbe9ea;
-  --shwf-shadow-card: 0 18px 36px -18px rgba(15, 23, 42, 0.18);
-  --shwf-shadow-sheet: 0 32px 64px -24px rgba(15, 23, 42, 0.5), 0 2px 6px rgba(15, 23, 42, 0.12);
+  --shwf-shadow-card: 0 1px 2px rgba(10, 31, 51, 0.05), 0 16px 34px -20px rgba(10, 31, 51, 0.32);
+  --shwf-shadow-sheet: 0 32px 64px -24px rgba(10, 31, 51, 0.42), 0 2px 6px rgba(10, 31, 51, 0.1);
 
   width: min(660px, calc(100vw - 32px));
   max-width: none;
@@ -111,7 +103,7 @@ html[data-theme="dark"] .shwf-btn:hover {
   margin: auto;
   padding: 0;
   border: 1px solid var(--shwf-hair);
-  border-radius: 34px;
+  border-radius: 24px;
   overflow: hidden;
   background: var(--shwf-bg1);
   color: var(--shwf-ink);
@@ -126,15 +118,15 @@ html[data-theme="dark"] .shwf-btn:hover {
   backdrop-filter: blur(10px) saturate(120%);
 }
 html[data-theme="dark"] .shwf-dlg {
-  --shwf-ink: #f3f4f6;
-  --shwf-mut: #b5bcc8;
-  --shwf-sub: #8b93a1;
-  --shwf-bg1: #121212;
-  --shwf-bg2: #1b1b1b;
-  --shwf-bg3: #1f1f1f;
-  --shwf-hair: rgba(255, 255, 255, 0.07);
-  --shwf-edge: rgba(255, 255, 255, 0.12);
-  --shwf-rule: rgba(255, 255, 255, 0.08);
+  --shwf-ink: #f2f7fb;
+  --shwf-mut: #c3cfdd;
+  --shwf-sub: #93a6ba;
+  --shwf-bg1: #0f1c2b;
+  --shwf-bg2: #152536;
+  --shwf-bg3: #1a2c40;
+  --shwf-hair: rgba(255, 255, 255, 0.08);
+  --shwf-edge: rgba(255, 255, 255, 0.14);
+  --shwf-rule: rgba(255, 255, 255, 0.09);
   --shwf-dash: rgba(255, 255, 255, 0.16);
   --shwf-brand: #6aa9d1;
   --shwf-brand-tint: rgba(106, 169, 209, 0.14);
@@ -157,7 +149,7 @@ html[data-theme="dark"] .shwf-dlg {
   --shwf-ok-c: #6ccb5f; --shwf-ok-b: rgba(108, 203, 95, 0.16);
   --shwf-warn-c: #fce100; --shwf-warn-b: rgba(252, 225, 0, 0.14);
   --shwf-bad-c: #ff99a4; --shwf-bad-b: rgba(255, 153, 164, 0.16);
-  --shwf-shadow-card: 0 22px 46px -18px rgba(0, 0, 0, 0.52);
+  --shwf-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.28), 0 18px 38px -20px rgba(0, 0, 0, 0.66);
   --shwf-shadow-sheet: 0 32px 64px -24px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.04);
 }
 
@@ -333,7 +325,7 @@ html[data-theme="dark"] .shwf-dlg {
   color: #ffffff;
 }
 .shwf-badge svg { display: block; width: 20px; height: 20px; }
-html[data-theme="dark"] .shwf-badge { color: #121212; }
+html[data-theme="dark"] .shwf-badge { color: var(--shwf-bg1); }
 .shwf-chip.is-rain { --c: var(--shwf-rain-c); --cb: var(--shwf-rain-b); }
 .shwf-chip.is-hum { --c: var(--shwf-hum-c); --cb: var(--shwf-hum-b); }
 .shwf-chip.is-wind { --c: var(--shwf-wind-c); --cb: var(--shwf-wind-b); }
