@@ -160,13 +160,15 @@ export async function generateAll(opts = {}) {
         }
         if (bits) article.upsc_bits = bits;
         let v = validateArticle(article, { category: t.category_slug, ymyl, word_range: cat.word_range });
+        const totalW = (a) => words(a.title) + words(a.direct_answer) + (a.key_takeaways || []).map(words).reduce((x, y) => x + y, 0) + (a.body_sections || []).map((s) => words(s.heading) + (s.paragraphs || []).map(words).reduce((x, y) => x + y, 0)).reduce((x, y) => x + y, 0) + (a.faqs || []).map((f) => words(f.q) + words(f.a)).reduce((x, y) => x + y, 0);
         if (!v.ok) {
           try {
             const rep = await repairArticle(article, v.errors, route, clusterPay(c));
             article = normalizeArticle(rep, ymyl); article.generated_by = article.generated_by || res.model;
             v = validateArticle(article, { category: t.category_slug, ymyl, word_range: cat.word_range });
-          } catch (e) { console.error(`repair ${c.cluster_id}:`, String(e.message || e).slice(0, 140)); }
-        }
+            console.error(`[repair] ${c.cluster_id} attempt ${attempt}: ${totalW(article)}w, ${v.errors.length ? 'errors: ' + v.errors.join('; ').slice(0, 220) : 'PASS'}`);
+          } catch (e) { console.error(`[repair-fail] ${c.cluster_id}:`, String(e.message || e).slice(0, 140)); }
+        } else console.error(`[gen] ${c.cluster_id} attempt ${attempt}: ${totalW(article)}w PASS`);
         if (v.ok) { errors = []; break; }
         errors = v.errors;
         if (attempt === 1) {
@@ -244,22 +246,32 @@ function normalizeCard(c) {
   if (Array.isArray(c.points) && c.points.length > 3) c.points = c.points.slice(0, 3);
   return c;
 }
-// Models undershoot/overshoot lengths and mix up structures on regenerate; one repair call that
-// receives the exact validation errors + cluster facts converges (D-046).
+// Models undershoot/overshoot lengths; vague "expand" prompts don't converge. The repair call
+// receives exact numbers (current counts vs targets) and a per-section paragraph plan (D-048).
 async function repairArticle(article, errors, route, cluster) {
-  const sys = 'You revise a news article JSON to pass validation. You receive the article, the exact validation errors and the source cluster. Return the COMPLETE corrected article JSON object. Rules: fix only what the errors name; never invent a fact beyond the cluster and the article; do not change fields the errors do not mention; plain Indian English; keep every fact, source anchor and static: prefix exactly.';
+  const sys = 'You revise a news article JSON to pass validation. You receive the article, the exact validation errors, the current word counts and the source cluster. Return the COMPLETE corrected article JSON object. Rules: fix only what the fix list says; never invent a fact beyond the cluster and the article; do not change fields the fix list does not mention; plain Indian English; keep every fact, source anchor and static: prefix exactly.';
+  const secs = article.body_sections || [];
+  const total = words(article.title) + words(article.direct_answer) + (article.key_takeaways || []).map(words).reduce((a, b) => a + b, 0) + secs.map((s) => words(s.heading) + (s.paragraphs || []).map(words).reduce((a, b) => a + b, 0)).reduce((a, b) => a + b, 0) + (article.faqs || []).map((f) => words(f.q) + words(f.a)).reduce((a, b) => a + b, 0);
+  const fixes = [];
+  if (total < 750) {
+    const need = Math.max(60, 820 - total);
+    const per = Math.round(need / Math.max(1, secs.length));
+    fixes.push(`TOTAL is ${total} words, must be 750-950. Add ${need} words total: ${per} more words to EACH body section as 2-3 new paragraphs of 40-80 words drawn from cluster facts (real numbers, context, what-happens-next). New paragraphs must not duplicate existing sentences.`);
+  } else if (total > 950) {
+    fixes.push(`TOTAL is ${total} words, must be 750-950: trim padding sentences, keep every fact.`);
+  }
+  const daW = words(article.direct_answer);
+  if (daW < 45 || daW > 60) fixes.push(`direct_answer is ${daW} words; rewrite it to 45-60 words (one standalone snippet, concrete facts).`);
+  for (const [i, b] of (article.upsc_bits || []).entries()) {
+    const ew = words(b.explain);
+    if (ew < 100) fixes.push(`upsc_bit ${i + 1} explain is ${ew} words; expand to 120-180 words (definition, static background, news link, Prelims angle:, Mains angle:).`);
+    else if (ew > 220) fixes.push(`upsc_bit ${i + 1} explain is ${ew} words; trim to 180-220 words.`);
+    for (const [j, q] of (b.mcqs || []).entries()) if (words(q.explanation) < 15) fixes.push(`upsc_bit ${i + 1} mcq ${j + 1} explanation is too short; rewrite with at least 15 words (why correct + one line per wrong option).`);
+  }
+  for (const [i, tk] of (article.key_takeaways || []).entries()) if (words(tk) >= 25) fixes.push(`takeaway ${i + 1} is ${words(tk)} words; rewrite under 25 words.`);
   const user = JSON.stringify({
-    errors,
-    targets: {
-      article_total_words: '750-950 (add substantive paragraphs to body_sections from the cluster facts; each section keeps 2-4 paragraphs of 40-80 words)',
-      direct_answer: '45-60 words',
-      key_takeaways: '3-4 bullets, each under 25 words',
-      body_sections: '2-3 sections, each with at least 2 paragraphs',
-      citizen_impact: 'exactly 2 sentences',
-      upsc_bit_explain: '100-180 words each (needs the Prelims angle: and Mains angle: lines)',
-      mcq_explanations: 'at least 15 words each (why correct + one line per wrong option)',
-      safety_disclaimer: 'the exact disclaimer sentence already in the article must stay verbatim',
-    },
+    validation_errors: errors,
+    fix_list: fixes.length ? fixes : ['resolve the validation errors listed above'],
     cluster,
     article,
   });
