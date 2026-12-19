@@ -112,7 +112,7 @@ html[data-theme="dark"] .sh-feed {
    stay visible. The reel stays the row-setter; the card may not cross it. */
 .shf-top.is-split .shf-lead { height: 100%; }
 .shf-top.is-split .shf-lead > .shf-card { flex: 1 1 auto; min-height: 0; }
-.shf-top.is-split .shf-lead > .shf-card .shf-media { flex: 1 1 auto; aspect-ratio: 5 / 3; min-height: 72px; }
+.shf-top.is-split .shf-lead > .shf-card .shf-media { flex: 1 1 0; aspect-ratio: 5 / 3; min-height: 72px; }
 .shf-top.is-split .shf-lead > .shf-card .shf-media img,
 .shf-top.is-split .shf-lead > .shf-card .shf-media svg { position: absolute; inset: 0; }
 .shf-top.is-split .shf-reel {
