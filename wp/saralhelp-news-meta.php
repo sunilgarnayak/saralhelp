@@ -25,4 +25,23 @@ add_action('init', function () {
  * Remove once snippet #29 points at a version-bumped news-rewrite css that carries this block. */
 add_action('wp_head', function () {
     echo '<style id="sh-news-theme">:root{--f-ui:inherit;--f-accent:var(--sh-accent,#0b5c8a);--f-accent-soft:color-mix(in srgb,var(--sh-accent,#0b5c8a) 10%,transparent);--f-ink:var(--sh-ink,#1b1f23);--f-ink2:color-mix(in srgb,var(--sh-ink,#1b1f23) 78%,var(--sh-bg,#f6f5f2));--f-muted:color-mix(in srgb,var(--sh-ink,#1b1f23) 58%,var(--sh-bg,#f6f5f2));--f-card:color-mix(in srgb,var(--sh-ink,#1b1f23) 4%,var(--sh-bg,#f6f5f2));--f-line:color-mix(in srgb,var(--sh-ink,#1b1f23) 11%,transparent);--f-line2:color-mix(in srgb,var(--sh-ink,#1b1f23) 17%,transparent);}</style>' . "\n";
+    // Means point icons on feed cards: gradient check-box adapted from Uiverse.io by hatim_6360
+    // - https://uiverse.io/hatim_6360/serious-wolverine-26 - MIT License,
+    // Copyright (c) hatim_6360 (Hatim Fatih). Owner chose the site accent tokens instead of the
+    // snippet's purple/pink; always-checked look, white check, 12deg tilt; the snippet's hover glow
+    // maps onto the rail's existing is-hot state. Scoped to .shf-means* only; remove when the feed
+    // session folds this into a versioned news-feed.css.
+    echo '<style id="sh-news-means-icons">'
+        . '.shf-means .shf-mrail-base{stroke:color-mix(in srgb,var(--sh-accent,#0b5c8a) 30%,transparent)}'
+        . '.shf-means .shf-mrail-hot{stroke:var(--sh-accent,#0b5c8a)}'
+        . 'html[data-theme="dark"] .shf-means .shf-mrail-hot{stroke:var(--sh-accent,#6aa9d1)}'
+        . '.shf-mnode{background:transparent;border-color:transparent}'
+        . '.shf-mnode svg{display:none}'
+        . '.shf-mnode::before{content:\'\';width:22px;height:22px;border-radius:6px;transform:rotate(12deg);'
+        . 'background:url(\'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpolyline points=%2720 6 9 17 4 12%27/%3E%3C/svg%3E\') center/13px 13px no-repeat,'
+        . 'linear-gradient(135deg,var(--sh-accent,#0b5c8a),color-mix(in srgb,var(--sh-accent,#0b5c8a) 58%,#fff))}'
+        . 'html[data-theme="dark"] .shf-mnode::before{background:url(\'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpolyline points=%2720 6 9 17 4 12%27/%3E%3C/svg%3E\') center/13px 13px no-repeat,'
+        . 'linear-gradient(135deg,var(--sh-accent,#6aa9d1),color-mix(in srgb,var(--sh-accent,#6aa9d1) 55%,#0a1822))}'
+        . '.shf-mnode.is-hot{background:transparent;border-color:transparent;box-shadow:0 0 14px color-mix(in srgb,var(--sh-accent,#0b5c8a) 45%,transparent)}'
+        . '</style>' . "\n";
 }, 120);
