@@ -239,6 +239,54 @@
         "ai_generated": true
       },
       "at": "2026-12-19T22:00:05.378Z"
+    },
+    "0b297bead3d1744fb0b91e940b5484c1e0b4dc83fba65910009ddaf363eb4a3d": {
+      "hero_image": {
+        "id": "news-hero-ukraine-strikes-crimea-bridge-russia-says",
+        "source_type": "cloudflare_workers_ai",
+        "url_hero": "https://saralhelp.com/media/heroes/ukraine-strikes-russian-bridge-to-crimea-russia-says-v6--hero.webp",
+        "url_thumb": "https://saralhelp.com/media/heroes/ukraine-strikes-russian-bridge-to-crimea-russia-says-v6--thumb.webp",
+        "url_og": "https://saralhelp.com/media/heroes/ukraine-strikes-russian-bridge-to-crimea-russia-says-v6--og.jpg",
+        "width": 1280,
+        "height": 720,
+        "alt": "Ukraine strikes Russian bridge to Crimea, Russia says",
+        "caption": "Illustration (AI-generated, Cloudflare)",
+        "credit": "Illustration (AI-generated, Cloudflare)",
+        "ai_generated": true
+      },
+      "at": "2026-12-19T23:26:39.724Z"
+    },
+    "8df1c736845ce2149fd1bed7fdf93572ef9c81a943d5f5723a220cfa3d0a3b81": {
+      "hero_image": {
+        "id": "news-hero-mudslide-kills-21-peru-andes",
+        "source_type": "cloudflare_workers_ai",
+        "url_hero": "https://saralhelp.com/media/heroes/mudslide-kills-at-least-21-in-perus-andes-v6--hero.webp",
+        "url_thumb": "https://saralhelp.com/media/heroes/mudslide-kills-at-least-21-in-perus-andes-v6--thumb.webp",
+        "url_og": "https://saralhelp.com/media/heroes/mudslide-kills-at-least-21-in-perus-andes-v6--og.jpg",
+        "width": 1280,
+        "height": 720,
+        "alt": "Mudslide kills at least 21 in Peru's Andes",
+        "caption": "Illustration (AI-generated, Cloudflare)",
+        "credit": "Illustration (AI-generated, Cloudflare)",
+        "ai_generated": true
+      },
+      "at": "2026-12-19T23:26:46.386Z"
+    },
+    "a181dea56e8e34a423b34fd05a23de9e73865cfa8966490410adcc9dc257c923": {
+      "hero_image": {
+        "id": "news-hero-luigi-mangione-sentenced-over-35-years-killing-healthcare-ceo",
+        "source_type": "cloudflare_workers_ai",
+        "url_hero": "https://saralhelp.com/media/heroes/luigi-mangione-gets-over-35-years-for-killing-healthcare-ceo-v6--hero.webp",
+        "url_thumb": "https://saralhelp.com/media/heroes/luigi-mangione-gets-over-35-years-for-killing-healthcare-ceo-v6--thumb.webp",
+        "url_og": "https://saralhelp.com/media/heroes/luigi-mangione-gets-over-35-years-for-killing-healthcare-ceo-v6--og.jpg",
+        "width": 1280,
+        "height": 720,
+        "alt": "Luigi Mangione gets over 35 years for killing healthcare CEO",
+        "caption": "Illustration (AI-generated, Cloudflare)",
+        "credit": "Illustration (AI-generated, Cloudflare)",
+        "ai_generated": true
+      },
+      "at": "2026-12-19T23:26:52.696Z"
     }
   }
 }
