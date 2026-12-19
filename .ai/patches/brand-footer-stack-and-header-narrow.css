@@ -1,0 +1,12 @@
+/* Brand fixes verified live on saralhelp.com 2026-12-20 ~19:41-19:44 IST, then overwritten ~2 min later
+ * by another session's deploy of snippets 30/31 (live reverted to mark+text only, footer inline 32px).
+ * Apply inside WPCode snippet 30 (footer) and 31 (header) respectively. CSS only; no markup change.
+ *
+ * Snippet 30 - footer: mark 64 centred above "SaralHelp", both centred.
+ */
+.sh-lg-footer .f3-island:first-child .wm{display:block;width:auto;max-width:100%;margin:0 auto 16px;text-align:center;font-size:30px;line-height:1.15}
+.sh-lg-footer .f3-island:first-child .wm .wm-mark{display:block;margin:0 auto 12px;width:64px;height:64px}
+.sh-lg-footer .f3-island:first-child .wm i{line-height:1}
+
+/* Snippet 31 - header: hide the mark at <=360 so the capsule stops overflowing 320 (headScroll was 334). */
+@media (max-width:360px){.sh-lg-header .wm .wm-mark{display:none!important}}
