@@ -874,3 +874,13 @@ Owner directive (this session): "make the weather, petrol/diesel, CNG/LPG look m
 - Claiming: R2 keys media/heroes/<slug>--v2--hero.webp|--thumb.webp|--og.jpg for the two posts' slugs (derived from slugify(title), matching createNewsHero), state/news-heroes.json (pipeline cache, appends only), temp scripts under %TEMP%, and this file (append-only). Post 1126 DONE - not touching it.
 - No agent/*.mjs, mu-plugins, wp/*, WPCode snippet 29, or any post other than 1129/1132.
 - Why they failed: Commons search returned nothing for the derived long query; retrying with 2-4 alternate SCENE queries via searchCommonsImage, then manual sharp 1280x720 webp + 400x225 webp + 1200x630 jpeg -> putR2Object -> WP featured media -> LiteSpeed + CF purge.
+
+## 2026-12-20 ~10:2x - hero-image session (provider #2, parallel agent): FINAL - 2 NEW files committed, nothing shared touched
+
+**DONE (commit `214df24`, main):**
+- NEW `agent/images/cf-image.mjs` — Cloudflare Workers AI provider #2. `generateCfImage({prompt,width,height,model,steps})` POSTs `/accounts/${CF_ACCOUNT_ID}/ai/run/${model}`; default `@cf/black-forest-labs/flux-1-schnell` (steps 4, max 8), fallback `@cf/stabilityai/stable-diffusion-xl-base-1.0`. Matches the nvidia-flux house contract: never throws, returns `{ok:true,buffer,model,source:'cloudflare_workers_ai'}` or `{ok:false,reason}` (missing token -> `cf_not_configured`); dims validated (multiples of 8, 256..1024, area <= 1024²); square-frame models fall back to 1024x1024 and are centre-cropped to the requested 16:9 with sharp; standard envelope `{success,result:{image:<base64 png>}}`; token redacted in error text.
+- NEW `agent/prompts/prompt-images-editorial.md` — ops doc: points at `buildNewsHeroPrompt` (does not duplicate it), hard rules (no baked-in text ever — owner directive 2026-12-20; no real-person/celebrity likenesses; 16:9 photojournalism), and the provider chain NVIDIA -> Cloudflare -> Commons.
+- **Verified:** `node agent/images/cf-image.mjs --self-test` -> `SELFTEST PASS: cf-image (validation, envelope parse, base64 decode, crop math, model chain, cf_not_configured)` (exit 0, mocked fetch, no network); `node --check` clean.
+
+**NOT wired in:** `news-hero.mjs` / `on-demand.mjs` / `nvidia-flux.mjs` untouched (another agent owns the hero pipeline). cf-image.mjs is ready to slot in as the second generator; the owner must supply `CF_AI_TOKEN` (Workers AI Edit) before it can run for real. Env names only — no secret values written anywhere.
+**ROLLBACK:** `git revert 214df24` (nothing references the two files yet). No R2 keys, no snippet #29, no wp/*, no other session's files touched. No open items.
