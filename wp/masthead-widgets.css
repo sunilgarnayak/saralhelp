@@ -1,138 +1,96 @@
 ﻿/* SaralHelp - masthead city widgets (weather + fuel + gas).
-   Scoped to .shw-* and injected by masthead-widgets.v1.js right below .v2-top inside
-   .sh-masthead .unified-plate. Theme follows the masthead's own html[data-theme] state;
-   surfaces stay translucent enough that the plate artwork reads through. */
+   Port of "SaralHelp Responsive Widgets Showcase (2)" (user-approved, 2026-12-18):
+   solid dark/light cards, sparklines + delta pills, 1.45fr weather column,
+   mobile swipe carousel with pagination dots. Injected by masthead-widgets.js
+   below .v2-top inside .sh-masthead .unified-plate. Base styles = light theme;
+   html[data-theme="dark"] carries the showcase's default (dark) look. */
 
 .shw-row {
-  --shw-gap: clamp(14px, 1.5vw, 20px);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
   align-items: stretch;
-  gap: var(--shw-gap);
-  margin: 18px 0 0;
+  width: 100%;
+  margin: 16px 0 0;
   text-align: left;
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum" 1;
   position: relative;
   z-index: 2;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
 }
 
-/* The plate's own 40px gap under .v2-top is replaced by the row's 18px. */
+/* The plate's own 40px gap under .v2-top is replaced by the row's margin. */
 .sh-masthead .unified-plate > .v2-top.shw-after { margin-bottom: 0; }
 
 .shw-card {
-  --shw-fg: #10161e;
-  --shw-mut: rgba(16, 22, 30, 0.64);
-  --shw-sub: rgba(16, 22, 30, 0.54);
-  --shw-line: rgba(16, 22, 30, 0.16);
-  --shw-edge: rgba(16, 22, 30, 0.12);
-  --shw-bg: rgba(255, 255, 255, 0.92);
-  --shw-fill: rgba(211, 235, 247, 0.95);
+  --shw-fg: #14171c;
+  --shw-mut: #525866;
+  --shw-sub: #7a8190;
+  --shw-dash: rgba(15, 23, 42, 0.14);
+  --shw-edge: rgba(15, 23, 42, 0.11);
+  --shw-rule: rgba(15, 23, 42, 0.08);
+  --shw-rain: #d3ebf7;
+  --shw-shadow: 0 18px 36px -18px rgba(15, 23, 42, 0.18);
   position: relative;
   overflow: hidden;
   box-sizing: border-box;
+  background: #ffffff;
   color: var(--shw-fg);
-  background: var(--shw-bg);
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  box-shadow: 0 10px 26px -18px rgba(8, 20, 40, 0.45);
-  -webkit-backdrop-filter: blur(10px) saturate(120%);
-  backdrop-filter: blur(10px) saturate(120%);
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  box-shadow: var(--shw-shadow);
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
-
 html[data-theme="dark"] .shw-card {
-  --shw-fg: #eef3f7;
-  --shw-mut: rgba(238, 243, 247, 0.68);
-  --shw-sub: rgba(238, 243, 247, 0.58);
-  --shw-line: rgba(255, 255, 255, 0.2);
-  --shw-edge: rgba(255, 255, 255, 0.16);
-  --shw-bg: rgba(20, 30, 42, 0.78);
-  --shw-fill: rgba(14, 69, 96, 0.85);
-  border-color: rgba(255, 255, 255, 0.1);
-  box-shadow: 0 12px 28px -18px rgba(0, 0, 0, 0.7);
+  --shw-fg: #f3f4f6;
+  --shw-mut: #b5bcc8;
+  --shw-sub: #8b93a1;
+  --shw-dash: rgba(255, 255, 255, 0.16);
+  --shw-edge: rgba(255, 255, 255, 0.12);
+  --shw-rule: rgba(255, 255, 255, 0.08);
+  --shw-rain: #0e4560;
+  --shw-shadow: 0 22px 46px -18px rgba(0, 0, 0, 0.52);
+  background: #121212;
+  border-color: rgba(255, 255, 255, 0.07);
 }
-
 .shw-card * { box-sizing: border-box; }
 .shw-mi, .shw-di { display: block; }
-.shw-mi svg, .shw-di svg { display: block; width: 100%; height: 100%; }
+.shw-mi svg, .shw-di svg, .shw-spark svg { display: block; width: 100%; height: 100%; }
 
-/* ---------- Weather (wide pill timeline) ---------- */
+/* ---------- Weather card ---------- */
 .shw-wx {
-  border-radius: 68px;
-  padding: 16px 24px 18px;
+  border-radius: 42px;
+  padding: 14px 18px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
   justify-content: space-between;
 }
 
 .shw-top {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding-bottom: 12px;
-  border-bottom: 2px dashed var(--shw-line);
+  gap: 11px;
+  padding-bottom: 11px;
+  border-bottom: 2px dashed var(--shw-dash);
   min-width: 0;
 }
 
-.shw-mi { width: 56px; height: 56px; flex: none; }
-
+.shw-mi { width: 50px; height: 50px; flex: none; }
 .shw-info { flex: 1; min-width: 0; }
 
 .shw-city {
   display: flex;
   align-items: center;
-  gap: 9px;
-  font-family: inherit;
-  font-size: clamp(18px, 1.5vw, 22px);
+  gap: 7px;
+  font-size: 20px;
   font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
+  line-height: 1.08;
 }
-
-.shw-city > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.shw-gps {
-  width: 34px;
-  height: 34px;
-  flex: none;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border-radius: 50%;
-  border: 1px solid var(--shw-edge);
-  background: transparent;
-  color: var(--shw-mut);
-  cursor: pointer;
-  transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
-}
-
-.shw-gps:hover, .shw-gps.is-active {
-  color: #ff7e8c;
-  border-color: #ff7e8c;
-  background: rgba(255, 126, 140, 0.1);
-}
-
-.shw-gps:focus-visible {
-  outline: 2px solid #ff7e8c;
-  outline-offset: 2px;
-}
-
-.shw-gps.is-loading svg { animation: shw-pulse 1s ease-in-out infinite; }
-
-@keyframes shw-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.35; }
-}
+.shw-city > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .shw-cond {
-  margin-top: 4px;
+  margin-top: 3px;
   font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--shw-mut);
   white-space: nowrap;
@@ -140,15 +98,37 @@ html[data-theme="dark"] .shw-card {
   text-overflow: ellipsis;
 }
 
+.shw-gps {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid var(--shw-edge);
+  background: transparent;
+  color: var(--shw-mut);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+  transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+.shw-gps:hover, .shw-gps.is-active {
+  color: #ff7e8c;
+  border-color: #ff7e8c;
+  background: rgba(255, 126, 140, 0.12);
+}
+.shw-gps:focus-visible { outline: 2px solid #ff7e8c; outline-offset: 2px; }
+.shw-gps.is-loading svg { animation: shw-pulse 1s ease-in-out infinite; }
+@keyframes shw-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
 .shw-temp { display: flex; align-items: center; gap: 8px; flex: none; }
 
 .shw-big {
-  font-size: clamp(40px, 3.4vw, 52px);
+  font-size: 50px;
   font-weight: 600;
   line-height: 0.96;
   letter-spacing: -0.03em;
 }
-
 .shw-big small {
   font-size: 0.44em;
   font-weight: 500;
@@ -161,69 +141,57 @@ html[data-theme="dark"] .shw-card {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  font-size: clamp(15px, 1.2vw, 18px);
+  font-size: 17px;
   font-weight: 600;
   line-height: 1;
   color: var(--shw-sub);
 }
-
-.shw-hl div { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
-.shw-hl svg { width: 14px; height: 14px; }
+.shw-hl div { display: flex; align-items: center; gap: 3px; white-space: nowrap; }
+.shw-hl svg { width: 13px; height: 13px; }
 
 .shw-days {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 7px;
+  margin-top: 11px;
   flex: 1;
-  min-height: 108px;
 }
 
 .shw-day {
   position: relative;
+  height: 124px;
+  border-radius: 999px;
+  border: 1px solid var(--shw-edge);
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
-  overflow: hidden;
-  padding: 10px 0 12px;
-  border-radius: 999px;
-  border: 1px solid var(--shw-edge);
+  padding: 11px 0 12px;
 }
-
-.shw-fill { position: absolute; left: 0; right: 0; bottom: 0; background: var(--shw-fill); }
+.shw-fill { position: absolute; left: 0; right: 0; bottom: 0; background: var(--shw-rain); }
 .shw-dn, .shw-di, .shw-dt { position: relative; }
-
-.shw-dn {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--shw-mut);
-}
-
-.shw-di { width: 28px; height: 28px; margin-top: 6px; }
-
+.shw-dn { font-size: 11px; font-weight: 500; color: var(--shw-fg); }
+.shw-di { width: 34px; height: 34px; margin-top: 8px; }
 .shw-dt { margin-top: auto; font-size: 13px; font-weight: 600; }
 
-/* ---------- Square fuel / gas cards ---------- */
+/* ---------- Petrol/Diesel + LPG/CNG cards ---------- */
 .shw-sq {
-  width: clamp(220px, 21vw, 262px);
-  aspect-ratio: 1 / 1;
-  border-radius: 52px;
-  padding: 18px 20px 20px;
+  width: 100%;
+  border-radius: 34px;
+  padding: 14px 16px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 10px;
+  height: 100%;
 }
 
 .shw-sq-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-
-.shw-sq .shw-mi { width: 60px; height: 60px; }
+.shw-sq .shw-mi { width: 46px; height: 46px; }
 
 .shw-sq-city {
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--shw-mut);
   text-align: right;
@@ -232,56 +200,67 @@ html[data-theme="dark"] .shw-card {
   white-space: nowrap;
 }
 
-.shw-rule { border-top: 2px dashed var(--shw-line); }
+.shw-sq-dash { border-top: 2px dashed var(--shw-dash); margin: 9px 0; }
 
-.shw-prices { display: flex; flex-direction: column; gap: 12px; }
+.shw-prices {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1;
+  gap: 10px;
+}
 
-.shw-price-block { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+.shw-price-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.shw-row-rule { border-top: 1px solid var(--shw-rule); }
 
 .shw-price-left { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.shw-price-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
 
 .shw-val {
-  font-size: clamp(28px, 2.5vw, 38px);
+  font-size: 32px;
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.03em;
+  white-space: nowrap;
 }
-
-.shw-val.is-secondary { font-size: clamp(24px, 2.1vw, 32px); }
-
+.shw-val.secondary { font-size: 26px; }
 .shw-val small {
   font-size: 0.48em;
   font-weight: 500;
   color: var(--shw-sub);
-  margin-right: 1px;
+  margin-right: 2px;
   letter-spacing: 0;
 }
 
 .shw-lbl {
-  font-size: 11px;
-  font-weight: 500;
+  font-size: 10.5px;
+  font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--shw-sub);
 }
 
+.shw-spark { width: 52px; height: 16px; display: block; }
+
 .shw-delta {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 4px 8px;
+  gap: 2px;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 7px;
   border-radius: 999px;
   border: 1px solid var(--shw-edge);
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--shw-mut);
   white-space: nowrap;
+  color: var(--shw-sub);
+  background: rgba(148, 163, 184, 0.08);
 }
+.shw-delta.up { color: #c81e3a; background: rgba(225, 29, 72, 0.08); border-color: rgba(225, 29, 72, 0.22); }
+.shw-delta.down { color: #0f766e; background: rgba(13, 148, 136, 0.08); border-color: rgba(13, 148, 136, 0.22); }
+html[data-theme="dark"] .shw-delta.up { color: #ff8a95; background: rgba(255, 126, 140, 0.12); border-color: rgba(255, 126, 140, 0.3); }
+html[data-theme="dark"] .shw-delta.down { color: #5eead4; background: rgba(63, 193, 165, 0.12); border-color: rgba(63, 193, 165, 0.3); }
 
-.shw-delta svg { width: 12px; height: 12px; }
-.shw-delta[hidden] { display: none; }
-
-/* Utility line kept out of the visual flow but available to screen readers. */
+/* Live-region text kept out of the visual flow. */
 .shw-sr {
   position: absolute;
   width: 1px;
@@ -295,7 +274,30 @@ html[data-theme="dark"] .shw-card {
   border: 0;
 }
 
-/* ---------- Tablet / mobile: one snapping row ---------- */
+/* ---------- Pagination dots (mobile only) ---------- */
+.shw-dots {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 12px;
+}
+.shw-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  background: #4b5563;
+  opacity: 0.38;
+  cursor: pointer;
+  transition: width 0.22s ease, opacity 0.22s ease, background 0.22s ease;
+}
+html[data-theme="dark"] .shw-dot { background: rgba(255, 255, 255, 0.68); }
+.shw-dot.active { width: 22px; opacity: 1; background: #479ef5; }
+.shw-dot:focus-visible { outline: 2px solid #479ef5; outline-offset: 2px; }
+
+/* ---------- Tablet / mobile: swipe carousel ---------- */
 @media (max-width: 959px) {
   .shw-row {
     display: flex;
@@ -304,44 +306,40 @@ html[data-theme="dark"] .shw-card {
     scroll-snap-type: x mandatory;
     scroll-padding-inline: 2px;
     -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    scroll-behavior: smooth;
     padding-bottom: 4px;
-    margin: 16px 0 18px;
+    margin: 16px 0 0;
   }
+  .shw-row::-webkit-scrollbar { display: none; }
+  .shw-row > * { flex: 0 0 90%; scroll-snap-align: start; height: auto; } /* height:auto lets flex stretch equalize cards; height:100% freezes the short ones above the dots */
+  .shw-dots { display: flex; margin-bottom: 14px; }
 
-  .shw-card { flex: 0 0 auto; scroll-snap-align: start; }
-
-  .shw-wx { width: min(78vw, 380px); }
-  .shw-sq { width: min(62vw, 280px); }
-
-  .shw-wx { border-radius: 48px; padding: 14px 18px 16px; }
-  .shw-sq { border-radius: 40px; padding: 16px 17px 18px; }
-  .shw-mi { width: 48px; height: 48px; }
-  .shw-sq .shw-mi { width: 52px; height: 52px; }
-  .shw-days { min-height: 104px; gap: 5px; }
-  .shw-di { width: 24px; height: 24px; }
-  .shw-dn { font-size: 10px; }
-  .shw-dt { font-size: 12px; }
+  .shw-wx { border-radius: 34px; padding: 14px; }
+  .shw-sq { border-radius: 32px; padding: 14px 16px; min-height: 204px; }
+  .shw-val { font-size: 28px; }
+  .shw-val.secondary { font-size: 24px; }
 }
 
 @media (max-width: 640px) {
-  .shw-wx { border-radius: 40px; }
-  .shw-sq { border-radius: 34px; }
-  .shw-top { flex-wrap: wrap; gap: 10px; }
+  .shw-top { flex-wrap: wrap; gap: 8px; padding-bottom: 10px; }
+  .shw-mi { width: 44px; height: 44px; }
+  .shw-sq .shw-mi { width: 44px; height: 44px; }
+  .shw-city { font-size: 18px; }
   .shw-temp { width: 100%; justify-content: flex-end; }
+  .shw-big { font-size: 42px; }
+  .shw-hl { font-size: 16px; }
   .shw-cond { white-space: normal; }
+  .shw-days { gap: 5px; margin-top: 10px; }
+  .shw-day { height: 112px; padding: 9px 0 10px; }
+  .shw-dn { font-size: 10.5px; }
+  .shw-di { width: 24px; height: 24px; margin-top: 6px; }
+  .shw-dt { font-size: 11.5px; }
 }
 
-/* Visitors who ask for less transparency get solid cards, same tokens. */
-@media (prefers-reduced-transparency: reduce) {
-  .shw-card {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    --shw-bg: #ffffff;
-  }
-  html[data-theme="dark"] .shw-card { --shw-bg: #0b1420; }
-}
-
+/* Visitors who ask for less motion get a static carousel. */
 @media (prefers-reduced-motion: reduce) {
-  .shw-gps, .shw-gps svg { transition: none; animation: none; }
+  .shw-card, .shw-dot { transition: none; }
   .shw-row { scroll-behavior: auto; }
+  .shw-gps.is-loading svg { animation: none; }
 }
