@@ -1,5 +1,5 @@
 ﻿/* SaralHelp section nav - liquid glass category bar under the masthead (+ India | International on /news/).
-   Served from R2 at https://saralhelp.com/media/site/section-nav.v8.css (immutable; bump the version on every change).
+   Served from R2 at https://saralhelp.com/media/site/section-nav.v21.css (immutable; bump the version on every change).
    Only real destinations: each section's own /category/ pages and on-page anchors that exist. */
 
 /* Sticky lives on the nav, not the bar: sticky is bounded by its parent box, and the bar's
@@ -14,7 +14,7 @@
   margin-inline: 0 !important;
   box-sizing: border-box;
   padding: 8px 0 0;
-  font-family: var(--wp--preset--font-family--inter, var(--ui, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif));
+  font-family: var(--ui, 'Segoe UI Variable', 'Segoe UI', system-ui, 'Noto Sans', sans-serif);
 }
 .sh-catnav-inner {
   position: relative;
@@ -28,6 +28,12 @@
   box-sizing: border-box;
   padding-inline: var(--sh-page-pad, 40px);
 }
+
+/* News: capsule spans the full 1200 column (same as the header plate), pills centered so
+   both gutters are equal; 9px pad keeps all 10 International pills uncut at 13px text. */
+.sh-catnav:has(.sh-region) .sh-catnav-inner { padding-inline: 0; }
+.sh-catnav:has(.sh-region) .sh-track { justify-content: center; }
+.sh-catnav:has(.sh-region) .sh-cat { padding: 0 9px; }
 
 /* Glass capsule shared by the switch and the bar. */
 .sh-catnav .sh-glass {
@@ -91,7 +97,7 @@ html[data-theme="dark"] .sh-region-pill {
   align-items: center;
   font: 600 13px/1 inherit;
   font-family: inherit;
-  letter-spacing: -0.01em;
+  letter-spacing: normal;
   color: var(--ink2, #5b6670);
   cursor: pointer;
   white-space: nowrap;
@@ -127,7 +133,7 @@ html[data-theme="dark"] .sh-region-pill {
   z-index: 2;
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 1px;
   overflow-x: auto;
   overflow-y: hidden;
   scroll-behavior: smooth;
@@ -137,8 +143,8 @@ html[data-theme="dark"] .sh-region-pill {
 }
 .sh-track::-webkit-scrollbar { display: none; }
 .sh-track > * { flex: 0 0 auto; }
-/* Few enough categories to fit: centre them so a short bar does not hang left. */
-.sh-track:not(.has-overflow) { justify-content: center; }
+/* Pills are left-anchored so switching India | International never shifts them. */
+.sh-track { justify-content: flex-start; }
 /* More categories than fit: the edge fade is set from JS so the first chip stays crisp at rest
    and the fade only appears on the side that actually has more content. */
 .sh-track.has-overflow { -webkit-mask-image: none; mask-image: none; }
@@ -171,13 +177,13 @@ html[data-theme="dark"] .sh-cat-pill {
   align-items: center;
   justify-content: center;
   height: 32px;
-  padding: 0 13px;
+  padding: 0 11px;
   border-radius: 999px;
   font-family: inherit;
   font-size: 13px;
   font-weight: 600;
   line-height: 1;
-  letter-spacing: -0.01em;
+  letter-spacing: normal;
   color: var(--ink2, #5b6670);
   text-decoration: none;
   white-space: nowrap;
@@ -237,4 +243,16 @@ html[data-theme="dark"] .sh-cat-pill {
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .sh-catnav .sh-glass { background: rgba(255, 255, 255, 0.94); }
   html[data-theme="dark"] .sh-catnav .sh-glass { background: rgba(18, 30, 44, 0.94); }
+}
+
+/* v19: news bar sits directly below the plate  kill the theme's 32px block gap.
+   (v16 plate-mode rules removed: the bar lives outside the plate again.) */
+.sh-catnav:has(.sh-region) { margin-top: 0; }
+@media (max-width: 1023px) {
+  .sh-catnav:has(.sh-region) .sh-track { justify-content: flex-start; }
+}
+
+/* v20: news bar capsule wraps the pills (user circled the dead ends). Desktop only; mobile keeps the full-width scroller. */
+@media (min-width: 1024px) {
+  .sh-catnav:has(.sh-region) .sh-glass { width: fit-content; max-width: 100%; }
 }
