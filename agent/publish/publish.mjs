@@ -146,6 +146,10 @@ export async function publishDraft(draftPath, opts = {}) {
   let catId = Array.isArray(cats) && cats[0]?.id;
   if (!catId) catId = await ensureCategory(cfg, auth, { slug: d.category_slug, name: d.category_label, label: d.category_label });
   const postBody = { title: d.title, slug: d.slug, excerpt: d.meta_description || strip(d.direct_answer).slice(0, 180), content: html, status: opts.status || process.env.WP_PUBLISH_STATUS || 'publish', categories: [catId], meta: { _sh_card: JSON.stringify({ headline_seo: d.card?.headline_seo || d.title, dek: d.card?.dek || d.meta_description || '', means_for_you: d.card?.means_for_you || '', points: d.card?.points || [] }), _sh_upsc: JSON.stringify(d.upsc_bits || []) } };
+  // Slug guard: CI and local runs can both draft the same story (titles vary between runs, so
+  // cluster state alone cannot dedupe cross-run) - never create a second post for an existing slug.
+  const existing = await wpApi('/wp-json/wp/v2/posts?slug=' + encodeURIComponent(d.slug) + '&status=publish,draft,pending,private&_fields=id,link', { base: cfg.base, auth });
+  if (Array.isArray(existing) && existing.length) return { ok: true, skipped: 'slug-exists', post_id: existing[0].id, link: existing[0].link, slug: d.slug };
   let post = await wpApi('/wp-json/wp/v2/posts', { method: 'POST', body: postBody, base: cfg.base, auth });
   let mediaId = null;
   if (d.hero_image && d.hero_image.url_hero) {
