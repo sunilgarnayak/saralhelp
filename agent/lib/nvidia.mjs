@@ -1,5 +1,5 @@
-// NVIDIA NIM client: 6 rotating keys (Blueprint v2 §3, §13.6).
-// Secrets come from .env (NVIDIA_KEY_1..6) or process.env. Never logs key values.
+// NVIDIA NIM client: rotating key pool (all NVIDIA_KEY_<n> in .env, any count).
+// Secrets come from .env or process.env. Never logs key values.
 import { loadEnv } from './env.mjs';
 
 export const NIM_BASE = process.env.NIM_BASE_URL || 'https://integrate.api.nvidia.com/v1';
@@ -13,13 +13,19 @@ let rr = 0;
 
 export function nimKeys() {
   loadEnv();
-  return [1, 2, 3, 4, 5, 6].map((i) => process.env[`NVIDIA_KEY_${i}`]).filter(Boolean);
+  return Object.keys(process.env)
+    .filter((k) => /^NVIDIA_KEY_\d+$/.test(k))
+    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+    .map((k) => process.env[k])
+    .filter(Boolean);
 }
 
 async function call(path, body, { timeoutMs = 90000, keys = nimKeys() } = {}) {
-  if (!keys.length) throw new Error('No NVIDIA keys configured (NVIDIA_KEY_1..6)');
+  if (!keys.length) throw new Error('No NVIDIA keys configured (NVIDIA_KEY_1..N)');
   let lastErr;
-  for (let attempt = 0; attempt < Math.min(keys.length, 3); attempt++) {
+  // Rotate across the whole pool: some keys lack entitlement for some models (fast 403),
+  // so auth failures must fall through to the next key instead of aborting the task.
+  for (let attempt = 0; attempt < Math.min(keys.length, 4); attempt++) {
     const key = keys[rr++ % keys.length];
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), timeoutMs);
@@ -33,10 +39,11 @@ async function call(path, body, { timeoutMs = 90000, keys = nimKeys() } = {}) {
       const text = await r.text();
       if (r.ok) return JSON.parse(text);
       lastErr = new Error(`NIM ${path} -> ${r.status} ${text.slice(0, 300)}`);
-      if (r.status !== 429 && r.status < 500) throw lastErr;
+      if (r.status === 401 || r.status === 403 || r.status === 429 || r.status >= 500) continue;
+      throw lastErr;
     } catch (e) {
       lastErr = e.name === 'AbortError' ? new Error(`NIM ${path} timed out after ${timeoutMs}ms`) : e;
-      if (String(e.message).includes(' -> 4')) throw e;
+      if (/ -> 4\d\d /.test(String(e.message)) && !/ -> (401|403|429) /.test(String(e.message))) throw e;
     } finally { clearTimeout(timer); }
   }
   throw lastErr;

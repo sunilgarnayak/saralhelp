@@ -11,6 +11,19 @@
       "type": "string",
       "maxLength": 130
     },
+    "means_for_you": {
+      "type": "string",
+      "maxLength": 110
+    },
+    "points": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 85
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
     "tag": {
       "type": "string",
       "maxLength": 40
@@ -86,6 +99,8 @@
   "required": [
     "headline_seo",
     "dek",
+    "means_for_you",
+    "points",
     "tag",
     "card_visual_theme",
     "svg_spark_or_badge",

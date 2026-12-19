@@ -14,7 +14,7 @@ import sharp from 'sharp';
 import { REPO_ROOT, loadEnv } from '../lib/env.mjs';
 import { generateFluxImage, FLUX_WIDTH, FLUX_HEIGHT } from './nvidia-flux.mjs';
 import { putR2Object, r2Config, r2Ready } from '../lib/r2.mjs';
-import { layoutHeadline } from './news-hero.mjs';
+import { layoutHeadline, storyImageDetails, joinFittingParts } from './news-hero.mjs';
 
 loadEnv();
 
@@ -25,9 +25,17 @@ const slugify = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/
 
 export const OPINION_BYLINE = 'By the Editorial Board';
 
-export function buildOpinionHeroPrompt(title) {
-  const t = String(title || '').replace(/\s+/g, ' ').trim().slice(0, 120);
-  return `Ultra-minimalist surreal 16:9 conceptual editorial illustration expressing the editorial theme ${t}. Premium international newspaper editorial art; predominantly black, white and grayscale with subtle watercolor-inspired textures, delicate pigment washes and refined ink-like organic outlines; conceptual, surreal, intellectually expressive, sophisticated, understated; museum-quality hand-conceptualised editorial illustration, not generic AI art. Composition: the artwork fills the entire 16:9 canvas as one cohesive composition across the full width and height; one prominent oversized immediately identifiable central symbolic subject; secondary elements thoughtfully distributed for balance and depth; subtle diagonals, organic shapes, controlled asymmetry; do not confine the art to a corner; no large empty areas. The central metaphor must symbolise independent thinking, freedom of expression, public opinion and critical analysis through ONE strong surreal concept; no unrelated metaphors, no speech bubbles, no newspaper graphics. Colour: black, white and grayscale dominant; accent colour on no more than 5 percent of the area, tiny deliberate watercolor details only, using just blue #5B9BFF and yellow #FFC53D; no large coloured surfaces. Absolutely no text, lettering, numbers, words or writing anywhere, no headlines, no logos, no background patterns, no gradients, no glossy 3D objects, no clutter, no repetitive icons.`;
+export function buildOpinionHeroPrompt(input) {
+  const a = typeof input === 'string' ? { title: input } : (input || {});
+  const t = String(a.title || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+  const head = `Ultra-minimalist surreal 16:9 conceptual editorial illustration expressing the editorial theme ${t}.`;
+  const tail = ' Premium international newspaper editorial art; predominantly black, white and grayscale with subtle watercolor textures, delicate pigment washes and refined ink-like organic outlines; conceptual, surreal, intellectually expressive, sophisticated; museum-quality hand-conceptualised editorial illustration, not generic AI art. Composition: fills the entire 16:9 canvas as one cohesive composition; one prominent oversized central symbolic subject; secondary elements balanced across the frame; subtle diagonals, organic shapes, controlled asymmetry; no large empty areas. The central metaphor must symbolise independent thinking, freedom of expression, public opinion and critical analysis through ONE strong surreal concept; no unrelated metaphors, speech bubbles or newspaper graphics. Colour: black, white and grayscale dominant; accent on no more than 5 percent of the area, tiny watercolor details only, just blue #5B9BFF and yellow #FFC53D; no large coloured surfaces. Absolutely no text, lettering, numbers, words or writing, no headlines, logos, background patterns, gradients, glossy 3D objects, clutter or repetitive icons.';
+  const brief = joinFittingParts(
+    storyImageDetails(a),
+    ' Story material to draw ONE metaphor from (thesis, evidence and counterpoint — not the headline alone): ',
+    Math.max(0, 2000 - head.length - tail.length),
+  );
+  return head + brief + tail;
 }
 
 // Cloud + aurora rim + centered headline + date/byline subline. Rendered at 2x, downscaled for crisp text.
@@ -80,7 +88,7 @@ export async function createOpinionHero(article, opts = {}) {
   const key = sha256(`opinion|${slug}|${title}`);
   if (cache.entries?.[key]?.hero_image) return cache.entries[key].hero_image;
 
-  const prompt = buildOpinionHeroPrompt(title);
+  const prompt = buildOpinionHeroPrompt(article);
   const gen = await (opts.generateImage || generateFluxImage)({ prompt, width: FLUX_WIDTH, height: FLUX_HEIGHT, ...(opts.generateOpts || {}) }).catch(() => null);
   if (!gen?.ok || !gen.buffer) { console.error('opinion-hero: generation unavailable:', gen?.reason || 'unknown'); return null; }
 
@@ -135,6 +143,15 @@ async function selfTest() {
   const p = buildOpinionHeroPrompt('Democracy Needs Independent Minds That Read Past The Headline And Ask Who Benefits');
   assert(p.length <= 2000, 'prompt <= 2000 chars');
   for (const term of ['surreal', 'entire 16:9 canvas', 'no text', 'watercolor', 'one strong surreal concept']) assert(p.toLowerCase().includes(term), 'prompt contains ' + term);
+  const rich = buildOpinionHeroPrompt({
+    title: 'Cities need budgets they can defend in public',
+    lead_thesis: 'Municipal budgets should be published in plain language before councils vote on them, because residents cannot question figures they cannot see.',
+    background: 'Several city corporations table large budgets with limited public consultation.',
+    case_for: ['Open budgets let ward committees spot inflated estimates early and question them.'],
+    counter_view: ['Publishing working drafts may slow decisions and invite organised opposition.'],
+  });
+  assert(rich.length <= 2000, 'rich opinion prompt <= 2000 chars, got ' + rich.length);
+  for (const term of ['lead fact to visualise', 'plain language', 'background cue', 'limited public consultation', 'argument to symbolise', 'inflated estimates', 'counterpoint to consider', 'organised opposition']) assert(rich.includes(term), 'rich opinion prompt contains ' + term);
 
   const svg = opinionOverlaySvg(['A & B'], 50, '17 December 2026  ·  By the Editorial Board');
   assert(svg.includes('A &amp; B') && svg.includes('cloudFront') && svg.includes('aurora') && svg.includes('By the Editorial Board') && svg.includes('text-anchor="middle"'), 'svg escapes text, has cloud, aurora, byline, centered');

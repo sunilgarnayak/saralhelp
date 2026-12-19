@@ -156,6 +156,74 @@
     },
     "illustration_inputs": {
       "type": "object"
+    },
+    "upsc_bits": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string", "maxLength": 60 },
+          "syllabus_tags": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 2,
+            "items": { "type": "string", "maxLength": 60 }
+          },
+          "explain": { "type": "string", "maxLength": 1600 },
+          "mcqs": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "object",
+              "properties": {
+                "question": { "type": "string", "maxLength": 400 },
+                "options": {
+                  "type": "object",
+                  "properties": {
+                    "a": { "type": "string", "maxLength": 180 },
+                    "b": { "type": "string", "maxLength": 180 },
+                    "c": { "type": "string", "maxLength": 180 },
+                    "d": { "type": "string", "maxLength": 180 }
+                  },
+                  "required": ["a", "b", "c", "d"]
+                },
+                "answer": { "type": "string", "enum": ["a", "b", "c", "d"] },
+                "explanation": { "type": "string", "maxLength": 700 }
+              },
+              "required": ["question", "options", "answer", "explanation"]
+            }
+          },
+          "mains": {
+            "type": "object",
+            "properties": {
+              "question": { "type": "string", "maxLength": 220 },
+              "guideline": {
+                "type": "object",
+                "properties": {
+                  "demand": { "type": "string", "maxLength": 300 },
+                  "word_limit": { "type": "string", "maxLength": 40 },
+                  "intro": { "type": "string", "maxLength": 400 },
+                  "body_skeleton": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 7,
+                    "items": { "type": "string", "maxLength": 160 }
+                  },
+                  "value_addition": { "type": "string", "maxLength": 300 },
+                  "conclusion": { "type": "string", "maxLength": 300 },
+                  "pitfall": { "type": "string", "maxLength": 240 }
+                },
+                "required": ["demand", "word_limit", "intro", "body_skeleton", "value_addition", "conclusion", "pitfall"]
+              }
+            },
+            "required": ["question", "guideline"]
+          }
+        },
+        "required": ["title", "syllabus_tags", "explain", "mcqs", "mains"]
+      }
     }
   },
   "required": [
@@ -177,6 +245,7 @@
     "image_subjects",
     "image_keywords",
     "image_sensitive",
-    "image_alt_hint"
+    "image_alt_hint",
+    "upsc_bits"
   ]
 }

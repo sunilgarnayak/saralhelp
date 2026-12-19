@@ -18,6 +18,13 @@ jobs:
       NVIDIA_KEY_4: ${{ secrets.NVIDIA_KEY_4 }}
       NVIDIA_KEY_5: ${{ secrets.NVIDIA_KEY_5 }}
       NVIDIA_KEY_6: ${{ secrets.NVIDIA_KEY_6 }}
+          NVIDIA_KEY_7: ${{ secrets.NVIDIA_KEY_7 }}
+          NVIDIA_KEY_8: ${{ secrets.NVIDIA_KEY_8 }}
+          NVIDIA_KEY_9: ${{ secrets.NVIDIA_KEY_9 }}
+          NVIDIA_KEY_10: ${{ secrets.NVIDIA_KEY_10 }}
+          NVIDIA_KEY_11: ${{ secrets.NVIDIA_KEY_11 }}
+          NVIDIA_KEY_12: ${{ secrets.NVIDIA_KEY_12 }}
+          NVIDIA_KEY_13: ${{ secrets.NVIDIA_KEY_13 }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

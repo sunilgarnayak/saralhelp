@@ -42,10 +42,12 @@ export async function ingestFeeds(opts = {}) {
           const item = {
             id: `${it.source}:${it.id || url}`.slice(0, 200), title: it.title, summary: it.summary,
             url, source: it.source, group: it.group,
+            category_hint: src.category_hint || null,
             published_at_utc: Number.isFinite(t) ? new Date(t).toISOString() : null,
             language: 'en', raw_text: it.summary,
           };
           items.push(item); seenThisRun.add(url); kept++;
+          if (kept >= 20) break; // per-source cap: section feeds can return 200 items; triage budget stays sane
         }
         row.fetched = kept; row.status = 'ok';
       } catch (e) { row.status = 'error: ' + String(e.message || e).slice(0, 120); }

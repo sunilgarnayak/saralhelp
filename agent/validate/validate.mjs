@@ -42,6 +42,34 @@ export function validateArticle(a, ctx = {}) {
   if (a.image_alt_hint && a.image_alt_hint.length > 200) errors.push('image_alt_hint > 200');
   if ((a.citizen_impact || '').split(/[.!?]/).filter(Boolean).length > 2) errors.push('citizen_impact must be exactly 2 sentences');
 
+  // UPSC bits: exactly 5, each with explanation + 2 MCQs + 1 mains guideline (2026-12-19).
+  if (!Array.isArray(a.upsc_bits) || a.upsc_bits.length !== 5) errors.push('upsc_bits must be exactly 5');
+  else {
+    const papers = new Set(['GS1', 'GS2', 'GS3', 'GS4', 'Essay', 'CSAT']);
+    a.upsc_bits.forEach((b, i) => {
+      const at = `upsc_bit ${i + 1}`;
+      if (!b || typeof b !== 'object') { errors.push(at + ' invalid'); return; }
+      if (!b.title || b.title.length > 60) errors.push(at + ' title missing/>60');
+      if (!Array.isArray(b.syllabus_tags) || !b.syllabus_tags.length || !papers.has(String(b.syllabus_tags[0]).split(/[\s›>]/)[0])) errors.push(at + ' syllabus_tags primary invalid');
+      const ew = words(b.explain);
+      if (ew < 100 || ew > 220) errors.push(`${at} explain words ${ew} not in 100-220`);
+      if (!/Prelims angle:/i.test(b.explain || '') || !/Mains angle:/i.test(b.explain || '')) errors.push(at + ' explain needs Prelims/Mains angle lines');
+      if (!Array.isArray(b.mcqs) || b.mcqs.length !== 2) errors.push(at + ' mcqs must be exactly 2');
+      else b.mcqs.forEach((q, j) => {
+        const qt = `${at} mcq ${j + 1}`;
+        if (!q.question || q.question.length > 400) errors.push(qt + ' question missing/>400');
+        const opts = q.options || {};
+        for (const k of ['a', 'b', 'c', 'd']) if (!opts[k] || String(opts[k]).length > 180) errors.push(qt + ' option ' + k + ' missing/>180');
+        if (!['a', 'b', 'c', 'd'].includes(q.answer)) errors.push(qt + ' answer invalid');
+        if (words(q.explanation) < 15) errors.push(qt + ' explanation <15 words');
+      });
+      const m = b.mains || {}, g = m.guideline || {};
+      if (!m.question || m.question.length > 220) errors.push(at + ' mains question missing/>220');
+      for (const k of ['demand', 'word_limit', 'intro', 'value_addition', 'conclusion', 'pitfall']) if (!g[k]) errors.push(at + ' guideline missing ' + k);
+      if (!Array.isArray(g.body_skeleton) || g.body_skeleton.length < 3 || g.body_skeleton.length > 7) errors.push(at + ' body_skeleton must be 3-7');
+    });
+  }
+
   // disclaimers for YMYL
   if (ctx.ymyl && ctx.ymyl !== 'none' && DISCLAIMERS[ctx.ymyl] && !JSON.stringify(a).includes(DISCLAIMERS[ctx.ymyl].slice(0, 40))) errors.push(`missing ${ctx.ymyl} disclaimer`);
 
@@ -81,6 +109,18 @@ export function validateCard(card, ctx = {}) {
   if (!card || typeof card !== 'object') return { ok: false, errors: ['not an object'] };
   if (!card.headline_seo || card.headline_seo.length > 65) errors.push('headline_seo missing/>65');
   if (!card.dek || card.dek.length > 130) errors.push('dek missing/>130');
+  if (!card.means_for_you || card.means_for_you.length > 110) errors.push('means_for_you missing/>110');
+  if (!Array.isArray(card.points) || card.points.length !== 3) errors.push('points must be exactly 3');
+  else {
+    const seen = new Set();
+    card.points.forEach((p, i) => {
+      if (!p || p.length > 85) errors.push(`point ${i + 1} missing/>85`);
+      const k = String(p || '').trim().toLowerCase();
+      if (seen.has(k)) errors.push(`point ${i + 1} duplicates another point`);
+      seen.add(k);
+      if (k === String(card.dek || '').trim().toLowerCase()) errors.push(`point ${i + 1} repeats dek`);
+    });
+  }
   if (!card.tag) errors.push('tag missing');
   if (!['civic-slate','market-green','bullion-ochre','policy-navy','editorial-umber','rail-teal'].includes(card.card_visual_theme)) errors.push('bad card_visual_theme');
   if (!card.svg_spark_or_badge || !card.svg_spark_or_badge.includes('<svg')) errors.push('svg spark missing');

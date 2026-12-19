@@ -14,12 +14,26 @@ const readPrompt = (f) => readFileSync(join(REPO_ROOT, 'agent', 'prompts', f), '
 const shared = readPrompt('shared-preamble.md');
 const styleGuard = readPrompt('style-guard.md');
 const MODULES = {
-  'top-stories': 'module-national-civic-politics.md', 'india-civic': 'module-national-civic-politics.md', 'politics': 'module-national-civic-politics.md',
-  'schemes-policy': 'module-schemes-policy.md', 'economy': 'module-markets-companies.md', 'stock-market': 'module-markets-companies.md', 'company-news': 'module-markets-companies.md',
-  'mf-insurance': 'module-money-tax-insurance.md', 'finance-tax': 'module-money-tax-insurance.md', 'education-jobs': 'module-education-jobs.md',
-  'tech-cyber': 'module-tech-international.md', 'international': 'module-tech-international.md',
-  'entertainment': 'module-entertainment-travel-weather.md', 'horoscope-panchang': 'module-entertainment-travel-weather.md', 'travel-weather': 'module-entertainment-travel-weather.md',
+  // Per-category style modules (agent/prompts/category/<slug>.md), 2026-12-19.
+  'top-stories': 'category/top-stories.md', 'india-civic': 'category/india-civic.md', 'politics': 'category/politics.md',
+  'schemes-policy': 'category/schemes-policy.md', 'economy': 'category/economy.md', 'education-jobs': 'category/education-jobs.md',
+  'tech-cyber': 'category/tech-cyber.md', 'entertainment': 'category/entertainment.md', 'sports': 'category/sports.md',
+  'travel-weather': 'category/travel-weather.md', 'opinion': 'category/opinion.md',
+  'geopolitics-conflict': 'category/geopolitics-conflict.md', 'us-americas': 'category/us-americas.md',
+  'asia-neighbourhood': 'category/asia-neighbourhood.md', 'global-economy-markets': 'category/global-economy-markets.md',
+  'tech-ai': 'category/tech-ai.md', 'climate-science': 'category/climate-science.md',
+  'global-sports': 'category/global-sports.md', 'culture-entertainment': 'category/culture-entertainment.md',
+  'opinion-explainers': 'category/opinion-explainers.md',
+  // Legacy desks keep the Blueprint group modules.
+  'stock-market': 'module-markets-companies.md', 'company-news': 'module-markets-companies.md',
+  'mf-insurance': 'module-money-tax-insurance.md', 'finance-tax': 'module-money-tax-insurance.md',
+  'international': 'module-tech-international.md', 'horoscope-panchang': 'module-entertainment-travel-weather.md',
 };
+const fillPrompt = (s, catLabel) => String(s)
+  .replaceAll('{{SHARED_PREAMBLE}}', '')
+  .replaceAll('{{TODAY_IST}}', istDate())
+  .replaceAll('{{PILLAR}}', 'news')
+  .replaceAll('{{CATEGORY_LABEL}}', catLabel || 'News');
 const chain = (route) => [route.model, ...(route.fallbacks || [])];
 const categoryMap = () => Object.fromEntries(loadConfig('categories').categories.map((c) => [c.slug, c]));
 
@@ -39,11 +53,15 @@ export async function generateAll(opts = {}) {
   const quarantineDir = join(REPO_ROOT, 'state', 'quarantine');
   mkdirSync(draftDir, { recursive: true }); mkdirSync(quarantineDir, { recursive: true });
 
-  // Stage 1: Triage (Prompt T)
-  const triagePrompt = shared + '\n\n' + readPrompt('prompt-t-triage.md');
-  const triageUser = JSON.stringify(items.map((it) => ({ id: it.id, title: it.title, summary: it.summary, url: it.url, source: it.source, published_at: it.published_at_utc })));
-  const tri = await chatJson({ models: chain(models.triage), system: triagePrompt, user: triageUser, temperature: models.triage.temperature ?? 0.1, max_tokens: 4000, timeoutMs: 60000, validate: triageValidator });
-  const triRows = tri.json;
+  // Stage 1: Triage (Prompt T), batched so a full hourly ingest fits model context.
+  const triagePrompt = fillPrompt(shared + '\n\n' + readPrompt('prompt-t-triage.md'), 'News');
+  const triRowOf = (it) => ({ id: it.id, title: it.title, summary: String(it.summary || '').slice(0, 300), url: it.url, source: it.source, category_hint: it.category_hint || null, published_at: it.published_at_utc });
+  const triRows = [];
+  for (let i = 0; i < items.length; i += 60) {
+    const chunk = items.slice(i, i + 60);
+    const tri = await chatJson({ models: chain(models.triage), system: triagePrompt, user: JSON.stringify(chunk.map(triRowOf)), temperature: models.triage.temperature ?? 0.1, max_tokens: 6000, timeoutMs: 120000, validate: triageValidator });
+    triRows.push(...tri.json);
+  }
   const enriched = [];
   for (let i = 0; i < items.length; i++) {
     const t = triRows[i] || triRows.find((r) => r.id === items[i].id) || {};
@@ -93,7 +111,7 @@ export async function generateAll(opts = {}) {
   const out = { triaged: items.length, kept: enriched.length, articles: 0, cards: 0, quarantined: 0 };
 
   async function makeCard(c, t, article = null) {
-    const cardPrompt = shared + '\n\n' + readPrompt('prompt-b-card.md') + '\n\n' + styleGuard;
+    const cardPrompt = fillPrompt(shared + '\n\n' + readPrompt('prompt-b-card.md') + '\n\n' + styleGuard, cats[t.category_slug]?.label);
     const data = article ? { cluster_id: c.cluster_id, headline: article.title, summary: article.direct_answer, category: t.category_slug, sources: sourceList(c) } : clusterPay(c);
     let lastErr = null;
     for (let attempt = 0; attempt < 2; attempt++) {
@@ -111,11 +129,11 @@ export async function generateAll(opts = {}) {
   for (const { c, t, cat } of full) {
     const route = models.article;
     const modFile = MODULES[t.category_slug] || '';
-    const system = shared + '\n\n' + readPrompt('prompt-c-article.md') + (modFile ? '\n\n' + readPrompt(modFile) : '') + '\n\n' + styleGuard;
+    const system = fillPrompt(shared + '\n\n' + readPrompt('prompt-c-article.md') + (modFile ? '\n\n' + readPrompt(modFile) : '') + '\n\n' + styleGuard, cat.label);
     let article = null, errors = [];
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        const res = await chatJson({ models: chain(route), system, user: JSON.stringify({ cluster: clusterPay(c), category_module: modFile, previous_errors: attempt ? errors : undefined }), temperature: route.temperature ?? 0.3, max_tokens: route.max_tokens ?? 3500, timeoutMs: 90000 });
+        const res = await chatJson({ models: chain(route), system, user: JSON.stringify({ cluster: clusterPay(c), category_module: modFile, previous_errors: attempt ? errors : undefined }), temperature: route.temperature ?? 0.3, max_tokens: route.max_tokens ?? 7000, timeoutMs: 240000 });
         article = res.json; article.generated_by = res.model;
         const v = validateArticle(article, { category: t.category_slug, ymyl: t.ymyl && t.ymyl !== 'none' ? t.ymyl : (cat.ymyl || 'none'), word_range: cat.word_range });
         if (v.ok) { errors = []; break; }
@@ -135,7 +153,7 @@ export async function generateAll(opts = {}) {
       ...article, slug, cluster_id: c.cluster_id, category_slug: t.category_slug, category_label: cat.label,
       theme: cat.theme, ymyl, disclaimer: DISCLAIMERS[ymyl] || '', sources: sourceList(c),
       linked_tool_slug: t.linked_tool_slug || cat.default_tool || null,
-      card: card || { headline_seo: article.title.slice(0, 65), dek: (article.meta_description || '').slice(0, 130), tag: (article.primary_keyword || '').slice(0, 40), card_visual_theme: cat.theme, linked_tool_slug: t.linked_tool_slug || cat.default_tool || null, freshness_label: 'Today', sources: sourceList(c), alt_text: (article.image_alt_hint || 'Editorial illustration').slice(0, 100) },
+      card: card || { headline_seo: article.title.slice(0, 65), dek: (article.meta_description || '').slice(0, 130), means_for_you: String(article.citizen_impact || '').split(/(?<=[.!?])\s+/)[0]?.slice(0, 110) || '', points: [...(article.key_takeaways || []), ...(String(article.direct_answer || '').match(/[^.!?]+[.!?]/g) || [])].slice(0, 3).map((s) => String(s).trim().slice(0, 85)).filter(Boolean), tag: (article.primary_keyword || '').slice(0, 40), card_visual_theme: cat.theme, linked_tool_slug: t.linked_tool_slug || cat.default_tool || null, freshness_label: 'Today', sources: sourceList(c), alt_text: (article.image_alt_hint || 'Editorial illustration').slice(0, 100) },
       status: 'draft', generated_at: istNow(), publish_date_ist: istNow(),
     };
     writeFileSync(join(draftDir, `${slug}.json`), JSON.stringify(draft, null, 2) + '\n', 'utf8');

@@ -106,6 +106,67 @@
       "label": "Travel & Weather",
       "default_tool": "/travel/",
       "theme": "rail-teal"
+    },
+    {
+      "slug": "sports",
+      "label": "Sports",
+      "default_tool": null,
+      "theme": "rail-teal"
+    },
+    {
+      "slug": "geopolitics-conflict",
+      "label": "Geopolitics & Conflict",
+      "default_tool": null,
+      "theme": "civic-slate"
+    },
+    {
+      "slug": "us-americas",
+      "label": "US & Americas",
+      "default_tool": null,
+      "theme": "civic-slate"
+    },
+    {
+      "slug": "asia-neighbourhood",
+      "label": "Asia & Neighbourhood",
+      "default_tool": null,
+      "theme": "civic-slate"
+    },
+    {
+      "slug": "global-economy-markets",
+      "label": "Global Economy",
+      "default_tool": null,
+      "theme": "market-green",
+      "ymyl": "finance"
+    },
+    {
+      "slug": "tech-ai",
+      "label": "Tech & AI",
+      "default_tool": null,
+      "theme": "civic-slate"
+    },
+    {
+      "slug": "climate-science",
+      "label": "Climate & Science",
+      "default_tool": null,
+      "theme": "rail-teal"
+    },
+    {
+      "slug": "global-sports",
+      "label": "Global Sports",
+      "default_tool": null,
+      "theme": "rail-teal"
+    },
+    {
+      "slug": "culture-entertainment",
+      "label": "Culture",
+      "default_tool": null,
+      "theme": "editorial-umber"
+    },
+    {
+      "slug": "opinion-explainers",
+      "label": "Opinion",
+      "default_tool": null,
+      "theme": "editorial-umber"
     }
   ],
   "allowed_tools": [

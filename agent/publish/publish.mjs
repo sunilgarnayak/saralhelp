@@ -13,17 +13,71 @@ const strip = (s) => String(s ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' 
 
 export function buildJsonLd(d) {
   const base = (wpConfig().base || 'https://saralhelp.com').replace(/\/+$/, '');
-  const canonical = `${base}/news/${d.category_slug}/${d.slug}/`;
+  const canonical = `${base}/${d.slug}/`;
   const categoryLabel = d.category_label || loadConfig('categories').categories.find((c) => c.slug === d.category_slug)?.label || 'News';
   const logoUrl = readState('site-assets.json', {}).publisher_logo_url || `${base}/wp-content/uploads/saralhelp-publisher-logo.png`;
   const isOpinion = d.category_slug === 'opinion';
   const articleType = isOpinion ? ['AnalysisNewsArticle', 'NewsArticle'] : 'NewsArticle';
   const graph = [
-    { '@type': articleType, '@id': canonical + '#article', headline: d.title, description: d.meta_description, datePublished: d.publish_date_ist || istNow(), dateModified: d.updated_ist || d.publish_date_ist || istNow(), author: { '@type': 'Organization', name: 'SaralHelp Newsroom', url: base }, publisher: { '@type': 'Organization', name: 'SaralHelp', logo: { '@type': 'ImageObject', url: logoUrl } }, mainEntityOfPage: { '@type': 'WebPage', '@id': canonical }, image: (d.hero_image ? [d.hero_image.url_og || d.hero_image.url_hero].filter(Boolean) : [`${base}/wp-content/uploads/saralhelp-social-card.jpg`]), isBasedOn: (d.sources || []).map((s) => s.url), articleSection: categoryLabel, inLanguage: 'en-IN', ...(isOpinion ? { articleSection: 'Opinion' } : {}) },
+    { '@type': articleType, '@id': canonical + '#article', headline: d.title, description: d.meta_description, datePublished: d.publish_date_ist || istNow(), ...(d.updated_ist ? { dateModified: d.updated_ist } : {}), author: { '@type': 'Organization', name: 'SaralHelp Newsroom', url: base }, publisher: { '@type': 'Organization', name: 'SaralHelp', logo: { '@type': 'ImageObject', url: logoUrl } }, mainEntityOfPage: { '@type': 'WebPage', '@id': canonical }, image: (d.hero_image ? [d.hero_image.url_og || d.hero_image.url_hero].filter(Boolean) : [`${base}/wp-content/uploads/saralhelp-social-card.jpg`]), isBasedOn: (d.sources || []).map((s) => s.url), articleSection: categoryLabel, inLanguage: 'en-IN' },
   ];
   if (Array.isArray(d.faqs) && d.faqs.length) graph.push({ '@type': 'FAQPage', '@id': canonical + '#faq', mainEntity: d.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
-  graph.push({ '@type': 'BreadcrumbList', '@id': canonical + '#breadcrumb', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: `${base}/` }, { '@type': 'ListItem', position: 2, name: 'News', item: `${base}/news/` }, { '@type': 'ListItem', position: 3, name: categoryLabel, item: `${base}/news/${d.category_slug}/` }, { '@type': 'ListItem', position: 4, name: d.title, item: canonical }] });
+  graph.push({ '@type': 'BreadcrumbList', '@id': canonical + '#breadcrumb', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: `${base}/` }, { '@type': 'ListItem', position: 2, name: 'News', item: `${base}/news/` }, { '@type': 'ListItem', position: 3, name: categoryLabel, item: `${base}/category/${d.category_slug}/` }, { '@type': 'ListItem', position: 4, name: d.title, item: canonical }] });
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/<\//g, '<\\/');
+}
+
+export function humanIst(iso) {
+  const d = new Date(iso || '');
+  if (Number.isNaN(d.getTime())) return esc(iso || '');
+  try {
+    return d.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' }) + ' IST';
+  } catch { return esc(iso || ''); }
+}
+
+// Server-rendered UPSC BITS widget: buttons + full panels in HTML (crawlable, no-JS readable source);
+// wp/news-rewrite.js enhances clicks into a blurred <dialog> and makes MCQs interactive.
+export function renderUpscBits(bits) {
+  if (!Array.isArray(bits) || !bits.length) return '';
+  const paras = (text) => String(text || '').split(/\n+/).map((p) => p.trim()).filter(Boolean).map((p) => {
+    const m = p.match(/^(Prelims angle:|Mains angle:)\s*(.*)$/i);
+    return m ? `<p><strong>${esc(m[1])}</strong> ${esc(m[2])}</p>` : `<p>${esc(p)}</p>`;
+  }).join('\n');
+  const mcqHtml = (mcqs) => (mcqs || []).map((q, qi) => {
+    const opts = ['a', 'b', 'c', 'd'].map((k) => `<li><button type="button" class="sh-mcq-opt" data-correct="${q.answer === k ? '1' : '0'}">${esc(k)}. ${esc(q.options?.[k] || '')}</button></li>`).join('');
+    return `<div class="sh-mcq" data-mcq><p class="sh-mcq-q"><strong>Q${qi + 1}.</strong> ${esc(q.question || '')}</p><ol class="sh-mcq-opts">${opts}</ol><div class="sh-mcq-explain" hidden><strong>Answer: ${esc(String(q.answer || '').toUpperCase())}.</strong> ${esc(q.explanation || '')}</div></div>`;
+  }).join('\n');
+  const mainsHtml = (m) => {
+    if (!m?.question) return '';
+    const g = m.guideline || {};
+    const skel = (g.body_skeleton || []).map((s) => `<li>${esc(s)}</li>`).join('');
+    return `<div class="sh-upsc-mains"><h4>Mains question</h4><p class="sh-mains-q">${esc(m.question)}</p>
+<dl class="sh-guide">
+<dt>What the question demands</dt><dd>${esc(g.demand || '')}</dd>
+<dt>Word limit</dt><dd>${esc(g.word_limit || '')}</dd>
+<dt>Intro (2-3 lines)</dt><dd>${esc(g.intro || '')}</dd>
+<dt>Body skeleton</dt><dd><ol>${skel}</ol></dd>
+<dt>Value addition</dt><dd>${esc(g.value_addition || '')}</dd>
+<dt>Conclusion</dt><dd>${esc(g.conclusion || '')}</dd>
+<dt>Common pitfall</dt><dd>${esc(g.pitfall || '')}</dd>
+</dl></div>`;
+  };
+  const buttons = bits.map((b, i) => `<li><button type="button" class="sh-upsc-btn" data-bit="${i}" aria-haspopup="dialog"><span class="sh-upsc-num">${i + 1}</span><span class="sh-upsc-bit-title">${esc(b.title || '')}</span><span class="sh-upsc-tag">${esc(String(b.syllabus_tags?.[0] || '').split(/[\s›>]/)[0])}</span></button></li>`).join('\n');
+  const panels = bits.map((b, i) => `<div class="sh-upsc-panel" data-panel="${i}" hidden>
+<h3 class="sh-upsc-panel-title">${esc(b.title || '')}</h3>
+<p class="sh-upsc-tags">${(b.syllabus_tags || []).map(esc).join(' · ')}</p>
+<div class="sh-upsc-explain">${paras(b.explain)}</div>
+<h4>Prelims practice</h4>
+${mcqHtml(b.mcqs)}
+${mainsHtml(b.mains)}
+</div>`).join('\n');
+  return `<aside class="sh-upsc-widget" aria-label="UPSC BITS">
+<h2 class="sh-upsc-title">UPSC BITS</h2>
+<p class="sh-upsc-sub">Five exam-ready ideas from this story. Tap one to revise it.</p>
+<ol class="sh-upsc-list">
+${buttons}
+</ol>
+${panels}
+</aside>`;
 }
 
 export function renderArticleHtml(d) {
@@ -39,7 +93,8 @@ export function renderArticleHtml(d) {
   const hero = d.hero_image && d.hero_image.url_hero ? `<figure class="sh-hero">\n<img src="${esc(d.hero_image.url_hero)}" width="${Number(d.hero_image.width) || 1600}" height="${Number(d.hero_image.height) || 900}" alt="${esc(d.hero_image.alt || '')}" fetchpriority="high" decoding="async" srcset="${esc(d.hero_image.url_thumb)} 400w, ${esc(d.hero_image.url_hero)} ${Number(d.hero_image.width) || 1600}w" sizes="(max-width: 720px) 100vw, 720px">\n<figcaption>${esc(d.hero_image.caption || 'Illustration (AI-generated)')}</figcaption>\n</figure>\n` : '';
   tpl = tpl.replace('<nav class="sh-crumbs"', hero + '<nav class="sh-crumbs"');
   const map = {
-    CATEGORY_SLUG: esc(d.category_slug), CLUSTER_ID: esc(d.cluster_id), CATEGORY_LABEL: categoryLabel, PUBLISHED_IST: esc(d.publish_date_ist || istNow()), UPDATED_LINE_OR_EMPTY: esc(d.updated_line || ''),
+    CATEGORY_SLUG: esc(d.category_slug), CLUSTER_ID: esc(d.cluster_id), CATEGORY_LABEL: categoryLabel, PUBLISHED_IST: esc(d.publish_date_ist || istNow()), PUBLISHED_ISO: esc(d.publish_date_ist || istNow()), PUBLISHED_HUMAN: humanIst(d.publish_date_ist || istNow()), UPDATED_LINE_OR_EMPTY: esc(d.updated_line || ''),
+    UPSC_BITS_HTML: renderUpscBits(d.upsc_bits || []),
     DIRECT_ANSWER_45_TO_60_WORDS: esc(d2),
     TAKEAWAY_1: esc((d.key_takeaways || [])[0] || ''), TAKEAWAY_2: esc((d.key_takeaways || [])[1] || ''), TAKEAWAY_3: esc((d.key_takeaways || [])[2] || ''),
     SECTION_2_HEADING: esc(s2.heading), SECTION_2_PROSE: (s2.paragraphs || []).map((p) => `<p>${esc(p)}</p>`).join('\n'),
@@ -86,7 +141,7 @@ export async function publishDraft(draftPath, opts = {}) {
   const cats = await wpApi('/wp-json/wp/v2/categories?slug=' + encodeURIComponent(d.category_slug), { base: cfg.base, auth });
   let catId = Array.isArray(cats) && cats[0]?.id;
   if (!catId) catId = await ensureCategory(cfg, auth, { slug: d.category_slug, name: d.category_label, label: d.category_label });
-  const postBody = { title: d.title, slug: d.slug, excerpt: d.meta_description || strip(d.direct_answer).slice(0, 180), content: html, status: opts.status || process.env.WP_PUBLISH_STATUS || 'publish', categories: [catId] };
+  const postBody = { title: d.title, slug: d.slug, excerpt: d.meta_description || strip(d.direct_answer).slice(0, 180), content: html, status: opts.status || process.env.WP_PUBLISH_STATUS || 'publish', categories: [catId], meta: { _sh_card: JSON.stringify({ headline_seo: d.card?.headline_seo || d.title, dek: d.card?.dek || d.meta_description || '', means_for_you: d.card?.means_for_you || '', points: d.card?.points || [] }), _sh_upsc: JSON.stringify(d.upsc_bits || []) } };
   let post = await wpApi('/wp-json/wp/v2/posts', { method: 'POST', body: postBody, base: cfg.base, auth });
   let mediaId = null;
   if (d.hero_image && d.hero_image.url_hero) {

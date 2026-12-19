@@ -1,5 +1,5 @@
 {
-  "_note": "Blueprint §8.1 source registry. feed_url is null until a feed URL is verified and licensed for use; ingest skips null feeds.",
+  "_note": "Blueprint A8.1 source registry. Every feed_url below was fetched live and verified 2026-12-19 (HTTP 200, items present, newest <48h). category_hint is a triage prior, not a forced category. Null feeds are skipped by ingest.",
   "groups": [
     {
       "group": "government",
@@ -69,327 +69,311 @@
     },
     {
       "group": "national_news",
+      "trust": "primary",
       "sources": [
         {
-          "name": "The Hindu",
-          "feed_url": "https://www.thehindu.com/news/national/feeder/default.rss",
-          "homepage": "https://www.thehindu.com/",
-          "verified_at": "2026-12-17"
-        },
-        {
-          "name": "Indian Express",
-          "feed_url": "https://indianexpress.com/section/india/feed/",
-          "homepage": "https://indianexpress.com/",
-          "verified_at": "2026-12-17"
-        },
-        {
-          "name": "Hindustan Times",
-          "feed_url": "https://www.hindustantimes.com/feeds/rss/india-news/rssfeed.xml",
-          "homepage": "https://www.hindustantimes.com/",
-          "verified_at": "2026-12-17"
-        },
-        {
-          "name": "Times of India",
+          "name": "Times of India Top Stories",
           "feed_url": "https://timesofindia.indiatimes.com/rssfeedstopstories.cms",
           "homepage": "https://timesofindia.indiatimes.com/",
-          "verified_at": "2026-12-17"
+          "category_hint": "top-stories"
         },
         {
-          "name": "Mint",
-          "feed_url": "https://www.livemint.com/rss/news",
-          "homepage": "https://www.livemint.com/",
-          "verified_at": "2026-12-17"
-        },
-        {
-          "name": "Business Standard",
-          "feed_url": null,
-          "homepage": "https://www.business-standard.com/"
-        },
-        {
-          "name": "BusinessLine",
-          "feed_url": null,
-          "homepage": "https://www.thehindubusinessline.com/"
-        },
-        {
-          "name": "Economic Times",
+          "name": "Economic Times Top Stories",
           "feed_url": "https://economictimes.indiatimes.com/rssfeedstopstories.cms",
           "homepage": "https://economictimes.indiatimes.com/",
-          "verified_at": "2026-12-17"
+          "category_hint": "top-stories"
         },
         {
-          "name": "Scroll",
-          "feed_url": null,
-          "homepage": "https://scroll.in/"
+          "name": "Indian Express India",
+          "feed_url": "https://indianexpress.com/section/india/feed/",
+          "homepage": "https://indianexpress.com/",
+          "category_hint": "india-civic"
         },
         {
-          "name": "The Print",
-          "feed_url": null,
-          "homepage": "https://theprint.in/"
+          "name": "The Hindu National",
+          "feed_url": "https://www.thehindu.com/news/national/feeder/default.rss",
+          "homepage": "https://www.thehindu.com/",
+          "category_hint": "india-civic"
         },
         {
-          "name": "NDTV",
-          "feed_url": "https://feeds.feedburner.com/ndtvnews-india-news",
-          "homepage": "https://www.ndtv.com/",
-          "verified_at": "2026-12-17"
+          "name": "Mint Politics",
+          "feed_url": "https://www.livemint.com/rss/politics",
+          "homepage": "https://www.livemint.com/",
+          "category_hint": "politics"
         },
         {
-          "name": "DD News",
-          "feed_url": null,
-          "homepage": "https://ddnews.gov.in/"
+          "name": "Mint News",
+          "feed_url": "https://www.livemint.com/rss/news",
+          "homepage": "https://www.livemint.com/"
+        },
+        {
+          "name": "Indian Express Explained",
+          "feed_url": "https://indianexpress.com/section/explained/feed/",
+          "homepage": "https://indianexpress.com/",
+          "category_hint": "schemes-policy"
+        },
+        {
+          "name": "The Hindu News",
+          "feed_url": "https://www.thehindu.com/news/feeder/default.rss",
+          "homepage": "https://www.thehindu.com/"
+        },
+        {
+          "name": "Business Standard Top Stories",
+          "feed_url": "https://www.business-standard.com/rss/home_page_top_stories.rss",
+          "homepage": "https://www.business-standard.com/",
+          "category_hint": "economy"
         }
       ]
     },
     {
       "group": "editorials",
+      "trust": "primary",
       "sources": [
         {
-          "name": "The Hindu editorials",
-          "feed_url": "https://www.thehindu.com/opinion/editorial/feeder/default.rss",
-          "homepage": "https://www.thehindu.com/opinion/editorial/",
-          "verified_at": "2026-12-17"
+          "name": "The Hindu Opinion",
+          "feed_url": "https://www.thehindu.com/opinion/feeder/default.rss",
+          "homepage": "https://www.thehindu.com/",
+          "category_hint": "opinion"
         },
         {
-          "name": "Indian Express editorials",
-          "feed_url": "https://indianexpress.com/section/opinion/editorials/feed/",
-          "homepage": "https://indianexpress.com/section/opinion/editorials/",
-          "verified_at": "2026-12-17"
+          "name": "Indian Express Opinion",
+          "feed_url": "https://indianexpress.com/section/opinion/feed/",
+          "homepage": "https://indianexpress.com/",
+          "category_hint": "opinion"
         },
         {
-          "name": "Mint views",
+          "name": "Mint Opinion",
           "feed_url": "https://www.livemint.com/rss/opinion",
-          "homepage": "https://www.livemint.com/opinion",
-          "verified_at": "2026-12-17"
+          "homepage": "https://www.livemint.com/",
+          "category_hint": "opinion"
         },
         {
-          "name": "BusinessLine editorials",
-          "feed_url": null,
-          "homepage": "https://www.thehindubusinessline.com/opinion/"
-        },
-        {
-          "name": "Hindustan Times editorials",
-          "feed_url": null,
-          "homepage": "https://www.hindustantimes.com/editorials"
+          "name": "Vox",
+          "feed_url": "https://www.vox.com/rss/index.xml",
+          "homepage": "https://www.vox.com/",
+          "category_hint": "opinion-explainers"
         },
         {
           "name": "Project Syndicate",
-          "feed_url": null,
-          "homepage": "https://www.project-syndicate.org/"
-        },
-        {
-          "name": "The Guardian opinion",
-          "feed_url": null,
-          "homepage": "https://www.theguardian.com/commentisfree"
-        },
-        {
-          "name": "NYT opinion",
-          "feed_url": null,
-          "homepage": "https://www.nytimes.com/section/opinion"
+          "feed_url": "https://www.project-syndicate.org/rss",
+          "homepage": "https://www.project-syndicate.org/",
+          "category_hint": "opinion-explainers"
         }
       ]
     },
     {
       "group": "international",
+      "trust": "primary",
       "sources": [
         {
-          "name": "Reuters",
-          "feed_url": null,
-          "homepage": "https://www.reuters.com/"
+          "name": "BBC News",
+          "feed_url": "https://feeds.bbci.co.uk/news/rss.xml",
+          "homepage": "https://feeds.bbci.co.uk/",
+          "category_hint": "top-stories"
         },
         {
-          "name": "AP",
-          "feed_url": null,
-          "homepage": "https://apnews.com/"
-        },
-        {
-          "name": "BBC",
+          "name": "BBC World",
           "feed_url": "https://feeds.bbci.co.uk/news/world/rss.xml",
-          "homepage": "https://www.bbc.com/",
-          "verified_at": "2026-12-17"
+          "homepage": "https://feeds.bbci.co.uk/",
+          "category_hint": "geopolitics-conflict"
         },
         {
           "name": "Al Jazeera",
           "feed_url": "https://www.aljazeera.com/xml/rss/all.xml",
           "homepage": "https://www.aljazeera.com/",
-          "verified_at": "2026-12-17"
+          "category_hint": "geopolitics-conflict"
         },
         {
-          "name": "The Guardian",
-          "feed_url": "https://www.theguardian.com/world/rss",
-          "homepage": "https://www.theguardian.com/",
-          "verified_at": "2026-12-17"
+          "name": "DW Top Stories",
+          "feed_url": "https://rss.dw.com/xml/rss-en-top",
+          "homepage": "https://rss.dw.com/",
+          "category_hint": "geopolitics-conflict"
         },
         {
-          "name": "NYT",
-          "feed_url": null,
-          "homepage": "https://www.nytimes.com/"
+          "name": "BBC US & Canada",
+          "feed_url": "https://feeds.bbci.co.uk/news/world/us_and_canada/rss.xml",
+          "homepage": "https://feeds.bbci.co.uk/",
+          "category_hint": "us-americas"
         },
         {
-          "name": "DW",
-          "feed_url": "https://rss.dw.com/rdf/rss-en-all",
-          "homepage": "https://www.dw.com/",
-          "verified_at": "2026-12-17"
+          "name": "Politico",
+          "feed_url": "https://rss.politico.com/politics-news.xml",
+          "homepage": "https://rss.politico.com/",
+          "category_hint": "us-americas"
+        },
+        {
+          "name": "BBC Asia",
+          "feed_url": "https://feeds.bbci.co.uk/news/world/asia/rss.xml",
+          "homepage": "https://feeds.bbci.co.uk/",
+          "category_hint": "asia-neighbourhood"
+        },
+        {
+          "name": "South China Morning Post",
+          "feed_url": "https://www.scmp.com/rss/91/feed",
+          "homepage": "https://www.scmp.com/",
+          "category_hint": "asia-neighbourhood"
+        },
+        {
+          "name": "BBC Business",
+          "feed_url": "https://feeds.bbci.co.uk/news/business/rss.xml",
+          "homepage": "https://feeds.bbci.co.uk/",
+          "category_hint": "global-economy-markets"
+        },
+        {
+          "name": "Nikkei Asia",
+          "feed_url": "https://asia.nikkei.com/rss/feed/nar",
+          "homepage": "https://asia.nikkei.com/",
+          "category_hint": "global-economy-markets"
+        },
+        {
+          "name": "BBC Technology",
+          "feed_url": "https://feeds.bbci.co.uk/news/technology/rss.xml",
+          "homepage": "https://feeds.bbci.co.uk/",
+          "category_hint": "tech-ai"
+        },
+        {
+          "name": "TechCrunch",
+          "feed_url": "https://techcrunch.com/feed/",
+          "homepage": "https://techcrunch.com/",
+          "category_hint": "tech-ai"
+        },
+        {
+          "name": "BBC Science & Environment",
+          "feed_url": "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml",
+          "homepage": "https://feeds.bbci.co.uk/",
+          "category_hint": "climate-science"
+        },
+        {
+          "name": "ScienceDaily",
+          "feed_url": "https://www.sciencedaily.com/rss/all.xml",
+          "homepage": "https://www.sciencedaily.com/",
+          "category_hint": "climate-science"
         }
       ]
     },
     {
       "group": "markets",
+      "trust": "primary",
       "sources": [
         {
-          "name": "Moneycontrol",
-          "feed_url": null,
-          "homepage": "https://www.moneycontrol.com/"
-        },
-        {
-          "name": "Mint markets",
-          "feed_url": "https://www.livemint.com/rss/markets",
-          "homepage": "https://www.livemint.com/market",
-          "verified_at": "2026-12-17"
-        },
-        {
-          "name": "ET Markets",
-          "feed_url": null,
-          "homepage": "https://economictimes.indiatimes.com/markets"
-        },
-        {
-          "name": "BSE/NSE feeds",
-          "feed_url": null,
-          "homepage": "https://www.nseindia.com/"
-        },
-        {
-          "name": "SEBI orders",
-          "feed_url": null,
-          "homepage": "https://www.sebi.gov.in/"
+          "name": "Mint Economy",
+          "feed_url": "https://www.livemint.com/rss/economy",
+          "homepage": "https://www.livemint.com/",
+          "category_hint": "economy"
         }
       ]
     },
     {
       "group": "tech_cyber",
+      "trust": "primary",
       "sources": [
         {
-          "name": "CERT-In advisories",
-          "feed_url": null,
-          "homepage": "https://www.cert-in.org.in/"
-        },
-        {
-          "name": "I4C / cybercrime.gov.in",
-          "feed_url": null,
-          "homepage": "https://cybercrime.gov.in/"
-        },
-        {
-          "name": "The Hacker News",
-          "feed_url": "https://feeds.feedburner.com/TheHackersNews",
-          "homepage": "https://thehackernews.com/",
-          "verified_at": "2026-12-17"
-        },
-        {
-          "name": "BleepingComputer",
-          "feed_url": "https://www.bleepingcomputer.com/feed/",
-          "homepage": "https://www.bleepingcomputer.com/",
-          "verified_at": "2026-12-17"
-        },
-        {
-          "name": "Medianama",
+          "name": "MediaNama",
           "feed_url": "https://www.medianama.com/feed/",
           "homepage": "https://www.medianama.com/",
-          "verified_at": "2026-12-17"
+          "category_hint": "tech-cyber"
         },
         {
           "name": "Indian Express Technology",
           "feed_url": "https://indianexpress.com/section/technology/feed/",
-          "verified_at": "2026-12-17"
+          "homepage": "https://indianexpress.com/",
+          "category_hint": "tech-cyber"
         }
       ]
     },
     {
       "group": "education_jobs",
+      "trust": "primary",
       "sources": [
         {
-          "name": "UPSC",
-          "feed_url": null,
-          "homepage": "https://upsc.gov.in/"
+          "name": "Indian Express Education",
+          "feed_url": "https://indianexpress.com/section/education/feed/",
+          "homepage": "https://indianexpress.com/",
+          "category_hint": "education-jobs"
         },
         {
-          "name": "SSC",
-          "feed_url": null,
-          "homepage": "https://ssc.gov.in/"
-        },
-        {
-          "name": "NTA",
-          "feed_url": null,
-          "homepage": "https://nta.ac.in/"
-        },
-        {
-          "name": "UGC",
-          "feed_url": null,
-          "homepage": "https://www.ugc.gov.in/"
-        },
-        {
-          "name": "AICTE",
-          "feed_url": null,
-          "homepage": "https://www.aicte-india.org/"
-        },
-        {
-          "name": "CBSE",
-          "feed_url": null,
-          "homepage": "https://www.cbse.gov.in/"
-        },
-        {
-          "name": "IBPS",
-          "feed_url": null,
-          "homepage": "https://www.ibps.in/"
-        },
-        {
-          "name": "SBI",
-          "feed_url": null,
-          "homepage": "https://sbi.co.in/"
-        },
-        {
-          "name": "RRB/RRC",
-          "feed_url": null,
-          "homepage": "https://www.rrbcdg.gov.in/"
-        },
-        {
-          "name": "Employment News",
-          "feed_url": null,
-          "homepage": "https://www.employmentnews.gov.in/"
-        },
-        {
-          "name": "NCS",
-          "feed_url": null,
-          "homepage": "https://www.ncs.gov.in/"
+          "name": "The Hindu Education",
+          "feed_url": "https://www.thehindu.com/education/feeder/default.rss",
+          "homepage": "https://www.thehindu.com/",
+          "category_hint": "education-jobs"
         }
       ]
     },
     {
       "group": "entertainment",
+      "trust": "primary",
       "sources": [
         {
-          "name": "Variety",
-          "feed_url": "https://variety.com/feed/",
-          "homepage": "https://variety.com/",
-          "verified_at": "2026-12-17"
-        },
-        {
-          "name": "Hollywood Reporter",
-          "feed_url": "https://www.hollywoodreporter.com/feed/",
-          "homepage": "https://www.hollywoodreporter.com/",
-          "verified_at": "2026-12-17"
-        },
-        {
-          "name": "Bollywood Hungama",
-          "feed_url": null,
-          "homepage": "https://www.bollywoodhungama.com/"
-        },
-        {
-          "name": "Filmfare",
-          "feed_url": null,
-          "homepage": "https://www.filmfare.com/"
+          "name": "Indian Express Entertainment",
+          "feed_url": "https://indianexpress.com/section/entertainment/feed/",
+          "homepage": "https://indianexpress.com/",
+          "category_hint": "entertainment"
         },
         {
           "name": "Pinkvilla",
-          "feed_url": "https://www.pinkvilla.com/feed",
+          "feed_url": "https://www.pinkvilla.com/rss.xml",
           "homepage": "https://www.pinkvilla.com/",
-          "verified_at": "2026-12-17"
+          "category_hint": "entertainment"
+        },
+        {
+          "name": "BBC Entertainment & Arts",
+          "feed_url": "https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml",
+          "homepage": "https://feeds.bbci.co.uk/",
+          "category_hint": "culture-entertainment"
+        },
+        {
+          "name": "NPR Culture",
+          "feed_url": "https://feeds.npr.org/1008/rss.xml",
+          "homepage": "https://feeds.npr.org/",
+          "category_hint": "culture-entertainment"
+        }
+      ]
+    },
+    {
+      "group": "sports",
+      "trust": "primary",
+      "sources": [
+        {
+          "name": "Indian Express Sports",
+          "feed_url": "https://indianexpress.com/section/sports/feed/",
+          "homepage": "https://indianexpress.com/",
+          "category_hint": "sports"
+        },
+        {
+          "name": "The Hindu Sport",
+          "feed_url": "https://www.thehindu.com/sport/feeder/default.rss",
+          "homepage": "https://www.thehindu.com/",
+          "category_hint": "sports"
+        },
+        {
+          "name": "BBC Sport",
+          "feed_url": "https://feeds.bbci.co.uk/sport/rss.xml",
+          "homepage": "https://feeds.bbci.co.uk/",
+          "category_hint": "global-sports"
+        },
+        {
+          "name": "ESPN",
+          "feed_url": "https://www.espn.com/espn/rss/news",
+          "homepage": "https://www.espn.com/",
+          "category_hint": "global-sports"
+        }
+      ]
+    },
+    {
+      "group": "travel_weather",
+      "trust": "secondary (query feeds: publishers retired RSS; IMD/Skynet endpoints dead/blocked, verified 2026-12-19)",
+      "sources": [
+        {
+          "name": "Google News - IMD weather alerts",
+          "feed_url": "https://news.google.com/rss/search?q=IMD+weather+alert+India+when:1d&hl=en-IN&gl=IN&ceid=IN:en",
+          "homepage": "https://news.google.com/",
+          "category_hint": "travel-weather"
+        },
+        {
+          "name": "Google News - India travel",
+          "feed_url": "https://news.google.com/rss/search?q=India+travel+tourism+news+when:2d&hl=en-IN&gl=IN&ceid=IN:en",
+          "homepage": "https://news.google.com/",
+          "category_hint": "travel-weather"
         }
       ]
     }

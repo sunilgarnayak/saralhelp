@@ -1,14 +1,27 @@
 {
   "nim_base": "https://integrate.api.nvidia.com/v1",
-  "keys": "NVIDIA_KEY_1..6 (thread-safe round-robin; see Blueprint §3)",
+  "keys": "NVIDIA_KEY_1..N pool in .env (13 keys configured 2026-12-19; round-robin with 401/403/429/5xx rotation). Verify with nimModels() + chat ping before changing chains.",
+  "verified_2026_12_19": {
+    "chat_ok": [
+      "nvidia/nemotron-3-ultra-550b-a55b",
+      "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "nvidia/nemotron-3.5-lightning-30b-a3b"
+    ],
+    "embed_ok": [
+      "nvidia/nemotron-3.5-embed-1b (2048d)",
+      "nvidia/nemotron-3.5-embed-8b (4096d)"
+    ],
+    "excluded": "nemotron-3.5-bolt-e4b (hangs >120s), nemotron-3.5-decision-8b (404 on chat), stepfun/minimax (hang or 403), ising-calibration (32s for 8 tokens)"
+  },
   "limits": {
-    "attempts_per_task": 6,
+    "attempts_per_task": 8,
     "concurrency": 6,
     "timeouts_seconds": {
-      "triage": 20,
+      "triage": 60,
       "embeddings": 15,
-      "articles": 60,
-      "editorial": 60,
+      "articles": 240,
+      "editorial": 240,
       "safety": 25
     }
   },
@@ -16,9 +29,9 @@
     "triage": {
       "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
       "fallbacks": [
-        "minimaxai/minimax-m3.1-flash",
-        "inkling-2-mini",
-        "laguna-xs-2.1"
+        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+        "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "nvidia/nemotron-3-ultra-550b-a55b"
       ],
       "temperature": 0.1,
       "json_only": true
@@ -35,25 +48,28 @@
     "article": {
       "model": "nvidia/nemotron-3-ultra-550b-a55b",
       "fallbacks": [
-        "stepfun-ai/step-5-preview",
-        "nvidia/nemotron-3.5-nano-omni-30b-a3b-reasoning"
+        "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+        "nvidia/nemotron-3.5-lightning-30b-a3b"
       ],
       "temperature": 0.3,
-      "max_tokens": 3500,
+      "max_tokens": 7000,
       "json_only": true
     },
     "opinion": {
-      "model": "nvidia/nemotron-3.5-nano-omni-30b-a3b-reasoning",
+      "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
       "fallbacks": [
         "nvidia/nemotron-3-ultra-550b-a55b",
-        "stepfun-ai/step-5-preview"
+        "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "nvidia/nemotron-3.5-lightning-30b-a3b"
       ],
-      "temperature": 0.4
+      "temperature": 0.4,
+      "max_tokens": 6000
     },
     "visual": {
       "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "fallbacks": [
-        "ising-calibration-1.5-31b",
+        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
         "rule-based"
       ]
     },
@@ -61,11 +77,10 @@
       "model": "nvidia/llama-3.1-nemotron-safety-guard-8b-v3"
     },
     "micro": {
-      "model": "stepfun-ai/step-5-preview",
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
       "fallbacks": [
-        "nvidia/nemotron-3.5-lightning-30b-a3b",
-        "minimaxai/minimax-m3.1-flash",
-        "inkling-2-small"
+        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+        "nvidia/nemotron-3.5-super-vl-120b-a12b"
       ],
       "temperature": 0
     }

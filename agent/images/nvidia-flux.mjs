@@ -1,6 +1,9 @@
 // On-demand NVIDIA FLUX image generation — Blueprint v2 §3, §13.7 Stage 3b.
-// Rotates NVIDIA_KEY_1..6 round-robin, persists only cooldown timestamps (never key values),
+// Rotates the full key pool (NVIDIA_IMAGE_KEY_* first, then every NVIDIA_KEY_*),
+// persists only cooldown timestamps (never key values),
 // and fails soft so the caller can fall back to a typographic header.
+// shortcut: flux-3-image-klein began returning CONTENT_FILTERED for all prompts
+// (Dec 2026); free-collection (Wikimedia Commons) is now the primary image path.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { REPO_ROOT, loadEnv } from '../lib/env.mjs';
@@ -10,8 +13,6 @@ export const FLUX_MODEL = 'flux-3-image-klein (NVIDIA)';
 export const FLUX_WIDTH = 1280;
 export const FLUX_HEIGHT = 720;
 const MAX_PROMPT = 2000;
-const KEY_NUMS = [1, 2, 3, 4, 5, 6];
-const IMAGE_KEY_NUMS = [1, 2, 3, 4, 5, 6]; // dedicated image keys NVIDIA_IMAGE_KEY_1..2 (up to 6 supported)
 const BACKOFF_BASE = [2000, 4000, 8000, 16000]; // ms, attempt 1..4+ (cap at 16s)
 const TIMEOUT_MS = 120000;
 export const KEY_STATE_PATH = join(REPO_ROOT, 'state', 'nvidia-image-keys.json');
@@ -28,9 +29,15 @@ export function validateFluxRequest({ prompt, width = FLUX_WIDTH, height = FLUX_
 
 export function imageKeys() {
   loadEnv();
-  const dedicated = IMAGE_KEY_NUMS.map((n) => ({ n, key: process.env[`NVIDIA_IMAGE_KEY_${n}`] })).filter((k) => k.key);
-  if (dedicated.length) return dedicated.map((k, i) => ({ n: i + 1, key: k.key }));
-  return KEY_NUMS.map((n) => ({ n, key: process.env[`NVIDIA_KEY_${n}`] })).filter((k) => k.key);
+  const pick = (prefix) => Object.keys(process.env)
+    .filter((k) => new RegExp(`^${prefix}_\\d+$`).test(k))
+    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+    .map((k) => process.env[k]).filter(Boolean);
+  const pool = [];
+  for (const key of [...pick('NVIDIA_IMAGE_KEY'), ...pick('NVIDIA_KEY')]) {
+    if (!pool.includes(key)) pool.push(key);
+  }
+  return pool.map((key, i) => ({ n: i + 1, key }));
 }
 
 function loadKeyState(path) {

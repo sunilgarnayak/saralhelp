@@ -15,6 +15,7 @@ import { loadTaxonomy } from '../lib/taxonomy.mjs';
 import { EMBED_MODEL, nimEmbed } from '../lib/nvidia.mjs';
 import { generateFluxImage, FLUX_MODEL, FLUX_WIDTH, FLUX_HEIGHT, KEY_STATE_PATH } from './nvidia-flux.mjs';
 import { createNewsHero } from './news-hero.mjs';
+import { createBobbleheadHero, isPublicFigureStory } from './bobblehead-hero.mjs';
 import { createOpinionHero } from './opinion-hero.mjs';
 import { uploadCatalogueRecordMedia } from '../lib/r2.mjs';
 
@@ -63,14 +64,26 @@ export function buildOnDemandPrompt(article, subjectKey) {
   const subjectName = String(subjectKey || '').split('/')[1] || 'news subject';
   const altHint = String(article?.image_alt_hint || '').trim().slice(0, 220);
   const entities = [...new Set([
+    article?.primary_keyword,
     ...(article?.image_keywords || []),
     ...(article?.tags || []),
     ...(article?.entities_ok_for || []),
-  ].map((s) => String(s).trim()).filter(Boolean))].slice(0, 6).join(', ');
+  ].map((s) => String(s || '').trim()).filter(Boolean))].slice(0, 8).join(', ');
+  // Detailed story context (not headline alone): lead fact + first takeaway, translated to visual cues.
+  const firstSentence = (v) => {
+    const s = String(v || '').replace(/\s+/g, ' ').trim();
+    for (let i = 0; i < s.length; i++) {
+      const c = s[i];
+      if (c === '.' && /\d/.test(s[i - 1] || '') && /\d/.test(s[i + 1] || '')) continue;
+      if ('.!?'.includes(c)) return s.slice(0, i + 1).trim();
+    }
+    return s;
+  };
+  const facts = [firstSentence(article?.direct_answer), Array.isArray(article?.key_takeaways) ? article.key_takeaways[0] : ''].map((s) => String(s || '').trim()).filter(Boolean).join(' ');
   const seed = sha256([article?.slug || '', article?.title || '', subjectKey || '', altHint].join('|'));
   const composition = COMPOSITIONS[parseInt(seed.slice(0, 2), 16) % COMPOSITIONS.length];
   const light = LIGHTS[parseInt(seed.slice(2, 4), 16) % LIGHTS.length];
-  const subjectDescription = `a generic editorial illustration of ${subjectName.replace(/-/g, ' ')}${entities ? ' for the topic of ' + entities : ''}${altHint ? '; ' + altHint : ''} (generic stock-style scene, not a depiction of any specific real event, person or place)`;
+  const subjectDescription = `a generic editorial illustration of ${subjectName.replace(/-/g, ' ')}${entities ? ' for the topic of ' + entities : ''}${facts ? '; story context to visualise generically: ' + facts.slice(0, 260) : ''}${altHint ? '; preferred scene: ' + altHint : ''} (generic stock-style scene, not a depiction of any specific real event, person or place; translate names and numbers into generic objects, no likenesses, no text or logos)`;
   const fixedLength = PROMPT_TEMPLATE.replace('{{SUBJECT}}', '').replace('{{COMPOSITION}}', composition).replace('{{LIGHT}}', light).length;
   const maxSubject = Math.max(60, 2000 - fixedLength);
   return PROMPT_TEMPLATE
@@ -217,6 +230,13 @@ function runCatalogueIngest({ file, category, subject, descriptor, requestId, re
 export async function selectImageForArticle(article, opts = {}) {
   const paths = { ...PATHS, ...(opts.paths || {}) };
   if (article?.image_sensitive === true) return typographicHeader('image_sensitive');
+
+  // Politician/celebrity stories: generic bobblehead figurine hero (no real-person likeness),
+  // story-suited background, FLUX-generated, headline typeset, WebP. Falls through on failure.
+  if (article?.category_slug && isPublicFigureStory(article)) {
+    const bh = await (opts.bobbleheadFn || createBobbleheadHero)(article, { ...opts, paths }).catch(() => null);
+    if (bh) return { mode: 'bobblehead_hero', via: 'nvidia_flux_bobblehead+typeset', ai_generated: true, hero_image: bh };
+  }
 
   // D-023/D-024: news full posts get a realistic photo with the headline on a white gradient; opinion/editorial get the surreal illustration with the headline on a cloud + aurora rim.
   // Drafts from generate/run.mjs carry category_slug; self-test fixtures omit it on purpose and stay on the catalogue path.

@@ -8,6 +8,8 @@ import { readState, writeState, istNow, istDate } from '../lib/state.mjs';
 import { chatJson } from '../lib/ai.mjs';
 import { wpConfig, wpAuthHeader, uploadWpMedia, setFeaturedMedia } from '../publish/wp-media.mjs';
 import { createOpinionHero } from '../images/opinion-hero.mjs';
+import { createBobbleheadHero, isPublicFigureStory } from '../images/bobblehead-hero.mjs';
+import { renderUpscBits, humanIst } from '../publish/publish.mjs';
 import { words, stripHtml } from '../validate/validate.mjs';
 
 loadEnv();
@@ -22,7 +24,8 @@ function renderOpinionHtml(o, categoryLabel = 'Opinion & Editorial', hero = null
   const heroHtml = hero?.url_hero ? `<figure class="sh-hero">\n<img src="${esc(hero.url_hero)}" width="${hero.width || 1280}" height="${hero.height || 720}" alt="${esc(hero.alt || o.title)}" fetchpriority="high" decoding="async" srcset="${esc(hero.url_thumb)} 400w, ${esc(hero.url_hero)} ${hero.width || 1280}w" sizes="(max-width: 720px) 100vw, 720px">\n<figcaption>${esc(hero.caption || 'Illustration (AI-generated)')}</figcaption>\n</figure>\n` : '';
   return `<article class="sh-article" data-pillar="news" data-category="opinion" data-cluster="editorial-${esc(o.topic_slug || 'daily')}">
   ${heroHtml}<nav class="sh-crumbs" aria-label="Breadcrumb">Home / News / ${esc(categoryLabel)}</nav>
-  <div class="sh-answer-box"><span class="sh-badge">${esc(categoryLabel)} · ${esc(istNow())}</span><p class="sh-lead">${esc(o.lead_thesis || '')}</p></div>
+  <div class="sh-answer-box"><span class="sh-badge">${esc(categoryLabel)} · <time datetime="${esc(istNow())}">${humanIst(istNow())}</time></span><p class="sh-lead">${esc(o.lead_thesis || '')}</p></div>
+  ${renderUpscBits(o.upsc_bits || [])}
   <h2>Background</h2><p>${esc(o.background || '')}</p>
   <h2>The case for</h2>${paras(o.case_for)}
   <h2>The counter-view</h2>${paras(o.counter_view)}
@@ -43,6 +46,8 @@ function checkOpinion(o) {
   if (!Array.isArray(o.case_for) || o.case_for.length !== 2) errs.push('case_for need 2 paragraphs');
   if (!Array.isArray(o.counter_view) || o.counter_view.length !== 2) errs.push('counter_view need 2 paragraphs');
   if (!Array.isArray(o.what_to_watch) || o.what_to_watch.length !== 3) errs.push('what_to_watch need 3');
+  if (!Array.isArray(o.upsc_bits) || o.upsc_bits.length !== 5) errs.push('upsc_bits need 5');
+  else o.upsc_bits.forEach((b, i) => { if (!b?.title || !b?.explain || !Array.isArray(b.mcqs) || b.mcqs.length !== 2 || !b?.mains?.question || !b?.mains?.guideline) errs.push(`upsc_bit ${i + 1} incomplete`); });
   if (!Array.isArray(o.sources_consulted) || o.sources_consulted.length < 3) errs.push('sources_consulted need >=3');
   const sc = o.neutrality_self_check || {};
   if (sc.both_sides_equal_length === false || sc.any_party_praised_or_blamed === true || sc.unsourced_numbers === true) errs.push('neutrality self check failed');
@@ -68,18 +73,21 @@ export async function runEditorial(opts = {}) {
     }
     if (!best) { writeState('editorial-lock.json', { date: today, status: 'skipped', at: istNow() }); return { skipped: 'no qualifying topic (need 3 pieces from 2 outlets)' }; }
     const models = loadConfig('models').routing;
-    const system = readP('shared-preamble.md') + '\n\n' + readP('prompt-f-opinion.md') + '\n\n' + readP('style-guard.md');
+    const system = (readP('shared-preamble.md') + '\n\n' + readP('prompt-f-opinion.md') + '\n\n' + readP('style-guard.md')).replaceAll('{{TODAY_IST}}', today).replaceAll('{{PILLAR}}', 'news').replaceAll('{{CATEGORY_LABEL}}', 'Opinion & Editorial');
     const user = JSON.stringify({ date_ist: today, pieces: best.slice(0, 8).map((p) => ({ source: p.source, title: p.title, url: p.url, summary: String(p.summary || '').slice(0, 1800), published_at_utc: p.published_at_utc })) });
     let op = null, errs = [];
     for (let attempt = 0; attempt < 2; attempt++) {
-      const res = await chatJson({ models: [models.opinion.model, ...(models.opinion.fallbacks || [])], system, user: user + (attempt ? `\nPrevious validation errors: ${errs.join('; ')}` : ''), temperature: models.opinion.temperature ?? 0.4, max_tokens: 3500, timeoutMs: 90000 });
+      const res = await chatJson({ models: [models.opinion.model, ...(models.opinion.fallbacks || [])], system, user: user + (attempt ? `\nPrevious validation errors: ${errs.join('; ')}` : ''), temperature: models.opinion.temperature ?? 0.4, max_tokens: models.opinion.max_tokens ?? 6000, timeoutMs: 240000 });
       op = res.json; errs = checkOpinion(op);
       if (!errs.length) break;
     }
     if (errs.length) { writeState('editorial-lock.json', { date: today, status: 'failed', at: istNow(), errors: errs }); return { ok: false, errors: errs }; }
     const draftDir = join(REPO_ROOT, 'state', 'drafts-opinion'); mkdirSync(draftDir, { recursive: true }); mkdirSync(join(REPO_ROOT, 'state', 'drafts'), { recursive: true });
     const slug = String(op.topic_slug || 'daily-editorial').replace(/[^a-z0-9-]/g, '-').slice(0, 60);
-    const hero = await createOpinionHero({ title: op.title, slug: `opinion-${slug}`, publish_date_ist: istNow() }).catch(() => null);
+    const heroArticle = { ...op, slug: `opinion-${slug}`, publish_date_ist: istNow() };
+    let hero = null;
+    if (isPublicFigureStory(heroArticle)) hero = await createBobbleheadHero(heroArticle).catch(() => null);
+    if (!hero) hero = await createOpinionHero(heroArticle).catch(() => null);
     const html = renderOpinionHtml(op, 'Opinion & Editorial', hero);
     writeFileSync(join(draftDir, `${slug}.html`), html, 'utf8');
     writeFileSync(join(draftDir, `${slug}.json`), JSON.stringify(op, null, 2) + '\n', 'utf8');
@@ -88,7 +96,7 @@ export async function runEditorial(opts = {}) {
     const catQ = await fetch(`${cfg.base}/wp-json/wp/v2/categories?slug=opinion`, { headers: { authorization: auth, accept: 'application/json' } }).then((r) => r.json());
     let catId = Array.isArray(catQ) && catQ[0]?.id;
     if (!catId) { const cr = await fetch(`${cfg.base}/wp-json/wp/v2/categories`, { method: 'POST', headers: { authorization: auth, 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ name: 'Opinion & Editorial', slug: 'opinion' }) }).then((r) => r.json()); catId = cr.id; }
-    const post = await fetch(`${cfg.base}/wp-json/wp/v2/posts`, { method: 'POST', headers: { authorization: auth, 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ title: op.title, slug: `opinion-${slug}`, excerpt: op.meta_description, content: html, status: process.env.WP_PUBLISH_STATUS || 'publish', categories: [catId] }) }).then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.message || 'WP create failed'); return j; });
+    const post = await fetch(`${cfg.base}/wp-json/wp/v2/posts`, { method: 'POST', headers: { authorization: auth, 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ title: op.title, slug: `opinion-${slug}`, excerpt: op.meta_description, content: html, status: process.env.WP_PUBLISH_STATUS || 'publish', categories: [catId], meta: { _sh_card: JSON.stringify({ headline_seo: op.title, dek: op.meta_description || '', means_for_you: String(op.verdict || '').split(/(?<=[.!?])\s+/)[0]?.slice(0, 110) || '', points: (op.what_to_watch || []).slice(0, 3).map((s) => String(s).trim().slice(0, 85)) }), _sh_upsc: JSON.stringify(op.upsc_bits || []) } }) }).then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.message || 'WP create failed'); return j; });
     if (hero?.url_hero) { try { const hr = await fetch(hero.url_hero, { signal: AbortSignal.timeout(30000) }); if (hr.ok) { const buf = Buffer.from(await hr.arrayBuffer()); const ext = hero.url_hero.match(/\.(webp|jpe?g|png)(?:\?|$)/i)?.[0]?.split('?')[0] || '.webp'; const nameSlug = String(op.title || slug).toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-').replace(/-+/g, '-').slice(0, 80).replace(/^-|-$/g, '') || slug; const media = await uploadWpMedia({ buffer: buf, filename: `${nameSlug}--hero${ext}`, title: op.title, alt: op.title, caption: 'Illustration (AI-generated)' }); await setFeaturedMedia({ postId: post.id, mediaId: media.id }); } } catch (e) { console.error('WARN editorial featured media failed:', String(e.message || e).slice(0, 160)); } }
     writeState('editorial-lock.json', { date: today, status: 'published', at: istNow(), topic: op.topic_slug, post_id: post.id, url: post.link });
     return { ok: true, post_id: post.id, link: post.link, topic: op.topic_slug, title: op.title };

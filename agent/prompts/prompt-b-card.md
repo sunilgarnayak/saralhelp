@@ -1,8 +1,9 @@
-{{SHARED_PREAMBLE}}
 Input: one deduplicated cluster with headline, summary, source names/URLs, category.
 Return one JSON object:
-- headline_seo: max 65 chars, active voice, includes the main entity and the event, no clickbait, no question marks, no all-caps.
-- dek: max 130 chars. Say why an Indian reader should care today.
+- headline_seo: max 65 chars, active voice, includes the main entity and the event, no clickbait, no question marks, no all-caps. It must fit two lines on a news card and match the article title closely.
+- dek: max 130 chars, two short factual sentences. Say what happened and why an Indian reader should care today. It must fit two lines on a news card.
+- means_for_you: max 110 chars, ONE plain sentence answering "What it means for you?" for a general reader. General information only: never personalised financial, tax, legal, medical or travel advice; where a decision is personal, point to the official source or a qualified professional instead.
+- points: exactly 3 strings, each one line (max 85 chars), each a distinct sourced fact. They must not repeat the dek. Order: most consequential first.
 - tag: 1-2 word sub-topic badge (e.g. GST, Repo Rate, PM-KISAN).
 - card_visual_theme: one of civic-slate, market-emerald, bullion-gold, policy-indigo, editorial-amber, rail-teal. Mapping guide: civic/politics/international = civic-slate; stock/company/MF = market-emerald; gold/silver/fuel/mandi = bullion-gold; schemes/tax/policy = policy-indigo; opinion/entertainment = editorial-amber; travel/rail = rail-teal.
 - svg_spark_or_badge: compact inline <svg viewBox="0 0 120 48" width="120" height="48" aria-hidden="true"> using only currentColor and var(--sh-accent), at most 4 shapes. If the story has a direction (up/down/no change) reflect it with the shapes; do not encode numbers you were not given.
@@ -10,4 +11,4 @@ Return one JSON object:
 - freshness_label: one of Breaking, Today, Update, Explainer.
 - sources: array of {name, url} using only original publisher URLs.
 - alt_text: max 100 chars describing the card visual.
-Do not copy source sentences.
+Do not copy source sentences. Every point must trace to a supplied source fact.
