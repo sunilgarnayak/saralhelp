@@ -522,6 +522,62 @@
       colEls.push(c);
     }
     lastCols = colEls.length;
+    celebPlaced = 0;
+    if (gridMore) buildCols(gridMore, colEls2);   // celeb view rebuild (resize re-place): band stays, lower masonry resets
+  }
+
+  // ---------- celebrity spotlight band: the fixed 3rd row of the Entertainment (India) /
+  // Culture (International) views. The first two rows stay in #shfGrid; the band mounts after
+  // them and every later card lands in #shfGridMore below, so pagination never moves it.
+  // Celebrity stories live ONLY in the celebrity / global-celebrity categories, so they never
+  // reach these card grids, the reel or the rail - the band is their single surface here.
+  var CELEB_CATS = { entertainment: 'india', 'culture-entertainment': 'intl' };
+  var celebBand = null, celebBandRegion = null, gridMore = null, colEls2 = [];
+  var celebSplitAt = 6, celebPlaced = 0;
+  function celebActive() {
+    return !!(CELEB_CATS[curCat] && window.shCelebFlow);
+  }
+  function buildCols(host, into) {
+    host.innerHTML = '';
+    into.length = 0;
+    var tpl = getComputedStyle(host).gridTemplateColumns || '';
+    var n = Math.max(1, Math.min(3, tpl.split(' ').filter(Boolean).length || 1));
+    for (var i = 0; i < n; i++) {
+      var c = el('div', 'shf-col');
+      c.setAttribute('role', 'none');
+      host.appendChild(c);
+      into.push(c);
+    }
+  }
+  function celebMount() {
+    if (!gridMore) {
+      gridMore = el('div', 'shf-masonry');
+      gridMore.id = 'shfGridMore';
+      gridMore.setAttribute('role', 'feed');
+      gridMore.setAttribute('aria-label', 'More news stories');
+    }
+    if (!celebBand || celebBandRegion !== CELEB_CATS[curCat]) {   // page jumps keep the band playing
+      if (celebBand) celebBand.destroy();
+      var intlNow = !!(window.shRegionNav && window.shRegionNav.current() === 'International');
+      celebBand = window.shCelebFlow.mount({
+        parent: sec, before: pages,
+        region: CELEB_CATS[curCat],
+        label: intlNow ? 'International' : 'India'
+      });
+      celebBandRegion = CELEB_CATS[curCat];
+    }
+    if (!gridMore.parentNode) sec.insertBefore(gridMore, pages);
+    buildCols(gridMore, colEls2);
+  }
+  function celebTeardown() {
+    if (celebBand) { celebBand.destroy(); celebBand = null; }
+    celebBandRegion = null;
+    if (gridMore) {
+      if (gridMore.parentNode) gridMore.parentNode.removeChild(gridMore);
+      gridMore = null;
+    }
+    colEls2.length = 0;
+    celebPlaced = 0;
   }
   // Top Stories: the reel owns the right two columns for the first two rows, so the first two cards
   // take the left column beside it instead of the pinboard.
@@ -577,12 +633,14 @@
     });
   }
   function place(cardEl) {
-    var best = colEls[0], bh = best.getBoundingClientRect().height;
-    for (var i = 1; i < colEls.length; i++) {
-      var h = colEls[i].getBoundingClientRect().height;
-      if (h < bh - 1) { best = colEls[i]; bh = h; }
+    var cols = (colEls2.length && celebPlaced >= celebSplitAt) ? colEls2 : colEls;
+    var best = cols[0], bh = best ? best.getBoundingClientRect().height : 0;
+    for (var i = 1; i < cols.length; i++) {
+      var h = cols[i].getBoundingClientRect().height;
+      if (h < bh - 1) { best = cols[i], bh = h; }
     }
-    best.appendChild(cardEl);
+    if (best) best.appendChild(cardEl);
+    celebPlaced++;
   }
   // column count changes with the viewport: re-place once the width settles
   var lastCols = 0, resizeT = 0;
@@ -917,6 +975,8 @@
       for (var i = Math.min((curPage - 1) * PAGE, f.length); i < upto; i++) place(card(f[i]));
     } else {
       masonryReset();
+      if (celebActive()) celebMount();
+      else if (celebBand || gridMore) celebTeardown();
       if (!upto) {
         var e = el('div', 'shf-empty');
         var b = el('b'); b.textContent = (catByName[curCat] || curCat) + ' \u2014 no stories filed here yet.';
@@ -1201,6 +1261,350 @@
     sec.appendChild(sportBox);   // fourth row of Top Stories: below the pinboard, above the footer
     paintSports();
   }
+  /* ---------- Plasma background: React Bits "Plasma" (reactbits.dev, MIT) ported to vanilla JS ----------
+     Self-contained: shfPlasma(host, opts). Creates a WebGL2 canvas in `host`; on any failure it
+     simply leaves the host's own CSS background visible (progressive enhancement, no fallback UI).
+     Tuned for the horoscope card sky: slow violet nebula, misty folds, edge fade, cursor-reactive. */
+  var PLASMA_VERT = `#version 300 es
+  in vec2 aPosition;
+  void main() {
+    gl_Position = vec4(aPosition, 0.0, 1.0);
+  }`;
+  var PLASMA_VOLUME = `#version 300 es
+  precision highp float;
+  uniform vec2 uView;
+  uniform vec2 uScale;
+  uniform float uZoom;
+  uniform float uTime;
+  uniform float uTwist;
+  uniform float uWave;
+  uniform float uSharpness;
+  uniform vec2 uOrbit;
+  uniform float uDither;
+  out vec4 outColor;
+
+  float hash(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+  }
+
+  void main() {
+    vec2 c = (gl_FragCoord.xy * uScale - 0.5 * uView) / uZoom;
+    vec3 rd = normalize(vec3(c, uView.y));
+    vec3 ro = vec3(0.0, 0.0, -4.0);
+    float cy = cos(uOrbit.x);
+    float sy = sin(uOrbit.x);
+    float cx = cos(uOrbit.y);
+    float sx = sin(uOrbit.y);
+    mat3 orbit = mat3(cy, 0.0, -sy, 0.0, 1.0, 0.0, sy, 0.0, cy) * mat3(1.0, 0.0, 0.0, 0.0, cx, sx, 0.0, -sx, cx);
+    ro = orbit * ro;
+    rd = orbit * rd;
+    float z = 0.0;
+    float density = 0.0;
+    float band = 0.0;
+    for (int i = 0; i < 60; i++) {
+      vec3 p = ro + rd * z;
+      vec3 s = p;
+      float d = p.y - uTime;
+      p.x += uWave * (1.0 + p.y) * sin(d + p.x * 0.1) * cos(0.34 * d + p.x * 0.05);
+      vec2 q = p.xz *= mat2(cos(p.y * uTwist + vec4(0.0, 11.0, 33.0, 0.0) - uTime));
+      float shell = abs(sqrt(length(q * q)) - 0.25 * (5.0 + s.y)) / 3.0;
+      float stepLength = shell + 0.0008;
+      z += stepLength;
+      float phase = s.y + p.z * 0.5 + s.z - length(s - p);
+      float weight = (1.0 + sin(phase + 8.0)) * exp(-shell * uSharpness) * stepLength;
+      density += weight;
+      band += weight * (0.5 + 0.5 * sin(phase * 0.5 + 1.0));
+    }
+    vec2 encoded = sqrt(vec2(density, band) / (1.0 + vec2(density, band)));
+    encoded += (vec2(hash(gl_FragCoord.xy), hash(gl_FragCoord.yx + 17.0)) - 0.5) * uDither;
+    outColor = vec4(encoded, 0.0, 1.0);
+  }`;
+  var PLASMA_COMPOSITE = `#version 300 es
+  precision highp float;
+  uniform sampler2D uVolume;
+  uniform vec2 uResolution;
+  uniform vec3 uColor;
+  uniform vec3 uHighlight;
+  uniform vec3 uInk;
+  uniform float uGain;
+  uniform float uShine;
+  uniform float uPresence;
+  uniform float uGrain;
+  uniform float uFade;
+  uniform float uOpacity;
+  uniform float uTime;
+  uniform float uLightMode;
+  uniform vec3 uHeat;
+  out vec4 outColor;
+
+  float hash(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+  }
+
+  float smootherstep(float edge, float x) {
+    float t = clamp(x / max(edge, 0.0001), 0.0, 1.0);
+    return t * t * t * (t * (t * 6.0 - 15.0) + 10.0);
+  }
+
+  void main() {
+    vec2 uv = gl_FragCoord.xy / uResolution;
+    vec2 encoded = clamp(texture(uVolume, uv).rg, 0.0, 0.9995);
+    encoded *= encoded;
+    vec2 volume = encoded / (1.0 - encoded);
+    vec2 offset = (gl_FragCoord.xy - uHeat.xy) / uResolution.y;
+    float heat = uHeat.z * exp(-dot(offset, offset) / 0.05);
+    float density = volume.r * uGain * uPresence * (1.0 + heat * 0.35);
+    float band = clamp(volume.g / max(volume.r, 0.00001), 0.0, 1.0);
+    vec3 tint = mix(uColor, uHighlight, band * 0.35);
+    vec3 hdr = tint * density + uHighlight * density * density * uShine;
+    float peak = max(hdr.r, max(hdr.g, hdr.b));
+    float level = 1.0 - exp(-peak);
+    float hot = smoothstep(1.0, 3.0, peak);
+    float edge = uFade * 0.5;
+    float mask = smootherstep(edge, uv.x) * smootherstep(edge, 1.0 - uv.x) * smootherstep(edge, uv.y) * smootherstep(edge, 1.0 - uv.y);
+    mask *= uOpacity;
+    float grain = (hash(gl_FragCoord.xy + fract(uTime * 7.31) * 113.0) - 0.5) * uGrain;
+    if (uLightMode > 0.5) {
+      vec3 color = mix(uInk, vec3(1.0), hot * 0.75);
+      float alpha = clamp(pow(level, 0.8) * 0.9 * (1.0 + grain), 0.0, 1.0) * mask;
+      outColor = vec4(color * alpha, alpha);
+    } else {
+      vec3 hue = hdr / max(peak, 0.0001);
+      vec3 color = mix(hue * level, vec3(level), hot * 0.6);
+      color = pow(color, vec3(1.0 / 2.2));
+      color = clamp(color + grain * level, 0.0, 1.0) * mask;
+      outColor = vec4(color, max(color.r, max(color.g, color.b)));
+    }
+  }`;
+  var PLASMA_INTRO_SECONDS = 1.6;
+  var PLASMA_MAX_VOLUME_PIXELS = 1600000;
+  function shfPlasma(host, opts) {
+    if (!host || host.querySelector('.plasma-canvas')) return;
+    var o = {
+      color: '#6E3EB8', speed: 0.7, direction: 'forward', scale: 1.15, twist: 1.1,
+      wave: 1.4, softness: 0.85, shine: 2.0, brightness: 1.0, grain: 0.05,
+      quality: 0.6, mouseInteractive: true, intro: true, fade: 0.5, opacity: 0.68,
+      lightMode: false, dpr: 0
+    };
+    for (var key in (opts || {})) o[key] = opts[key];
+    o.scale = Math.max(0.1, o.scale);
+    o.wave = Math.max(0, o.wave);
+    o.softness = Math.min(1, Math.max(0, o.softness));
+    o.shine = Math.max(0, o.shine);
+    o.brightness = Math.max(0, o.brightness);
+    o.grain = Math.max(0, o.grain);
+    o.quality = Math.min(1, Math.max(0.25, o.quality));
+    o.fade = Math.min(1, Math.max(0, o.fade));
+    o.opacity = Math.min(1, Math.max(0, o.opacity));
+    var canvas = document.createElement('canvas');
+    canvas.className = 'plasma-canvas';
+    canvas.setAttribute('aria-hidden', 'true');
+    host.appendChild(canvas);
+    var gl = canvas.getContext('webgl2', {
+      alpha: true, premultipliedAlpha: true, antialias: false,
+      depth: false, stencil: false, powerPreference: 'high-performance'
+    });
+    if (!gl) return;   // no WebGL2: the drawn CSS sky stays as the fallback
+    var floatTargets = !!gl.getExtension('EXT_color_buffer_float');
+    function compile(type, source) {
+      var shader = gl.createShader(type);
+      if (!shader) return null;
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      if (gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return shader;
+      gl.deleteShader(shader);
+      return null;
+    }
+    function link(fragmentSource) {
+      var vertex = compile(gl.VERTEX_SHADER, PLASMA_VERT);
+      var fragment = compile(gl.FRAGMENT_SHADER, fragmentSource);
+      var program = gl.createProgram();
+      if (!vertex || !fragment || !program) return null;
+      gl.attachShader(program, vertex);
+      gl.attachShader(program, fragment);
+      gl.bindAttribLocation(program, 0, 'aPosition');
+      gl.linkProgram(program);
+      gl.deleteShader(vertex);
+      gl.deleteShader(fragment);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) { gl.deleteProgram(program); return null; }
+      var uniforms = {}, count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS), i, info;
+      for (i = 0; i < count; i++) { info = gl.getActiveUniform(program, i); if (info) uniforms[info.name] = gl.getUniformLocation(program, info.name); }
+      return { program: program, uniforms: uniforms };
+    }
+    var volumeP = link(PLASMA_VOLUME), compositeP = link(PLASMA_COMPOSITE);
+    if (!volumeP || !compositeP) return;
+    var buffer = gl.createBuffer();
+    var vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    var texture = gl.createTexture();
+    var framebuffer = gl.createFramebuffer();
+    var target = { width: 0, height: 0 };
+    function sizeTarget(width, height) {
+      if (target.width === width && target.height === height) return;
+      target.width = width; target.height = height;
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      if (floatTargets) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, width, height, 0, gl.RGBA, gl.HALF_FLOAT, null);
+      else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+    }
+    var probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var colorCache = {};
+    function toLinear(value) {
+      if (colorCache[value]) return colorCache[value];
+      var rgb = [1, 1, 1];
+      if (probe) {
+        probe.clearRect(0, 0, 1, 1);
+        probe.fillStyle = '#ffffff';
+        probe.fillStyle = value;
+        probe.fillRect(0, 0, 1, 1);
+        var d = probe.getImageData(0, 0, 1, 1).data;
+        rgb = [Math.pow(d[0] / 255, 2.2), Math.pow(d[1] / 255, 2.2), Math.pow(d[2] / 255, 2.2)];
+      }
+      colorCache[value] = rgb;
+      return rgb;
+    }
+    var view = { width: 1, height: 1, volumeWidth: 1, volumeHeight: 1 };
+    var pointer = { x: 0, y: 0, inside: false };
+    var state = {
+      clock: 0, intro: (o.intro && !reduce) ? 0 : 1,
+      yaw: 0, pitch: 0, yawVelocity: 0, pitchVelocity: 0, heat: 0, heatX: 0, heatY: 0
+    };
+    var raf = 0, last = 0, visible = true;
+    function timeOf() {
+      var t = state.clock * 0.4;
+      if (o.direction === 'reverse') return -t;
+      if (o.direction !== 'pingpong') return t;
+      var span = 10, segment = (state.clock % span) / span;
+      var eased = segment * segment * (3 - 2 * segment);
+      return (Math.floor(state.clock / span) % 2 === 0 ? eased : 1 - eased) * span * 0.4;
+    }
+    function render() {
+      var presence = state.intro * state.intro * (3 - 2 * state.intro);
+      gl.bindVertexArray(vao);
+      sizeTarget(view.volumeWidth, view.volumeHeight);
+      var u = volumeP.uniforms;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+      gl.viewport(0, 0, target.width, target.height);
+      gl.useProgram(volumeP.program);
+      gl.uniform2f(u.uView, view.width, view.height);
+      gl.uniform2f(u.uScale, view.width / target.width, view.height / target.height);
+      gl.uniform1f(u.uZoom, o.scale);
+      gl.uniform1f(u.uTime, timeOf() + (1 - presence) * 1.4);
+      gl.uniform1f(u.uTwist, o.twist);
+      gl.uniform1f(u.uWave, 0.4 * o.wave);
+      gl.uniform1f(u.uSharpness, 100 - o.softness * 90);
+      gl.uniform2f(u.uOrbit, state.yaw, state.pitch);
+      gl.uniform1f(u.uDither, floatTargets ? 0 : 1 / 255);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      var c = compositeP.uniforms;
+      var base = toLinear(o.color);
+      var highlight = [base[0] + (1 - base[0]) * 0.85, base[1] + (1 - base[1]) * 0.85, base[2] + (1 - base[2]) * 0.85];
+      var tone = 0.2126 * base[0] + 0.7152 * base[1] + 0.0722 * base[2];
+      var depth = Math.min(1, 0.16 / Math.max(tone, 0.001));
+      var ink = [Math.pow(Math.min(1, base[0] * depth), 1 / 2.2), Math.pow(Math.min(1, base[1] * depth), 1 / 2.2), Math.pow(Math.min(1, base[2] * depth), 1 / 2.2)];
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.useProgram(compositeP.program);
+      gl.uniform2f(c.uResolution, canvas.width, canvas.height);
+      gl.uniform3fv(c.uColor, base);
+      gl.uniform3fv(c.uHighlight, highlight);
+      gl.uniform3fv(c.uInk, ink);
+      gl.uniform1f(c.uGain, 4.8 * o.brightness);
+      gl.uniform1f(c.uShine, 0.025 * o.shine);
+      gl.uniform1f(c.uPresence, presence);
+      gl.uniform1f(c.uGrain, o.grain);
+      gl.uniform1f(c.uFade, o.fade);
+      gl.uniform1f(c.uOpacity, o.opacity);
+      gl.uniform1f(c.uTime, state.clock % 1000);
+      gl.uniform1f(c.uLightMode, o.lightMode ? 1 : 0);
+      gl.uniform3f(c.uHeat, (state.heatX * canvas.width) / view.width, ((view.height - state.heatY) * canvas.height) / view.height, state.heat);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.uniform1i(c.uVolume, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    function frame(now) {
+      raf = 0;
+      if (!visible || document.hidden) return;
+      var dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+      last = now;
+      var moving = !reduce;
+      if (moving) state.clock += dt * o.speed;
+      if (!o.intro || reduce) state.intro = 1;
+      else if (state.intro < 1) state.intro = Math.min(1, state.intro + dt / PLASMA_INTRO_SECONDS);
+      var engaged = o.mouseInteractive && pointer.inside && !reduce;
+      var goalYaw = engaged ? (pointer.x / view.width - 0.5) * 0.9 : 0;
+      var goalPitch = engaged ? (pointer.y / view.height - 0.5) * 0.18 : 0;
+      state.yawVelocity += (40 * (goalYaw - state.yaw) - 11 * state.yawVelocity) * dt;
+      state.pitchVelocity += (40 * (goalPitch - state.pitch) - 11 * state.pitchVelocity) * dt;
+      state.yaw += state.yawVelocity * dt;
+      state.pitch += state.pitchVelocity * dt;
+      state.heat += ((engaged ? 1 : 0) - state.heat) * (1 - Math.exp(-dt * (engaged ? 4 : 2)));
+      state.heatX += (pointer.x - state.heatX) * (1 - Math.exp(-dt * 8));
+      state.heatY += (pointer.y - state.heatY) * (1 - Math.exp(-dt * 8));
+      render();
+      var settling = state.intro < 1 ||
+        Math.abs(goalYaw - state.yaw) > 0.0005 ||
+        Math.abs(state.yawVelocity) > 0.0005 ||
+        Math.abs(goalPitch - state.pitch) > 0.0005 ||
+        Math.abs(state.pitchVelocity) > 0.0005 ||
+        Math.abs((engaged ? 1 : 0) - state.heat) > 0.002;
+      if (moving || settling) raf = requestAnimationFrame(frame);
+      else last = 0;
+    }
+    function wake() {
+      if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame);
+    }
+    function resize() {
+      var width = Math.max(1, host.clientWidth);
+      var height = Math.max(1, host.clientHeight);
+      var ratio = Math.min(o.dpr || window.devicePixelRatio || 1, 2);
+      view.width = width; view.height = height;
+      canvas.width = Math.max(1, Math.round(width * ratio));
+      canvas.height = Math.max(1, Math.round(height * ratio));
+      var scale = o.quality;
+      if (width * height * scale * scale > PLASMA_MAX_VOLUME_PIXELS) scale = Math.sqrt(PLASMA_MAX_VOLUME_PIXELS / (width * height));
+      view.volumeWidth = Math.max(1, Math.round(width * scale));
+      view.volumeHeight = Math.max(1, Math.round(height * scale));
+      render();
+      wake();
+    }
+    function onPointerMove(event) {
+      var rect = host.getBoundingClientRect();
+      pointer.x = event.clientX - rect.left;
+      pointer.y = event.clientY - rect.top;
+      pointer.inside = pointer.x >= 0 && pointer.y >= 0 && pointer.x <= rect.width && pointer.y <= rect.height;
+      wake();
+    }
+    function onPointerLeave() { pointer.inside = false; wake(); }
+    function onVisibility() { last = 0; wake(); }
+    if (window.ResizeObserver) new ResizeObserver(resize).observe(host);
+    else window.addEventListener('resize', resize);
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function (entries) {
+        visible = entries[0].isIntersecting;
+        if (visible) { last = 0; wake(); }
+      }).observe(host);
+    }
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    document.documentElement.addEventListener('pointerleave', onPointerLeave);
+    document.addEventListener('visibilitychange', onVisibility);
+    resize();
+  }
   // ---------- horoscope card: a night plate that sits between the news cards ----------
   // No forecast prose is written here. The CTA opens a real horoscope-panchang post, and each sign
   // states only its element and traditional ruling planet - fixed reference facts, not predictions.
@@ -1265,6 +1669,7 @@
     var sky = el('div', 'shf-horo-sky');   // drawn sky sits behind, so the glass has something to refract
     sky.setAttribute('aria-hidden', 'true');
     c.appendChild(sky);
+    shfPlasma(sky);   // React Bits Plasma (MIT), vanilla port: the live nebula over the drawn sky
 
     var top = el('div', 'shf-horo-top');
     var kick = el('p', 'shf-horo-kick'); kick.textContent = 'Horoscope';

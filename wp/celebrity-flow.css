@@ -1,0 +1,292 @@
+/* Celebrity spotlight band - glassy coverflow (owner-approved 21st.dev reference, rebuilt in the
+   site's own system): clean poster cards, caption + counter dock below, glass CTA on the centred
+   card, "Drag to explore" hint. Lives between the first two card rows and the rest of the masonry.
+   Self-contained: only feeds on the --f-* tokens that .sh-feed already defines. */
+
+.shf-celeband {
+  --ceb-w: 340px;
+  --ceb-h: 442px;
+  position: relative;
+  margin: 6px 0 24px;
+  padding: 14px 0 4px;
+  border-top: 1px solid var(--f-line);
+}
+.shf-celeband[hidden] { display: none; }
+
+.shf-ceb-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 0 2px 10px;
+}
+.shf-ceb-title {
+  margin: 0;
+  font-family: var(--f-serif);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--f-ink);
+}
+.shf-ceb-title::before {
+  content: '';
+  display: inline-block;
+  width: 8px; height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--f-accent);
+  transform: translateY(-1px);
+}
+.shf-ceb-region {
+  font-family: var(--f-ui);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--f-chip-ink);
+  background: var(--f-accent-soft);
+  border-radius: 99px;
+  padding: 2px 10px;
+}
+
+/* ---------- stage: 3D coverflow ---------- */
+/* same depth language as the news reel: one perspective on the stage, moving cards stay solid.
+   Moving glass would repaint a backdrop blur five times per frame - the one thing this page cannot afford. */
+.shf-ceb-stage {
+  position: relative;
+  width: 100%;
+  height: calc(var(--ceb-h) + 28px);
+  overflow: hidden;
+  border-radius: 20px;
+  perspective: 1800px;
+  transform-style: preserve-3d;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+.shf-ceb-stage:focus-visible {
+  outline: 2px solid var(--f-accent);
+  outline-offset: 2px;
+}
+.shf-ceb-track {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.shf-ceb-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--ceb-w);
+  height: var(--ceb-h);
+  margin: calc(var(--ceb-h) / -2) 0 0 calc(var(--ceb-w) / -2);
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--f-card);
+  border: 1px solid var(--f-glass-edge);
+  box-shadow: var(--f-glass-shadow), inset 0 1px 0 var(--f-glass-hi);
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+  text-decoration: none;
+  -webkit-user-drag: none;
+}
+.shf-ceb-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 28%;
+  background: var(--f-inset);
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+/* fallback when a story has no photo: solid card with the person's initial */
+.shf-ceb-card.shf-ceb-noimg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(160deg, var(--f-inset), var(--f-card));
+}
+.shf-ceb-card.shf-ceb-noimg::before {
+  content: attr(data-initial);
+  font-family: var(--f-serif);
+  font-size: 92px;
+  font-weight: 700;
+  color: var(--f-chip-ink);
+  opacity: 0.35;
+}
+/* glass action pill on the centred card (the reference's "Watch trailer" slot).
+   Solid fill, no backdrop blur: it floats over a moving card. */
+.shf-ceb-cta {
+  position: absolute;
+  left: 50%;
+  bottom: calc((100% - var(--ceb-h)) / 2 + 26px);
+  transform: translateX(-50%);
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 99px;
+  background: #FCFCFF;
+  color: var(--f-ink);
+  font-family: var(--f-ui);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  box-shadow: 0 2px 6px rgba(10, 31, 51, 0.18), 0 14px 30px -12px rgba(10, 31, 51, 0.35);
+}
+.shf-ceb-cta svg { display: block; width: 14px; height: 14px; }
+.shf-ceb-cta:hover { background: var(--f-accent); color: #FCFCFF; }
+.shf-ceb-cta:focus-visible { outline: 2px solid var(--f-accent); outline-offset: 3px; }
+
+/* ---------- caption under the stage (the reference's title + meta block) ---------- */
+.shf-ceb-cap {
+  margin-top: 18px;
+  padding: 0 12px;
+  text-align: center;
+}
+.shf-ceb-headline {
+  display: block;
+  max-width: 640px;
+  margin: 0 auto;
+  font-family: var(--f-serif);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--f-ink);
+  text-wrap: balance;
+  text-decoration: none;
+}
+a.shf-ceb-headline:hover { color: var(--f-accent); }
+a.shf-ceb-headline:focus-visible { outline: 2px solid var(--f-accent); outline-offset: 3px; border-radius: 6px; }
+.shf-ceb-meta {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--f-ui);
+  font-size: 13.5px;
+  color: var(--f-muted);
+}
+.shf-ceb-meta b { font-weight: 600; color: var(--f-ink2); }
+
+/* ---------- dock: counter + round step buttons in one glass pill ---------- */
+.shf-ceb-dock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: fit-content;
+  margin: 18px auto 0;
+  padding: 6px 8px;
+  border: 1px solid var(--f-glass-edge);
+  border-radius: 99px;
+  background: var(--f-glass);
+  -webkit-backdrop-filter: var(--f-glass-blur);
+  backdrop-filter: var(--f-glass-blur);
+  box-shadow: var(--f-glass-shadow);
+}
+.shf-ceb-count {
+  padding: 0 8px 0 12px;
+  font-family: var(--f-ui);
+  font-size: 13.5px;
+  color: var(--f-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.shf-ceb-count b {
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--f-ink);
+}
+.shf-ceb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 40px; height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--f-ink2);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.15s, color 0.15s, transform 0.1s;
+}
+.shf-ceb-btn svg { display: block; width: 16px; height: 16px; }
+.shf-ceb-btn:hover { background: var(--f-glass-hover, rgba(10, 31, 51, 0.06)); color: var(--f-ink); }
+.shf-ceb-btn:active { transform: scale(0.92); }
+.shf-ceb-btn:focus-visible { outline: 2px solid var(--f-accent); outline-offset: 1px; }
+/* the reference's dark filled middle button; shows pause bars while auto-advancing */
+.shf-ceb-btn.is-main {
+  background: var(--f-ink);
+  color: #FCFCFF;
+}
+.shf-ceb-btn.is-main:hover { background: var(--f-accent); color: #FCFCFF; }
+
+/* ---------- hint + credit lines ---------- */
+.shf-ceb-hint {
+  margin: 12px 0 0;
+  text-align: center;
+  font-family: var(--f-ui);
+  font-size: 12.5px;
+  color: var(--f-muted);
+}
+.shf-ceb-hint .shf-ceb-kbd {
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--f-ink2);
+}
+.shf-ceb-credit {
+  margin: 6px 0 2px;
+  text-align: center;
+  font-family: var(--f-ui);
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--f-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* honest failure note (fetch error) */
+.shf-ceb-err {
+  margin: 2px 0 8px;
+  font-family: var(--f-ui);
+  font-size: 13px;
+  color: var(--f-muted);
+}
+
+/* live region: screen-reader only */
+.shf-ceb-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 900px) {
+  .shf-celeband { --ceb-w: 300px; --ceb-h: 392px; }
+}
+@media (max-width: 560px) {
+  .shf-celeband { --ceb-w: 72vw; --ceb-h: calc(72vw * 1.3); }
+  .shf-ceb-headline { font-size: 18.5px; }
+  .shf-ceb-cta { padding: 9px 15px; font-size: 12.5px; }
+}
+
+/* ---------- motion preferences ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .shf-ceb-card,
+  .shf-ceb-btn { transition: none !important; }
+}
