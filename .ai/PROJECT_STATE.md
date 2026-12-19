@@ -191,3 +191,8 @@ Endpoints: /wp-json/saralhelp/v1/horoscope?sign=leo (reading), &part=guide (guid
 Icons: 12 WebP at <R2>/media/site/hw/zodiac/icons/<sign>.webp.
 Verified 2026-12-20 on /news/ at 1440/768/375/320 in light+dark: icons whole, lens travels, modal glass panel, Escape restores focus, 0 console errors, 0 4xx. Not verified: real screen readers, Firefox/Safari, touch hardware, 200% zoom.
 
+
+## 2026-12-20 takeover snapshot (glm-5.3-flash)
+- Live bar (snippet 29, ~11:3x): liquid-glass v50.css/v21.js, section-nav v21/v14, masthead-widgets v14/v9, news-feed v43.css/v46.js, hw v13/v12, masthead-forecast v26/v25. Noindex mu-plugin + REST cache mu-plugin live. Heroes: clean --v2 for 1126/1129/1132 (WP media 1184/1188/1186); orphans 1185/1187 deleted.
+- Infra facts: NVIDIA image endpoint returns identical ~3.7KB blank JPEGs on both keys (guarded); CF Workers AI needs CF_AI_TOKEN (Account->Workers AI Edit) + Zone Cache Rules Edit; opencode-go model hit monthly limit; LiteSpeed purge-all needs --url=https://saralhelp.com; WP attachment delete = wp post delete <id> --force; CF serves CDN-cached bytes on R2 key OVERWRITE (purge before re-fetching).
+- Content: 14 real posts (celebrity 1152-1173 + briefs 1126/1129/1132); 260 stubs drafted; hourly CI repopulates real briefs when NVIDIA NIM recovers.
