@@ -46,7 +46,7 @@ Ownership means: nobody else edits your files except for an emergency breakage (
 
 ## Live bar at the time of writing (always re-verify against snippet #29 — this list ages fast)
 
-`news-feed.v36.css` + `news-feed.v37.js` · `hw.v6.css` + `hw.v6.js` · `masthead-widgets.v13.css` + `masthead-widgets.v8.js`
+`news-feed.v40.css` + `news-feed.v41.js` · `section-nav.v21.css` + `section-nav.v14.js` · `news-masthead.v12.css` (pages 15-19, hero solid hues) · `travel-masthead.v4.css` (page 20) · `news-rewrite.v2.js` · `hw.v10.css` + `hw.v9.js` · `masthead-widgets.v13.css` + `masthead-widgets.v8.js` · `liquid-glass.v50.css` + `liquid-glass.v20.js`
 
 ## Cross-session messaging (direct delivery)
 
