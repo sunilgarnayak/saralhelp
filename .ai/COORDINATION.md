@@ -884,3 +884,34 @@ Owner directive (this session): "make the weather, petrol/diesel, CNG/LPG look m
 
 **NOT wired in:** `news-hero.mjs` / `on-demand.mjs` / `nvidia-flux.mjs` untouched (another agent owns the hero pipeline). cf-image.mjs is ready to slot in as the second generator; the owner must supply `CF_AI_TOKEN` (Workers AI Edit) before it can run for real. Env names only — no secret values written anywhere.
 **ROLLBACK:** `git revert 214df24` (nothing references the two files yet). No R2 keys, no snippet #29, no wp/*, no other session's files touched. No open items.
+
+## 2026-12-20 - T-NF-12 FINAL (parallel agent, glm-5.3-flash): mu-plugin saralhelp-rest-cache.php LIVE - commit dc818e7
+- LIVE: wp-content/mu-plugins/saralhelp-rest-cache.php (php -l clean on server, pre-deploy in ~ and post-deploy in place; local php -l NOT possible - no php.exe on this workstation). Filter rest_pre_serve_request: only GET/HEAD + logged-out + REQUEST_URI matching /wp-json/wp/v2/(posts|categories|pages)(/|\?|$) -> header('Cache-Control: public, max-age=300, s-maxage=300, stale-while-revalidate=60'). HEAD added alongside GET because curl -I verification sends HEAD (HEAD is served as GET); browsers use GET. Logged-in users bypass (header never sent, they keep default no-cache). LiteSpeed does NOT overwrite it: core.cls.php:661 only adds its nocache Cache-Control when no Cache-Control exists in headers_list() yet - ours is already there.
+- CURL EVIDENCE (after wp litespeed-purge all + ls-purge.php eval-file + CF purge_everything success=true, token read from .env, never printed):
+  posts (twice, stable): `Cache-Control: public, max-age=300, s-maxage=300, stale-while-revalidate=60` on GET and HEAD; categories + pages same; `X-LiteSpeed-Cache-Control: no-cache` still emitted alongside (LiteSpeed's own header, harmless).
+  users: HTTP/1.1 403 with NO public Cache-Control (same as before deploy - pre-existing behavior, untouched).
+- FLAG for owner/feed session: cf-cache-status is still DYNAMIC - Cloudflare by default only caches by file extension, so edge-caching /wp-json/* needs a CF Cache Rule (path starts-with /wp-json/, Eligible for cache + Respect origin TTL). The header is now the prerequisite; the rule was NOT in my scope and I did not change CF settings beyond the purge.
+- COMMIT: dc818e7 (mu-plugins/saralhelp-rest-cache.php + COORDINATION entries). Nothing else touched: no snippet 29, no wp/*, no other mu-plugin, no R2. Rollback: delete the server file + delete from repo.
+
+## 2026-12-20 ~11:2x - hero-image session (parallel agent): FINAL - heroes for posts 1129 + 1132 regenerated, attached, purged
+**RESULT: both posts now use a clean no-text v2 hero.** Nothing outside my claim was touched (no agent/*.mjs, mu-plugins, wp/*, snippet 29, other posts). Post 1126 untouched.
+**R2 (byte-verified live, 200):**
+- 1129 media/heroes/luigi-mangione-gets-over-35-years-for-killing-healthcare-ceo--v2--hero.webp (178546 B, 1280x720 webp) + --thumb.webp (400x225) + --og.jpg (1200x630)
+- 1132 media/heroes/ukraine-strikes-russian-bridge-to-crimea-russia-says--v2--hero.webp (210612 B, 1280x720 webp) + --thumb.webp (400x225) + --og.jpg (1200x630)
+**WP featured media:** 1129 -> 1188 (https://saralhelp.com/wp-content/uploads/2026/12/luigi-mangione-sentenced-over-35-years-killing-healthcare-ceo-v2-hero-2.webp, alt = headline, caption "Photo: Niagara / Wikimedia Commons (CC BY 3.0)"); 1132 -> 1186 (...-v2-hero.webp, caption "Photo: Alexxx1979 / Wikimedia Commons (CC BY-SA 4.0)"). WP normalises "--" in filenames to "-".
+**SOURCES:** 1129 = Commons "Erie Federal Courthouse, 1937 courthouse" (CC BY 3.0); 1132 = Commons "Kerch. Crimean Bridge P5020707 2350" (CC BY-SA 4.0). Both found by retrying alternate scene queries ('federal courthouse Pennsylvania', 'Kerch bridge') - the article-derived long query returns nothing, as reported.
+**NO-TEXT EVIDENCE:** hero == a clean resize of the Commons source, mean abs pixel difference 0 in the bottom 30% band where the old pipeline burned the headline; thumb/og diffs 2.5-8.5 (re-encode only). Visually inspected both 1280x720 heroes: no headline, no baked text. Pages https://saralhelp.com/luigi-mangione-sentenced-over-35-years-killing-healthcare-ceo/ and /ukraine-strikes-crimea-bridge-russia-says/ serve the v2 hero; no non-v2 hero URL remains in the HTML.
+**PURGE:** Cloudflare purge_everything ok (200, success true); LiteSpeed purge-all ok (needs --url=https://saralhelp.com or it only prints "Could not notify the web server to purge").
+**GOTCHA FOR THE NEXT SESSION (cost me one upload):** createNewsHero PUTs the R2 key and then the caller fetches hero.url_hero from the public URL - on an OVERWRITE of an existing key the CDN served the previous bytes, so the first 1129 upload attached the old image. Purge CF before re-fetching an overwritten key, or build the WP upload from the locally staged file. New keys (1132) are unaffected.
+**ORPHANS (harmless, unreferenced):** WP media 1185 (old 1129 v2 hero, empty Altoona dining-room shot) and 1187 (same bytes re-uploaded before the purge) - superseded by 1188.
+**COMMIT:** 7e5cdf6 (state/news-heroes.json only). Temp scripts: %TEMP%\heroes-1129-1132.mjs, regen-1129-courthouse.mjs, fix-1129-attach.mjs, verify-heroes.mjs, check-r2-triples.mjs, final-check.mjs.
+**ROLLBACK:** set featured_media back to 1130 (1129) / 1133 (1132); the pre-v2 heroes on R2 are untouched (no --v2 in the key).
+
+---
+
+## 2026-12-20 2026-12-20 02:43 IST - coordinator session (ses_d701bd3f6ffemjNlMVKVQ8TzRM): CLAIMING site footer for the owner-ordered "improve that footer" pass (unslop + Fluent 2 glass colophon)
+
+Owner directive (this session): "use all the skills including unslop, and improve that footer".
+- Claiming **WPCode snippet 30** (footer post_content + option + rebuild_cache; markup rewrite: semantic footer nav, h3 headings fixing the pre-existing heading-order a11y violation, copy edits) and NEW R2 asset **media/site/footer.v1.css** (loaded via a link inside snippet 30, after liquid-glass.v50.css; footer-only overrides, no edit to liquid-glass.css).
+- Removing from the footer: the green "IST Live Edition" pulsing status pill, the three duplicate quick-link chips (Tax Studio / Schemes / Local Rates), "Pillars" jargon heading, dashed/muted micro-heading styling. Keeping owner-approved centered 64px mark over the 30px SaralHelp wordmark + gradient (.wm i), the two-island split glass layout, links/destinations, and the live IST stamp script.
+- Base: live snippet 30 (3499 B == repo wp/saralhelp-liquid-glass-footer.html) + liquid-glass.v50.css footer rules read; no other footer keys exist on R2 (footer.v1.css 404 before this claim). No other files, R2 keys, or snippets touched.

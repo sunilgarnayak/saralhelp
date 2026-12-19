@@ -1,10 +1,14 @@
 // Cloudflare Workers AI image generation — provider #2 after NVIDIA FLUX.
 // Env vars (names only): CF_AI_TOKEN (required — Workers AI "Edit" permission; never logged),
 // CF_ACCOUNT_ID (optional — falls back to the account constant below).
-// Free-tier model choice: @cf/black-forest-labs/flux-1-schnell (steps default 4, max 8);
-// fallback @cf/stabilityai/stable-diffusion-xl-base-1.0 when schnell is unavailable.
-// Workers AI returns square frames, so a rejected non-square request retries at 1024x1024
-// and is centre-cropped with sharp to the requested 16:9.
+// Free-tier models (2026-12-20 research: .ai/research/cf-workers-ai-image-spec.md):
+//   primary  @cf/black-forest-labs/flux-2-klein-4b — multipart body, NATIVE 16:9 (256-1920),
+//            ~60-80 neurons/image (~130 images/day on the 10k neuron free tier).
+//   fallback @cf/black-forest-labs/flux-1-schnell — live schema is STRICTLY {prompt, steps}
+//            (square 1024x1024 only); we request square and centre-crop to 16:9 with sharp.
+// SDXL / sdxl-lightning / dreamshaper / sd-xl-refiner are DEAD (deprecated 2026-11-20, 410
+// Gone) — never code against them.
+// Output encoding varies by model: sniff JPEG/PNG magic bytes, don't assume.
 // Prompts MUST keep the editorial rules buildNewsHeroPrompt (news-hero.mjs) enforces:
 // 16:9 photojournalism, absolutely no text/lettering, no real-person or celebrity likenesses.
 // Never throws: returns {ok:true, buffer, model, source} | {ok:false, reason} so callers fall through.
@@ -16,8 +20,12 @@ loadEnv();
 
 export const CF_SOURCE = 'cloudflare_workers_ai';
 export const CF_ACCOUNT_ID_FALLBACK = 'fde6eb27daa44e08130ffebf31bee13a'; // account id, not a secret
-export const CF_MODEL = '@cf/black-forest-labs/flux-1-schnell';
-export const CF_FALLBACK_MODEL = '@cf/stabilityai/stable-diffusion-xl-base-1.0';
+export const CF_MODEL = '@cf/black-forest-labs/flux-2-klein-4b';
+export const CF_FALLBACK_MODEL = '@cf/black-forest-labs/flux-1-schnell';
+export const CF_MODELS = {
+  [CF_MODEL]: { multipart: true, native16x9: true },
+  [CF_FALLBACK_MODEL]: { multipart: false, native16x9: false },
+};
 export const CF_DEFAULT_STEPS = 4;
 export const CF_MAX_STEPS = 8;
 const CF_SQUARE = 1024;
@@ -54,17 +62,24 @@ function redact(text, token) {
 }
 
 async function requestImage({ fetchImpl, accountId, token, model, prompt, width, height, steps, timeoutMs }) {
+  const spec = CF_MODELS[model] || CF_MODELS[CF_MODEL];
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), timeoutMs);
   try {
-    const body = { prompt, width, height };
-    if (/flux/i.test(model)) body.steps = steps;
-    const res = await fetchImpl(`https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${model}`, {
-      method: 'POST',
-      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify(body),
-      signal: ctl.signal,
-    });
+    let init;
+    if (spec.multipart) {
+      // FLUX.2 family: multipart/form-data even for prompt-only calls (input_image_0..3 slot in later for img2img).
+      const form = new FormData();
+      form.append('prompt', prompt);
+      form.append('width', String(width));
+      form.append('height', String(height));
+      form.append('steps', String(steps));
+      init = { method: 'POST', headers: { authorization: `Bearer ${token}`, accept: 'application/json' }, body: form, signal: ctl.signal };
+    } else {
+      // flux-1-schnell live schema is strictly {prompt, steps}: square 1024x1024 only.
+      init = { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ prompt, steps }), signal: ctl.signal };
+    }
+    const res = await fetchImpl(`https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${model}`, init);
     const text = await res.text();
     if (!res.ok) return { ok: false, status: res.status, reason: `http_${res.status}:${redact(text.slice(0, 140), token)}` };
     let data;
@@ -74,7 +89,9 @@ async function requestImage({ fetchImpl, accountId, token, model, prompt, width,
     if (typeof b64 !== 'string' || !b64) return { ok: false, status: res.status, reason: 'no_image_in_response' };
     const buffer = Buffer.from(b64, 'base64');
     if (buffer.length < MIN_BUFFER) return { ok: false, status: res.status, reason: 'empty_image' };
-    if (buffer[0] !== 0x89 || buffer.subarray(1, 4).toString('ascii') !== 'PNG') return { ok: false, status: res.status, reason: 'not_png' };
+    const isPng = buffer[0] === 0x89 && buffer.subarray(1, 4).toString('ascii') === 'PNG';
+    const isJpeg = buffer[0] === 0xff && buffer[1] === 0xd8;
+    if (!isPng && !isJpeg) return { ok: false, status: res.status, reason: 'unknown_image_format' };
     return { ok: true, buffer };
   } catch (e) {
     return { ok: false, status: 0, reason: e?.name === 'AbortError' ? 'timeout' : 'network_error' };
@@ -84,7 +101,7 @@ async function requestImage({ fetchImpl, accountId, token, model, prompt, width,
 }
 
 /**
- * Generate one PNG via Cloudflare Workers AI. Never throws for provider failures:
+ * Generate one image via Cloudflare Workers AI. Never throws for provider failures:
  * returns {ok:false, reason} so the caller can fall through to the next provider.
  */
 export async function generateCfImage(opts = {}) {
@@ -104,20 +121,26 @@ export async function generateCfImage(opts = {}) {
   if (!token) return { ok: false, reason: 'cf_not_configured' };
 
   const safeSteps = Math.min(CF_MAX_STEPS, Math.max(1, Number.isInteger(steps) ? steps : CF_DEFAULT_STEPS));
-  const models = model ? [model] : [CF_MODEL, CF_FALLBACK_MODEL];
+  const models = model ? [model] : Object.keys(CF_MODELS);
+  const cropAndReturn = async (buffer, m) => {
+    const out = await sharp(buffer).extract(cropBox(CF_SQUARE, CF_SQUARE, width, height)).resize(width, height).png().toBuffer();
+    return { ok: true, buffer: out, model: m, source: CF_SOURCE };
+  };
   let lastReason = 'provider_error';
 
   for (const m of models) {
-    const first = await requestImage({ fetchImpl, accountId, token, model: m, prompt, width, height, steps: safeSteps, timeoutMs });
-    if (first.ok) return { ok: true, buffer: first.buffer, model: m, source: CF_SOURCE };
+    const spec = CF_MODELS[m] || { multipart: true, native16x9: true };
+    const wantSquare = !spec.native16x9 && width !== height;
+    const first = await requestImage({ fetchImpl, accountId, token, model: m, prompt, width: wantSquare ? CF_SQUARE : width, height: wantSquare ? CF_SQUARE : height, steps: safeSteps, timeoutMs });
+    if (first.ok) {
+      if (!wantSquare) return { ok: true, buffer: first.buffer, model: m, source: CF_SOURCE };
+      return await cropAndReturn(first.buffer, m);
+    }
     lastReason = first.reason;
-    // Square-frame models: a rejected non-square request retries at 1024x1024 and is centre-cropped.
+    // A native-16:9 model that still rejects the dimensions: square retry, centre-crop.
     if (width !== height && isDimensionRejection(first.status, first.reason)) {
       const sq = await requestImage({ fetchImpl, accountId, token, model: m, prompt, width: CF_SQUARE, height: CF_SQUARE, steps: safeSteps, timeoutMs });
-      if (sq.ok) {
-        const buffer = await sharp(sq.buffer).extract(cropBox(CF_SQUARE, CF_SQUARE, width, height)).resize(width, height).png().toBuffer();
-        return { ok: true, buffer, model: m, source: CF_SOURCE };
-      }
+      if (sq.ok) return await cropAndReturn(sq.buffer, m);
       lastReason = sq.reason;
     }
   }
@@ -140,51 +163,65 @@ async function selfTest() {
   assert(JSON.stringify(cropBox(1024, 1024, 576, 1024)) === JSON.stringify({ left: 224, top: 0, width: 576, height: 1024 }), 'portrait centre crop box');
   assert(JSON.stringify(cropBox(1024, 1024, 1024, 1024)) === JSON.stringify({ left: 0, top: 0, width: 1024, height: 1024 }), 'square needs no crop');
 
-  const png = await sharp({ create: { width: 1024, height: 1024, channels: 3, background: '#445566' } }).png().toBuffer();
-  const b64 = png.toString('base64');
+  const png16x9 = await sharp({ create: { width: 1024, height: 576, channels: 3, background: '#445566' } }).png().toBuffer();
+  const pngSq = await sharp({ create: { width: 1024, height: 1024, channels: 3, background: '#445566' } }).png().toBuffer();
+  const b169 = png16x9.toString('base64');
+  const bSq = pngSq.toString('base64');
   const jsonRes = (obj, status = 200) => ({ ok: status >= 200 && status < 300, status, text: async () => JSON.stringify(obj), headers: { get: () => null } });
 
-  // Envelope parse + base64 decode (square request: no retry)
+  // Primary model (multipart): native 1024x576 passes straight through, no crop
   let calls = 0;
-  const r1 = await generateCfImage({ prompt: 'scene', width: 1024, height: 1024, token: 'tok', fetchImpl: async () => { calls++; return jsonRes({ success: true, result: { image: b64 } }); } });
-  assert(r1.ok && r1.source === CF_SOURCE && r1.model === CF_MODEL, 'square: ok + source + model');
-  assert(r1.buffer.subarray(1, 4).toString('ascii') === 'PNG', 'base64 decoded to PNG');
-  assert(calls === 1, 'square request is not retried');
+  const f1 = async (url, init) => {
+    calls++;
+    const form = init.body;
+    if (form.get('width') !== '1024' || form.get('height') !== '576') return jsonRes({ success: false, errors: [{ message: 'bad dims' }] }, 400);
+    return jsonRes({ success: true, result: { image: b169, usage: { neurons: 70 } } });
+  };
+  const r1 = await generateCfImage({ prompt: 'scene', width: 1024, height: 576, token: 'tok', fetchImpl: f1 });
+  assert(r1.ok && r1.source === CF_SOURCE && r1.model === CF_MODEL, 'klein native 16:9: ok + source + model');
+  const m1 = await sharp(r1.buffer).metadata();
+  assert(m1.width === 1024 && m1.height === 576, 'native request is not cropped');
+  assert(calls === 1, 'single request, no retries');
 
-  // Non-square rejection -> 1024x1024 fallback + centre crop to the requested 16:9
+  // Fallback model (schnell, JSON square-only): primary 500s, schnell returns square -> cropped to 16:9
   calls = 0;
   const f2 = async (url, init) => {
     calls++;
+    if (String(url).includes('klein')) return jsonRes({ success: false, errors: [{ message: 'overloaded' }] }, 500);
     const body = JSON.parse(init.body);
-    if (body.width !== body.height) return jsonRes({ success: false, errors: [{ message: 'unsupported width/height' }] }, 400);
-    return jsonRes({ success: true, result: { image: b64 } });
+    if (typeof body.prompt !== 'string' || !('steps' in body) || !(!('width' in body) && !('height' in body))) return jsonRes({ success: false, errors: [{ message: 'schema' }] }, 400);
+    return jsonRes({ success: true, result: { image: bSq } });
   };
   const r2 = await generateCfImage({ prompt: 'scene', width: 1024, height: 576, token: 'tok', fetchImpl: f2 });
-  assert(r2.ok, 'non-square falls back to the square frame');
-  const meta = await sharp(r2.buffer).metadata();
-  assert(meta.width === 1024 && meta.height === 576, 'cropped to the requested 16:9, got ' + meta.width + 'x' + meta.height);
-  assert(calls === 2, 'exactly one square retry');
+  assert(r2.ok && r2.model === CF_FALLBACK_MODEL, 'falls through to schnell');
+  const m2 = await sharp(r2.buffer).metadata();
+  assert(m2.width === 1024 && m2.height === 576, 'square frame centre-cropped to the requested 16:9, got ' + m2.width + 'x' + m2.height);
 
-  // Model chain: schnell unavailable -> SDXL answers
-  const f3 = async (url) => (/flux/i.test(url) ? jsonRes({ success: false, errors: [{ message: 'model not available' }] }, 404) : jsonRes({ success: true, result: { image: b64 } }));
-  const r3 = await generateCfImage({ prompt: 'scene', width: 1024, height: 1024, token: 'tok', fetchImpl: f3 });
-  assert(r3.ok && r3.model === CF_FALLBACK_MODEL, 'falls through to the fallback model');
+  // Dimension rejection on the native model: square retry + crop
+  calls = 0;
+  const f3 = async (url, init) => {
+    calls++;
+    const form = init.body;
+    if (form.get('width') !== form.get('height')) return jsonRes({ success: false, errors: [{ message: 'unsupported width/height for this model' }] }, 422);
+    return jsonRes({ success: true, result: { image: bSq } });
+  };
+  const r3 = await generateCfImage({ prompt: 'scene', width: 1024, height: 576, token: 'tok', fetchImpl: f3 });
+  assert(r3.ok && calls === 2, 'dimension rejection retries square then crops');
+  const m3 = await sharp(r3.buffer).metadata();
+  assert(m3.width === 1024 && m3.height === 576, 'retried square cropped to 16:9');
 
-  // Not-configured path: no token, no network touched
-  const r4 = await generateCfImage({ prompt: 'scene', token: '', fetchImpl: () => { throw new Error('network must not be called'); } });
-  assert(!r4.ok && r4.reason === 'cf_not_configured', 'missing token -> cf_not_configured');
+  // JPEG frames are accepted too (magic-byte sniff, not assumed PNG)
+  const jpg = await sharp(pngSq).jpeg().toBuffer();
+  const r4 = await generateCfImage({ prompt: 'scene', width: 1024, height: 1024, token: 'tok', fetchImpl: async () => jsonRes({ success: true, result: { image: jpg.toString('base64') } }) });
+  assert(r4.ok, 'jpeg output accepted');
 
-  console.log('SELFTEST PASS: cf-image (validation, envelope parse, base64 decode, crop math, model chain, cf_not_configured)');
+  // Not configured
+  const r5 = await generateCfImage({ prompt: 'scene', token: '' });
+  assert(!r5.ok && r5.reason === 'cf_not_configured', 'missing token -> cf_not_configured');
+
+  console.log('SELFTEST PASS: cf-image (validation, crop math, klein multipart, schnell square fallback, dimension-retry, jpeg sniff, not-configured)');
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const args = process.argv.slice(2);
-  if (args.includes('--self-test')) await selfTest();
-  else if (args.includes('--json')) {
-    const res = await generateCfImage(JSON.parse(args[args.indexOf('--json') + 1] || '{}'));
-    console.log(JSON.stringify(res.ok ? { ok: true, model: res.model, source: res.source, bytes: res.buffer.length } : res, null, 2));
-    process.exit(res.ok ? 0 : 1);
-  } else {
-    console.log('usage: node agent/images/cf-image.mjs --self-test | --json \'{"prompt":"..."}\'');
-  }
+  if (process.argv.includes('--self-test')) await selfTest();
 }
