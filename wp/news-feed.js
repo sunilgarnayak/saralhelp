@@ -143,7 +143,7 @@
     var cb = Math.floor(Date.now() / 600000);   // 10-min bucket busts LiteSpeed's long cookieless REST cache; stays cached within the window
     var all = [];
     function page(n) {
-      return getJSON(api + '/posts?per_page=100&page=' + n + '&orderby=date&order=desc&_fields=id,link,title,excerpt,date,categories,featured_media&cb=' + cb)
+      return getJSON(api + '/posts?per_page=100&page=' + n + '&orderby=date&order=desc&_fields=id,link,title,excerpt,date,categories,featured_media,meta&cb=' + cb)
         .catch(function () { return []; })
         .then(function (rs) {
           if (Array.isArray(rs)) all = all.concat(rs);
@@ -205,9 +205,13 @@
           var slugs = (p.categories || []).map(function (id) { return cats[id] ? cats[id].slug : ''; }).filter(Boolean);
           var names = (p.categories || []).map(function (id) { return cats[id] ? cats[id].name : ''; }).filter(Boolean);
           var wall = wallFromLocal(p.date);
+          var card = null;                                    // _sh_card: AI-generated dek + "means" points (see agent/generate/means-backfill.mjs)
+          try { card = p.meta && p.meta._sh_card ? JSON.parse(p.meta._sh_card) : null; } catch (e) { card = null; }
+          var means = card && Array.isArray(card.points) ? card.points.filter(function (x) { return typeof x === 'string' && x.trim(); }) : [];
           return {
             id: 'p' + p.id, url: p.link, title: plain(p.title && p.title.rendered),
-            summary: plain(p.excerpt && p.excerpt.rendered), bullets: [],
+            summary: (card && card.dek) || plain(p.excerpt && p.excerpt.rendered), bullets: [],
+            means: means,
             cats: slugs, catName: (slugs.map(function (s) { return catByName[s]; }).filter(Boolean)[0]) || names[0] || 'News',
             wall: wall,
             key: keyOf(wall),
@@ -265,9 +269,7 @@
     var c = el('span', 'shf-chip');                       // category chip: the card's one tinted element
     c.appendChild(document.createTextNode(story.catName));
     var dt = el('span', 'meta-time'); dt.textContent = story.key === todayKey ? 'Today' : fmtKey(story.key, true);
-    var s = el('span', 'meta-sep'); s.textContent = '\u00B7';
-    var rd = el('span', 'meta-time'); rd.textContent = (story.read || 4) + ' min read';
-    m.appendChild(c); m.appendChild(dt); m.appendChild(s); m.appendChild(rd);
+    m.appendChild(c); m.appendChild(dt);
     return m;
   }
   function mediaEl(story, ratioCls, bare) {
@@ -294,9 +296,28 @@
   function footRow(story) {
     var f = el('footer', 'card-footer shf-foot');
     var d = el('span', 'shf-desk');
-    d.textContent = (story.desk ? story.desk + ' \u00B7 ' : story.catName + ' \u00B7 ') + timeLabel(story);
+    d.textContent = story.desk || story.catName;   // desk only: no relative-time label on cards
     f.appendChild(d);
     return f;
+  }
+  // ---------- "What it means for you": 3 one-line points from _sh_card meta ----------
+  // Rendered only when the AI-generated data exists — the card never invents points client-side.
+  var MEANS_SKIP = { sports: 1, 'global-sports': 1, entertainment: 1, 'culture-entertainment': 1 };
+  function meansEl(story) {
+    if (!story.means || !story.means.length) return null;
+    if (story.cats.some(function (s) { return MEANS_SKIP[s]; })) return null;
+    var w = el('div', 'shf-means');
+    w.appendChild(el('span', 'shf-means-label', 'What it means for you'));
+    var ul = el('ul', 'shf-means-list');
+    story.means.slice(0, 3).forEach(function (pt) {
+      var li = el('li');
+      var sp = el('span', null, pt);
+      sp.title = pt;   // full text on hover when the clamp cuts a long point
+      li.appendChild(sp);
+      ul.appendChild(li);
+    });
+    w.appendChild(ul);
+    return w;
   }
   // ---------- uniform card (equal size: media + meta + clamped title + clamped summary + footer) ----------
   function storyBody(box, story) {
@@ -306,6 +327,8 @@
     var h = el('h3', 'shf-ttl'); var a = el('a', 'shf-link'); a.href = story.url; a.textContent = story.title; h.appendChild(a);
     box.appendChild(h);
     var p = el('p', 'shf-sum'); p.textContent = story.summary || (story.bullets[0] || ''); box.appendChild(p);
+    var means = meansEl(story);
+    if (means) box.appendChild(means);
     box.appendChild(footRow(story));
   }
   function card(story) {
@@ -490,14 +513,35 @@
         + ' scale(' + (1 - depth * 0.24) + ')';
       cardEl.style.filter = blurPx > 0 ? 'blur(' + blurPx + 'px)' : 'none';
       cardEl.style.boxShadow = '0 ' + (20 - sh * 8) + 'px ' + (40 - sh * 12) + 'px rgba(10, 31, 51, ' + Math.max(0.10, 0.30 - sh * 0.09) + ')';   // ink-tinted, not neutral black
-      if (cardEl.reelIdx !== itemIdx) {   // only touch the DOM when the slot shows a different story
+      if (cardEl.reelIdx !== itemIdx || (st.img && reelArts[slot]._imgSrc !== st.img)) {   // slot change, or the story's photo just arrived
         cardEl.reelIdx = itemIdx;
         cardEl.href = st.url;
         cardEl.setAttribute('aria-label', 'Open story: ' + st.title);
-        var art = reelArt(st);
-        reelArts[slot].innerHTML = art.html;
-        reelArts[slot].style.background = art.bg;
-        cardEl.style.background = art.bg;   // card takes its artwork's colour, so no white slab behind the deck
+        if (st.img) {   // real featured image covers the card; the SVG art stays the fallback
+          if (reelArts[slot]._imgSrc !== st.img) {
+            reelArts[slot]._imgSrc = st.img;
+            reelArts[slot].innerHTML = '';
+            var im = document.createElement('img');
+            im.alt = ''; im.decoding = 'async'; im.loading = 'lazy';
+            im.src = st.img;
+            im.onerror = function () {   // broken photo: the slot falls back to its SVG art on the next frame
+              reelArts[slot]._imgSrc = '';
+              var fb = reelArt(st);
+              reelArts[slot].innerHTML = fb.html;
+              reelArts[slot].style.background = fb.bg;
+              cardEl.style.background = fb.bg;
+            };
+            reelArts[slot].appendChild(im);
+          }
+          reelArts[slot].style.background = '#101A2E';
+          cardEl.style.background = '#101A2E';
+        } else {
+          reelArts[slot]._imgSrc = '';
+          var art = reelArt(st);
+          reelArts[slot].innerHTML = art.html;
+          reelArts[slot].style.background = art.bg;
+          cardEl.style.background = art.bg;   // card takes its artwork's colour, so no white slab behind the deck
+        }
       }
       if (abs < frontAbs) { frontAbs = abs; front = st; frontIdx = itemIdx; }
     });
@@ -1097,6 +1141,7 @@
     var cards = [];
     chips.forEach(function (c) {
       if (c.slug === 'top-stories') return;
+      if (c.slug === 'sports' || c.slug === 'global-sports') return;   // the sports band owns sports on the landing view
       var list = filtered(c.slug);
       if (list.length) cards.push(railCard(c, list));
     });
