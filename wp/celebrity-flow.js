@@ -120,6 +120,29 @@
 
     function wrapIdx(i) { return ((i % N) + N) % N; }
 
+    // ---------- glide engine: posF eases toward pos with rAF exponential ease-out ----------
+    var raf = 0;
+    function tick() {
+      raf = 0;
+      var diff = pos - posF;
+      if (Math.abs(diff) < 0.0015) {            // settled
+        posF = pos;
+        render();
+        return;
+      }
+      posF += diff * 0.16;                      // glide: big moves fast, settle slow (premium feel)
+      render();
+      raf = requestAnimationFrame(tick);
+    }
+    function glide() {
+      if (destroyed || dragging || raf) return;
+      if (isReduced()) { posF = pos; render(); return; }   // reduced motion: no animation
+      raf = requestAnimationFrame(tick);
+    }
+    function stopGlide() {
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    }
+
     function render() {
       var n = N;
       if (!n) return;
@@ -130,11 +153,12 @@
         if (d > n / 2) d -= n;                     // shortest signed cyclic distance
         var ad = Math.abs(d);
         var near = Math.min(ad, 2);
-        var rot = d < -0.25 ? 30 : d > 0.25 ? -30 : 0;
+        // proportional rotation/scale/opacity: every value moves smoothly through the whole motion
+        var rot = Math.max(-30, Math.min(30, -d * 30));
         card.style.transform =
-          'translate3d(' + Math.round(d * step) + 'px,' + Math.round(-ad * 8) + 'px,' + Math.round(-near * 120) + 'px)' +
-          ' rotateY(' + rot + 'deg) scale(' + (1 - near * 0.1).toFixed(3) + ')';
-        card.style.opacity = String(ad < 0.5 ? 1 : Math.max(0.35, 1 - near * 0.24));
+          'translate3d(' + Math.round(d * step) + 'px,' + Math.round(-Math.min(ad, 2) * 8) + 'px,' + Math.round(-near * 120) + 'px)' +
+          ' rotateY(' + rot.toFixed(2) + 'deg) scale(' + (1 - near * 0.1).toFixed(3) + ')';
+        card.style.opacity = String(Math.max(0.35, 1 - near * 0.24));
         card.style.zIndex = String(20 - Math.round(ad));
         card.style.visibility = ad <= 2.4 ? 'visible' : 'hidden';
         var centered = wrapIdx(Math.round(pos)) === i;
@@ -169,8 +193,7 @@
 
     function goTo(i, user) {
       pos = wrapIdx(i);
-      posF = pos;
-      render();
+      glide();                                    // ease to the new card instead of snapping
       if (user) { announce(); restart(); }
     }
 
@@ -178,7 +201,7 @@
       if (isReduced() || destroyed || N < 2) return;
       stopTimer();
       timer = setInterval(function () {
-        if (!document.hidden) { pos = wrapIdx(pos + 1); posF = pos; render(); }
+        if (!document.hidden) { pos = wrapIdx(pos + 1); glide(); }
       }, AUTOPLAY_MS);
     }
     function stopTimer() {
@@ -196,13 +219,16 @@
     }
 
     // ---------- pointer drag with intent (port of the feed reel's engine) ----------
-    var sx = null, startPosF = 0;
+    // 1:1 while dragging, then release glides to the nearest card - a fast fling carries momentum.
+    var sx = null, startPosF = 0, lastX = 0, lastT = 0, vx = 0;   // vx: px/ms, smoothed
     function onDown(e) {
       if (e.button && e.button !== 0) return;
+      stopGlide();
       dragging = false;
       suppressClick = false;
       sx = e.clientX;
       startPosF = posF;
+      lastX = e.clientX; lastT = e.timeStamp; vx = 0;
     }
     function onMove(e) {
       if (sx == null) return;
@@ -211,12 +237,18 @@
         dragging = true;
         suppressClick = true;
         stopTimer();
+        stopGlide();
         if (stage.setPointerCapture) {
           try { stage.setPointerCapture(e.pointerId); } catch (err) { /* already released */ }
         }
       }
       if (dragging) {
         posF = startPosF - dx / step;
+        if (lastT) {
+          var dt = Math.max(1, e.timeStamp - lastT);
+          vx = 0.75 * vx + 0.25 * ((e.clientX - lastX) / dt);
+        }
+        lastX = e.clientX; lastT = e.timeStamp;
         render();
       }
     }
@@ -224,8 +256,14 @@
       if (sx == null) return;
       sx = null;
       if (dragging) {
-        goTo(Math.round(posF), false);   // snap to nearest
+        // project ~160ms of momentum onto the track, then settle on the nearest card
+        var target = Math.round(posF - (vx * 160) / step);
+        var near = Math.round(posF);
+        if (target > near + 2) target = near + 2;      // a fling never skips more than two cards
+        if (target < near - 2) target = near - 2;
+        pos = wrapIdx(target);
         dragging = false;
+        glide();
       }
       restart();
     }
@@ -320,6 +358,7 @@
       destroy: function () {
         destroyed = true;
         stopTimer();
+        stopGlide();
         clearTimeout(rz);
         window.removeEventListener('resize', onResize);
         if (band.parentNode) band.parentNode.removeChild(band);
