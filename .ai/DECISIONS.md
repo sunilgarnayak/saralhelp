@@ -848,3 +848,16 @@ Decision: celebrity stories live ONLY in categories `celebrity` (India) / `globa
 - **Deploy:** hw.v11.css + hw.v10.js on R2 (put_css/put_js, byte-verified; base = live v10.css/v9.js, NOT the stale repo copies), snippet #29 hw lines bumped only, rebuild_cache, LiteSpeed + CF purged. Repo wp/hw.js + wp/hw.css synced to the deployed bytes.
 - **Verified:** rendered click-through on /news/ (Aries), light + dark + 375, dialog contained, 0 overflow, 0 console errors. hw session: next-free = v12 css / v11 js.
 - **Status:** Live.
+## D-051 - 2026-12-20 01:30 - NVIDIA key pool fully rotated to 13 fresh owner keys
+
+- **Context:** owner supplied 13 fresh nvapi keys (old pool had 2 dead accounts: KEY_1/KEY_7). Groups 6+3+4 map 1:1 onto the existing roles (1..6 CI, 7..13 local).
+- **Decision:** replaced all NVIDIA_KEY_1..13 values in local .env (gitignored); NVIDIA_IMAGE_KEY_1..2 = fresh keys 12/13. Probe vs lightning: 13/13 OK. No code change (dynamic pool scan). CI secrets 1..6 remain owner-action (no gh auth / no GitHub token locally).
+- **Consequences:** local pipeline fully healthy; CI degraded until owner updates GitHub secrets. Key values never written to any tracked file or coordination log.
+
+## D-055 - Sign panel rebuilt on Fluent 2, superseding the night almanac (2026-12-20, supersedes D-054)
+
+- **Owner rejected D-054:** "why didnt you use microsoft fluent design system, the colours are looking off, there is no diagrams, no illustrations, looks text heavy and boring." Direction corrected: the widget rejoins the site Fluent 2 family (same foundation as every other surface, D-003/D-005).
+- **Design:** Fluent dialog anatomy - colorNeutralBackground1 surface, stroke1 border, radius 8 (XLarge), shadow16-style elevation, Segoe UI type ramp (title2 name 28/36 Semibold, caption dates, subtitle1 section heads, body text), brand accent (#0f6cbd light / #479ef5 dark, token-mapped) reserved for icons, active sector, links and the today badge; true light/dark parity via html[data-theme] remap. Diagrams/illustration: 220px solar dial with the 72-tick ring (centerpiece), six icon fact cards, six icon guidance tiles (2-col), zodiac art tile in the header. Text wall cut by a Fluent expander: the reading clamps to three lines with a "Read the full reading" toggle; the full licensed text stays in the DOM.
+- **Icons:** twelve hand-drawn 16px/1.5 line icons (one family, Fluent system style): droplet/cycle/planet/arrows/home/leaf for the fact slots, briefcase/coins/people/home/heart/plane for the guidance areas; all aria-hidden.
+- **Deploy:** hw.v12.css + hw.v11.js (put_css/put_js byte-verified), snippet #29 hw lines only, rebuild_cache, LiteSpeed + CF purged. Repo wp/hw.js + wp/hw.css synced. Verified light + dark + 375: 0 overflow, 0 console errors, expander + icons + tiles render.
+- **Status:** Live; supersedes D-054 (whose night assets remain on R2 as v11, unreferenced).

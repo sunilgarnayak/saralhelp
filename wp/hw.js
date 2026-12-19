@@ -35,6 +35,8 @@
     ['home', 'Family and home'], ['health', 'Health and routine'], ['travel', 'Travel']
   ];
 
+  var FACT_ICONS = {"Element":'<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 1.8C8 1.8 3.6 6.6 3.6 10a4.4 4.4 0 008.8 0C12.4 6.6 8 1.8 8 1.8z\"/></svg>',"Modality":'<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M13.2 8A5.2 5.2 0 1111.6 4.3\"/><path d=\"M13.4 1.6v3h-3\"/></svg>',"Ruler":'<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"8\" r=\"3.2\"/><path d=\"M1.8 9.8c1.7 1.8 4.1 2.7 6.2 2.7s4.5-.9 6.2-2.7\"/></svg>',"Polarity":'<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 1.8v12.4M5.2 4.6L8 1.8l2.8 2.8M5.2 11.4L8 14.2l2.8-2.8\"/></svg>',"House":'<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2.5 7.2L8 2.2l5.5 5M4.2 6.5v6.3h7.6V6.5\"/></svg>',"Season":'<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M13.2 2.8C7.4 2.8 3.6 6.2 3.6 12.2c5.8 0 9.6-3.4 9.6-9.4z\"/><path d=\"M3.8 12C6 8.8 9 6.2 12.6 3.4\"/></svg>'};
+  var GUIDE_ICONS = {"work":'<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"2\" y=\"5.2\" width=\"12\" height=\"8.3\" rx=\"1.5\"/><path d=\"M5.8 5V3.6A1.4 1.4 0 017.2 2.2h1.6a1.4 1.4 0 011.4 1.4V5\"/></svg>',"money":'<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"6.2\" cy=\"8\" r=\"4.4\"/><path d=\"M10.2 4.2a4.4 4.4 0 010 7.6\"/></svg>',"people":'<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"5.4\" cy=\"5.4\" r=\"2.4\"/><path d=\"M1.6 13c.5-2.4 1.9-3.8 3.8-3.8s3.3 1.4 3.8 3.8\"/><circle cx=\"11.4\" cy=\"5.4\" r=\"2.4\"/><path d=\"M11 9.2c1.7.4 2.9 1.7 3.4 3.6\"/></svg>',"home":'<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2.5 7.2L8 2.2l5.5 5M4.2 6.5v6.3h7.6V6.5\"/></svg>',"health":'<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 13.6S2.4 10 2.4 6a3 3 0 015.6-1.6A3 3 0 0113.6 6c0 4-5.6 7.6-5.6 7.6z\"/></svg>',"travel":'<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14.4 1.6L8.8 7.2M14.4 1.6l-4.2 12.8-2.4-5.6L2.2 6z\"/></svg>'};
   var CLOSE = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>';
 
   function h(tag, cls, text) {
@@ -225,6 +227,10 @@
     var facts = h('dl', 'hw-facts');
     ['Element', 'Modality', 'Ruler', 'Polarity', 'House', 'Season'].forEach(function (lab) {
       var cell = h('div', 'hw-fact');
+      var ic = h('span', 'hw-f-ic');
+      ic.innerHTML = FACT_ICONS[lab] || '';
+      ic.setAttribute('aria-hidden', 'true');
+      cell.appendChild(ic);
       var dt = h('dt', 'hw-fact-k', lab);
       var dd = h('dd', 'hw-fact-v');
       cell.appendChild(dt); cell.appendChild(dd);
@@ -239,6 +245,16 @@
     els.popTxt = h('p', 'hw-pop-txt');
     els.popTxt.setAttribute('data-state', 'wait');
     d.appendChild(els.popTxt);
+    els.popMore = h('button', 'hw-readmore', 'Read the full reading');
+    els.popMore.type = 'button';
+    els.popMore.setAttribute('aria-expanded', 'false');
+    els.popMore.hidden = true;
+    els.popMore.addEventListener('click', function () {
+      var opened = els.popTxt.classList.toggle('is-open');
+      els.popMore.setAttribute('aria-expanded', opened ? 'true' : 'false');
+      els.popMore.textContent = opened ? 'Show less' : 'Read the full reading';
+    });
+    d.appendChild(els.popMore);
 
     els.guide = h('section', 'hw-guide');
     els.guide.setAttribute('aria-labelledby', 'hwGuideT');
@@ -331,6 +347,10 @@
       var v = g[a[0]];
       if (!v || typeof v.do !== 'string' || !v.do.trim()) return;
       var row = h('div', 'hw-g-row');
+      var gi = h('span', 'hw-g-ic');
+      gi.innerHTML = GUIDE_ICONS[a[0]] || '';
+      gi.setAttribute('aria-hidden', 'true');
+      row.appendChild(gi);
       var dt = h('dt', 'hw-g-area', a[1]);
       var dd = h('dd', 'hw-g-body');
       dd.appendChild(h('p', 'hw-g-do', v.do.trim()));
@@ -350,6 +370,10 @@
       if (token !== reqToken) return;
       els.popTxt.removeAttribute('data-state');
       els.popTxt.textContent = r.text;
+      els.popTxt.classList.remove('is-open');
+      els.popMore.hidden = r.text.length <= 260;
+      els.popMore.setAttribute('aria-expanded', 'false');
+      els.popMore.textContent = 'Read the full reading';
       var when = prettyTime(r.updated);
       els.popFoot.textContent = 'Daily reading for ' + prettyDate(r.date) + (when ? ', refreshed ' + when : '') +
         ' \u00b7 source: licensed daily horoscope feed';
