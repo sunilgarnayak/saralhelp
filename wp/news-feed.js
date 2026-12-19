@@ -465,9 +465,11 @@
   var reelPointer = null, reelMoved = false, reelPaused = false, reelLastX = 0, reelLastT = 0;
   var reelReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function reelList() {   // celeb and film desks only, newest first, one entry per story
+    var intl = !!(window.shRegionNav && window.shRegionNav.current() === 'International');
+    var desk = intl ? 'culture-entertainment' : 'entertainment';   // India reel: India entertainment; International: culture-entertainment
     var seen = {}, out = [];
     items.forEach(function (st) {
-      if (st.cats.indexOf('entertainment') < 0 && st.cats.indexOf('culture-entertainment') < 0) return;
+      if (st.cats.indexOf(desk) < 0) return;
       if (seen[st.id]) return;
       seen[st.id] = 1;
       out.push(st);
@@ -732,6 +734,15 @@
       reelVisible = true;
     }
     if (reelReduced) reelSettle(); else reelRun();
+  }
+  function reelRebuild() {   // region switch: tear the reel down completely so no state or dot survives from the other region
+    if (reelRaf !== null) { cancelAnimationFrame(reelRaf); reelRaf = null; }
+    if (reelTop && reelTop.parentNode) reelTop.parentNode.removeChild(reelTop);
+    reelBox = reelTop = reelStage = reelCap = reelCtl = reelPrev = reelDots = reelNext = null;
+    reelCards = []; reelArts = []; reelItems = []; reelDotEls = [];
+    reelCur = -1; reelTarget = reelRendered = reelMomentum = reelSpringVel = 0;
+    reelCycle = 0; reelIdleUntil = 0; reelVisible = false; reelPointer = null;
+    buildReel();
   }
   var reelRz = 0;
   window.addEventListener('resize', function () {
@@ -1157,7 +1168,7 @@
     var cards = [];
     chips.forEach(function (c) {
       if (c.slug === 'top-stories') return;
-      if (c.slug === 'sports' || c.slug === 'global-sports') return;   // the sports band owns sports on the landing view
+      if (c.slug === 'sports' || c.slug === 'global-sports' || c.slug === 'india-civic') return;   // sports band owns sports; India & Civic is the India bar's own top view
       var list = filtered(c.slug);
       if (list.length) cards.push(railCard(c, list));
     });
@@ -1287,6 +1298,7 @@
   var routing = false;
   document.addEventListener('sh-region', function () {
     collectChips();
+    if (location.pathname === '/news/') reelRebuild();   // the reel follows the region's own entertainment desk
     if (routing) return;   // hashRoute() paints the linked category itself
     if (!chips.some(function (c) { return c.slug === curCat; })) { curCat = chips[0].slug; curPage = 1; navMode = 'push'; }
     syncChips();
@@ -1323,7 +1335,7 @@
 
   // ---------- boot ----------
   todayKey = keyOf(wallIST());
-  function boot() { hashRoute(); syncChips(); buildReel(); buildSports(); buildHoro(); render(); }
+  function boot() { hashRoute(); syncChips(); if (location.pathname === '/news/') buildReel(); buildSports(); buildHoro(); render(); }
   load().then(boot).catch(function () {
     sample = true;
     items = buildDemo();
