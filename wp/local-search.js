@@ -33,23 +33,31 @@
     });
     sync();
 
-    /* 2. watchdog */
+    /* 2. watchdog - heal FIRST (appendChild), cleanup after: the orphan state this fixes is
+       "wrap inside a lift host that was itself removed", so any DOM cleanup can throw
+       (parentNode null on a detached tree) and must never prevent the re-insert. */
     function restore() {
-      var host = wrap.closest('.sh-search-lift');
-      if (host) host.parentNode.removeChild(host);
-      var veil = document.querySelector('.sh-search-veil');
-      if (veil) veil.parentNode.removeChild(veil);
-      document.documentElement.classList.remove('sh-search-lift');
-      document.documentElement.style.removeProperty('--sh-sr-cx');
+      var v2top = document.querySelector('.sh-local-masthead .v2-top');
+      if (!v2top) return;
+      try { v2top.appendChild(wrap); } catch (e) { return; }
       wrap.classList.remove('open');
-      var v2 = document.querySelector('.sh-local-masthead .v2-top');
-      if (v2) v2.appendChild(wrap);
+      wrap.classList.remove('has-val');
+      try {
+        var host = wrap.closest('.sh-search-lift');
+        if (host && host.parentNode) host.parentNode.removeChild(host);
+        var veil = document.querySelector('.sh-search-veil');
+        if (veil && veil.parentNode) veil.parentNode.removeChild(veil);
+        document.documentElement.classList.remove('sh-search-lift');
+        document.documentElement.style.removeProperty('--sh-sr-cx');
+      } catch (e) { /* cleanup is best-effort; the bar is already back */ }
     }
     setInterval(function () {
-      if (!wrap.isConnected) { restore(); return; }
-      var inMast = wrap.closest('.sh-masthead:not(.sh-search-lift)');
-      var lifted = wrap.closest('.sh-search-lift');
-      if (!inMast && !lifted) restore();
+      try {
+        if (!wrap.isConnected) { restore(); return; }
+        var inMast = wrap.closest('.sh-masthead:not(.sh-search-lift)');
+        var lifted = wrap.closest('.sh-search-lift');
+        if (!inMast && !lifted) restore();
+      } catch (e) { /* never let one tick kill the watchdog */ }
     }, 800);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

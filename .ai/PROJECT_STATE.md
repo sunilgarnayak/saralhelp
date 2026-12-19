@@ -179,3 +179,6 @@ Owner request: replicate the news page exactly on the four pillars. Done and liv
 ## 2026-12-20 - /local/ identity live (D-052)
 /local/ = news-page layout with Local identity: Earth photos (day=light, night=dark) as plate art, widgets row + dots hidden, hero "Help, close to home. / near you, right away.", search placeholder "Enter pincode or place". Assets `local-masthead.v6.css` + `local-earth-{day,night}.v1.webp` on R2 (page-level, no snippet change). Hero/search ids are `loc*` on purpose (news-masthead.js would overwrite news copy). /finance/ /schemes/ /education/ remain exact news replicas. Verified 1440/375 light+dark, 0 overflow, 0 console errors.
 - 2026-12-20 ~02:45: news-feed.v39.js live (753fa34): india-civic rail skip, region-aware reel (reelRebuild on sh-region), reel only on /news/. REST-verified both regions; /local/ + /finance/ reel-free. means D-053 must rebase + take v40.js.
+
+## 2026-12-20 - search vanish fixed at root (D-052d)
+Search bar disappearance (owner hit it twice) fixed at BOTH layers: local-search.v3.js watchdog heals-first (crash-proof), and liquid-glass.v20.js (snippet #29) guards liftSearch/dropSearch sitewide so the bar can never be orphaned. Full-frame photo plate (v8 aspect-ratio) + search v3 verified on /local/ light+dark; /news/ + /finance/ regression-checked on v20. liquid-glass owner to fold guards into next bump.

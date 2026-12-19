@@ -794,3 +794,9 @@ Decision: `.ai/DEPLOY-PROTOCOL.md` is the binding deploy/coordination procedure 
 - **Fix:** `local-search.v2.js` watchdog - every 800ms, if `locSrWrap` is disconnected, or in neither the masthead nor a live `.sh-search-lift` host, restore it into `.v2-top`, remove stuck `.sh-search-veil`/`sh-search-lift` classes, close the panel. Deterministic proof: manual detach -> restored <1.4s. Six rapid cycles + suggestion-click+Back + clear clicks: always present, 0 console errors.
 - **Scope:** /local/ page only. The liquid-glass session should still harden liftSearch/dropSearch for other pages (flagged in COORDINATION).
 - **Status:** Live (v2).
+## D-052d - Vanish fixed at both layers: crash-proof watchdog (v3) + guarded lift restore (liquid-glass v20) (2026-12-20)
+
+- **Owner:** "SEE AGAIN IT VANISHED IN LITE THEME" - the v2 watchdog failed because its restore crashed before healing: when the wrap sat inside a lift host that had itself been removed from the document, `host.parentNode.removeChild(host)` threw on null parentNode, so the re-insert never ran.
+- **local-search.v3.js:** restore now appendChilds the wrap into `.v2-top` FIRST, then best-effort cleanup in try/catch; every watchdog tick is try/catch-wrapped. Proof: manual reproduction of the exact crash aftermath (wrap in detached host) heals in <1.4s, 0 errors.
+- **liquid-glass.v20.js (root cause, sitewide):** liftSearch gains a `!srWrap.parentNode` guard (the Dec-19 reported crash); dropSearch only re-inserts via an attached holder, else falls back to the masthead `.v2-top` - the bar can no longer be orphaned on any page. Verified /news/ + /finance/ render, shrink, search, 0 console errors; local-search v3 not needed there (nm10/travel own their bars) but harmless.
+- **Status:** Live. liquid-glass owner asked to fold the guards into their working copy (COORDINATION).
