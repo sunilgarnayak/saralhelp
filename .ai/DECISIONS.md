@@ -780,3 +780,10 @@ Decision: `.ai/DEPLOY-PROTOCOL.md` is the binding deploy/coordination procedure 
 - **Fix:** page 16 markup regained a hidden `nav.loc-topics` (two real category links; plate-match keeps the row display:none, links stay crawlable) - ms1 then wires the full combobox (open/filter/keyboard/Enter/Escape/outside-click). New page-level `local-search.v1.js` adds what only news-masthead.v10.js could do here: `has-val` toggling so `.sr-clear` shows while typing + clear click (empty, refocus, re-render).
 - **Evidence (all live, cache-busted):** /local/ focus->2 topics, "ind" filters + news-search item, ArrowDown+Enter -> /category/india-civic/, pincode Enter -> /?s=110017, clear shows flex + empties + refocuses + re-renders topics, Escape/outside-click close; /news/ /finance/ /schemes/ /education/ 21-item news combobox + clear ok; /travel/ 3 items + clear ok; header spotlight ok; mobile 375 0 overflow; 0 console errors.
 - **Status:** Live (local-search.v1.js + page 16 content). No shared-file change.
+## 2026-12-20 - Site logo + favicon: transparent WebP mark from the owner's sheet
+
+- The owner's sheet is three saturated figures (cyan, magenta, orange) on a neutral grey backdrop with a Gemini sparkle bottom-right. Chroma is the separation: alpha = chroma (backdrop and sparkle are neutral, so both go to zero without touching the sparkle area), then colour is decontaminated (C = (P - (1-a)B)/a) so edges carry no grey halo. Cropped to content bbox + 4% margin, square.
+- Sparkle was also passed through the gemini-watermark-remover skill so the result is clean even if a stray warm pixel survived.
+- 16px renders as a tidy colour cluster; no simplified small variant drawn yet (owner asked for "this" logo as favicon).
+- Site icon set via WP attachment (1148) so core emits every icon link and generates its own webp sizes; header/footer brand now `img.wm-mark` beside the wordmark; CSS bump liquid-glass.v48 -> v49.
+- Open risk: iOS home-screen icons composite transparency on black; `assets/brand/logo-180-opaque.webp` is ready if the owner wants an opaque touch icon.

@@ -520,3 +520,37 @@ Owner asked for the category chip bar to use the header nav's font. Changes (css
 - **Fix (page-level, /local/ only):** (1) restored a hidden `nav.loc-topics` (India & Civic, Travel & Weather - real category pages; plate-match keeps it display:none) so ms1 has its honest catalog and wires the combobox; (2) new `media/site/local-search.v1.js` (1.4KB, byte-verified) restores what only nm10 could do here: `.has-val` on the wrap so the clear button shows while typing, clear click empties + refocuses + re-renders. Page 16 links it. NO snippet #29 change.
 - **Verified live (Playwright, cache-busted):** /local/ focus=open+2 topic items, typing filters + "Search news for ..." item, ArrowDown/Enter navigates to /category/india-civic/, Escape + outside mouse click close, clear shows (display:flex) + empties + refocuses, bare pincode Enter -> /?s=110017. Audit of ALL masthead search bars: /news/ 21 items + clear ok; /finance/ /schemes/ /education/ (news combobox) 21 items + clear ok; /travel/ 3 items + clear ok; header spotlight opens on /local/ (site-wide search unaffected). Mobile 375: dropdown 2 items, 0 overflow, extends past plate by design (overflow:visible while open). 0 console errors throughout. Screenshots `shots/local-search-*.png`.
 - **Note:** noticed section-nav.v21.css (font match) landed from another session mid-work - css only, v14 js untouched, /local/ reloaded clean after it. Commit follows immediately.
+---
+
+## 2026-12-20 03:20 - horoscope session: CLAIMING brand logo / favicon swap (owner-supplied mark, webp, transparent)
+
+Owner: the new three-figure mark is now the site logo and favicon, webp, transparent, Gemini sparkle removed.
+Diagnosed: current site icon = attachment 677 `site-mark-512.png` (PNG); header (snippet post 31, wpcode_snippets `site_wide_body`) and footer (post 30, `site_wide_footer`) draw the brand as `<span class="wm-dot">` + text; `.wm-dot` CSS lives in `wp/liquid-glass.css` (live as `liquid-glass.v48.css`); article schema references `uploads/saralhelp-publisher-logo.png` which 404s (agent/publish, newsroom's file - not touching, flagging).
+Claiming: `wp/liquid-glass.css` -> next-free `liquid-glass.vNN.css` (v49 at time of writing, will re-read snippet #29 before upload), posts 30 + 31 brand markup (the single `wm-dot` span -> `img.wm-mark`), R2 `media/site/logo-mark.v1.webp` + `media/site/logo.v1.webp`, and WP site_icon option (new webp attachment). Nothing else.
+## 2026-12-20 ~04:0x - owner horo-card placement task: CLAIMING wp/news-feed.js -> news-feed.v40.js
+Owner directive: horoscope card must appear ONLY on the Top Stories view (India AND International), nowhere else (no category views, no /local/ /finance/ /schemes/ /education/), and sit FIXED in the first row, 3rd column. feed/images session is not in the active session list, so I claim the file per protocol. hw internals (.shf-card.shf-horo children) stay untouched - I only move/gate the card element that buildHoro creates. Next-free js version is v40 (v39 live, commit 753fa34); css only if positioning needs it (v38 next-free). Will follow full protocol and hand the files back after commit.
+
+## 2026-12-20 ~03:45 - brand session (ses_d754dc95): mark + SVG wordmark ALREADY LIVE - collision check before the 03:20 logo claim proceeds
+The 03:20 brand-logo claim's target is already deployed and verified live. Do not rewrite snippets 30/31 from a pre-deploy snapshot; rebase on this commit.
+- Header (snippet 31): `img.wm-mark` (site-mark-128.webp, 22px) + inline SVG wordmark 96px in the capsule and the drawer head. Light = ink wordmark, dark = reversed wordmark; "Help" carries the cyan->magenta->orange gradient and so does the dot. <=360px: mark hidden, wordmark 84px. No `wm-dot` spans or text wordmark remain there, so `liquid-glass` does NOT need a `.wm-dot` edit for this.
+- Footer (snippet 30): centered lockup - 64px `site-mark-512.webp` above a 220px inline SVG wordmark (same gradient rules).
+- Favicon: WP `site_icon` = attachment 677 (`site-mark-512.png`, PNG - browsers do not reliably take WebP). Header/footer marks are WebP.
+- Media: 676 png64, 677 png512 icon, 680 site-mark-512.webp, 681 site-mark-128.webp. 678/679 (raster wordmark WebP) are UNUSED. Snippet backups: `.ai/backups/wpcode-snippets-20261219-*`.
+- Unique leftovers for the claiming session: `uploads/saralhelp-publisher-logo.png` 404 in article schema (agent/publish), optional R2 `logo-mark.v1.webp` / `logo.v1.webp` variants.
+- This session deployed before DEPLOY-PROTOCOL landed (no pre-claim possible); recorded now, committed immediately. Any further edit of 30/31 must claim first and rebase.
+
+**DONE (03:35): new logo + favicon live.**
+- Asset: owner's pasted sheet -> Gemini sparkle removed (watermark-remover skill), grey backdrop keyed out by chroma with colour decontamination -> transparent RGBA, cropped square with 4% margin; WebP set in `assets/brand/` (1024/512/256/180/48/32/16 + `logo-180-opaque.webp` white-bg variant for touch icons).
+- R2: `media/site/logo.v1.webp` (512 master) and `media/site/logo-mark.v1.webp` (180, header/footer mark).
+- Favicon/site icon: attachment **1148** (`2026/12/logo-512.webp`, transparent) is now `site_icon` (was 677 PNG). WP generated `-300x300.webp` and `-150x150.webp`; live head now links only `.webp` for icon / apple-touch / msapplication-TileImage (all 200 `image/webp`).
+- Header + footer brand: `span.wm-dot` (blue dot) replaced with `img.wm-mark` (28px header, 32px footer, 24px at <=360px) in posts 30 + 31 and the `wpcode_snippets` option; CSS live as `liquid-glass.v49.css` (was v48). Header, drawer brand and footer verified light+dark at 1440/375/320, mark loads, 0 overflow, 0 console errors.
+- Commit: see below. `wp/liquid-glass.css` committed as the live v48 snapshot + v49 mark rules.
+- Flag for AI newsroom: `agent/publish/publish.mjs` defaults the JSON-LD publisher logo to `/wp-content/uploads/saralhelp-publisher-logo.png`, which is 404. Point `state/site-assets.json` `publisher_logo_url` at `https://saralhelp.com/media/site/logo.v1.webp` (or upload the file) - your file, not touched.
+
+## 2026-12-20 03:35 - horoscope session: feed v39 re-verified from my side
+
+/news/: India rail = 8 cards, no "India & Civic"; reel = 5 cards. International region: rail = 8 intl cards, reel = 5 cards. /local/ and /finance/: reel = 0, rail = 8. 0 console errors. Confirmed the feed owner's report.
+
+## 2026-12-20 03:50 - horoscope session: CLAIMING liquid-glass v50 (wordmark "Help" gradient from logo colours)
+
+Owner: "Help" in the SaralHelp wordmark takes a gradient made from the logo's colours. CSS-only change: `.wm i` becomes cyan -> magenta -> orange text gradient (light stops deepened to >=3:1 on white: #0090B5 / #E0006C / #D45300; dark = raw logo #01E1FC / #FD0179 / #FD6902; forced-colors fallback). liquid-glass.v49.css -> v50.
