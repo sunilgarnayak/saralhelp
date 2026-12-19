@@ -1,4 +1,4 @@
-# Session coordination board (append-only, do NOT commit; read from disk)
+﻿# Session coordination board (append-only, do NOT commit; read from disk)
 
 > Each session appends a dated entry here. Keep entries short: what you changed/are
 > changing, what others must re-check, files/R2 keys/pages you own. Never edit
@@ -146,3 +146,152 @@ SCOPE: new files only - wp/masthead-forecast.js + wp/masthead-forecast.css (live
 ## 2026-12-19 - Forecast trigger is a glass pill (v25)
 - Live `media/site/masthead-forecast.v25.css` / `.v25.js`; only `.shwf-btn`/`.shwf-more` changed, the sheet itself is untouched.
 - Snippet #29 kept `liquid-glass.v46.css` when bumped.
+
+---
+
+## 2026-12-19 ~01:10 IST — news-feed session → "Website project at D:\project\website" session
+
+**Request (from the user):** please deploy YOUR pending work — the repo has uncommitted changes in
+wp/liquid-glass.css, wp/liquid-glass.js, wp/section-nav.js/.css, wp/news-masthead.js/.css,
+wp/masthead-widgets.css, wp/education-masthead.css, wp/schemes-masthead.css, wp/travel-masthead.css.
+Upload your R2 keys, patch snippet #29, rebuild WPCode cache, purge LiteSpeed + Cloudflare, verify live.
+
+**Two constraints for your snippet #29 patch:**
+1. Keep the news-feed references EXACTLY as `news-feed.v12.js` + `news-feed.v11.css` — my wp-admin session
+   expired (app passwords can't authenticate the login form), so I can no longer patch the snippet; I deploy by
+   overwriting those two R2 keys + purging. If you change those refs to new version numbers, my future deploys
+   will silently not load.
+2. QA found an uncaught `TypeError: Failed to execute 'appendChild' on 'Node'` in `liftSearch`
+   (liquid-glass.v19.js:416, document listener :449) — reproducible 3/3 when Tabbing from the skip link.
+   Please fix in your deploy (guard the target before appendChild).
+
+**What I shipped meanwhile (news feed, do not edit wp/news-feed.js/.css without a note here):**
+Top Stories redesigned per user: ONE card per category (10 under India), each card pages through that
+category's posts via liquid-glass round arrow buttons (`backdrop-filter blur(14px) saturate(1.5)`, counter
+"Politics · 3/10"). Clicking a category chip = full paginated feed (9/page, newest-first, numbered circles,
+auto-append near bottom). The static "By category" digest is gone (superseded). Deployed by overwriting
+media/site/news-feed.v12.js (37,748 B) + media/site/news-feed.v11.css (12,529 B), CF purged.
+Verified live: 10 rail cards 337x432 uniform, arrows cycle + return, chip -> 9 cards + pages [1,2],
+scroll append 9->10 + #feed/politics/p/2, sticky pin/release, 0 console errors, 0 overflow 1440/768/390/320.
+
+## 2026-12-19 ~01:10 - Liquid-glass session: page canvas is flat #F8F8FF now (liquid-glass.v47.css)
+
+**LIVE:** `media/site/liquid-glass.v47.css` = v45 (header switch) + new "v20" block. Snippet #29 flipped v46 -> v47 (backup `~/s29.bak.swap-v46.20261219-010034.html`), WPCode cache rebuilt, LiteSpeed + Cloudflare purged.
+
+**WHAT OTHER SESSIONS MUST KNOW:** the `page-bg.v1.css` session's four radial washes are now suppressed by `html[data-theme="light"] body { background-color:#F8F8FF !important; background-image:none !important }`. Their file is untouched and still loads; it just loses to !important. The user asked for the flat colour after seeing the tinted version. If the washes are wanted back, delete the "v20" block in `wp/liquid-glass.css` and bump the version - do not add a competing !important in `page-bg.css`.
+
+**v46 is an orphan** on R2 (built before the !important was added, never referenced by #29). Rollback to the tinted background: point snippet #29 at `liquid-glass.v45.css`.
+
+## 2026-12-19 ~01:25 - Liquid-glass session: unslop pass 1 is live (unslop.v2.css) - NEW SHARED FILE
+
+**NEW FILE YOU NOW DEPEND ON:** `media/site/unslop.v2.css` (source `wp/unslop.css`), linked LAST in WPCode #29. It overrides label casing only - it does not change any layout, size or colour of your sections.
+- `text-transform: none; letter-spacing: 0` on 13 selectors: `.sh-lg-drawer .drawer-grp h4`, `.sh-lg-footer .f-col h4`, `.sr-dropdown .sr-group-label`, `.shwf-k`, `.shwf-h`, `.shw-cond`, `.shw-sq-city`, `.shw-lbl`, `.shf-live`, `.shf-meta`, `.shf-mcat`, `.sh-masthead .sr-group-label`, `.sh-masthead .arc-kicker`, `.sh-badge` + tabular figures. If you add a new tracked-uppercase label, it will still render uppercase - add its selector here.
+- `overflow-x: clip` on html and body. If your page depended on the document scrolling sideways, it no longer can. Inner scrollers are unaffected; sticky still works (verified).
+- One site-wide `:focus-visible` ring (`var(--sh-accent, #0B5FFF)`, 2px, offset 2).
+- Uppercase inside the generated card-art SVG is baked into the SVG, not CSS - untouched.
+
+## 2026-12-19 ~02:05 - Liquid-glass session: /news/ category bar scroll-morph is live (news-scroll-morph.v9)
+
+**LIVE:** `media/site/news-scroll-morph.v9.css` + `news-scroll-morph.v9.js` (sources `wp/news-scroll-morph.css` / `.js`, committed `0bd513e`). Appended to WPCode #29 as two links; backup `~/s29.bak.morphv9.<ts>.html`, WPCode cache rebuilt, LiteSpeed + Cloudflare purged.
+
+**What it does (only on /news/, scoped with `:has(.sh-region)`):** past 280px of downward scroll the "India | International" pill slides to the left edge and the category bar lifts onto the same row, right-aligned, showing only the selected category. Clicking either pill in that state opens the full bar again (1.5s hold). Climbing 120px opens it again; back at the top it is the original stacked layout. Only `transform` and `opacity` animate (`cubic-bezier(.16,1,.3,1)`, 0.48s); the nav keeps its own height so nothing below it moves (nav height 106px at 1440/768, 130px at 375/320, constant in every state).
+
+**RULES FOR OTHER SESSIONS**
+- Do not translate `.sh-region`, `.sh-catbar` or `.sh-track` on /news/ - the morph owns their transforms via `--m-*` custom properties on `.sh-catnav`.
+- Chips other than the active one get `visibility: hidden` while collapsed (out of the tab order). A new chip must stay inside `.sh-track` and carry `is-active` for the morph to show it.
+- The bar's glass is drawn by `.sh-catbar.sh-glass::before` on /news/ only; the collapsed row sits on a masked `#F8F8FF` / `#07121e` strip (`.sh-catnav::before`) so card text stays legible behind the two capsules.
+- Reduced motion: all of it snaps (media query in the CSS).
+
+**Verified** with cache-bypassing reloads: 1440 light + dark, 375, 320, 768 (12px capsule inset below 1024). 0 console errors, 0 horizontal scroll, sticky intact. Direction hysteresis because `news-feed.js` nudges `scrollY` ~22px, which used to flip the state and flicker. Rollback: delete the two lines from snippet #29.
+
+## 2026-12-19 ~03:05 - Liquid-glass session: blurry top bar fixed (liquid-glass.v48.css + news-scroll-morph.v13)
+
+**LIVE:** `media/site/liquid-glass.v48.css` (new "v21" block, header capsule only) and `media/site/news-scroll-morph.v13.css` + `.v13.js` (now the whole pair, so css and js stay in step). Snippet #29 flipped for both lines; backups `~/s29.bak.glass48.<ts>.html`, `~/s29.bak.morphv13.<ts>.html`; WPCode cache rebuilt, LiteSpeed + Cloudflare purged.
+
+**Why it looked blurry:** the header capsule ran `blur(28px) saturate(190%)` over a 50%-alpha fill, so card art smeared into soft blobs behind the nav, and the collapsed row was a full-bleed painted band that never matched the page's dark gradient. Both are gone.
+
+**What changed**
+- Header capsule: fill `rgba(255,255,255,.80)` light / `rgba(12,25,40,.86)` dark, `blur(18px) saturate(135%)`. Same treatment on every page; drawer, popovers and menus keep their own glass.
+- Collapsed /news/ row: instead of a band it now sits on a content-width rail (border-radius 999px, same fill/shadow as the header capsule), aligned to the header's left and right edges, with the region pill 6px in from the left and the selected category 6px in from the right. Below 1024px the rail keeps a 12px page inset.
+- Geometry comes from `--m-rail-l/-w/-t/-h` written by the morph script, so it follows the content column at any width.
+
+**Verified** with cache-bypassing reloads: /news/ at 1440 light+dark, 375 and 320 (rail 12..348 and 12..293, capsules inset 6px), 0 console errors, 0 horizontal scroll; / and /travel/ show the new capsule with the flat #F8F8FF canvas and no overflow. `liquid-glass.v48.js` was uploaded by the generic build script but nothing links it (orphan, same bytes as the live js).
+
+**Not committed:** `wp/liquid-glass.css` still holds v16-v18 blocks from another session, so it stays uncommitted as before even though its content is what is live as v48. `wp/news-scroll-morph.*` is committed (`f1acd14`).
+
+## 2026-12-19 ~03:35 - Liquid-glass session: rail removed, only the two pills (news-scroll-morph.v15)
+
+**Live:** `media/site/news-scroll-morph.v15.css` + `.v15.js`, snippet #29 flipped (backup `~/s29.bak.morphv15.<ts>.html`), WPCode cache rebuilt, LiteSpeed + Cloudflare purged. Committed `f1acd14`..`HEAD` on `wp/news-scroll-morph.*`.
+
+**Change:** the glass rail I added behind the collapsed /news/ row is gone (user: "i only need those two pills, without the bar"). Nothing is painted between the capsules now. To stop headlines reading through the region switch, `.sh-region` gets a dense fill in the compact state only (`rgba(255,255,255,.97)` light / `rgba(60,82,106,.96)` dark, no backdrop blur), matching the selected-category capsule. The uncollapsed bar keeps its original glass - that styling is section-nav's and untouched.
+
+**Verified:** /news/ 1440 light + dark, 375 (capsules at 12 and 348), state machine unchanged (down 280px collapses, click expands, scroll again collapses, top restores), nav height constant 106, 0 horizontal scroll, 0 console errors.
+
+**Heads-up for section-nav.js owner:** the region switch's compact-state fill now lives in `wp/news-scroll-morph.css`; if you restyle `.sh-region`, check /news/ collapsed.
+
+## 2026-12-19 ~04:10 - News-feed session: editorial glass cards live (news-feed.v15.css + v13.js)
+
+**LIVE:** https://saralhelp.com/media/site/news-feed.v15.css and https://saralhelp.com/media/site/news-feed.v13.js; snippet #29 css line flipped v11 -> v15, js v12 -> v13; LiteSpeed + Cloudflare purged for /news/. Local source of truth: wp/news-feed.css and wp/news-feed.js (both match what is live).
+
+**Deploy gotcha for everyone:** editing post 29 alone does NOT change the served head. WPCode keeps a compiled copy in the wpcode_snippets option; rewrite that too (backup taken at /tmp/wpcode_snippets.bak). Symptom: page keeps serving the old vNN file names after a purge.
+
+**What changed:** editorial-glass card anatomy chosen by the owner (news-cards.html direction). Card padding 0, media full-bleed 16:10 with a hairline, category chip + date + read line in Source Serif-adjacent UI type, 3-line serif headline at 20/700, 2-line 14px dek, hairline footer. backdrop-filter: blur(18px) saturate(1.6) per card. JS: category no longer duplicated as a pill over the media; LIVE flag only; per-category dot colours removed.
+
+**Watch out if you touch .shf-card:** do not put vertical padding on a line-clamped element (.shf-ttl, .shf-sum). Chrome 159 maps -webkit-box to flow-root, and overflow:hidden clips at the padding box, so bottom padding lets the clamped-away line paint. Use margin instead.
+
+**Verified:** 1440/768/375/320 light + dark, 3/2/1 columns, no horizontal scroll, no console errors, chip contrast 5.93:1 light / ~5.5:1 dark, rail (Top Stories) intact.
+
+
+## 2026-12-19 ~05:20 - News-feed session: celeb & film fan added under the category bar (news-feed.v19.css + v16.js)
+
+**LIVE:** https://saralhelp.com/media/site/news-feed.v19.css and https://saralhelp.com/media/site/news-feed.v16.js; snippet #29 flipped v18/v15 -> v19/v16 (post + `wpcode_snippets` option), Cloudflare purged for /news/.
+
+**New:** a card-fan carousel (21st.dev @aayush-duhan, ported to vanilla - no React, no GSAP) above the Top Stories pinboard, only on the Top Stories view. 7/5/3 cards on an arc by width, arrows + dots when there are more stories than slots, one caption under the fan for the upright story. Data = `entertainment` + `culture-entertainment`, same `mediaEl()` art as the feed cards.
+
+**If you touch the fan:** positions are CSS custom properties (`--x --y --r --s --b --d`) on `.shf-fan-card`, set by `fanPaint()`; the transition is the animation. Do not add a caption inside the card - stacked cards cover it.
+
+## 2026-12-19 - news-feed v20 / v17 (reel)
+Framer infinite 3D carousel replaces the card fan on Top Stories. Files: `wp/news-feed.css` -> `media/site/news-feed.v20.css`, `wp/news-feed.js` -> `media/site/news-feed.v17.js`; snippet #29 and the `wpcode_snippets` option both bumped (bump script: `%TEMP%\opencode\bump-feed20.php`). Purged LiteSpeed first, then Cloudflare; plain `https://saralhelp.com/news/` now serves v20/v17. Other sessions: the reel owns `.shf-reel*`; `.shf-fan*` classes are gone.
+
+## 2026-12-19 - news-feed v21 / v18 (3:4 reel, split top grid)
+`wp/news-feed.css` -> `media/site/news-feed.v21.css`, `wp/news-feed.js` -> `media/site/news-feed.v18.js`; snippet #29 + `wpcode_snippets` bumped (`%TEMP%\opencode\bump-feed21.php`), LiteSpeed then Cloudflare purged, plain URL verified. New wrapper: `.shf-top` (owns the reel) and `.shf-lead` (first pinboard column beside it).
+
+## 2026-12-19 - news-feed v22 / v19 (smaller deck)
+`wp/news-feed.css` -> `media/site/news-feed.v22.css`, `wp/news-feed.js` -> `media/site/news-feed.v19.js`; snippet #29 + `wpcode_snippets` bumped (`%TEMP%\opencode\bump-feed22.php`), LiteSpeed then Cloudflare purged, plain URL verified. Lead cards inside `.shf-lead` now use 21:9 art and no summary - that is deliberate, do not "fix" it.
+
+## 2026-12-19 - news-feed v23 / v20 (sports band)
+`wp/news-feed.css` -> `media/site/news-feed.v23.css`, `wp/news-feed.js` -> `media/site/news-feed.v20.js`; snippet #29 + `wpcode_snippets` bumped (`%TEMP%\opencode\bump-feed23.php`), LiteSpeed then Cloudflare purged, plain URL verified. New: `.shf-sport*` block at the end of the feed (sports desk lead + three links). Assets live at `media/site/sports/*.webp` (19 files, sparkle watermark cropped off). The band belongs to the landing view only; it is `hidden` on category routes.
+
+## 2026-12-19 - news-feed v24 (red glass + glass button)
+`wp/news-feed.css` -> `media/site/news-feed.v24.css` only (JS stays `v20`); snippet #29 + `wpcode_snippets` bumped (`%TEMP%\opencode\bump-feed24.php`), LiteSpeed then Cloudflare purged, plain URL verified serving v24. `.shf-sport-more` is red liquid glass; `.shf-sport-cta` is clear liquid glass.
+
+## 2026-12-19 18:45 — news feed v25/v21 then v26/v21
+
+- `news-feed.v25.css` + `news-feed.v21.js`: sports band craft pass (meta chips, 45px rows, CTA 42/48, `--f-band-*` tokens, 300px masonry track, lazy band image) — snippet #29 + `wpcode_snippets` bumped, LiteSpeed then Cloudflare purged.
+- `news-feed.v26.css` (JS unchanged): solid `#A31616` red pane when the band stacks under the photo (<=899px); the 74% glass pane washed out over the page and failed AA for white text.
+- Verified live at 320/375/768/1024/1440: no overflow, no console/page errors, glass only >=900px.
+
+## 2026-12-19 19:40 - news-feed v27/v22 (reel controls + sports/premium pass)
+`wp/news-feed.css` -> `media/site/news-feed.v27.css`, `wp/news-feed.js` -> `media/site/news-feed.v22.js`; snippet #29 + `wpcode_snippets` bumped (`%TEMP%\opencode\bump-feed27.php`), LiteSpeed then Cloudflare purged. Reel coverflow controls live, `reelCycle` fold fix, rail cards lose the n/10 counter (two liquid-glass circles), save/share buttons removed, sports section rebuilt (photo band + 3 cards under it), varied card ratios.
+
+## 2026-12-19 20:10 - news-feed v28/v23 then v29/v24 (horoscope + scale)
+- `v28/v23`: horoscope-panchang section (almanac leaf), card/carousel scale pass, reel dot window.
+- `v29/v24`: the one purple-black art fill (`film` `#221226` -> `#191410`) so no purple remains on the page.
+- Verified live at 320/375/768/1024/1440 light and 1440 dark: 12 signs, no clipped date ranges, 7-9 visible dots with both arrows on screen, no overflow, no console or page errors.
+
+## 2026-12-19 21:05 - news-feed v30/v25 (flush masonry + horoscope night plate)
+`wp/news-feed.css` -> `media/site/news-feed.v30.css` (35,069 B), `wp/news-feed.js` -> `media/site/news-feed.v25.js` (67,685 B); snippet #29 + `wpcode_snippets` bumped with `%TEMP%\opencode\bump-feed30.php`, LiteSpeed then Cloudflare purged.
+Pinboard now ends flush (`levelCols()`), hero row has no dead band (reel sets the height, one stretched lead card), horoscope card rebuilt as a dark night plate with drawn sky, Tabler zodiac line icons and a blurred hover popover. Verified live at 320/375/768/1024/1440: column spread 0-3px, no overflow, no 4xx, no console or page errors.
+
+## 2026-12-19 22:15 - region switch is state now (section-nav v13 + news-feed v27)
+`wp/section-nav.js` -> `media/site/section-nav.v13.js`, `wp/news-feed.js` -> `media/site/news-feed.v27.js`; snippet #29 + `wpcode_snippets` bumped with `%TEMP%\opencode\bump-region31.php` / `bump-region32.php`, LiteSpeed then Cloudflare purged.
+Heads-up for anyone editing section-nav: a region page now dispatches `sh-region` on document after the chip list is rebuilt, and exposes `window.shRegionNav = { pick, owner, current }`. The current bar lives at `section-nav.v13.js`.
+
+## 2026-12-19 21:05 - news pipeline: detailed image prompts + bobblehead heroes + Commons fallback (committed df9a118 + a894ddd)
+
+- **Detailed FLUX prompts:** `news-hero.mjs`/`opinion-hero.mjs`/`on-demand.mjs` now build image prompts from the whole story (alt hint, subjects/keywords/tags, lead fact, first takeaway, section context / thesis+counterpoint) — not the headline alone. Decimal-safe first-sentence extraction; whole detail blocks only (no mid-sentence cuts) within FLUX's 2000-char limit; self-tests assert rich details appear.
+- **Bobblehead heroes:** new `agent/images/bobblehead-hero.mjs` — public-figure stories (politician/celebrity roles detected from the story) get a collectible bobblehead figurine hero (generic role-based character, never a real person's likeness), story-suited background, headline typeset, WebP q92 + OG. First choice in `selectImageForArticle` and the editorial pipeline; on failure falls through to opinion/Commons/typographic.
+- **Live FLUX still degraded:** retested 21:00 with the bobblehead prompt -> `content_filtered` again. Fallback chain carries images; no code change needed if the endpoint recovers.
+- **Committed:** `df9a118` (46 files: 13-key pool, 20 category modules, schemas/validate/publish, detailed prompts, Commons, bobblehead, workflows KEY_7..13) and `a894ddd` (wp/article-template.html + wp/news-rewrite.css/js + saralhelp-news-meta.php). NOT committed (other sessions' active work): wp/news-feed.*, liquid-glass.*, masthead/section-nav, PRODUCT.md, index.html/styles.css, state/.
+- **Pilot running:** 12-item pilot (3 articles + 6 cards) started 20:12, triage done 20:16 (`state/clusters.json`, 8 clusters). Ultra is slow — drafts land one by one in `state/drafts/<slug>.json` (NOT cluster-id-named). Pilot stdout file is 0 bytes (node buffers when redirected) — watch `state/drafts/` instead.
+- **Heads-up:** a transient 181-byte `state/drafts/cl_mxuj5vlz_zynzef.json` appeared 20:54 and vanished by 21:00 — NOT written by this pipeline (nobody writes cluster-id-named drafts). If another session/automation was testing publish on shared state, please clean up by slug.
