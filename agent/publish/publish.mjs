@@ -139,15 +139,44 @@ export function renderArticleHtml(d) {
   const disc0 = d.disclaimer ? String(d.disclaimer).slice(0, 40) : '';
   const clean = (p) => !disc0 || !String(p || '').includes(disc0);
   const s2 = sec[0] || { heading: '', paragraphs: [] }, s3 = sec[1] || { heading: '', paragraphs: [] };
-  const extra = sec.slice(2).map((s) => `<h2>${esc(s.heading)}</h2>\n${(s.paragraphs || []).filter(clean).map((p) => `<p>${esc(p)}</p>`).join('\n')}`).join('\n');
   const d2 = d.direct_answer || '';
-  // The theme renders the featured media as the single hero banner at the top of the post, so the
-  // article content itself must NOT embed another copy (that produced two heroes). Attribution
-  // travels instead as a plain credit line next to the sources - never text laid over the image.
-  const credit = d.hero_image && d.hero_image.caption ? `<p class="sh-credit" style="font-size:0.75rem;color:var(--sh-muted,#566a7f);margin:0 0 var(--sh-space-4,16px)">${esc(d.hero_image.caption)}</p>\n` : '';
-  tpl = tpl.replace('<p class="sh-disclaimer">', credit + '<p class="sh-disclaimer">');
+  // D "Fluent Cards" template: the article embeds the hero itself; the article-skin mu-plugin adds
+  // body class sh-art-v2 on posts carrying sh-article-art, which hides the theme's own title and
+  // featured-image blocks (no double hero). Attribution stays in the footer credit line.
+  const hero = d.hero_image && d.hero_image.url_hero
+    ? `<figure class="sha-hero"><img src="${esc(d.hero_image.url_hero)}" alt="${esc(d.hero_image.alt || d.title)}" width="${esc(d.hero_image.width || 1280)}" height="${esc(d.hero_image.height || 720)}" decoding="async" fetchpriority="high"></figure>`
+    : '';
+  const tocEntries = [
+    ['sha-take-h', 'Key takeaways'],
+    ...(s2.heading ? [['sha-s2', s2.heading]] : []),
+    ...(s3.heading ? [['sha-s3', s3.heading]] : []),
+    ...((Array.isArray(d.faqs) && d.faqs.length) ? [['sha-faq-h', 'Frequently Asked Questions']] : []),
+  ];
+  const tocHtml = tocEntries.length > 1 ? `<nav class="sha-toc" aria-labelledby="sha-toc-h">
+  <div class="sha-toc__head"><h2 class="sha-toc__title" id="sha-toc-h">In this story</h2><span class="sha-toc__count" aria-hidden="true"><span class="sha-toc__now">01</span> / ${String(tocEntries.length).padStart(2, '0')}</span></div>
+  <div class="sha-toc__bar" aria-hidden="true"><span class="sha-toc__fill"></span></div>
+  <ol class="sha-toc__list">${tocEntries.map(([id, label]) => `<li><a class="sha-toc__link" href="#${id}">${esc(label)}</a></li>`).join('')}</ol>
+</nav>` : '';
+  const related = Array.isArray(d._related) ? d._related : [];
+  const relatedHtml = related.length ? `<section class="sha-rel" aria-labelledby="sha-rel-h">
+  <h2 class="sha-rel__h" id="sha-rel-h">Related posts</h2>
+  <div class="sha-rel__list">${related.map((r) => `<article class="sha-rel-card">
+      <a class="sha-rel-card__link" href="${esc(r.link)}">
+        ${r.img ? `<img class="sha-rel-card__img" src="${esc(r.img)}" alt="" width="768" height="480" loading="lazy" decoding="async">` : ''}
+        <span class="sha-rel-card__body">
+          <span class="sha-rel-card__top"><span class="sha-rel-card__cat">${esc(r.cat || 'News')}</span><span class="sha-rel-card__sep" aria-hidden="true">&middot;</span><time class="sha-rel-card__date" datetime="${esc(r.iso || '')}">${esc(r.dateHuman || '')}</time></span>
+          <span class="sha-rel-card__title">${esc(r.title || '')}</span>
+          ${r.ex ? `<span class="sha-rel-card__ex">${esc(r.ex)}</span>` : ''}
+        </span>
+      </a>
+    </article>`).join('')}</div>
+</section>` : '';
+  const credit = d.hero_image && d.hero_image.caption ? `<p class="sha-credit">${esc(d.hero_image.caption)}</p>\n        ` : '';
+  const extraHtml = sec.slice(2).filter((s) => s.heading).map((s) => `<section class="sha-card sha-sec"><h2>${esc(s.heading)}</h2>\n${(s.paragraphs || []).filter(clean).map((p) => `<p>${esc(p)}</p>`).join('\n')}</section>`).join('\n');
   const map = {
-    CATEGORY_SLUG: esc(d.category_slug), CLUSTER_ID: esc(d.cluster_id), CATEGORY_LABEL: categoryLabel, PUBLISHED_IST: esc(d.publish_date_ist || istNow()), PUBLISHED_ISO: esc(d.publish_date_ist || istNow()), PUBLISHED_HUMAN: humanIst(d.publish_date_ist || istNow()), UPDATED_LINE_OR_EMPTY: esc(d.updated_line || ''),
+    CATEGORY_SLUG: esc(d.category_slug), CLUSTER_ID: esc(d.cluster_id), CATEGORY_LABEL: categoryLabel, PUBLISHED_IST: esc(d.publish_date_ist || istNow()), PUBLISHED_ISO: esc(d.publish_date_ist || istNow()), PUBLISHED_HUMAN: humanIst(d.publish_date_ist || istNow()),
+    POST_TITLE: esc(d.title), DESK_BYLINE: 'SaralHelp News Bureau', UPDATED_HTML: d.updated_line ? `<p class="sha-updated">${esc(d.updated_line)}</p>` : '',
+    HERO_HTML: hero, TOC_HTML: tocHtml, RELATED_HTML: relatedHtml, CREDIT_HTML: credit, EXTRA_SECTIONS_HTML: extraHtml,
     UPSC_BITS_HTML: renderUpscBits(d.upsc_bits || []),
     DIRECT_ANSWER_45_TO_60_WORDS: esc(d2),
     TAKEAWAY_1: esc((d.key_takeaways || [])[0] || ''), TAKEAWAY_2: esc((d.key_takeaways || [])[1] || ''), TAKEAWAY_3: esc((d.key_takeaways || [])[2] || ''),
@@ -158,13 +187,12 @@ export function renderArticleHtml(d) {
     FAQ_ITEMS_HTML: faqHtml, YMYL_DISCLAIMER_OR_EMPTY: esc(d.disclaimer || ''), ATTRIBUTED_ORIGINAL_SOURCES: sourcesHtml, JSON_LD_SCHEMA: buildJsonLd(d),
   };
   for (const [k, v] of Object.entries(map)) tpl = tpl.replaceAll(`{{${k}}}`, v);
-  if (extra) tpl = tpl.replace('  <div class="sh-impact-card">', extra + '\n\n  <div class="sh-impact-card">');
   const left = tpl.match(/\{\{[A-Z0-9_]+\}\}/g);
   if (left) throw new Error('unfilled template placeholders: ' + [...new Set(left)].join(', '));
   return tpl;
 }
 
-async function wpApi(path, { method = 'GET', body, headers = {}, base, auth }) {
+export async function wpApi(path, { method = 'GET', body, headers = {}, base, auth }) {
   const res = await fetch(`${base}${path}`, { method, headers: { authorization: auth, accept: 'application/json', ...(body instanceof FormData ? {} : { 'content-type': 'application/json' }), ...headers }, body: body instanceof FormData ? body : body ? JSON.stringify(body) : undefined });
   const text = await res.text(); let json = null; try { json = JSON.parse(text); } catch {}
   if (!res.ok) throw new Error(`WP ${method} ${path} -> ${res.status} ${(json?.message || text).slice(0, 200)}`);
@@ -180,11 +208,51 @@ async function ensureCategory(cfg, auth, cat) {
   cache[cat.slug] = id; writeState('wp-categories.json', cache); return id;
 }
 
+// Related posts for the article rail: 3 most recent same-category published posts (excluding one),
+// with dek/excerpt, category label and featured-image URL via _embed. Never throws.
+export async function fetchRelated({ base, auth, categoryId, excludeId }) {
+  const mapPost = (p) => {
+    let dek = '';
+    try { dek = JSON.parse(p.meta?._sh_card || '{}').dek || ''; } catch {}
+    const media = p._embedded?.['wp:featuredmedia']?.[0];
+    const cat = p._embedded?.['wp:term']?.[0]?.[0]?.name || 'News';
+    const dt = new Date(p.date);
+    return {
+      link: p.link, title: strip(p.title?.rendered || ''),
+      ex: dek || strip(p.excerpt?.rendered || '').slice(0, 110), cat,
+      iso: Number.isNaN(dt.getTime()) ? '' : dt.toISOString(),
+      dateHuman: Number.isNaN(dt.getTime()) ? '' : dt.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
+      img: media?.source_url || '',
+    };
+  };
+  try {
+    const q = await wpApi(`/wp-json/wp/v2/posts?categories=${encodeURIComponent(categoryId)}&per_page=5&_embed&_fields=id,link,title,excerpt,date,meta,_embedded`, { base, auth });
+    const rel = (Array.isArray(q) ? q : []).filter((p) => p.id !== excludeId).slice(0, 3).map(mapPost);
+    // Sparse category: fall back to the latest published posts in any category so the rail never starves.
+    if (rel.length < 2) {
+      const any = await wpApi(`/wp-json/wp/v2/posts?per_page=6&_embed&_fields=id,link,title,excerpt,date,meta,_embedded&orderby=date&order=desc`, { base, auth });
+      const seen = new Set(rel.map((r) => r.link));
+      for (const p of (Array.isArray(any) ? any : [])) {
+        if (rel.length >= 3) break;
+        if (p.id === excludeId || seen.has(p.link)) continue;
+        seen.add(p.link); rel.push(mapPost(p));
+      }
+    }
+    return rel;
+  } catch { return []; }
+}
+
 export async function publishDraft(draftPath, opts = {}) {
   const d = JSON.parse(readFileSync(draftPath, 'utf8'));
   d.category_label = d.category_label || loadConfig('categories').categories.find((c) => c.slug === d.category_slug)?.label || 'News';
   const imgPath = draftPath.replace(/\.json$/i, '.image.json');
   if (existsSync(imgPath)) { try { const img = JSON.parse(readFileSync(imgPath, 'utf8')); if (img.hero_image) d.hero_image = img.hero_image; } catch {} }
+  // Rail related-posts data (fetched before render; renderArticleHtml is sync).
+  try {
+    const cfg0 = wpConfig(); const auth0 = wpAuthHeader(cfg0);
+    const cats0 = await wpApi('/wp-json/wp/v2/categories?slug=' + encodeURIComponent(d.category_slug), { base: cfg0.base, auth: auth0 });
+    d._related = Array.isArray(cats0) && cats0[0]?.id ? await fetchRelated({ base: cfg0.base, auth: auth0, categoryId: cats0[0].id, excludeId: null }) : [];
+  } catch { d._related = []; }
   const html = renderArticleHtml(d);
   if (opts.dryRun) {
     const outDir = join(REPO_ROOT, 'state', 'publish-preview'); mkdirSync(outDir, { recursive: true });

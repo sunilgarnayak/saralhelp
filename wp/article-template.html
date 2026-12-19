@@ -1,34 +1,73 @@
-<article class="sh-article" data-pillar="news" data-category="{{CATEGORY_SLUG}}" data-cluster="{{CLUSTER_ID}}">
-  <nav class="sh-crumbs" aria-label="Breadcrumb">Home / News / {{CATEGORY_LABEL}}</nav>
-  <div class="sh-answer-box">
-    <span class="sh-badge">{{CATEGORY_LABEL}} · <time datetime="{{PUBLISHED_ISO}}">{{PUBLISHED_HUMAN}}</time></span>
-    <span class="sh-updated">{{UPDATED_LINE_OR_EMPTY}}</span>
-    <p class="sh-lead">{{DIRECT_ANSWER_45_TO_60_WORDS}}</p>
+<article class="sh-article sh-article-art" data-pillar="news" data-category="{{CATEGORY_SLUG}}" data-cluster="{{CLUSTER_ID}}">
+  <div class="sha-wrap">
+    <div class="sha-grid">
+      {{HERO_HTML}}
+
+      <header class="sha-card sha-title">
+        <nav class="sha-crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/news/">News</a><span aria-hidden="true">/</span><span aria-current="page">{{CATEGORY_LABEL}}</span></nav>
+        <h1 class="sha-h1">{{POST_TITLE}}</h1>
+        <div class="sha-byline">
+          <time datetime="{{PUBLISHED_ISO}}">{{PUBLISHED_HUMAN}}</time>
+          <span class="sha-byline__sep" aria-hidden="true">&middot;</span>
+          <span class="sha-byline__sec"><a href="/news/">News</a> <span class="sha-byline__dot" aria-hidden="true">&middot;</span> {{CATEGORY_LABEL}}</span>
+          <span class="sha-byline__sep" aria-hidden="true">&middot;</span>
+          <span class="sha-byline__bureau">{{DESK_BYLINE}}</span>
+        </div>
+        {{UPDATED_HTML}}
+      </header>
+
+      <section class="sha-card sha-answer" aria-labelledby="sha-answer-h">
+        <h2 class="sha-card__label" id="sha-answer-h">The short answer</h2>
+        <p class="sha-lead">{{DIRECT_ANSWER_45_TO_60_WORDS}}</p>
+      </section>
+
+      <section class="sha-card sha-take" aria-labelledby="sha-take-h">
+        <h2 class="sha-card__label" id="sha-take-h">Key takeaways</h2>
+        <ul><li><span>{{TAKEAWAY_1}}</span></li><li><span>{{TAKEAWAY_2}}</span></li><li><span>{{TAKEAWAY_3}}</span></li></ul>
+      </section>
+
+      <div class="sha-split">
+        <div class="sha-main">
+          <section class="sha-card sha-sec">
+            <h2 id="sha-s2">{{SECTION_2_HEADING}}</h2>
+            {{SECTION_2_PROSE}}
+            {{COMPARISON_TABLE_HTML}}
+            {{VISUALS_HTML}}
+          </section>
+          <section class="sha-card sha-sec">
+            <h2 id="sha-s3">{{SECTION_3_HEADING}}</h2>
+            {{SECTION_3_PROSE}}
+            {{INLINE_SVG_DIAGRAM}}
+          </section>
+        </div>
+
+        <div class="sha-railwrap">
+          <aside class="sha-rail" aria-label="In this story, related posts and UPSC practice">
+            {{TOC_HTML}}
+            {{RELATED_HTML}}
+            {{UPSC_BITS_HTML}}
+            <section class="sha-card sha-impact" aria-labelledby="sha-impact-h">
+              <h2 class="sha-card__label" id="sha-impact-h">What this means for you</h2>
+              <p>{{CITIZEN_IMPACT_COPY}}</p>
+              <a class="sha-cta" href="{{LINKED_TOOL_URL}}">{{LINKED_TOOL_LABEL}}</a>
+            </section>
+          </aside>
+        </div>
+      </div>
+
+      {{EXTRA_SECTIONS_HTML}}
+
+      <section class="sha-card sha-faqcard" aria-labelledby="sha-faq-h">
+        <h2 class="sha-card__label" id="sha-faq-h">Frequently asked questions</h2>
+        <div class="sha-faqs">{{FAQ_ITEMS_HTML}}</div>
+      </section>
+
+      <footer class="sha-meta">
+        {{CREDIT_HTML}}
+        <p class="sha-disclaimer">{{YMYL_DISCLAIMER_OR_EMPTY}}</p>
+        <p class="sha-sources">Sources: {{ATTRIBUTED_ORIGINAL_SOURCES}}</p>
+      </footer>
+    </div>
   </div>
-  {{UPSC_BITS_HTML}}
-
-  <h2>Key Takeaways</h2>
-  <ul class="sh-bullets"><li>{{TAKEAWAY_1}}</li><li>{{TAKEAWAY_2}}</li><li>{{TAKEAWAY_3}}</li></ul>
-
-  <h2>{{SECTION_2_HEADING}}</h2>
-  <p>{{SECTION_2_PROSE}}</p>
-  {{COMPARISON_TABLE_HTML}}
-{{VISUALS_HTML}}
-
-  <h2>{{SECTION_3_HEADING}}</h2>
-  <p>{{SECTION_3_PROSE}}</p>
-  {{INLINE_SVG_DIAGRAM}}
-
-  <div class="sh-impact-card">
-    <h3>What This Means For You</h3>
-    <p>{{CITIZEN_IMPACT_COPY}}</p>
-    <a class="sh-tool-cta" href="{{LINKED_TOOL_URL}}">{{LINKED_TOOL_LABEL}}</a>
-  </div>
-
-  <h2>Frequently Asked Questions</h2>
-  <div class="sh-faq">{{FAQ_ITEMS_HTML}}</div>
-
-  <p class="sh-disclaimer">{{YMYL_DISCLAIMER_OR_EMPTY}}</p>
-  <p class="sh-sources">Sources: {{ATTRIBUTED_ORIGINAL_SOURCES}}</p>
   <script type="application/ld+json">{{JSON_LD_SCHEMA}}</script>
 </article>
