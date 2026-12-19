@@ -39,7 +39,7 @@ async function call(path, body, { timeoutMs = 90000, keys = nimKeys() } = {}) {
       const text = await r.text();
       if (r.ok) return JSON.parse(text);
       lastErr = new Error(`NIM ${path} -> ${r.status} ${text.slice(0, 300)}`);
-      if (r.status === 401 || r.status === 403 || r.status === 429 || r.status >= 500) continue;
+      if (r.status === 401 || r.status === 403 || r.status === 429 || r.status >= 500 || (r.status === 400 && /DEGRADED/i.test(text))) continue;
       throw lastErr;
     } catch (e) {
       lastErr = e.name === 'AbortError' ? new Error(`NIM ${path} timed out after ${timeoutMs}ms`) : e;
