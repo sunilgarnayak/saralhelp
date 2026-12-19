@@ -117,10 +117,19 @@ export async function generateAll(opts = {}) {
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
         const res = await chatJson({ models: chain(models.triage), system: cardPrompt, user: JSON.stringify(data) + (attempt ? `\nPrevious validation errors: ${lastErr}` : ''), temperature: 0.1, max_tokens: 1200 });
-        const card = { ...normalizeCard(res.json), id: c.cluster_id, category: t.category_slug, url: null, published_at: istNow() };
-        const v = validateCard(card, { category: t.category_slug });
-        if (!v.ok) throw new Error(v.errors.join('; '));
-        cards.items.push(card); out.cards++; return card;
+        const built = (j) => ({ ...normalizeCard(j), id: c.cluster_id, category: t.category_slug, url: null, published_at: istNow() });
+        const cand = built(res.json);
+        let v = validateCard(cand, { category: t.category_slug });
+        if (!v.ok) {
+          try {
+            const rep = await chatJson({ models: chain(models.triage), system: 'You revise a news card JSON to pass validation. You receive the card and the exact validation errors. Return the COMPLETE corrected card JSON. Fix only what the errors name; never invent facts; keep sources and points grounded in the cluster data.', user: JSON.stringify({ errors: v.errors, rules: { headline_seo: 'max 65 chars', dek: 'max 130 chars, 2 short sentences', means_for_you: 'max 110 chars, ONE sentence', points: 'exactly 3, each max 85 chars, distinct, not repeating dek', card_visual_theme: 'one of civic-slate, market-green, bullion-ochre, policy-navy, editorial-umber, rail-teal', svg_spark_or_badge: 'inline <svg viewBox="0 0 120 48" width="120" height="48" aria-hidden="true"> with currentColor/var(--sh-accent) only' }, cluster: clusterPay(c), card: res.json }), temperature: 0.1, max_tokens: 1200 });
+            const cand2 = built(rep.json);
+            const v2 = validateCard(cand2, { category: t.category_slug });
+            if (!v2.ok) throw new Error(v2.errors.join('; '));
+            cards.items.push(cand2); out.cards++; return cand2;
+          } catch (e2) { lastErr = String(e2.message || e2).slice(0, 300); continue; }
+        }
+        cards.items.push(cand); out.cards++; return cand;
       } catch (e) { lastErr = String(e.message || e).slice(0, 300); }
     }
     return null;
@@ -137,14 +146,14 @@ export async function generateAll(opts = {}) {
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
         const res = await chatJson({ models: chain(route), system, user: JSON.stringify({ cluster: clusterPay(c), category_module: modFile, previous_errors: attempt ? errors : undefined }), temperature: route.temperature ?? 0.3, max_tokens: route.max_tokens ?? 7000, timeoutMs: 240000 });
-        article = normalizeArticle(res.json); article.generated_by = res.model;
+        article = normalizeArticle(res.json, ymyl); article.generated_by = res.model;
         let v = validateArticle(article, { category: t.category_slug, ymyl, word_range: cat.word_range });
-        if (!v.ok && isLengthOnly(v.errors)) {
+        if (!v.ok) {
           try {
-            article = await expandToLength(article, v.errors, route);
-            article.generated_by = article.generated_by || res.model;
+            const rep = await repairArticle(article, v.errors, route, clusterPay(c), 'You revise a news article JSON to pass validation. You receive the article, the exact validation errors and the source cluster. Return the COMPLETE corrected article JSON object. Rules: fix only what the errors name; never invent a fact beyond the cluster and the article; do not change fields the errors do not mention; plain Indian English; keep every fact, source anchor and static: prefix exactly.');
+            article = normalizeArticle(rep, ymyl); article.generated_by = article.generated_by || res.model;
             v = validateArticle(article, { category: t.category_slug, ymyl, word_range: cat.word_range });
-          } catch { /* keep the length errors */ }
+          } catch { /* fall through with original errors */ }
         }
         if (v.ok) { errors = []; break; }
         errors = v.errors;
@@ -200,12 +209,19 @@ function checkDuplicateSlugs(slug) {
 
 // Deterministic fixes for over-limit values (models can't count characters reliably); never invents content.
 const cutLen = (s, n) => { s = String(s || '').trim(); return s.length > n ? (s.slice(0, n).replace(/\s+\S*$/, '').trim() || s.slice(0, n)) : s; };
-function normalizeArticle(a) {
+function normalizeArticle(a, ymyl) {
   a.title = cutLen(a.title, 65);
   a.meta_description = cutLen(a.meta_description, 155);
   if (a.image_alt_hint) a.image_alt_hint = cutLen(a.image_alt_hint, 200);
   for (const k of ['image_subjects', 'image_keywords', 'secondary_keywords', 'tags']) if (Array.isArray(a[k])) a[k] = a[k].slice(0, 6);
   if (Array.isArray(a.image_subjects)) a.image_subjects = a.image_subjects.slice(0, 3);
+  // The template renders the disclaimer from the draft field, but the validator requires the exact
+  // sentence inside the article JSON; append it deterministically instead of trusting model copying.
+  const disc = DISCLAIMERS[ymyl];
+  if (disc && !JSON.stringify(a).includes(disc.slice(0, 40))) {
+    const last = (a.body_sections || [])[(a.body_sections || []).length - 1];
+    if (last) last.paragraphs = [...(last.paragraphs || []), disc];
+  }
   return a;
 }
 function normalizeCard(c) {
@@ -216,24 +232,26 @@ function normalizeCard(c) {
   if (Array.isArray(c.points) && c.points.length > 3) c.points = c.points.slice(0, 3).map((p) => cutLen(p, 85));
   return c;
 }
-// Length-class failures only: word counts the model undershot. One targeted expansion call converges
-// where a full regeneration just undershoots again (D-046).
-const isLengthOnly = (errs) => errs.length > 0 && errs.every((e) => /^article word count \d+ not in \d+-\d+$/.test(e) || /words \d+ not in \d+-\d+$/.test(e) || /^takeaway \d+ >= 25 words$/.test(e) || /^upsc_bit \d+ mcq \d+ explanation <15 words$/.test(e));
-
-async function expandToLength(article, errors, route) {
-  const sys = 'You repair article length. You receive an article JSON and the exact length errors it failed. Expand ONLY the flagged fields and return the COMPLETE corrected article JSON object. Rules: never invent a fact; expand using details already present in the article or its source summary; do not change any field that is not flagged; plain Indian English; no exclamation marks; at most one em dash.';
+// Models undershoot/overshoot lengths and mix up structures on regenerate; one repair call that
+// receives the exact validation errors + cluster facts converges (D-046).
+async function repairArticle(article, errors, route, cluster, repairSystem) {
   const user = JSON.stringify({
     errors,
     targets: {
-      article_total_words: '750-950: add substantive paragraphs to body_sections (40-80 words each) from facts already in the article',
+      article_total_words: '750-950 (add substantive paragraphs to body_sections from the cluster facts; each section keeps 2-4 paragraphs of 40-80 words)',
       direct_answer: '45-60 words',
-      upsc_bit_explain: '100-180 words each',
-      mcq_explanations: 'at least 15 words each (why the answer is correct plus one line per wrong option)',
+      key_takeaways: '3-4 bullets, each under 25 words',
+      body_sections: '2-3 sections, each with at least 2 paragraphs',
+      citizen_impact: 'exactly 2 sentences',
+      upsc_bit_explain: '100-180 words each (needs the Prelims angle: and Mains angle: lines)',
+      mcq_explanations: 'at least 15 words each (why correct + one line per wrong option)',
+      safety_disclaimer: 'the exact disclaimer sentence already in the article must stay verbatim',
     },
+    cluster,
     article,
   });
-  const res = await chatJson({ models: chain(route), system: sys, user, temperature: 0.2, max_tokens: 8000, timeoutMs: 240000 });
-  return normalizeArticle(res.json);
+  const res = await chatJson({ models: chain(route), system: repairSystem, user, temperature: 0.2, max_tokens: 8000, timeoutMs: 240000 });
+  return res.json;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
