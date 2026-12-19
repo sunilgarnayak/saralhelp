@@ -787,3 +787,10 @@ Decision: `.ai/DEPLOY-PROTOCOL.md` is the binding deploy/coordination procedure 
 - 16px renders as a tidy colour cluster; no simplified small variant drawn yet (owner asked for "this" logo as favicon).
 - Site icon set via WP attachment (1148) so core emits every icon link and generates its own webp sizes; header/footer brand now `img.wm-mark` beside the wordmark; CSS bump liquid-glass.v48 -> v49.
 - Open risk: iOS home-screen icons composite transparency on black; `assets/brand/logo-180-opaque.webp` is ready if the owner wants an opaque touch icon.
+
+## D-052c - Local search disappearance: 800ms watchdog (2026-12-20, amends D-052b)
+
+- **Owner report:** clicking into the /local/ search made the bar disappear. Cause: the shared search LIFT (liquid-glass.vN.js) can orphan the bar under rapid interactions (known unguarded restore reported 2026-12-19, unfixed, not my file).
+- **Fix:** `local-search.v2.js` watchdog - every 800ms, if `locSrWrap` is disconnected, or in neither the masthead nor a live `.sh-search-lift` host, restore it into `.v2-top`, remove stuck `.sh-search-veil`/`sh-search-lift` classes, close the panel. Deterministic proof: manual detach -> restored <1.4s. Six rapid cycles + suggestion-click+Back + clear clicks: always present, 0 console errors.
+- **Scope:** /local/ page only. The liquid-glass session should still harden liftSearch/dropSearch for other pages (flagged in COORDINATION).
+- **Status:** Live (v2).
