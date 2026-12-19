@@ -106,6 +106,7 @@ jobs:
           NVIDIA_KEY_13: ${{ secrets.NVIDIA_KEY_13 }}
           NVIDIA_IMAGE_KEY_1: ${{ secrets.NVIDIA_IMAGE_KEY_1 }}
           NVIDIA_IMAGE_KEY_2: ${{ secrets.NVIDIA_IMAGE_KEY_2 }}
+          CF_AI_TOKEN: ${{ secrets.CF_AI_TOKEN }}
         run: |
           shopt -s nullglob
           files=(state/drafts/*.json)
