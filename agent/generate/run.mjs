@@ -164,7 +164,20 @@ export async function generateAll(opts = {}) {
   for (const { c, t } of cardsOnly) {
     if (c.status === 'drafted') continue;
     const card = await makeCard(c, t);
-    if (card) c.status = 'card_drafted';
+    if (!card) continue;
+    c.status = 'card_drafted';
+    // Card-only clusters still publish as short brief posts — otherwise whole categories stay empty.
+    const briefYmyl = t.ymyl && t.ymyl !== 'none' ? t.ymyl : (cats[t.category_slug]?.ymyl || 'none');
+    const slug = slugify(card.headline_seo || c.lead_item.title);
+    writeFileSync(join(draftDir, `${slug}.json`), JSON.stringify({
+      title: card.headline_seo, slug, cluster_id: c.cluster_id, category_slug: t.category_slug,
+      category_label: cats[t.category_slug]?.label, theme: cats[t.category_slug]?.theme, ymyl: briefYmyl,
+      disclaimer: DISCLAIMERS[briefYmyl] || '', direct_answer: card.dek, key_takeaways: card.points,
+      citizen_impact: card.means_for_you, body_sections: [{ heading: 'The brief', paragraphs: [card.dek] }],
+      card, publish_mode: 'card_only', sources: sourceList(c),
+      linked_tool_slug: t.linked_tool_slug || cats[t.category_slug]?.default_tool || null,
+      status: 'draft', generated_at: istNow(), publish_date_ist: istNow(),
+    }, null, 2) + '\n', 'utf8');
   }
   writeState('card-drafts.json', { updated_at: istNow(), items: cards.items.slice(-100) });
   writeState('clusters.json', { updated_at: istNow(), clusters });
