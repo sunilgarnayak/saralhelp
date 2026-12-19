@@ -863,3 +863,14 @@ Owner directive (this session): "make the weather, petrol/diesel, CNG/LPG look m
 **COMMIT:** `f4abe99` (pushed main) - wp/masthead-widgets.css|.js, wp/masthead-forecast.css, .ai/DECISIONS.md (D-056), .ai/COORDINATION.md, .ai/qa/widgets-v14-2026-12-20/.
 **ROLLBACK:** #29 refs back to masthead-widgets.v13.css / v8.js / masthead-forecast.v25.css (old keys stay live) + git revert the commit; then rebuild_cache(29), LiteSpeed purge-all, CF purge.
 **NEXT FREE:** widgets v15 css / v10 js; forecast css v27. No other files/R2 keys/snippets touched. Owner-config untouched.
+## 2026-12-20 - CLAIM (T-NF-12, parallel agent): new mu-plugin mu-plugins/saralhelp-rest-cache.php
+- Edge-cache header for public REST GETs only: rest_pre_serve_request filter, GET + logged-out + /wp-json/wp/v2/(posts|categories|pages) -> Cache-Control public max-age=300 s-maxage=300 stale-while-revalidate=60. Everything else keeps no-cache. Only this one file is touched (repo copy + scp to wp-content/mu-plugins/); no snippet 29, no wp/*, no other mu-plugin.
+
+## 2026-12-20 ~10:2x - hero-image session (provider #2, parallel agent): CLAIM 2 NEW files only
+- `agent/images/cf-image.mjs` (Cloudflare Workers AI provider #2 after NVIDIA FLUX, which currently returns blank/CONTENT_FILTERED frames) + `agent/prompts/prompt-images-editorial.md` (ops doc; points at buildNewsHeroPrompt, does not duplicate it).
+- No wp/*, no R2 keys, no snippet #29, no other session's files. Env names only: CF_AI_TOKEN (owner supplies later, Workers AI Edit), CF_ACCOUNT_ID (optional). Self-test: `node agent/images/cf-image.mjs --self-test`.
+
+## 2026-12-20 ~10:5x - hero-image session (parallel agent): CLAIM hero regen for posts 1129 + 1132
+- Claiming: R2 keys media/heroes/<slug>--v2--hero.webp|--thumb.webp|--og.jpg for the two posts' slugs (derived from slugify(title), matching createNewsHero), state/news-heroes.json (pipeline cache, appends only), temp scripts under %TEMP%, and this file (append-only). Post 1126 DONE - not touching it.
+- No agent/*.mjs, mu-plugins, wp/*, WPCode snippet 29, or any post other than 1129/1132.
+- Why they failed: Commons search returned nothing for the derived long query; retrying with 2-4 alternate SCENE queries via searchCommonsImage, then manual sharp 1280x720 webp + 400x225 webp + 1200x630 jpeg -> putR2Object -> WP featured media -> LiteSpeed + CF purge.

@@ -149,6 +149,9 @@ export async function generateFluxImage(opts = {}) {
         if (!art?.base64) return { ok: false, reason: 'no_image_in_response' };
         const buffer = Buffer.from(art.base64, 'base64');
         if (buffer[0] !== 0xff || buffer[1] !== 0xd8) return { ok: false, reason: 'not_jpeg' };
+        // Since 2026-12-20 the endpoint sometimes answers 200 with a ~3.7KB near-blank frame
+        // and an empty finishReason; a real 1280x720 photograph is never this small.
+        if (buffer.length < 20000) return { ok: false, reason: 'placeholder_blank_frame' };
         saveKeyState(state, statePath);
         return { ok: true, buffer, keyIndex: chosen.n, model: FLUX_MODEL, attempts };
       }
