@@ -162,12 +162,17 @@ export async function generateAll(opts = {}) {
         let v = validateArticle(article, { category: t.category_slug, ymyl, word_range: cat.word_range });
         const totalW = (a) => words(a.title) + words(a.direct_answer) + (a.key_takeaways || []).map(words).reduce((x, y) => x + y, 0) + (a.body_sections || []).map((s) => words(s.heading) + (s.paragraphs || []).map(words).reduce((x, y) => x + y, 0)).reduce((x, y) => x + y, 0) + (a.faqs || []).map((f) => words(f.q) + words(f.a)).reduce((x, y) => x + y, 0);
         if (!v.ok) {
-          try {
-            const rep = await repairArticle(article, v.errors, route, clusterPay(c));
-            article = normalizeArticle(rep, ymyl); article.generated_by = article.generated_by || res.model;
-            v = validateArticle(article, { category: t.category_slug, ymyl, word_range: cat.word_range });
-            console.error(`[repair] ${c.cluster_id} attempt ${attempt}: ${totalW(article)}w, ${v.errors.length ? 'errors: ' + v.errors.join('; ').slice(0, 220) : 'PASS'}`);
-          } catch (e) { console.error(`[repair-fail] ${c.cluster_id}:`, String(e.message || e).slice(0, 140)); }
+          let prevCount = v.errors.length;
+          for (let r = 0; r < 2 && v.errors.length; r++) {
+            try {
+              const rep = await repairArticle(article, v.errors, route, clusterPay(c));
+              article = normalizeArticle(rep, ymyl); article.generated_by = article.generated_by || res.model;
+              v = validateArticle(article, { category: t.category_slug, ymyl, word_range: cat.word_range });
+              console.error(`[repair${r + 1}] ${c.cluster_id} attempt ${attempt}: ${totalW(article)}w, ${v.errors.length ? 'errors: ' + v.errors.join('; ').slice(0, 220) : 'PASS'}`);
+            } catch (e) { console.error(`[repair-fail] ${c.cluster_id}:`, String(e.message || e).slice(0, 140)); break; }
+            if (r === 0 && v.errors.length >= prevCount) break;   // no progress: second call would repeat it
+            prevCount = v.errors.length;
+          }
         } else console.error(`[gen] ${c.cluster_id} attempt ${attempt}: ${totalW(article)}w PASS`);
         if (v.ok) { errors = []; break; }
         errors = v.errors;
@@ -224,10 +229,40 @@ function checkDuplicateSlugs(slug) {
 // Deterministic fixes for over-limit values (models can't count characters reliably); never invents content.
 const cutLen = (s, n) => { s = String(s || '').trim(); return s.length > n ? (s.slice(0, n).replace(/\s+\S*$/, '').trim() || s.slice(0, n)) : s; };
 function normalizeArticle(a, ymyl) {
-  // Only clamp arrays and invisible metadata. Title/meta_description are NOT silently truncated:
-  // an over-length title must fail validation so the repair call rewrites it as a complete phrase
-  // (a word-boundary chop leaves "if inflation" endings on the live H1 and SERP).
+  // Clamp arrays and invisible metadata only. Title stays for repair (H1 quality matters);
+  // meta_description is a SERP snippet where truncation is normal, so it is cut safely here.
   if (a.image_alt_hint) a.image_alt_hint = cutLen(a.image_alt_hint, 200);
+  if (a.meta_description) a.meta_description = cutLen(a.meta_description, 155);
+  // Over-80-word paragraphs are split at sentence boundaries (greedy) - sentence-safe, no content change.
+  const splitSentences = (text) => {
+    const s = String(text || '').trim();
+    const out = []; let start = 0;
+    for (let i = 0; i < s.length; i++) {
+      if (!'.!?'.includes(s[i]) || i < start) continue;
+      const prev = s[i - 1] || '', next = s[i + 1] || '', after = (s.slice(i + 1).match(/\S/) || [''])[0];
+      if (/\d/.test(prev) && /\d/.test(next)) continue;                      // 2.75 percent
+      if (/[A-Z]/.test(prev) && (i < 2 || s[i - 2] === ' ')) continue;       // U.S. / J. Doe initials
+      if (after && !/[A-Z"“(]/.test(after)) continue;                        // sentence start must be capital/quote
+      let end = i + 1; while (end < s.length && /[")\]'’”]/.test(s[end])) end++;
+      out.push(s.slice(start, end).trim()); start = end;
+    }
+    if (start < s.length) out.push(s.slice(start).trim());
+    return out.filter(Boolean);
+  };
+  for (const s of a.body_sections || []) {
+    if (!Array.isArray(s.paragraphs)) continue;
+    const out = [];
+    for (const p of s.paragraphs) {
+      if (words(p) <= 80) { out.push(p); continue; }
+      let cur = '';
+      for (const sn of splitSentences(p)) {
+        if (cur && words(cur) + words(sn) > 80) { out.push(cur.trim()); cur = sn; }
+        else cur = cur ? cur + ' ' + sn : sn;
+      }
+      if (cur.trim()) out.push(cur.trim());
+    }
+    s.paragraphs = out;
+  }
   for (const k of ['image_subjects', 'image_keywords', 'secondary_keywords', 'tags']) if (Array.isArray(a[k])) a[k] = a[k].slice(0, 6);
   if (Array.isArray(a.image_subjects)) a.image_subjects = a.image_subjects.slice(0, 3);
   // The template renders the disclaimer from the draft field, but the validator requires the exact
