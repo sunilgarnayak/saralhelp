@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#faf8f4" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0e0d0b" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f8f8ff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#07121e" media="(prefers-color-scheme: dark)">
   <meta name="robots" content="noindex, nofollow">
   <title>Post template, five directions &#8212; design preview</title>
   <meta name="description" content="Design preview: five mock post-template directions for SaralHelp article pages, built in Fluent 2 and liquid glass. Sample content from one live post; not for publication.">
@@ -20,8 +20,8 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; color-scheme: light; overflow-x: clip; }
 :root[data-theme="dark"] { color-scheme: dark; }
-body { margin: 0; font-family: var(--font-ui); background: #efede8; color: #1c1a17; overflow-x: clip; }
-:root[data-theme="dark"] body { background: #0e0d0b; color: #f0ece4; }
+body { margin: 0; font-family: var(--font-ui); background: #f8f8ff; color: #0a1f33; overflow-x: clip; }
+:root[data-theme="dark"] body { background: #07121e; color: #f2f7fc; }
 img { max-width: 100%; height: auto; display: block; }
 [hidden] { display: none !important; }
 
@@ -36,17 +36,17 @@ img { max-width: 100%; height: auto; display: block; }
   --pad: 40px;
   --shell-h: 64px;
   --ease: cubic-bezier(0.33, 0, 0.67, 1);
-  --dlg-bg: #fffdf9; --dlg-ink: #1c1a17; --dlg-ink2: #45413a; --dlg-muted: #6a655c; --dlg-accent: #9a3a22; --dlg-line: rgba(28,26,23,.14); --dlg-soft: rgba(154,58,34,.08);
+  --dlg-bg: #fcfcff; --dlg-ink: #0a1f33; --dlg-ink2: #34485c; --dlg-muted: #566a7f; --dlg-accent: #0b5fff; --dlg-line: rgba(10,31,51,.13); --dlg-soft: rgba(11,95,255,.08);
   --dlg-ok-bg: rgba(26,127,55,.1); --dlg-ok-line: #1a7f37; --dlg-ok-ink: #145c29; --dlg-bad-bg: rgba(180,35,24,.08); --dlg-bad-line: #b42318; --dlg-bad-ink: #912018;
 }
 :root[data-theme="dark"] {
-  --dlg-bg: #1b1a17; --dlg-ink: #f3efe7; --dlg-ink2: #c9c2b5; --dlg-muted: #9b9486; --dlg-accent: #e8a182; --dlg-line: rgba(243,239,231,.17); --dlg-soft: rgba(232,161,130,.13);
+  --dlg-bg: #0e1d2e; --dlg-ink: #f2f7fc; --dlg-ink2: #bfd0e0; --dlg-muted: #8da3b8; --dlg-accent: #5b9bff; --dlg-line: rgba(255,255,255,.16); --dlg-soft: rgba(91,155,255,.14);
   --dlg-ok-bg: rgba(46,160,67,.16); --dlg-ok-line: #3fb950; --dlg-ok-ink: #7ee787; --dlg-bad-bg: rgba(248,81,73,.14); --dlg-bad-line: #f85149; --dlg-bad-ink: #ffa198;
 }
 @media (max-width: 640px) { :root { --pad: 14px; } }
 
-.toolbar { position: sticky; top: 0; z-index: 40; background: rgba(250,248,244,.9); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%); border-bottom: 1px solid rgba(28,26,23,.1); }
-:root[data-theme="dark"] .toolbar { background: rgba(14,13,11,.88); border-bottom-color: rgba(243,239,231,.12); }
+.toolbar { position: sticky; top: 0; z-index: 40; background: rgba(248,248,255,.88); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%); border-bottom: 1px solid rgba(10,31,51,.1); }
+:root[data-theme="dark"] .toolbar { background: rgba(7,18,30,.86); border-bottom-color: rgba(242,247,252,.12); }
 .toolbar__in { max-width: 1400px; margin: 0 auto; padding: 9px 20px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
 .toolbar__brand { display: flex; align-items: center; gap: 10px; margin-right: auto; }
 .toolbar__brand img { width: 28px; height: 28px; border-radius: 7px; }
@@ -56,17 +56,17 @@ img { max-width: 100%; height: auto; display: block; }
 .tabs::-webkit-scrollbar { display: none; }
 .tab { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; border: 1px solid transparent; background: transparent; color: inherit; padding: 8px 12px; border-radius: 999px; font: 600 13.5px/1 var(--font-ui); cursor: pointer; opacity: .8; transition: background-color .16s, opacity .16s; }
 .tab .n { font-size: 11px; font-weight: 700; letter-spacing: .05em; opacity: .7; font-variant-numeric: tabular-nums; }
-.tab:hover { opacity: 1; background: rgba(28,26,23,.06); }
-:root[data-theme="dark"] .tab:hover { background: rgba(243,239,231,.08); }
-.tab[aria-selected="true"] { background: #1c1a17; color: #fffdf9; opacity: 1; }
-:root[data-theme="dark"] .tab[aria-selected="true"] { background: #f3efe7; color: #1c1a17; }
-.theme { display: inline-flex; background: rgba(28,26,23,.07); border-radius: 999px; padding: 3px; margin-left: auto; }
-:root[data-theme="dark"] .theme { background: rgba(243,239,231,.1); }
+.tab:hover { opacity: 1; background: rgba(11,95,255,.08); }
+:root[data-theme="dark"] .tab:hover { background: rgba(91,155,255,.14); }
+.tab[aria-selected="true"] { background: #0b5fff; color: #fff; opacity: 1; }
+:root[data-theme="dark"] .tab[aria-selected="true"] { background: #5b9bff; color: #06121e; }
+.theme { display: inline-flex; background: rgba(10,31,51,.07); border-radius: 999px; padding: 3px; margin-left: auto; }
+:root[data-theme="dark"] .theme { background: rgba(242,247,252,.1); }
 .theme button { border: 0; background: transparent; color: inherit; font: 600 13px/1 var(--font-ui); padding: 7px 12px; border-radius: 999px; cursor: pointer; opacity: .72; }
-.theme button[aria-pressed="true"] { background: #fffdf9; opacity: 1; box-shadow: 0 1px 2px rgba(28,26,23,.14); }
-:root[data-theme="dark"] .theme button[aria-pressed="true"] { background: #2a2722; }
-.tab:focus-visible, .theme button:focus-visible { outline: 2px solid #9a3a22; outline-offset: 2px; }
-:root[data-theme="dark"] .tab:focus-visible, :root[data-theme="dark"] .theme button:focus-visible { outline-color: #e8a182; }
+.theme button[aria-pressed="true"] { background: #fcfcff; opacity: 1; box-shadow: 0 1px 2px rgba(10,31,51,.14); }
+:root[data-theme="dark"] .theme button[aria-pressed="true"] { background: #16304d; }
+.tab:focus-visible, .theme button:focus-visible { outline: 2px solid #0b5fff; outline-offset: 2px; }
+:root[data-theme="dark"] .tab:focus-visible, :root[data-theme="dark"] .theme button:focus-visible { outline-color: #5b9bff; }
 @media (max-width: 640px) { .toolbar__brand span { display: none; } }
 @media (min-width: 1180px) {
   .tabs { order: 0; width: auto; overflow: visible; margin-right: auto; }
@@ -76,17 +76,17 @@ img { max-width: 100%; height: auto; display: block; }
 
 .cap { max-width: var(--page-max); margin: 0 auto; padding: 30px var(--pad) 14px; display: flex; gap: 12px 20px; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; }
 .cap h2 { font: 650 21px/1.25 var(--font-display); margin: 0 0 5px; display: flex; align-items: baseline; gap: 10px; letter-spacing: -0.01em; }
-.cap h2 .n { font: 700 12px/1 var(--font-ui); letter-spacing: .08em; color: #9a3a22; }
-:root[data-theme="dark"] .cap h2 .n { color: #e8a182; }
+.cap h2 .n { font: 700 12px/1 var(--font-ui); letter-spacing: .08em; color: #0b5fff; }
+:root[data-theme="dark"] .cap h2 .n { color: #5b9bff; }
 .cap p { margin: 0; font: 400 14px/1.55 var(--font-ui); max-width: 78ch; opacity: .82; }
-.cap .tag { font: 650 11px/1 var(--font-ui); letter-spacing: .05em; text-transform: uppercase; padding: 6px 9px; border-radius: 6px; background: rgba(154,58,34,.09); color: #8a3320; white-space: nowrap; }
-:root[data-theme="dark"] .cap .tag { background: rgba(232,161,130,.13); color: #e8a182; }
+.cap .tag { font: 650 11px/1 var(--font-ui); letter-spacing: .05em; text-transform: uppercase; padding: 6px 9px; border-radius: 6px; background: rgba(11,95,255,.1); color: #0a4ad1; white-space: nowrap; }
+:root[data-theme="dark"] .cap .tag { background: rgba(91,155,255,.15); color: #8fc0ff; }
 
 /* Mock site chrome (tokens come from each .mock.<dir> scope) */
-.mock { display: block; border-top: 1px solid rgba(28,26,23,.08); }
-:root[data-theme="dark"] .mock { border-top-color: rgba(243,239,231,.08); }
+.mock { display: block; border-top: 1px solid rgba(10,31,51,.08); }
+:root[data-theme="dark"] .mock { border-top-color: rgba(242,247,252,.08); }
 .site { padding: 14px var(--pad) 0; }
-.site__in { max-width: var(--page-max); margin: 0 auto; display: flex; align-items: center; gap: 18px; padding: 7px 8px 7px 12px; border-radius: 999px; background: var(--glass-bg); border: 1px solid var(--glass-line); box-shadow: 0 1px 2px rgba(28,26,23,.06), 0 10px 24px -14px rgba(28,26,23,.22); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); }
+.site__in { max-width: var(--page-max); margin: 0 auto; display: flex; align-items: center; gap: 18px; padding: 7px 8px 7px 12px; border-radius: 999px; background: var(--glass-bg); border: 1px solid var(--glass-line); box-shadow: 0 1px 2px rgba(10,31,51,.06), 0 10px 24px -14px rgba(10,31,51,.22); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); }
 .site__brand { display: flex; align-items: center; gap: 8px; text-decoration: none; font: 650 15px/1 var(--font-display); color: var(--ink); }
 .site__brand img { width: 26px; height: 26px; border-radius: 7px; }
 .site__nav { display: flex; gap: 2px; margin: 0 auto; }
@@ -418,21 +418,22 @@ img { max-width: 100%; height: auto; display: block; }
 }
 
 
-.mock.d { --bg:#f3f1ec; --surface:#fffdf9; --surface-2:#efebe3; --tint:#ece5d8; --ink:#1c1a17; --ink-2:#45413a; --muted:#625d54; --accent:#9a3a22; --accent-ink:#fffdf9; --accent-soft:rgba(154,58,34,.09); --line:rgba(28,26,23,.12); --line-2:rgba(28,26,23,.26); --glass-bg:rgba(255,253,249,.86); --glass-line:rgba(28,26,23,.1); --card-shadow: 0 1px 2px rgba(28,26,23,.05); --cta-bg:#9a3a22; --cta-fg:#fffdf9; --impact-bg:#1b1916; --impact-fg:#f6f2ea; --impact-muted:#c9c1b4; --impact-btn-bg:#f6f2ea; --impact-btn-fg:#1b1916; background: var(--bg); color: var(--ink); }
-:root[data-theme="dark"] .mock.d { --bg:#12110f; --surface:#1b1a17; --surface-2:#24211c; --tint:#27221b; --ink:#f3efe7; --ink-2:#c9c2b5; --muted:#9b9486; --accent:#e8a182; --accent-ink:#1a0e08; --accent-soft:rgba(232,161,130,.13); --line:rgba(243,239,231,.11); --line-2:rgba(243,239,231,.24); --glass-bg:rgba(27,26,23,.86); --glass-line:rgba(243,239,231,.1); --card-shadow:none; --cta-bg:#e8a182; --cta-fg:#1a0e08; --impact-bg:#24211c; --impact-fg:#f3efe7; --impact-muted:#bdb5a8; --impact-btn-bg:#f3efe7; --impact-btn-fg:#1b1916; }
+/* Tokens = the live /news/ feed theme (news-feed.v43.css .sh-feed + page-bg.v1.css): Titan White radial canvas, frosted editorial glass, navy ink ramp, one blue accent. */
+.mock.d { --bg:#f8f8ff; --page-glow: radial-gradient(58vw 58vw at -6% -10%, #ededff 0%, rgba(237,237,255,0) 68%), radial-gradient(52vw 52vw at 106% 2%, #f2f6ff 0%, rgba(242,246,255,0) 68%), radial-gradient(54vw 54vw at 14% 114%, #fafaff 0%, rgba(250,250,255,0) 70%), radial-gradient(48vw 48vw at 92% 108%, #f6f3ff 0%, rgba(246,243,255,0) 70%); --surface:#fcfcff; --surface-2:#eef3fa; --tint:#eef3fa; --ink:#0a1f33; --ink-2:#34485c; --muted:#566a7f; --accent:#0b5fff; --accent-ink:#ffffff; --accent-soft:rgba(10,31,51,.06); --line:rgba(10,31,51,.08); --line-2:rgba(10,31,51,.14); --chip-ink:#2d4358; --glass-bg:rgba(255,255,255,.6); --glass-sheen:rgba(255,255,255,.5); --glass-line:rgba(255,255,255,.85); --glass-hi:rgba(255,255,255,.92); --card-surface: linear-gradient(135deg, var(--glass-sheen), rgba(255,255,255,0) 44%), var(--glass-bg); --card-border: var(--glass-line); --card-elev: 0 1px 2px rgba(10,31,51,.06), 0 18px 40px -18px rgba(10,31,51,.26), inset 0 1px 0 var(--glass-hi); --card-backdrop: blur(18px) saturate(1.6); --answer-bg: linear-gradient(135deg, rgba(255,255,255,.55), rgba(255,255,255,0) 44%), rgba(238,243,250,.88); --cta-bg:#0b5fff; --cta-fg:#ffffff; --impact-bg:#0a1f33; --impact-fg:#f2f7fc; --impact-muted:#a9bdd1; --impact-border:transparent; --impact-btn-bg:#f2f7fc; --impact-btn-fg:#0a1f33; --impact-btn-hover:#dde7f3; background-color: var(--bg); background-image: var(--page-glow); color: var(--ink); }
+:root[data-theme="dark"] .mock.d { --bg:#07121e; --page-glow: radial-gradient(52vw 52vw at -8% -12%, rgba(45,118,255,.3), rgba(0,0,0,0) 68%), radial-gradient(46vw 46vw at 108% 4%, rgba(0,185,200,.2), rgba(0,0,0,0) 68%), radial-gradient(48vw 48vw at 20% 118%, rgba(255,176,0,.12), rgba(0,0,0,0) 68%), radial-gradient(42vw 42vw at 86% 112%, rgba(255,122,0,.14), rgba(0,0,0,0) 70%); --surface:#0e1d2e; --surface-2:#12263a; --tint:#12263a; --ink:#f2f7fc; --ink-2:#bfd0e0; --muted:#8da3b8; --accent:#5b9bff; --accent-ink:#06121e; --accent-soft:rgba(255,255,255,.08); --line:rgba(255,255,255,.1); --line-2:rgba(255,255,255,.18); --chip-ink:#bfd0e0; --glass-bg:rgba(20,36,54,.62); --glass-sheen:rgba(255,255,255,.06); --glass-line:rgba(255,255,255,.12); --glass-hi:rgba(255,255,255,.1); --card-surface: linear-gradient(135deg, var(--glass-sheen), rgba(255,255,255,0) 44%), var(--glass-bg); --card-border: var(--glass-line); --card-elev: 0 1px 2px rgba(0,0,0,.34), 0 18px 40px -18px rgba(0,0,0,.6), inset 0 1px 0 var(--glass-hi); --card-backdrop: blur(18px) saturate(1.6); --answer-bg: linear-gradient(135deg, rgba(91,155,255,.16), rgba(91,155,255,0) 46%), rgba(20,36,54,.72); --cta-bg:#5b9bff; --cta-fg:#06121e; --impact-bg: linear-gradient(135deg, rgba(91,155,255,.2), rgba(91,155,255,.05) 60%), #0e1d2e; --impact-fg:#f2f7fc; --impact-muted:#a9c4e4; --impact-border:rgba(91,155,255,.36); --impact-btn-bg:#5b9bff; --impact-btn-fg:#06121e; --impact-btn-hover:#7aafff; }
 
 .d .wrap { max-width: var(--page-max); margin: 0 auto; padding: 24px var(--pad) 0; }
 .d .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; align-items: start; }
 .d .grid > *, .d .split > *, .d .main > * { min-width: 0; max-width: 100%; }
-.d .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 24px 26px; box-shadow: var(--card-shadow); min-width: 0; }
+.d .card { background: var(--card-surface, var(--surface)); border: 1px solid var(--card-border, var(--line)); border-radius: 18px; padding: 24px 26px; box-shadow: var(--card-elev, var(--card-shadow, none)); -webkit-backdrop-filter: var(--card-backdrop, none); backdrop-filter: var(--card-backdrop, none); min-width: 0; }
 .d .card__label { display: block; font: 600 13px/1.3 var(--font-ui); letter-spacing: 0; color: var(--muted); margin: 0 0 10px; }
 .d .title { grid-column: span 12; padding: 28px 32px 24px; text-align: center; }
-.d .hero { grid-column: span 12; margin: 0; border-radius: 16px; overflow: hidden; aspect-ratio: 16 / 6; background: var(--accent-soft); }
+.d .hero { grid-column: span 12; margin: 0; border-radius: 18px; overflow: hidden; aspect-ratio: 16 / 6; background: var(--accent-soft); }
 .d .hero img { width: 100%; height: 100%; object-fit: cover; object-position: center 52%; }
 .d .crumbs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; font: 400 13px/1.3 var(--font-ui); color: var(--muted); margin: 0 0 16px; }
 .d .crumbs a { color: var(--muted); text-decoration: none; }
 .d .crumbs a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
-.d .answer { grid-column: span 7; background: var(--tint); border-color: transparent; box-shadow: none; }
+.d .answer { grid-column: span 7; background: var(--answer-bg, var(--tint)); }
 .d .take { grid-column: span 5; }
 .d .split { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
 .d .main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
@@ -465,11 +466,11 @@ img { max-width: 100%; height: auto; display: block; }
 .d .diag { margin: 20px 0 2px; background: var(--surface-2); border-radius: 12px; padding: 18px 16px 12px; }
 .d .diag svg { display: block; width: 100%; height: auto; }
 .d .diag figcaption { font: 400 13px/1.45 var(--font-ui); color: var(--muted); margin-top: 8px; text-align: center; }
-.d .rail .card.impact { background: var(--impact-bg); color: var(--impact-fg); border-color: transparent; box-shadow: none; }
+.d .rail .card.impact { background: var(--impact-bg); color: var(--impact-fg); border-color: var(--impact-border, transparent); box-shadow: var(--impact-shadow, none); }
 .d .impact .card__label { color: var(--impact-muted); }
 .d .impact p { margin: 0 0 16px; font: 400 15.5px/1.55 var(--font-ui); max-width: none; }
-.d .cta { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; background: var(--impact-btn-bg); color: var(--impact-btn-fg); font: 600 14px/1 var(--font-ui); padding: 10px 14px; border-radius: 8px; transition: background-color .14s var(--ease); }
-.d .cta:hover { background: color-mix(in srgb, var(--impact-btn-bg) 86%, var(--impact-bg)); }
+.d .cta { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; background: var(--impact-btn-bg); color: var(--impact-btn-fg); font: 600 14px/1 var(--font-ui); padding: 10px 16px; border-radius: 999px; transition: background-color .14s var(--ease); }
+.d .cta:hover { background: var(--impact-btn-hover, var(--impact-btn-bg)); }
 .d .cta .ico { display: none; }
 .d .meta { grid-column: 1 / -1; padding: 20px 4px 0; display: flex; flex-wrap: wrap; gap: 4px 20px; }
 .d .meta p { margin: 0; font: 400 13px/1.5 var(--font-ui); color: var(--muted); }
@@ -493,9 +494,8 @@ img { max-width: 100%; height: auto; display: block; }
 @media (max-width: 720px) {
   .d .wrap { padding-top: 16px; }
   .d .grid { gap: 12px; }
-  .d .card { padding: 18px 16px; border-radius: 14px; }
+  .d .card { padding: 18px 16px; }
   .d .title { padding: 20px 16px; }
-  .d .hero { border-radius: 14px; }
   .d .byline { column-gap: 8px; row-gap: 2px; }
   .d .byline__sep { display: none; }
   .d .answer .lead { font-size: 18px; line-height: 1.56; }
@@ -600,26 +600,25 @@ img { max-width: 100%; height: auto; display: block; }
 .rail .rel { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .rail .rel__h { font: 600 13px/1.3 var(--font-ui); letter-spacing: 0; color: var(--muted); margin: 0 2px; }
 .rail .rel__list { display: flex; flex-direction: column; gap: 12px; }
-.rail .rel-card { position: relative; isolation: isolate; border-radius: 16px; overflow: hidden; background: #151310; box-shadow: 0 1px 2px rgba(28,26,23,.16); }
-:root[data-theme="dark"] .rail .rel-card { box-shadow: 0 0 0 1px rgba(243,239,231,.08); }
-.rail .rel-card__link { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 240px; padding: 16px 16px 14px; color: #fff; text-decoration: none; }
-.rail .rel-card__link:focus-visible { outline: 2px solid #fff; outline-offset: -4px; border-radius: 12px; box-shadow: 0 0 0 2px var(--accent); }
-.rail .rel-card__img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
-.rail .rel-card__link::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(16,14,12,.05) 0%, rgba(16,14,12,.2) 30%, rgba(16,14,12,.74) 60%, rgba(16,14,12,.94) 100%); }
+/* Related cards: the live /news/ feed card pattern - frosted glass, image on top, chip pill + date, centred serif title, excerpt. */
+.rail .rel-card { position: relative; border-radius: 18px; overflow: hidden; background: var(--card-surface, var(--surface)); border: 1px solid var(--card-border, var(--line)); box-shadow: var(--card-elev, var(--card-shadow, 0 1px 2px rgba(28,26,23,.16))); -webkit-backdrop-filter: var(--card-backdrop, none); backdrop-filter: var(--card-backdrop, none); transition: border-color .16s var(--ease); }
+.rail .rel-card:hover { border-color: var(--line-2); }
+.rail .rel-card__link { display: flex; flex-direction: column; color: inherit; text-decoration: none; }
+.rail .rel-card__link:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; border-radius: 14px; }
+.rail .rel-card__img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; background: var(--line); }
+.rail .rel-card__body { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 14px 18px 16px; text-align: center; }
+.rail .rel-card__top { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 7px; max-width: 100%; font: 600 12px/1.35 var(--font-ui); letter-spacing: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rail .rel-card__cat { display: inline-flex; align-items: center; min-width: 0; max-width: 100%; padding: 2px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--chip-ink, var(--ink-2)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rail .rel-card__date { color: var(--muted); white-space: nowrap; }
+.rail .rel-card__title { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 9px 0 0; font: 700 19px/1.25 var(--font-display); letter-spacing: -0.014em; color: var(--ink); }
 .rail .rel-card:hover .rel-card__title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.rail .rel-card__body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.rail .rel-card__top { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 6px; font: 600 12px/1.35 var(--font-ui); letter-spacing: 0; }
-.rail .rel-card__cat { color: #fff; }
-.rail .rel-card__sep { color: rgba(255,255,255,.62); }
-.rail .rel-card__date { color: rgba(255,255,255,.86); font-weight: 400; font-variant-numeric: tabular-nums; }
-.rail .rel-card__title { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font: 700 18px/1.3 var(--font-display); letter-spacing: -0.012em; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.3); }
-.rail .rel-card__ex { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font: 400 13px/1.45 var(--font-ui); color: rgba(255,255,255,.86); }
+.rail .rel-card__ex { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 6px 0 0; font: 400 14px/1.5 var(--font-ui); color: var(--ink-2); }
 
-/* Study card: surface + hairline, no icon tile, no boxed numbers, no chevrons, no tag pills */
-.rail .upsc-card { border-radius: 16px; padding: 16px 12px 12px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(28,26,23,.05); }
-:root[data-theme="dark"] .rail .upsc-card { box-shadow: none; }
-.rail .upsc-card__head { padding: 4px 8px 12px; }
-.rail .upsc-card__head h2 { font: 600 20px/1.25 var(--font-ui); letter-spacing: 0; color: var(--ink); }
+/* Study card: glass surface + hairline rows, no decorative icons; centred serif heading like the live horoscope card. */
+.rail .upsc-card { border-radius: 18px; padding: 16px 12px 12px; background: var(--card-surface, var(--surface)); color: var(--ink); border: 1px solid var(--card-border, var(--line)); box-shadow: var(--card-elev, var(--card-shadow, 0 1px 2px rgba(28,26,23,.05))); -webkit-backdrop-filter: var(--card-backdrop, none); backdrop-filter: var(--card-backdrop, none); }
+:root[data-theme="dark"] .rail .upsc-card { box-shadow: var(--card-elev, none); }
+.rail .upsc-card__head { padding: 4px 8px 12px; text-align: center; }
+.rail .upsc-card__head h2 { font: 700 20px/1.25 var(--font-display); letter-spacing: -0.014em; color: var(--ink); }
 .rail .upsc-card__sub { margin: 4px 0 0; font: 400 13px/1.4 var(--font-ui); color: var(--muted); }
 .rail .upsc-pts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .rail .upsc-pts li { position: relative; }
@@ -640,8 +639,8 @@ img { max-width: 100%; height: auto; display: block; }
 .mock section[tabindex="-1"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 10px; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 
-.toc { margin: 0; border-radius: 16px; padding: 14px 12px 12px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(28,26,23,.05); }
-:root[data-theme="dark"] .toc { box-shadow: none; }
+.toc { margin: 0; border-radius: 18px; padding: 14px 12px 12px; color: var(--ink); background: var(--card-surface, var(--surface)); border: 1px solid var(--card-border, var(--line)); box-shadow: var(--card-elev, 0 1px 2px rgba(28,26,23,.05)); -webkit-backdrop-filter: var(--card-backdrop, none); backdrop-filter: var(--card-backdrop, none); }
+:root[data-theme="dark"] .toc { box-shadow: var(--card-elev, none); }
 .toc__head { display: flex; align-items: baseline; gap: 10px; padding: 2px 8px 0; }
 .toc__title { margin: 0; font: 600 14px/1.3 var(--font-ui); letter-spacing: 0; color: var(--ink); }
 .toc__count { margin-left: auto; flex: none; font: 600 12px/1 var(--font-ui); letter-spacing: 0; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -659,7 +658,7 @@ img { max-width: 100%; height: auto; display: block; }
 .toc__link.is-active::before { transform: scaleY(.7); }
 
 @media (max-width: 640px) {
-  .toc { border-radius: 14px; padding: 12px 8px 8px; }
+  .toc { padding: 12px 8px 8px; }
   .toc__head { padding: 2px 8px 0; }
   .toc__link { min-height: 44px; padding: 10px 8px 10px 12px; }
 }
@@ -833,7 +832,7 @@ img { max-width: 100%; height: auto; display: block; }
       <a class="rel-card__link" href="#" data-demo-link>
         <img class="rel-card__img" src="assets/rel-mangione.webp" alt="" width="768" height="480" loading="lazy" decoding="async">
         <span class="rel-card__body">
-          <span class="rel-card__top"><span class="rel-card__cat">Geopolitics &amp; Conflict</span><span class="rel-card__sep" aria-hidden="true">&#183;</span><time class="rel-card__date" datetime="2026-12-19">19 Dec 2026</time></span>
+          <span class="rel-card__top"><span class="rel-card__cat">Geopolitics &amp; Conflict</span><time class="rel-card__date" datetime="2026-12-19">19 Dec 2026</time></span>
           <span class="rel-card__title">Luigi Mangione gets over 35 years for killing healthcare CEO</span>
           <span class="rel-card__ex">Sentenced to more than 35 years in prison for the targeted killing of healthcare CEO Brian Thompson.</span>
         </span>
@@ -843,7 +842,7 @@ img { max-width: 100%; height: auto; display: block; }
       <a class="rel-card__link" href="#" data-demo-link>
         <img class="rel-card__img" src="assets/rel-mudslide.webp" alt="" width="768" height="480" loading="lazy" decoding="async">
         <span class="rel-card__body">
-          <span class="rel-card__top"><span class="rel-card__cat">Climate &amp; Science</span><span class="rel-card__sep" aria-hidden="true">&#183;</span><time class="rel-card__date" datetime="2026-12-19">19 Dec 2026</time></span>
+          <span class="rel-card__top"><span class="rel-card__cat">Climate &amp; Science</span><time class="rel-card__date" datetime="2026-12-19">19 Dec 2026</time></span>
           <span class="rel-card__title">Mudslide kills at least 21 in Peru’s Andes</span>
           <span class="rel-card__ex">At least 21 people died after a mudslide buried houses in Peru’s Andes, driven by heavy rain linked to El Niño.</span>
         </span>
@@ -853,7 +852,7 @@ img { max-width: 100%; height: auto; display: block; }
       <a class="rel-card__link" href="#" data-demo-link>
         <img class="rel-card__img" src="assets/rel-grammys.webp" alt="" width="768" height="480" loading="lazy" decoding="async">
         <span class="rel-card__body">
-          <span class="rel-card__top"><span class="rel-card__cat">Entertainment</span><span class="rel-card__sep" aria-hidden="true">&#183;</span><time class="rel-card__date" datetime="2026-12-20">20 Dec 2026</time></span>
+          <span class="rel-card__top"><span class="rel-card__cat">Entertainment</span><time class="rel-card__date" datetime="2026-12-20">20 Dec 2026</time></span>
           <span class="rel-card__title">Sara Bareilles’ Good Grief earns three Grammy nominations after a year of loss</span>
           <span class="rel-card__ex">Her seventh album is up for three Grammys, born from a period of personal loss.</span>
         </span>
@@ -1003,7 +1002,7 @@ img { max-width: 100%; height: auto; display: block; }
       <a class="rel-card__link" href="#" data-demo-link>
         <img class="rel-card__img" src="assets/rel-mangione.webp" alt="" width="768" height="480" loading="lazy" decoding="async">
         <span class="rel-card__body">
-          <span class="rel-card__top"><span class="rel-card__cat">Geopolitics &amp; Conflict</span><span class="rel-card__sep" aria-hidden="true">&#183;</span><time class="rel-card__date" datetime="2026-12-19">19 Dec 2026</time></span>
+          <span class="rel-card__top"><span class="rel-card__cat">Geopolitics &amp; Conflict</span><time class="rel-card__date" datetime="2026-12-19">19 Dec 2026</time></span>
           <span class="rel-card__title">Luigi Mangione gets over 35 years for killing healthcare CEO</span>
           <span class="rel-card__ex">Sentenced to more than 35 years in prison for the targeted killing of healthcare CEO Brian Thompson.</span>
         </span>
@@ -1013,7 +1012,7 @@ img { max-width: 100%; height: auto; display: block; }
       <a class="rel-card__link" href="#" data-demo-link>
         <img class="rel-card__img" src="assets/rel-mudslide.webp" alt="" width="768" height="480" loading="lazy" decoding="async">
         <span class="rel-card__body">
-          <span class="rel-card__top"><span class="rel-card__cat">Climate &amp; Science</span><span class="rel-card__sep" aria-hidden="true">&#183;</span><time class="rel-card__date" datetime="2026-12-19">19 Dec 2026</time></span>
+          <span class="rel-card__top"><span class="rel-card__cat">Climate &amp; Science</span><time class="rel-card__date" datetime="2026-12-19">19 Dec 2026</time></span>
           <span class="rel-card__title">Mudslide kills at least 21 in Peru’s Andes</span>
           <span class="rel-card__ex">At least 21 people died after a mudslide buried houses in Peru’s Andes, driven by heavy rain linked to El Niño.</span>
         </span>
@@ -1023,7 +1022,7 @@ img { max-width: 100%; height: auto; display: block; }
       <a class="rel-card__link" href="#" data-demo-link>
         <img class="rel-card__img" src="assets/rel-grammys.webp" alt="" width="768" height="480" loading="lazy" decoding="async">
         <span class="rel-card__body">
-          <span class="rel-card__top"><span class="rel-card__cat">Entertainment</span><span class="rel-card__sep" aria-hidden="true">&#183;</span><time class="rel-card__date" datetime="2026-12-20">20 Dec 2026</time></span>
+          <span class="rel-card__top"><span class="rel-card__cat">Entertainment</span><time class="rel-card__date" datetime="2026-12-20">20 Dec 2026</time></span>
           <span class="rel-card__title">Sara Bareilles’ Good Grief earns three Grammy nominations after a year of loss</span>
           <span class="rel-card__ex">Her seventh album is up for three Grammys, born from a period of personal loss.</span>
         </span>
@@ -1180,7 +1179,7 @@ img { max-width: 100%; height: auto; display: block; }
       <a class="rel-card__link" href="#" data-demo-link>
         <img class="rel-card__img" src="assets/rel-mangione.webp" alt="" width="768" height="480" loading="lazy" decoding="async">
         <span class="rel-card__body">
-          <span class="rel-card__top"><span class="rel-card__cat">Geopolitics &amp; Conflict</span><span class="rel-card__sep" aria-hidden="true">&#183;</span><time class="rel-card__date" datetime="2026-12-19">19 Dec 2026</time></span>
+          <span class="rel-card__top"><span class="rel-card__cat">Geopolitics &amp; Conflict</span><time class="rel-card__date" datetime="2026-12-19">19 Dec 2026</time></span>
           <span class="rel-card__title">Luigi Mangione gets over 35 years for killing healthcare CEO</span>
           <span class="rel-card__ex">Sentenced to more than 35 years in prison for the targeted killing of healthcare CEO Brian Thompson.</span>
         </span>
@@ -1190,7 +1189,7 @@ img { max-width: 100%; height: auto; display: block; }
       <a class="rel-card__link" href="#" data-demo-link>
         <img class="rel-card__img" src="assets/rel-mudslide.webp" alt="" width="768" height="480" loading="lazy" decoding="async">
         <span class="rel-card__body">
-          <span class="rel-card__top"><span class="rel-card__cat">Climate &amp; Science</span><span class="rel-card__sep" aria-hidden="true">&#183;</span><time class="rel-card__date" datetime="2026-12-19">19 Dec 2026</time></span>
+          <span class="rel-card__top"><span class="rel-card__cat">Climate &amp; Science</span><time class="rel-card__date" datetime="2026-12-19">19 Dec 2026</time></span>
           <span class="rel-card__title">Mudslide kills at least 21 in Peru’s Andes</span>
           <span class="rel-card__ex">At least 21 people died after a mudslide buried houses in Peru’s Andes, driven by heavy rain linked to El Niño.</span>
         </span>
@@ -1200,7 +1199,7 @@ img { max-width: 100%; height: auto; display: block; }
       <a class="rel-card__link" href="#" data-demo-link>
         <img class="rel-card__img" src="assets/rel-grammys.webp" alt="" width="768" height="480" loading="lazy" decoding="async">
         <span class="rel-card__body">
-          <span class="rel-card__top"><span class="rel-card__cat">Entertainment</span><span class="rel-card__sep" aria-hidden="true">&#183;</span><time class="rel-card__date" datetime="2026-12-20">20 Dec 2026</time></span>
+          <span class="rel-card__top"><span class="rel-card__cat">Entertainment</span><time class="rel-card__date" datetime="2026-12-20">20 Dec 2026</time></span>
           <span class="rel-card__title">Sara Bareilles’ Good Grief earns three Grammy nominations after a year of loss</span>
           <span class="rel-card__ex">Her seventh album is up for three Grammys, born from a period of personal loss.</span>
         </span>
@@ -1231,7 +1230,7 @@ img { max-width: 100%; height: auto; display: block; }
 
 <section class="panel" id="panel-d" role="tabpanel" aria-labelledby="tab-d" hidden>
   <div class="cap">
-    <div><h2><span class="n">04</span>Fluent Cards</h2><p>Hero photograph first, then a centred headline card with the date, section and desk on one byline row. A bento of Fluent 2 cards follows on a warm paper canvas: the short answer, key takeaways, the story and a study rail with a sticky contents list, related posts, the “For UPSC” card and the impact card, each on its own surface.</p></div>
+    <div><h2><span class="n">04</span>Fluent Cards</h2><p>Hero photograph first, then a centred headline card with the date, section and desk on one byline row. A bento of editorial-glass cards follows on the Titan White canvas of the SaralHelp news feed: the short answer, key takeaways, the story and a study rail with a sticky contents list, related posts, the “For UPSC” card and the impact card, each on its own frosted surface.</p></div>
     <span class="tag">Mock &#183; sample content</span>
   </div>
   <div class="mock d">
@@ -1341,7 +1340,7 @@ img { max-width: 100%; height: auto; display: block; }
       <a class="rel-card__link" href="#" data-demo-link>
         <img class="rel-card__img" src="assets/rel-mangione.webp" alt="" width="768" height="480" loading="lazy" decoding="async">
         <span class="rel-card__body">
-          <span class="rel-card__top"><span class="rel-card__cat">Geopolitics &amp; Conflict</span><span class="rel-card__sep" aria-hidden="true">&#183;</span><time class="rel-card__date" datetime="2026-12-19">19 Dec 2026</time></span>
+          <span class="rel-card__top"><span class="rel-card__cat">Geopolitics &amp; Conflict</span><time class="rel-card__date" datetime="2026-12-19">19 Dec 2026</time></span>
           <span class="rel-card__title">Luigi Mangione gets over 35 years for killing healthcare CEO</span>
           <span class="rel-card__ex">Sentenced to more than 35 years in prison for the targeted killing of healthcare CEO Brian Thompson.</span>
         </span>
@@ -1351,7 +1350,7 @@ img { max-width: 100%; height: auto; display: block; }
       <a class="rel-card__link" href="#" data-demo-link>
         <img class="rel-card__img" src="assets/rel-mudslide.webp" alt="" width="768" height="480" loading="lazy" decoding="async">
         <span class="rel-card__body">
-          <span class="rel-card__top"><span class="rel-card__cat">Climate &amp; Science</span><span class="rel-card__sep" aria-hidden="true">&#183;</span><time class="rel-card__date" datetime="2026-12-19">19 Dec 2026</time></span>
+          <span class="rel-card__top"><span class="rel-card__cat">Climate &amp; Science</span><time class="rel-card__date" datetime="2026-12-19">19 Dec 2026</time></span>
           <span class="rel-card__title">Mudslide kills at least 21 in Peru’s Andes</span>
           <span class="rel-card__ex">At least 21 people died after a mudslide buried houses in Peru’s Andes, driven by heavy rain linked to El Niño.</span>
         </span>
@@ -1361,7 +1360,7 @@ img { max-width: 100%; height: auto; display: block; }
       <a class="rel-card__link" href="#" data-demo-link>
         <img class="rel-card__img" src="assets/rel-grammys.webp" alt="" width="768" height="480" loading="lazy" decoding="async">
         <span class="rel-card__body">
-          <span class="rel-card__top"><span class="rel-card__cat">Entertainment</span><span class="rel-card__sep" aria-hidden="true">&#183;</span><time class="rel-card__date" datetime="2026-12-20">20 Dec 2026</time></span>
+          <span class="rel-card__top"><span class="rel-card__cat">Entertainment</span><time class="rel-card__date" datetime="2026-12-20">20 Dec 2026</time></span>
           <span class="rel-card__title">Sara Bareilles’ Good Grief earns three Grammy nominations after a year of loss</span>
           <span class="rel-card__ex">Her seventh album is up for three Grammys, born from a period of personal loss.</span>
         </span>
@@ -1534,7 +1533,7 @@ img { max-width: 100%; height: auto; display: block; }
       <a class="rel-card__link" href="#" data-demo-link>
         <img class="rel-card__img" src="assets/rel-mangione.webp" alt="" width="768" height="480" loading="lazy" decoding="async">
         <span class="rel-card__body">
-          <span class="rel-card__top"><span class="rel-card__cat">Geopolitics &amp; Conflict</span><span class="rel-card__sep" aria-hidden="true">&#183;</span><time class="rel-card__date" datetime="2026-12-19">19 Dec 2026</time></span>
+          <span class="rel-card__top"><span class="rel-card__cat">Geopolitics &amp; Conflict</span><time class="rel-card__date" datetime="2026-12-19">19 Dec 2026</time></span>
           <span class="rel-card__title">Luigi Mangione gets over 35 years for killing healthcare CEO</span>
           <span class="rel-card__ex">Sentenced to more than 35 years in prison for the targeted killing of healthcare CEO Brian Thompson.</span>
         </span>
@@ -1544,7 +1543,7 @@ img { max-width: 100%; height: auto; display: block; }
       <a class="rel-card__link" href="#" data-demo-link>
         <img class="rel-card__img" src="assets/rel-mudslide.webp" alt="" width="768" height="480" loading="lazy" decoding="async">
         <span class="rel-card__body">
-          <span class="rel-card__top"><span class="rel-card__cat">Climate &amp; Science</span><span class="rel-card__sep" aria-hidden="true">&#183;</span><time class="rel-card__date" datetime="2026-12-19">19 Dec 2026</time></span>
+          <span class="rel-card__top"><span class="rel-card__cat">Climate &amp; Science</span><time class="rel-card__date" datetime="2026-12-19">19 Dec 2026</time></span>
           <span class="rel-card__title">Mudslide kills at least 21 in Peru’s Andes</span>
           <span class="rel-card__ex">At least 21 people died after a mudslide buried houses in Peru’s Andes, driven by heavy rain linked to El Niño.</span>
         </span>
@@ -1554,7 +1553,7 @@ img { max-width: 100%; height: auto; display: block; }
       <a class="rel-card__link" href="#" data-demo-link>
         <img class="rel-card__img" src="assets/rel-grammys.webp" alt="" width="768" height="480" loading="lazy" decoding="async">
         <span class="rel-card__body">
-          <span class="rel-card__top"><span class="rel-card__cat">Entertainment</span><span class="rel-card__sep" aria-hidden="true">&#183;</span><time class="rel-card__date" datetime="2026-12-20">20 Dec 2026</time></span>
+          <span class="rel-card__top"><span class="rel-card__cat">Entertainment</span><time class="rel-card__date" datetime="2026-12-20">20 Dec 2026</time></span>
           <span class="rel-card__title">Sara Bareilles’ Good Grief earns three Grammy nominations after a year of loss</span>
           <span class="rel-card__ex">Her seventh album is up for three Grammys, born from a period of personal loss.</span>
         </span>
