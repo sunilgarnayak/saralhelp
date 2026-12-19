@@ -534,8 +534,15 @@
   var CELEB_CATS = { entertainment: 'india', 'culture-entertainment': 'intl' };
   var celebBand = null, celebBandRegion = null, gridMore = null, colEls2 = [];
   var celebSplitAt = 6, celebPlaced = 0;
+  function celebLiveRegion() {   // the region the feed is actually showing right now
+    return !!(window.shRegionNav && window.shRegionNav.current() === 'International') ? 'intl' : 'india';
+  }
   function celebActive() {
-    return !!(CELEB_CATS[curCat] && window.shCelebFlow);
+    // region-aware: entertainment belongs to India, culture-entertainment to International.
+    // Without the region check a band mounted for India survives a switch to International
+    // (curCat is still 'entertainment' at the repaint) and shows Indian celebs abroad.
+    var want = CELEB_CATS[curCat];
+    return !!(want && window.shCelebFlow && want === celebLiveRegion());
   }
   function buildCols(host, into) {
     host.innerHTML = '';
@@ -575,10 +582,16 @@
     if (gridMore) {
       if (gridMore.parentNode) gridMore.parentNode.removeChild(gridMore);
       gridMore = null;
+
     }
     colEls2.length = 0;
     celebPlaced = 0;
   }
+  // a region switch must never leave the other region's band on screen: drop it the moment the
+  // live region no longer matches the band's region (the next celeb-view paint rebuilds it).
+  document.addEventListener('sh-region', function () {
+    if (celebBand && celebBandRegion && celebBandRegion !== celebLiveRegion()) celebTeardown();
+  });
   // Top Stories: the reel owns the right two columns for the first two rows, so the first two cards
   // take the left column beside it instead of the pinboard.
   function leadCol() {
