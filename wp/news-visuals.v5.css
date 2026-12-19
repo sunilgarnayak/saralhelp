@@ -1,0 +1,92 @@
+/* SaralHelp news visuals v5 - content-owned article blocks aligned to D-066
+ * (post-mocks.html @ 448874d - live newsroom theme: Titan White + #0b5fff, glass on cards only).
+ * Scope: ONLY the HTML that publish.mjs emits into the template placeholders:
+ *   {{VISUALS_HTML}} -> figure.sh-viz (deterministic SVG charts)
+ *   {{FAQ_ITEMS_HTML}} -> details.sh-faq-item (native accordion items; .sha-faqs grid is template-owned)
+ * Template-owned blocks (sha-take / sha-impact / sha-cta / sha-faqs) are styled by the template CSS.
+ * Chart animation is CSS-only, reduced-motion safe, zero JS.
+ * Rollback: remove the enqueue from wp-content/mu-plugins/saralhelp-news-meta.php. */
+
+.sh-article {
+  --shv-1: var(--sh-accent, #0b5fff);
+  --shv-2: oklch(0.5 0.12 155); --shv-3: oklch(0.58 0.13 70);
+  --shv-4: oklch(0.52 0.15 28); --shv-5: oklch(0.45 0.06 260);
+  --shv-ink: var(--sh-ink, #0a1f33);
+  --shv-ink-2: var(--sh-ink-2, #34485c);
+  --shv-muted: var(--sh-muted, #566a7f);
+  --shv-line: var(--sh-line, rgba(10, 31, 51, 0.08));
+  --shv-surface-2: #eef3fa;
+  --shv-track: color-mix(in srgb, var(--shv-ink) 9%, transparent);
+}
+html[data-theme="dark"] .sh-article {
+  --shv-1: var(--sh-accent, #5b9bff);
+  --shv-2: oklch(0.78 0.14 155); --shv-3: oklch(0.8 0.14 80);
+  --shv-4: oklch(0.72 0.15 30); --shv-5: oklch(0.74 0.06 260);
+  --shv-ink: var(--sh-ink, #f2f7fc);
+  --shv-ink-2: var(--sh-ink-2, #bfd0e0);
+  --shv-muted: var(--sh-muted, #8da3b8);
+  --shv-line: var(--sh-line, rgba(255, 255, 255, 0.1));
+  --shv-surface-2: #12263a;
+  --shv-track: color-mix(in srgb, #fff 12%, transparent);
+}
+
+/* --- charts: D-066 .diag treatment (plain surface-2 plate, 12px radius, centred caption) --- */
+.sh-article .sh-viz { margin: 18px 0 6px; padding: 18px 16px 12px; background: var(--shv-surface-2); border-radius: 12px; }
+.sh-article .sh-viz svg { width: 100%; height: auto; display: block; }
+.sh-article .sh-viz-cap { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; justify-content: center; margin-top: 8px; font: 400 13px/1.45 inherit; color: var(--shv-muted); }
+.sh-article .sh-viz-title { font-weight: 600; color: var(--shv-ink); flex: 1 1 100%; text-align: center; font-family: var(--sh-serif, 'Source Serif 4', Georgia, serif); }
+.sh-article .sh-viz-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.sh-article .sh-viz-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 6px; background: var(--shv-c, var(--shv-1)); }
+.sh-article .sh-viz-legend b { font-weight: 600; margin-left: 4px; font-variant-numeric: tabular-nums; color: var(--shv-ink-2); }
+.sh-article .sh-viz [data-vl="0"] { --shv-c: var(--shv-1); }
+.sh-article .sh-viz [data-vl="1"] { --shv-c: var(--shv-2); }
+.sh-article .sh-viz [data-vl="2"] { --shv-c: var(--shv-3); }
+.sh-article .sh-viz [data-vl="3"] { --shv-c: var(--shv-4); }
+.sh-article .sh-viz [data-vl="4"] { --shv-c: var(--shv-5); }
+.sh-article .sh-viz-seg { fill: none; stroke: var(--shv-c, var(--shv-1)); stroke-width: 26; }
+.sh-article .sh-viz-donut svg { width: min(230px, 78%); margin-inline: auto; transform: rotate(-90deg); }
+.sh-article .sh-viz-gauge svg { width: min(230px, 78%); margin-inline: auto; }
+.sh-article .sh-viz-track { fill: none; stroke: var(--shv-track); stroke-width: 26; }
+.sh-article .sh-viz-arc { fill: none; stroke: var(--shv-1); stroke-width: 22; }
+.sh-article .sh-viz-big { font: 700 26px var(--sh-serif, 'Source Serif 4', Georgia, serif); fill: var(--shv-ink); text-anchor: middle; }
+.sh-article .sh-viz-sub { font: 500 11px inherit; fill: var(--shv-muted); text-anchor: middle; }
+.sh-article .sh-viz-line { fill: none; stroke: var(--shv-1); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: shv-draw 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards; }
+.sh-article .sh-viz-dot { fill: var(--shv-c, var(--shv-1)); opacity: 0; animation: shv-fade 0.4s ease forwards; animation-delay: calc(1s + var(--shv-i, 0) * 0.1s); }
+.sh-article .sh-viz-bar rect { fill: var(--shv-c, var(--shv-1)); transform-box: fill-box; transform-origin: bottom; transform: scaleY(0.04); animation: shv-grow 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards; animation-delay: calc(var(--shv-i, 0) * 0.1s); }
+.sh-article .sh-viz-bar .sh-viz-val { font: 600 14px inherit; fill: var(--shv-ink); text-anchor: middle; font-variant-numeric: tabular-nums; }
+.sh-article .sh-viz-bar .sh-viz-lab { font: 500 11.5px inherit; fill: var(--shv-muted); text-anchor: middle; }
+@keyframes shv-draw { to { stroke-dashoffset: 0; } }
+@keyframes shv-grow { to { transform: scaleY(1); } }
+@keyframes shv-fade { to { opacity: 1; } }
+.sh-article .sh-viz .sh-viz-bar[data-vl="1"] rect, .sh-article .sh-viz .sh-viz-dot[data-vl="1"] { animation-delay: 0.1s; }
+.sh-article .sh-viz .sh-viz-bar[data-vl="2"] rect, .sh-article .sh-viz .sh-viz-dot[data-vl="2"] { animation-delay: 0.2s; }
+.sh-article .sh-viz .sh-viz-bar[data-vl="3"] rect, .sh-article .sh-viz .sh-viz-dot[data-vl="3"] { animation-delay: 0.3s; }
+.sh-article .sh-viz .sh-viz-bar[data-vl="4"] rect, .sh-article .sh-viz .sh-viz-dot[data-vl="4"] { animation-delay: 0.4s; }
+.sh-article .sh-viz-donut .sh-viz-seg { animation: shv-seg 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: calc(var(--shv-i, 0) * 0.12s + 0.1s); }
+.sh-article .sh-viz-donut .sh-viz-seg[data-vl="1"] { animation-delay: 0.22s; }
+.sh-article .sh-viz-donut .sh-viz-seg[data-vl="2"] { animation-delay: 0.34s; }
+.sh-article .sh-viz-donut .sh-viz-seg[data-vl="3"] { animation-delay: 0.46s; }
+.sh-article .sh-viz-donut .sh-viz-seg[data-vl="4"] { animation-delay: 0.58s; }
+@keyframes shv-seg { from { opacity: 0; stroke-width: 8; } }
+
+/* --- FAQ items: mock .faqs details.faq card treatment (grid container is template-owned) --- */
+.sh-article .sh-faq-item { margin: 0; background: var(--sh-card, #fcfcff); border: 1px solid color-mix(in srgb, var(--shv-ink) 15%, transparent); border-radius: 10px; box-shadow: 0 1px 2px rgba(10, 31, 51, 0.04); transition: border-color 0.16s ease, box-shadow 0.16s ease; }
+html[data-theme="dark"] .sh-article .sh-faq-item { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
+.sh-article .sh-faq-item:hover { border-color: color-mix(in srgb, var(--shv-ink) 32%, transparent); }
+.sh-article .sh-faq-item[open] { border-color: color-mix(in srgb, var(--shv-1) 55%, transparent); box-shadow: 0 2px 12px -5px color-mix(in srgb, var(--shv-1) 35%, transparent); }
+.sh-article .sh-faq-item summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 15px 16px 15px 18px; cursor: pointer; font-weight: 500; font-size: 16px; line-height: 1.4; color: var(--shv-ink); border-radius: 9px; min-height: 44px; }
+.sh-article .sh-faq-item summary::-webkit-details-marker { display: none; }
+.sh-article .sh-faq-item summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: 0 5px 4px 0; border-right: 1.7px solid var(--shv-muted); border-bottom: 1.7px solid var(--shv-muted); transform: rotate(45deg); transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease; }
+.sh-article .sh-faq-item summary:hover::after, .sh-article .sh-faq-item[open] summary::after { border-color: var(--shv-1); }
+.sh-article .sh-faq-item[open] summary::after { transform: rotate(-135deg); margin: 4px 5px 0 0; }
+.sh-article .sh-faq-item[open] summary { padding-bottom: 10px; }
+.sh-article .sh-faq-item p { margin: 0; padding: 0 18px 16px; font-size: 15.5px; line-height: 1.6; color: var(--shv-ink-2); }
+.sh-article .sh-faq-item summary:focus-visible { outline: 2px solid var(--shv-1); outline-offset: 1px; }
+
+/* --- motion off --- */
+@media (prefers-reduced-motion: reduce) {
+  .sh-article .sh-viz *, .sh-article .sh-faq-item * { animation: none !important; transition: none !important; }
+  .sh-article .sh-viz-line { stroke-dashoffset: 0; }
+  .sh-article .sh-viz-bar rect { transform: scaleY(1); }
+  .sh-article .sh-viz-dot { opacity: 1; }
+}
