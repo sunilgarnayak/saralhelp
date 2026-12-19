@@ -1,179 +1,40 @@
-/* SaralHelp Local masthead v1 — Earth masthead overrides, loaded AFTER news-masthead.css.
-   Scope: .sh-masthead.sh-local-masthead only (DESIGN_SPEC 1200/1120; site chrome supplies
-   header/footer/theme/body-aurora). Served from R2 media/site/local-masthead.vN.css
-   (immutable; bump version on every change). Textures: Solar System Scope CC BY 4.0. */
-.sh-masthead.sh-local-masthead {
-  /* News plate tokens are inherited; Local accent = Mor Teal */
-  --loc-accent: #00808F;
-  --h1-grad: linear-gradient(90deg, #0B5FFF 0%, #00808F 38%, #C9973E 72%, #FF7A00 100%);
-}
-html[data-theme="dark"] .sh-masthead.sh-local-masthead {
-  --loc-accent: #2FD0DE;
-  --loc-accent-ink: #8AE3EC;
-  --h1-grad: linear-gradient(90deg, #5B9BFF 0%, #2FD0DE 38%, #FFC53D 72%, #FF9A3D 100%);
-}
-/* The News h1 second line is JS-swapped per focused category; Local uses it as a
-   static gradient line in Local teal tones (animation off, no news JS on this page). */
-.sh-masthead.sh-local-masthead { --h1-grad: linear-gradient(90deg, #0B5FFF 0%, #00808F 38%, #C9973E 72%, #FF7A00 100%); }
-html[data-theme="dark"] .sh-masthead.sh-local-masthead { --h1-grad: linear-gradient(90deg, #5B9BFF 0%, #2FD0DE 38%, #FFC53D 72%, #FF9A3D 100%); }
-.sh-masthead.sh-local-masthead .h1-line-2 { animation: none; }
+/* SaralHelp Local masthead v4 (page-level asset of /local/ ONLY; loaded from page 16 content
+   after news-masthead.v11.css). Owner direction 2026-12-20: remove the city widgets row,
+   paint the plate with the owner-supplied Earth photos — day photo in the light theme,
+   night photo in the dark theme — and move the local hero + "Enter pincode or place"
+   search placeholder into the page markup (ids renamed locSr* so news-masthead.v10.js
+   cannot overwrite them with the news hero/search copy).
+   v4 supersedes the v3 Earth-globe overrides (the globe markup is no longer on the page).
+   Scoped to .sh-local-masthead so /news/ and the other pillar replicas are untouched. */
 
-/* Rotating 3D Earth (module: local-earth.v1.js) — bottom-left, covering most of the plate.
-   Selector specificity (0,5,0) must beat news-masthead.css's
-   `.sh-masthead .unified-plate > *:not(.local-aurora):not(.plate-art)` (0,4,0). */
-.sh-masthead.sh-local-masthead .unified-plate > .earth-globe {
-  position: absolute; left: -240px; bottom: -520px; width: 1040px; height: 1040px;
-  z-index: 1; pointer-events: none;
-}
-.sh-local-masthead .earth-globe canvas { display: block; width: 100%; height: 100%; }
+/* 1. City widgets row: hidden on Local only (masthead-widgets.vN.js still injects it site-wide).
+    .shw-dots is the mobile carousel's dot strip, injected as a sibling of .shw-row. */
+.sh-local-masthead .shw-row,
+.sh-local-masthead .shw-dots { display: none !important; }
 
-/* Twinkling stars (placed by local-masthead.v1.js, rejected inside the Earth disc). */
-.sh-masthead.sh-local-masthead .unified-plate > .stars {
-  position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden;
+/* 2. Plate artwork = owner Earth photos, keyed to the site theme attribute (data-theme).
+    !important beats the --art-url default and any inline style news-masthead.js might paint. */
+.sh-local-masthead .plate-shot,
+.sh-local-masthead .plate-shot.a,
+.sh-local-masthead .plate-shot.b {
+  background-image: url("https://saralhelp.com/media/site/local-earth-day.v1.webp") !important;
+  background-position: center 62% !important; /* earth horizon + sun glow in frame */
 }
-.sh-local-masthead .star {
-  position: absolute; border-radius: 50%;
-  background: var(--sc, #fff);
-  box-shadow: 0 0 6px 1px var(--sc, #fff);
-  animation: sh-loc-twinkle var(--d, 3s) ease-in-out infinite alternate;
-}
-.sh-local-masthead .star.spark {
-  border-radius: 0; box-shadow: none;
-  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
-  filter: drop-shadow(0 0 4px var(--sc, #fff));
-}
-@keyframes sh-loc-twinkle {
-  from { opacity: 0.12; transform: scale(0.65) rotate(0deg); }
-  to { opacity: var(--o, 0.9); transform: scale(1.15) rotate(20deg); }
+html[data-theme="dark"] .sh-local-masthead .plate-shot,
+html[data-theme="dark"] .sh-local-masthead .plate-shot.a,
+html[data-theme="dark"] .sh-local-masthead .plate-shot.b {
+  background-image: url("https://saralhelp.com/media/site/local-earth-night.v1.webp") !important;
+  background-position: center 68% !important;
 }
 
-/* Everything except globe/stars sits above them. */
-.sh-local-masthead .unified-plate > *:not(.earth-globe):not(.stars) { position: relative; z-index: 2; }
+/* Without the widgets row the plate collapses to ~280px, which cover-crops the photos
+   into a sky-only band. Give the artwork room to read as "Earth from orbit". */
+.sh-local-masthead .unified-plate { min-height: 440px; }
 
-/* Legibility: frosted pool behind the hero where it crosses the globe — painted by an
-   ::before layer (gradient + backdrop blur, radially masked so no hard edges). The text
-   itself is NOT masked and stays crisp. */
-.sh-local-masthead .v2-top { position: relative; }
-.sh-local-masthead .v2-top::before {
-  content: ""; position: absolute; inset: -34% -8%;
-  background: radial-gradient(ellipse 64% 96% at 50% 38%, var(--loc-scrim, rgba(255,255,255,0.82)) 0%, rgba(255,255,255,0.45) 52%, transparent 78%);
-  -webkit-backdrop-filter: blur(14px) saturate(130%);
-  backdrop-filter: blur(14px) saturate(130%);
-  -webkit-mask-image: radial-gradient(ellipse 64% 96% at 50% 38%, #000 0%, rgba(0,0,0,0.45) 52%, transparent 78%);
-  mask-image: radial-gradient(ellipse 64% 96% at 50% 38%, #000 0%, rgba(0,0,0,0.45) 52%, transparent 78%);
-  z-index: -1;
-}
-:root[data-theme="dark"] .sh-local-masthead .v2-top { --loc-scrim: rgba(7, 18, 30, 0.78); }
-.sh-local-masthead .hero-h1, .sh-local-masthead .hero-sub { text-shadow: 0 1px 18px var(--plate-bg, rgba(255,255,255,.62)), 0 0 42px var(--plate-bg, rgba(255,255,255,.62)); }
-.sh-local-masthead .h1-line-2 { text-shadow: none; }
+/* The 1.05s crossfade + slow zoom is news category art behaviour; on Local both layers
+   are the same photo, so keep only a short theme-switch fade and no drift. */
+.sh-local-masthead .plate-shot { transition: opacity 400ms ease, transform 0s; }
 
-/* Local cards + topics — same single-row pattern as Schemes/Education (honest v1:
-   one real tel: card; directory cards are labelled "coming soon", no fake links). */
-.loc-note { margin: 14px auto 0; max-width: 640px; font-size: 13px; line-height: 1.45; color: var(--muted); text-align: center; }
-.loc-cards { margin: 28px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; grid-template-columns: 1fr; }
-.loc-cards a,
-.loc-soon-card {
-  display: block; height: 100%; box-sizing: border-box; padding: 16px 18px;
-  background: var(--card-solid, rgba(255,255,255,.88)); border: 1px solid var(--card-line, rgba(10,31,51,.12));
-  border-top: 3px solid var(--loc-accent); border-radius: 6px; text-decoration: none; color: inherit;
-}
-.loc-cards a:hover { border-color: var(--loc-accent-ink, #005F6B); }
-.loc-cards a:focus-visible { outline: 3px solid var(--accent, #0B5FFF); outline-offset: 2px; }
-.loc-card-name { display: block; font-family: var(--serif, Georgia, serif); font-size: 19px; font-weight: 700; line-height: 1.25; color: var(--ink); }
-.loc-card-desc { display: block; margin-top: 6px; font-size: 14px; line-height: 1.45; color: var(--ink2); }
-.loc-card-note { display: block; margin-top: 10px; font-size: 12px; font-weight: 600; color: var(--loc-accent-ink, #005F6B); }
-.loc-card-note.is-soon { color: var(--muted); font-weight: 500; }
-.loc-topics {
-  margin: 22px auto 4px;
-  display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: center;
-  width: fit-content; padding: 9px 22px;
-  background: var(--loc-scrim, rgba(255,255,255,0.82));
-  -webkit-backdrop-filter: blur(12px) saturate(130%);
-  backdrop-filter: blur(12px) saturate(130%);
-  border: 1px solid var(--card-line, rgba(10,31,51,.12));
-  border-radius: 999px;
-}
-:root[data-theme="dark"] .loc-topics { --loc-scrim: rgba(7, 18, 30, 0.78); border-color: rgba(255,255,255,.2); }
-.loc-topics a { color: var(--loc-accent-ink, #005F6B); font-size: 14px; font-weight: 600; text-underline-offset: 3px; }
-.loc-topics a:focus-visible { outline: 3px solid var(--accent, #0B5FFF); outline-offset: 2px; }
-@media (min-width: 721px) { .loc-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1024px) { .loc-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (prefers-reduced-motion: no-preference) { .loc-cards a { transition: border-color .18s ease; } }
-
-/* Search pill small like the News topbar search (320px), centred. */
-.sh-local-masthead .search-wrap { width: 320px; max-width: 92vw; }
-.sh-local-masthead .sr-beam-inner { height: 38px; padding: 0 14px; gap: 10px; }
-.sh-local-masthead .sr-beam input { font-size: 13.5px; }
-.sh-local-masthead .sr-beam input::placeholder { color: var(--muted); }
-.sh-local-masthead .sr-beam .ic { width: 16px; height: 16px; }
-@media (max-width: 720px) { .sh-local-masthead .search-wrap { width: 300px; } }
-
-/* Bring-to-front: blurred scrim + the plate rises while searching. */
-.sh-local-scrim {
-  position: fixed; inset: 0; z-index: 80; pointer-events: none;
-  background: color-mix(in srgb, var(--plate-bg, rgba(255,255,255,.62)) 42%, transparent);
-  -webkit-backdrop-filter: blur(10px) saturate(140%);
-  backdrop-filter: blur(10px) saturate(140%);
-  opacity: 0; transition: opacity 340ms ease;
-}
-:root[data-theme="dark"] .sh-local-scrim { background: rgba(3, 10, 18, 0.52); }
-body.sh-loc-search-open .sh-local-scrim { opacity: 1; pointer-events: auto; }
-.unified-plate:has(.search-wrap.open) { z-index: 90; }
-
-/* Liquid-glass dropdown: portalled to <body> while open (the plate clips overflow),
-   fixed under the pill, smooth entry. */
-.sh-local-masthead .sr-dropdown,
-body.sh-loc-search-open > .sr-dropdown {
-  border-radius: 16px;
-  background: var(--acrylic-strong, rgba(255,255,255,.9));
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-  backdrop-filter: blur(28px) saturate(180%);
-  border: 1px solid var(--line-strong, rgba(10,31,51,.18));
-  box-shadow: 0 12px 30px rgba(10,31,51,.14), 0 26px 58px rgba(10,31,51,.16);
-}
-:root[data-theme="dark"] body.sh-loc-search-open > .sr-dropdown,
-:root[data-theme="dark"] .sh-local-masthead .sr-dropdown {
-  background: rgba(14, 29, 46, 0.9);
-  border-color: rgba(255,255,255,.2);
-}
-.sh-local-masthead .search-wrap.open .sr-dropdown,
-body.sh-loc-search-open > .sr-dropdown { opacity: 1; transform: none; pointer-events: auto; }
-.sh-local-masthead .sr-dropdown { opacity: 0; transform: translateY(-8px) scale(0.98); transform-origin: top center; pointer-events: none; transition: opacity 240ms ease, transform 340ms cubic-bezier(0.32,0.72,0,1); }
-.sr-prompt { padding: 10px 12px 8px; border-bottom: 1px solid var(--line, rgba(10,31,51,.1)); margin-bottom: 4px; }
-.sr-prompt-title { font: 700 12.5px/1.3 var(--ui, system-ui); color: var(--ink); }
-.sr-prompt-hint { font: 500 11.5px/1.4 var(--ui, system-ui); color: var(--muted); margin-top: 2px; }
-.sr-item { transition: background 160ms ease, color 160ms ease, transform 220ms cubic-bezier(0.32,0.72,0,1); }
-.sr-item:hover, .sr-item.active { transform: translateX(2px); }
-
-/* Local toast (own element; the site chrome toast is separate). */
-.sh-local-toast {
-  position: fixed; left: 50%; bottom: 24px; z-index: 130;
-  padding: 10px 18px; border-radius: 999px;
-  background: #0A1F33; color: #FFFFFF;
-  font: 600 13px/1 var(--ui, system-ui);
-  box-shadow: 0 12px 30px rgba(10,31,51,.2);
-  opacity: 0; transform: translate(-50%, 16px);
-  pointer-events: none; max-width: calc(100vw - 32px);
-  transition: opacity 180ms ease, transform 240ms cubic-bezier(0.32,0.72,0,1);
-}
-:root[data-theme="dark"] .sh-local-toast { background: #F2F7FC; color: #07121E; }
-.sh-local-toast.show { opacity: 1; transform: translate(-50%, 0); }
-
-/* Reserve plate space so the hero/search sit above the globe's top arc. */
-.sh-masthead.sh-local-masthead .unified-plate { padding-bottom: 150px; }
-@media (max-width: 720px) {
-  .sh-masthead.sh-local-masthead .unified-plate { padding-bottom: 110px; }
-}
-
-/* Phones: Earth scales down, stays clear of the text column. */
-@media (max-width: 640px) {
-  .sh-local-masthead .earth-globe { left: -220px; bottom: -380px; width: 700px; height: 700px; }
-}
-@media (max-width: 400px) {
-  .sh-local-masthead .earth-globe { left: -200px; bottom: -330px; width: 620px; height: 620px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sh-local-masthead .h1-line-2, .sh-local-masthead .star { animation: none !important; }
-  .sh-local-masthead .sr-dropdown, .sh-local-scrim, .sh-local-toast { transition: none !important; }
-}
+/* 3. Aurora orbs stay hidden: the photos carry the atmosphere themselves
+    (day has its own sun flare, night has its own stars). */
+.sh-local-masthead .local-aurora { display: none; }

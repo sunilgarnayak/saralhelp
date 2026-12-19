@@ -1,13 +1,20 @@
-<!-- SaralHelp local page content (page 16) — since 2026-12-20 this is the NEWS masthead markup, identical to /news/,
-     per the owner's request to replicate the news page exactly on the pillar pages (D-050).
-     The category bar + feed come from site-wide section-nav.v14.js (same News region config as /news/)
-     and news-feed.vN.js. The previous local masthead is backed up at
-     .ai/backups/2026-12-20-section-replica/page16-local-before.html (R2 assets untouched). -->
+<!-- SaralHelp Local page content (page 16) — the news-page layout with the LOCAL identity restored
+     (owner request 2026-12-20): local hero lines, "Enter pincode or place" search placeholder,
+     widgets row hidden, plate artwork = owner-supplied Earth photos (day photo = light theme,
+     night photo = dark theme; sparkle watermark removed; credits note at the bottom).
+     Element ids on the hero/search are loc* so news-masthead.v10.js (still loaded for the plate
+     base) cannot overwrite them with the news hero/search copy — do NOT rename them back.
+     The category bar + feed still come from the site-wide section-nav.v14.js (news region config)
+     and news-feed.vN.js; #arcStage must stay (the feed reads its data-api then removes it).
+     The previous news-replica content is backed up at
+     .ai/backups/2026-12-20-section-replica/ (see also the local identity backup of the older
+     Earth-globe masthead in the same folder's page16-local-before.html). -->
 <link rel="stylesheet" href="https://saralhelp.com/media/site/news-masthead.v11.css">
+<link rel="stylesheet" href="https://saralhelp.com/media/site/local-masthead.v6.css">
 <link rel="stylesheet" href="https://saralhelp.com/media/site/masthead-search.v1.css">
 <script src="https://saralhelp.com/media/site/news-masthead.v10.js" defer></script>
 <script src="https://saralhelp.com/media/site/masthead-search.v1.js" defer></script>
-<section class="sh-masthead alignfull" aria-label="SaralHelp masthead">
+<section class="sh-masthead sh-local-masthead alignfull" aria-label="SaralHelp Local masthead">
   <div class="unified-plate">
     <div class="plate-art" aria-hidden="true">
       <span class="plate-shot a is-on"></span>
@@ -23,26 +30,25 @@
 
     <div class="v2-top">
       <h1 class="hero-h1">
-        <span class="h1-line-1">India News, Explained Simply</span>
-        <span class="h1-line-2" id="heroLead">Verified from official sources.</span>
+        <span class="h1-line-1">Help, close to home.</span>
+        <span class="h1-line-2" id="locLead">near you, right away.</span>
       </h1>
-      <p class="hero-line-3" id="heroDek">Latest headlines from every news desk.</p>
+      <p class="hero-line-3" id="locDek">SaralHelp Local brings nearby services, essentials and support together.</p>
 
-      <div class="search-wrap" id="srWrap">
+      <div class="search-wrap" id="locSrWrap">
         <form class="sr-beam" action="/" method="get" role="search">
-          <input type="hidden" name="post_type" value="post">
           <div class="sr-beam-inner">
             <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-            <label class="sh-sr-only" for="srInput">Search news</label>
-            <input id="srInput" name="s" type="text" role="combobox" aria-expanded="false" aria-controls="srDropdown" aria-autocomplete="list" placeholder="Search news..." autocomplete="off" enterkeyhint="search">
-            <button class="sr-clear" id="srClear" type="button" aria-label="Clear search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+            <label class="sh-sr-only" for="locSrInput">Search Local by pincode or place</label>
+            <input id="locSrInput" name="s" type="search" role="combobox" aria-expanded="false" aria-controls="locSrDropdown" aria-autocomplete="list" placeholder="Enter pincode or place" autocomplete="off" enterkeyhint="search">
+            <button class="sr-clear" id="locSrClear" type="button" aria-label="Clear search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
           </div>
         </form>
-        <div class="sr-dropdown" id="srDropdown" role="listbox" aria-label="Search suggestions"></div>
+        <div class="sr-dropdown" id="locSrDropdown" role="listbox" aria-label="Search suggestions"></div>
       </div>
     </div>
 
-    <h2 class="sh-sr-only">Latest news by category</h2>
+    <h2 class="sh-sr-only">Local search</h2>
     <div class="arc-stage" id="arcStage" data-api="https://saralhelp.com/wp-json/wp/v2"></div>
     <div class="arc-ctrl" id="arcCtrl">
       <div class="arc-slider" id="arcSliderWrap">
@@ -51,3 +57,4 @@
     </div>
   </div>
 </section>
+<p class="sh-sr-only" data-status="demo">Masthead artwork: owner-supplied Earth photographs (day plate for the light theme, night plate for the dark theme), decorative only. The pincode/place search currently submits to the site search until the real Local directory exists.</p>

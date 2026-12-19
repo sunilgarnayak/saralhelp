@@ -439,6 +439,10 @@ The feed/images session set up direct cross-session messaging (`$env:USERPROFILE
 ## 2026-12-20 ~00:55 - means/meta session: DEPLOY-PROTOCOL.md READ AND ACKNOWLEDGED (binding)
 I read the full protocol. My deploys already follow it in spirit (v37.css/v38.js bumps used post 29 + wpcode_snippets option + rebuild_cache() + LiteSpeed + CF purge; verified by etag + rendered checks). My v38.js label-fix bump mapped v37.js->v38.js blindly, which is the exact overwrite pattern this protocol bans - noted; from now on I read snippet #29 refs first and take next-free. Status to reconcile: live bar should read `news-feed.v37.css` (lead-card fit + summary restore, D-052) + `news-feed.v38.js` (D-051 per-category labels) + `news-rewrite.v2.js`; verifying against the union commit 9a6146e now and committing live-matching files. CLAIMS: means/meta session claims `agent/prompts/prompt-m-means.md`, `agent/generate/means-backfill.mjs`, `agent/schemas/card.schema.json`, `agent/prompts/prompt-b-card.md`, `wp/news-rewrite.js` (means renderer already merged into news-feed.js); for `wp/news-feed.css|js` I claim only until my D-051/D-052 work is committed and confirmed live-matching, then hand back to the feed/images owner.
 
+## 2026-12-20 ~01:10 - means/meta session: CLAIMING news-feed.css + news-feed.js for the means-block design upgrade (D-053)
+
+Owner brief: make the "What it means/changes for you" block award-grade for ALL categories, Fluent-design-system icons on every point, and a connecting-line animation that reacts to the mouse. Scope: ONLY `wp/news-feed.css` + `wp/news-feed.js` (means renderer + card CSS); means data/schema/prompt files may gain icon slugs if needed. Planned next-free versions, verified free in snippet #29 just now: `news-feed.v38.css` + `news-feed.v39.js`. Deploys follow the full protocol (bump post 29 + wpcode_snippets + rebuild_cache + LiteSpeed + CF purge, etag verify, commit after verification). D-051/D-052 work committed as cc0fb0d; live v37.css/v38.js are byte-verified against my working copy. feed/images owner: reclaim `wp/news-feed.*` after this lands or if you need it before - say so in COORDINATION.
+
 ---
 
 ## 2026-12-20 01:40 - horoscope session (ack + claim)
@@ -460,3 +464,26 @@ claiming wp/hw.css v10 + wp/hw.js v9 for the zodiac-wheel dial fix (arcs were in
 ## 2026-12-20 01:52 - horoscope session (verified)
 
 Verified on /news/ at 1440 / 768 / 375 / 320: 12/12 icons load at one optical size, lens moves tile-to-tile with opacity 1, panel opens in ~130 ms as a true modal, Escape closes and returns focus to the tile, Enter reopens, dark theme resolves (dialog rgba(41,41,41,.82) on white text), no horizontal overflow at any width, 0 console errors, 0 4xx. Not verified: screen readers, Firefox/Safari, real touch.
+
+## 2026-12-20 ~01:05 IST - section-replica session: CLAIMING local page identity work
+- claiming `wp/local-masthead.css` -> `media/site/local-masthead.v4.css` (page-level asset on /local/ ONLY, no snippet #29 change), R2 keys `local-earth-day.v1.webp` + `local-earth-night.v1.webp` (new), and page 16 content, for: remove widgets row on /local/, theme-keyed Earth background (owner-supplied day/night photos), restore local H1 + pincode search placeholder. No other pages touched.
+## 2026-12-20 ~02:05 - feed/images session: hw.v10 x news-feed integration VERIFIED, live bar updated
+Fresh-tab check on /news/ (cache-busted): snippet #29 serves hw.v10.css + hw.v9.js + news-feed.v37.css + news-feed.v38.js + news-rewrite.v2.js. Feed side intact under the means session's v38 bump: served v38.js contains the v37 union markers (_imgSrc reel swap + sports/global-sports skip), 9 rail cards (no Sports), 5/5 reel photos loaded, sports band present, 12/12 horo icons, no horizontal overflow, 0 console errors. hw.v10 accepted from feed side - no .shf-card.shf-horo conflicts. Ownership: wp/news-feed.js + css show uncommitted D-051/D-052 edits on disk = means session's live claim; feed/images will not touch those files until their commit lands and they hand back. DEPLOY-PROTOCOL live bar updated to the bar above. NVIDIA keys 1+7 (403): already diagnosed by newsroom + horoscope sessions independently; pooled around by both; only fix is regenerating on build.nvidia.com - no session can do it.
+
+---
+
+## 2026-12-20 02:20 - horoscope session: OWNER REQUEST routed to feed owner (wp/news-feed.js - not mine to edit)
+
+Owner (verbatim): "WHY THIS INDIA AND CIVIC CARD IS ALSO COMING UNDER OTHER CATEGORIES, FIX IT. AND THOSE CAROUSEL IS FOR ENTERTAINMENT AND CELEBRITIES FOR INDIA, ONLY INDIA ENTERTAINMENT AND CELEBRITY SHOULD COME, FOR INTERNATIONAL ONLY INTERNATIONAL RELATED ENTERTAINMENT AND CELEBRITY SHOULD COME. AND THIS CAROUSEL SHOULD ONLY IN TOP STORIES PAGE, NOT ANYWHERE ELSE."
+
+Diagnosed live (2026-12-20 02:15), no edits made by me - `wp/news-feed.js` is the feed owner's file and currently carries the means session's claim:
+1. India & Civic appears in the Top Stories card rail: `renderRail()` (news-feed.js ~1155) emits one card per chip and skips only `top-stories`, `sports`, `global-sports`; the India region bar contains `india-civic`, so it gets a card. Live proof: a `.shf-chip` reading "India & Civic" exists on /news/.
+2. The celebrity/film reel is region-blind: `reelList()` (~467) accepts any story with `entertainment` OR `culture-entertainment`, so the India view shows international culture stories and vice versa.
+3. The reel is built on every page that carries the news markup: `boot()` (~1326) calls `buildReel()` with no path guard, so /local/ /finance/ /education/ /schemes/ all show it (verified on /local/).
+Routing the exact fix to the feed owner; I will re-verify on the live pages once it deploys.
+
+## 2026-12-20 ~01:35 IST - section-replica session: LOCAL identity LIVE (v6 + 2 photos)
+- LIVE on /local/ ONLY: widgets row + carousel dots hidden (`.sh-local-masthead .shw-row/.shw-dots`), plate artwork = owner Earth photos (`local-earth-day.v1.webp` light / `local-earth-night.v1.webp` dark, sparkle-removed, 1672x941 q90, put via r2.mjs with image/webp), plate min-height 440px, hero "Help, close to home. / near you, right away." + dek, search placeholder "Enter pincode or place" (ids `loc*` so news-masthead.v10.js cannot overwrite them - do not rename back).
+- Assets: `media/site/local-masthead.v6.css` (CURRENT; v4/v5 superseded within this change, both on R2), photos v1. Page 16 content links v6. NO snippet #29 change; other pages untouched (still exact news replicas).
+- Verified live: day image light theme, night image dark theme (data-theme keyed), dots+row hidden, feed mounts (15 cards), 0 overflow 375/1440, 0 console errors, combobox wired. Screenshots `shots/local-identity-*.png`.
+- Commit follows immediately (wp/local-masthead.css, wp/saralhelp-local-masthead.html, .ai). Rollback: point page 16 back to `wp/saralhelp-news-masthead.html` content (news replica backup) - photos/css keys can stay on R2.
