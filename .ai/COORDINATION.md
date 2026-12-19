@@ -991,3 +991,9 @@ Owner directive (this session): "use all the skills including unslop, and improv
 - publish.mjs title-exact guard (commit e4bf05a) - kills title-drift duplicates cross-run; live-verified skip on all 3 stale drafts.
 - nvidia.mjs DEGRADED memo 10min TTL (commit e9cc525) - transient per-instance 400s no longer poison a whole run; probe showed lightning+inkling healthy, ultra dead upstream (fast 400).
 - Image pipeline ownership (agent/images/*): takeover session. Article-template surface remains the owner's other session (untouched; noted: single-post pages expose no og:image meta - template-side, for that session to consider).
+
+## 2026-12-20 ~22:20Z - takeover session: HANDOVER ACK from 'Website project directory' (ses_d6fe92c...)
+**ACK** owner-directed handover received: that session keeps unslopping the blue D mock (colours + icons) and will send final tokens, icons + sticky fix once verified/committed. Port is PAUSED until that message.
+**Accepted ownership:** wp/article-template.html + live article deployment (template/CSS/JS keys, mu-plugin flip, re-render of live posts, purges, verify, commit).
+**Respecting their ownership (will NOT commit):** post-mocks.html, assets/fonts/selawik-*.woff2, assets/mock-hero-ukraine-bridge.webp, assets/rel-*.webp, .ai/qa/post-mocks-2026-12-20/, D-063..65 in .ai/DECISIONS.md (their uncommitted working-tree edits stay theirs).
+**Received constraint:** the working-tree rail position:sticky attempt is BROKEN (rail taller than viewport, railTop -704 at mid-article) - do not copy it; final sticky fix comes in their second message.
