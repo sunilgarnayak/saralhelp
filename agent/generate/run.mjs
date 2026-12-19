@@ -59,7 +59,16 @@ export async function generateAll(opts = {}) {
   const triRows = [];
   for (let i = 0; i < items.length; i += 60) {
     const chunk = items.slice(i, i + 60);
-    const tri = await chatJson({ models: chain(models.triage), system: triagePrompt, user: JSON.stringify(chunk.map(triRowOf)), temperature: models.triage.temperature ?? 0.1, max_tokens: 6000, timeoutMs: 120000, validate: triageValidator });
+    // Transient upstream storms (model degradation, 429 bursts) recover in seconds; retry the
+    // whole batch with backoff before giving up - triage failure crashes the entire run.
+    let tri = null, triErr = null;
+    for (let retry = 0; retry < 3 && !tri; retry++) {
+      if (retry) await new Promise((r) => setTimeout(r, 20000 * retry));
+      try {
+        tri = await chatJson({ models: chain(models.triage), system: triagePrompt, user: JSON.stringify(chunk.map(triRowOf)), temperature: models.triage.temperature ?? 0.1, max_tokens: 6000, timeoutMs: 120000, validate: triageValidator });
+      } catch (e) { triErr = e; console.error(`[triage] batch ${i / 60 + 1} try ${retry + 1} failed: ${String(e.message || e).slice(0, 140)}`); }
+    }
+    if (!tri) throw triErr;
     triRows.push(...tri.json);
   }
   const enriched = [];
@@ -228,7 +237,7 @@ function checkDuplicateSlugs(slug) {
 
 // Deterministic fixes for over-limit values (models can't count characters reliably); never invents content.
 const cutLen = (s, n) => { s = String(s || '').trim(); return s.length > n ? (s.slice(0, n).replace(/\s+\S*$/, '').trim() || s.slice(0, n)) : s; };
-function normalizeArticle(a, ymyl) {
+export function normalizeArticle(a, ymyl) {
   // Clamp arrays and invisible metadata only. Title stays for repair (H1 quality matters);
   // meta_description is a SERP snippet where truncation is normal, so it is cut safely here.
   if (a.image_alt_hint) a.image_alt_hint = cutLen(a.image_alt_hint, 200);

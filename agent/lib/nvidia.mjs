@@ -23,7 +23,13 @@ let rr = 0;
 // Retry-After (or a 30s default) expires. Long generation runs therefore spread across
 // the whole pool instead of burning retries on one rate-limited key.
 const coolingUntil = new Map();
+// A key 403'd by >=3 distinct models is a dead account (entitlement lost), not a
+// model-specific gap - disable it for the process so rotation stops wasting attempts.
+const forbiddenModels = new Map();
 const DEFAULT_COOLDOWN_MS = 30000;
+// Models NIM reports as DEGRADED are down for every key; memoise and skip instantly
+// so per-item loops do not re-probe a dead deployment hundreds of times.
+const degradedModels = new Set();
 
 function pickKeys(keys) {
   const now = Date.now();
@@ -40,6 +46,13 @@ function coolKey(key, res) {
   coolingUntil.set(key, Date.now() + Math.min(ms, 300000));
 }
 
+function noteForbidden(key, model, keys) {
+  const models = forbiddenModels.get(key) || new Set();
+  models.add(model);
+  forbiddenModels.set(key, models);
+  if (models.size >= Math.min(3, keys.length)) coolingUntil.set(key, Date.now() + 6 * 3600 * 1000);
+}
+
 export function nimKeys() {
   loadEnv();
   return Object.keys(process.env)
@@ -51,6 +64,8 @@ export function nimKeys() {
 
 async function call(path, body, { timeoutMs = 90000, keys = nimKeys() } = {}) {
   if (!keys.length) throw new Error('No NVIDIA keys configured (NVIDIA_KEY_1..N)');
+  const model = body?.model || '';
+  if (model && degradedModels.has(model)) throw new Error(`NIM ${model} is DEGRADED upstream (skipping; memoised for this process)`);
   let lastErr;
   // Rotate across the whole pool: some keys lack entitlement for some models (fast 403),
   // so auth failures must fall through to the next key instead of aborting the task.
@@ -71,7 +86,14 @@ async function call(path, body, { timeoutMs = 90000, keys = nimKeys() } = {}) {
       if (r.ok) return JSON.parse(text);
       lastErr = new Error(`NIM ${path} -> ${r.status} ${text.slice(0, 300)}`);
       if (r.status === 429) coolKey(key, r);
-      if (r.status === 401 || r.status === 403 || r.status === 429 || r.status >= 500 || (r.status === 400 && /DEGRADED/i.test(text))) continue;
+      if (r.status === 401 || r.status === 403) { noteForbidden(key, model, keys); continue; }
+      if (r.status === 429 || r.status >= 500) continue;
+      if (r.status === 400 && /DEGRADED/i.test(text)) {
+        // Model-wide upstream outage: one probe is enough, keys cannot fix it. Memoise so the
+        // rest of the run falls to the next model in the chain without re-probing.
+        degradedModels.add(model);
+        throw lastErr;
+      }
       throw lastErr;
     } catch (e) {
       lastErr = e.name === 'AbortError' ? new Error(`NIM ${path} timed out after ${timeoutMs}ms`) : e;

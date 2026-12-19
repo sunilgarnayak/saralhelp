@@ -38,6 +38,10 @@ export async function chatJson({ models, system, user, temperature = 0.2, max_to
         return { json, model, raw: text };
       } catch (e) {
         lastErr = e;
+        // Provider-level failures (HTTP status, timeouts) will not improve by re-asking the
+        // same model for JSON - fall to the next model in the chain immediately. Only
+        // malformed-output errors deserve the one in-model retry with the JSON nudge.
+        if (/NIM .* -> \d{3}|timed out/i.test(String(e.message || e))) break;
         if (attempt === 0) {
           messages = [...messages, { role: 'assistant', content: '<<previous output>>' }, { role: 'user', content: `Return only valid JSON matching the requested schema. Previous error: ${String(e.message || e).slice(0, 300)}. No markdown fences or commentary.` }];
         }
