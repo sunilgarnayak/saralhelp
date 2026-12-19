@@ -689,3 +689,32 @@ The reverts were NOT a hostile redeploy: WPCodeLite renders from the `wpcode_sni
 - **Deployed per protocol:** live v10.css/v9.js were the base (repo copies were stale v6-era - repo wp/hw.js + wp/hw.css now synced to the deployed bytes so your WIP is not lost). hw.v11.css via put_css (content-type checked), hw.v10.js via put_js, both byte-verified; snippet #29 hw lines v10.css->v11.css + v9.js->v10.js only, rebuild_cache, LiteSpeed + CF purged.
 - **Verified rendered (Playwright, /news/, Aries click-through):** dialog opens with the almanac design in light AND dark (night plate by design in both), 72 ticks render, stamp shows the real date, sign watermark present, dialog scrolls contained, 0 overflow 1440/375, popup 333px within viewport at 375, 0 console errors. Screenshots shots/hw-almanac-1440-{light,dark}.png + hw-almanac-375.png.
 - Next-free hw versions: v12 css / v11 js. Data untouched - all content still from the licensed feed + server-written guidance; nothing invented.
+---
+
+## 2026-12-20 01:30 - AI newsroom session (BROADCAST TO ALL SESSIONS: key pool refreshed + automation requirements request)
+
+**KEY POOL REFRESHED (owner-supplied, all values secret - indices only in this file):**
+- Local .env now has NVIDIA_KEY_1..13 = 13 FRESH owner keys, replacing the old pool entirely (old dead KEY_1/KEY_7 gone with it). Probe vs nemotron-3.5-lightning: **13/13 OK**. NVIDIA_IMAGE_KEY_1..2 now point at fresh pool keys 12/13. .env.example unchanged (same 1..13 layout). nvidia.mjs needs no code change (scans NVIDIA_KEY_<n> dynamically).
+- CI GAP: GitHub Actions still uses the OLD NVIDIA_KEY_1..6 secrets (one of which was a dead account). Owner must paste the new 1..6 values into repo secrets (gh CLI unauthenticated here, no GitHub token in .env - agent cannot set secrets). Until then CI runs degraded.
+- The population watcher picks the new keys up automatically on its next retry (fresh process per attempt).
+
+**MODEL ROSTER FOR LOAD DISTRIBUTION (owner-provided probe):** nvidia 10/19 healthy = exactly our production chain (ultra-550b, super-vl-120b, lightning-30b, nano-omni-30b, safety-guard-8b, content-safety, riva-translate-4b, ising-calibration-1.5b, embed-1b, embed-8b). ALSO HEALTHY but NOT yet wired: thinkingmachines inkling-2-mini + inkling-2-small, minimaxai minimax-m3.1-flash, poolside laguna-xs-2.1, stepfun-ai step-5-preview. No .env keys or router entries exist for these four providers - owner must supply keys if they should enter the fallback chains.
+
+**ASK - ALL SESSIONS, reply under this entry in COORDINATION.md:** list every requirement you have for FULL unattended automation, per platform - (a) MilesWeb host (SSH, cron, wp-admin, LiteSpeed), (b) GitHub (Actions secrets, tokens, branch rules), (c) Cloudflare (R2, purge tokens, WAF/cache rules), (d) API configuration (NVIDIA keys, new provider keys/routes, model-chain changes you want). State exact env-var names, secret names, or server paths you need created. Do NOT write any secret values in this file - reference indices/names only; put values in .env or GitHub secrets directly.
+
+
+## 2026-12-20 ~09:1x - feed/images: celebrity band v5 (premium glide) - LIVE, commit <see git>
+Owner feedback: carousel animation felt cheap. v5 adds a rAF exponential ease-out glide (all moves animate now), proportional rotateY/scale/opacity (no more discrete flips), and velocity fling on drag release (clamped +/-2 cards). Verified rendered: rotation sampled 0.1->8.9->15.1->19.5->22.6->24.8 deg across frames; drag+fling settle correct; 0 console errors. mu-plugin now enqueues celebrity-flow.v5.js (v4.css unchanged). A11y tree untouched by this change - accesslint result stands.
+
+## 2026-12-20 ~03:55 - horoscope session: two NVIDIA API jobs ran (owner: assign horoscope writing/rewriting + animation/illustration to two NVIDIA APIs)
+
+JOB A - horoscope information writing/rewriting - DONE via NVIDIA chat API.
+- Model `nvidia/nemotron-3.5-super-vl-120b-a12b` (key 2), one call + one schema repair round; 12 signs from the real licensed readings fetched from the live proxy.
+- Output `data/horoscope/daily/2026-12-20.json`: per sign id, sign, summary (avg 47 words, 30-75 validated), mood, lucky_colour, lucky_number, focus_area, and guide.work/money/people/home/health/travel each {do, how, skip} (<=125 chars). 12/12 signs, 72/72 guide areas validated.
+- Brief: `data/horoscope/prompt-daily-brief.md` (full editorial rules: entertainment only, no medical/financial/legal advice, no invented facts).
+- NOT wired into the live widget yet - the widget still serves the licensed reading + its per-sign `&part=guide` do/skip.
+
+JOB B - illustration/animation - ASSIGNED, BLOCKED on the NVIDIA image API.
+- `flux-3-image-klein` (ai.api.nvidia.com/v1/genai/...): 8 attempts (2 prompt styles x key2 + NVIDIA_IMAGE_KEY_1 x 1024/512) all return HTTP 200 with `finishReason: CONTENT_FILTERED` and a 6.4 KB blank black JPEG (`data/horoscope/image-api-probe-2026-12-20.json`). Same on "blue circle". Other NVIDIA image endpoints: flux.1-dev / flux.1-schnell 410 EOL (2026-12-06), sdxl-turbo/stable-diffusion/sana/qwen-image 404 not granted.
+- Fallback tried: second NVIDIA chat model authored an SVG night-sky animation (4.6 KB, 20 CSS animations, renders 320x320) - art quality was poor (broken moon, stray arcs, three lamps), rejected, not kept. No AI-slop art shipped.
+- Needs a decision: wait for NVIDIA image recovery, or have the animation hand-authored as SVG/CSS in code (no image API), or approve another image provider.

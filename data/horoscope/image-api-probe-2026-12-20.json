@@ -1,0 +1,90 @@
+[
+ {
+  "sign": "aries-detailed",
+  "key": "key2",
+  "size": 1024,
+  "http": 200,
+  "ms": 12229,
+  "finish": "CONTENT_FILTERED",
+  "hasImage": true,
+  "bytes": 6428,
+  "saved": "C:/Users/sunil/AppData/Local/Temp/opencode/jobB/aries-detailed-key2.jpg"
+ },
+ {
+  "sign": "aries-detailed",
+  "key": "key2",
+  "size": 512,
+  "http": 200,
+  "ms": 3317,
+  "finish": "CONTENT_FILTERED",
+  "hasImage": true,
+  "bytes": 1820,
+  "saved": "C:/Users/sunil/AppData/Local/Temp/opencode/jobB/aries-detailed-key2.jpg"
+ },
+ {
+  "sign": "aries-detailed",
+  "key": "imgkey1",
+  "size": 1024,
+  "http": 200,
+  "ms": 6325,
+  "finish": "CONTENT_FILTERED",
+  "hasImage": true,
+  "bytes": 6428,
+  "saved": "C:/Users/sunil/AppData/Local/Temp/opencode/jobB/aries-detailed-imgkey1.jpg"
+ },
+ {
+  "sign": "aries-detailed",
+  "key": "imgkey1",
+  "size": 512,
+  "http": 200,
+  "ms": 3326,
+  "finish": "CONTENT_FILTERED",
+  "hasImage": true,
+  "bytes": 1820,
+  "saved": "C:/Users/sunil/AppData/Local/Temp/opencode/jobB/aries-detailed-imgkey1.jpg"
+ },
+ {
+  "sign": "aries-short",
+  "key": "key2",
+  "size": 1024,
+  "http": 200,
+  "ms": 4501,
+  "finish": "CONTENT_FILTERED",
+  "hasImage": true,
+  "bytes": 6428,
+  "saved": "C:/Users/sunil/AppData/Local/Temp/opencode/jobB/aries-short-key2.jpg"
+ },
+ {
+  "sign": "aries-short",
+  "key": "key2",
+  "size": 512,
+  "http": 200,
+  "ms": 1692,
+  "finish": "CONTENT_FILTERED",
+  "hasImage": true,
+  "bytes": 1820,
+  "saved": "C:/Users/sunil/AppData/Local/Temp/opencode/jobB/aries-short-key2.jpg"
+ },
+ {
+  "sign": "aries-short",
+  "key": "imgkey1",
+  "size": 1024,
+  "http": 200,
+  "ms": 4480,
+  "finish": "CONTENT_FILTERED",
+  "hasImage": true,
+  "bytes": 6428,
+  "saved": "C:/Users/sunil/AppData/Local/Temp/opencode/jobB/aries-short-imgkey1.jpg"
+ },
+ {
+  "sign": "aries-short",
+  "key": "imgkey1",
+  "size": 512,
+  "http": 200,
+  "ms": 4713,
+  "finish": "CONTENT_FILTERED",
+  "hasImage": true,
+  "bytes": 1820,
+  "saved": "C:/Users/sunil/AppData/Local/Temp/opencode/jobB/aries-short-imgkey1.jpg"
+ }
+]

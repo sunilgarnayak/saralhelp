@@ -1,0 +1,501 @@
+{
+  "updated_at": "2026-12-19T20:00:17.469Z",
+  "date": "2026-12-20",
+  "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "source": "Licensed daily horoscope feed (via saralhelp.com proxy), rewritten by NVIDIA NIM",
+  "disclaimer": "Horoscopes are for entertainment and reflection only and are not a substitute for professional advice.",
+  "signs": [
+    {
+      "id": "aries",
+      "sign": "Aries",
+      "summary": "Today is a good day to focus on the people around you and improve your connections with them. A conversation or meeting may help clarify things. You might feel a little more emotional than usual, so be patient with yourself and others. Keep communication open and understanding at home and work.",
+      "mood": "patient",
+      "lucky_colour": "sky blue",
+      "lucky_number": 2,
+      "focus_area": "Relationships",
+      "guide": {
+        "work": {
+          "do": "Talk to a colleague about pending tasks",
+          "how": "Sit together after tea and list what each person needs to finish today",
+          "skip": "Do not start a new project before clearing old ones"
+        },
+        "money": {
+          "do": "Check your wallet and daily spending",
+          "how": "Note down small purchases like snacks and auto fares in a notebook",
+          "skip": "Do not lend cash to anyone today"
+        },
+        "people": {
+          "do": "Call a friend you have not spoken to lately",
+          "how": "Ask how they are and listen without interrupting",
+          "skip": "Do not bring up old disagreements during the call"
+        },
+        "home": {
+          "do": "Help set the dining table for dinner",
+          "how": "Arrange plates and glasses before the family gathers",
+          "skip": "Do not rearrange furniture without asking elders"
+        },
+        "health": {
+          "do": "Take a short walk after your evening meal",
+          "how": "Walk around your street for ten minutes at an easy pace",
+          "skip": "Do not skip dinner or eat very late at night"
+        },
+        "travel": {
+          "do": "Leave home ten minutes earlier than usual",
+          "how": "Check the bus or train time before stepping out",
+          "skip": "Do not take a new shortcut through an unfamiliar lane"
+        }
+      }
+    },
+    {
+      "id": "taurus",
+      "sign": "Taurus",
+      "summary": "Today suits practical tasks and steady progress on your goals. You can make real headway at work or study by staying focused. It is also a sensible time to review your finances and sort out your budget. Being responsible now helps set up a stable future.",
+      "mood": "steady",
+      "lucky_colour": "leaf green",
+      "lucky_number": 6,
+      "focus_area": "Money",
+      "guide": {
+        "work": {
+          "do": "Finish one pending task before lunch",
+          "how": "Pick the oldest item on your desk and complete it step by step",
+          "skip": "Do not take on extra assignments today"
+        },
+        "money": {
+          "do": "Review your monthly budget",
+          "how": "Compare your income with rent, groceries and bills in a simple list",
+          "skip": "Do not buy anything expensive or sign any paper today"
+        },
+        "people": {
+          "do": "Speak politely to coworkers and family",
+          "how": "Use a calm voice even if the day feels busy",
+          "skip": "Do not argue over small mistakes at home"
+        },
+        "home": {
+          "do": "Tidy the kitchen counter after meals",
+          "how": "Wipe the surface and put away vessels before evening",
+          "skip": "Do not start deep cleaning the whole house today"
+        },
+        "health": {
+          "do": "Sleep early tonight",
+          "how": "Switch off the lamp by ten and lie down quietly",
+          "skip": "Do not drink strong tea or coffee after sunset"
+        },
+        "travel": {
+          "do": "Plan your commute route ahead",
+          "how": "Note the bus or train timing before you leave home",
+          "skip": "Do not travel to an unknown place without telling family"
+        }
+      }
+    },
+    {
+      "id": "gemini",
+      "sign": "Gemini",
+      "summary": "Today is good for communication and learning. You may have many conversations and chances to share your ideas. Avoid feeling scattered by too much information. Take time to think and choose what matters most. This will help you stay on track and make the day useful.",
+      "mood": "curious",
+      "lucky_colour": "cream",
+      "lucky_number": 5,
+      "focus_area": "Learning",
+      "guide": {
+        "work": {
+          "do": "Write down three key points from a meeting",
+          "how": "Use a small notebook and review them before the day ends",
+          "skip": "Do not jump between many tasks at once"
+        },
+        "money": {
+          "do": "Save receipts from today's purchases",
+          "how": "Keep them in one pouch and check the total at night",
+          "skip": "Do not spend on impulse buys at the market"
+        },
+        "people": {
+          "do": "Share your thoughts clearly with a friend",
+          "how": "Speak slowly and let them reply before you continue",
+          "skip": "Do not gossip about others behind their backs"
+        },
+        "home": {
+          "do": "Organise your study table",
+          "how": "Stack books and put pens in one holder",
+          "skip": "Do not leave clothes scattered on chairs"
+        },
+        "health": {
+          "do": "Rest your eyes from screens",
+          "how": "Look out the window for a minute every hour",
+          "skip": "Do not stay awake late watching videos"
+        },
+        "travel": {
+          "do": "Confirm your travel ticket timing",
+          "how": "Check the app or counter before leaving home",
+          "skip": "Do not board a vehicle without checking the route"
+        }
+      }
+    },
+    {
+      "id": "cancer",
+      "sign": "Cancer",
+      "summary": "Today your thoughts turn to home and family. You may want to improve your living space or finish small projects you have delayed. You feel close to your roots and loved ones. Emotions may run deep, so take quiet time for yourself when needed.",
+      "mood": "calm",
+      "lucky_colour": "pearl white",
+      "lucky_number": 4,
+      "focus_area": "Family",
+      "guide": {
+        "work": {
+          "do": "Complete one small task at your desk",
+          "how": "Finish it before you take your tea break",
+          "skip": "Do not take office work home tonight"
+        },
+        "money": {
+          "do": "Set aside money for household needs",
+          "how": "Keep it in a separate envelope marked for groceries",
+          "skip": "Do not spend on decor items today"
+        },
+        "people": {
+          "do": "Spend time with family after work",
+          "how": "Sit together and ask about each person's day",
+          "skip": "Do not discuss serious issues at the dinner table"
+        },
+        "home": {
+          "do": "Arrange one cupboard or shelf",
+          "how": "Remove unused items and wipe the surface clean",
+          "skip": "Do not paint or drill walls without elder approval"
+        },
+        "health": {
+          "do": "Drink warm water through the day",
+          "how": "Fill a bottle in the morning and sip regularly",
+          "skip": "Do not skip your afternoon rest if you feel tired"
+        },
+        "travel": {
+          "do": "Visit a nearby relative if planned",
+          "how": "Leave early and return before dark",
+          "skip": "Do not take a long journey without informing someone"
+        }
+      }
+    },
+    {
+      "id": "leo",
+      "sign": "Leo",
+      "summary": "Today may bring a social setting where you balance your own wishes with others' needs. Listen carefully and look for a compromise that works for everyone. Patience and flexibility will help. Cooperating with people can build stronger bonds and make your goals easier to reach.",
+      "mood": "flexible",
+      "lucky_colour": "saffron",
+      "lucky_number": 1,
+      "focus_area": "Relationships",
+      "guide": {
+        "work": {
+          "do": "Ask a teammate for their opinion",
+          "how": "Listen fully before you share your own idea",
+          "skip": "Do not insist your way is the only way"
+        },
+        "money": {
+          "do": "Note down today's expenses in a diary",
+          "how": "Write the amount and what you bought each time",
+          "skip": "Do not lend money to friends today"
+        },
+        "people": {
+          "do": "Compliment someone sincerely",
+          "how": "Say something kind about their work or dress",
+          "skip": "Do not interrupt when elders are speaking"
+        },
+        "home": {
+          "do": "Water the indoor plants",
+          "how": "Use a small mug and give each pot a little water",
+          "skip": "Do not move heavy furniture alone"
+        },
+        "health": {
+          "do": "Stretch your arms and neck",
+          "how": "Do it gently for two minutes after waking up",
+          "skip": "Do not skip breakfast before leaving home"
+        },
+        "travel": {
+          "do": "Leave home with time to spare",
+          "how": "Check the traffic or train status before you go",
+          "skip": "Do not drive if you feel angry or upset"
+        }
+      }
+    },
+    {
+      "id": "virgo",
+      "sign": "Virgo",
+      "summary": "Today is good for focusing on the tasks at hand. Your eye for detail can help you spot mistakes and move projects forward. Organise your space and set your priorities in order. Staying on track will help you feel grounded and in control all day.",
+      "mood": "focused",
+      "lucky_colour": "teal",
+      "lucky_number": 7,
+      "focus_area": "Career",
+      "guide": {
+        "work": {
+          "do": "Check your work for small errors",
+          "how": "Read through one document slowly before sending it",
+          "skip": "Do not start many new files at once"
+        },
+        "money": {
+          "do": "List your bills for the week",
+          "how": "Write each due date beside the amount in a notebook",
+          "skip": "Do not borrow cash from anyone today"
+        },
+        "people": {
+          "do": "Speak kindly to colleagues",
+          "how": "Use a soft tone even when correcting a mistake",
+          "skip": "Do not point out others' faults in front of everyone"
+        },
+        "home": {
+          "do": "Arrange your shoes by the door",
+          "how": "Place each pair neatly so the passage stays clear",
+          "skip": "Do not clean the entire house in one go"
+        },
+        "health": {
+          "do": "Take a short walk after lunch",
+          "how": "Walk around your building for ten minutes",
+          "skip": "Do not eat heavy fried food at night"
+        },
+        "travel": {
+          "do": "Leave early for your appointment",
+          "how": "Check the route and timing the night before",
+          "skip": "Do not take a crowded bus if you can avoid it"
+        }
+      }
+    },
+    {
+      "id": "libra",
+      "sign": "Libra",
+      "summary": "Today is good for relationships and honest communication. You may need to negotiate or find a compromise with someone. Seeing both sides of an issue will help. Think about what you need from your connections and express it clearly. Openness can build stronger ties with people around you.",
+      "mood": "hopeful",
+      "lucky_colour": "rose pink",
+      "lucky_number": 8,
+      "focus_area": "Relationships",
+      "guide": {
+        "work": {
+          "do": "Suggest a fair solution in a team discussion",
+          "how": "Listen to both sides before you speak up",
+          "skip": "Do not take sides in an office argument"
+        },
+        "money": {
+          "do": "Plan your spending for the coming week",
+          "how": "Write down grocery, milk and transport costs on paper",
+          "skip": "Do not buy jewellery or costly items today"
+        },
+        "people": {
+          "do": "Call a close friend and chat",
+          "how": "Ask about their family and share your news briefly",
+          "skip": "Do not discuss private matters with acquaintances"
+        },
+        "home": {
+          "do": "Set out fresh flowers or a small lamp",
+          "how": "Place them where the family gathers in the evening",
+          "skip": "Do not rearrange the living room today"
+        },
+        "health": {
+          "do": "Sit quietly and breathe deeply",
+          "how": "Do this for five minutes before bedtime",
+          "skip": "Do not drink cold water immediately after coming in from outside"
+        },
+        "travel": {
+          "do": "Confirm your travel plans with family",
+          "how": "Tell them your departure and arrival time clearly",
+          "skip": "Do not travel alone late at night"
+        }
+      }
+    },
+    {
+      "id": "scorpio",
+      "sign": "Scorpio",
+      "summary": "Today is a time to reflect on your relationships and how you want them to move forward. Think about what is working and what is not. Honest conversations or new boundaries may be needed. Being truthful with yourself and others can build deeper, more meaningful connections over time.",
+      "mood": "thoughtful",
+      "lucky_colour": "maroon",
+      "lucky_number": 9,
+      "focus_area": "Relationships",
+      "guide": {
+        "work": {
+          "do": "Finish your current assignment first",
+          "how": "Close other tabs and focus on one file at a time",
+          "skip": "Do not promise to help others before your own work is done"
+        },
+        "money": {
+          "do": "Keep cash and cards safe in your bag",
+          "how": "Check your wallet before you leave home and after you return",
+          "skip": "Do not make any large purchase today"
+        },
+        "people": {
+          "do": "Have an honest talk with someone close",
+          "how": "Speak calmly and listen to their side fully",
+          "skip": "Do not bring up old hurts during the conversation"
+        },
+        "home": {
+          "do": "Clear out one drawer in your room",
+          "how": "Remove old papers and keep only what you need",
+          "skip": "Do not throw away family documents without asking"
+        },
+        "health": {
+          "do": "Go to bed at your usual time",
+          "how": "Switch off the phone and lie down peacefully",
+          "skip": "Do not eat spicy food late at night"
+        },
+        "travel": {
+          "do": "Check your route before stepping out",
+          "how": "Look at the map or ask someone who knows the way",
+          "skip": "Do not take a new lane you are unsure about"
+        }
+      }
+    },
+    {
+      "id": "sagittarius",
+      "sign": "Sagittarius",
+      "summary": "Today is likely to be quiet, giving you time to think about your goals. You can reflect on what is working and what needs adjustment. It is also a good day to catch up on delayed chores and get organised. Taking care of small details will help you focus ahead.",
+      "mood": "calm",
+      "lucky_colour": "mustard yellow",
+      "lucky_number": 3,
+      "focus_area": "Learning",
+      "guide": {
+        "work": {
+          "do": "List your tasks for the coming week",
+          "how": "Write them in order of importance on a sheet of paper",
+          "skip": "Do not start a new course or class today"
+        },
+        "money": {
+          "do": "Pay your pending bills on time",
+          "how": "Clear electricity or phone dues before the due date",
+          "skip": "Do not spend money on outings today"
+        },
+        "people": {
+          "do": "Send a message to a distant relative",
+          "how": "Ask how they are and share a brief update",
+          "skip": "Do not plan a big gathering at home today"
+        },
+        "home": {
+          "do": "Arrange your books and papers",
+          "how": "Stack them neatly on the shelf by size",
+          "skip": "Do not move the sofa or bed today"
+        },
+        "health": {
+          "do": "Sleep for seven to eight hours",
+          "how": "Lie down at the same time you usually do",
+          "skip": "Do not drink strong coffee after evening"
+        },
+        "travel": {
+          "do": "Postpone any long trip for another day",
+          "how": "Stay close to home and finish local errands",
+          "skip": "Do not book a train or bus ticket today"
+        }
+      }
+    },
+    {
+      "id": "capricorn",
+      "sign": "Capricorn",
+      "summary": "Today is busy with many tasks and responsibilities. Make a list and prioritise what needs to be done so you stay on track. You may handle paperwork or administrative work, but try to finish it quickly. Once essentials are done, you can enjoy more pleasant activities.",
+      "mood": "focused",
+      "lucky_colour": "charcoal grey",
+      "lucky_number": 6,
+      "focus_area": "Career",
+      "guide": {
+        "work": {
+          "do": "Make a to-do list for the day",
+          "how": "Write the three most important tasks and finish them first",
+          "skip": "Do not attend to personal calls during work hours"
+        },
+        "money": {
+          "do": "File your bills in one place",
+          "how": "Sort electricity, water and phone slips by date",
+          "skip": "Do not sign any financial paper today"
+        },
+        "people": {
+          "do": "Reply to messages from family",
+          "how": "Send a short note to let them know you are fine",
+          "skip": "Do not host guests at home today"
+        },
+        "home": {
+          "do": "Clear the dining table after meals",
+          "how": "Wipe it clean and put vessels in the sink",
+          "skip": "Do not start major repairs without checking with elders"
+        },
+        "health": {
+          "do": "Take a short break and stretch",
+          "how": "Stand up and move your arms for two minutes",
+          "skip": "Do not skip lunch even if you are busy"
+        },
+        "travel": {
+          "do": "Leave home early for your commute",
+          "how": "Check the train or bus time before you step out",
+          "skip": "Do not take an unfamiliar route today"
+        }
+      }
+    },
+    {
+      "id": "aquarius",
+      "sign": "Aquarius",
+      "summary": "Today is good for staying organised and finishing tasks at hand. You can get a lot done if you avoid distractions. You may also think about long-term goals and how to progress. Adjusting your plans when needed is fine. Flexibility will help you make the most of the day.",
+      "mood": "adaptable",
+      "lucky_colour": "electric blue",
+      "lucky_number": 4,
+      "focus_area": "Career",
+      "guide": {
+        "work": {
+          "do": "Clear your desk before starting work",
+          "how": "Remove old papers and keep only today's file in front",
+          "skip": "Do not open too many browser tabs at once"
+        },
+        "money": {
+          "do": "Note down your daily spend",
+          "how": "Write each amount in a small pocket diary",
+          "skip": "Do not lend money to anyone today"
+        },
+        "people": {
+          "do": "Greet neighbours with a smile",
+          "how": "Say good morning or namaste when you meet them",
+          "skip": "Do not join a heated discussion at the office"
+        },
+        "home": {
+          "do": "Switch off lights in empty rooms",
+          "how": "Walk through the house before bedtime and check",
+          "skip": "Do not buy new home appliances today"
+        },
+        "health": {
+          "do": "Drink a glass of water after waking",
+          "how": "Keep a glass by your bedside the night before",
+          "skip": "Do not stay awake past your usual bedtime"
+        },
+        "travel": {
+          "do": "Check your route before leaving",
+          "how": "Ask a colleague or look at the map once",
+          "skip": "Do not travel to a new city without telling family"
+        }
+      }
+    },
+    {
+      "id": "pisces",
+      "sign": "Pisces",
+      "summary": "Today is a day for practical matters and tasks you have delayed. Get organised and make a plan for the coming week. You may need to adjust your schedule, which will help you feel more in control. At the end of the day, relax with something creative or a book.",
+      "mood": "peaceful",
+      "lucky_colour": "sea green",
+      "lucky_number": 2,
+      "focus_area": "Health habits",
+      "guide": {
+        "work": {
+          "do": "Finish one delayed task today",
+          "how": "Pick the simplest pending item and complete it before lunch",
+          "skip": "Do not take on new office responsibilities"
+        },
+        "money": {
+          "do": "Keep your purse and bills together",
+          "how": "Place cash and due slips in one folder at home",
+          "skip": "Do not spend on treats or snacks today"
+        },
+        "people": {
+          "do": "Speak softly with family members",
+          "how": "Use kind words during meals and evening talk",
+          "skip": "Do not share your worries with strangers"
+        },
+        "home": {
+          "do": "Arrange your bedside table",
+          "how": "Put the lamp, book and water glass in order",
+          "skip": "Do not wash all the clothes in one day"
+        },
+        "health": {
+          "do": "Read a book before sleeping",
+          "how": "Choose a light story and read a few pages",
+          "skip": "Do not use your phone in bed late at night"
+        },
+        "travel": {
+          "do": "Plan your next day's travel the night before",
+          "how": "Write down the bus or train time on paper",
+          "skip": "Do not go out after dark unless necessary"
+        }
+      }
+    }
+  ]
+}
