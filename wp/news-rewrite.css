@@ -1,7 +1,23 @@
-/* SaralHelp news rewrite layer — card "means for you" block + UPSC BITS widget/dialog.
-   Served from R2 at https://saralhelp.com/media/site/news-rewrite.v1.css (immutable; bump on change).
-   Enhances cards built by news-feed.js and pipeline article HTML; posts without _sh_card/_sh_upsc
-   meta render exactly as before. Owner: liquid-glass session. Revert: remove the two links from snippet #29. */
+/* SaralHelp news rewrite layer — UPSC BITS widget/dialog on article pages (+ legacy card classes).
+   Served from R2 at https://saralhelp.com/media/site/news-rewrite.v1.css (updated in place 2026-12-19:
+   theme-token fix; wp-admin flip unavailable so no version bump — rollback = re-upload the prior git
+   version of this file). Enhances cards built by news-feed.js and pipeline article HTML; posts without
+   _sh_card/_sh_upsc meta render exactly as before. Revert: remove the css link from snippet #29. */
+
+/* Theme tokens: the site defines --sh-ink/--sh-bg/--sh-accent per theme (light #f6f5f2/#1b1f23/
+   #0b5c8a, dark #101214/#e8e6e1/#6aa9d1). Map the --f-* names onto them so every widget color
+   follows the active theme; unsupported browsers fall back to the per-rule light values. */
+:root {
+  --f-ui: inherit;
+  --f-accent: var(--sh-accent, #0b5c8a);
+  --f-accent-soft: color-mix(in srgb, var(--sh-accent, #0b5c8a) 10%, transparent);
+  --f-ink: var(--sh-ink, #1b1f23);
+  --f-ink2: color-mix(in srgb, var(--sh-ink, #1b1f23) 78%, var(--sh-bg, #f6f5f2));
+  --f-muted: color-mix(in srgb, var(--sh-ink, #1b1f23) 58%, var(--sh-bg, #f6f5f2));
+  --f-card: color-mix(in srgb, var(--sh-ink, #1b1f23) 4%, var(--sh-bg, #f6f5f2));
+  --f-line: color-mix(in srgb, var(--sh-ink, #1b1f23) 11%, transparent);
+  --f-line2: color-mix(in srgb, var(--sh-ink, #1b1f23) 17%, transparent);
+}
 
 /* ---------- card: What it means for you? + 3 one-line points ---------- */
 .shf-card.sh-rewrite-done .shf-ttl { -webkit-line-clamp: 2; }

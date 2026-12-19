@@ -18,3 +18,11 @@ add_action('init', function () {
         ));
     }
 });
+
+/** Theme tokens for the news rewrite layer (wp/news-rewrite.css maps --f-* onto the site's --sh-*).
+ * The rewrite css was updated in place (immutable R2 cache), so visitors with the old cached copy
+ * never receive its --f-* definitions; print them here so every user gets theme-aware widget colors.
+ * Remove once snippet #29 points at a version-bumped news-rewrite css that carries this block. */
+add_action('wp_head', function () {
+    echo '<style id="sh-news-theme">:root{--f-ui:inherit;--f-accent:var(--sh-accent,#0b5c8a);--f-accent-soft:color-mix(in srgb,var(--sh-accent,#0b5c8a) 10%,transparent);--f-ink:var(--sh-ink,#1b1f23);--f-ink2:color-mix(in srgb,var(--sh-ink,#1b1f23) 78%,var(--sh-bg,#f6f5f2));--f-muted:color-mix(in srgb,var(--sh-ink,#1b1f23) 58%,var(--sh-bg,#f6f5f2));--f-card:color-mix(in srgb,var(--sh-ink,#1b1f23) 4%,var(--sh-bg,#f6f5f2));--f-line:color-mix(in srgb,var(--sh-ink,#1b1f23) 11%,transparent);--f-line2:color-mix(in srgb,var(--sh-ink,#1b1f23) 17%,transparent);}</style>' . "\n";
+}, 120);
