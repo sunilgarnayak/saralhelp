@@ -1,57 +1,53 @@
-<!-- SaralHelp Local masthead v1 (page content of /local/, WordPress Custom HTML block).
-     Earth masthead (Three.js WebGPU/TSL, webgpu_tsl_earth adaptation): big rotating globe
-     bottom-left + twinkling stars + pincode/place search with liquid-glass dropdown.
-     Reuses site chrome (header/footer/theme live in liquid-glass v10) and the News plate
-     base CSS; local overrides + Earth JS on R2. Bump versions on every change.
-     Honest v1: dropdown categories/pincodes are a static demo set (data-status demo in JS);
-     search submits to the site-wide search until a real local directory exists. -->
-<!-- Earth JS: local-earth.v2.js imports three.webgpu.js (self-contained; the WP head importmap
-     would shadow a page importmap, so bare three imports are avoided). Bump versions on every change. -->
-<link rel="stylesheet" href="https://saralhelp.com/media/site/news-masthead.v6.css">
-<link rel="stylesheet" href="https://saralhelp.com/media/site/local-masthead.v3.css">
-<div class="sh-local-scrim" aria-hidden="true"></div>
-<section class="sh-masthead sh-local-masthead alignfull" aria-label="SaralHelp Local masthead">
+<!-- SaralHelp local page content (page 16) — since 2026-12-20 this is the NEWS masthead markup, identical to /news/,
+     per the owner's request to replicate the news page exactly on the pillar pages (D-050).
+     The category bar + feed come from site-wide section-nav.v14.js (same News region config as /news/)
+     and news-feed.vN.js. The previous local masthead is backed up at
+     .ai/backups/2026-12-20-section-replica/page16-local-before.html (R2 assets untouched). -->
+<link rel="stylesheet" href="https://saralhelp.com/media/site/news-masthead.v11.css">
+<link rel="stylesheet" href="https://saralhelp.com/media/site/masthead-search.v1.css">
+<script src="https://saralhelp.com/media/site/news-masthead.v10.js" defer></script>
+<script src="https://saralhelp.com/media/site/masthead-search.v1.js" defer></script>
+<section class="sh-masthead alignfull" aria-label="SaralHelp masthead">
   <div class="unified-plate">
-<!-- 3D Earth mounts here (Three.js WebGPU/TSL module below). Decorative. -->
-    <div class="earth-globe" id="earth-globe" aria-hidden="true"></div>
-    <!-- Twinkling stars (JS-placed, rejected inside the Earth disc). Decorative. -->
-    <div class="stars" id="locStars" aria-hidden="true"></div>
+    <div class="plate-art" aria-hidden="true">
+      <span class="plate-shot a is-on"></span>
+      <span class="plate-shot b"></span>
+      <span class="plate-veil"></span>
+    </div>
+    <div class="local-aurora" aria-hidden="true">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+      <div class="orb orb-4"></div>
+    </div>
 
     <div class="v2-top">
       <h1 class="hero-h1">
-        <span class="h1-line-1">Help, close to home.</span>
-        <span class="h1-line-2" id="heroLead">near you, right away.</span>
+        <span class="h1-line-1">India News, Explained Simply</span>
+        <span class="h1-line-2" id="heroLead">Verified from official sources.</span>
       </h1>
-      <p class="hero-sub">SaralHelp Local brings nearby services, essentials and support together — search for what you need around you.</p>
+      <p class="hero-line-3" id="heroDek">Latest headlines from every news desk.</p>
 
-      <div class="search-wrap" id="searchWrap">
-        <div class="sr-beam">
+      <div class="search-wrap" id="srWrap">
+        <form class="sr-beam" action="/" method="get" role="search">
+          <input type="hidden" name="post_type" value="post">
           <div class="sr-beam-inner">
             <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-            <label class="sh-sr-only" for="searchInput">Search nearby help by pincode, place or service</label>
-            <input id="searchInput" type="text" placeholder="Pincode, place or help…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="searchDropdown">
-            <button class="sr-clear" id="searchClear" type="button" aria-label="Clear search">×</button>
+            <label class="sh-sr-only" for="srInput">Search news</label>
+            <input id="srInput" name="s" type="text" role="combobox" aria-expanded="false" aria-controls="srDropdown" aria-autocomplete="list" placeholder="Search news..." autocomplete="off" enterkeyhint="search">
+            <button class="sr-clear" id="srClear" type="button" aria-label="Clear search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
           </div>
-        </div>
-        <div class="sr-dropdown" id="searchDropdown" role="listbox" aria-label="Nearby suggestions"></div>
+        </form>
+        <div class="sr-dropdown" id="srDropdown" role="listbox" aria-label="Search suggestions"></div>
       </div>
     </div>
 
-    <h2 class="sh-sr-only">Local help</h2>
-    <ul class="loc-cards">
-      <li><a href="tel:112"><span class="loc-card-name">Emergency 112</span><span class="loc-card-desc">All-India emergency line — police 100, ambulance 108, fire 101 also work.</span><span class="loc-card-note">Works today</span></a></li>
-      <li><div class="loc-soon-card"><span class="loc-card-name">Daily essentials</span><span class="loc-card-desc">Pharmacies, groceries and household needs around you.</span><span class="loc-card-note is-soon">Directory coming soon</span></div></li>
-      <li><div class="loc-soon-card"><span class="loc-card-name">Care &amp; clinics</span><span class="loc-card-desc">Clinics, hospitals and blood banks, with sources.</span><span class="loc-card-note is-soon">Directory coming soon</span></div></li>
-      <li><div class="loc-soon-card"><span class="loc-card-name">Home repairs</span><span class="loc-card-desc">Plumbers, electricians and everyday fixing help.</span><span class="loc-card-note is-soon">Directory coming soon</span></div></li>
-    </ul>
-
-    <nav class="loc-topics" aria-label="Related local coverage">
-      <a href="/category/india-civic/">India &amp; Civic</a>
-      <a href="/category/travel-weather/">Travel &amp; Weather</a>
-    </nav>
+    <h2 class="sh-sr-only">Latest news by category</h2>
+    <div class="arc-stage" id="arcStage" data-api="https://saralhelp.com/wp-json/wp/v2"></div>
+    <div class="arc-ctrl" id="arcCtrl">
+      <div class="arc-slider" id="arcSliderWrap">
+        <input class="arc-range" id="arcSlider" type="range" min="0" max="0" step="1" value="0" aria-label="Latest news card position">
+      </div>
+    </div>
   </div>
 </section>
-<div class="sh-local-toast" id="locToast" role="status" aria-live="polite"></div>
-<script src="https://saralhelp.com/media/site/local-masthead.v1.js" defer></script>
-<script type="module" src="https://saralhelp.com/media/site/local-earth.v2.js"></script>
-<p class="sh-sr-only" data-status="demo">Local directory demo data: pincodes and service categories are illustrative until the real directory is built. Earth textures: Solar System Scope (CC BY 4.0) via the three.js webgpu_tsl_earth example; decorative rendering, not to scale.</p>

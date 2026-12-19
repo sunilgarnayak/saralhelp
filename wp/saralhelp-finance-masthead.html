@@ -1,11 +1,13 @@
-﻿<!-- SaralHelp Finance masthead v1 (page content of /finance/, WordPress Custom HTML block).
-     Reuses the News plate CSS (news-masthead.v6) + finance overrides on R2; bump versions on every change.
-     Static only: tool anchors + topic links. No rates/data/calculators until real Finance tools exist. -->
-<link rel="stylesheet" href="https://saralhelp.com/media/site/news-masthead.v8.css">
-<link rel="stylesheet" href="https://saralhelp.com/media/site/finance-masthead.v3.css">
+<!-- SaralHelp finance page content (page 17) — since 2026-12-20 this is the NEWS masthead markup, identical to /news/,
+     per the owner's request to replicate the news page exactly on the pillar pages (D-050).
+     The category bar + feed come from site-wide section-nav.v14.js (same News region config as /news/)
+     and news-feed.vN.js. The previous finance masthead is backed up at
+     .ai/backups/2026-12-20-section-replica/page17-finance-before.html (R2 assets untouched). -->
+<link rel="stylesheet" href="https://saralhelp.com/media/site/news-masthead.v11.css">
 <link rel="stylesheet" href="https://saralhelp.com/media/site/masthead-search.v1.css">
+<script src="https://saralhelp.com/media/site/news-masthead.v10.js" defer></script>
 <script src="https://saralhelp.com/media/site/masthead-search.v1.js" defer></script>
-<section class="sh-masthead sh-finance-masthead alignfull" aria-label="SaralHelp Finance masthead">
+<section class="sh-masthead alignfull" aria-label="SaralHelp masthead">
   <div class="unified-plate">
     <div class="plate-art" aria-hidden="true">
       <span class="plate-shot a is-on"></span>
@@ -13,35 +15,39 @@
       <span class="plate-veil"></span>
     </div>
     <div class="local-aurora" aria-hidden="true">
-      <div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div><div class="orb orb-4"></div>
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+      <div class="orb orb-4"></div>
     </div>
 
     <div class="v2-top">
       <h1 class="hero-h1">
-        <span class="h1-line-1">India Finance, Explained Simply</span>
-        <span class="h1-line-2" id="heroLead">Money tools, in plain words.</span>
+        <span class="h1-line-1">India News, Explained Simply</span>
+        <span class="h1-line-2" id="heroLead">Verified from official sources.</span>
       </h1>
-      <p class="hero-line-3" id="heroDek">Calculators, comparisons and guides â€” with sources and dates.</p>
+      <p class="hero-line-3" id="heroDek">Latest headlines from every news desk.</p>
 
       <div class="search-wrap" id="srWrap">
         <form class="sr-beam" action="/" method="get" role="search">
+          <input type="hidden" name="post_type" value="post">
           <div class="sr-beam-inner">
             <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-            <label class="sh-sr-only" for="finSrInput">Search SaralHelp</label>
-            <input id="finSrInput" name="s" type="search" placeholder="Search finance..." autocomplete="off" enterkeyhint="search">
-            <button class="sr-clear" type="submit" aria-label="Search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg></button>
+            <label class="sh-sr-only" for="srInput">Search news</label>
+            <input id="srInput" name="s" type="text" role="combobox" aria-expanded="false" aria-controls="srDropdown" aria-autocomplete="list" placeholder="Search news..." autocomplete="off" enterkeyhint="search">
+            <button class="sr-clear" id="srClear" type="button" aria-label="Clear search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
           </div>
         </form>
+        <div class="sr-dropdown" id="srDropdown" role="listbox" aria-label="Search suggestions"></div>
       </div>
-      <p class="fin-disclaimer">For education only â€” not financial advice. Rates and figures, when shown, carry their source and date.</p>
     </div>
 
-    <nav class="fin-topics" aria-label="Finance topics">
-      <a href="/category/economy/">Economy</a>
-      <a href="/category/stock-market/">Stock Market</a>
-      <a href="/category/company-news/">Company News</a>
-      <a href="/category/mf-insurance/">Mutual Funds &amp; Insurance</a>
-      <a href="/category/finance-tax/">Personal Finance &amp; Tax</a>
-    </nav>
+    <h2 class="sh-sr-only">Latest news by category</h2>
+    <div class="arc-stage" id="arcStage" data-api="https://saralhelp.com/wp-json/wp/v2"></div>
+    <div class="arc-ctrl" id="arcCtrl">
+      <div class="arc-slider" id="arcSliderWrap">
+        <input class="arc-range" id="arcSlider" type="range" min="0" max="0" step="1" value="0" aria-label="Latest news card position">
+      </div>
+    </div>
   </div>
 </section>

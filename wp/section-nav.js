@@ -1,6 +1,9 @@
 /* SaralHelp section nav — builds the liquid glass category bar under the masthead.
    Served from R2 at https://saralhelp.com/media/site/section-nav.v1.js (immutable; bump the version on every change).
-   Only real destinations: a section's own /category/ pages and on-page anchors that exist on that page. */
+   Destinations are real /category/ pages and on-page anchors that exist on that page.
+   v14: /finance/ /local/ /schemes/ /education/ carry the full News region bar — the owner
+   asked for the news page replicated exactly on those pillars, and the feed mounts from
+   these chips. Travel keeps its own anchor items. */
 (function () {
   var C = function (t, h) { return { t: t, h: h }; };
   var TOP = C('Top Stories', '/category/top-stories/');
@@ -10,25 +13,25 @@
     C('India & Civic', '/category/india-civic/'), C('Politics', '/category/politics/'),
     C('Economy', '/category/economy/'), C('Schemes & Policy', '/category/schemes-policy/'),
     C('Tech & Cyber Safety', '/category/tech-cyber/'), C('Entertainment', '/category/entertainment/'),
-    C('Sports', '/category/sports/'), C('Opinion & Editorial', '/category/opinion/')];
+    C('Sports', '/category/sports/'), C('Education & Jobs', '/category/education-jobs/'),
+    C('Travel', '/category/travel-weather/'), C('Opinion & Editorial', '/category/opinion/')];
 
   var INTERNATIONAL = [C('Top Stories', '/category/top-stories/'),
     C('Geopolitics & Conflict', '/category/geopolitics-conflict/'), C('US & Americas', '/category/us-americas/'),
-    C('Asia & Neighbourhood', '/category/asia-neighbourhood/'), C('Global Economy & Markets', '/category/global-economy-markets/'),
+    C('Asia & Neighbourhood', '/category/asia-neighbourhood/'), C('Global Economy', '/category/global-economy-markets/'),
     C('Tech & AI', '/category/tech-ai/'), C('Climate & Science', '/category/climate-science/'),
-    C('Global Sports', '/category/global-sports/'), C('Culture & Entertainment', '/category/culture-entertainment/'),
-    C('Opinion & Explainers', '/category/opinion-explainers/')];
+    C('Global Sports', '/category/global-sports/'), C('Culture', '/category/culture-entertainment/'),
+    C('Opinion', '/category/opinion-explainers/')];
   INTERNATIONAL[0].lead = true;
 
+  var NEWS_REGIONS = { India: INDIA, International: INTERNATIONAL };
+
   var PAGES = {
-    '/news/': { regions: { India: INDIA, International: INTERNATIONAL } },
-    '/finance/': { items: [C('Economy', '/category/economy/'), C('Stock Market', '/category/stock-market/'),
-      C('Company News', '/category/company-news/'), C('Mutual Funds & Insurance', '/category/mf-insurance/'),
-      C('Personal Finance & Tax', '/category/finance-tax/')] },
-    '/local/': { items: [C('India & Civic', '/category/india-civic/'), C('Travel & Weather', '/category/travel-weather/')] },
-    '/schemes/': { items: [C('Schemes & Policy', '/category/schemes-policy/'), C('India & Civic', '/category/india-civic/'),
-      C('Politics', '/category/politics/'), C('Economy', '/category/economy/')] },
-    '/education/': { items: [C('Education & Jobs', '/category/education-jobs/'), C('Schemes', '/schemes/'), C('News', '/news/')] },
+    '/news/': { regions: NEWS_REGIONS },
+    '/finance/': { regions: NEWS_REGIONS },
+    '/local/': { regions: NEWS_REGIONS },
+    '/schemes/': { regions: NEWS_REGIONS },
+    '/education/': { regions: NEWS_REGIONS },
     '/travel/': { items: [C('Travel & Weather', '/category/travel-weather/'), C('Rail Guide', '#rail-guide'),
       C('Road Costs', '#road-costs'), C('Trip Checklist', '#trip-checklist')] }
   };
@@ -67,8 +70,28 @@
 
   // Region switch (news only): plain-text India | International, sliding pill.
   var region = null, regionPill = null, regionBtns = [], current = 'India';
+  var REGION_KEY = 'sh-news-region';
+
+  // Which region owns a category slug (exact match: 'opinion' and 'opinion-explainers' are different lists).
+  function regionOf(slug) {
+    if (!cfg.regions) return null;
+    var names = Object.keys(cfg.regions);
+    for (var i = 0; i < names.length; i++) {
+      var list = cfg.regions[names[i]];
+      for (var j = 0; j < list.length; j++) if (list[j].h === '/category/' + slug + '/') return names[i];
+    }
+    return null;
+  }
+  function hashRegion() {   // a shared #feed/<slug> link decides the region it belongs to
+    var m = location.hash.match(/feed\/([a-z0-9-]+)/);
+    return m ? regionOf(m[1]) : null;
+  }
+  function savedRegion() {
+    try { var s = localStorage.getItem(REGION_KEY); return cfg.regions && cfg.regions[s] ? s : null; } catch (e) { return null; }
+  }
+
   if (cfg.regions) {
-    current = Object.keys(cfg.regions)[0];
+    current = hashRegion() || savedRegion() || Object.keys(cfg.regions)[0];
     region = document.createElement('div');
     region.className = 'sh-region sh-glass';
     region.setAttribute('role', 'tablist');
@@ -83,7 +106,7 @@
       b.className = 'sh-region-btn';
       b.textContent = name;
       b.setAttribute('role', 'tab');
-      b.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+      b.setAttribute('aria-selected', name === current ? 'true' : 'false');
       b.addEventListener('click', function () { pickRegion(name); });
       region.appendChild(b);
       regionBtns.push(b);
@@ -103,7 +126,7 @@
   bar.className = 'sh-catbar sh-glass';
   var track = document.createElement('nav');
   track.className = 'sh-track';
-  track.setAttribute('aria-label', (path === '/news/' ? 'News' : path.replace(/\//g, ' ').trim()) + ' categories');
+  track.setAttribute('aria-label', (cfg.regions ? 'News' : path.replace(/\//g, ' ').trim()) + ' categories');
   var catPill = document.createElement('div');
   catPill.className = 'sh-cat-pill';
   catPill.setAttribute('aria-hidden', 'true');
@@ -161,6 +184,7 @@
   }
 
   function pickRegion(name) {
+    if (!cfg.regions || !cfg.regions[name]) return;
     current = name;
     regionBtns.forEach(function (b) {
       var on = b.textContent === name;
@@ -168,7 +192,21 @@
     });
     placeRegion();
     render();
+    try { localStorage.setItem(REGION_KEY, name); } catch (e) {}
+    // The feed listens for this: its chip list just changed under it.
+    document.dispatchEvent(new CustomEvent('sh-region', { detail: name }));
   }
+
+  // Back/forward or a hand-edited hash into the other region brings that region's bar with it.
+  // A slug both regions share (Top Stories) never drags the switch around.
+  addEventListener('hashchange', function () {
+    var m = location.hash.match(/feed\/([a-z0-9-]+)/);
+    if (!m) return;
+    if ((cfg.regions[current] || []).some(function (a) { return a.h === '/category/' + m[1] + '/'; })) return;
+    var reg = regionOf(m[1]);
+    if (reg && reg !== current) pickRegion(reg);
+  });
+  if (cfg.regions) window.shRegionNav = { pick: pickRegion, owner: regionOf, current: function () { return current; } };
 
   // Sticky nav sits just under the sticky site header; both heights vary by breakpoint
   // and the header can shrink once scrolled, so this re-measures on scroll too.

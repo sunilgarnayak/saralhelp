@@ -30,12 +30,12 @@
 
 ---
 
-- **Last updated:** 2026-12-17
-- **Status:** **Editorial "ink and Fluent blue" front-page preview built (D-005) and QA'd** (`index.html`, `styles.css`, `assets/`). Production stack (T-01), real brand/audience confirmation, and real content/data (T-03) remain open.
+- **Last updated:** 2026-12-19
+- **Status:** **Local preview rebuilt in Hallmark's Newsprint material inside Fluent 2 + liquid glass (D-030)** (`index.html`, `styles.css`); the WP site chrome/mastheads are unaffected. Production stack, real content/data (T-03), and the SaralHelp nameplate remain open.
 - **Location:** `D:\project\website`
-- **Stack:** Preview = static HTML/CSS, no dependencies, no JS, no build step. Production = not chosen yet (T-01).
-- **Design direction:** D-005 (visual world) on D-003 + D-004 Fluent 2 foundations. Deep brandWeb ink masthead (`#061724`) with serif "Newsroom." wordmark, desk list and one "Demo preview" chip; light neutral canvas with three photo-led cards; self-hosted Source Serif 4 for wordmark/h1/card headlines, Segoe UI for everything else; brandWeb accent only on desk tags and the wordmark dot. Dark theme follows `prefers-color-scheme`.
-- **Content/data:** No real content yet. Preview uses three illustrative sample stories and CC0 StockSnap placeholder photos (`assets/CREDITS.md`), visibly labelled demo ("Demo preview" chip, "Sample content for design preview", "Sample story" per card, "Byline and date to be added" footers, `data-status="demo"`), and is `noindex, nofollow`. Never publish as real content.
+- **Stack:** Preview = static HTML/CSS, no dependencies, no JS, no build step. Production = WordPress per D-006.
+- **Design direction:** D-030 (front-page preview): Fluent 2 + liquid glass chrome (canvas `#f8f8ff` / `#07121e`, glass capsule nav and footer bar, brand `#0b5c8a` / `#6aa9d1`, Segoe UI Variable) carrying the Hallmark **Newsprint** material (Zilla Slab 700 heads, Spectral body, justified copy, hairline and double rules, mono photograph with caption). Fonts load from Google Fonts.
+- **Content/data:** No real content yet. Preview uses three illustrative sample stories and CC0 StockSnap placeholder photos (`assets/CREDITS.md`), labelled demo (`data-status="demo"`, page-level "Design preview · Sample stories, not real reporting", footer disclaimer) and is `noindex, nofollow`. Never publish as real content.
 
 ## What exists
 
@@ -44,8 +44,10 @@
 | `AGENTS.md` | Project-specific instructions (extends global `~/.config/opencode/AGENTS.md`) |
 | `PRODUCT.md` | Product truth record; explicit-brief assumptions labelled, demo placeholders and font/photo licences noted |
 | `opencode.json` | Project OpenCode config: Playwright MCP server (headless Chrome via npx) |
-| `index.html` | Editorial front-page preview: ink masthead, "Latest news" page head, 3 photo-led news cards, footer disclaimer |
-| `styles.css` | Fluent 2 tokens (light/dark) + ink masthead tokens, serif display type, responsive grid (1 / 2+wide / 3), card, skip-link, focus styles |
+| `index.html` | Front-page preview (D-030): dateline, nameplate, liquid-glass desk capsule, lead story beside a mono photo, "Also today" briefs, glass footer |
+| `news-cards.html` | Five news-card directions for the post grid (D-031), Fluent 2 + liquid glass, light/dark toggle |
+| `assets/logo/site-mark-*.png` | Site mark: keyed transparent PNGs (1024/512/180/64/32) used as logo and favicon (D-032) |
+| `styles.css` | Hallmark stamp + Fluent 2 tokens (light/dark) + Newsprint material: Zilla Slab / Spectral type, hairlines and double rules, liquid-glass surfaces, responsive grids |
 | `assets/news-bus.jpg`, `assets/finance-office.jpg`, `assets/local-bookshop.jpg` | 960×640 CC0 StockSnap placeholder photos (72–135KB each); replace with licensed editorial photography |
 | `assets/CREDITS.md` | Photo titles/creators/source CDN + processing + font licence summary |
 | `assets/fonts/source-serif-4-latin.woff2` + `LICENSE-SourceSerif4.md` | Self-hosted Source Serif 4 variable Latin subset (OFL 1.1), ~120KB |
@@ -99,6 +101,7 @@ Page head note (date + sample-content line): left-aligned at 768–1023px (flush
 
 ## Current live WP site (2026-12-18, D-011..D-024)
 
+- **Logo/favicon (2026-12-19, D-032/D-033/D-034/D-035):** site mark live in the WPCode header (id 31), drawer and footer (id 30); header shows the mark + 96px outlined SVG wordmark (gradient "Help"), footer a centered 64px mark above a 220px wordmark; WordPress site icon is attachment 677. On ≤360px the header hides the mark and shrinks the wordmark to 84px. Source assets in `assets/logo/`; snippet backups in `.ai/backups/`; local `wp/saralhelp-liquid-glass-header|footer.html` synced with live.
 - **Live:** `https://saralhelp.com` — WP 7.2 on MilesWeb behind Cloudflare; blank section pages + legal pages (IDs 15–27) all 200; 18 categories (Economy 30 and Sports 29 added today); 0 published posts.
 - **Site chrome:** Liquid Glass v9 header/footer/search spotlight (`media/site/liquid-glass.v9.css\|.js`, WPCode #29/#30/#31) with theme toggle (`html[data-theme]`, localStorage `sh-lg-headers-theme`) and no-GPU fallback (D-016).
 - **News masthead (D-019..D-024):** V6 "Centered Editorial & Latest-News Arc Ribbon" live on `/news/` — `wp/news-masthead.css/.js` → `media/site/news-masthead.v6.css/.js` on R2; markup in page 15 `wp:html` block. Live-verified 1440/1176/768/375, light and dark: three-line hero ("India News, Explained Simply" + a vivid category gradient + dek), 300/261 px news-only search (17 category suggestions incl Sports, `post_type=post`), 3-card carousel parked right (1 card on phones) with the focused category's illustration crossfading behind the veils (`media/site/news-art.<slug>.v2.webp`, WebP q90 68-91 KB), 262 px cards in a 290 px stage, slider under the front card. Loader calls every category with `orderby=date&order=desc`. The arc, art and slider hide while the site has 0 posts; each category's newest post appears automatically once published.
@@ -124,3 +127,48 @@ Page head note (date + sample-content line): left-aligned at 768–1023px (flush
 - **WordPress:** root `/var/www/fe0e50e5-1f82-4aa1-a7d1-9efa1572010e/public_html`; WP-CLI `/usr/bin/wp`; WP 7.2, PHP 8.2.36. Active plugins: litespeed-cache, wp-cli-login-server, insert-headers-and-footers; theme ipsum.
 - **Examples:** `ssh milesweb "wp --path=\$HOME/public_html core version"`; `ssh milesweb "wp --path=\$HOME/public_html plugin list --status=active"`; `sftp milesweb`.
 - `.env` `SFTP_*` now populated; private key is local only.
+
+## News feed sports band (D-037/D-038, 2026-12-19)
+
+- **Live:** `news-feed.v24.css` + `news-feed.v20.js`; Top Stories ends with a full-width sports band (photo + Fluent glass panels), red liquid glass "More in sports", liquid-glass "Read the story". Photos at `media/site/sports/*.webp` (21 sports — cricket.webp 66 KB and tennis.webp added 2026-12-19 from owner-supplied images; sparkle removed, corners verified clean, R2 byte-verified all 21). `sportArt()` verified in Playwright: intercepted cricket/tennis leads load the correct photos (evidence `%TEMP%\opencode\sports\qa-band-{cricket,tennis}.png`); the current real lead (id 497) still scores football as designed. No code change was needed (`SPORT_WORDS` already mapped both).
+- **Open:** Firefox/Safari `backdrop-filter` + low-end GPU paint cost (untested, carried over). A cricket story with no listed keyword (e.g. "900-run domestic season" — bare "run" is not in the cricket keyword list) still falls back to football.
+- **Handoff:** `.ai/handoffs/2026-12-19-1834-news-sports-band-and-red-glass.md`.
+
+## 2026-12-19 20:15 - /news/ feed
+Live: `news-feed.v29.css` + `news-feed.v24.js`. Top Stories now = rail cards (two liquid-glass circles, no counter) -> 3D reel with dots + arrows -> pinboard -> sports photo band + 3 cards -> horoscope-panchang "almanac leaf" (12-rashi table + real astro stories). No save/share buttons, no n/10 counters, no purple left. Details: `.ai/handoffs/2026-12-19-2015-horoscope-section-and-scale-pass.md`, D-040 in `DECISIONS.md`.
+
+## 2026-12-19 21:05 - /news/ feed
+Live: `news-feed.v30.css` + `news-feed.v25.js`. Top Stories = hero (one lead card stretched to the reel) -> pinboard with a flush bottom edge -> sports band -> categories. Horoscope sits as a pin among the news cards: night plate, drawn sky, 12 glass discs on Tabler line icons, blurred hover popover, one real-rashifal CTA. Still no Sanskrit names, no date ranges, no generated forecasts. Details: `.ai/handoffs/2026-12-19-2105-masonry-flush-and-horoscope-plate.md`, D-041.
+
+## 2026-12-19 22:15 - /news/ region scope
+Live: `section-nav.v13.js` + `news-feed.v27.js` (+ unchanged `news-feed.v30.css`). India/International now decides the Top Stories cards, the chip list, every category view, deep links, reloads and Back/Forward; the choice is remembered per browser. Details: `.ai/handoffs/2026-12-19-2215-region-scope.md`, D-042.
+
+## 2026-12-19 23:20 - sports band
+Live: `news-feed.v32.css` + `news-feed.v29.js`. The sports band is a dark editorial plate (poster in a matte, serif story, cream CTA, ruled index) and its story/desk now follows the India/International switch. Details: D-043, `.ai/handoffs/2026-12-19-2320-sports-plate.md`.
+
+## 2026-12-19 23:55 - sports band, final
+Live: `news-feed.v33.css` + `news-feed.v30.js`. Rates: Nielsen 31/32, ui-ux-pro-max 13/14, Hallmark 0 FAIL/0 REFLEX, Awwwards-weighted 7.8/10. Details: D-044, `.ai/handoffs/2026-12-19-2355-sports-scored.md`.
+
+## 2026-12-19 - sports desk, signature
+Live: `news-feed.v34.css` + `news-feed.v31.js`. Poster previews the hovered story, 2px section rule, serif index numerals, one staggered reveal. Rates 8.3/10 Awwwards-weighted, 0 Hallmark FAIL. Details: D-045, `.ai/handoffs/2026-12-20-0030-sports-signature.md`.
+
+## 2026-12-19 - horoscope card replaced (widget)
+Live: `hw.v6.css` + `hw.v6.js` (linked from WPCode #29 after the feed assets) and a new mu-plugin `saralhelp-hw.php`. The horoscope card is Fluent 2: sign header (`Capricorn` / `Earth - ruled by Saturn - 19 Dec 2026`), 12 supplied 3D zodiac plates three across and four down with no labels and no plate behind them (keyed R2 `media/site/hw/zodiac/cut/*.webp`), the reading clamped to four lines with a Fluent link-style More, white surface in light / #292929 in dark from Fluent alias tokens, one fixed card height for every sign (740px, 690px at 320), one real dated reading per sign through `/wp-json/saralhelp/v1/horoscope?sign=<id>` (3-hour cached proxy - the upstream never sends CORS headers a browser accepts), and an honest "the source did not answer" instead of any invented forecast. The Today list, the natal chart and the tab strip were removed at the owner's request, so `hw.js` is 9.3 KB. `news-feed.js` untouched. Details: D-049, `.ai/handoffs/2026-12-19-1840-horoscope-widget.md`.
+
+## 2026-12-20 - feed first paint measured
+/news/ shows no cards for ~7-13s (REST listing is uncached: no-cache + DYNAMIC). Fix needs a 300s cache on /wp-json/wp/v2/posts + categories - tracked as T-NF-12 / D-046. Sports desk unchanged except a one-line crop hedge (news-feed.v35.css).
+
+## 2026-12-20 - feed images live + CI unbroken
+Live: `news-feed.v35.css` + `news-feed.v35.js`. Feed paint never waits on images: cards render from posts+categories, featured media resolves in bulk via `/media?include=` and swaps in (masonry cards via `data-shf-id`, rail cards via `__railRefresh`). Featured-image backfill: 119 (pass 1) + 82 (pass 2) = 201/260 WP posts carry Commons-credited photos; pass 3 retrying the rest. All three GitHub workflows had been failing YAML parse since KEY_7..13 were added (0-job failure runs; hourly CI dead) - fixed, pushed (dd68748 + c27cfe1), yaml-verified PARSES ok. WPCode bump scripts MUST call `(new WPCode_Snippet(29))->rebuild_cache()`. NVIDIA NIM chat still DEGRADED platform-side; generation resumes on recovery, hourly CI now unblocked.
+
+## 2026-12-20 - card anatomy per owner spec + means pipeline (D-050)
+
+Live: `news-feed.v36.css` + `news-feed.v36.js` + `news-rewrite.v2.js`. Cards: centred 2-line headline (clamp 2, `text-align:center`), 3-line summary, chip+date meta (fake read time deleted), desk-only footer (relative-time label deleted from cards; `timeLabel()` stays for the sports band, whose D-043-D-045 design is untouched). "What it means for you" renders natively in `news-feed.js` from `_sh_card` meta (REST `_fields` now includes `meta`; `_sh_card.dek` replaces the WP excerpt when present); `news-rewrite.v2.js` is UPSC-only. Backfill generator `agent/generate/means-backfill.mjs` + prompt `agent/prompts/prompt-m-means.md` (3 points, 25-40 chars target/42 hard max so each point is one card line, strictly grounded, sports/entertainment skipped; publish pipeline already writes `_sh_card` at publish, so only pre-existing posts needed backfill). NIM: ultra 550b answers 400 DEGRADED (2026-12-20); lightning-30b works with the house pattern `chat_template_kwargs:{thinking:false}`. All 263 published posts are placeholder stubs - the generator strips the stub filler and writes only lede-grounded points. Means block verified hidden live (no data exists yet); visible verification pending first generated batch.
+
+## 2026-12-20 - news page replicated onto /local/ /finance/ /schemes/ /education/ (D-051)
+
+Owner request: replicate the news page exactly on the four pillars. Done and live:
+- Pages 16/17/18/19 carry page 15's exact news masthead wp:html block (backups: `.ai/backups/2026-12-20-section-replica/`).
+- `section-nav.v14.js` on R2 + WPCode #29: the four paths share /news/'s India/International region config, so the identical category bar + full feed (v36) render on all five pages. Travel untouched.
+- Verified live (Playwright): masthead outerHTML identical on all five, region switch + 11 chips + feed/reel/sports band/horoscope/widgets on every page, International switch works, dark tokens identical, 0 overflow 320/375/1440, 0 console errors. Screenshots `shots/replica-*.png`.
+- Open owner decisions: (1) five duplicate URLs - recommend noindex on the four replicas or per-section differentiation; (2) old per-section mastheads (Earth, tool cards) restorable from backups. Details: `.ai/handoffs/2026-12-20-0030-section-replica.md`.
