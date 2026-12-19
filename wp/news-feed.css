@@ -14,7 +14,7 @@
   --f-line: rgba(10, 31, 51, 0.08);
   --f-line2: rgba(10, 31, 51, 0.14);
   --f-accent: #0B5FFF;
-  --f-accent-soft: rgba(11, 95, 255, 0.10);
+  --f-accent-soft: rgba(10, 31, 51, 0.06);
   --f-haldi: #9A6700;
   --f-haldi-soft: rgba(255, 176, 0, 0.12);
   --f-shadow: 0 0 2px rgba(10, 31, 51, 0.08), 0 2px 8px rgba(10, 31, 51, 0.05), 0 10px 26px rgba(10, 31, 51, 0.05);
@@ -26,7 +26,7 @@
   --f-glass-hi: rgba(255, 255, 255, 0.92);
   --f-glass-shadow: 0 1px 2px rgba(10, 31, 51, 0.06), 0 18px 40px -18px rgba(10, 31, 51, 0.26);
   --f-glass-blur: blur(18px) saturate(1.6);
-  --f-chip-ink: #0A4FCC;
+  --f-chip-ink: #2D4358;
   /* sports band (Fluent 2): neutrals, brand ramp and the red liquid-glass pane */
   --f-band-bg: #F3F3F3;
   --f-band-pane: rgba(252, 252, 255, 0.82);
@@ -60,7 +60,7 @@ html[data-theme="dark"] .sh-feed {
   --f-line: rgba(255, 255, 255, 0.10);
   --f-line2: rgba(255, 255, 255, 0.18);
   --f-accent: #5B9BFF;
-  --f-accent-soft: rgba(91, 155, 255, 0.14);
+  --f-accent-soft: rgba(255, 255, 255, 0.08);
   --f-haldi: #FFC53D;
   --f-haldi-soft: rgba(255, 197, 61, 0.12);
   --f-shadow: 0 0 2px rgba(0, 0, 0, 0.5), 0 6px 18px rgba(0, 0, 0, 0.42);
@@ -70,7 +70,7 @@ html[data-theme="dark"] .sh-feed {
   --f-glass-edge: rgba(255, 255, 255, 0.12);
   --f-glass-hi: rgba(255, 255, 255, 0.10);
   --f-glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.34), 0 18px 40px -18px rgba(0, 0, 0, 0.6);
-  --f-chip-ink: #9CC4FF;
+  --f-chip-ink: #BFD0E0;
   --f-band-bg: #1A1A1A;
   --f-band-pane: rgba(41, 41, 41, 0.82);
   --f-band-edge: rgba(255, 255, 255, 0.12);
@@ -112,7 +112,7 @@ html[data-theme="dark"] .sh-feed {
    stay visible. The reel stays the row-setter; the card may not cross it. */
 .shf-top.is-split .shf-lead { height: 100%; }
 .shf-top.is-split .shf-lead > .shf-card { flex: 1 1 auto; min-height: 0; }
-.shf-top.is-split .shf-lead > .shf-card .shf-media { flex: 1 1 0; aspect-ratio: 5 / 3; min-height: 72px; }
+.shf-top.is-split .shf-lead > .shf-card .shf-media { flex: 1 1 auto; aspect-ratio: 5 / 3; min-height: 72px; }
 .shf-top.is-split .shf-lead > .shf-card .shf-media img,
 .shf-top.is-split .shf-lead > .shf-card .shf-media svg { position: absolute; inset: 0; }
 .shf-top.is-split .shf-reel {
@@ -359,7 +359,7 @@ html[data-theme="dark"] .shf-means[data-bucket="opinion"]   { --shf-acc: #F1707B
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.01em;
-  color: var(--shf-acc, var(--f-accent));
+  color: var(--f-muted);
 }
 .shf-mrail-wrap { position: relative; }
 .shf-mrail {

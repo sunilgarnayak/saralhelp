@@ -37,7 +37,7 @@ body:has(.sh-masthead) .is-style-sticky-bottom { display: none !important; }
   --orb-2: rgba(0, 128, 143, 0.20);
   --orb-3: rgba(201, 151, 62, 0.22);
   --orb-4: rgba(255, 122, 0, 0.15);
-  --h1-grad: linear-gradient(90deg, #0B5FFF 0%, #00808F 38%, #C9973E 72%, #FF7A00 100%);
+  --h1-grad: linear-gradient(90deg, #00808F 0%, #00808F 100%); /* solid category hue (de-slop: no gradient text) */
 
   /* Plate backdrop: Parliament wash (Gemini watermark removed, WebP 1920x1080) under a white veil so the copy stays readable. */
   --art-url: url("https://saralhelp.com/media/site/news-masthead-bg.v1.webp");
@@ -60,7 +60,7 @@ body:has(.sh-masthead) .is-style-sticky-bottom { display: none !important; }
   width: 100%;
   max-width: none !important;
   margin: 0 !important;
-  padding: 28px 20px 44px;
+  padding: 28px 20px 14px;
   background: transparent;
   color: var(--ink);
   font: 400 15px/1.55 var(--ui);
@@ -92,7 +92,7 @@ body:has(.sh-masthead) .is-style-sticky-bottom { display: none !important; }
   --orb-2: rgba(0, 174, 192, 0.26);
   --orb-3: rgba(201, 151, 62, 0.22);
   --orb-4: rgba(255, 122, 0, 0.18);
-  --h1-grad: linear-gradient(90deg, #5B9BFF 0%, #2FD0DE 38%, #FFC53D 72%, #FF9A3D 100%);
+  --h1-grad: linear-gradient(90deg, #2FD0DE 0%, #2FD0DE 100%);
 
   /* Dark veil over the wash so light text and cards keep their contrast. */
   --art-overlay: linear-gradient(90deg, rgba(9, 21, 37, 0.80) 0%, rgba(10, 24, 41, 0.86) 24%, rgba(11, 26, 45, 0.90) 100%);
@@ -137,7 +137,7 @@ body:has(.sh-masthead) .is-style-sticky-bottom { display: none !important; }
 /* ===== Masthead plate ===== */
 .sh-masthead .unified-plate {
   position: relative;
-  max-width: 1200px;
+  max-width: var(--sh-page-max, 1200px);
   margin: 0 auto;
   padding: 36px 40px 14px;
   border-radius: 24px;
@@ -246,6 +246,7 @@ body:has(.sh-masthead) .is-style-sticky-bottom { display: none !important; }
 .sh-masthead .search-wrap {
   position: relative;
   width: 100%;
+  margin: 12px 0 14px;
   max-width: 300px;   /* half the old 600px command bar */
   text-align: left;
 }
@@ -436,24 +437,24 @@ body:has(.sh-masthead) .is-style-sticky-bottom { display: none !important; }
 :root[data-theme="dark"] .sh-masthead .arc-card[data-cat="schemes-policy"] { --cat: #7DD3FC; }
 :root[data-theme="dark"] .sh-masthead .arc-card[data-cat="tech-cyber"] { --cat: #67E8F9; }
 :root[data-theme="dark"] .sh-masthead .arc-card[data-cat="sports"] { --cat: #86EFAC; }
-/* H1 line 2 takes the focused category's three-stop gradient (JS sets data-focus on the section).
-   Vivid but not neon; every light stop keeps >= 3:1 on the plate (large display text). */
-.sh-masthead[data-focus="opinion"] { --h1-grad: linear-gradient(90deg, #B45309 0%, #D97706 50%, #92400E 100%); }
-.sh-masthead[data-focus="entertainment"] { --h1-grad: linear-gradient(90deg, #A16207 0%, #B45309 52%, #713F12 100%); }
+/* H1 line 2 takes the focused category's solid hue (JS sets data-focus on the section).
+   Solid single-stop values (no gradient text); every light stop keeps >= 3:1 on the plate (large display text). */
+.sh-masthead[data-focus="opinion"] { --h1-grad: linear-gradient(90deg, #D97706 0%, #D97706 100%); }
+.sh-masthead[data-focus="entertainment"] { --h1-grad: linear-gradient(90deg, #B45309 0%, #B45309 100%); }
 .sh-masthead[data-focus="india-civic"],
 .sh-masthead[data-focus="politics"],
-.sh-masthead[data-focus="international"] { --h1-grad: linear-gradient(90deg, #1D4ED8 0%, #0E7490 55%, #1E40AF 100%); }
-.sh-masthead[data-focus="schemes-policy"] { --h1-grad: linear-gradient(90deg, #1E40AF 0%, #0B5C8A 55%, #0C4A6E 100%); }
-.sh-masthead[data-focus="tech-cyber"] { --h1-grad: linear-gradient(90deg, #0F766E 0%, #0891B2 55%, #0E7490 100%); }
-.sh-masthead[data-focus="sports"] { --h1-grad: linear-gradient(90deg, #4D7C0F 0%, #15803D 55%, #166534 100%); }
-:root[data-theme="dark"] .sh-masthead[data-focus="opinion"] { --h1-grad: linear-gradient(90deg, #F59E0B 0%, #FCD34D 50%, #FB923C 100%); }
-:root[data-theme="dark"] .sh-masthead[data-focus="entertainment"] { --h1-grad: linear-gradient(90deg, #FACC15 0%, #F59E0B 52%, #FDBA74 100%); }
+.sh-masthead[data-focus="international"] { --h1-grad: linear-gradient(90deg, #0E7490 0%, #0E7490 100%); }
+.sh-masthead[data-focus="schemes-policy"] { --h1-grad: linear-gradient(90deg, #0B5C8A 0%, #0B5C8A 100%); }
+.sh-masthead[data-focus="tech-cyber"] { --h1-grad: linear-gradient(90deg, #0891B2 0%, #0891B2 100%); }
+.sh-masthead[data-focus="sports"] { --h1-grad: linear-gradient(90deg, #15803D 0%, #15803D 100%); }
+:root[data-theme="dark"] .sh-masthead[data-focus="opinion"] { --h1-grad: linear-gradient(90deg, #FCD34D 0%, #FCD34D 100%); }
+:root[data-theme="dark"] .sh-masthead[data-focus="entertainment"] { --h1-grad: linear-gradient(90deg, #F59E0B 0%, #F59E0B 100%); }
 :root[data-theme="dark"] .sh-masthead[data-focus="india-civic"],
 :root[data-theme="dark"] .sh-masthead[data-focus="politics"],
-:root[data-theme="dark"] .sh-masthead[data-focus="international"] { --h1-grad: linear-gradient(90deg, #60A5FA 0%, #22D3EE 55%, #38BDF8 100%); }
-:root[data-theme="dark"] .sh-masthead[data-focus="schemes-policy"] { --h1-grad: linear-gradient(90deg, #93C5FD 0%, #38BDF8 55%, #7DD3FC 100%); }
-:root[data-theme="dark"] .sh-masthead[data-focus="tech-cyber"] { --h1-grad: linear-gradient(90deg, #2DD4BF 0%, #22D3EE 55%, #67E8F9 100%); }
-:root[data-theme="dark"] .sh-masthead[data-focus="sports"] { --h1-grad: linear-gradient(90deg, #4ADE80 0%, #A3E635 55%, #86EFAC 100%); }
+:root[data-theme="dark"] .sh-masthead[data-focus="international"] { --h1-grad: linear-gradient(90deg, #60A5FA 0%, #60A5FA 100%); }
+:root[data-theme="dark"] .sh-masthead[data-focus="schemes-policy"] { --h1-grad: linear-gradient(90deg, #38BDF8 0%, #38BDF8 100%); }
+:root[data-theme="dark"] .sh-masthead[data-focus="tech-cyber"] { --h1-grad: linear-gradient(90deg, #2DD4BF 0%, #2DD4BF 100%); }
+:root[data-theme="dark"] .sh-masthead[data-focus="sports"] { --h1-grad: linear-gradient(90deg, #A3E635 0%, #A3E635 100%); }
 /* Thin accent rule across the top of the card, as Blueprint §12 theme accents do. */
 .sh-masthead .arc-card::before {
   content: "";

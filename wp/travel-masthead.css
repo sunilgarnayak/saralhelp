@@ -4,12 +4,12 @@
 .sh-masthead.sh-travel-masthead {
   --trv-accent: #1F5F63; /* rail-teal (categories.yaml travel-weather theme) */
   --trv-accent-ink: #144B4F;
-  --h1-grad: linear-gradient(90deg, #0F766E 0%, #0E7490 55%, #155E75 100%);
+  --h1-grad: linear-gradient(90deg, #0E7490 0%, #0E7490 100%);
 }
 html[data-theme="dark"] .sh-masthead.sh-travel-masthead {
   --trv-accent: #7FB8BB;
   --trv-accent-ink: #A8D8DB;
-  --h1-grad: linear-gradient(90deg, #2DD4BF 0%, #22D3EE 55%, #67E8F9 100%);
+  --h1-grad: linear-gradient(90deg, #22D3EE 0%, #22D3EE 100%);
 }
 /* News CSS hides the arc when empty; Travel has no arc, so keep the plate body visible. */
 .sh-travel-masthead .arc-stage, .sh-travel-masthead .arc-ctrl { display: none !important; }
@@ -50,7 +50,7 @@ html[data-theme="dark"] .trv-stub a { color: var(--trv-accent-ink); }
 /* Page shell (DESIGN_SPEC §3, verbatim values). Carried here until the sitewide tokens land in
    wp/liquid-glass.css (another session owns that file) — then dedupe these three rules from there. */
 .sh-page-shell {
-  --sh-page-max: 1200px; --sh-content-max: 1120px;
+  /* tokens now inherit from :root in liquid-glass (deduped per DESIGN_SPEC note) */
   --sh-gutter: 20px; --sh-page-pad: 40px;
   --sh-gutter-sm: 14px; --sh-page-pad-sm: 18px;
   box-sizing: border-box; width: 100%; max-width: none; margin: 0; padding-inline: var(--sh-gutter);
