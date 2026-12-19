@@ -10,6 +10,8 @@ import { wpConfig, wpAuthHeader, uploadWpMedia, setFeaturedMedia } from './wp-me
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const strip = (s) => String(s ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+// WP returns titles HTML-entity-encoded (&#8217;); drafts hold the raw characters.
+const normTitle = (t) => String(t ?? '').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').toLowerCase().replace(/\s+/g, ' ').trim();
 
 export function buildJsonLd(d) {
   const base = (wpConfig().base || 'https://saralhelp.com').replace(/\/+$/, '');
@@ -198,6 +200,11 @@ export async function publishDraft(draftPath, opts = {}) {
   // cluster state alone cannot dedupe cross-run) - never create a second post for an existing slug.
   const existing = await wpApi('/wp-json/wp/v2/posts?slug=' + encodeURIComponent(d.slug) + '&status=publish,draft,pending,private&_fields=id,link', { base: cfg.base, auth });
   if (Array.isArray(existing) && existing.length) return { ok: true, skipped: 'slug-exists', post_id: existing[0].id, link: existing[0].link, slug: d.slug };
+  // Title guard: the same story re-clustered in a later run gets a different slug (title drift),
+  // so also match on normalised title - search is loose, hence the exact comparison.
+  const titleSearched = await wpApi('/wp-json/wp/v2/posts?search=' + encodeURIComponent(d.title) + '&status=publish,draft,pending,private&_fields=id,title,link&per_page=50', { base: cfg.base, auth });
+  const hit = Array.isArray(titleSearched) && titleSearched.find((p) => normTitle(p.title?.rendered) === normTitle(d.title));
+  if (hit) return { ok: true, skipped: 'title-exists', post_id: hit.id, link: hit.link, slug: d.slug };
   let post = await wpApi('/wp-json/wp/v2/posts', { method: 'POST', body: postBody, base: cfg.base, auth });
   let mediaId = null;
   if (d.hero_image && d.hero_image.url_hero) {
