@@ -37,7 +37,8 @@ export function validateCfRequest({ prompt, width = 1024, height = 576 }) {
   if (typeof prompt !== 'string' || !prompt.trim()) return { ok: false, reason: 'empty_prompt' };
   if (prompt.length > MAX_PROMPT) return { ok: false, reason: 'prompt_too_long' };
   for (const [name, v] of [['width', width], ['height', height]]) {
-    if (!Number.isInteger(v) || v < 256 || v > 1024 || v % 8 !== 0) return { ok: false, reason: `invalid_${name}` };
+    // klein-4b API range is 256-1920 (research spec 2026-12-20); 1048576 area cap keeps free-tier neuron burn sane.
+    if (!Number.isInteger(v) || v < 256 || v > 1920 || v % 8 !== 0) return { ok: false, reason: `invalid_${name}` };
   }
   if (width * height > 1048576) return { ok: false, reason: 'area_too_large' };
   return { ok: true };
@@ -156,6 +157,8 @@ async function selfTest() {
   assert(validateCfRequest({ prompt: 'x'.repeat(2001) }).reason === 'prompt_too_long', 'long prompt rejected');
   assert(validateCfRequest({ prompt: 'x', width: 1004, height: 576 }).reason === 'invalid_width', 'non-multiple-of-8 rejected');
   assert(validateCfRequest({ prompt: 'x', width: 240, height: 576 }).reason === 'invalid_width', 'too-small dim rejected');
+  assert(validateCfRequest({ prompt: 'x', width: 1280, height: 720 }).ok, 'hero-standard 1280x720 accepted (1920 API cap, not 1024)');
+  assert(validateCfRequest({ prompt: 'x', width: 1928, height: 576 }).reason === 'invalid_width', 'over-1920 rejected');
   assert(validateCfRequest({ prompt: 'x', width: 1024, height: 1024 }).ok, 'square accepted');
 
   // Crop math
