@@ -19,7 +19,7 @@
       "type": "array",
       "items": {
         "type": "string",
-        "maxLength": 85
+        "maxLength": 42
       },
       "minItems": 3,
       "maxItems": 3

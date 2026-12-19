@@ -303,11 +303,27 @@
   // ---------- "What it means for you": 3 one-line points from _sh_card meta ----------
   // Rendered only when the AI-generated data exists — the card never invents points client-side.
   var MEANS_SKIP = { sports: 1, 'global-sports': 1, entertainment: 1, 'culture-entertainment': 1 };
+  // Label follows the story's categories (first mapped slug wins, matching the chip) — keep
+  // these buckets in sync with the impact lens in agent/prompts/prompt-m-means.md and
+  // agent/generate/means-backfill.mjs.
+  var MEANS_LABEL = {
+    economy: 'What it means for your money', 'finance-tax': 'What it means for your money', 'mf-insurance': 'What it means for your money',
+    'stock-market': 'What it means for your money', 'global-economy-markets': 'What it means for your money', 'company-news': 'What it means for your money',
+    politics: 'What it changes for you', 'schemes-policy': 'What it changes for you', 'india-civic': 'What it changes for you',
+    'education-jobs': 'What it means for your career',
+    'tech-ai': 'What it means for your data', 'tech-cyber': 'What it means for your data',
+    international: 'What it means for India', 'geopolitics-conflict': 'What it means for India', 'us-americas': 'What it means for India', 'asia-neighbourhood': 'What it means for India',
+    'climate-science': 'Why it matters to you', 'travel-weather': 'What to watch out for',
+    'horoscope-panchang': 'For your day',
+    opinion: 'The takeaway', 'opinion-explainers': 'The takeaway'
+  };
   function meansEl(story) {
     if (!story.means || !story.means.length) return null;
     if (story.cats.some(function (s) { return MEANS_SKIP[s]; })) return null;
     var w = el('div', 'shf-means');
-    w.appendChild(el('span', 'shf-means-label', 'What it means for you'));
+    var label = 'What it means for you';
+    for (var i = 0; i < story.cats.length; i++) if (MEANS_LABEL[story.cats[i]]) { label = MEANS_LABEL[story.cats[i]]; break; }
+    w.appendChild(el('span', 'shf-means-label', label));
     var ul = el('ul', 'shf-means-list');
     story.means.slice(0, 3).forEach(function (pt) {
       var li = el('li');
