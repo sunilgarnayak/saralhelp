@@ -129,13 +129,16 @@ export async function generateAll(opts = {}) {
   for (const { c, t, cat } of full) {
     const route = models.article;
     const modFile = MODULES[t.category_slug] || '';
-    const system = fillPrompt(shared + '\n\n' + readPrompt('prompt-c-article.md') + (modFile ? '\n\n' + readPrompt(modFile) : '') + '\n\n' + styleGuard, cat.label);
+    const ymyl = t.ymyl && t.ymyl !== 'none' ? t.ymyl : (cat.ymyl || 'none');
+    // The validator requires the disclaimer sentence verbatim in the article JSON; the model can only include it if the prompt states it.
+    const disclaimer = DISCLAIMERS[ymyl] ? `\n\nMANDATORY DISCLAIMER: end the final section with this exact sentence as its own short paragraph: "${DISCLAIMERS[ymyl]}"` : '';
+    const system = fillPrompt(shared + '\n\n' + readPrompt('prompt-c-article.md') + (modFile ? '\n\n' + readPrompt(modFile) : '') + disclaimer + '\n\n' + styleGuard, cat.label);
     let article = null, errors = [];
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
         const res = await chatJson({ models: chain(route), system, user: JSON.stringify({ cluster: clusterPay(c), category_module: modFile, previous_errors: attempt ? errors : undefined }), temperature: route.temperature ?? 0.3, max_tokens: route.max_tokens ?? 7000, timeoutMs: 240000 });
         article = res.json; article.generated_by = res.model;
-        const v = validateArticle(article, { category: t.category_slug, ymyl: t.ymyl && t.ymyl !== 'none' ? t.ymyl : (cat.ymyl || 'none'), word_range: cat.word_range });
+        const v = validateArticle(article, { category: t.category_slug, ymyl, word_range: cat.word_range });
         if (v.ok) { errors = []; break; }
         errors = v.errors;
         if (attempt === 1) {
@@ -146,7 +149,6 @@ export async function generateAll(opts = {}) {
     }
     if (!article || errors.length) continue;
 
-    const ymyl = t.ymyl && t.ymyl !== 'none' ? t.ymyl : (cat.ymyl || 'none');
     const card = await makeCard(c, t, article);
     const slug = slugify(article.slug || article.title);
     const draft = {

@@ -5,7 +5,7 @@ Return one JSON object:
 - means_for_you: max 110 chars, ONE plain sentence answering "What it means for you?" for a general reader. General information only: never personalised financial, tax, legal, medical or travel advice; where a decision is personal, point to the official source or a qualified professional instead.
 - points: exactly 3 strings, each one line (max 85 chars), each a distinct sourced fact. They must not repeat the dek. Order: most consequential first.
 - tag: 1-2 word sub-topic badge (e.g. GST, Repo Rate, PM-KISAN).
-- card_visual_theme: one of civic-slate, market-emerald, bullion-gold, policy-indigo, editorial-amber, rail-teal. Mapping guide: civic/politics/international = civic-slate; stock/company/MF = market-emerald; gold/silver/fuel/mandi = bullion-gold; schemes/tax/policy = policy-indigo; opinion/entertainment = editorial-amber; travel/rail = rail-teal.
+- card_visual_theme: exactly one of civic-slate, market-green, bullion-ochre, policy-navy, editorial-umber, rail-teal. Mapping guide: civic/politics/international = civic-slate; stock/company/MF = market-green; gold/silver/fuel/mandi = bullion-ochre; schemes/tax/policy = policy-navy; opinion/entertainment = editorial-umber; travel/rail = rail-teal.
 - svg_spark_or_badge: compact inline <svg viewBox="0 0 120 48" width="120" height="48" aria-hidden="true"> using only currentColor and var(--sh-accent), at most 4 shapes. If the story has a direction (up/down/no change) reflect it with the shapes; do not encode numbers you were not given.
 - linked_tool_slug: best matching route from the allowed list or null.
 - freshness_label: one of Breaking, Today, Update, Explainer.
