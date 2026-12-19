@@ -222,8 +222,9 @@ function checkDuplicateSlugs(slug) {
 // Deterministic fixes for over-limit values (models can't count characters reliably); never invents content.
 const cutLen = (s, n) => { s = String(s || '').trim(); return s.length > n ? (s.slice(0, n).replace(/\s+\S*$/, '').trim() || s.slice(0, n)) : s; };
 function normalizeArticle(a, ymyl) {
-  a.title = cutLen(a.title, 65);
-  a.meta_description = cutLen(a.meta_description, 155);
+  // Only clamp arrays and invisible metadata. Title/meta_description are NOT silently truncated:
+  // an over-length title must fail validation so the repair call rewrites it as a complete phrase
+  // (a word-boundary chop leaves "if inflation" endings on the live H1 and SERP).
   if (a.image_alt_hint) a.image_alt_hint = cutLen(a.image_alt_hint, 200);
   for (const k of ['image_subjects', 'image_keywords', 'secondary_keywords', 'tags']) if (Array.isArray(a[k])) a[k] = a[k].slice(0, 6);
   if (Array.isArray(a.image_subjects)) a.image_subjects = a.image_subjects.slice(0, 3);
@@ -237,11 +238,10 @@ function normalizeArticle(a, ymyl) {
   return a;
 }
 function normalizeCard(c) {
-  c.headline_seo = cutLen(c.headline_seo, 65);
-  c.dek = cutLen(c.dek, 130);
-  c.means_for_you = cutLen(c.means_for_you, 110);
-  if (c.alt_text) c.alt_text = cutLen(c.alt_text, 100);
-  if (Array.isArray(c.points) && c.points.length > 3) c.points = c.points.slice(0, 3).map((p) => cutLen(p, 85));
+  // Keep only array clamps. Text-length limits are NOT silently truncated: an over-length
+  // headline/dek must fail validation so the card repair call rewrites it as a complete,
+  // natural sentence (silent word-boundary chops leave mid-clause endings on live cards).
+  if (Array.isArray(c.points) && c.points.length > 3) c.points = c.points.slice(0, 3);
   return c;
 }
 // Models undershoot/overshoot lengths and mix up structures on regenerate; one repair call that
