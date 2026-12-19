@@ -1,0 +1,1775 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#faf8f4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e0d0b" media="(prefers-color-scheme: dark)">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Post template, five directions &#8212; design preview</title>
+  <meta name="description" content="Design preview: five mock post-template directions for SaralHelp article pages, built in Fluent 2 and liquid glass. Sample content from one live post; not for publication.">
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/logo/site-mark-64.png">
+  <link rel="apple-touch-icon" href="assets/logo/site-mark-180.png">
+  <script>(() => { let t; try { t = localStorage.getItem("post-mock-theme"); } catch (e) {} if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; document.documentElement.dataset.theme = t; })();</script>
+  <style>
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 400 800; font-display: swap; src: url("assets/fonts/source-serif-4-latin.woff2") format("woff2"); }
+@font-face { font-family: "Selawik"; font-style: normal; font-weight: 400; font-display: swap; src: url("assets/fonts/selawik-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Selawik"; font-style: normal; font-weight: 600; font-display: swap; src: url("assets/fonts/selawik-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Selawik"; font-style: normal; font-weight: 700; font-display: swap; src: url("assets/fonts/selawik-latin-700-normal.woff2") format("woff2"); }
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; color-scheme: light; overflow-x: clip; }
+:root[data-theme="dark"] { color-scheme: dark; }
+body { margin: 0; font-family: var(--font-ui); background: #efede8; color: #1c1a17; overflow-x: clip; }
+:root[data-theme="dark"] body { background: #0e0d0b; color: #f0ece4; }
+img { max-width: 100%; height: auto; display: block; }
+[hidden] { display: none !important; }
+
+:root {
+  color-scheme: light;
+  /* SaralHelp design specimen fonts: Selawik for interface and numbers, Source Serif 4 for headlines and reading. */
+  --font-ui: "Selawik", "Segoe UI Variable", "Segoe UI", system-ui, "Noto Sans", "Noto Sans Devanagari", sans-serif;
+  --font-serif: "Source Serif 4", "Noto Serif", "Noto Serif Devanagari", Georgia, serif;
+  --font-display: var(--font-serif);
+  /* Same column as the live /news/ page (liquid-glass.css): outer clamp, 40px inner pad, 32px on phones. */
+  --page-max: clamp(1120px, 76vw, 1400px);
+  --pad: 40px;
+  --shell-h: 64px;
+  --ease: cubic-bezier(0.33, 0, 0.67, 1);
+  --dlg-bg: #fffdf9; --dlg-ink: #1c1a17; --dlg-ink2: #45413a; --dlg-muted: #6a655c; --dlg-accent: #9a3a22; --dlg-line: rgba(28,26,23,.14); --dlg-soft: rgba(154,58,34,.08);
+  --dlg-ok-bg: rgba(26,127,55,.1); --dlg-ok-line: #1a7f37; --dlg-ok-ink: #145c29; --dlg-bad-bg: rgba(180,35,24,.08); --dlg-bad-line: #b42318; --dlg-bad-ink: #912018;
+}
+:root[data-theme="dark"] {
+  --dlg-bg: #1b1a17; --dlg-ink: #f3efe7; --dlg-ink2: #c9c2b5; --dlg-muted: #9b9486; --dlg-accent: #e8a182; --dlg-line: rgba(243,239,231,.17); --dlg-soft: rgba(232,161,130,.13);
+  --dlg-ok-bg: rgba(46,160,67,.16); --dlg-ok-line: #3fb950; --dlg-ok-ink: #7ee787; --dlg-bad-bg: rgba(248,81,73,.14); --dlg-bad-line: #f85149; --dlg-bad-ink: #ffa198;
+}
+@media (max-width: 640px) { :root { --pad: 14px; } }
+
+.toolbar { position: sticky; top: 0; z-index: 40; background: rgba(250,248,244,.9); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%); border-bottom: 1px solid rgba(28,26,23,.1); }
+:root[data-theme="dark"] .toolbar { background: rgba(14,13,11,.88); border-bottom-color: rgba(243,239,231,.12); }
+.toolbar__in { max-width: 1400px; margin: 0 auto; padding: 9px 20px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
+.toolbar__brand { display: flex; align-items: center; gap: 10px; margin-right: auto; }
+.toolbar__brand img { width: 28px; height: 28px; border-radius: 7px; }
+.toolbar__brand h1 { font: 650 14px/1.2 var(--font-display); margin: 0; letter-spacing: -0.005em; }
+.toolbar__brand span { display: block; font: 400 12px/1.3 var(--font-ui); opacity: .68; }
+.tabs { order: 3; display: flex; gap: 4px; width: 100%; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; border: 1px solid transparent; background: transparent; color: inherit; padding: 8px 12px; border-radius: 999px; font: 600 13.5px/1 var(--font-ui); cursor: pointer; opacity: .8; transition: background-color .16s, opacity .16s; }
+.tab .n { font-size: 11px; font-weight: 700; letter-spacing: .05em; opacity: .7; font-variant-numeric: tabular-nums; }
+.tab:hover { opacity: 1; background: rgba(28,26,23,.06); }
+:root[data-theme="dark"] .tab:hover { background: rgba(243,239,231,.08); }
+.tab[aria-selected="true"] { background: #1c1a17; color: #fffdf9; opacity: 1; }
+:root[data-theme="dark"] .tab[aria-selected="true"] { background: #f3efe7; color: #1c1a17; }
+.theme { display: inline-flex; background: rgba(28,26,23,.07); border-radius: 999px; padding: 3px; margin-left: auto; }
+:root[data-theme="dark"] .theme { background: rgba(243,239,231,.1); }
+.theme button { border: 0; background: transparent; color: inherit; font: 600 13px/1 var(--font-ui); padding: 7px 12px; border-radius: 999px; cursor: pointer; opacity: .72; }
+.theme button[aria-pressed="true"] { background: #fffdf9; opacity: 1; box-shadow: 0 1px 2px rgba(28,26,23,.14); }
+:root[data-theme="dark"] .theme button[aria-pressed="true"] { background: #2a2722; }
+.tab:focus-visible, .theme button:focus-visible { outline: 2px solid #9a3a22; outline-offset: 2px; }
+:root[data-theme="dark"] .tab:focus-visible, :root[data-theme="dark"] .theme button:focus-visible { outline-color: #e8a182; }
+@media (max-width: 640px) { .toolbar__brand span { display: none; } }
+@media (min-width: 1180px) {
+  .tabs { order: 0; width: auto; overflow: visible; margin-right: auto; }
+  .toolbar__brand { margin-right: 12px; }
+  .theme { margin-left: 0; }
+}
+
+.cap { max-width: var(--page-max); margin: 0 auto; padding: 30px var(--pad) 14px; display: flex; gap: 12px 20px; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; }
+.cap h2 { font: 650 21px/1.25 var(--font-display); margin: 0 0 5px; display: flex; align-items: baseline; gap: 10px; letter-spacing: -0.01em; }
+.cap h2 .n { font: 700 12px/1 var(--font-ui); letter-spacing: .08em; color: #9a3a22; }
+:root[data-theme="dark"] .cap h2 .n { color: #e8a182; }
+.cap p { margin: 0; font: 400 14px/1.55 var(--font-ui); max-width: 78ch; opacity: .82; }
+.cap .tag { font: 650 11px/1 var(--font-ui); letter-spacing: .05em; text-transform: uppercase; padding: 6px 9px; border-radius: 6px; background: rgba(154,58,34,.09); color: #8a3320; white-space: nowrap; }
+:root[data-theme="dark"] .cap .tag { background: rgba(232,161,130,.13); color: #e8a182; }
+
+/* Mock site chrome (tokens come from each .mock.<dir> scope) */
+.mock { display: block; border-top: 1px solid rgba(28,26,23,.08); }
+:root[data-theme="dark"] .mock { border-top-color: rgba(243,239,231,.08); }
+.site { padding: 14px var(--pad) 0; }
+.site__in { max-width: var(--page-max); margin: 0 auto; display: flex; align-items: center; gap: 18px; padding: 7px 8px 7px 12px; border-radius: 999px; background: var(--glass-bg); border: 1px solid var(--glass-line); box-shadow: 0 1px 2px rgba(28,26,23,.06), 0 10px 24px -14px rgba(28,26,23,.22); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); }
+.site__brand { display: flex; align-items: center; gap: 8px; text-decoration: none; font: 650 15px/1 var(--font-display); color: var(--ink); }
+.site__brand img { width: 26px; height: 26px; border-radius: 7px; }
+.site__nav { display: flex; gap: 2px; margin: 0 auto; }
+.site__nav a { text-decoration: none; font: 500 13px/1 var(--font-ui); color: var(--ink-2); padding: 8px 11px; border-radius: 999px; }
+.site__nav a[aria-current] { color: var(--accent); background: var(--accent-soft); }
+.site__nav a:hover { color: var(--ink); }
+.site__pill { font: 650 10.5px/1 var(--font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); padding: 6px 9px; border-radius: 999px; white-space: nowrap; }
+@media (max-width: 780px) { .site__nav { display: none; } .site__pill { margin-left: auto; } }
+.site-foot { margin-top: 52px; border-top: 1px solid var(--line); padding: 20px var(--pad) 32px; }
+.site-foot div { max-width: var(--page-max); margin: 0 auto; display: flex; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; font: 400 12.5px/1.5 var(--font-ui); color: var(--muted); }
+
+.pagefoot { padding: 26px 20px 40px; text-align: center; font: 400 12.5px/1.5 var(--font-ui); opacity: .66; }
+
+/* UPSC practice dialog (shared by every mock): blurred backdrop, 3 MCQs, answer writing, UPSC relevance */
+.upsc-dlg { margin: auto; padding: 0; width: min(720px, calc(100vw - 24px)); max-height: min(90vh, 900px); border: 1px solid var(--dlg-line); border-radius: 16px; background: var(--dlg-bg); color: var(--dlg-ink); box-shadow: 0 34px 90px -26px rgba(3,10,18,.6); overflow: hidden; }
+.upsc-dlg[open] { display: flex; flex-direction: column; animation: dlg-in .2s ease-out; }
+.upsc-dlg::backdrop { background: rgba(5,12,20,.5); backdrop-filter: blur(14px) saturate(125%); -webkit-backdrop-filter: blur(14px) saturate(125%); }
+@keyframes dlg-in { from { opacity: 0; transform: translateY(8px) scale(.985); } }
+.dlg__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 18px 18px 16px 24px; border-bottom: 1px solid var(--dlg-line); }
+.dlg__kicker { display: inline-flex; align-items: center; gap: 8px; font: 650 11.5px/1 var(--font-ui); letter-spacing: .09em; text-transform: uppercase; color: var(--dlg-accent); margin-bottom: 8px; }
+.dlg__kicker::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--dlg-accent); }
+.dlg__head h2 { font: 600 21px/1.25 var(--font-display); letter-spacing: -0.01em; margin: 0; }
+.dlg__close { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 8px; border: 1px solid var(--dlg-line); background: transparent; color: var(--dlg-ink); cursor: pointer; }
+.dlg__close:hover { background: var(--dlg-soft); }
+.dlg__body { padding: 18px 24px 10px; overflow-y: auto; overscroll-behavior: contain; }
+.dlg__explain { margin: 0 0 20px; font: 400 15px/1.62 var(--font-ui); color: var(--dlg-ink2); }
+.dlg__sec { margin: 0 0 20px; }
+.dlg__sechead { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 10px; }
+.dlg__sec h3 { font: 650 11.5px/1 var(--font-ui); letter-spacing: .09em; text-transform: uppercase; color: var(--dlg-accent); margin: 0; }
+.dlg__count { font: 500 12px/1.2 var(--font-ui); color: var(--dlg-muted); }
+.dlg-mcq { border: 1px solid var(--dlg-line); border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; }
+.dlg-q { margin: 0 0 10px; font: 600 14.5px/1.5 var(--font-ui); }
+.dlg-opts { display: flex; flex-direction: column; gap: 6px; }
+.dlg-opt { text-align: left; font: 500 14px/1.4 var(--font-ui); color: var(--dlg-ink); background: var(--dlg-bg); border: 1px solid var(--dlg-line); border-radius: 8px; padding: 9px 12px; cursor: pointer; transition: border-color .14s, background-color .14s; }
+.dlg-opt:hover:not(:disabled) { border-color: var(--dlg-accent); background: var(--dlg-soft); }
+.dlg-opt:disabled { cursor: default; }
+.dlg-opt.is-right { background: var(--dlg-ok-bg); border-color: var(--dlg-ok-line); color: var(--dlg-ok-ink); font-weight: 600; }
+.dlg-opt.is-wrong { background: var(--dlg-bad-bg); border-color: var(--dlg-bad-line); color: var(--dlg-bad-ink); }
+.dlg-ex { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed var(--dlg-line); font: 400 13.5px/1.6 var(--font-ui); color: var(--dlg-ink2); }
+.dlg-ex strong { font-weight: 650; }
+.dlg-ex.is-ok strong { color: var(--dlg-ok-ink); }
+.dlg-ex.is-bad strong { color: var(--dlg-bad-ink); }
+.dlg-mainsq { margin: 0 0 12px; font: 600 15.5px/1.5 var(--font-ui); }
+.dlg-approach { border: 1px solid var(--dlg-line); border-radius: 12px; }
+.dlg-approach summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 14px; font: 650 13.5px/1.4 var(--font-ui); color: var(--dlg-accent); border-radius: 12px; }
+.dlg-approach summary::-webkit-details-marker { display: none; }
+.dlg-approach summary::after { content: "+"; flex: none; width: 22px; height: 22px; display: grid; place-items: center; border: 1px solid var(--dlg-line); border-radius: 50%; font: 500 16px/1 var(--font-ui); }
+.dlg-approach[open] summary::after { content: "\2212"; }
+.dlg-approach dl { margin: 0; padding: 2px 14px 12px; border-top: 1px solid var(--dlg-line); display: grid; grid-template-columns: 150px minmax(0, 1fr); }
+.dlg-approach dt { font: 650 12.5px/1.45 var(--font-ui); color: var(--dlg-ink); padding: 9px 12px 9px 0; border-top: 1px solid var(--dlg-line); }
+.dlg-approach dd { margin: 0; font: 400 13.5px/1.55 var(--font-ui); color: var(--dlg-ink2); padding: 9px 0; border-top: 1px solid var(--dlg-line); }
+.dlg-approach dt:nth-of-type(1), .dlg-approach dd:nth-of-type(1) { border-top: 0; }
+.dlg-approach dd ol { margin: 0; padding: 0 0 0 18px; }
+.dlg-approach dd li { margin: 0 0 2px; }
+.dlg__why { border-left: 3px solid var(--dlg-accent); background: var(--dlg-soft); border-radius: 4px 12px 12px 4px; padding: 13px 16px 14px; }
+.dlg__why h3 { margin-bottom: 6px; }
+.dlg__why p { margin: 0; font: 400 14.5px/1.62 var(--font-ui); color: var(--dlg-ink); }
+.dlg__foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 24px; border-top: 1px solid var(--dlg-line); font: 400 12.5px/1.4 var(--font-ui); color: var(--dlg-muted); }
+.dlg__done { font: 600 14px/1 var(--font-ui); padding: 10px 18px; border-radius: 8px; border: 0; background: var(--dlg-accent); color: #fff; cursor: pointer; }
+:root[data-theme="dark"] .dlg__done { color: #06131d; }
+.upsc-dlg :focus-visible { outline: 2px solid var(--dlg-accent); outline-offset: 2px; }
+@media (max-width: 640px) {
+  .upsc-dlg { width: calc(100vw - 16px); max-height: calc(100vh - 16px); border-radius: 14px; }
+  .dlg__head { padding: 16px 12px 14px 16px; }
+  .dlg__head h2 { font-size: 18.5px; }
+  .dlg__body { padding: 14px 16px 8px; }
+  .dlg-mcq { padding: 12px 12px 13px; }
+  .dlg-approach dl { grid-template-columns: 1fr; padding: 2px 12px 10px; }
+  .dlg-approach dt { padding: 9px 0 0; border-top: 1px solid var(--dlg-line); }
+  .dlg-approach dd { padding: 2px 0 9px; border-top: 0; }
+  .dlg-approach dt:nth-of-type(1) { border-top: 0; padding-top: 10px; }
+  .dlg__foot { padding: 10px 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
+
+
+.mock.a { --bg:#f6f5f2; --surface:#fffdf9; --ink:#1b1f23; --ink-2:#3a444f; --muted:#5c6773; --accent:#0b5c8a; --accent-ink:#ffffff; --accent-soft:rgba(11,92,138,.07); --line:rgba(27,31,35,.12); --line-2:rgba(27,31,35,.26); --glass-bg:rgba(255,255,255,.62); --glass-line:rgba(255,255,255,.82); background: var(--bg); color: var(--ink); }
+:root[data-theme="dark"] .mock.a { --bg:#121417; --surface:#1a1e23; --ink:#e9e7e2; --ink-2:#c3c9d1; --muted:#9aa4b0; --accent:#6aa9d1; --accent-ink:#07121e; --accent-soft:rgba(106,169,209,.12); --line:rgba(233,231,226,.14); --line-2:rgba(233,231,226,.3); --glass-bg:rgba(26,30,35,.72); --glass-line:rgba(255,255,255,.1); }
+
+.a .wrap { max-width: var(--page-max); margin: 0 auto; padding: 26px var(--pad) 0; }
+.a .hero { margin: 0 0 30px; border-radius: 20px; overflow: hidden; aspect-ratio: 16 / 7; background: var(--accent-soft); }
+.a .hero img { width: 100%; height: 100%; object-fit: cover; object-position: center 52%; }
+.a .head { text-align: center; margin: 0 auto 36px; }
+.a .crumbs { display:flex; flex-wrap:wrap; justify-content: center; gap:8px; font: 500 13px/1.3 var(--font-ui); color: var(--muted); margin: 0 0 16px; }
+.a .crumbs a { color: var(--muted); text-decoration: none; }
+.a .crumbs a:hover { color: var(--accent); text-decoration: underline; }
+.a h1 { font: 700 clamp(34px, 4.2vw, 56px)/1.07 var(--font-serif); letter-spacing: -0.018em; margin: 0 auto 20px; max-width: 22ch; text-wrap: balance; }
+.a .byline { display:flex; flex-wrap:wrap; justify-content: center; align-items:center; gap: 10px 14px; font: 500 14px/1.3 var(--font-ui); color: var(--muted); padding: 13px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); max-width: 760px; margin: 0 auto; }
+.a .chip { font-weight: 650; font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); padding: 6px 10px; border-radius: 6px; }
+.a .byline time, .a .byline .read { color: var(--ink-2); }
+.a .layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; column-gap: 44px; align-items: start; }
+.a .layout > * { min-width: 0; }
+.a .col { max-width: 720px; margin: 0; }
+.a .answer { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 4px 14px 14px 4px; padding: 22px 28px 24px; margin-bottom: 30px; }
+.a .answer__label { display:block; font: 650 11.5px/1 var(--font-ui); letter-spacing: .09em; text-transform: uppercase; color: var(--accent); margin-bottom: 12px; }
+.a .lead { font: 400 20px/1.55 var(--font-serif); color: var(--ink); margin: 0; }
+.a .cta:focus-visible, .a summary:focus-visible, .a a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.a .sec { margin-bottom: 44px; }
+.a .sec h2 { display:flex; align-items: baseline; gap: 12px; font: 700 clamp(24px, 2.4vw, 30px)/1.2 var(--font-serif); letter-spacing: -0.01em; margin: 0 0 14px; padding-top: 18px; border-top: 1px solid var(--line); }
+.a .sec h2 .n { font: 700 12px/1 var(--font-ui); letter-spacing: .08em; color: var(--accent); font-variant-numeric: tabular-nums; }
+.a .sec p { font: 400 19px/1.68 var(--font-serif); color: var(--ink); margin: 0 0 18px; }
+.a .take { list-style: none; margin: 4px 0 0; padding: 0; }
+.a .take li { position: relative; padding: 12px 0 12px 26px; border-bottom: 1px solid var(--line); font: 500 18.5px/1.5 var(--font-serif); }
+.a .take li::before { content:""; position:absolute; left: 3px; top: 1.28em; width: 8px; height: 8px; border-radius: 2px; background: var(--accent); }
+.a .tbl { margin: 26px 0 8px; overflow-x: auto; }
+.a table { width: 100%; border-collapse: collapse; font: 400 15px/1.45 var(--font-ui); min-width: 520px; }
+.a caption { text-align: left; font: 650 13px/1.3 var(--font-ui); letter-spacing: .02em; color: var(--ink); padding: 0 0 10px; }
+.a th { text-align:left; font: 650 12px/1.3 var(--font-ui); letter-spacing:.06em; text-transform: uppercase; color: var(--muted); padding: 10px 14px 10px 0; border-bottom: 1px solid var(--line-2); }
+.a td { padding: 12px 14px 12px 0; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--ink); }
+.a td:first-child { font-weight: 600; white-space: nowrap; }
+.a td:last-child { color: var(--ink-2); }
+.a .diag { margin: 26px 0 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px 18px 14px; }
+.a .diag svg { display:block; width: 100%; height: auto; }
+.a .diag figcaption { font: 400 12.5px/1.45 var(--font-ui); color: var(--muted); margin-top: 8px; text-align:center; }
+.a .impact { margin: 28px 0 4px; background: var(--accent-soft); border: 1px solid var(--line); border-radius: 16px; padding: 24px 28px 26px; }
+.a .impact h3 { font: 650 12px/1.2 var(--font-ui); letter-spacing: .09em; text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
+.a .impact p { font: 400 18px/1.6 var(--font-serif); margin: 0 0 18px; }
+.a .cta { display:inline-flex; align-items:center; gap: 8px; text-decoration:none; background: var(--accent); color: var(--accent-ink); font: 600 15px/1 var(--font-ui); padding: 13px 18px; border-radius: 10px; transition: filter .16s; }
+.a .cta:hover { filter: brightness(1.08); }
+.a .faqs { margin-top: 6px; }
+.a details.faq { border-bottom: 1px solid var(--line); }
+.a details.faq:first-of-type { border-top: 1px solid var(--line); }
+.a details.faq summary { list-style:none; cursor:pointer; display:flex; justify-content:space-between; gap:16px; align-items:center; padding: 16px 4px 16px 0; font: 600 18.5px/1.4 var(--font-serif); }
+.a details.faq summary::-webkit-details-marker { display:none; }
+.a details.faq summary::after { content:"+"; flex:none; width: 26px; height:26px; display:grid; place-items:center; border:1px solid var(--line-2); border-radius:50%; font: 500 18px/1 var(--font-ui); color: var(--accent); }
+.a details.faq[open] summary::after { content:"\2212"; }
+.a details.faq p { margin: 0 0 18px; font: 400 18px/1.65 var(--font-serif); color: var(--ink-2); max-width: 68ch; }
+.a .postfoot { border-top: 1px solid var(--line); padding-top: 18px; }
+.a .postfoot p { margin: 0 0 8px; font: 400 13px/1.5 var(--font-ui); color: var(--muted); }
+.a .postfoot .disclaimer { color: var(--ink-2); }
+.a .postfoot a { color: var(--accent); }
+@media (max-width: 980px) {
+  .a .layout { display: flex; flex-direction: column; align-items: stretch; }
+  .a .col, .a .rail { display: contents; }
+  .mock .rail .toc { position: static; }
+  .a .answer { order: 4; }
+  .a .rail .toc { order: 5; margin-bottom: 34px; }
+  .a .rail .upsc-card { order: 6; margin-bottom: 34px; }
+  .a .s-take { order: 7; } .a .s1 { order: 8; } .a .s2 { order: 9; } .a .s3 { order: 10; } .a .s4 { order: 11; }
+  .a .postfoot { order: 12; }
+  .a .rail .rel { order: 13; margin-top: 34px; }
+}
+@media (max-width: 720px) {
+  .a .wrap { padding-top: 20px; }
+  .a .hero { aspect-ratio: 16 / 9; border-radius: 14px; margin-bottom: 24px; }
+  .a .answer { padding: 18px 18px 20px; }
+  .a .lead { font-size: 18.5px; }
+  .a .sec p { font-size: 18px; line-height: 1.66; }
+  .a .impact { padding: 20px 18px 22px; }
+  .a .take li { font-size: 17.5px; }
+  .a details.faq summary { font-size: 17.5px; }
+  .a details.faq p { font-size: 17px; }
+}
+
+
+.mock.b { --bg:#f4f6f9; --surface:#ffffff; --ink:#0a1f33; --ink-2:#34485c; --muted:#54687d; --accent:#0b5c8a; --accent-ink:#ffffff; --accent-soft:rgba(11,92,138,.08); --line:rgba(10,31,51,.10); --line-2:rgba(10,31,51,.22); --glass-bg:rgba(255,255,255,.74); --glass-line:rgba(255,255,255,.9); --card-shadow: 0 1px 2px rgba(10,31,51,.05), 0 10px 24px -18px rgba(10,31,51,.35); background: var(--bg); color: var(--ink); }
+:root[data-theme="dark"] .mock.b { --bg:#0c1117; --surface:#141b24; --ink:#e9eef5; --ink-2:#c2cedc; --muted:#8ea0b5; --accent:#6aa9d1; --accent-ink:#07121e; --accent-soft:rgba(106,169,209,.12); --line:rgba(233,238,245,.12); --line-2:rgba(233,238,245,.26); --glass-bg:rgba(20,27,36,.76); --glass-line:rgba(255,255,255,.09); --card-shadow:none; }
+
+.b .wrap { max-width: var(--page-max); margin: 0 auto; padding: 26px var(--pad) 0; }
+.b .hero { margin: 0 0 28px; border-radius: 18px; overflow: hidden; aspect-ratio: 16 / 7; background: var(--accent-soft); }
+.b .hero img { width: 100%; height: 100%; object-fit: cover; object-position: center 52%; }
+.b .head { text-align: center; margin: 0 auto 38px; }
+.b .crumbs { display:flex; flex-wrap:wrap; justify-content: center; gap:8px; font: 500 13px/1.3 var(--font-ui); color: var(--muted); margin: 0 0 14px; }
+.b .crumbs a { color: var(--muted); text-decoration: none; }
+.b .crumbs a:hover { color: var(--accent); text-decoration: underline; }
+.b h1 { font: 700 clamp(32px, 3.8vw, 52px)/1.08 var(--font-display); letter-spacing: -0.022em; margin: 0 auto 16px; max-width: 24ch; text-wrap: balance; }
+.b .byline { display:flex; flex-wrap:wrap; justify-content: center; align-items:center; gap: 4px 10px; font: 500 14px/1.4 var(--font-ui); color: var(--muted); margin: 0 auto; }
+.b .grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; column-gap: 44px; align-items: start; }
+.b .grid > *, .b .main > * { min-width: 0; max-width: 100%; }
+.b .main { display: flex; flex-direction: column; min-width: 0; }
+.b .byline .cat { color: var(--accent); font-weight: 650; text-decoration: none; }
+.b .answer { border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); padding: 18px 0 20px; margin: 0 0 24px; }
+.b .answer__label { display:block; font: 650 11.5px/1 var(--font-ui); letter-spacing: .09em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+.b .lead { font: 400 20px/1.55 var(--font-serif); color: var(--ink); margin: 0; }
+.b .take { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px 18px; margin: 0 0 8px; }
+.b .take h2 { font: 650 11.5px/1 var(--font-ui); letter-spacing: .09em; text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
+.b .take ul { list-style: none; margin: 0; padding: 0; }
+.b .take li { position: relative; padding: 7px 0 7px 22px; font: 500 16.5px/1.5 var(--font-ui); color: var(--ink); }
+.b .take li::before { content:""; position:absolute; left: 2px; top: 1.05em; width: 7px; height: 7px; border-radius: 2px; background: var(--accent); }
+.b .sec { margin: 0 0 8px; }
+.b .sec h2 { font: 600 clamp(22px, 2.1vw, 26px)/1.25 var(--font-display); letter-spacing: -0.012em; margin: 32px 0 12px; padding-left: 14px; border-left: 3px solid var(--accent); scroll-margin-top: calc(var(--shell-h, 64px) + 18px); }
+.b .sec p { font: 400 18px/1.68 var(--font-ui); color: var(--ink); margin: 0 0 16px; max-width: 70ch; }
+.b .tbl { margin: 22px 0 6px; overflow-x: auto; }
+.b table { width: 100%; border-collapse: collapse; font: 400 15px/1.45 var(--font-ui); min-width: 520px; }
+.b caption { text-align: left; font: 650 13px/1.3 var(--font-ui); color: var(--ink); padding: 0 0 10px; }
+.b th { text-align:left; font: 650 11.5px/1.3 var(--font-ui); letter-spacing:.07em; text-transform: uppercase; color: var(--muted); padding: 10px 14px 10px 0; border-bottom: 1px solid var(--line-2); }
+.b td { padding: 11px 14px 11px 0; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--ink); }
+.b td:first-child { font-weight: 600; white-space: nowrap; }
+.b td:last-child { color: var(--ink-2); }
+.b .diag { margin: 22px 0 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 16px 12px; }
+.b .diag svg { display:block; width: 100%; height: auto; }
+.b .diag figcaption { font: 400 12.5px/1.45 var(--font-ui); color: var(--muted); margin-top: 8px; text-align:center; }
+.b .faqs { margin: 4px 0 0; border-top: 1px solid var(--line); }
+.b details.faq { border-bottom: 1px solid var(--line); }
+.b details.faq summary { list-style:none; cursor:pointer; display:flex; justify-content:space-between; gap:16px; align-items:center; padding: 14px 0; font: 600 17.5px/1.4 var(--font-ui); }
+.b details.faq summary::-webkit-details-marker { display:none; }
+.b details.faq summary::after { content:""; flex:none; width: 9px; height: 9px; border-right: 1.8px solid var(--accent); border-bottom: 1.8px solid var(--accent); transform: rotate(45deg); margin: 0 6px 4px 0; transition: transform .18s var(--ease); }
+.b details.faq[open] summary::after { transform: rotate(-135deg); margin-bottom: 0; margin-top: 4px; }
+.b details.faq p { margin: 0 0 16px; font: 400 16.5px/1.6 var(--font-ui); color: var(--ink-2); max-width: 68ch; }
+.b .meta { border-top: 1px solid var(--line); padding-top: 16px; margin-top: 28px; }
+.b .meta p { margin: 0 0 8px; font: 400 13px/1.5 var(--font-ui); color: var(--muted); }
+.b .meta .disclaimer { color: var(--ink-2); }
+.b .meta a { color: var(--accent); }
+
+.b .rail .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 18px 20px; box-shadow: var(--card-shadow); }
+.b .card h2, .b .card h3 { margin: 0; }
+.b .card.impact { background: var(--accent); border-color: transparent; color: var(--accent-ink); }
+.b .impact h3 { font: 650 11.5px/1.2 var(--font-ui); letter-spacing: .09em; text-transform: uppercase; opacity: .82; margin-bottom: 8px; }
+.b .impact p { margin: 0 0 14px; font: 500 15.5px/1.55 var(--font-ui); }
+.b .cta { display:inline-flex; align-items:center; gap: 8px; text-decoration:none; background: var(--accent-ink); color: var(--accent); font: 650 14px/1 var(--font-ui); padding: 11px 14px; border-radius: 9px; }
+.b .cta:hover { filter: brightness(1.06); }
+.b .cta:focus-visible, .b summary:focus-visible, .b a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (max-width: 980px) {
+  .b .grid { display: flex; flex-direction: column; align-items: stretch; }
+  .b .main, .b .rail { display: contents; }
+  .mock .rail .toc { position: static; }
+  .b .answer { order: 4; }
+  .b .rail .toc { order: 5; margin-bottom: 22px; }
+  .b .rail .upsc-card { order: 6; margin-bottom: 22px; }
+  .b .take { order: 7; }
+  .b .s1 { order: 8; } .b .s2 { order: 9; } .b .s3 { order: 10; }
+  .b .rail .impact { order: 11; margin: 0 0 8px; }
+  .b .s4 { order: 12; } .b .meta { order: 13; }
+  .b .rail .rel { order: 14; margin-top: 34px; }
+}
+@media (max-width: 720px) {
+  .b .wrap { padding-top: 20px; }
+  .b .hero { aspect-ratio: 16 / 9; border-radius: 14px; margin-bottom: 22px; }
+  .b .byline { gap: 4px 12px; }
+  .b .byline [aria-hidden] { display: none; }
+  .b .lead { font-size: 18.5px; }
+  .b .sec p { font-size: 17px; line-height: 1.66; }
+}
+
+
+.mock.c { --bg:#f4f1ea; --surface:#fffdf8; --ink:#17191c; --ink-2:#3d4046; --muted:#61656d; --accent:#0b5c8a; --accent-ink:#ffffff; --accent-soft:rgba(11,92,138,.08); --line:rgba(23,25,28,.14); --line-2:rgba(23,25,28,.34); --glass-bg:rgba(255,253,248,.78); --glass-line:rgba(255,255,255,.85); background: var(--bg); color: var(--ink); }
+:root[data-theme="dark"] .mock.c { --bg:#0f1113; --surface:#16191d; --ink:#ece7de; --ink-2:#c7c2b8; --muted:#9a958b; --accent:#7fb6d9; --accent-ink:#07121e; --accent-soft:rgba(127,182,217,.12); --line:rgba(236,231,222,.14); --line-2:rgba(236,231,222,.34); --glass-bg:rgba(22,25,29,.78); --glass-line:rgba(255,255,255,.09); }
+
+.c .wrap { max-width: var(--page-max); margin: 0 auto; padding: 26px var(--pad) 0; }
+.c .cover { position: relative; margin: 0 0 38px; border-radius: 20px; overflow: hidden; aspect-ratio: 2 / 1; background: var(--accent-soft); }
+.c .cover img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 52%; }
+.c .head { text-align: center; margin: 0 auto 38px; max-width: 900px; }
+.c .crumbs { display:flex; flex-wrap:wrap; justify-content: center; gap:8px; font: 500 13px/1.3 var(--font-ui); color: var(--muted); margin: 0 0 18px; }
+.c .crumbs a { color: var(--muted); text-decoration: none; }
+.c .crumbs a:hover { color: var(--accent); text-decoration: underline; }
+.c .kicker { display: inline-flex; align-items: center; gap: 10px; font: 650 12px/1 var(--font-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: 16px; }
+.c .kicker::before { content:""; width: 24px; height: 1.5px; background: currentColor; opacity: .8; }
+.c .head h1 { font: 700 clamp(36px, 5.2vw, 70px)/1.02 var(--font-serif); letter-spacing: -0.024em; margin: 0 auto 20px; max-width: 18ch; text-wrap: balance; }
+.c .head__meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; font: 500 14px/1.3 var(--font-ui); color: var(--muted); }
+.c .head__meta .cat { font-weight: 650; color: var(--accent); }
+.c .layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; column-gap: 44px; align-items: start; }
+.c .layout > * { min-width: 0; }
+.c .col { max-width: 700px; margin: 0; }
+.c .standfirst { text-align: center; font: 400 clamp(20px, 1.9vw, 24px)/1.48 var(--font-serif); color: var(--ink); margin: 0 0 38px; padding-bottom: 30px; border-bottom: 1px solid var(--line); }
+.c .standfirst .label { display: block; font: 650 11.5px/1 var(--font-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: 12px; }
+.c .take { margin: 0 0 38px; }
+.c .take h2 { font: 650 11.5px/1 var(--font-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 0 0 16px; }
+.c .take ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.c .take li { border-top: 1px solid var(--line-2); padding-top: 12px; }
+.c .take li .num { display: block; font: 700 30px/1 var(--font-serif); color: var(--accent); margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+.c .take li p { margin: 0; font: 500 17.5px/1.45 var(--font-serif); color: var(--ink); }
+.c .sec { margin: 0 0 42px; }
+.c .sec h2 { font: 700 clamp(26px, 2.6vw, 34px)/1.15 var(--font-serif); letter-spacing: -0.012em; margin: 0 0 16px; }
+.c .sec h2::before { content:""; display: block; width: 36px; height: 3px; background: var(--accent); margin-bottom: 14px; }
+.c .sec p { font: 400 19.5px/1.7 var(--font-serif); color: var(--ink); margin: 0 0 18px; }
+.c .s1 > p:first-of-type::first-letter { float: left; font: 700 3.7em/0.82 var(--font-serif); padding: 7px 10px 0 0; color: var(--accent); }
+.c .tbl { margin: 26px 0 8px; overflow-x: auto; }
+.c table { width: 100%; border-collapse: collapse; min-width: 520px; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+.c caption { text-align: left; font: 600 15px/1.3 var(--font-serif); color: var(--ink); padding: 0 0 10px; }
+.c th { text-align: left; font: 650 11.5px/1.3 var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 10px 14px 10px 0; border-bottom: 1px solid var(--ink); }
+.c td { padding: 12px 14px 12px 0; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--ink-2); font: 400 16px/1.45 var(--font-serif); }
+.c td:first-child { font-weight: 600; color: var(--ink); white-space: nowrap; }
+.c tbody tr:last-child td { border-bottom: 0; }
+.c .diag { margin: 26px 0 8px; background: var(--accent-soft); border-radius: 16px; padding: 22px 18px 14px; }
+.c .diag svg { display: block; width: 100%; height: auto; }
+.c .diag figcaption { font: 400 12.5px/1.45 var(--font-ui); color: var(--muted); margin-top: 8px; text-align: center; }
+.c .impact { margin: 34px 0 4px; border-left: 3px solid var(--accent); padding: 4px 0 4px 24px; }
+.c .impact h3 { font: 650 11.5px/1.2 var(--font-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
+.c .impact p { font: 400 22px/1.5 var(--font-serif); margin: 0 0 16px; }
+.c .cta { display: inline-flex; align-items: center; gap: 8px; color: var(--accent); font: 650 15px/1 var(--font-ui); text-decoration: none; border-bottom: 1.5px solid currentColor; padding-bottom: 3px; }
+.c .cta:hover { gap: 12px; }
+.c .cta .ico { transition: transform .16s; }
+.c .faqs { margin-top: 6px; }
+.c details.faq { border-bottom: 1px solid var(--line); }
+.c details.faq:first-of-type { border-top: 1px solid var(--line); }
+.c details.faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 16px; align-items: center; padding: 16px 0; font: 600 20px/1.35 var(--font-serif); }
+.c details.faq summary::-webkit-details-marker { display: none; }
+.c details.faq summary::after { content:"+"; flex: none; width: 26px; height: 26px; display: grid; place-items: center; border: 1px solid var(--line-2); border-radius: 50%; font: 500 18px/1 var(--font-ui); color: var(--accent); }
+.c details.faq[open] summary::after { content:"\2212"; }
+.c details.faq p { margin: 0 0 18px; font: 400 18px/1.65 var(--font-serif); color: var(--ink-2); max-width: 68ch; }
+.c .meta { border-top: 1px solid var(--line); padding-top: 18px; }
+.c .meta p { margin: 0 0 8px; font: 400 13px/1.5 var(--font-ui); color: var(--muted); }
+.c .meta .disclaimer { color: var(--ink-2); }
+.c .meta a { color: var(--accent); }
+.c .cta:focus-visible, .c summary:focus-visible, .c a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (max-width: 980px) {
+  .c .layout { display: flex; flex-direction: column; align-items: stretch; }
+  .c .col, .c .rail { display: contents; }
+  .mock .rail .toc { position: static; }
+  .c .standfirst { order: 4; }
+  .c .rail .toc { order: 5; margin-bottom: 34px; }
+  .c .rail .upsc-card { order: 6; margin-bottom: 34px; }
+  .c .take { order: 7; } .c .s1 { order: 8; } .c .s2 { order: 9; } .c .s3 { order: 10; } .c .s4 { order: 11; }
+  .c .meta { order: 12; }
+  .c .rail .rel { order: 13; margin-top: 36px; }
+}
+@media (max-width: 820px) {
+  .c .take ol { grid-template-columns: 1fr; gap: 14px; }
+  .c .take li { display: flex; gap: 14px; align-items: baseline; }
+  .c .take li .num { margin: 0; font-size: 24px; width: 30px; flex: none; }
+}
+@media (max-width: 720px) {
+  .c .wrap { padding-top: 18px; }
+  .c .cover { aspect-ratio: 3 / 2; border-radius: 16px; margin-bottom: 26px; }
+  .c .head { margin-bottom: 28px; }
+  .c .kicker { flex-wrap: wrap; justify-content: center; }
+  .c .kicker::before { display: none; }
+  .c .head h1 { font-size: clamp(30px, 8.6vw, 44px); }
+  .c .standfirst { font-size: 19.5px; margin-bottom: 28px; padding-bottom: 22px; }
+  .c .sec p { font-size: 18px; line-height: 1.68; }
+  .c .impact p { font-size: 19px; }
+  .c details.faq summary { font-size: 18px; }
+  .c details.faq p { font-size: 17px; }
+}
+
+
+.mock.d { --bg:#f3f1ec; --surface:#fffdf9; --surface-2:#efebe3; --tint:#ece5d8; --ink:#1c1a17; --ink-2:#45413a; --muted:#625d54; --accent:#9a3a22; --accent-ink:#fffdf9; --accent-soft:rgba(154,58,34,.09); --line:rgba(28,26,23,.12); --line-2:rgba(28,26,23,.26); --glass-bg:rgba(255,253,249,.86); --glass-line:rgba(28,26,23,.1); --card-shadow: 0 1px 2px rgba(28,26,23,.05); --cta-bg:#9a3a22; --cta-fg:#fffdf9; --impact-bg:#1b1916; --impact-fg:#f6f2ea; --impact-muted:#c9c1b4; --impact-btn-bg:#f6f2ea; --impact-btn-fg:#1b1916; background: var(--bg); color: var(--ink); }
+:root[data-theme="dark"] .mock.d { --bg:#12110f; --surface:#1b1a17; --surface-2:#24211c; --tint:#27221b; --ink:#f3efe7; --ink-2:#c9c2b5; --muted:#9b9486; --accent:#e8a182; --accent-ink:#1a0e08; --accent-soft:rgba(232,161,130,.13); --line:rgba(243,239,231,.11); --line-2:rgba(243,239,231,.24); --glass-bg:rgba(27,26,23,.86); --glass-line:rgba(243,239,231,.1); --card-shadow:none; --cta-bg:#e8a182; --cta-fg:#1a0e08; --impact-bg:#24211c; --impact-fg:#f3efe7; --impact-muted:#bdb5a8; --impact-btn-bg:#f3efe7; --impact-btn-fg:#1b1916; }
+
+.d .wrap { max-width: var(--page-max); margin: 0 auto; padding: 24px var(--pad) 0; }
+.d .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.d .grid > *, .d .split > *, .d .main > * { min-width: 0; max-width: 100%; }
+.d .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 24px 26px; box-shadow: var(--card-shadow); min-width: 0; }
+.d .card__label { display: block; font: 600 13px/1.3 var(--font-ui); letter-spacing: 0; color: var(--muted); margin: 0 0 10px; }
+.d .title { grid-column: span 12; padding: 28px 32px 24px; text-align: center; }
+.d .hero { grid-column: span 12; margin: 0; border-radius: 16px; overflow: hidden; aspect-ratio: 16 / 6; background: var(--accent-soft); }
+.d .hero img { width: 100%; height: 100%; object-fit: cover; object-position: center 52%; }
+.d .crumbs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; font: 400 13px/1.3 var(--font-ui); color: var(--muted); margin: 0 0 16px; }
+.d .crumbs a { color: var(--muted); text-decoration: none; }
+.d .crumbs a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.d .answer { grid-column: span 7; background: var(--tint); border-color: transparent; box-shadow: none; }
+.d .take { grid-column: span 5; }
+.d .split { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+.d .main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.d .railwrap { min-width: 0; align-self: stretch; }
+.d .faqcard { grid-column: span 12; }
+
+.d h1 { font: 800 clamp(28px, 1.6vw + 20px, 40px)/1.2 var(--font-serif); letter-spacing: -0.02em; margin: 0 auto 16px; max-width: 24ch; text-wrap: balance; overflow-wrap: break-word; }
+.d .byline { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px 10px; font: 400 13.5px/1.45 var(--font-ui); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.d .byline > * { white-space: nowrap; }
+.d .byline__sep { color: var(--muted); }
+.d .byline__sec { color: var(--ink); font-weight: 600; }
+.d .byline__sec a { color: var(--accent); text-decoration: none; }
+.d .byline__sec a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.d .byline__dot { color: var(--muted); font-weight: 400; }
+.d .answer .lead { font: 600 clamp(18px, 0.8vw + 14px, 20px)/1.6 var(--font-serif); color: var(--ink); margin: 0; text-wrap: pretty; }
+.d .take ul { list-style: none; margin: 0; padding: 0; }
+.d .take li { display: grid; grid-template-columns: 5px minmax(0, 1fr); column-gap: 12px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line); font: 400 16px/1.5 var(--font-ui); color: var(--ink); }
+.d .take li::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--muted); margin-top: 9px; }
+.d .take li:first-child { padding-top: 2px; }
+.d .take li:last-child { border-bottom: 0; padding-bottom: 0; }
+.d .sec h2 { font: 700 clamp(22px, 1.2vw + 16px, 28px)/1.28 var(--font-serif); letter-spacing: -0.01em; margin: 0 0 12px; text-wrap: balance; }
+.d .sec p { font: 400 clamp(17px, 0.4vw + 15px, 18px)/1.66 var(--font-serif); color: var(--ink); margin: 0 0 14px; max-width: 70ch; text-wrap: pretty; }
+.d .tbl { margin: 20px 0 2px; overflow-x: auto; }
+.d table { width: 100%; border-collapse: collapse; min-width: 520px; font: 400 14.5px/1.45 var(--font-ui); font-variant-numeric: tabular-nums; }
+.d caption { text-align: left; font: 600 13px/1.3 var(--font-ui); color: var(--ink); padding: 0 0 8px; }
+.d th { text-align: left; font: 600 13px/1.3 var(--font-ui); color: var(--muted); padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line-2); }
+.d td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--ink); }
+.d td:first-child { font-weight: 600; white-space: nowrap; }
+.d td:last-child { color: var(--ink-2); }
+.d .diag { margin: 20px 0 2px; background: var(--surface-2); border-radius: 12px; padding: 18px 16px 12px; }
+.d .diag svg { display: block; width: 100%; height: auto; }
+.d .diag figcaption { font: 400 13px/1.45 var(--font-ui); color: var(--muted); margin-top: 8px; text-align: center; }
+.d .rail .card.impact { background: var(--impact-bg); color: var(--impact-fg); border-color: transparent; box-shadow: none; }
+.d .impact .card__label { color: var(--impact-muted); }
+.d .impact p { margin: 0 0 16px; font: 400 15.5px/1.55 var(--font-ui); max-width: none; }
+.d .cta { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; background: var(--impact-btn-bg); color: var(--impact-btn-fg); font: 600 14px/1 var(--font-ui); padding: 10px 14px; border-radius: 8px; transition: background-color .14s var(--ease); }
+.d .cta:hover { background: color-mix(in srgb, var(--impact-btn-bg) 86%, var(--impact-bg)); }
+.d .cta .ico { display: none; }
+.d .meta { grid-column: 1 / -1; padding: 20px 4px 0; display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.d .meta p { margin: 0; font: 400 13px/1.5 var(--font-ui); color: var(--muted); }
+.d .meta .disclaimer { color: var(--ink-2); }
+.d .meta a { color: var(--accent); }
+.d .cta:focus-visible { outline: 2px solid var(--impact-fg); outline-offset: 2px; }
+.d summary:focus-visible, .d a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (max-width: 1000px) {
+  .d .answer, .d .take { grid-column: span 12; }
+}
+@media (max-width: 900px) {
+  .d .grid { display: flex; flex-direction: column; align-items: stretch; }
+  .d .split, .d .railwrap, .d .main, .d .rail { display: contents; }
+  .mock .rail .toc { position: static; }
+  .d .hero { order: 1; } .d .title { order: 2; } .d .answer { order: 3; }
+  .d .rail .toc { order: 4; } .d .rail .upsc-card { order: 5; } .d .take { order: 6; } .d .s1 { order: 7; } .d .s2 { order: 8; } .d .s3 { order: 9; }
+  .d .rail .impact { order: 10; } .d .faqcard { order: 11; } .d .rail .rel { order: 12; } .d .meta { order: 13; }
+  .d .hero { aspect-ratio: 16 / 9; }
+}
+@media (max-width: 720px) {
+  .d .wrap { padding-top: 16px; }
+  .d .grid { gap: 12px; }
+  .d .card { padding: 18px 16px; border-radius: 14px; }
+  .d .title { padding: 20px 16px; }
+  .d .hero { border-radius: 14px; }
+  .d .byline { column-gap: 8px; row-gap: 2px; }
+  .d .byline__sep { display: none; }
+  .d .answer .lead { font-size: 18px; line-height: 1.56; }
+  .d .sec p { font-size: 17px; line-height: 1.65; }
+}
+
+
+.mock.e { --bg:#f5f4ef; --surface:#ffffff; --tint:#e7f0f6; --ink:#16202a; --ink-2:#3b4753; --muted:#586572; --accent:#0b5c8a; --accent-ink:#ffffff; --accent-soft:rgba(11,92,138,.09); --line:rgba(22,32,42,.12); --line-2:rgba(22,32,42,.28); --glass-bg:rgba(255,255,255,.8); --glass-line:rgba(255,255,255,.92); --card-shadow: 0 1px 2px rgba(16,38,58,.05), 0 18px 40px -30px rgba(16,38,58,.35); background: var(--bg); color: var(--ink); }
+:root[data-theme="dark"] .mock.e { --bg:#101316; --surface:#171c21; --tint:#13222d; --ink:#ecebe6; --ink-2:#c4c2bb; --muted:#97a0aa; --accent:#6aa9d1; --accent-ink:#07121e; --accent-soft:rgba(106,169,209,.13); --line:rgba(236,235,230,.13); --line-2:rgba(236,235,230,.3); --glass-bg:rgba(23,28,33,.86); --glass-line:rgba(255,255,255,.08); --card-shadow:none; }
+
+.e .progress { position: sticky; top: var(--shell-h, 64px); height: 3px; z-index: 6; }
+.e .progress span { display: block; height: 100%; width: 100%; transform-origin: 0 50%; transform: scaleX(0); background: var(--accent); border-radius: 0 3px 3px 0; }
+.e .wrap { max-width: var(--page-max); margin: 0 auto; padding: 26px var(--pad) 0; }
+.e .hero { margin: 0 0 30px; border-radius: 16px; overflow: hidden; aspect-ratio: 16 / 7; background: var(--accent-soft); }
+.e .hero img { width: 100%; height: 100%; object-fit: cover; object-position: center 52%; }
+.e .head { text-align: center; margin: 0 auto 26px; }
+.e .crumbs { display:flex; flex-wrap:wrap; justify-content: center; gap:8px; font: 500 13px/1.3 var(--font-ui); color: var(--muted); margin: 0 0 14px; }
+.e .crumbs a { color: var(--muted); text-decoration: none; }
+.e .crumbs a:hover { color: var(--accent); text-decoration: underline; }
+.e .tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 16px; }
+.e .tagpill { font: 650 11.5px/1 var(--font-ui); letter-spacing: .07em; text-transform: uppercase; padding: 6px 10px; border-radius: 999px; }
+.e .tagpill--solid { background: var(--accent); color: var(--accent-ink); }
+.e .tagpill--line { border: 1px solid var(--line-2); color: var(--ink-2); }
+.e h1 { font: 700 clamp(34px, 4vw, 54px)/1.07 var(--font-serif); letter-spacing: -0.018em; margin: 0 auto 16px; max-width: 24ch; text-wrap: balance; }
+.e .byline { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 10px; align-items: center; font: 500 14px/1.4 var(--font-ui); color: var(--muted); }
+.e .answer { display: grid; grid-template-columns: 128px 1fr; gap: 6px 22px; align-items: start; background: var(--tint); border-radius: 16px; padding: 22px 26px; margin-bottom: 26px; }
+.e .answer__label { font: 650 11.5px/1.7 var(--font-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.e .lead { font: 400 20px/1.55 var(--font-serif); color: var(--ink); margin: 0; }
+.e .layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; column-gap: 44px; align-items: start; }
+.e .layout > * { min-width: 0; }
+.e .col { max-width: 700px; margin: 0; }
+.e .sec { margin: 0 0 42px; }
+.e .sec h2 { font: 700 clamp(24px, 2.4vw, 30px)/1.2 var(--font-serif); letter-spacing: -0.01em; margin: 0 0 14px; }
+.e .sec h2 .step { display: block; font: 650 11.5px/1 var(--font-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 9px; }
+.e .sec p { font: 400 19px/1.68 var(--font-serif); color: var(--ink); margin: 0 0 18px; }
+.e .s-take ol { list-style: none; margin: 8px 0 0; padding: 0; }
+.e .s-take li { display: flex; gap: 14px; align-items: flex-start; padding: 11px 0; border-bottom: 1px solid var(--line); font: 500 18.5px/1.5 var(--font-serif); }
+.e .s-take li:last-child { border-bottom: 0; }
+.e .s-take li .box { flex: none; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font: 700 12.5px/1 var(--font-ui); margin-top: 2px; }
+.e .tbl { margin: 24px 0 8px; border: 1px solid var(--line); border-radius: 14px; overflow-x: auto; background: var(--surface); }
+.e table { width: 100%; border-collapse: collapse; font: 400 15px/1.45 var(--font-ui); min-width: 520px; }
+.e caption { text-align: left; font: 650 11.5px/1.3 var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); padding: 14px 16px 10px; }
+.e th { text-align: left; font: 650 11px/1.3 var(--font-ui); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); padding: 8px 16px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line-2); }
+.e td { padding: 11px 16px; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--ink); }
+.e tbody tr:last-child td { border-bottom: 0; }
+.e td:first-child { font-weight: 600; white-space: nowrap; }
+.e td:last-child { color: var(--ink-2); }
+.e .diag { margin: 24px 0 8px; background: var(--accent-soft); border-radius: 14px; padding: 20px 16px 12px; }
+.e .diag svg { display: block; width: 100%; height: auto; }
+.e .diag figcaption { font: 400 12.5px/1.45 var(--font-ui); color: var(--muted); margin-top: 8px; text-align: center; }
+.e .impact { margin: 26px 0 0; background: var(--tint); border-radius: 16px; padding: 22px 26px 24px; }
+.e .impact h3 { font: 650 11.5px/1.2 var(--font-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
+.e .impact p { font: 400 18.5px/1.6 var(--font-serif); margin: 0 0 16px; }
+.e .cta { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; background: var(--accent); color: var(--accent-ink); font: 600 15px/1 var(--font-ui); padding: 13px 18px; border-radius: 10px; }
+.e .cta:hover { filter: brightness(1.08); }
+.e .faqs { margin-top: 6px; }
+.e details.faq { border-bottom: 1px solid var(--line); }
+.e details.faq:first-of-type { border-top: 1px solid var(--line); }
+.e details.faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 16px; align-items: center; padding: 15px 0; font: 600 18.5px/1.4 var(--font-serif); }
+.e details.faq summary::-webkit-details-marker { display: none; }
+.e details.faq summary::after { content:"+"; flex: none; width: 26px; height: 26px; display: grid; place-items: center; border: 1px solid var(--line-2); border-radius: 50%; font: 500 18px/1 var(--font-ui); color: var(--accent); }
+.e details.faq[open] summary::after { content:"\2212"; }
+.e details.faq p { margin: 0 0 18px; font: 400 18px/1.65 var(--font-serif); color: var(--ink-2); max-width: 68ch; }
+.e .meta { border-top: 1px solid var(--line); padding-top: 18px; }
+.e .meta p { margin: 0 0 8px; font: 400 13px/1.5 var(--font-ui); color: var(--muted); }
+.e .meta .disclaimer { color: var(--ink-2); }
+.e .meta a { color: var(--accent); }
+.e .cta:focus-visible, .e summary:focus-visible, .e a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (max-width: 980px) {
+  .e .layout { display: flex; flex-direction: column; align-items: stretch; }
+  .e .col, .e .rail { display: contents; }
+  .mock .rail .toc { position: static; }
+  .e .answer { order: 4; }
+  .e .rail .toc { order: 5; margin-bottom: 32px; }
+  .e .rail .upsc-card { order: 6; margin-bottom: 32px; }
+  .e .s-take { order: 7; } .e .s1 { order: 8; } .e .s2 { order: 9; } .e .s3 { order: 10; } .e .s4 { order: 11; }
+  .e .meta { order: 12; }
+  .e .rail .rel { order: 13; margin-top: 34px; }
+}
+@media (max-width: 720px) {
+  .e .wrap { padding-top: 18px; }
+  .e .hero { aspect-ratio: 16 / 9; border-radius: 14px; }
+  .e .answer { grid-template-columns: 1fr; gap: 8px; padding: 18px 18px 20px; }
+  .e .lead { font-size: 18.5px; }
+  .e .sec p { font-size: 18px; line-height: 1.66; }
+  .e .sec h2 { font-size: 23px; }
+  .e .s-take li { font-size: 17.5px; }
+  .e .impact { padding: 20px 18px 22px; }
+  .e details.faq summary { font-size: 17.5px; }
+  .e details.faq p { font-size: 17px; }
+}
+
+
+/* ===== Shared right rail: Related posts + "For UPSC" card, built from each direction's tokens ===== */
+.rail { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.rail > * { flex: none; }
+/* Desktop threaded rail: the whole rail sticks below the toolbar and scrolls inside its own capped column, so no card ever slides under the TOC. Unthreaded rails are display:contents, where sticky has no effect. */
+.rail { position: sticky; top: calc(var(--shell-h, 64px) + 16px); align-self: start; max-height: calc(100dvh - var(--shell-h, 64px) - 32px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 24%, transparent) transparent; padding-right: 4px; margin-right: -4px; }
+.rail h2 { margin: 0; }
+
+.rail .rel { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.rail .rel__h { font: 600 13px/1.3 var(--font-ui); letter-spacing: 0; color: var(--muted); margin: 0 2px; }
+.rail .rel__list { display: flex; flex-direction: column; gap: 12px; }
+.rail .rel-card { position: relative; isolation: isolate; border-radius: 16px; overflow: hidden; background: #151310; box-shadow: 0 1px 2px rgba(28,26,23,.16); }
+:root[data-theme="dark"] .rail .rel-card { box-shadow: 0 0 0 1px rgba(243,239,231,.08); }
+.rail .rel-card__link { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 240px; padding: 16px 16px 14px; color: #fff; text-decoration: none; }
+.rail .rel-card__link:focus-visible { outline: 2px solid #fff; outline-offset: -4px; border-radius: 12px; box-shadow: 0 0 0 2px var(--accent); }
+.rail .rel-card__img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+.rail .rel-card__link::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(16,14,12,.05) 0%, rgba(16,14,12,.2) 30%, rgba(16,14,12,.74) 60%, rgba(16,14,12,.94) 100%); }
+.rail .rel-card:hover .rel-card__title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.rail .rel-card__body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.rail .rel-card__top { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 6px; font: 600 12px/1.35 var(--font-ui); letter-spacing: 0; }
+.rail .rel-card__cat { color: #fff; }
+.rail .rel-card__sep { color: rgba(255,255,255,.62); }
+.rail .rel-card__date { color: rgba(255,255,255,.86); font-weight: 400; font-variant-numeric: tabular-nums; }
+.rail .rel-card__title { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font: 700 18px/1.3 var(--font-display); letter-spacing: -0.012em; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.3); }
+.rail .rel-card__ex { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font: 400 13px/1.45 var(--font-ui); color: rgba(255,255,255,.86); }
+
+/* Study card: surface + hairline, no icon tile, no boxed numbers, no chevrons, no tag pills */
+.rail .upsc-card { border-radius: 16px; padding: 16px 12px 12px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(28,26,23,.05); }
+:root[data-theme="dark"] .rail .upsc-card { box-shadow: none; }
+.rail .upsc-card__head { padding: 4px 8px 12px; }
+.rail .upsc-card__head h2 { font: 600 20px/1.25 var(--font-ui); letter-spacing: 0; color: var(--ink); }
+.rail .upsc-card__sub { margin: 4px 0 0; font: 400 13px/1.4 var(--font-ui); color: var(--muted); }
+.rail .upsc-pts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.rail .upsc-pts li { position: relative; }
+.rail .upsc-pts li + li::before { content: ""; position: absolute; left: 12px; right: 10px; top: -1px; height: 1px; background: var(--line); }
+.rail .upsc-card .bit-btn { position: relative; width: 100%; min-height: 44px; display: flex; align-items: center; gap: 10px; text-align: left; padding: 10px 8px 10px 12px; border: 0; border-radius: 8px; background: transparent; color: var(--ink); font: 400 14px/1.35 var(--font-ui); cursor: pointer; transition: background-color .14s var(--ease); }
+.rail .upsc-card .bit-btn:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.rail .upsc-card .bit-btn:active { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.rail .upsc-card .bit-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.rail .upsc-card .bit-n { flex: none; width: 18px; font: 600 12px/1 var(--font-ui); color: var(--muted); font-variant-numeric: tabular-nums; }
+.rail .upsc-card .bit-btn:hover .bit-n, .rail .upsc-card .bit-btn:focus-visible .bit-n { color: var(--accent); }
+.rail .upsc-card .bit-t { flex: 1; min-width: 0; }
+.rail .upsc-card .bit-tag { flex: none; font: 600 11px/1 var(--font-ui); letter-spacing: 0; color: var(--muted); }
+
+
+/* ===== Shared "In this story": quiet surface panel, direction tokens only ===== */
+.mock [id] { scroll-margin-top: calc(var(--shell-h, 64px) + 20px); }
+.mock section[tabindex="-1"]:focus { outline: none; }
+.mock section[tabindex="-1"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 10px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+.toc { margin: 0; border-radius: 16px; padding: 14px 12px 12px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(28,26,23,.05); }
+:root[data-theme="dark"] .toc { box-shadow: none; }
+.toc__head { display: flex; align-items: baseline; gap: 10px; padding: 2px 8px 0; }
+.toc__title { margin: 0; font: 600 14px/1.3 var(--font-ui); letter-spacing: 0; color: var(--ink); }
+.toc__count { margin-left: auto; flex: none; font: 600 12px/1 var(--font-ui); letter-spacing: 0; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.toc__bar { height: 2px; margin: 10px 8px 8px; border-radius: 2px; background: color-mix(in srgb, var(--ink) 12%, transparent); overflow: hidden; }
+.toc__fill { display: block; height: 100%; width: 100%; border-radius: 2px; transform-origin: 0 50%; transform: scaleX(0); background: var(--accent); transition: transform .3s var(--ease); }
+
+.toc__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.toc__link { position: relative; display: flex; align-items: center; min-height: 38px; padding: 8px 10px 8px 12px; border-radius: 8px; text-decoration: none; color: var(--ink-2); font: 400 14px/1.35 var(--font-ui); transition: background-color .14s var(--ease), color .14s var(--ease); }
+.toc__link::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 3px; background: var(--accent); transform: scaleY(0); transition: transform .18s var(--ease); }
+.toc__link:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); color: var(--ink); }
+.toc__link:active { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.toc__link:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.toc__link.is-active { background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--ink); font-weight: 600; }
+.toc__link.is-active::before { transform: scaleY(.7); }
+
+@media (max-width: 640px) {
+  .toc { border-radius: 14px; padding: 12px 8px 8px; }
+  .toc__head { padding: 2px 8px 0; }
+  .toc__link { min-height: 44px; padding: 10px 8px 10px 12px; }
+}
+
+
+/* ===== Shared FAQ: card grid accordion ===== */
+.mock .faqs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; margin-top: 8px; border: 0; }
+.mock .faqs details.faq { margin: 0; background: var(--surface); border: 1px solid color-mix(in srgb, var(--ink) 15%, transparent); border-radius: 10px; box-shadow: 0 1px 2px rgba(10,31,51,.04); transition: border-color .16s var(--ease), box-shadow .16s var(--ease); scroll-margin-top: calc(var(--shell-h, 64px) + 20px); }
+.mock .faqs details.faq:first-of-type { border-top: 1px solid color-mix(in srgb, var(--ink) 15%, transparent); }
+.mock .faqs details.faq:hover { border-color: color-mix(in srgb, var(--ink) 32%, transparent); }
+.mock .faqs details.faq[open] { border-color: color-mix(in srgb, var(--accent) 55%, transparent); box-shadow: 0 2px 12px -5px color-mix(in srgb, var(--accent) 35%, transparent); }
+.mock .faqs details.faq summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 15px 16px 15px 18px; cursor: pointer; font: 500 16px/1.4 var(--font-ui); color: var(--ink); border-radius: 9px; }
+.mock .faqs details.faq summary::-webkit-details-marker { display: none; }
+.mock .faqs details.faq summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: 0 5px 4px 0; border-right: 1.7px solid var(--muted); border-bottom: 1.7px solid var(--muted); transform: rotate(45deg); transition: transform .2s var(--ease), border-color .16s var(--ease); }
+.mock .faqs details.faq summary:hover::after, .mock .faqs details.faq[open] summary::after { border-color: var(--accent); }
+.mock .faqs details.faq[open] summary::after { transform: rotate(-135deg); margin: 4px 5px 0 0; }
+.mock .faqs details.faq[open] summary { padding-bottom: 10px; }
+.mock .faqs details.faq p { margin: 0; padding: 0 18px 16px; font: 400 15.5px/1.6 var(--font-ui); color: var(--ink-2); max-width: none; }
+.mock .faqs details.faq summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+@media (max-width: 640px) {
+  .mock .faqs { grid-template-columns: 1fr; gap: 10px; }
+  .mock .faqs details.faq summary { padding: 14px 14px 14px 16px; font-size: 15.5px; }
+  .mock .faqs details.faq p { padding: 0 16px 15px; font-size: 15px; }
+}
+</style>
+</head>
+<body>
+  <header class="toolbar">
+    <div class="toolbar__in">
+      <div class="toolbar__brand">
+        <img src="assets/logo/site-mark-64.png" alt="" width="28" height="28">
+        <div><h1>Post template, five directions</h1><span>Design preview &#183; mock content from one live sample post</span></div>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Post template directions">
+      <button type="button" class="tab" role="tab" id="tab-a" aria-controls="panel-a" aria-selected="true" tabindex="0" data-dir="a"><span class="n" aria-hidden="true">01</span>Broadsheet</button>
+      <button type="button" class="tab" role="tab" id="tab-b" aria-controls="panel-b" aria-selected="false" tabindex="-1" data-dir="b"><span class="n" aria-hidden="true">02</span>Briefing Desk</button>
+      <button type="button" class="tab" role="tab" id="tab-c" aria-controls="panel-c" aria-selected="false" tabindex="-1" data-dir="c"><span class="n" aria-hidden="true">03</span>Cover Feature</button>
+      <button type="button" class="tab" role="tab" id="tab-d" aria-controls="panel-d" aria-selected="false" tabindex="-1" data-dir="d"><span class="n" aria-hidden="true">04</span>Fluent Cards</button>
+      <button type="button" class="tab" role="tab" id="tab-e" aria-controls="panel-e" aria-selected="false" tabindex="-1" data-dir="e"><span class="n" aria-hidden="true">05</span>Study Companion</button>
+      </div>
+      <div class="theme" role="group" aria-label="Colour theme">
+        <button type="button" data-theme-set="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+<section class="panel" id="panel-a" role="tabpanel" aria-labelledby="tab-a">
+  <div class="cap">
+    <div><h2><span class="n">01</span>Broadsheet</h2><p>Hero photograph first, then a centred serif headline on the news-page column. Below it the story reads in the quiet-newsroom voice, ruled sections and a paper answer box, with a right rail: three related posts and a Fluent “For UPSC” card. Celebrity posts drop the UPSC card and keep the same layout.</p></div>
+    <span class="tag">Mock &#183; sample content</span>
+  </div>
+  <div class="mock a">
+<header class="site">
+  <div class="site__in">
+    <a class="site__brand" href="#"><img src="assets/logo/site-mark-64.png" alt="" width="26" height="26">SaralHelp</a>
+    <nav class="site__nav" aria-label="Sections (mock)"><a href="#" aria-current="page">News</a><a href="#">Local</a><a href="#">Finance</a><a href="#">Schemes</a><a href="#">Education</a><a href="#">Travel</a></nav>
+    <span class="site__pill">Sample page</span>
+  </div>
+</header>
+<article class="a">
+  <div class="wrap">
+    <figure class="hero"><img src="assets/mock-hero-ukraine-bridge.webp" alt="The Kerch Strait bridge crossing the water, seen from a grassy headland under an overcast sky" width="1280" height="720" decoding="async" fetchpriority="high"></figure>
+    <header class="head">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="#">Home</a><span aria-hidden="true">/</span><a href="#">News</a><span aria-hidden="true">/</span><span aria-current="page">Geopolitics &amp; Conflict</span></nav>
+      <h1>Ukraine strikes Russian bridge to Crimea, Russia says</h1>
+      <div class="byline">
+        <span class="chip">Geopolitics &amp; Conflict</span>
+        <time datetime="2026-12-19T23:23:54+05:30">19 Dec 2026, 23:23 IST</time>
+        <span class="read">SaralHelp News Bureau</span>
+      </div>
+    </header>
+    <div class="layout">
+      <div class="col">
+        <div class="answer">
+          <span class="answer__label">The short answer</span>
+          <p class="lead">Russia says Ukraine struck a bridge linking Russia to Crimea. Russia’s transport ministry said train services were temporarily suspended. The extent of the damage is unclear. Ukraine has not confirmed the strike in the supplied source. The report does not name the bridge, give its location, date, time, weapon used, casualty figures, or duration of suspension.</p>
+        </div>
+
+        <section class="sec s-take" id="a-take" tabindex="-1">
+          <h2><span class="n">01</span>Key Takeaways</h2>
+          <ul class="take"><li>Russia says Ukraine struck a bridge to Crimea.</li><li>Russia’s transport ministry said train services were temporarily suspended.</li><li>The extent of the damage is unclear.</li></ul>
+        </section>
+
+        <section class="sec s1" id="a-s1" tabindex="-1">
+          <h2><span class="n">02</span>What Russia says happened</h2>
+          <p>Russia says Ukraine struck a bridge linking Russia to Crimea. Russia’s transport ministry said train services were temporarily suspended. The extent of the damage is unclear.</p>
+          <p>The bridge connects mainland Russia to Crimea across the Kerch Strait. It carries both road and rail traffic between the two territories. Rail services are used to move passengers and goods across the bridge.</p>
+          <p>The transport ministry statement focused only on train services. It did not say whether road traffic was affected. No timeline was given for repairs or inspection.</p>
+          <p>The Kerch Strait bridge opened in 2018 and links the Taman Peninsula in Russia to the Kerch Peninsula in Crimea. It is about 19 kilometres long and includes separate road and rail sections.</p>
+          <div class="tbl"><table>
+<caption>Reported facts and what is unclear</caption>
+<thead><tr><th scope="col">Item</th><th scope="col">Reported by Russia</th><th scope="col">Status in source</th></tr></thead>
+<tbody><tr><td>Bridge strike</td><td>Ukraine struck bridge to Crimea</td><td>Claimed by Russia</td></tr><tr><td>Train services</td><td>Temporarily suspended</td><td>Stated by transport ministry</td></tr><tr><td>Damage extent</td><td>Not given</td><td>Unclear</td></tr><tr><td>Ukraine response</td><td>Not given</td><td>Not confirmed</td></tr></tbody>
+</table></div>
+        </section>
+
+        <section class="sec s2" id="a-s2" tabindex="-1">
+          <h2><span class="n">03</span>What the report does not confirm</h2>
+          <p>The source does not say when the strike took place. It does not give the date or time of the incident.</p>
+          <p>The source does not describe the type of weapon used. It does not say whether the bridge was hit by a missile, drone or other means, or how long train services remained suspended.</p>
+          <p>The report does not give casualty figures or damage details. It does not say if any trains were on the bridge at the time. No independent verification of the strike is provided in the source.</p>
+          <figure class="diag">
+<svg viewBox="0 0 640 200" role="img" aria-label="Schematic: the Kerch Strait bridge links mainland Russia to Crimea across the Kerch Strait. The bridge is about 19 kilometres long and carries road and rail traffic.">
+  <path d="M0 44C66 22 132 32 182 58c32 17 32 66 0 84-52 28-116 34-182 22Z" fill="var(--accent-soft)" stroke="var(--line-2)"/>
+  <path d="M640 36c-60-8-122 8-172 30-30 14-30 60 0 78 52 26 112 34 172 22Z" fill="var(--accent-soft)" stroke="var(--line-2)"/>
+  <g fill="none" stroke="var(--line-2)" stroke-width="1.5" stroke-linecap="round">
+    <path d="M244 126q10-7 20 0t20 0 20 0 20 0 20 0 20 0 20 0"/>
+    <path d="M258 138q10-7 20 0t20 0 20 0 20 0 20 0 20 0"/>
+  </g>
+  <path d="M182 98h272" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+  <g stroke="var(--accent)" stroke-width="2" stroke-linecap="round"><path d="M250 93v10M318 93v10M386 93v10"/></g>
+  <circle cx="182" cy="98" r="5" fill="var(--accent)"/><circle cx="454" cy="98" r="5" fill="var(--accent)"/>
+  <g font-family="inherit" text-anchor="middle">
+    <text x="318" y="76" font-size="13" font-weight="600" fill="var(--ink)">Kerch Strait bridge</text>
+    <text x="318" y="122" font-size="12" fill="var(--muted)">~19 km &#183; road + rail &#183; opened 2018</text>
+    <text x="90" y="96" font-size="13" font-weight="600" fill="var(--ink)">Mainland Russia</text>
+    <text x="90" y="113" font-size="12" fill="var(--muted)">Taman Peninsula</text>
+    <text x="552" y="96" font-size="13" font-weight="600" fill="var(--ink)">Crimea</text>
+    <text x="552" y="113" font-size="12" fill="var(--muted)">Kerch Peninsula</text>
+  </g>
+</svg>
+<figcaption>Schematic of the Kerch Strait link. The bridge opened in 2018 and carries road and rail traffic.</figcaption>
+</figure>
+        </section>
+
+        <section class="sec s3" id="a-s3" tabindex="-1">
+          <h2><span class="n">04</span>Why this matters</h2>
+          <p>The bridge links Russia to Crimea. Crimea is a region at the centre of the conflict between Russia and Ukraine. Disruption to rail links can affect movement of goods and people between Russia and Crimea.</p>
+          <p>The rail connection carries goods such as construction materials, food and fuel, as well as passengers travelling between mainland Russia and Crimea. A prolonged suspension could raise costs and delay deliveries for businesses and residents on both sides.</p>
+          <aside class="impact" aria-label="What this means for you">
+            <h3>What this means for you</h3>
+            <p>People using rail services between Russia and Crimea may face temporary suspension of train services. Check official transport pages for updates on service status.</p>
+            <a class="cta" href="#" data-demo-link>Check rail service status <svg class="ico" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </aside>
+        </section>
+
+        <section class="sec s4" id="a-faq" tabindex="-1">
+          <h2><span class="n">05</span>Frequently Asked Questions</h2>
+          <div class="faqs"><details class="faq"><summary>What did Russia say about the bridge to Crimea?</summary><p>Russia says Ukraine struck a bridge linking Russia to Crimea. Russia’s transport ministry said train services were temporarily suspended. The extent of the damage is unclear.</p></details>
+<details class="faq"><summary>Has Ukraine confirmed the strike?</summary><p>Ukraine has not confirmed the strike in the supplied source. The report attributes the claim to Russia only.</p></details>
+<details class="faq"><summary>What is unclear about the incident?</summary><p>The source does not say when the strike took place, what weapon was used, how long services were suspended, or the extent of the damage.</p></details></div>
+        </section>
+
+        <footer class="postfoot">
+  <p class="credit">Photo: Ministry of Culture and Information Policy of Ukraine / Wikimedia Commons (CC BY 4.0)</p>
+  <p class="disclaimer">Follow instructions from local authorities and official helplines.</p>
+  <p class="sources">Sources: <a href="https://www.bbc.co.uk/news/articles/cvglrr7804rro" rel="noopener nofollow" target="_blank">BBC World</a></p>
+</footer>
+      </div>
+      <aside class="rail" aria-label="In this story, related posts and UPSC practice">
+<nav class="toc" aria-labelledby="a-toc-h">
+  <div class="toc__head">
+    <h2 class="toc__title" id="a-toc-h">In this story</h2>
+    <span class="toc__count" aria-hidden="true"><span class="toc__now">00</span> / 05</span>
+  </div>
+  <div class="toc__bar" aria-hidden="true"><span class="toc__fill"></span></div>
+  <ol class="toc__list">
+    <li><a class="toc__link" href="#a-take">Key Takeaways</a></li>
+    <li><a class="toc__link" href="#a-s1">What Russia says happened</a></li>
+    <li><a class="toc__link" href="#a-s2">What the report does not confirm</a></li>
+    <li><a class="toc__link" href="#a-s3">Why this matters</a></li>
+    <li><a class="toc__link" href="#a-faq">Frequently Asked Questions</a></li>
+  </ol>
+</nav>
+<section class="rel" aria-labelledby="a-rel-h">
+  <h2 class="rel__h" id="a-rel-h">Related posts</h2>
+  <div class="rel__list">
+    <article class="rel-card">
+      <a class="rel-card__link" href="#" data-demo-link>
+        <img class="rel-card__img" src="assets/rel-mangione.webp" alt="" width="768" height="480" loading="lazy" decoding="async">
+        <span class="rel-card__body">
+          <span class="rel-card__top"><span class="rel-card__cat">Geopolitics &amp; Conflict</span><span class="rel-card__sep" aria-hidden="true">&#183;</span><time class="rel-card__date" datetime="2026-12-19">19 Dec 2026</time></span>
+          <span class="rel-card__title">Luigi Mangione gets over 35 years for killing healthcare CEO</span>
+          <span class="rel-card__ex">Sentenced to more than 35 years in prison for the targeted killing of healthcare CEO Brian Thompson.</span>
+        </span>
+      </a>
+    </article>
+    <article class="rel-card">
+      <a class="rel-card__link" href="#" data-demo-link>
+        <img class="rel-card__img" src="assets/rel-mudslide.webp" alt="" width="768" height="480" loading="lazy" decoding="async">
+        <span class="rel-card__body">
+          <span class="rel-card__top"><span class="rel-card__cat">Climate &amp; Science</span><span class="rel-card__sep" aria-hidden="true">&#183;</span><time class="rel-card__date" datetime="2026-12-19">19 Dec 2026</time></span>
+          <span class="rel-card__title">Mudslide kills at least 21 in Peru’s Andes</span>
+          <span class="rel-card__ex">At least 21 people died after a mudslide buried houses in Peru’s Andes, driven by heavy rain linked to El Niño.</span>
+        </span>
+      </a>
+    </article>
+    <article class="rel-card">
+      <a class="rel-card__link" href="#" data-demo-link>
+        <img class="rel-card__img" src="assets/rel-grammys.webp" alt="" width="768" height="480" loading="lazy" decoding="async">
+        <span class="rel-card__body">
+          <span class="rel-card__top"><span class="rel-card__cat">Entertainment</span><span class="rel-card__sep" aria-hidden="true">&#183;</span><time class="rel-card__date" datetime="2026-12-20">20 Dec 2026</time></span>
+          <span class="rel-card__title">Sara Bareilles’ Good Grief earns three Grammy nominations after a year of loss</span>
+          <span class="rel-card__ex">Her seventh album is up for three Grammys, born from a period of personal loss.</span>
+        </span>
+      </a>
+    </article>
+  </div>
+</section>
+<section class="upsc-card" aria-labelledby="a-upsc-h">
+  <header class="upsc-card__head">
+    <h2 id="a-upsc-h">For UPSC</h2>
+    <p class="upsc-card__sub">Tap a point to practise 3 MCQs and one Mains question.</p>
+  </header>
+  <ol class="upsc-pts">
+    <li><button type="button" class="bit-btn" data-bit="0" aria-haspopup="dialog"><span class="bit-n" aria-hidden="true">1</span><span class="bit-t">Crimea Bridge: Russia-Ukraine transport link</span><span class="bit-tag">GS2</span></button></li>
+    <li><button type="button" class="bit-btn" data-bit="1" aria-haspopup="dialog"><span class="bit-n" aria-hidden="true">2</span><span class="bit-t">Attribution in conflict reporting</span><span class="bit-tag">GS2</span></button></li>
+    <li><button type="button" class="bit-btn" data-bit="2" aria-haspopup="dialog"><span class="bit-n" aria-hidden="true">3</span><span class="bit-t">Crimea: geography and dispute</span><span class="bit-tag">GS1</span></button></li>
+    <li><button type="button" class="bit-btn" data-bit="3" aria-haspopup="dialog"><span class="bit-n" aria-hidden="true">4</span><span class="bit-t">Rail suspension and goods movement</span><span class="bit-tag">GS3</span></button></li>
+    <li><button type="button" class="bit-btn" data-bit="4" aria-haspopup="dialog"><span class="bit-n" aria-hidden="true">5</span><span class="bit-t">Confirmed versus claimed facts in conflict news</span><span class="bit-tag">GS4</span></button></li>
+  </ol>
+</section>
+</aside>
+    </div>
+  </div>
+</article>
+<footer class="site-foot"><div><span>SaralHelp &#183; post template mock</span><span>Sample content, not for publication.</span></div></footer>
+  </div>
+</section>
+
+<section class="panel" id="panel-b" role="tabpanel" aria-labelledby="tab-b" hidden>
+  <div class="cap">
+    <div><h2><span class="n">02</span>Briefing Desk</h2><p>Hero photograph first, then a centred sans headline on the news-page column. Below it two columns with a study rail: the story reads left in Segoe UI, while three related posts, the Fluent “For UPSC” card, the impact card and section links sit on the right. On phones the rail unthreads into the story flow.</p></div>
+    <span class="tag">Mock &#183; sample content</span>
+  </div>
+  <div class="mock b">
+<header class="site">
+  <div class="site__in">
+    <a class="site__brand" href="#"><img src="assets/logo/site-mark-64.png" alt="" width="26" height="26">SaralHelp</a>
+    <nav class="site__nav" aria-label="Sections (mock)"><a href="#" aria-current="page">News</a><a href="#">Local</a><a href="#">Finance</a><a href="#">Schemes</a><a href="#">Education</a><a href="#">Travel</a></nav>
+    <span class="site__pill">Sample page</span>
+  </div>
+</header>
+<article class="b">
+  <div class="wrap">
+    <figure class="hero"><img src="assets/mock-hero-ukraine-bridge.webp" alt="The Kerch Strait bridge crossing the water, seen from a grassy headland under an overcast sky" width="1280" height="720" decoding="async" fetchpriority="high"></figure>
+    <header class="head">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="#">Home</a><span aria-hidden="true">/</span><a href="#">News</a><span aria-hidden="true">/</span><span aria-current="page">Geopolitics &amp; Conflict</span></nav>
+      <h1>Ukraine strikes Russian bridge to Crimea, Russia says</h1>
+      <div class="byline">
+        <time datetime="2026-12-19T23:23:54+05:30">19 Dec 2026, 23:23 IST</time><span aria-hidden="true">&#183;</span>
+        <a class="cat" href="#">Geopolitics &amp; Conflict</a><span aria-hidden="true">&#183;</span>
+        <span>SaralHelp News Bureau</span>
+      </div>
+    </header>
+    <div class="grid">
+      <div class="main">
+        <div class="answer">
+          <span class="answer__label">The short answer</span>
+          <p class="lead">Russia says Ukraine struck a bridge linking Russia to Crimea. Russia’s transport ministry said train services were temporarily suspended. The extent of the damage is unclear. Ukraine has not confirmed the strike in the supplied source. The report does not name the bridge, give its location, date, time, weapon used, casualty figures, or duration of suspension.</p>
+        </div>
+
+        <section class="take" aria-labelledby="b-take-h">
+          <h2 id="b-take-h">Key takeaways</h2>
+          <ul><li>Russia says Ukraine struck a bridge to Crimea.</li><li>Russia’s transport ministry said train services were temporarily suspended.</li><li>The extent of the damage is unclear.</li></ul>
+        </section>
+
+        <section class="sec s1">
+          <h2 id="b-s1">What Russia says happened</h2>
+          <p>Russia says Ukraine struck a bridge linking Russia to Crimea. Russia’s transport ministry said train services were temporarily suspended. The extent of the damage is unclear.</p>
+          <p>The bridge connects mainland Russia to Crimea across the Kerch Strait. It carries both road and rail traffic between the two territories. Rail services are used to move passengers and goods across the bridge.</p>
+          <p>The transport ministry statement focused only on train services. It did not say whether road traffic was affected. No timeline was given for repairs or inspection.</p>
+          <p>The Kerch Strait bridge opened in 2018 and links the Taman Peninsula in Russia to the Kerch Peninsula in Crimea. It is about 19 kilometres long and includes separate road and rail sections.</p>
+          <div class="tbl"><table>
+<caption>Reported facts and what is unclear</caption>
+<thead><tr><th scope="col">Item</th><th scope="col">Reported by Russia</th><th scope="col">Status in source</th></tr></thead>
+<tbody><tr><td>Bridge strike</td><td>Ukraine struck bridge to Crimea</td><td>Claimed by Russia</td></tr><tr><td>Train services</td><td>Temporarily suspended</td><td>Stated by transport ministry</td></tr><tr><td>Damage extent</td><td>Not given</td><td>Unclear</td></tr><tr><td>Ukraine response</td><td>Not given</td><td>Not confirmed</td></tr></tbody>
+</table></div>
+        </section>
+
+        <section class="sec s2">
+          <h2 id="b-s2">What the report does not confirm</h2>
+          <p>The source does not say when the strike took place. It does not give the date or time of the incident.</p>
+          <p>The source does not describe the type of weapon used. It does not say whether the bridge was hit by a missile, drone or other means, or how long train services remained suspended.</p>
+          <p>The report does not give casualty figures or damage details. It does not say if any trains were on the bridge at the time. No independent verification of the strike is provided in the source.</p>
+          <figure class="diag">
+<svg viewBox="0 0 640 200" role="img" aria-label="Schematic: the Kerch Strait bridge links mainland Russia to Crimea across the Kerch Strait. The bridge is about 19 kilometres long and carries road and rail traffic.">
+  <path d="M0 44C66 22 132 32 182 58c32 17 32 66 0 84-52 28-116 34-182 22Z" fill="var(--accent-soft)" stroke="var(--line-2)"/>
+  <path d="M640 36c-60-8-122 8-172 30-30 14-30 60 0 78 52 26 112 34 172 22Z" fill="var(--accent-soft)" stroke="var(--line-2)"/>
+  <g fill="none" stroke="var(--line-2)" stroke-width="1.5" stroke-linecap="round">
+    <path d="M244 126q10-7 20 0t20 0 20 0 20 0 20 0 20 0 20 0"/>
+    <path d="M258 138q10-7 20 0t20 0 20 0 20 0 20 0 20 0"/>
+  </g>
+  <path d="M182 98h272" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+  <g stroke="var(--accent)" stroke-width="2" stroke-linecap="round"><path d="M250 93v10M318 93v10M386 93v10"/></g>
+  <circle cx="182" cy="98" r="5" fill="var(--accent)"/><circle cx="454" cy="98" r="5" fill="var(--accent)"/>
+  <g font-family="inherit" text-anchor="middle">
+    <text x="318" y="76" font-size="13" font-weight="600" fill="var(--ink)">Kerch Strait bridge</text>
+    <text x="318" y="122" font-size="12" fill="var(--muted)">~19 km &#183; road + rail &#183; opened 2018</text>
+    <text x="90" y="96" font-size="13" font-weight="600" fill="var(--ink)">Mainland Russia</text>
+    <text x="90" y="113" font-size="12" fill="var(--muted)">Taman Peninsula</text>
+    <text x="552" y="96" font-size="13" font-weight="600" fill="var(--ink)">Crimea</text>
+    <text x="552" y="113" font-size="12" fill="var(--muted)">Kerch Peninsula</text>
+  </g>
+</svg>
+<figcaption>Schematic of the Kerch Strait link. The bridge opened in 2018 and carries road and rail traffic.</figcaption>
+</figure>
+        </section>
+
+        <section class="sec s3">
+          <h2 id="b-s3">Why this matters</h2>
+          <p>The bridge links Russia to Crimea. Crimea is a region at the centre of the conflict between Russia and Ukraine. Disruption to rail links can affect movement of goods and people between Russia and Crimea.</p>
+          <p>The rail connection carries goods such as construction materials, food and fuel, as well as passengers travelling between mainland Russia and Crimea. A prolonged suspension could raise costs and delay deliveries for businesses and residents on both sides.</p>
+        </section>
+
+        <section class="sec s4">
+          <h2 id="b-s4">Frequently Asked Questions</h2>
+          <div class="faqs"><details class="faq"><summary>What did Russia say about the bridge to Crimea?</summary><p>Russia says Ukraine struck a bridge linking Russia to Crimea. Russia’s transport ministry said train services were temporarily suspended. The extent of the damage is unclear.</p></details>
+<details class="faq"><summary>Has Ukraine confirmed the strike?</summary><p>Ukraine has not confirmed the strike in the supplied source. The report attributes the claim to Russia only.</p></details>
+<details class="faq"><summary>What is unclear about the incident?</summary><p>The source does not say when the strike took place, what weapon was used, how long services were suspended, or the extent of the damage.</p></details></div>
+        </section>
+
+        <footer class="meta">
+  <p class="credit">Photo: Ministry of Culture and Information Policy of Ukraine / Wikimedia Commons (CC BY 4.0)</p>
+  <p class="disclaimer">Follow instructions from local authorities and official helplines.</p>
+  <p class="sources">Sources: <a href="https://www.bbc.co.uk/news/articles/cvglrr7804rro" rel="noopener nofollow" target="_blank">BBC World</a></p>
+</footer>
+      </div>
+
+      <aside class="rail" aria-label="In this story, related posts and UPSC practice">
+<nav class="toc" aria-labelledby="b-toc-h">
+  <div class="toc__head">
+    <h2 class="toc__title" id="b-toc-h">In this story</h2>
+    <span class="toc__count" aria-hidden="true"><span class="toc__now">00</span> / 05</span>
+  </div>
+  <div class="toc__bar" aria-hidden="true"><span class="toc__fill"></span></div>
+  <ol class="toc__list">
+    <li><a class="toc__link" href="#b-take-h">Key takeaways</a></li>
+    <li><a class="toc__link" href="#b-s1">What Russia says happened</a></li>
+    <li><a class="toc__link" href="#b-s2">What the report does not confirm</a></li>
+    <li><a class="toc__link" href="#b-s3">Why this matters</a></li>
+    <li><a class="toc__link" href="#b-s4">Frequently Asked Questions</a></li>
+  </ol>
+</nav>
+<section class="rel" aria-labelledby="b-rel-h">
+  <h2 class="rel__h" id="b-rel-h">Related posts</h2>
+  <div class="rel__list">
+    <article class="rel-card">
+      <a class="rel-card__link" href="#" data-demo-link>
+        <img class="rel-card__img" src="assets/rel-mangione.webp" alt="" width="768" height="480" loading="lazy" decoding="async">
+        <span class="rel-card__body">
+          <span class="rel-card__top"><span class="rel-card__cat">Geopolitics &amp; Conflict</span><span class="rel-card__sep" aria-hidden="true">&#183;</span><time class="rel-card__date" datetime="2026-12-19">19 Dec 2026</time></span>
+          <span class="rel-card__title">Luigi Mangione gets over 35 years for killing healthcare CEO</span>
+          <span class="rel-card__ex">Sentenced to more than 35 years in prison for the targeted killing of healthcare CEO Brian Thompson.</span>
+        </span>
+      </a>
+    </article>
+    <article class="rel-card">
+      <a class="rel-card__link" href="#" data-demo-link>
+        <img class="rel-card__img" src="assets/rel-mudslide.webp" alt="" width="768" height="480" loading="lazy" decoding="async">
+        <span class="rel-card__body">
+          <span class="rel-card__top"><span class="rel-card__cat">Climate &amp; Science</span><span class="rel-card__sep" aria-hidden="true">&#183;</span><time class="rel-card__date" datetime="2026-12-19">19 Dec 2026</time></span>
+          <span class="rel-card__title">Mudslide kills at least 21 in Peru’s Andes</span>
+          <span class="rel-card__ex">At least 21 people died after a mudslide buried houses in Peru’s Andes, driven by heavy rain linked to El Niño.</span>
+        </span>
+      </a>
+    </article>
+    <article class="rel-card">
+      <a class="rel-card__link" href="#" data-demo-link>
+        <img class="rel-card__img" src="assets/rel-grammys.webp" alt="" width="768" height="480" loading="lazy" decoding="async">
+        <span class="rel-card__body">
+          <span class="rel-card__top"><span class="rel-card__cat">Entertainment</span><span class="rel-card__sep" aria-hidden="true">&#183;</span><time class="rel-card__date" datetime="2026-12-20">20 Dec 2026</time></span>
+          <span class="rel-card__title">Sara Bareilles’ Good Grief earns three Grammy nominations after a year of loss</span>
+          <span class="rel-card__ex">Her seventh album is up for three Grammys, born from a period of personal loss.</span>
+        </span>
+      </a>
+    </article>
+  </div>
+</section>
+<section class="upsc-card" aria-labelledby="b-upsc-h">
+  <header class="upsc-card__head">
+    <h2 id="b-upsc-h">For UPSC</h2>
+    <p class="upsc-card__sub">Tap a point to practise 3 MCQs and one Mains question.</p>
+  </header>
+  <ol class="upsc-pts">
+    <li><button type="button" class="bit-btn" data-bit="0" aria-haspopup="dialog"><span class="bit-n" aria-hidden="true">1</span><span class="bit-t">Crimea Bridge: Russia-Ukraine transport link</span><span class="bit-tag">GS2</span></button></li>
+    <li><button type="button" class="bit-btn" data-bit="1" aria-haspopup="dialog"><span class="bit-n" aria-hidden="true">2</span><span class="bit-t">Attribution in conflict reporting</span><span class="bit-tag">GS2</span></button></li>
+    <li><button type="button" class="bit-btn" data-bit="2" aria-haspopup="dialog"><span class="bit-n" aria-hidden="true">3</span><span class="bit-t">Crimea: geography and dispute</span><span class="bit-tag">GS1</span></button></li>
+    <li><button type="button" class="bit-btn" data-bit="3" aria-haspopup="dialog"><span class="bit-n" aria-hidden="true">4</span><span class="bit-t">Rail suspension and goods movement</span><span class="bit-tag">GS3</span></button></li>
+    <li><button type="button" class="bit-btn" data-bit="4" aria-haspopup="dialog"><span class="bit-n" aria-hidden="true">5</span><span class="bit-t">Confirmed versus claimed facts in conflict news</span><span class="bit-tag">GS4</span></button></li>
+  </ol>
+</section>
+<section class="card impact" aria-labelledby="b-impact-h">
+        <h3 id="b-impact-h">What this means for you</h3>
+        <p>People using rail services between Russia and Crimea may face temporary suspension of train services. Check official transport pages for updates on service status.</p>
+        <a class="cta" href="#" data-demo-link>Check rail service status <svg class="ico" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </section>
+</aside>
+    </div>
+  </div>
+</article>
+<footer class="site-foot"><div><span>SaralHelp &#183; post template mock</span><span>Sample content, not for publication.</span></div></footer>
+  </div>
+</section>
+
+<section class="panel" id="panel-c" role="tabpanel" aria-labelledby="tab-c" hidden>
+  <div class="cap">
+    <div><h2><span class="n">03</span>Cover Feature</h2><p>Magazine cover: the hero plate leads full width, then the display serif headline is centred beneath it. A centred serif deck carries the short answer, a drop cap opens the story and the brief runs as three numbered columns beside a right rail of related posts and the Fluent “For UPSC” card.</p></div>
+    <span class="tag">Mock &#183; sample content</span>
+  </div>
+  <div class="mock c">
+<header class="site">
+  <div class="site__in">
+    <a class="site__brand" href="#"><img src="assets/logo/site-mark-64.png" alt="" width="26" height="26">SaralHelp</a>
+    <nav class="site__nav" aria-label="Sections (mock)"><a href="#" aria-current="page">News</a><a href="#">Local</a><a href="#">Finance</a><a href="#">Schemes</a><a href="#">Education</a><a href="#">Travel</a></nav>
+    <span class="site__pill">Sample page</span>
+  </div>
+</header>
+<article class="c">
+  <div class="wrap">
+    <figure class="cover"><img src="assets/mock-hero-ukraine-bridge.webp" alt="The Kerch Strait bridge crossing the water, seen from a grassy headland under an overcast sky" width="1280" height="720" decoding="async" fetchpriority="high"></figure>
+    <header class="head">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="#">Home</a><span aria-hidden="true">/</span><a href="#">News</a><span aria-hidden="true">/</span><span aria-current="page">Geopolitics &amp; Conflict</span></nav>
+      <span class="kicker">News brief &#183; Geopolitics &amp; Conflict</span>
+      <h1>Ukraine strikes Russian bridge to Crimea, Russia says</h1>
+      <div class="head__meta">
+        <time datetime="2026-12-19T23:23:54+05:30">19 Dec 2026, 23:23 IST</time>
+        <span aria-hidden="true">&#183;</span>
+        <span>SaralHelp News Bureau</span>
+      </div>
+    </header>
+    <div class="layout">
+      <div class="col">
+        <p class="standfirst"><span class="label">The short answer</span>Russia says Ukraine struck a bridge linking Russia to Crimea. Russia’s transport ministry said train services were temporarily suspended. The extent of the damage is unclear. Ukraine has not confirmed the strike in the supplied source. The report does not name the bridge, give its location, date, time, weapon used, casualty figures, or duration of suspension.</p>
+
+        <section class="take" aria-labelledby="c-brief-h">
+          <h2 id="c-brief-h">The brief</h2>
+          <ol><li><span class="num" aria-hidden="true">01</span><p>Russia says Ukraine struck a bridge to Crimea.</p></li><li><span class="num" aria-hidden="true">02</span><p>Russia’s transport ministry said train services were temporarily suspended.</p></li><li><span class="num" aria-hidden="true">03</span><p>The extent of the damage is unclear.</p></li></ol>
+        </section>
+
+        <section class="sec s1">
+          <h2 id="c-s1">What Russia says happened</h2>
+          <p>Russia says Ukraine struck a bridge linking Russia to Crimea. Russia’s transport ministry said train services were temporarily suspended. The extent of the damage is unclear.</p>
+          <p>The bridge connects mainland Russia to Crimea across the Kerch Strait. It carries both road and rail traffic between the two territories. Rail services are used to move passengers and goods across the bridge.</p>
+          <p>The transport ministry statement focused only on train services. It did not say whether road traffic was affected. No timeline was given for repairs or inspection.</p>
+          <p>The Kerch Strait bridge opened in 2018 and links the Taman Peninsula in Russia to the Kerch Peninsula in Crimea. It is about 19 kilometres long and includes separate road and rail sections.</p>
+          <div class="tbl"><table>
+<caption>Reported facts and what is unclear</caption>
+<thead><tr><th scope="col">Item</th><th scope="col">Reported by Russia</th><th scope="col">Status in source</th></tr></thead>
+<tbody><tr><td>Bridge strike</td><td>Ukraine struck bridge to Crimea</td><td>Claimed by Russia</td></tr><tr><td>Train services</td><td>Temporarily suspended</td><td>Stated by transport ministry</td></tr><tr><td>Damage extent</td><td>Not given</td><td>Unclear</td></tr><tr><td>Ukraine response</td><td>Not given</td><td>Not confirmed</td></tr></tbody>
+</table></div>
+        </section>
+
+        <section class="sec s2">
+          <h2 id="c-s2">What the report does not confirm</h2>
+          <p>The source does not say when the strike took place. It does not give the date or time of the incident.</p>
+          <p>The source does not describe the type of weapon used. It does not say whether the bridge was hit by a missile, drone or other means, or how long train services remained suspended.</p>
+          <p>The report does not give casualty figures or damage details. It does not say if any trains were on the bridge at the time. No independent verification of the strike is provided in the source.</p>
+          <figure class="diag">
+<svg viewBox="0 0 640 200" role="img" aria-label="Schematic: the Kerch Strait bridge links mainland Russia to Crimea across the Kerch Strait. The bridge is about 19 kilometres long and carries road and rail traffic.">
+  <path d="M0 44C66 22 132 32 182 58c32 17 32 66 0 84-52 28-116 34-182 22Z" fill="var(--accent-soft)" stroke="var(--line-2)"/>
+  <path d="M640 36c-60-8-122 8-172 30-30 14-30 60 0 78 52 26 112 34 172 22Z" fill="var(--accent-soft)" stroke="var(--line-2)"/>
+  <g fill="none" stroke="var(--line-2)" stroke-width="1.5" stroke-linecap="round">
+    <path d="M244 126q10-7 20 0t20 0 20 0 20 0 20 0 20 0 20 0"/>
+    <path d="M258 138q10-7 20 0t20 0 20 0 20 0 20 0 20 0"/>
+  </g>
+  <path d="M182 98h272" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+  <g stroke="var(--accent)" stroke-width="2" stroke-linecap="round"><path d="M250 93v10M318 93v10M386 93v10"/></g>
+  <circle cx="182" cy="98" r="5" fill="var(--accent)"/><circle cx="454" cy="98" r="5" fill="var(--accent)"/>
+  <g font-family="inherit" text-anchor="middle">
+    <text x="318" y="76" font-size="13" font-weight="600" fill="var(--ink)">Kerch Strait bridge</text>
+    <text x="318" y="122" font-size="12" fill="var(--muted)">~19 km &#183; road + rail &#183; opened 2018</text>
+    <text x="90" y="96" font-size="13" font-weight="600" fill="var(--ink)">Mainland Russia</text>
+    <text x="90" y="113" font-size="12" fill="var(--muted)">Taman Peninsula</text>
+    <text x="552" y="96" font-size="13" font-weight="600" fill="var(--ink)">Crimea</text>
+    <text x="552" y="113" font-size="12" fill="var(--muted)">Kerch Peninsula</text>
+  </g>
+</svg>
+<figcaption>Schematic of the Kerch Strait link. The bridge opened in 2018 and carries road and rail traffic.</figcaption>
+</figure>
+        </section>
+
+        <section class="sec s3">
+          <h2 id="c-s3">Why this matters</h2>
+          <p>The bridge links Russia to Crimea. Crimea is a region at the centre of the conflict between Russia and Ukraine. Disruption to rail links can affect movement of goods and people between Russia and Crimea.</p>
+          <p>The rail connection carries goods such as construction materials, food and fuel, as well as passengers travelling between mainland Russia and Crimea. A prolonged suspension could raise costs and delay deliveries for businesses and residents on both sides.</p>
+          <aside class="impact" aria-label="What this means for you">
+            <h3>What this means for you</h3>
+            <p>People using rail services between Russia and Crimea may face temporary suspension of train services. Check official transport pages for updates on service status.</p>
+            <a class="cta" href="#" data-demo-link>Check rail service status <svg class="ico" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </aside>
+        </section>
+
+        <section class="sec s4">
+          <h2 id="c-s4">Frequently Asked Questions</h2>
+          <div class="faqs"><details class="faq"><summary>What did Russia say about the bridge to Crimea?</summary><p>Russia says Ukraine struck a bridge linking Russia to Crimea. Russia’s transport ministry said train services were temporarily suspended. The extent of the damage is unclear.</p></details>
+<details class="faq"><summary>Has Ukraine confirmed the strike?</summary><p>Ukraine has not confirmed the strike in the supplied source. The report attributes the claim to Russia only.</p></details>
+<details class="faq"><summary>What is unclear about the incident?</summary><p>The source does not say when the strike took place, what weapon was used, how long services were suspended, or the extent of the damage.</p></details></div>
+        </section>
+
+        <footer class="meta">
+  <p class="credit">Photo: Ministry of Culture and Information Policy of Ukraine / Wikimedia Commons (CC BY 4.0)</p>
+  <p class="disclaimer">Follow instructions from local authorities and official helplines.</p>
+  <p class="sources">Sources: <a href="https://www.bbc.co.uk/news/articles/cvglrr7804rro" rel="noopener nofollow" target="_blank">BBC World</a></p>
+</footer>
+      </div>
+      <aside class="rail" aria-label="In this story, related posts and UPSC practice">
+<nav class="toc" aria-labelledby="c-toc-h">
+  <div class="toc__head">
+    <h2 class="toc__title" id="c-toc-h">In this story</h2>
+    <span class="toc__count" aria-hidden="true"><span class="toc__now">00</span> / 05</span>
+  </div>
+  <div class="toc__bar" aria-hidden="true"><span class="toc__fill"></span></div>
+  <ol class="toc__list">
+    <li><a class="toc__link" href="#c-brief-h">The brief</a></li>
+    <li><a class="toc__link" href="#c-s1">What Russia says happened</a></li>
+    <li><a class="toc__link" href="#c-s2">What the report does not confirm</a></li>
+    <li><a class="toc__link" href="#c-s3">Why this matters</a></li>
+    <li><a class="toc__link" href="#c-s4">Frequently Asked Questions</a></li>
+  </ol>
+</nav>
+<section class="rel" aria-labelledby="c-rel-h">
+  <h2 class="rel__h" id="c-rel-h">Related posts</h2>
+  <div class="rel__list">
+    <article class="rel-card">
+      <a class="rel-card__link" href="#" data-demo-link>
+        <img class="rel-card__img" src="assets/rel-mangione.webp" alt="" width="768" height="480" loading="lazy" decoding="async">
+        <span class="rel-card__body">
+          <span class="rel-card__top"><span class="rel-card__cat">Geopolitics &amp; Conflict</span><span class="rel-card__sep" aria-hidden="true">&#183;</span><time class="rel-card__date" datetime="2026-12-19">19 Dec 2026</time></span>
+          <span class="rel-card__title">Luigi Mangione gets over 35 years for killing healthcare CEO</span>
+          <span class="rel-card__ex">Sentenced to more than 35 years in prison for the targeted killing of healthcare CEO Brian Thompson.</span>
+        </span>
+      </a>
+    </article>
+    <article class="rel-card">
+      <a class="rel-card__link" href="#" data-demo-link>
+        <img class="rel-card__img" src="assets/rel-mudslide.webp" alt="" width="768" height="480" loading="lazy" decoding="async">
+        <span class="rel-card__body">
+          <span class="rel-card__top"><span class="rel-card__cat">Climate &amp; Science</span><span class="rel-card__sep" aria-hidden="true">&#183;</span><time class="rel-card__date" datetime="2026-12-19">19 Dec 2026</time></span>
+          <span class="rel-card__title">Mudslide kills at least 21 in Peru’s Andes</span>
+          <span class="rel-card__ex">At least 21 people died after a mudslide buried houses in Peru’s Andes, driven by heavy rain linked to El Niño.</span>
+        </span>
+      </a>
+    </article>
+    <article class="rel-card">
+      <a class="rel-card__link" href="#" data-demo-link>
+        <img class="rel-card__img" src="assets/rel-grammys.webp" alt="" width="768" height="480" loading="lazy" decoding="async">
+        <span class="rel-card__body">
+          <span class="rel-card__top"><span class="rel-card__cat">Entertainment</span><span class="rel-card__sep" aria-hidden="true">&#183;</span><time class="rel-card__date" datetime="2026-12-20">20 Dec 2026</time></span>
+          <span class="rel-card__title">Sara Bareilles’ Good Grief earns three Grammy nominations after a year of loss</span>
+          <span class="rel-card__ex">Her seventh album is up for three Grammys, born from a period of personal loss.</span>
+        </span>
+      </a>
+    </article>
+  </div>
+</section>
+<section class="upsc-card" aria-labelledby="c-upsc-h">
+  <header class="upsc-card__head">
+    <h2 id="c-upsc-h">For UPSC</h2>
+    <p class="upsc-card__sub">Tap a point to practise 3 MCQs and one Mains question.</p>
+  </header>
+  <ol class="upsc-pts">
+    <li><button type="button" class="bit-btn" data-bit="0" aria-haspopup="dialog"><span class="bit-n" aria-hidden="true">1</span><span class="bit-t">Crimea Bridge: Russia-Ukraine transport link</span><span class="bit-tag">GS2</span></button></li>
+    <li><button type="button" class="bit-btn" data-bit="1" aria-haspopup="dialog"><span class="bit-n" aria-hidden="true">2</span><span class="bit-t">Attribution in conflict reporting</span><span class="bit-tag">GS2</span></button></li>
+    <li><button type="button" class="bit-btn" data-bit="2" aria-haspopup="dialog"><span class="bit-n" aria-hidden="true">3</span><span class="bit-t">Crimea: geography and dispute</span><span class="bit-tag">GS1</span></button></li>
+    <li><button type="button" class="bit-btn" data-bit="3" aria-haspopup="dialog"><span class="bit-n" aria-hidden="true">4</span><span class="bit-t">Rail suspension and goods movement</span><span class="bit-tag">GS3</span></button></li>
+    <li><button type="button" class="bit-btn" data-bit="4" aria-haspopup="dialog"><span class="bit-n" aria-hidden="true">5</span><span class="bit-t">Confirmed versus claimed facts in conflict news</span><span class="bit-tag">GS4</span></button></li>
+  </ol>
+</section>
+</aside>
+    </div>
+  </div>
+</article>
+<footer class="site-foot"><div><span>SaralHelp &#183; post template mock</span><span>Sample content, not for publication.</span></div></footer>
+  </div>
+</section>
+
+<section class="panel" id="panel-d" role="tabpanel" aria-labelledby="tab-d" hidden>
+  <div class="cap">
+    <div><h2><span class="n">04</span>Fluent Cards</h2><p>Hero photograph first, then a centred headline card with the date, section and desk on one byline row. A bento of Fluent 2 cards follows on a warm paper canvas: the short answer, key takeaways, the story and a study rail with a sticky contents list, related posts, the “For UPSC” card and the impact card, each on its own surface.</p></div>
+    <span class="tag">Mock &#183; sample content</span>
+  </div>
+  <div class="mock d">
+<header class="site">
+  <div class="site__in">
+    <a class="site__brand" href="#"><img src="assets/logo/site-mark-64.png" alt="" width="26" height="26">SaralHelp</a>
+    <nav class="site__nav" aria-label="Sections (mock)"><a href="#" aria-current="page">News</a><a href="#">Local</a><a href="#">Finance</a><a href="#">Schemes</a><a href="#">Education</a><a href="#">Travel</a></nav>
+    <span class="site__pill">Sample page</span>
+  </div>
+</header>
+<article class="d">
+  <div class="wrap">
+    <div class="grid">
+      <figure class="hero"><img src="assets/mock-hero-ukraine-bridge.webp" alt="The Kerch Strait bridge crossing the water, seen from a grassy headland under an overcast sky" width="1280" height="720" decoding="async" fetchpriority="high"></figure>
+
+      <header class="card title">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="#">Home</a><span aria-hidden="true">/</span><a href="#">News</a><span aria-hidden="true">/</span><span aria-current="page">Geopolitics &amp; Conflict</span></nav>
+        <h1>Ukraine strikes Russian bridge to Crimea, Russia says</h1>
+        <div class="byline">
+          <time datetime="2026-12-19T23:23:54+05:30">19 Dec 2026, 23:23 IST</time>
+          <span class="byline__sep" aria-hidden="true">&#183;</span>
+          <span class="byline__sec"><a href="#">News</a> <span class="byline__dot" aria-hidden="true">&#183;</span> Geopolitics &amp; Conflict</span>
+          <span class="byline__sep" aria-hidden="true">&#183;</span>
+          <span class="byline__bureau">SaralHelp News Bureau</span>
+        </div>
+      </header>
+
+      <section class="card answer" aria-labelledby="d-answer-h">
+        <h2 class="card__label" id="d-answer-h">The short answer</h2>
+        <p class="lead">Russia says Ukraine struck a bridge linking Russia to Crimea. Russia’s transport ministry said train services were temporarily suspended. The extent of the damage is unclear. Ukraine has not confirmed the strike in the supplied source. The report does not name the bridge, give its location, date, time, weapon used, casualty figures, or duration of suspension.</p>
+      </section>
+
+      <section class="card take" aria-labelledby="d-take-h">
+        <h2 class="card__label" id="d-take-h">Key takeaways</h2>
+        <ul><li><span>Russia says Ukraine struck a bridge to Crimea.</span></li><li><span>Russia’s transport ministry said train services were temporarily suspended.</span></li><li><span>The extent of the damage is unclear.</span></li></ul>
+      </section>
+
+      <div class="split">
+      <div class="main">
+        <section class="card sec s1">
+          <h2 id="d-s1">What Russia says happened</h2>
+          <p>Russia says Ukraine struck a bridge linking Russia to Crimea. Russia’s transport ministry said train services were temporarily suspended. The extent of the damage is unclear.</p>
+          <p>The bridge connects mainland Russia to Crimea across the Kerch Strait. It carries both road and rail traffic between the two territories. Rail services are used to move passengers and goods across the bridge.</p>
+          <p>The transport ministry statement focused only on train services. It did not say whether road traffic was affected. No timeline was given for repairs or inspection.</p>
+          <p>The Kerch Strait bridge opened in 2018 and links the Taman Peninsula in Russia to the Kerch Peninsula in Crimea. It is about 19 kilometres long and includes separate road and rail sections.</p>
+          <div class="tbl"><table>
+<caption>Reported facts and what is unclear</caption>
+<thead><tr><th scope="col">Item</th><th scope="col">Reported by Russia</th><th scope="col">Status in source</th></tr></thead>
+<tbody><tr><td>Bridge strike</td><td>Ukraine struck bridge to Crimea</td><td>Claimed by Russia</td></tr><tr><td>Train services</td><td>Temporarily suspended</td><td>Stated by transport ministry</td></tr><tr><td>Damage extent</td><td>Not given</td><td>Unclear</td></tr><tr><td>Ukraine response</td><td>Not given</td><td>Not confirmed</td></tr></tbody>
+</table></div>
+        </section>
+        <section class="card sec s2">
+          <h2 id="d-s2">What the report does not confirm</h2>
+          <p>The source does not say when the strike took place. It does not give the date or time of the incident.</p>
+          <p>The source does not describe the type of weapon used. It does not say whether the bridge was hit by a missile, drone or other means, or how long train services remained suspended.</p>
+          <p>The report does not give casualty figures or damage details. It does not say if any trains were on the bridge at the time. No independent verification of the strike is provided in the source.</p>
+          <figure class="diag">
+<svg viewBox="0 0 640 200" role="img" aria-label="Schematic: the Kerch Strait bridge links mainland Russia to Crimea across the Kerch Strait. The bridge is about 19 kilometres long and carries road and rail traffic.">
+  <path d="M0 44C66 22 132 32 182 58c32 17 32 66 0 84-52 28-116 34-182 22Z" fill="var(--accent-soft)" stroke="var(--line-2)"/>
+  <path d="M640 36c-60-8-122 8-172 30-30 14-30 60 0 78 52 26 112 34 172 22Z" fill="var(--accent-soft)" stroke="var(--line-2)"/>
+  <g fill="none" stroke="var(--line-2)" stroke-width="1.5" stroke-linecap="round">
+    <path d="M244 126q10-7 20 0t20 0 20 0 20 0 20 0 20 0 20 0"/>
+    <path d="M258 138q10-7 20 0t20 0 20 0 20 0 20 0 20 0"/>
+  </g>
+  <path d="M182 98h272" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+  <g stroke="var(--accent)" stroke-width="2" stroke-linecap="round"><path d="M250 93v10M318 93v10M386 93v10"/></g>
+  <circle cx="182" cy="98" r="5" fill="var(--accent)"/><circle cx="454" cy="98" r="5" fill="var(--accent)"/>
+  <g font-family="inherit" text-anchor="middle">
+    <text x="318" y="76" font-size="13" font-weight="600" fill="var(--ink)">Kerch Strait bridge</text>
+    <text x="318" y="122" font-size="12" fill="var(--muted)">~19 km &#183; road + rail &#183; opened 2018</text>
+    <text x="90" y="96" font-size="13" font-weight="600" fill="var(--ink)">Mainland Russia</text>
+    <text x="90" y="113" font-size="12" fill="var(--muted)">Taman Peninsula</text>
+    <text x="552" y="96" font-size="13" font-weight="600" fill="var(--ink)">Crimea</text>
+    <text x="552" y="113" font-size="12" fill="var(--muted)">Kerch Peninsula</text>
+  </g>
+</svg>
+<figcaption>Schematic of the Kerch Strait link. The bridge opened in 2018 and carries road and rail traffic.</figcaption>
+</figure>
+        </section>
+        <section class="card sec s3">
+          <h2 id="d-s3">Why this matters</h2>
+          <p>The bridge links Russia to Crimea. Crimea is a region at the centre of the conflict between Russia and Ukraine. Disruption to rail links can affect movement of goods and people between Russia and Crimea.</p>
+          <p>The rail connection carries goods such as construction materials, food and fuel, as well as passengers travelling between mainland Russia and Crimea. A prolonged suspension could raise costs and delay deliveries for businesses and residents on both sides.</p>
+        </section>
+      </div>
+
+      <div class="railwrap">
+        <aside class="rail" aria-label="In this story, related posts and UPSC practice">
+<nav class="toc" aria-labelledby="d-toc-h">
+  <div class="toc__head">
+    <h2 class="toc__title" id="d-toc-h">In this story</h2>
+    <span class="toc__count" aria-hidden="true"><span class="toc__now">00</span> / 05</span>
+  </div>
+  <div class="toc__bar" aria-hidden="true"><span class="toc__fill"></span></div>
+  <ol class="toc__list">
+    <li><a class="toc__link" href="#d-take-h">Key takeaways</a></li>
+    <li><a class="toc__link" href="#d-s1">What Russia says happened</a></li>
+    <li><a class="toc__link" href="#d-s2">What the report does not confirm</a></li>
+    <li><a class="toc__link" href="#d-s3">Why this matters</a></li>
+    <li><a class="toc__link" href="#d-faq-h">Frequently Asked Questions</a></li>
+  </ol>
+</nav>
+<section class="rel" aria-labelledby="d-rel-h">
+  <h2 class="rel__h" id="d-rel-h">Related posts</h2>
+  <div class="rel__list">
+    <article class="rel-card">
+      <a class="rel-card__link" href="#" data-demo-link>
+        <img class="rel-card__img" src="assets/rel-mangione.webp" alt="" width="768" height="480" loading="lazy" decoding="async">
+        <span class="rel-card__body">
+          <span class="rel-card__top"><span class="rel-card__cat">Geopolitics &amp; Conflict</span><span class="rel-card__sep" aria-hidden="true">&#183;</span><time class="rel-card__date" datetime="2026-12-19">19 Dec 2026</time></span>
+          <span class="rel-card__title">Luigi Mangione gets over 35 years for killing healthcare CEO</span>
+          <span class="rel-card__ex">Sentenced to more than 35 years in prison for the targeted killing of healthcare CEO Brian Thompson.</span>
+        </span>
+      </a>
+    </article>
+    <article class="rel-card">
+      <a class="rel-card__link" href="#" data-demo-link>
+        <img class="rel-card__img" src="assets/rel-mudslide.webp" alt="" width="768" height="480" loading="lazy" decoding="async">
+        <span class="rel-card__body">
+          <span class="rel-card__top"><span class="rel-card__cat">Climate &amp; Science</span><span class="rel-card__sep" aria-hidden="true">&#183;</span><time class="rel-card__date" datetime="2026-12-19">19 Dec 2026</time></span>
+          <span class="rel-card__title">Mudslide kills at least 21 in Peru’s Andes</span>
+          <span class="rel-card__ex">At least 21 people died after a mudslide buried houses in Peru’s Andes, driven by heavy rain linked to El Niño.</span>
+        </span>
+      </a>
+    </article>
+    <article class="rel-card">
+      <a class="rel-card__link" href="#" data-demo-link>
+        <img class="rel-card__img" src="assets/rel-grammys.webp" alt="" width="768" height="480" loading="lazy" decoding="async">
+        <span class="rel-card__body">
+          <span class="rel-card__top"><span class="rel-card__cat">Entertainment</span><span class="rel-card__sep" aria-hidden="true">&#183;</span><time class="rel-card__date" datetime="2026-12-20">20 Dec 2026</time></span>
+          <span class="rel-card__title">Sara Bareilles’ Good Grief earns three Grammy nominations after a year of loss</span>
+          <span class="rel-card__ex">Her seventh album is up for three Grammys, born from a period of personal loss.</span>
+        </span>
+      </a>
+    </article>
+  </div>
+</section>
+<section class="upsc-card" aria-labelledby="d-upsc-h">
+  <header class="upsc-card__head">
+    <h2 id="d-upsc-h">For UPSC</h2>
+    <p class="upsc-card__sub">Tap a point to practise 3 MCQs and one Mains question.</p>
+  </header>
+  <ol class="upsc-pts">
+    <li><button type="button" class="bit-btn" data-bit="0" aria-haspopup="dialog"><span class="bit-n" aria-hidden="true">1</span><span class="bit-t">Crimea Bridge: Russia-Ukraine transport link</span><span class="bit-tag">GS2</span></button></li>
+    <li><button type="button" class="bit-btn" data-bit="1" aria-haspopup="dialog"><span class="bit-n" aria-hidden="true">2</span><span class="bit-t">Attribution in conflict reporting</span><span class="bit-tag">GS2</span></button></li>
+    <li><button type="button" class="bit-btn" data-bit="2" aria-haspopup="dialog"><span class="bit-n" aria-hidden="true">3</span><span class="bit-t">Crimea: geography and dispute</span><span class="bit-tag">GS1</span></button></li>
+    <li><button type="button" class="bit-btn" data-bit="3" aria-haspopup="dialog"><span class="bit-n" aria-hidden="true">4</span><span class="bit-t">Rail suspension and goods movement</span><span class="bit-tag">GS3</span></button></li>
+    <li><button type="button" class="bit-btn" data-bit="4" aria-haspopup="dialog"><span class="bit-n" aria-hidden="true">5</span><span class="bit-t">Confirmed versus claimed facts in conflict news</span><span class="bit-tag">GS4</span></button></li>
+  </ol>
+</section>
+<section class="card impact" aria-labelledby="d-impact-h">
+          <h2 class="card__label" id="d-impact-h">What this means for you</h2>
+          <p>People using rail services between Russia and Crimea may face temporary suspension of train services. Check official transport pages for updates on service status.</p>
+          <a class="cta" href="#" data-demo-link>Check rail service status <svg class="ico" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        </section>
+</aside>
+      </div>
+      </div>
+
+      <section class="card faqcard" aria-labelledby="d-faq-h">
+        <h2 class="card__label" id="d-faq-h">Frequently asked questions</h2>
+        <div class="faqs"><details class="faq"><summary>What did Russia say about the bridge to Crimea?</summary><p>Russia says Ukraine struck a bridge linking Russia to Crimea. Russia’s transport ministry said train services were temporarily suspended. The extent of the damage is unclear.</p></details>
+<details class="faq"><summary>Has Ukraine confirmed the strike?</summary><p>Ukraine has not confirmed the strike in the supplied source. The report attributes the claim to Russia only.</p></details>
+<details class="faq"><summary>What is unclear about the incident?</summary><p>The source does not say when the strike took place, what weapon was used, how long services were suspended, or the extent of the damage.</p></details></div>
+      </section>
+
+      <footer class="meta">
+  <p class="credit">Photo: Ministry of Culture and Information Policy of Ukraine / Wikimedia Commons (CC BY 4.0)</p>
+  <p class="disclaimer">Follow instructions from local authorities and official helplines.</p>
+  <p class="sources">Sources: <a href="https://www.bbc.co.uk/news/articles/cvglrr7804rro" rel="noopener nofollow" target="_blank">BBC World</a></p>
+</footer>
+    </div>
+  </div>
+</article>
+<footer class="site-foot"><div><span>SaralHelp &#183; post template mock</span><span>Sample content, not for publication.</span></div></footer>
+  </div>
+</section>
+
+<section class="panel" id="panel-e" role="tabpanel" aria-labelledby="tab-e" hidden>
+  <div class="cap">
+    <div><h2><span class="n">05</span>Study Companion</h2><p>Exam-first layout: hero photograph first, then a centred serif headline on the news-page column. The short answer sits in one tinted line, the story follows as numbered study steps with a reading-progress line, and the right rail carries three related posts and the Fluent “For UPSC” card.</p></div>
+    <span class="tag">Mock &#183; sample content</span>
+  </div>
+  <div class="mock e">
+<header class="site">
+  <div class="site__in">
+    <a class="site__brand" href="#"><img src="assets/logo/site-mark-64.png" alt="" width="26" height="26">SaralHelp</a>
+    <nav class="site__nav" aria-label="Sections (mock)"><a href="#" aria-current="page">News</a><a href="#">Local</a><a href="#">Finance</a><a href="#">Schemes</a><a href="#">Education</a><a href="#">Travel</a></nav>
+    <span class="site__pill">Sample page</span>
+  </div>
+</header>
+<article class="e">
+  <div class="progress" aria-hidden="true"><span></span></div>
+  <div class="wrap">
+    <figure class="hero"><img src="assets/mock-hero-ukraine-bridge.webp" alt="The Kerch Strait bridge crossing the water, seen from a grassy headland under an overcast sky" width="1280" height="720" decoding="async" fetchpriority="high"></figure>
+    <header class="head">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="#">Home</a><span aria-hidden="true">/</span><a href="#">News</a><span aria-hidden="true">/</span><span aria-current="page">Geopolitics &amp; Conflict</span></nav>
+      <div class="tags"><span class="tagpill tagpill--solid">News brief</span><span class="tagpill tagpill--line">Geopolitics &amp; Conflict</span></div>
+      <h1>Ukraine strikes Russian bridge to Crimea, Russia says</h1>
+      <div class="byline"><time datetime="2026-12-19T23:23:54+05:30">19 Dec 2026, 23:23 IST</time><span aria-hidden="true">&#183;</span><span>SaralHelp News Bureau</span></div>
+    </header>
+
+    <div class="layout">
+      <div class="col">
+        <div class="answer">
+          <span class="answer__label">In one line</span>
+          <p class="lead">Russia says Ukraine struck a bridge linking Russia to Crimea. Russia’s transport ministry said train services were temporarily suspended. The extent of the damage is unclear. Ukraine has not confirmed the strike in the supplied source. The report does not name the bridge, give its location, date, time, weapon used, casualty figures, or duration of suspension.</p>
+        </div>
+
+        <section class="sec s-take">
+          <h2 id="e-take"><span class="step">Remember</span>Three things to remember</h2>
+          <ol><li><span class="box" aria-hidden="true">1</span><span>Russia says Ukraine struck a bridge to Crimea.</span></li><li><span class="box" aria-hidden="true">2</span><span>Russia’s transport ministry said train services were temporarily suspended.</span></li><li><span class="box" aria-hidden="true">3</span><span>The extent of the damage is unclear.</span></li></ol>
+        </section>
+
+        <section class="sec s1">
+          <h2 id="e-s1"><span class="step">Step 01 &#183; Read</span>What Russia says happened</h2>
+          <p>Russia says Ukraine struck a bridge linking Russia to Crimea. Russia’s transport ministry said train services were temporarily suspended. The extent of the damage is unclear.</p>
+          <p>The bridge connects mainland Russia to Crimea across the Kerch Strait. It carries both road and rail traffic between the two territories. Rail services are used to move passengers and goods across the bridge.</p>
+          <p>The transport ministry statement focused only on train services. It did not say whether road traffic was affected. No timeline was given for repairs or inspection.</p>
+          <p>The Kerch Strait bridge opened in 2018 and links the Taman Peninsula in Russia to the Kerch Peninsula in Crimea. It is about 19 kilometres long and includes separate road and rail sections.</p>
+          <div class="tbl"><table>
+<caption>Revision table &#183; Reported facts and what is unclear</caption>
+<thead><tr><th scope="col">Item</th><th scope="col">Reported by Russia</th><th scope="col">Status in source</th></tr></thead>
+<tbody><tr><td>Bridge strike</td><td>Ukraine struck bridge to Crimea</td><td>Claimed by Russia</td></tr><tr><td>Train services</td><td>Temporarily suspended</td><td>Stated by transport ministry</td></tr><tr><td>Damage extent</td><td>Not given</td><td>Unclear</td></tr><tr><td>Ukraine response</td><td>Not given</td><td>Not confirmed</td></tr></tbody>
+</table></div>
+        </section>
+
+        <section class="sec s2">
+          <h2 id="e-s2"><span class="step">Step 02 &#183; Check</span>What the report does not confirm</h2>
+          <p>The source does not say when the strike took place. It does not give the date or time of the incident.</p>
+          <p>The source does not describe the type of weapon used. It does not say whether the bridge was hit by a missile, drone or other means, or how long train services remained suspended.</p>
+          <p>The report does not give casualty figures or damage details. It does not say if any trains were on the bridge at the time. No independent verification of the strike is provided in the source.</p>
+          <figure class="diag">
+<svg viewBox="0 0 640 200" role="img" aria-label="Schematic: the Kerch Strait bridge links mainland Russia to Crimea across the Kerch Strait. The bridge is about 19 kilometres long and carries road and rail traffic.">
+  <path d="M0 44C66 22 132 32 182 58c32 17 32 66 0 84-52 28-116 34-182 22Z" fill="var(--accent-soft)" stroke="var(--line-2)"/>
+  <path d="M640 36c-60-8-122 8-172 30-30 14-30 60 0 78 52 26 112 34 172 22Z" fill="var(--accent-soft)" stroke="var(--line-2)"/>
+  <g fill="none" stroke="var(--line-2)" stroke-width="1.5" stroke-linecap="round">
+    <path d="M244 126q10-7 20 0t20 0 20 0 20 0 20 0 20 0 20 0"/>
+    <path d="M258 138q10-7 20 0t20 0 20 0 20 0 20 0 20 0"/>
+  </g>
+  <path d="M182 98h272" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+  <g stroke="var(--accent)" stroke-width="2" stroke-linecap="round"><path d="M250 93v10M318 93v10M386 93v10"/></g>
+  <circle cx="182" cy="98" r="5" fill="var(--accent)"/><circle cx="454" cy="98" r="5" fill="var(--accent)"/>
+  <g font-family="inherit" text-anchor="middle">
+    <text x="318" y="76" font-size="13" font-weight="600" fill="var(--ink)">Kerch Strait bridge</text>
+    <text x="318" y="122" font-size="12" fill="var(--muted)">~19 km &#183; road + rail &#183; opened 2018</text>
+    <text x="90" y="96" font-size="13" font-weight="600" fill="var(--ink)">Mainland Russia</text>
+    <text x="90" y="113" font-size="12" fill="var(--muted)">Taman Peninsula</text>
+    <text x="552" y="96" font-size="13" font-weight="600" fill="var(--ink)">Crimea</text>
+    <text x="552" y="113" font-size="12" fill="var(--muted)">Kerch Peninsula</text>
+  </g>
+</svg>
+<figcaption>Schematic of the Kerch Strait link. The bridge opened in 2018 and carries road and rail traffic.</figcaption>
+</figure>
+        </section>
+
+        <section class="sec s3">
+          <h2 id="e-s3"><span class="step">Step 03 &#183; Apply</span>Why this matters</h2>
+          <p>The bridge links Russia to Crimea. Crimea is a region at the centre of the conflict between Russia and Ukraine. Disruption to rail links can affect movement of goods and people between Russia and Crimea.</p>
+          <p>The rail connection carries goods such as construction materials, food and fuel, as well as passengers travelling between mainland Russia and Crimea. A prolonged suspension could raise costs and delay deliveries for businesses and residents on both sides.</p>
+          <aside class="impact" aria-label="What this means for you">
+            <h3>What this means for you</h3>
+            <p>People using rail services between Russia and Crimea may face temporary suspension of train services. Check official transport pages for updates on service status.</p>
+            <a class="cta" href="#" data-demo-link>Check rail service status <svg class="ico" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </aside>
+        </section>
+
+        <section class="sec s4">
+          <h2 id="e-s4"><span class="step">Step 04 &#183; Revise</span>Frequently Asked Questions</h2>
+          <div class="faqs"><details class="faq"><summary>What did Russia say about the bridge to Crimea?</summary><p>Russia says Ukraine struck a bridge linking Russia to Crimea. Russia’s transport ministry said train services were temporarily suspended. The extent of the damage is unclear.</p></details>
+<details class="faq"><summary>Has Ukraine confirmed the strike?</summary><p>Ukraine has not confirmed the strike in the supplied source. The report attributes the claim to Russia only.</p></details>
+<details class="faq"><summary>What is unclear about the incident?</summary><p>The source does not say when the strike took place, what weapon was used, how long services were suspended, or the extent of the damage.</p></details></div>
+        </section>
+
+        <footer class="meta">
+  <p class="credit">Photo: Ministry of Culture and Information Policy of Ukraine / Wikimedia Commons (CC BY 4.0)</p>
+  <p class="disclaimer">Follow instructions from local authorities and official helplines.</p>
+  <p class="sources">Sources: <a href="https://www.bbc.co.uk/news/articles/cvglrr7804rro" rel="noopener nofollow" target="_blank">BBC World</a></p>
+</footer>
+      </div>
+      <aside class="rail" aria-label="In this story, related posts and UPSC practice">
+<nav class="toc" aria-labelledby="e-toc-h">
+  <div class="toc__head">
+    <h2 class="toc__title" id="e-toc-h">In this story</h2>
+    <span class="toc__count" aria-hidden="true"><span class="toc__now">00</span> / 05</span>
+  </div>
+  <div class="toc__bar" aria-hidden="true"><span class="toc__fill"></span></div>
+  <ol class="toc__list">
+    <li><a class="toc__link" href="#e-take">Three things to remember</a></li>
+    <li><a class="toc__link" href="#e-s1">What Russia says happened</a></li>
+    <li><a class="toc__link" href="#e-s2">What the report does not confirm</a></li>
+    <li><a class="toc__link" href="#e-s3">Why this matters</a></li>
+    <li><a class="toc__link" href="#e-s4">Frequently Asked Questions</a></li>
+  </ol>
+</nav>
+<section class="rel" aria-labelledby="e-rel-h">
+  <h2 class="rel__h" id="e-rel-h">Related posts</h2>
+  <div class="rel__list">
+    <article class="rel-card">
+      <a class="rel-card__link" href="#" data-demo-link>
+        <img class="rel-card__img" src="assets/rel-mangione.webp" alt="" width="768" height="480" loading="lazy" decoding="async">
+        <span class="rel-card__body">
+          <span class="rel-card__top"><span class="rel-card__cat">Geopolitics &amp; Conflict</span><span class="rel-card__sep" aria-hidden="true">&#183;</span><time class="rel-card__date" datetime="2026-12-19">19 Dec 2026</time></span>
+          <span class="rel-card__title">Luigi Mangione gets over 35 years for killing healthcare CEO</span>
+          <span class="rel-card__ex">Sentenced to more than 35 years in prison for the targeted killing of healthcare CEO Brian Thompson.</span>
+        </span>
+      </a>
+    </article>
+    <article class="rel-card">
+      <a class="rel-card__link" href="#" data-demo-link>
+        <img class="rel-card__img" src="assets/rel-mudslide.webp" alt="" width="768" height="480" loading="lazy" decoding="async">
+        <span class="rel-card__body">
+          <span class="rel-card__top"><span class="rel-card__cat">Climate &amp; Science</span><span class="rel-card__sep" aria-hidden="true">&#183;</span><time class="rel-card__date" datetime="2026-12-19">19 Dec 2026</time></span>
+          <span class="rel-card__title">Mudslide kills at least 21 in Peru’s Andes</span>
+          <span class="rel-card__ex">At least 21 people died after a mudslide buried houses in Peru’s Andes, driven by heavy rain linked to El Niño.</span>
+        </span>
+      </a>
+    </article>
+    <article class="rel-card">
+      <a class="rel-card__link" href="#" data-demo-link>
+        <img class="rel-card__img" src="assets/rel-grammys.webp" alt="" width="768" height="480" loading="lazy" decoding="async">
+        <span class="rel-card__body">
+          <span class="rel-card__top"><span class="rel-card__cat">Entertainment</span><span class="rel-card__sep" aria-hidden="true">&#183;</span><time class="rel-card__date" datetime="2026-12-20">20 Dec 2026</time></span>
+          <span class="rel-card__title">Sara Bareilles’ Good Grief earns three Grammy nominations after a year of loss</span>
+          <span class="rel-card__ex">Her seventh album is up for three Grammys, born from a period of personal loss.</span>
+        </span>
+      </a>
+    </article>
+  </div>
+</section>
+<section class="upsc-card" aria-labelledby="e-upsc-h">
+  <header class="upsc-card__head">
+    <h2 id="e-upsc-h">For UPSC</h2>
+    <p class="upsc-card__sub">Tap a point to practise 3 MCQs and one Mains question.</p>
+  </header>
+  <ol class="upsc-pts">
+    <li><button type="button" class="bit-btn" data-bit="0" aria-haspopup="dialog"><span class="bit-n" aria-hidden="true">1</span><span class="bit-t">Crimea Bridge: Russia-Ukraine transport link</span><span class="bit-tag">GS2</span></button></li>
+    <li><button type="button" class="bit-btn" data-bit="1" aria-haspopup="dialog"><span class="bit-n" aria-hidden="true">2</span><span class="bit-t">Attribution in conflict reporting</span><span class="bit-tag">GS2</span></button></li>
+    <li><button type="button" class="bit-btn" data-bit="2" aria-haspopup="dialog"><span class="bit-n" aria-hidden="true">3</span><span class="bit-t">Crimea: geography and dispute</span><span class="bit-tag">GS1</span></button></li>
+    <li><button type="button" class="bit-btn" data-bit="3" aria-haspopup="dialog"><span class="bit-n" aria-hidden="true">4</span><span class="bit-t">Rail suspension and goods movement</span><span class="bit-tag">GS3</span></button></li>
+    <li><button type="button" class="bit-btn" data-bit="4" aria-haspopup="dialog"><span class="bit-n" aria-hidden="true">5</span><span class="bit-t">Confirmed versus claimed facts in conflict news</span><span class="bit-tag">GS4</span></button></li>
+  </ol>
+</section>
+</aside>
+    </div>
+  </div>
+</article>
+<footer class="site-foot"><div><span>SaralHelp &#183; post template mock</span><span>Sample content, not for publication.</span></div></footer>
+  </div>
+</section>
+  </main>
+
+  <footer class="pagefoot">
+    Design preview &#183; sample content, not for publication &#183; nothing on this page is deployed.
+  </footer>
+
+  <dialog class="upsc-dlg" id="upsc-dlg" aria-labelledby="dlg-title">
+  <header class="dlg__head">
+    <div><span class="dlg__kicker">For UPSC &#183; <span id="dlg-tag"></span></span><h2 id="dlg-title"></h2></div>
+    <button type="button" class="dlg__close" id="dlg-close" aria-label="Close practice questions"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+  </header>
+  <div class="dlg__body">
+    <p class="dlg__explain" id="dlg-explain"></p>
+    <section class="dlg__sec" aria-labelledby="dlg-mcq-h">
+      <div class="dlg__sechead"><h3 id="dlg-mcq-h">Practice questions</h3><span class="dlg__count" id="dlg-mcq-n"></span></div>
+      <div id="dlg-mcq"></div>
+    </section>
+    <section class="dlg__sec dlg__mains" id="dlg-mains" aria-labelledby="dlg-mains-h"></section>
+    <section class="dlg__sec dlg__why" id="dlg-why-sec" aria-labelledby="dlg-why-h">
+      <h3 id="dlg-why-h">Why this is important for UPSC</h3>
+      <p id="dlg-why"></p>
+    </section>
+  </div>
+  <footer class="dlg__foot"><span>Sample note from mock content</span><button type="button" class="dlg__done" id="dlg-done">Done</button></footer>
+</dialog>
+  <script type="application/json" id="upsc-data">[{"title":"Crimea Bridge: Russia-Ukraine transport link","tags":"GS2 · International relations","explain":"A transport link is infrastructure that moves goods and people between two territories. Crimea is a peninsula on the Black Sea connected to mainland Russia by a bridge; its status is disputed between Russia and Ukraine. BBC World report says Russia claims Ukraine struck a bridge linking Russia to Crimea, and Russia’s transport ministry said train services were temporarily suspended. The same report says the extent of damage is unclear and Ukraine has not confirmed the strike. The report does not name the bridge, give its location, date, time, weapon used, casualty figures, or duration of suspension. The bridge carries road and rail traffic across the Kerch Strait. Rail suspension can disrupt movement of goods and people between Russia and Crimea. Authorities may inspect the structure before allowing trains to run again.","mcqs":[{"q":"Q1. According to the supplied BBC World report, which body said train services were temporarily suspended after the reported strike on the bridge to Crimea?","opts":[{"text":"a. Ukraine’s transport ministry","correct":false},{"text":"b. Russia’s transport ministry","correct":true},{"text":"c. Crimea’s transport ministry","correct":false},{"text":"d. Black Sea transport authority","correct":false}],"ex":"Russia’s transport ministry is the body the report quotes on the suspension. The question asks who said it, not whether the strike itself is verified."},{"q":"Q2. Which detail about the reported bridge strike is confirmed by the supplied BBC World report?","opts":[{"text":"a. The date and time of the strike","correct":false},{"text":"b. The type of weapon used","correct":false},{"text":"c. The extent of damage to the bridge","correct":false},{"text":"d. Temporary suspension of train services","correct":true}],"ex":"The report confirms only that train services were temporarily suspended after Russia’s claim. The date, time, weapon, damage extent, casualties and duration are all missing."},{"q":"Q3. According to the supplied report, the bridge that links mainland Russia to Crimea opened in which year?","opts":[{"text":"a. 2014","correct":false},{"text":"b. 2016","correct":false},{"text":"c. 2018","correct":true},{"text":"d. 2022","correct":false}],"ex":"The Kerch Strait bridge opened in 2018. It links the Taman Peninsula in Russia to the Kerch Peninsula in Crimea and is about 19 kilometres long."}],"mainsQ":"Examine how disputed transport links influence interstate conflict, using the reported bridge strike to Crimea as context.","guide":[{"dt":"What the question demands","dd":"The verb Examine requires breaking the topic into parts and showing how transport infrastructure connects to conflict dynamics."},{"dt":"Word limit","dd":"250 words (15 marks) because the theme needs context, mechanism, impact and conclusion."},{"dt":"Intro (2-3 lines)","dd":"Define a disputed transport link and state why infrastructure in contested regions becomes a flashpoint."},{"dt":"Body skeleton","dd":["Status of Crimea and its link to Russia","Reported strike and Russia’s claim","Impact on movement of goods and people","Unconfirmed details and information limits"]},{"dt":"Value addition","dd":"A table comparing confirmed versus unconfirmed details from the report."},{"dt":"Conclusion","dd":"Stress verified reporting and caution before drawing wider conclusions."},{"dt":"Common pitfall","dd":"Do not treat Russia’s claim as established fact or predict escalation."}],"why":"GS2 repeatedly tests how the policies of major powers affect India’s interests. This point gives you the cause-and-effect chain behind a standing Mains theme on Eurasia: contested infrastructure → disrupted movement of goods and people → a wider conflict that shapes India’s diplomacy. Prelims asks the factual anchors — who said it, which bridge, what was suspended."},{"title":"Attribution in conflict reporting","tags":"GS2 · International relations","explain":"Attribution means naming the source of a claim so readers can judge its reliability. International relations covers bilateral ties, disputes and conflict reporting between states. BBC World attributes the bridge-strike claim to Russia only and states Ukraine has not confirmed it. The report does not name the bridge, its location, the date, time, weapon used, casualty figures or suspension duration. The report attributes the temporary suspension of train services to Russia’s transport ministry. No independent verification of the strike is provided in the source. Readers should treat timing, weapon and damage details as unconfirmed until more information emerges.","mcqs":[{"q":"Q1. In the supplied BBC World report, who is named as the source of the claim that Ukraine struck the bridge to Crimea?","opts":[{"text":"a. Ukraine’s government","correct":false},{"text":"b. Russia","correct":true},{"text":"c. BBC World","correct":false},{"text":"d. Crimea’s administration","correct":false}],"ex":"The report attributes the claim to Russia and says Ukraine has not confirmed the strike. BBC World is reporting the claim, not making it."},{"q":"Q2. Assertion (A): The supplied report says the extent of damage to the bridge is unclear. Reason (R): Russia’s transport ministry confirmed the full scale of damage.","opts":[{"text":"a. Both A and R are true and R is the correct explanation of A","correct":false},{"text":"b. Both A and R are true but R is not the correct explanation of A","correct":false},{"text":"c. A is true but R is false","correct":true},{"text":"d. A is false but R is true","correct":false}],"ex":"A is true: the report says the extent of damage is unclear. R is false: no Russian official confirmed the full scale of damage, and Moscow has not released photographs, satellite imagery or technical reports."},{"q":"Q3. How does the supplied report treat Ukraine’s role in the reported bridge strike?","opts":[{"text":"a. Confirmed by Ukrainian officials","correct":false},{"text":"b. Attributed to Russia’s claim, with no Ukrainian confirmation","correct":true},{"text":"c. Verified by independent observers","correct":false},{"text":"d. Denied by Russia’s transport ministry","correct":false}],"ex":"The report presents the strike as Russia’s claim and says Ukraine has not confirmed it. No independent verification is given. Attribution tells the reader who made the claim, not that the claim is true."}],"mainsQ":"Discuss the role of attribution in responsible reporting of armed-conflict claims.","guide":[{"dt":"What the question demands","dd":"The verb Discuss requires presenting the issue and weighing why naming sources matters in conflict zones."},{"dt":"Word limit","dd":"250 words (15 marks) because the theme needs definition, example, risks and conclusion."},{"dt":"Intro (2-3 lines)","dd":"Define attribution and explain its importance in neutral news reporting."},{"dt":"Body skeleton","dd":["Meaning of attribution in journalism","Example from the Crimea bridge report","Risks of unattributed claims","Need for official confirmation"]},{"dt":"Value addition","dd":"A two-column table showing claimed versus confirmed facts from the report."},{"dt":"Conclusion","dd":"Conclude that attribution protects readers from misinformation during active conflict."},{"dt":"Common pitfall","dd":"Do not present one side’s claim as established fact."}],"why":"Both Prelims and Mains ask you to separate a verified fact from a claim. Attribution — who said it — is the single most tested skill in conflict reporting and in GS2 questions on how states and the media handle contested claims. It also feeds GS4 questions on objectivity and truthfulness in public communication."},{"title":"Crimea: geography and dispute","tags":"GS1 · Physical geography","explain":"A peninsula is land surrounded by water on three sides and connected to a larger landmass. Crimea is a peninsula on the Black Sea whose political status is disputed between Russia and Ukraine. The BBC World report says the bridge links Russia to Crimea and that Crimea is at the centre of the conflict between Russia and Ukraine. The report does not name the bridge or give its location. Crimea is connected to mainland Russia by a bridge across the Kerch Strait. The bridge carries road and rail traffic. Rail suspension can disrupt movement of goods and people between Russia and Crimea.","mcqs":[{"q":"Q1. According to the supplied report, what is Crimea described as in relation to the Russia-Ukraine conflict?","opts":[{"text":"a. A region at the centre of the conflict","correct":true},{"text":"b. A region unaffected by the conflict","correct":false},{"text":"c. A region controlled by a third country","correct":false},{"text":"d. A region with no transport links to Russia","correct":false}],"ex":"The report describes Crimea as a region at the centre of the conflict between Russia and Ukraine."},{"q":"Q2. Match the term with its meaning based on the report. List-I: A. Crimea; B. Bridge. List-II: 1. Links Russia to Crimea; 2. Region at the centre of conflict.","opts":[{"text":"a. A-1, B-2","correct":false},{"text":"b. A-2, B-1","correct":true},{"text":"c. A-1, B-1","correct":false},{"text":"d. A-2, B-2","correct":false}],"ex":"The report links Russia to Crimea through the bridge (B-1) and describes Crimea as a region at the centre of the conflict (A-2). Matching questions test whether you can pair two facts from the same passage."},{"q":"Q3. The bridge described in the report links the Taman Peninsula in Russia to which peninsula in Crimea?","opts":[{"text":"a. Kamchatka Peninsula","correct":false},{"text":"b. Kerch Peninsula","correct":true},{"text":"c. Balkan Peninsula","correct":false},{"text":"d. Sinai Peninsula","correct":false}],"ex":"Per the report, the bridge links the Taman Peninsula in Russia to the Kerch Peninsula in Crimea across the Kerch Strait. It is about 19 kilometres long and opened in 2018."}],"mainsQ":"Examine how physical geography influences territorial disputes, with reference to Crimea.","guide":[{"dt":"What the question demands","dd":"The verb Examine requires analysing how location and terrain affect control and conflict over a region."},{"dt":"Word limit","dd":"250 words (15 marks) because the answer needs geographic context, dispute background, infrastructure role and conclusion."},{"dt":"Intro (2-3 lines)","dd":"Define a peninsula and locate Crimea on the Black Sea, noting its disputed status."},{"dt":"Body skeleton","dd":["Geographic features of Crimea","Russia-Ukraine dispute over Crimea","Role of the bridge as a transport link","Reported strike and unconfirmed details"]},{"dt":"Value addition","dd":"A simple sketch showing Crimea, the Black Sea and the bridge link to Russia."},{"dt":"Conclusion","dd":"Conclude that geography makes Crimea strategically significant but facts must be verified."},{"dt":"Common pitfall","dd":"Do not treat the reported strike as confirmed or take a position on sovereignty."}],"why":"GS1 map questions regularly test the Black Sea region, Crimea and the Kerch Strait. Locating the Taman and Kerch peninsulas on a map turns a static-geography fact into a full-mark answer, and Mains uses the same location to explain why the peninsula is strategically contested."},{"title":"Rail suspension and goods movement","tags":"GS3 · Infrastructure","explain":"Rail suspension means trains stop running on a route for a period. Transport infrastructure such as railways moves goods and people and supports economic activity. Russia’s transport ministry said train services were temporarily suspended after the reported strike. The report does not say how long services remained suspended or when they resumed. The report says disruption to rail links can affect movement of goods and people between Russia and Crimea. The bridge carries road and rail traffic across the Kerch Strait. Authorities may inspect the structure before allowing trains to run again. Passengers should watch for official updates on service restoration.","mcqs":[{"q":"Q1. What did Russia’s transport ministry say about train services after the reported bridge strike?","opts":[{"text":"a. Services were permanently stopped","correct":false},{"text":"b. Services were temporarily suspended","correct":true},{"text":"c. Services were unaffected","correct":false},{"text":"d. Services were diverted to another route","correct":false}],"ex":"Russia’s transport ministry said train services were temporarily suspended. The word “temporarily” is the detail the report gives."},{"q":"Q2. Which effect of rail disruption is stated in the supplied report?","opts":[{"text":"a. Movement of goods and people between Russia and Crimea can be affected","correct":true},{"text":"b. All rail services between Russia and Crimea have ended","correct":false},{"text":"c. India’s rail network was affected","correct":false},{"text":"d. Train services resumed within one hour","correct":false}],"ex":"The report says disruption to the rail link can affect movement of goods and people between Russia and Crimea. It does not say services had ended or give any duration."},{"q":"Q3. According to the supplied report, which goods are carried by rail across the bridge between mainland Russia and Crimea?","opts":[{"text":"a. Crude oil only","correct":false},{"text":"b. Construction materials, food and fuel, as well as passengers","correct":true},{"text":"c. Luxury goods only","correct":false},{"text":"d. No goods; the bridge carries road traffic only","correct":false}],"ex":"The report says the rail connection carries goods such as construction materials, food and fuel, as well as passengers. A prolonged suspension could raise costs and delay deliveries."}],"mainsQ":"Discuss how disruption to rail links affects movement of goods and people in conflict zones.","guide":[{"dt":"What the question demands","dd":"The verb Discuss requires explaining the mechanism and weighing the impact on civilians and supply lines."},{"dt":"Word limit","dd":"250 words (15 marks) because the answer needs definition, example, impact and conclusion."},{"dt":"Intro (2-3 lines)","dd":"Define rail suspension and explain why railways matter in contested regions."},{"dt":"Body skeleton","dd":["Meaning of temporary rail suspension","Reported suspension after the Crimea bridge strike","Effect on movement of goods and people","Limits of unconfirmed information"]},{"dt":"Value addition","dd":"A flow chart showing strike → rail suspension → disrupted movement."},{"dt":"Conclusion","dd":"Conclude that verified information is essential before assessing wider impact."},{"dt":"Common pitfall","dd":"Do not state the duration of suspension or predict economic effects without source support."}],"why":"GS3 infrastructure and internal-security questions use conflict zones as case studies: how a single transport link carries goods and people, and what its disruption means for costs, supply chains and everyday life. The same mechanism — one node failing — recurs in questions on critical infrastructure and disaster resilience."},{"title":"Confirmed versus claimed facts in conflict news","tags":"GS4 · Ethics in governance","explain":"A confirmed fact is verified by evidence or an official body; a claimed fact is asserted by one side without independent verification. Ethics in governance includes truthfulness, accuracy and accountability in public communication. The BBC World report attributes the bridge-strike claim to Russia only and says Ukraine has not confirmed it. The report does not give the date, time, weapon, casualty figures or damage extent. The report attributes the temporary suspension of train services to Russia’s transport ministry. No independent verification of the strike is provided in the source. Readers should treat timing, weapon and damage details as unconfirmed until more information emerges.","mcqs":[{"q":"Q1. In the supplied report, which statement is presented as a claim rather than a confirmed fact?","opts":[{"text":"a. Train services were temporarily suspended","correct":false},{"text":"b. Ukraine struck the bridge to Crimea","correct":true},{"text":"c. The extent of damage is unclear","correct":false},{"text":"d. Crimea is at the centre of the conflict","correct":false}],"ex":"The claim that Ukraine struck the bridge is attributed to Russia. The suspension is stated by the transport ministry, and the unclear extent of damage is reported as unknown — not as a claim."},{"q":"Q2. Assertion (A): The supplied report does not give casualty figures. Reason (R): The report did not describe the type of weapon used.","opts":[{"text":"a. Both A and R are true and R is the correct explanation of A","correct":false},{"text":"b. Both A and R are true but R is not the correct explanation of A","correct":true},{"text":"c. A is true but R is false","correct":false},{"text":"d. A is false but R is true","correct":false}],"ex":"Both statements are true: the report gives no casualty figures and does not describe the weapon used. R does not explain A; the report simply omits both details."},{"q":"Q3. The report says officials in Moscow have not released which of the following to support the claim of damage?","opts":[{"text":"a. Photographs, satellite imagery or technical reports","correct":true},{"text":"b. Any statement to the press","correct":false},{"text":"c. A ministry statement on train services","correct":false},{"text":"d. A list of the train services suspended","correct":false}],"ex":"The report says Moscow has not released photographs, satellite imagery or technical reports to back the claim. Without independent evidence, the scale of any structural harm remains unknown."}],"mainsQ":"Discuss the ethical responsibility of accuracy when reporting claims during armed conflict.","guide":[{"dt":"What the question demands","dd":"The verb Discuss requires explaining why accuracy matters and weighing the risks of unverified claims."},{"dt":"Word limit","dd":"250 words (15 marks) because the theme needs definition, example, risks and conclusion."},{"dt":"Intro (2-3 lines)","dd":"Define accuracy in conflict reporting and state why unverified claims can mislead the public."},{"dt":"Body skeleton","dd":["Meaning of confirmed versus claimed facts","Example from the Crimea bridge report","Risks of publishing unattributed claims","Need for official verification"]},{"dt":"Value addition","dd":"A table listing claimed facts and confirmed facts from the report."},{"dt":"Conclusion","dd":"Conclude that attribution and caution protect public trust during conflict."},{"dt":"Common pitfall","dd":"Do not treat one side’s assertion as established truth."}],"why":"GS4 ethics in public life and conflict reporting: being able to label a statement as claimed, stated or confirmed sharpens your evaluation of sources in case studies on media ethics, truthfulness and objectivity. Mains answers on public trust score higher when you can show the distinction with a current example."}]</script>
+  <script>(() => {
+  const root = document.documentElement;
+  const tb = document.querySelector(".toolbar");
+  const setShell = () => root.style.setProperty("--shell-h", tb.offsetHeight + "px");
+  setShell();
+  window.addEventListener("resize", setShell);
+  if ("ResizeObserver" in window) new ResizeObserver(setShell).observe(tb);
+
+  const themeBtns = [...document.querySelectorAll("[data-theme-set]")];
+  const applyTheme = (t) => { root.dataset.theme = t; themeBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.themeSet === t))); };
+  themeBtns.forEach((b) => b.addEventListener("click", () => { applyTheme(b.dataset.themeSet); try { localStorage.setItem("post-mock-theme", b.dataset.themeSet); } catch (e) {} }));
+  applyTheme(root.dataset.theme || "light");
+
+  const ePanel = document.getElementById("panel-e");
+  const eBar = ePanel ? ePanel.querySelector(".progress span") : null;
+  let raf = 0;
+  let spyRaf = 0;
+  function updateProgress() {
+    raf = 0;
+    if (!eBar || ePanel.hidden) return;
+    const r = ePanel.querySelector(".e").getBoundingClientRect();
+    const total = r.height - window.innerHeight;
+    const p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 0;
+    eBar.style.transform = "scaleX(" + p.toFixed(4) + ")";
+  }
+  const onScroll = () => { if (!raf) raf = requestAnimationFrame(updateProgress); };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  const panels = tabs.map((t) => document.getElementById(t.getAttribute("aria-controls")));
+  function select(id, focus) {
+    tabs.forEach((t, i) => {
+      const on = t.dataset.dir === id;
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+      panels[i].hidden = !on;
+      if (on && focus) t.focus();
+      if (on) { try { t.scrollIntoView({ inline: "nearest", block: "nearest" }); } catch (e) {} }
+    });
+    try { history.replaceState(null, "", "#" + id); } catch (e) {}
+    updateProgress();
+    updateSpy();
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => select(t.dataset.dir));
+    t.addEventListener("keydown", (e) => {
+      let n = null;
+      if (e.key === "ArrowRight") n = (i + 1) % tabs.length;
+      else if (e.key === "ArrowLeft") n = (i - 1 + tabs.length) % tabs.length;
+      else if (e.key === "Home") n = 0;
+      else if (e.key === "End") n = tabs.length - 1;
+      if (n !== null) { e.preventDefault(); select(tabs[n].dataset.dir, true); }
+    });
+  });
+  const start = location.hash.replace("#", "");
+  const startEl = start ? document.getElementById(start) : null;
+  const startPanel = startEl && startEl.closest ? startEl.closest(".panel") : null;
+  select(startPanel ? startPanel.id.replace("panel-", "") : (tabs.some((t) => t.dataset.dir === start) ? start : "d"));
+  if (startPanel) requestAnimationFrame(() => startEl.scrollIntoView());
+  window.addEventListener("hashchange", () => {
+    const h = location.hash.replace("#", "");
+    if (tabs.some((t) => t.dataset.dir === h)) select(h);
+  });
+
+  // Scroll-spy for the shared "In this story" table of contents (one per mock panel).
+  function updateSpy() {
+    spyRaf = 0;
+    const panel = panels.find((p) => p && !p.hidden);
+    const toc = panel && panel.querySelector(".toc");
+    if (!toc) return;
+    const links = [...toc.querySelectorAll(".toc__link")];
+    const secs = links.map((a) => document.getElementById(a.getAttribute("href").slice(1)));
+    const probe = tb.offsetHeight + 120;
+    let idx = 0;
+    secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top <= probe) idx = i; });
+    if (window.innerHeight + window.scrollY >= root.scrollHeight - 4) idx = secs.length - 1;
+    links.forEach((a, i) => {
+      const on = i === idx;
+      a.classList.toggle("is-active", on);
+      if (on) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current");
+    });
+    const now = toc.querySelector(".toc__now");
+    if (now) now.textContent = String(idx + 1).padStart(2, "0");
+    const fill = toc.querySelector(".toc__fill");
+    if (fill) fill.style.transform = "scaleX(" + ((idx + 1) / secs.length).toFixed(4) + ")";
+  }
+  const onSpy = () => { if (!spyRaf) spyRaf = requestAnimationFrame(updateSpy); };
+  window.addEventListener("scroll", onSpy, { passive: true });
+  window.addEventListener("resize", onSpy);
+  updateSpy();
+
+  const dlg = document.getElementById("upsc-dlg");
+  const data = JSON.parse(document.getElementById("upsc-data").textContent);
+  function openBit(i) {
+    const b = data[i];
+    if (!b) return;
+    dlg.querySelector("#dlg-title").textContent = b.title;
+    dlg.querySelector("#dlg-tag").textContent = b.tags;
+    dlg.querySelector("#dlg-explain").textContent = b.explain;
+    const mcqWrap = dlg.querySelector("#dlg-mcq");
+    mcqWrap.innerHTML = "";
+    dlg.querySelector("#dlg-mcq-n").textContent = b.mcqs.length + " multiple-choice questions";
+    b.mcqs.forEach((m) => {
+      const card = document.createElement("div"); card.className = "dlg-mcq";
+      const q = document.createElement("p"); q.className = "dlg-q"; q.textContent = m.q; card.appendChild(q);
+      const opts = document.createElement("div"); opts.className = "dlg-opts";
+      const ex = document.createElement("p"); ex.className = "dlg-ex"; ex.hidden = true; ex.setAttribute("aria-live", "polite");
+      m.opts.forEach((o, oi) => {
+        const ob = document.createElement("button"); ob.type = "button"; ob.className = "dlg-opt"; ob.textContent = o.text;
+        ob.addEventListener("click", () => {
+          [...opts.children].forEach((c, ci) => { c.disabled = true; if (m.opts[ci].correct) c.classList.add("is-right"); });
+          if (!o.correct) ob.classList.add("is-wrong");
+          const verdict = document.createElement("strong");
+          verdict.textContent = o.correct ? "Correct. " : "Not quite. The correct option is highlighted above. ";
+          ex.classList.add(o.correct ? "is-ok" : "is-bad");
+          ex.replaceChildren(verdict, document.createTextNode(m.ex || ""));
+          ex.hidden = false;
+        });
+        opts.appendChild(ob);
+      });
+      card.appendChild(opts); card.appendChild(ex); mcqWrap.appendChild(card);
+    });
+    const mains = dlg.querySelector("#dlg-mains");
+    mains.innerHTML = "";
+    if (b.mainsQ) {
+      const head = document.createElement("div"); head.className = "dlg__sechead";
+      const h = document.createElement("h3"); h.id = "dlg-mains-h"; h.textContent = "Answer writing"; head.appendChild(h);
+      const n = document.createElement("span"); n.className = "dlg__count"; n.textContent = "One question \u00b7 direction to write"; head.appendChild(n);
+      mains.appendChild(head);
+      const p = document.createElement("p"); p.className = "dlg-mainsq"; p.textContent = b.mainsQ; mains.appendChild(p);
+      if (b.guide && b.guide.length) {
+        const d = document.createElement("details"); d.className = "dlg-approach"; d.open = true;
+        const s = document.createElement("summary"); s.textContent = "Direction to write"; d.appendChild(s);
+        const dl = document.createElement("dl");
+        b.guide.forEach((g) => {
+          const dt = document.createElement("dt"); dt.textContent = g.dt;
+          const dd = document.createElement("dd");
+          if (Array.isArray(g.dd)) {
+            const ol = document.createElement("ol");
+            g.dd.forEach((t) => { const li = document.createElement("li"); li.textContent = t; ol.appendChild(li); });
+            dd.appendChild(ol);
+          } else dd.textContent = g.dd;
+          dl.appendChild(dt); dl.appendChild(dd);
+        });
+        d.appendChild(dl); mains.appendChild(d);
+      }
+    }
+    dlg.querySelector("#dlg-why").textContent = b.why || "";
+    dlg.querySelector("#dlg-why-sec").hidden = !b.why;
+    if (!dlg.open) dlg.showModal();
+    dlg.querySelector(".dlg__body").scrollTop = 0;
+  }
+  document.addEventListener("click", (e) => {
+    const bit = e.target.closest(".bit-btn");
+    if (bit) { openBit(Number(bit.dataset.bit)); return; }
+    const demo = e.target.closest('a[href="#"], [data-demo-link]');
+    if (demo) e.preventDefault();
+  });
+  dlg.querySelector("#dlg-close").addEventListener("click", () => dlg.close());
+  dlg.querySelector("#dlg-done").addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+})();</script>
+</body>
+</html>
