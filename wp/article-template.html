@@ -6,13 +6,7 @@
       <header class="sha-card sha-title">
         <nav class="sha-crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/news/">News</a><span aria-hidden="true">/</span><span aria-current="page">{{CATEGORY_LABEL}}</span></nav>
         <h1 class="sha-h1">{{POST_TITLE}}</h1>
-        <div class="sha-byline">
-          <time datetime="{{PUBLISHED_ISO}}">{{PUBLISHED_HUMAN}}</time>
-          <span class="sha-byline__sep" aria-hidden="true">&middot;</span>
-          <span class="sha-byline__sec"><a href="/news/">News</a> <span class="sha-byline__dot" aria-hidden="true">&middot;</span> {{CATEGORY_LABEL}}</span>
-          <span class="sha-byline__sep" aria-hidden="true">&middot;</span>
-          <span class="sha-byline__bureau">{{DESK_BYLINE}}</span>
-        </div>
+        <div class="sha-byline"><time datetime="{{PUBLISHED_ISO}}">{{PUBLISHED_HUMAN}}</time><span class="sha-byline__sep" aria-hidden="true">&middot;</span><span class="sha-byline__sec"><a href="/news/">News</a> <span class="sha-byline__dot" aria-hidden="true">&middot;</span> {{CATEGORY_LABEL}}</span><span class="sha-byline__sep" aria-hidden="true">&middot;</span><span class="sha-byline__bureau">{{DESK_BYLINE}}</span></div>
         {{UPDATED_HTML}}
       </header>
 
@@ -39,6 +33,7 @@
             {{SECTION_3_PROSE}}
             {{INLINE_SVG_DIAGRAM}}
           </section>
+          {{EXTRA_SECTIONS_HTML}}
         </div>
 
         <div class="sha-railwrap">
@@ -54,8 +49,6 @@
           </aside>
         </div>
       </div>
-
-      {{EXTRA_SECTIONS_HTML}}
 
       <section class="sha-card sha-faqcard" aria-labelledby="sha-faq-h">
         <h2 class="sha-card__label" id="sha-faq-h">Frequently asked questions</h2>

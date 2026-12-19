@@ -63,6 +63,20 @@ body.sh-art-v2 .wp-block-post-title,
 body.sh-art-v2 .wp-block-post-date,
 body.sh-art-v2 .taxonomy-category,
 body.sh-art-v2 .wp-block-post-featured-image { display: none; }
+/* The theme's title/date/terms flex row keeps a separator paragraph after the blocks above are
+ * stripped server-side (stray middot above the hero) - the stripped blocks no longer exist in the
+ * DOM, so target the orphaned separator paragraph inside theme-chrome flex groups. */
+body.sh-art-v2 .wp-block-group.is-layout-flex > .wp-block-paragraph { display: none; }
+/* Dead-space polish (verify round 2): collapse the group's top margin, keep a 12px article gap. */
+body.sh-art-v2 .wp-block-group.has-global-padding.is-layout-constrained { margin-top: 0; }
+body.sh-art-v2 .sh-article-art { padding-top: 12px; }
+
+/* WP constrained layout caps direct children at --content-size (~623px); the D layout needs its
+ * full width back (:where() in the core rule loses to any class selector, but be explicit). */
+.entry-content > .sh-article-art, .sh-article-art { max-width: 1120px; width: 100%; margin-inline: auto; }
+/* wpautop turns the template's newlines inside inline rows into <br>; the rows are flex. */
+.sh-article-art .sha-byline br, .sh-article-art .sha-crumbs br,
+.sh-article-art .sha-rel-card br, .sh-article-art .sha-toc br { display: none; }
 
 /* ---------- base ---------- */
 .sh-article-art { font-family: var(--sha-font-ui); line-height: 1.5; }
@@ -236,15 +250,18 @@ html[data-theme="dark"] dialog.sh-upsc-dialog .sh-dlg-close { color: #bfd0e0; }
   .sh-article-art .sha-toc { order: 4; margin-bottom: 12px; }
   .sh-article-art .sh-upsc-widget { order: 5; margin-bottom: 12px; }
   .sh-article-art .sha-take { order: 6; }
-  .sh-article-art .sha-sec:nth-of-type(1) { order: 7; }
-  .sh-article-art .sha-sec:nth-of-type(2) { order: 8; }
+  .sh-article-art .sha-sec { order: 7; }
   .sh-article-art .sha-impact { order: 9; }
   .sh-article-art .sha-faqcard { order: 10; }
   .sh-article-art .sha-rel { order: 11; margin-top: 22px; }
   .sh-article-art .sha-meta { order: 12; }
 }
 @media (max-width: 720px) {
-  .sh-article-art .sha-wrap { padding-top: 16px; }
+  /* Full-bleed breakout: the theme's narrow column (x=24 gutter) would leave a ~200-255px grid;
+   * span the viewport and let the wrap's 16px padding be the page gutter (mock: 343px @375).
+   * .entry-content > selector needed: the desktop squeeze rule is (0,2,0). */
+  .entry-content > .sh-article-art, .sh-article-art { max-width: none; width: 100dvw; margin-inline: calc(50% - 50dvw) !important; /* !important: WP constrained layout forces auto margins */ box-sizing: border-box; padding-inline: 0; /* theme pads the article element itself (16px/side, content-box) -> 32px overflow */ }
+  .sh-article-art .sha-wrap { padding-top: 16px; padding-left: 16px; padding-right: 16px; }
   .sh-article-art .sha-grid { gap: 12px; }
   .sh-article-art .sha-card { padding: 18px 16px; }
   .sh-article-art .sha-title { padding: 20px 16px; }

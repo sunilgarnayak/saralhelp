@@ -33,9 +33,9 @@ add_action('wp_enqueue_scripts', function () {
     if (strpos($content, 'sh-article-art') === false) {
         return;
     }
-    $v = '1';
-    wp_enqueue_style('sh-article-skin', 'https://saralhelp.com/media/site/article.v' . $v . '.css', array(), null);
-    wp_enqueue_script('sh-article-skin', 'https://saralhelp.com/media/site/article.v' . $v . '.js', array(), null, true);
+    $cssV = '8'; // v8: hide orphaned theme meta separator paragraph + top dead-space polish
+    wp_enqueue_style('sh-article-skin', 'https://saralhelp.com/media/site/article.v' . $cssV . '.css', array(), null);
+    wp_enqueue_script('sh-article-skin', 'https://saralhelp.com/media/site/article.v3.js', array(), null, true);
     add_filter('wp_script_attributes', function ($attr) {
         if (isset($attr['id']) && $attr['id'] === 'sh-article-skin-js') {
             $attr['defer'] = true;

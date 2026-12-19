@@ -22,6 +22,8 @@ for (const f of drafts) {
     if (only.length && !only.some((s) => d.slug.includes(s))) continue;
     const imgPath = join(dir, f.replace(/\.json$/i, '.image.json'));
     try { const img = JSON.parse(readFileSync(imgPath, 'utf8')); if (img.hero_image) d.hero_image = img.hero_image; } catch {}
+    // hero_image stays the sidecar's url_hero: the hero files are AI-newsroom-owned and rotate
+    // (v4 typographic cards -> clean variants); WP featured media may lag behind the sidecar.
     d.category_label = d.category_label || loadConfig('categories').categories.find((c) => c.slug === d.category_slug)?.label || 'News';
     // fresh related-posts data at re-render time
     try {

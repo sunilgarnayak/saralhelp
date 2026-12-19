@@ -158,19 +158,8 @@ export function renderArticleHtml(d) {
   <ol class="sha-toc__list">${tocEntries.map(([id, label]) => `<li><a class="sha-toc__link" href="#${id}">${esc(label)}</a></li>`).join('')}</ol>
 </nav>` : '';
   const related = Array.isArray(d._related) ? d._related : [];
-  const relatedHtml = related.length ? `<section class="sha-rel" aria-labelledby="sha-rel-h">
-  <h2 class="sha-rel__h" id="sha-rel-h">Related posts</h2>
-  <div class="sha-rel__list">${related.map((r) => `<article class="sha-rel-card">
-      <a class="sha-rel-card__link" href="${esc(r.link)}">
-        ${r.img ? `<img class="sha-rel-card__img" src="${esc(r.img)}" alt="" width="768" height="480" loading="lazy" decoding="async">` : ''}
-        <span class="sha-rel-card__body">
-          <span class="sha-rel-card__top"><span class="sha-rel-card__cat">${esc(r.cat || 'News')}</span><span class="sha-rel-card__sep" aria-hidden="true">&middot;</span><time class="sha-rel-card__date" datetime="${esc(r.iso || '')}">${esc(r.dateHuman || '')}</time></span>
-          <span class="sha-rel-card__title">${esc(r.title || '')}</span>
-          ${r.ex ? `<span class="sha-rel-card__ex">${esc(r.ex)}</span>` : ''}
-        </span>
-      </a>
-    </article>`).join('')}</div>
-</section>` : '';
+  // Single line: wpautop turns newlines inside the card markup into <br> (huge flex gaps).
+  const relatedHtml = related.length ? `<section class="sha-rel" aria-labelledby="sha-rel-h"><h2 class="sha-rel__h" id="sha-rel-h">Related posts</h2><div class="sha-rel__list">${related.map((r) => `<article class="sha-rel-card"><a class="sha-rel-card__link" href="${esc(r.link)}">${r.img ? `<img class="sha-rel-card__img" src="${esc(r.img)}" alt="" width="768" height="480" loading="lazy" decoding="async">` : ''}<span class="sha-rel-card__body"><span class="sha-rel-card__top"><span class="sha-rel-card__cat">${esc(r.cat || 'News')}</span><span class="sha-rel-card__sep" aria-hidden="true">&middot;</span><time class="sha-rel-card__date" datetime="${esc(r.iso || '')}">${esc(r.dateHuman || '')}</time></span><span class="sha-rel-card__title">${esc(r.title || '')}</span>${r.ex ? `<span class="sha-rel-card__ex">${esc(r.ex)}</span>` : ''}</span></a></article>`).join('')}</div></section>` : '';
   const credit = d.hero_image && d.hero_image.caption ? `<p class="sha-credit">${esc(d.hero_image.caption)}</p>\n        ` : '';
   const extraHtml = sec.slice(2).filter((s) => s.heading).map((s) => `<section class="sha-card sha-sec"><h2>${esc(s.heading)}</h2>\n${(s.paragraphs || []).filter(clean).map((p) => `<p>${esc(p)}</p>`).join('\n')}</section>`).join('\n');
   const map = {
@@ -181,7 +170,7 @@ export function renderArticleHtml(d) {
     DIRECT_ANSWER_45_TO_60_WORDS: esc(d2),
     TAKEAWAY_1: esc((d.key_takeaways || [])[0] || ''), TAKEAWAY_2: esc((d.key_takeaways || [])[1] || ''), TAKEAWAY_3: esc((d.key_takeaways || [])[2] || ''),
     SECTION_2_HEADING: esc(s2.heading), SECTION_2_PROSE: (s2.paragraphs || []).filter(clean).map((p) => `<p>${esc(p)}</p>`).join('\n'),
-    COMPARISON_TABLE_HTML: d.table_html || '', VISUALS_HTML: renderVisuals(d.visuals), SECTION_3_HEADING: esc(s3.heading), SECTION_3_PROSE: (s3.paragraphs || []).filter(clean).map((p) => `<p>${esc(p)}</p>`).join('\n'),
+    COMPARISON_TABLE_HTML: d.table_html ? '<div class="sh-table-wrap">' + d.table_html + '</div>' : '', VISUALS_HTML: renderVisuals(d.visuals), SECTION_3_HEADING: esc(s3.heading), SECTION_3_PROSE: (s3.paragraphs || []).filter(clean).map((p) => `<p>${esc(p)}</p>`).join('\n'),
     INLINE_SVG_DIAGRAM: d.svg_diagram_html || '', CITIZEN_IMPACT_COPY: esc(d.citizen_impact || ''),
     LINKED_TOOL_URL: esc(d.linked_tool_slug || ''), LINKED_TOOL_LABEL: esc(d.linked_tool_label || ''),
     FAQ_ITEMS_HTML: faqHtml, YMYL_DISCLAIMER_OR_EMPTY: esc(d.disclaimer || ''), ATTRIBUTED_ORIGINAL_SOURCES: sourcesHtml, JSON_LD_SCHEMA: buildJsonLd(d),
@@ -210,29 +199,35 @@ async function ensureCategory(cfg, auth, cat) {
 
 // Related posts for the article rail: 3 most recent same-category published posts (excluding one),
 // with dek/excerpt, category label and featured-image URL via _embed. Never throws.
+// WP REST returns titles/names HTML-entity-encoded; decode before esc() so cards render one level.
+const decodeEnt = (s) => String(s ?? '').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 export async function fetchRelated({ base, auth, categoryId, excludeId }) {
   const mapPost = (p) => {
     let dek = '';
     try { dek = JSON.parse(p.meta?._sh_card || '{}').dek || ''; } catch {}
     const media = p._embedded?.['wp:featuredmedia']?.[0];
+    const sizes = media?.media_details?.sizes || {};
     const cat = p._embedded?.['wp:term']?.[0]?.[0]?.name || 'News';
     const dt = new Date(p.date);
     return {
-      link: p.link, title: strip(p.title?.rendered || ''),
-      ex: dek || strip(p.excerpt?.rendered || '').slice(0, 110), cat,
+      link: p.link, title: strip(decodeEnt(p.title?.rendered || '')),
+      ex: dek || strip(decodeEnt(p.excerpt?.rendered || '')).slice(0, 110), cat: strip(decodeEnt(cat)),
       iso: Number.isNaN(dt.getTime()) ? '' : dt.toISOString(),
       dateHuman: Number.isNaN(dt.getTime()) ? '' : dt.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
-      img: media?.source_url || '',
+      img: sizes.medium_large?.source_url || sizes.large?.source_url || media?.source_url || '',
     };
   };
   try {
-    const q = await wpApi(`/wp-json/wp/v2/posts?categories=${encodeURIComponent(categoryId)}&per_page=5&_embed&_fields=id,link,title,excerpt,date,meta,_embedded`, { base, auth });
+    const q = await wpApi(`/wp-json/wp/v2/posts?categories=${encodeURIComponent(categoryId)}&per_page=5&_embed`, { base, auth });
     const rel = (Array.isArray(q) ? q : []).filter((p) => p.id !== excludeId).slice(0, 3).map(mapPost);
-    // Sparse category: fall back to the latest published posts in any category so the rail never starves.
+    // Sparse category: fall back to the latest published posts in any category so the rail never
+    // starves - prefer posts that carry a featured image so the cards stay visually consistent.
     if (rel.length < 2) {
-      const any = await wpApi(`/wp-json/wp/v2/posts?per_page=6&_embed&_fields=id,link,title,excerpt,date,meta,_embedded&orderby=date&order=desc`, { base, auth });
+      const any = await wpApi(`/wp-json/wp/v2/posts?per_page=100&_embed&orderby=date&order=desc`, { base, auth });
+      const pool = Array.isArray(any) ? any : [];
+      const withMedia = pool.filter((p) => p._embedded?.['wp:featuredmedia']?.[0]);
       const seen = new Set(rel.map((r) => r.link));
-      for (const p of (Array.isArray(any) ? any : [])) {
+      for (const p of [...withMedia, ...pool]) {
         if (rel.length >= 3) break;
         if (p.id === excludeId || seen.has(p.link)) continue;
         seen.add(p.link); rel.push(mapPost(p));

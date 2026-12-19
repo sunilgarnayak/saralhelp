@@ -7,14 +7,18 @@
   const root = document.documentElement;
 
   // Sticky rail offset: height of the site masthead only when it actually floats (fixed/sticky).
-  const mast = document.querySelector(".sh-masthead, #masthead, header.site-header");
+  // .sh-lg-header is the live floating header on article pages (sticky, ~82px).
+  const mast = document.querySelector(".sh-lg-header, .sh-masthead, #masthead, header.site-header");
   const setShell = () => {
     let h = 0;
     if (mast) {
       const pos = getComputedStyle(mast).position;
       if (pos === "fixed" || pos === "sticky") h = mast.offsetHeight;
     }
+    // Set on both scopes: the skin's token block declares --sha-shell-h on .sh-article-art, which
+    // would override an <html>-level value for everything inside the article.
     root.style.setProperty("--sha-shell-h", h + "px");
+    art.style.setProperty("--sha-shell-h", h + "px");
   };
   setShell();
   window.addEventListener("resize", setShell, { passive: true });
