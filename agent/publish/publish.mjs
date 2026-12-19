@@ -87,8 +87,12 @@ export function renderArticleHtml(d) {
   const faqHtml = (d.faqs || []).map((f) => `<details class="sh-faq-item"><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('\n');
   const sourcesHtml = (d.sources || []).map((s) => `<a href="${esc(s.url)}" rel="noopener nofollow" target="_blank">${esc(s.name)}</a>`).join(', ');
   const sec = d.body_sections || [];
+  // Drafts written before the disclaimer-dedupe fix may carry the YMYL sentence as a body
+  // paragraph; the template renders it in a styled box, so skip in-body copies at render time.
+  const disc0 = d.disclaimer ? String(d.disclaimer).slice(0, 40) : '';
+  const clean = (p) => !disc0 || !String(p || '').includes(disc0);
   const s2 = sec[0] || { heading: '', paragraphs: [] }, s3 = sec[1] || { heading: '', paragraphs: [] };
-  const extra = sec.slice(2).map((s) => `<h2>${esc(s.heading)}</h2>\n${(s.paragraphs || []).map((p) => `<p>${esc(p)}</p>`).join('\n')}`).join('\n');
+  const extra = sec.slice(2).map((s) => `<h2>${esc(s.heading)}</h2>\n${(s.paragraphs || []).filter(clean).map((p) => `<p>${esc(p)}</p>`).join('\n')}`).join('\n');
   const d2 = d.direct_answer || '';
   const hero = d.hero_image && d.hero_image.url_hero ? `<figure class="sh-hero">\n<img src="${esc(d.hero_image.url_hero)}" width="${Number(d.hero_image.width) || 1600}" height="${Number(d.hero_image.height) || 900}" alt="${esc(d.hero_image.alt || '')}" fetchpriority="high" decoding="async" srcset="${esc(d.hero_image.url_thumb)} 400w, ${esc(d.hero_image.url_hero)} ${Number(d.hero_image.width) || 1600}w" sizes="(max-width: 720px) 100vw, 720px">\n<figcaption>${esc(d.hero_image.caption || 'Illustration (AI-generated)')}</figcaption>\n</figure>\n` : '';
   tpl = tpl.replace('<nav class="sh-crumbs"', hero + '<nav class="sh-crumbs"');
@@ -97,8 +101,8 @@ export function renderArticleHtml(d) {
     UPSC_BITS_HTML: renderUpscBits(d.upsc_bits || []),
     DIRECT_ANSWER_45_TO_60_WORDS: esc(d2),
     TAKEAWAY_1: esc((d.key_takeaways || [])[0] || ''), TAKEAWAY_2: esc((d.key_takeaways || [])[1] || ''), TAKEAWAY_3: esc((d.key_takeaways || [])[2] || ''),
-    SECTION_2_HEADING: esc(s2.heading), SECTION_2_PROSE: (s2.paragraphs || []).map((p) => `<p>${esc(p)}</p>`).join('\n'),
-    COMPARISON_TABLE_HTML: d.table_html || '', SECTION_3_HEADING: esc(s3.heading), SECTION_3_PROSE: (s3.paragraphs || []).map((p) => `<p>${esc(p)}</p>`).join('\n'),
+    SECTION_2_HEADING: esc(s2.heading), SECTION_2_PROSE: (s2.paragraphs || []).filter(clean).map((p) => `<p>${esc(p)}</p>`).join('\n'),
+    COMPARISON_TABLE_HTML: d.table_html || '', SECTION_3_HEADING: esc(s3.heading), SECTION_3_PROSE: (s3.paragraphs || []).filter(clean).map((p) => `<p>${esc(p)}</p>`).join('\n'),
     INLINE_SVG_DIAGRAM: d.svg_diagram_html || '', CITIZEN_IMPACT_COPY: esc(d.citizen_impact || ''),
     LINKED_TOOL_URL: esc(d.linked_tool_slug || ''), LINKED_TOOL_LABEL: esc(d.linked_tool_label || ''),
     FAQ_ITEMS_HTML: faqHtml, YMYL_DISCLAIMER_OR_EMPTY: esc(d.disclaimer || ''), ATTRIBUTED_ORIGINAL_SOURCES: sourcesHtml, JSON_LD_SCHEMA: buildJsonLd(d),

@@ -265,12 +265,36 @@ function normalizeArticle(a, ymyl) {
   }
   for (const k of ['image_subjects', 'image_keywords', 'secondary_keywords', 'tags']) if (Array.isArray(a[k])) a[k] = a[k].slice(0, 6);
   if (Array.isArray(a.image_subjects)) a.image_subjects = a.image_subjects.slice(0, 3);
-  // The template renders the disclaimer from the draft field, but the validator requires the exact
-  // sentence inside the article JSON; append it deterministically instead of trusting model copying.
+  // Keep exactly one disclaimer occurrence; the template renders it in a styled box, so extra
+  // in-body copies (model-written or re-appended) would display twice on the page.
   const disc = DISCLAIMERS[ymyl];
-  if (disc && !JSON.stringify(a).includes(disc.slice(0, 40))) {
-    const last = (a.body_sections || [])[(a.body_sections || []).length - 1];
-    if (last) last.paragraphs = [...(last.paragraphs || []), disc];
+  if (disc) {
+    let seen = false;
+    for (const s of a.body_sections || []) {
+      s.paragraphs = (s.paragraphs || []).filter((p) => {
+        const isDisc = String(p || '').includes(disc.slice(0, 40));
+        if (isDisc && seen) return false;
+        if (isDisc) seen = true;
+        return true;
+      });
+    }
+    if (!seen) {
+      const last = (a.body_sections || [])[(a.body_sections || []).length - 1];
+      if (last) last.paragraphs = [...(last.paragraphs || []), disc];
+    }
+  }
+  // Merge sub-20-word fragments (model artefacts) into the neighbouring paragraph; keeps rhythm,
+  // never exceeds the 80-word paragraph cap.
+  for (const s of a.body_sections || []) {
+    if (!Array.isArray(s.paragraphs) || s.paragraphs.length < 2) continue;
+    const out = [];
+    for (const p of s.paragraphs) {
+      if (!out.length) { out.push(p); continue; }
+      const prev = out[out.length - 1];
+      if ((words(prev) < 20 || words(p) < 20) && words(prev) + words(p) <= 80) out[out.length - 1] = prev.trim() + ' ' + String(p || '').trim();
+      else out.push(p);
+    }
+    s.paragraphs = out;
   }
   return a;
 }
