@@ -767,3 +767,9 @@ Decision: `.ai/DEPLOY-PROTOCOL.md` is the binding deploy/coordination procedure 
 - **Verified live:** light shows the day photo (horizon + sun glow), dark shows the night photo (city lights + stars); H1/dek/placeholder correct; widgets row + dots hidden; feed still mounts (15 cards); 0 overflow 375/1440; 0 console errors; axe not re-run (same DOM structure as the audited news page minus widgets). Screenshots `shots/local-identity-*.png`.
 - **Consequences:** /local/ is no longer an exact news replica (intended - owner directed); /finance/ /schemes/ /education/ remain replicas. News-masthead.v10.js hero-sync stays inert on Local via the id rename; if the page later needs the news hero sync back, the ids must return too. Search on Local submits to site search (`/?s=`), not a directory lookup - flagged to owner as pending real Local content (T-03).
 - **Status:** Accepted and live.
+## D-052a - /local/ photo shown without the veil overlay (2026-12-20, amends D-052)
+
+- **Owner feedback:** "why you used the overlay, i want the picture as it is without gemini logo." The Gemini sparkle was already removed; the wash was the news masthead's `.plate-veil` gradient (--art-hero/--art-overlay), which I had kept for text legibility.
+- **Change (v7):** `.sh-local-masthead .plate-veil { display: none }`; hero line 1 white `#fff` + soft text-shadow, line 2 keeps its gradient + shadow, dek `rgba(255,255,255,.92)` + shadow. Both photos' upper band is dark space, so white text reads in both themes without any overlay on the photo.
+- **Trade-off:** no scrim behind the text; legibility relies on the photo's own dark sky + text-shadow. Checked on the rendered page at 1440 light and dark - readable; if the owner later swaps in a brighter photo, revisit.
+- **Status:** Live (v7).

@@ -27,6 +27,20 @@ html[data-theme="dark"] .sh-local-masthead .plate-shot.b {
   background-position: center 68% !important;
 }
 
+/* 2b. Owner: the photo must show as-is — no gradient overlay. The news masthead's
+    .plate-veil (--art-hero/--art-overlay washes) is off; hero text instead sits in the
+    dark space band of both photos, so it runs white with a soft shadow for legibility. */
+.sh-local-masthead .plate-veil { display: none; }
+.sh-local-masthead .hero-h1 .h1-line-1 {
+  color: #fff;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55), 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+.sh-local-masthead .hero-h1 .h1-line-2 { text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55); }
+.sh-local-masthead .hero-line-3 {
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
+}
+
 /* Without the widgets row the plate collapses to ~280px, which cover-crops the photos
    into a sky-only band. Give the artwork room to read as "Earth from orbit". */
 .sh-local-masthead .unified-plate { min-height: 440px; }
