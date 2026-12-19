@@ -21,7 +21,7 @@
       "poolside/laguna-xs-2.1 (0.5s)",
       "thinkingmachines/inkling-2-small (19.8s)"
     ],
-    "excluded": "minimaxai/minimax-m3.1-flash + stepfun-ai/step-5-preview hang >45s (reconfirmed 2026-12-20; 240s probe pending — do not route until they answer fast)"
+    "excluded": "minimaxai/minimax-m3.1-flash (confirmed: TIMEOUT after 240s, 2026-12-20) + stepfun-ai/step-5-preview (hangs >45s, 240s attempt cut by shell cap) - do not route"
   },
   "limits": {
     "attempts_per_task": 8,
