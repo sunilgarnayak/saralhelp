@@ -1,24 +1,20 @@
-<!-- SaralHelp — Liquid Glass site footer (Variation 3: Split Two-Island Liquid Footer)
-     Source design: "SaralHelp — 5 Apple Liquid Glass Footers (Light & Dark).html".
-     Deployed as a WPCode HTML snippet, Auto Insert -> Site Wide Footer (frontend, every page). -->
+<!-- SaralHelp - Liquid Glass site footer (Variation 3: Split Two-Island Liquid Footer, colophon pass 2026-12-20).
+     Two glass islands: a centred brand colophon and the footer nav (Sections / Newsroom / Legal) with the live IST stamp.
+     Styles: media/site/footer.v1.css (linked below, parsed after liquid-glass.css so its footer rules win). -->
+<link rel="stylesheet" href="https://saralhelp.com/media/site/footer.v1.css">
 <footer class="sh-lg sh-lg-footer" aria-label="SaralHelp footer">
   <div class="f3-split">
-    <div class="lg-surface f3-island">
-      <div>
-        <a href="https://saralhelp.com/news/" class="wm" aria-label="SaralHelp News"><img class="wm-mark" src="https://saralhelp.com/media/site/logo-mark.v1.webp" alt="" decoding="async">Saral<i>Help</i></a>
-        <p style="margin:10px 0 12px;font-size:13px;color:var(--ink2);">Client-side citizen utilities and plain-language Indian newsroom.</p>
-        <span class="live-pill"><i aria-hidden="true"></i>IST Live Edition</span>
-      </div>
-      <div class="f3-quick">
-        <a class="f3-chip" href="https://saralhelp.com/finance/">Tax Studio</a>
-        <a class="f3-chip" href="https://saralhelp.com/schemes/">Schemes</a>
-        <a class="f3-chip" href="https://saralhelp.com/local/">Local Rates</a>
-      </div>
+    <div class="lg-surface f3-island f3-brand">
+      <a href="https://saralhelp.com/" class="wm" aria-label="SaralHelp home">
+        <img class="wm-mark" src="https://saralhelp.com/media/site/logo-mark.v1.webp" alt="" decoding="async">
+        <span class="wm-txt">Saral<i>Help</i></span>
+      </a>
+      <p class="f3-tag">Citizen utilities and plain&#8209;language<br>news from India</p>
     </div>
-    <div class="lg-surface f3-island">
-      <div class="f3-links-grid">
-        <div class="f-col">
-          <h4>Pillars</h4>
+    <div class="lg-surface f3-island f3-links">
+      <nav class="f3-links-grid" aria-label="Footer">
+        <div class="f-col f-col-sections">
+          <h3>Sections</h3>
           <a href="https://saralhelp.com/news/">News</a>
           <a href="https://saralhelp.com/local/">Local</a>
           <a href="https://saralhelp.com/finance/">Finance</a>
@@ -26,22 +22,22 @@
           <a href="https://saralhelp.com/education/">Education</a>
           <a href="https://saralhelp.com/travel/">Travel</a>
         </div>
-        <div class="f-col">
-          <h4>Institutional</h4>
+        <div class="f-col f-col-newsroom">
+          <h3>Newsroom</h3>
           <a href="https://saralhelp.com/about/">About</a>
           <a href="https://saralhelp.com/contact/">Contact</a>
-          <a href="https://saralhelp.com/editorial-policy/">Editorial Policy</a>
+          <a href="https://saralhelp.com/editorial-policy/">Editorial policy</a>
           <a href="https://saralhelp.com/corrections/">Corrections</a>
         </div>
-        <div class="f-col">
-          <h4>Legal</h4>
-          <a href="https://saralhelp.com/privacy-policy-2/">Privacy Policy</a>
-          <a href="https://saralhelp.com/terms/">Terms &amp; Conditions</a>
+        <div class="f-col f-col-legal">
+          <h3>Legal</h3>
+          <a href="https://saralhelp.com/privacy-policy-2/">Privacy policy</a>
+          <a href="https://saralhelp.com/terms/">Terms and conditions</a>
           <a href="https://saralhelp.com/disclaimer/">Disclaimer</a>
         </div>
-      </div>
-      <div class="f-bottom" style="margin-top:18px;">
-        <span>&copy; 2026 SaralHelp</span>
+      </nav>
+      <div class="f-bottom">
+        <span class="f-copy">&copy; 2026 SaralHelp</span>
         <span class="ist-stamp">Asia/Kolkata (IST)</span>
       </div>
     </div>
@@ -58,14 +54,11 @@
       });
       var stamp = fmt.format(new Date()) + ' IST';
       Array.prototype.forEach.call(document.querySelectorAll('.sh-lg-footer .ist-stamp'), function (el) { el.textContent = stamp; });
+      var year = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', year: 'numeric' }).format(new Date());
+      Array.prototype.forEach.call(document.querySelectorAll('.sh-lg-footer .f-copy'), function (el) { el.textContent = '\u00A9 ' + year + ' SaralHelp'; });
     } catch (e) {}
   }
   updateStamp();
   setInterval(updateStamp, 30000);
 })();
 </script>
-<style id="sh-f3-footer-stack">
-.sh-lg-footer .f3-island:first-child .wm{display:block;width:auto;max-width:100%;margin:0 auto 16px;text-align:center;font-size:30px;line-height:1.15}
-.sh-lg-footer .f3-island:first-child .wm .wm-mark{display:block;margin:0 auto 12px;width:64px;height:64px}
-.sh-lg-footer .f3-island:first-child .wm i{line-height:1}
-</style>

@@ -929,3 +929,15 @@ Owner directive (this session): "use all the skills including unslop, and improv
 **Purged:** LiteSpeed purge all (Success + sent to web server) + Cloudflare purge_everything (success=true).
 **Verified:** REST /wp-json/wp/v2/posts?_fields=id,categories -> 15 posts, all with cat 10; briefs 21/3, celebs 22/11, 468 cat 23 present. Wire check: Cache-Control public,max-age=300 present (T-NF-12 intact). Rendered re-verification dispatched to the QA agent (report appended to shots/takeover-qa/REPORT.md).
 **Not touched:** wp/* files, snippet 29, R2 keys, plasma's feed work. The remaining feed-JS cache-buster note to plasma stands.
+
+---
+
+## 2026-12-20 03:08 IST - coordinator session (ses_d701bd3f6ffemjNlMVKVQ8TzRM): DONE - footer "Colophon" pass LIVE (owner-ordered; unslop + Fluent 2 glass)
+
+**LIVE NOW (byte-verified):** NEW R2 `media/site/footer.v1.css` (text/css 4820 B); WPCode snippet 30 rewritten (3172 B; post_content + option + rebuild_cache(30)); LiteSpeed purge-all + CF purge-everything run. Served HTML + CSS verified.
+**WHAT CHANGED:** split two-island glass footer rebuilt as a colophon: centred owner-approved brand lockup (64px mark over 30px Source Serif 4 wordmark, Help gradient kept) + new 2-line tagline "Citizen utilities and plain-language / news from India"; columns renamed **Sections / Newsroom / Legal** with Source Serif 4 16px ink headings; links 15px/500 ink2 in 32px rows (44px <=640), hover neel + 1px underline (no translateX); quiet hairline bottom bar with live IST stamp + dynamic year from the same 30s script. REMOVED: green pulsing "IST Live Edition" pill, 3 duplicate chips (Tax Studio/Schemes/Local Rates), "Pillars" heading, h4s, inline styles, inline style block. Semantic <nav aria-label="Footer">, brand link to home.
+**A11Y WIN:** h4->h3 fixes the site-wide heading-order violation; live accesslint (94 rules) on /news/ now 2 violations (was 3) - both pre-existing WP nav list-children; 0 footer-related.
+**VERIFIED:** live home 1440/768/390/320 light+dark: footer 1440x356, 768x587, 390x756, 320x802; 0 overflow, 0 console errors; hover color+underline, keyboard focus ring (2px neel offset 3), 44px mobile rows, all 14 links preserved, live stamp + year. /news/ serves the same footer. Independent ui-visual-designer critique applied pre-deploy (serif heads, mobile columns 1fr:1.12fr so "Terms and conditions" fits at 390, group gap 28px, explicit tagline break, dynamic year). Evidence: .ai/qa/footer-v1-2026-12-20/ (before/after shots, before-snippet30.html backup, footer.v1.css, decision copy).
+**NOT TOUCHED:** liquid-glass.v50.css, snippet #29, header (snippet 31). Mobile drawer still says "Pillars" (drawer markup, other owner - flagged only).
+**COMMIT:** see git log (next commit) - wp/saralhelp-liquid-glass-footer.html, .ai/DECISIONS.md (D-057), .ai/COORDINATION.md, .ai/qa/footer-v1-2026-12-20/.
+**ROLLBACK:** restore before-snippet30.html into snippet 30 (post_content + option + rebuild_cache(30)); remove the footer.v1.css link; LiteSpeed purge-all + CF purge. Future footer rules key on .f3-brand / .f3-tag / .f-copy / .f3-links / .f-col-sections|newsroom|legal / .ist-stamp.
