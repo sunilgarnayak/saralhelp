@@ -77,3 +77,9 @@ Notes (2026-12-17): T-11 was rebuilt under D-005 after the user rejected the fir
 |---|---|---|---|---|---|---|
 | T-SR-1 | todo | P1 | Decide indexing for the four news-replica pages: noindex (duplicate content) or per-section differentiation (own hero + scoped feed). Owner decision needed; nothing implemented | user + seo | WP head/SEO mechanism | No duplicate-content index bloat; decision recorded |
 | T-SR-2 | todo | P2 | Optional per-section hero lines (e.g. "India Finance, Explained Simply") on the replica pages while keeping the news layout | main agent on request | `wp/saralhelp-*-masthead.html`, page content | Each pillar keeps the news layout with its own hero; rendered pass 1440/768/375 |
+
+## News feed means impact rail (D-053, 2026-12-20)
+
+| ID | Status | P | Task | Owner | Files | Acceptance |
+|---|---|---|---|---|---|---|
+| T-NF-16 | done | P1 | Upgrade the "What it means/changes for you" block on all news cards to an impact rail: per-bucket accent labels, Fluent system icons on every point, mouse-reactive connecting line | main agent | `wp/news-feed.js`, `wp/news-feed.css` | DONE 2026-12-20: live `news-feed.v39.css` + `news-feed.v41.js` (v40.js superseded by the union commit, code intact). 27 Fluent paths, 9 bucket accent pairs (labels ≥4.5:1, measured 5.13–7.26), pointer-reactive bow + energy dash, reduced-motion + touch fallbacks. Playwright-verified live at 1440 light/dark/reduced + 768/375/320: buckets correct, icons render, overflow 0, points one line, lead=reel 1357=1357, hover bows + 1 hot node + clean unhover, 0 console errors. Commit 07a39b8 |

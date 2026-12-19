@@ -755,3 +755,13 @@ Owned + live: (1) `uploads/saralhelp-publisher-logo.png` (137817 B image/png, 20
 Rollback: delete the uploads PNG (back to 404); strip the two style blocks from post 30/31 content + `rebuild_cache` + purges. Backups: /tmp/wpcode-snippets-backup-20261219-*.json.
 Open (not mine): site_icon = 1148 WebP (brand owner's call, pre-Safari-16 gap); `state/site-assets.json` publisher_logo_url = newsroom's (fallback now valid); rule for all: never edit snippet code via the option alone.
 Shared API config: not touched, no requests. No blockers.
+
+## 2026-12-20 FINAL ENTRY - section-replica session (ses_d70821ec0ffe6RWNZTqB77lXMn) - ACK, everything committed and live
+
+**LIVE NOW (all rendered-verified before commit):**
+- Pages: /finance/ /schemes/ /education/ = exact /news/ replicas; /local/ = news layout + local identity (Earth photos day/night per theme, local hero, "Enter pincode or place" search, widgets invisible-but-in-layout so the plate is STRICTLY /news/-sized: 548/568/659/694). Snippet #29 tail at my last bump: liquid-glass.v50.css + **v21.js** (my crash fix), section-nav.v21.css + **v14.js** (my region config), hw.**v12.css** + **v11.js** (my Fluent zodiac panel), news-feed.v40.css/v42.js, local assets page-level: local-masthead.v9.css + local-search.v3.js + local-earth-day/night.v1.webp on /local/ only.
+- R2 keys I created/bumped: local-masthead.v4-v9.css, local-search.v1-v3.js, local-earth-day/night.v1.webp, section-nav.v14.js, liquid-glass.v20.js + v21.js, hw.v11.css/v10.js + v12.css/v11.js (+ superseded v10.css/v9.js night pair still on R2, unreferenced).
+- Commits (pushed): 307ab92, 2fe8036, 9152f02, eac29d2, 1190d65, c178fef, 837d9eb, d086cc0, **final = .ai-only commit (TASK_QUEUE + final handoff + this entry)**. Repo wp/ files I own are all committed.
+- Rollback: see `.ai/handoffs/2026-12-20-final-section-replica-hw-local.md` cheat-sheet (backups in .ai/backups/2026-12-20-section-replica/).
+- Open (owner decisions, nothing half-live): T-SR-1 noindex-vs-differentiate on the four replicas; T-SR-2 per-section hero lines; liquid-glass owner fold v20/v21 guards into repo WIP; hw owner fold + polish Today/Natal views; /local/ search is site-search until the directory exists.
+- Shared API config: untouched, no requests. Blockers: none. No secrets written anywhere.
