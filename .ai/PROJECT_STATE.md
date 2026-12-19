@@ -182,3 +182,12 @@ Owner request: replicate the news page exactly on the four pillars. Done and liv
 
 ## 2026-12-20 - search vanish fixed at root (D-052d)
 Search bar disappearance (owner hit it twice) fixed at BOTH layers: local-search.v3.js watchdog heals-first (crash-proof), and liquid-glass.v20.js (snippet #29) guards liftSearch/dropSearch sitewide so the bar can never be orphaned. Full-frame photo plate (v8 aspect-ratio) + search v3 verified on /local/ light+dark; /news/ + /finance/ regression-checked on v20. liquid-glass owner to fold guards into next bump.
+## 2026-12-20 - Horoscope widget live entry (recovered from a stray root PROJECT_STATE.md fragment during takeover)
+
+## 2026-12-20 - Horoscope widget (live)
+
+Live: snippet #29 loads hw.v10.css + hw.v9.js; mu-plugin saralhelp-hw.php + saralhelp-hw-secret.php (13-key pool, chmod 600).
+Endpoints: /wp-json/saralhelp/v1/horoscope?sign=leo (reading), &part=guide (guidance). Local copies: wp/hw.css, wp/hw.js, mu-plugins/saralhelp-hw.php. Commit 0885b16.
+Icons: 12 WebP at <R2>/media/site/hw/zodiac/icons/<sign>.webp.
+Verified 2026-12-20 on /news/ at 1440/768/375/320 in light+dark: icons whole, lens travels, modal glass panel, Escape restores focus, 0 console errors, 0 4xx. Not verified: real screen readers, Firefox/Safari, touch hardware, 200% zoom.
+

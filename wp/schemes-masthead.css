@@ -40,8 +40,7 @@ html[data-theme="dark"] .sh-masthead.sh-schemes-masthead {
 /* ===== Page shell below the plate (DESIGN_SPEC §2/§3: 1200 outer / 1120 content) =====
    Tokens are scoped to this section until the header owner moves them to :root in liquid-glass.css. */
 .sh-schemes-shell {
-  --sh-page-max: 1200px;
-  --sh-content-max: 1120px;
+  /* tokens now inherit from :root in liquid-glass */
   --sh-gutter: 20px;
   --sh-page-pad: 40px;
   --sh-gutter-sm: 14px;

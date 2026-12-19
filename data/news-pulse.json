@@ -1,0 +1,44 @@
+{
+  "generated_at": "2026-12-19T23:34:45+05:30",
+  "items": [
+    {
+      "id": "cl_mxuj5w6a_w2fcpw",
+      "category": "geopolitics-conflict",
+      "headline_seo": "Ukraine strikes Russian bridge to Crimea",
+      "dek": "Russia says Ukraine struck a bridge linking Russia to Crimea. Train services were temporarily suspended.",
+      "tag": "Geopolitics",
+      "theme": "civic-slate",
+      "svg": "<svg viewBox=\"0 0 120 48\" width=\"120\" height=\"48\" aria-hidden=\"true\"><rect width=\"12\" height=\"12\" fill=\"currentColor\"/><rect x=\"48\" width=\"12\" height=\"12\" fill=\"currentColor\"/><rect x=\"96\" width=\"12\" height=\"12\" fill=\"currentColor\"/></svg>",
+      "tool": null,
+      "url": "https://saralhelp.com/ukraine-strikes-crimea-bridge-russia-says/",
+      "published_at": "2026-12-19T23:23:54+05:30",
+      "freshness_label": "Update"
+    },
+    {
+      "id": "cl_mxuj5vlz_zynzef",
+      "category": "geopolitics-conflict",
+      "headline_seo": "Luigi Mangione gets over 35 years for killing healthcare CEO",
+      "dek": "Luigi Mangione sentenced to more than 35 years in prison for the targeted killing of healthcare CEO Brian Thompson. Family testimo",
+      "tag": "Luigi Mangione sentenced",
+      "theme": "civic-slate",
+      "svg": "",
+      "tool": null,
+      "url": "https://saralhelp.com/luigi-mangione-sentenced-over-35-years-killing-healthcare-ceo/",
+      "published_at": "2026-12-19T23:17:45+05:30",
+      "freshness_label": "Today"
+    },
+    {
+      "id": "cl_mxuj5wwm_khlo8c",
+      "category": "climate-science",
+      "headline_seo": "Mudslide kills 21 in Peru Andes after heavy rain",
+      "dek": "At least 21 killed by mudslide in Peruvian Andes",
+      "tag": "climate-disaster",
+      "theme": "rail-teal",
+      "svg": "<svg viewBox=\"0 0 120 48\" width=\"120\" height=\"48\" aria-hidden=\"true\" style=\"color: var(--sh-accent)\"><rect width=\"60\" height=\"12\" /><rect x=\"60\" width=\"60\" height=\"12\" /></svg>",
+      "tool": null,
+      "url": "https://saralhelp.com/mudslide-kills-21-peru-andes/",
+      "published_at": "2026-12-19T23:26:58+05:30",
+      "freshness_label": "Today"
+    }
+  ]
+}

@@ -1,7 +1,8 @@
-/* SaralHelp news rewrite layer — card "means for you" block + UPSC BITS widget/dialog.
-   Served from R2 at https://saralhelp.com/media/site/news-rewrite.v1.js (immutable; bump on change).
+/* SaralHelp news rewrite layer — UPSC BITS widget/dialog on article pages.
+   Card "means for you" moved into wp/news-feed.js (same-request rendering, v36).
+   Served from R2 at https://saralhelp.com/media/site/news-rewrite.v2.js (immutable; bump on change).
    Self-contained: no dependency on news-feed internals beyond public card classes.
-   Owner: liquid-glass session. Revert: remove the two links from snippet #29. */
+   Owner: liquid-glass session. Revert: remove the link from snippet #29. */
 (function () {
   'use strict';
   function parseJson(v) { try { return v ? JSON.parse(v) : null; } catch (e) { return null; } }
@@ -10,59 +11,6 @@
     if (cls) n.className = cls;
     if (text != null) n.textContent = text;
     return n;
-  }
-
-  /* ---------- /news/ cards: means line + 3 one-line points ---------- */
-  var feed = document.querySelector('.sh-feed');
-  if (feed) {
-    var byLink = {};
-    var metaReady = false;
-    function enhanceCard(card) {
-      if (card.classList.contains('sh-rewrite-done')) return;
-      var a = card.querySelector('a.shf-link');
-      if (!a) return;
-      var data = byLink[a.href] || byLink[a.getAttribute('href')];
-      if (!data) return;
-      var sum = card.querySelector('.shf-sum');
-      if (!sum) return;
-      card.classList.add('sh-rewrite-done');
-      var anchor = sum;
-      if (data.means_for_you) {
-        var block = el('div', 'sh-means');
-        block.appendChild(el('span', 'sh-means-label', 'What it means for you?'));
-        block.appendChild(el('p', 'sh-means-text', data.means_for_you));
-        anchor.insertAdjacentElement('afterend', block);
-        anchor = block;
-      }
-      if (Array.isArray(data.points) && data.points.length) {
-        var ul = el('ul', 'sh-points');
-        data.points.slice(0, 3).forEach(function (pt) {
-          var li = el('li');
-          var sp = el('span', null, pt);
-          sp.title = pt;
-          li.appendChild(sp);
-          ul.appendChild(li);
-        });
-        anchor.insertAdjacentElement('afterend', ul);
-      }
-    }
-    function enhanceAll() {
-      Array.prototype.forEach.call(feed.querySelectorAll('.shf-card'), enhanceCard);
-    }
-    var cb = Math.floor(Date.now() / 600000);
-    fetch('/wp-json/wp/v2/posts?per_page=100&orderby=date&order=desc&_fields=id,link,meta&cb=' + cb, { credentials: 'omit' })
-      .then(function (r) { return r.ok ? r.json() : []; })
-      .then(function (posts) {
-        (posts || []).forEach(function (p) {
-          var card = parseJson(p.meta && p.meta._sh_card);
-          if (card && (card.means_for_you || (card.points && card.points.length))) byLink[p.link] = card;
-        });
-        metaReady = true;
-        enhanceAll();
-      })
-      .catch(function () {});
-    // Cards re-render on category switch, paging and Top Stories steps: keep enhancing new nodes.
-    new MutationObserver(function () { if (metaReady) enhanceAll(); }).observe(feed, { childList: true, subtree: true });
   }
 
   /* ---------- article: UPSC BITS widget + blurred dialog ---------- */

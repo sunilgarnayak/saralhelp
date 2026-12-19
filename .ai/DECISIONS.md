@@ -861,3 +861,14 @@ Decision: celebrity stories live ONLY in categories `celebrity` (India) / `globa
 - **Icons:** twelve hand-drawn 16px/1.5 line icons (one family, Fluent system style): droplet/cycle/planet/arrows/home/leaf for the fact slots, briefcase/coins/people/home/heart/plane for the guidance areas; all aria-hidden.
 - **Deploy:** hw.v12.css + hw.v11.js (put_css/put_js byte-verified), snippet #29 hw lines only, rebuild_cache, LiteSpeed + CF purged. Repo wp/hw.js + wp/hw.css synced. Verified light + dark + 375: 0 overflow, 0 console errors, expander + icons + tiles render.
 - **Status:** Live; supersedes D-054 (whose night assets remain on R2 as v11, unreferenced).
+## 2026-12-20 - Horoscope widget technical appendix (recovered from a stray root DECISIONS.md fragment during takeover)
+
+## 2026-12-20 - Horoscope widget: glass lens + modal data panel + automated guidance
+
+- Icon cutting stayed hard because the generated sheet bakes a plate behind each sign. A chroma+highlight mask with largest-connected-component trim (plus any component >=6% of the largest that sits on the plate, which recovered Pisces' second fish) removes it where keying alone left a rim. Committed as 12 256x256 WebP, 0.86 fit so every sign has the same optical size.
+- The hover "liquid glass" is one positioned pane inside the list, moved by rect, not twelve hover styles: a single travelling lens is what reads as liquid. Rect is set before the transition so it slides instead of flying in from the corner.
+- The panel is a native <dialog> (showModal), not a hand-rolled modal: top layer, focus trap, Escape and ::backdrop come free, and a screen reader announces it as a dialog. Costs: top-layer nodes cannot inherit .hw custom properties, so the token block is duplicated on .hw-pop.
+- Guidance is model-written on the server (Nemotron chain, validated to >=4 of 6 areas, <=220 chars each) and cached 20h per sign+date. Absent answer hides the section; the client never invents guidance. Split into a second endpoint (&part=guide) because a cold call took 26 s and blocked the reading.
+- Keys: the endpoint iterates the 13-key pool (bounded to 8 attempts) and skips 401/403. KEY_1 and KEY_7 are dead (403) - same finding as the newsroom session; regenerate them on build.nvidia.com.
+- No cron is used despite the owner asking for automation: DISABLE_WP_CRON is true and crontab is unavailable in the container, so the endpoint self-primes on demand. Freshness equals page traffic.
+

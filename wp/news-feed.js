@@ -1682,7 +1682,18 @@
     var sky = el('div', 'shf-horo-sky');   // drawn sky sits behind, so the glass has something to refract
     sky.setAttribute('aria-hidden', 'true');
     c.appendChild(sky);
-    shfPlasma(sky);   // React Bits Plasma (MIT), vanilla port: the live nebula over the drawn sky
+    shfPlasma(c);      // React Bits Plasma (MIT), vanilla port: nebula behind the whole card (the hw widget hides the sky)
+    // the hw widget paints a white plate over a card-level nebula: move the canvas inside it once it mounts,
+    // so the flow sits between the plate's background and its icons (z-index -1 inside their stacking context)
+    var nebCv = c.querySelector(':scope > .plasma-canvas');
+    var nebIntoHw = function () {
+      var hw = c.querySelector('.hw');
+      if (hw && nebCv && !hw.contains(nebCv)) hw.appendChild(nebCv);
+      return !!hw;
+    };
+    if (!nebIntoHw()) {
+      new MutationObserver(function (muts, mo) { if (nebIntoHw()) mo.disconnect(); }).observe(c, { childList: true });
+    }
 
     var top = el('div', 'shf-horo-top');
     var kick = el('p', 'shf-horo-kick'); kick.textContent = 'Horoscope';

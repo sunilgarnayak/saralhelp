@@ -39,7 +39,7 @@
 /* Page shell (DESIGN_SPEC §3, verbatim values). Carried here until the sitewide tokens land in
    wp/liquid-glass.css (another session owns that file) — then dedupe these three rules from there. */
 .sh-page-shell {
-  --sh-page-max: 1200px; --sh-content-max: 1120px;
+  /* tokens now inherit from :root in liquid-glass (deduped per DESIGN_SPEC note) */
   --sh-gutter: 20px; --sh-page-pad: 40px;
   --sh-gutter-sm: 14px; --sh-page-pad-sm: 18px;
   box-sizing: border-box; width: 100%; max-width: none; margin: 0; padding-inline: var(--sh-gutter);

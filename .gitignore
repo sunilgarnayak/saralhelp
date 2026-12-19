@@ -17,3 +17,13 @@ venv/
 *.log
 .DS_Store
 Thumbs.db
+
+# Takeover: QA/browser artifacts and runtime caches stay out of the repo
+shots/
+.playwright-mcp/
+.hallmark/
+hallmark-catalogue/
+state/feeds-cache.json
+state/seen-urls.json
+state/incoming.json
+state/publish-preview/

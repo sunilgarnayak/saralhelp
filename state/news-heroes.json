@@ -31,6 +31,70 @@
         "ai_generated": true
       },
       "at": "2026-12-17T18:00:14.785Z"
+    },
+    "14bdb6e781f957309596eca87334b90d4679065be79e1cc422a318e3a0c6e5f4": {
+      "hero_image": {
+        "id": "news-hero-test-ecb-rate-hold-chain",
+        "source_type": "wikimedia_commons",
+        "url_hero": "https://saralhelp.com/media/heroes/ecb-lifts-deposit-rate-to-275-percent-and-signals-another-increase-in-march--hero.webp",
+        "url_thumb": "https://saralhelp.com/media/heroes/ecb-lifts-deposit-rate-to-275-percent-and-signals-another-increase-in-march--thumb.webp",
+        "url_og": "https://saralhelp.com/media/heroes/ecb-lifts-deposit-rate-to-275-percent-and-signals-another-increase-in-march--og.jpg",
+        "width": 1280,
+        "height": 720,
+        "alt": "ECB lifts deposit rate to 2.75 percent and signals another increase in March",
+        "caption": "Photo: Spitzl / Wikimedia Commons (CC BY-SA 3.0)",
+        "credit": "Photo: Spitzl / Wikimedia Commons (CC BY-SA 3.0)",
+        "ai_generated": false
+      },
+      "at": "2026-12-19T15:39:36.446Z"
+    },
+    "08752f51ffc98dd0fd7fc0bf5a5552d414a4d9de38e0860b973b9a13799d010f": {
+      "hero_image": {
+        "id": "news-hero-luigi-mangione-sentenced-over-35-years-killing-healthcare-ceo",
+        "source_type": "wikimedia_commons",
+        "url_hero": "https://saralhelp.com/media/heroes/luigi-mangione-gets-over-35-years-for-killing-healthcare-ceo--hero.webp",
+        "url_thumb": "https://saralhelp.com/media/heroes/luigi-mangione-gets-over-35-years-for-killing-healthcare-ceo--thumb.webp",
+        "url_og": "https://saralhelp.com/media/heroes/luigi-mangione-gets-over-35-years-for-killing-healthcare-ceo--og.jpg",
+        "width": 1280,
+        "height": 720,
+        "alt": "Luigi Mangione gets over 35 years for killing healthcare CEO",
+        "caption": "Photo: Quintin Soloviev / Wikimedia Commons (CC BY 4.0)",
+        "credit": "Photo: Quintin Soloviev / Wikimedia Commons (CC BY 4.0)",
+        "ai_generated": false
+      },
+      "at": "2026-12-19T18:02:06.388Z"
+    },
+    "2493463a947db6fe83b331302a27b47ae94ec9296bdeaf20702bc66e65dfd213": {
+      "hero_image": {
+        "id": "news-hero-mudslide-kills-21-peru-andes",
+        "source_type": "wikimedia_commons",
+        "url_hero": "https://saralhelp.com/media/heroes/mudslide-kills-at-least-21-in-perus-andes--hero.webp",
+        "url_thumb": "https://saralhelp.com/media/heroes/mudslide-kills-at-least-21-in-perus-andes--thumb.webp",
+        "url_og": "https://saralhelp.com/media/heroes/mudslide-kills-at-least-21-in-perus-andes--og.jpg",
+        "width": 1280,
+        "height": 720,
+        "alt": "Mudslide kills at least 21 in Peru's Andes",
+        "caption": "Photo: Rod Waddington from Kergunyah, Australia / Wikimedia Commons (CC BY-SA 2.0)",
+        "credit": "Photo: Rod Waddington from Kergunyah, Australia / Wikimedia Commons (CC BY-SA 2.0)",
+        "ai_generated": false
+      },
+      "at": "2026-12-19T18:02:23.132Z"
+    },
+    "94a4def596b3dae259d358dca3d8bbcfcd7adaae7aedfaae1083a98672f355f3": {
+      "hero_image": {
+        "id": "news-hero-ukraine-strikes-crimea-bridge-russia-says",
+        "source_type": "wikimedia_commons",
+        "url_hero": "https://saralhelp.com/media/heroes/ukraine-strikes-russian-bridge-to-crimea-russia-says--hero.webp",
+        "url_thumb": "https://saralhelp.com/media/heroes/ukraine-strikes-russian-bridge-to-crimea-russia-says--thumb.webp",
+        "url_og": "https://saralhelp.com/media/heroes/ukraine-strikes-russian-bridge-to-crimea-russia-says--og.jpg",
+        "width": 1280,
+        "height": 720,
+        "alt": "Ukraine strikes Russian bridge to Crimea, Russia says",
+        "caption": "Photo: Ministry of Culture and Information Policy of Ukraine / Wikimedia Commons (CC BY 4.0)",
+        "credit": "Photo: Ministry of Culture and Information Policy of Ukraine / Wikimedia Commons (CC BY 4.0)",
+        "ai_generated": false
+      },
+      "at": "2026-12-19T18:02:37.673Z"
     }
   }
 }

@@ -865,6 +865,18 @@ html[data-theme="dark"] .shf-sport { border-color: var(--sp-edge-dark); backgrou
   box-shadow: inset -9px 3px 0 0 #F6EBC8;
   filter: drop-shadow(0 0 12px rgba(246, 235, 200, 0.35));
 }
+.shf-horo > .plasma-canvas {            /* Plasma flow (React Bits port): nebula behind the whole card */
+  position: absolute; inset: 0; z-index: -1;
+  display: block; width: 100%; height: 100%;
+  border-radius: inherit; pointer-events: none;
+}
+.shf-horo .hw { isolation: isolate; }   /* the hw plate becomes a stacking context: nebula between its white ground and its icons */
+.shf-horo .hw > .plasma-canvas {
+  position: absolute; inset: 0; z-index: -1;
+  display: block; width: 100%; height: 100%;
+  border-radius: inherit; pointer-events: none;
+}
+.shf-horo { isolation: isolate !important; }   /* the hw widget resets stacking; the nebula must stay inside the card */
 .shf-horo-top { padding: 16px 18px 12px; }
 .shf-horo-kick {
   margin: 0;

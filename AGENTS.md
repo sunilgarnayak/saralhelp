@@ -6,7 +6,8 @@ This project is a multi-section website covering **News, Finance, Local, and Edu
 
 1. Read `.ai/PROJECT_STATE.md`, `.ai/ARCHITECTURE.md`, `.ai/DECISIONS.md`, `.ai/TASK_QUEUE.md`, and the latest `.ai/handoffs/*.md`.
 2. Verify the files on disk match what those documents claim before continuing.
-3. Keep `.ai/` updated as you work — not only at the end. Use `context-handoff-manager` when context usage grows or work pauses; write a full handoff using `.ai/handoffs/HANDOFF_TEMPLATE.md`.
+3. **Deploying or editing any shared file (WPCode snippet #29, `wp/*`, R2 assets, workflows): read `.ai/DEPLOY-PROTOCOL.md` first and follow every step** — it exists because of real collisions (v36 same-URL overwrite, snippet-bump ghost caching). Claim your change in `.ai/COORDINATION.md` before you edit, take the next version number, and commit immediately after a verified deploy.
+4. Keep `.ai/` updated as you work — not only at the end. Use `context-handoff-manager` when context usage grows or work pauses; write a full handoff using `.ai/handoffs/HANDOFF_TEMPLATE.md`.
 
 ## 2. Project shape (real content only)
 

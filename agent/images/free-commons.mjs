@@ -8,6 +8,20 @@ const stripHtml = (s) => String(s || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g
 export async function searchCommonsImage({ query, limit = 8, fetchImpl = fetch } = {}) {
   const q = String(query || '').trim();
   if (!q) return null;
+  // Commons search is AND-based: long article-derived queries often match nothing.
+  // Degrade gracefully: full query -> first 4 words -> first 2 words.
+  const words = q.split(/\s+/);
+  const variants = [...new Set([q, words.slice(0, 4).join(' '), words.slice(0, 2).join(' ')])].filter(Boolean);
+  for (const variant of variants) {
+    const found = await searchCommonsOnce({ query: variant, limit, fetchImpl });
+    if (found) return found;
+  }
+  return null;
+}
+
+async function searchCommonsOnce({ query, limit = 8, fetchImpl = fetch } = {}) {
+  const q = String(query || '').trim();
+  if (!q) return null;
   const params = new URLSearchParams({
     action: 'query', format: 'json', generator: 'search',
     gsrsearch: `${q} filetype:bitmap`, gsrnamespace: '6', gsrlimit: String(limit),
@@ -27,7 +41,8 @@ export async function searchCommonsImage({ query, limit = 8, fetchImpl = fetch }
     const licence = ii.extmetadata?.LicenseShortName?.value || '';
     if (!LICENCE_OK.test(licence)) continue;
     if (!/^image\/(jpeg|png)$/i.test(ii.mime || '')) continue;
-    if (!(ii.width >= 1200 && ii.height >= 675 && ii.width >= ii.height)) continue;
+    // Any image >= 1200 wide can be cover-cropped to the 1280x720 hero canvas; portrait shots included.
+    if (!(ii.width >= 1200)) continue;
     const url = ii.thumburl || ii.url;
     if (!url) continue;
     try {

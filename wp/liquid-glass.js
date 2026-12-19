@@ -381,7 +381,7 @@
      and the pill still floats crisp on top. The host carries .sh-masthead so the pill keeps its
      section styling. Lifting starts on pointerdown, before focus, so the move never blurs the
      field mid-open. Delegated because this file loads in <head>, before the masthead exists. */
-  var srWrap = null, srHost = null, srHolder = null, srVeil = null, srBound = null;
+  var srWrap = null, srHost = null, srHolder = null, srVeil = null, srBound = null, srLifting = false;
   var asSearch = function (t) { return t && t.closest ? t.closest('.sh-masthead .search-wrap') : null; };
   /* Closing is the section's job (aria, inert, /local/'s portalled panel); every section's script
      closes on a document click outside the wrap, so hand it one. Without this, /local/ kept its
@@ -399,7 +399,8 @@
     if (inp && document.activeElement === inp) inp.blur();
   };
   var liftSearch = function () {
-    if (srHost || (srWrap.closest && srWrap.closest('.sh-search-lift'))) return;
+    if (srHost || srLifting || !srWrap.parentNode || (srWrap.closest && srWrap.closest('.sh-search-lift'))) return;
+    srLifting = true;
     var r = srWrap.getBoundingClientRect();
     srHolder = document.createComment('search');
     srWrap.parentNode.insertBefore(srHolder, srWrap);
@@ -418,16 +419,18 @@
     document.documentElement.classList.add('sh-search-lift');
     /* /local/ portals its panel to <body> and centres it on this value. */
     document.documentElement.style.setProperty('--sh-sr-cx', (r.left + r.width / 2) + 'px');
+    /* the move above fires a synchronous focusout -> dismiss()/dropSearch() null the state mid-lift (v20 crash); ignore it until the lift is done */
+    srLifting = false;
   };
   var dropSearch = function () {
-    if (!srHost) return;
+    if (!srHost || srLifting) return;
     /* Clear the state first: moving a focused node fires focusout synchronously, which re-enters. */
     var host = srHost, holder = srHolder, veil = srVeil;
     srHost = srHolder = srVeil = null;
     document.documentElement.classList.remove('sh-search-lift');
     document.documentElement.style.removeProperty('--sh-sr-cx');
-    holder.parentNode.insertBefore(srWrap, holder);
-    holder.remove();
+    if (holder.parentNode) { holder.parentNode.insertBefore(srWrap, holder); holder.remove(); }
+    else { var v2t = document.querySelector('.sh-masthead:not(.sh-search-lift) .v2-top'); if (v2t) v2t.appendChild(srWrap); }
     host.remove();
     veil.remove();
   };
@@ -449,9 +452,44 @@
     if (w) { bindSearch(w); liftSearch(); }
   });
   document.addEventListener('focusout', function (e) {
-    if (!srHost) return;
+    if (!srHost || srLifting) return;
     /* Moving into the portalled suggestion panel is not a dismissal. */
     if (srHost.contains(e.relatedTarget) || (e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.sr-dropdown'))) return;
     dismiss();
   });
+
+  /* Header nav hover glow: port of the category bar's springy slide (user request, all pages). */
+  (function navGlow() {
+    var nav = document.querySelector('.sh-lg .v1-nav');
+    if (!nav || nav.querySelector('.v1-glow')) return;
+    var glow = document.createElement('span');
+    glow.className = 'v1-glow';
+    glow.setAttribute('aria-hidden', 'true');
+    nav.insertBefore(glow, nav.firstChild);
+    var cur = null;
+    function place(el) {
+      cur = el || null;
+      if (!el) { glow.classList.remove('is-on'); return; }
+      var nr = nav.getBoundingClientRect(), r = el.getBoundingClientRect();
+      glow.style.width = r.width + 'px';
+      glow.style.transform = 'translateX(' + (r.left - nr.left - 3).toFixed(1) + 'px)';
+      glow.classList.add('is-on');
+    }
+    function home() { place(nav.querySelector('a.active')); }
+    Array.prototype.slice.call(nav.querySelectorAll('a')).forEach(function (a) {
+      a.addEventListener('mouseenter', function () { place(a); });
+      a.addEventListener('focus', function () { place(a); });
+    });
+    nav.addEventListener('mouseleave', home);
+    nav.addEventListener('focusout', function (e) { if (!nav.contains(e.relatedTarget)) home(); });
+    var raf = 0;
+    function reflow() {
+      if (raf) return;
+      raf = requestAnimationFrame(function () { raf = 0; if (cur) place(cur); });
+    }
+    addEventListener('resize', reflow);
+    addEventListener('scroll', reflow, { passive: true });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(reflow);
+    home();
+  })();
 })();
