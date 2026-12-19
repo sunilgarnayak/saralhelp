@@ -1,0 +1,242 @@
+/* SaralHelp news rewrite layer — card "means for you" block + UPSC BITS widget/dialog.
+   Served from R2 at https://saralhelp.com/media/site/news-rewrite.v1.css (immutable; bump on change).
+   Enhances cards built by news-feed.js and pipeline article HTML; posts without _sh_card/_sh_upsc
+   meta render exactly as before. Owner: liquid-glass session. Revert: remove the two links from snippet #29. */
+
+/* ---------- card: What it means for you? + 3 one-line points ---------- */
+.shf-card.sh-rewrite-done .shf-ttl { -webkit-line-clamp: 2; }
+.sh-means {
+  margin: 0 20px 12px;
+  padding: 12px 14px;
+  background: var(--f-accent-soft, rgba(11, 95, 255, 0.08));
+  border: 1px solid var(--f-line, rgba(10, 31, 51, 0.08));
+  border-radius: 12px;
+}
+.sh-means-label {
+  display: block;
+  font-family: var(--f-ui, inherit);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--f-accent, #0b5fff);
+  margin-bottom: 4px;
+}
+.sh-means-text {
+  margin: 0;
+  font-family: var(--f-ui, inherit);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--f-ink2, #34485c);
+}
+.sh-points {
+  counter-reset: shpt;
+  list-style: none;
+  margin: 0 20px 16px;
+  padding: 0;
+  font-family: var(--f-ui, inherit);
+}
+.sh-points li {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  padding: 7px 0;
+  border-top: 1px solid var(--f-line, rgba(10, 31, 51, 0.08));
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--f-ink2, #34485c);
+}
+.sh-points li:first-child { border-top: 0; padding-top: 2px; }
+.sh-points li::before {
+  counter-increment: shpt;
+  content: counter(shpt);
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--f-accent-soft, rgba(11, 95, 255, 0.10));
+  color: var(--f-accent, #0b5fff);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 20px;
+  transform: translateY(3px);
+}
+.sh-points li span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- article: UPSC BITS widget (right rail) ---------- */
+.sh-upsc-widget {
+  float: right;
+  width: 320px;
+  max-width: 100%;
+  margin: 6px 0 20px 24px;
+  padding: 18px 16px 8px;
+  background: var(--f-card, #fcfcff);
+  border: 1px solid var(--f-line2, rgba(10, 31, 51, 0.14));
+  border-radius: 16px;
+  box-shadow: var(--f-shadow, 0 2px 8px rgba(10, 31, 51, 0.06));
+  font-family: var(--f-ui, inherit);
+  color: var(--f-ink, #0a1f33);
+}
+.sh-upsc-title {
+  margin: 0;
+  font-family: var(--f-serif, Georgia, serif);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--f-ink, #0a1f33);
+}
+.sh-upsc-sub {
+  margin: 4px 0 10px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--f-muted, #566a7f);
+}
+.sh-upsc-list { list-style: none; margin: 0; padding: 0; }
+.sh-upsc-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 8px;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--f-line, rgba(10, 31, 51, 0.08));
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+  color: var(--f-ink, #0a1f33);
+  cursor: pointer;
+  border-radius: 8px;
+}
+.sh-upsc-btn:hover { background: var(--f-accent-soft, rgba(11, 95, 255, 0.08)); }
+.sh-upsc-btn:focus-visible { outline: 2px solid var(--f-accent, #0b5fff); outline-offset: 2px; }
+.sh-upsc-num {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--f-accent-soft, rgba(11, 95, 255, 0.10));
+  color: var(--f-accent, #0b5fff);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 24px;
+}
+.sh-upsc-bit-title { flex: 1; min-width: 0; }
+.sh-upsc-tag {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--f-accent-soft, rgba(11, 95, 255, 0.10));
+  color: var(--f-accent, #0b5fff);
+  font-size: 11px;
+  font-weight: 700;
+}
+.sh-upsc-panel { display: none; }
+
+/* ---------- article: UPSC dialog (blurred backdrop) ---------- */
+dialog.sh-upsc-dialog {
+  border: 0;
+  padding: 0;
+  width: min(680px, calc(100vw - 32px));
+  max-height: min(88vh, 900px);
+  border-radius: 18px;
+  background: var(--f-card, #fcfcff);
+  color: var(--f-ink, #0a1f33);
+  box-shadow: 0 24px 70px rgba(7, 18, 30, 0.35);
+  font-family: var(--f-ui, inherit);
+}
+dialog.sh-upsc-dialog::backdrop {
+  background: rgba(7, 18, 30, 0.45);
+  -webkit-backdrop-filter: blur(10px) saturate(1.25);
+  backdrop-filter: blur(10px) saturate(1.25);
+}
+.sh-dlg-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px 22px 0;
+}
+.sh-dlg-title {
+  flex: 1;
+  margin: 2px 0 0;
+  font-family: var(--f-serif, Georgia, serif);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+.sh-dlg-close {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--f-line2, rgba(10, 31, 51, 0.14));
+  background: var(--f-accent-soft, rgba(11, 95, 255, 0.08));
+  color: var(--f-ink, #0a1f33);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.sh-dlg-close:focus-visible { outline: 2px solid var(--f-accent, #0b5fff); outline-offset: 2px; }
+.sh-dlg-body {
+  overflow-y: auto;
+  max-height: calc(min(88vh, 900px) - 72px);
+  padding: 6px 22px 22px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--f-ink2, #34485c);
+}
+.sh-dlg-body h4 { margin: 20px 0 8px; font-size: 15px; color: var(--f-ink, #0a1f33); }
+.sh-upsc-tags { margin: 2px 0 10px; font-size: 12px; font-weight: 600; color: var(--f-muted, #566a7f); }
+.sh-upsc-explain p { margin: 0 0 10px; }
+.sh-mcq {
+  border: 1px solid var(--f-line, rgba(10, 31, 51, 0.08));
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin: 12px 0;
+}
+.sh-mcq-q { margin: 0 0 10px; color: var(--f-ink, #0a1f33); }
+.sh-mcq-opts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.sh-mcq-opt {
+  width: 100%;
+  text-align: left;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--f-line2, rgba(10, 31, 51, 0.14));
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  color: var(--f-ink2, #34485c);
+  cursor: pointer;
+}
+.sh-mcq-opt:hover:not(:disabled) { border-color: var(--f-accent, #0b5fff); }
+.sh-mcq-opt:focus-visible { outline: 2px solid var(--f-accent, #0b5fff); outline-offset: 2px; }
+.sh-mcq-opt.is-correct { border-color: var(--f-pos, #1e6b3a); background: var(--f-accent-soft, rgba(11, 95, 255, 0.08)); color: var(--f-ink, #0a1f33); font-weight: 700; }
+.sh-mcq-opt.is-wrong { border-color: var(--f-neg, #a1262c); color: var(--f-neg, #a1262c); }
+.sh-mcq-opt:disabled { cursor: default; opacity: 0.85; }
+.sh-mcq-explain {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--f-accent-soft, rgba(11, 95, 255, 0.08));
+  font-size: 13.5px;
+}
+.sh-mains-q { font-weight: 700; color: var(--f-ink, #0a1f33); }
+.sh-guide dt { margin-top: 12px; font-size: 12px; font-weight: 700; color: var(--f-accent, #0b5fff); }
+.sh-guide dd { margin: 3px 0 0; }
+.sh-guide ol { margin: 0; padding-left: 20px; }
+
+@media (max-width: 900px) {
+  .sh-upsc-widget { float: none; width: auto; margin: 0 0 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sh-upsc-btn, .sh-mcq-opt, .sh-dlg-close { transition: none; }
+}

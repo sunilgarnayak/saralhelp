@@ -1,10 +1,11 @@
 <article class="sh-article" data-pillar="news" data-category="{{CATEGORY_SLUG}}" data-cluster="{{CLUSTER_ID}}">
   <nav class="sh-crumbs" aria-label="Breadcrumb">Home / News / {{CATEGORY_LABEL}}</nav>
   <div class="sh-answer-box">
-    <span class="sh-badge">{{CATEGORY_LABEL}} · {{PUBLISHED_IST}}</span>
+    <span class="sh-badge">{{CATEGORY_LABEL}} · <time datetime="{{PUBLISHED_ISO}}">{{PUBLISHED_HUMAN}}</time></span>
     <span class="sh-updated">{{UPDATED_LINE_OR_EMPTY}}</span>
     <p class="sh-lead">{{DIRECT_ANSWER_45_TO_60_WORDS}}</p>
   </div>
+  {{UPSC_BITS_HTML}}
 
   <h2>Key Takeaways</h2>
   <ul class="sh-bullets"><li>{{TAKEAWAY_1}}</li><li>{{TAKEAWAY_2}}</li><li>{{TAKEAWAY_3}}</li></ul>
