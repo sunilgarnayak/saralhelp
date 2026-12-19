@@ -663,9 +663,10 @@
       if (!colEls.length) { lastCols = 0; return; }
       var n = colCount();
       if (n === lastCols) return;
-      var cards = Array.prototype.slice.call(sec.querySelectorAll('.shf-card:not(.shf-reel-card):not(.shf-horo)'));   // lead column first, then the pinboard
+      var cards = Array.prototype.slice.call(sec.querySelectorAll('.shf-card:not(.shf-reel-card):not(.shf-horo):not(.shf-rail)'));   // lead column first, then the pinboard
       masonryReset();
       placeAll(cards);
+      if (railWrap && railWrap.parentNode) buildDeskRails();   // desk rails re-drop at the new column count
     }, 160);
   }, { passive: true });
 
@@ -1084,7 +1085,8 @@
     if (reelTop) reelTop.hidden = curCat !== 'top-stories';   // celeb & film reel belongs to the landing view
     if (sportBox) sportBox.hidden = curCat !== 'top-stories';   // sports band belongs to the landing view too
     if (horoCard && horoCard.parentNode && curCat !== 'top-stories') horoCard.parentNode.removeChild(horoCard);
-    if (curCat === 'top-stories') { curPage = viewStart = totalPages = 1; renderRail(); paintSports(); syncHash(); return; }
+    if (railWrap && railWrap.parentNode && curCat !== 'top-stories') railWrap.parentNode.removeChild(railWrap);
+    if (curCat === 'top-stories') { curPage = viewStart = 1; renderLanding(); paintSports(); syncHash(); return; }
     var f = filtered(curCat);
     totalPages = Math.max(1, Math.ceil(f.length / PAGE));
     if (curPage > totalPages) curPage = totalPages;
@@ -1741,9 +1743,32 @@
     horoCard.querySelector('.shf-horo-cta').href = horoPool[0].url;
   }
 
-  // ---------- Top Stories view: one card per category; liquid-glass arrows page through that category ----------
-  function renderRail() {
-    masonryReset();   // same pinboard as a category feed, so /news/ opens on it
+  // ---------- Top Stories landing: the latest stories as a full masonry (lead + numbered
+  // pagination), with the per-category desk rails below as a browse section ----------
+  function renderLanding() {
+    masonryReset();
+    var f = filtered('top-stories');
+    totalPages = Math.max(1, Math.ceil(f.length / PAGE));
+    var cards = [];
+    for (var j = 0; j < Math.min(PAGE, f.length); j++) cards.push(card(f[j]));
+    if (!cards.length) {
+      var e = el('div', 'shf-empty');
+      var b = el('b'); b.textContent = 'Top Stories \u2014 no stories filed here yet.';
+      var s = el('span'); s.textContent = 'Pick another category above; new stories publish through the day.';
+      e.appendChild(b); e.appendChild(s); grid.appendChild(e);
+    }
+    placeAll(cards);
+    queueRailBuild();
+    buildDeskRails();
+    renderPages();
+    if (reelBox) { reelMetrics(); reelFrame(reelRendered); }   // stage width depends on the split above
+    ensureNote();
+    grid.setAttribute('aria-busy', 'false');
+  }
+
+  // ---------- desk rails: one card per category under the landing masonry ----------
+  var railWrap = null;
+  function buildDeskRails() {
     var cards = [];
     chips.forEach(function (c) {
       if (c.slug === 'top-stories') return;
@@ -1751,12 +1776,33 @@
       var list = filtered(c.slug);
       if (list.length) cards.push(railCard(c, list));
     });
-    placeAll(cards);
-    queueRailBuild();
-    if (reelBox) { reelMetrics(); reelFrame(reelRendered); }   // stage width depends on the split above
-    ensureNote();
-    grid.setAttribute('aria-busy', 'false');
-    pages.hidden = true;
+    if (!railWrap) {
+      railWrap = el('section', 'shf-deskband');
+      var h = el('h2', 'shf-deskband-h'); h.id = 'shfDeskbandH'; h.textContent = 'Browse by desk';
+      railWrap.appendChild(h);
+      railWrap.appendChild(el('div', 'shf-masonry'));
+      railWrap.setAttribute('aria-labelledby', 'shfDeskbandH');
+    }
+    if (railWrap.parentNode && curCat !== 'top-stories') return;   // removed for chip views; rebuilt on return
+    if (!railWrap.parentNode) pages.parentNode.insertBefore(railWrap, pages);
+    var m = railWrap.lastElementChild;
+    m.innerHTML = '';
+    if (!cards.length) { railWrap.parentNode.removeChild(railWrap); return; }
+    var tpl = getComputedStyle(m).gridTemplateColumns || '';
+    var cols = [], n = Math.max(1, Math.min(3, tpl.split(' ').filter(Boolean).length || 1));
+    for (var i = 0; i < n; i++) {
+      var c = el('div', 'shf-col');
+      c.setAttribute('role', 'none');
+      m.appendChild(c); cols.push(c);
+    }
+    cards.forEach(function (cardEl) {   // shortest-column drop, same rule as the pinboard
+      var best = cols[0], bh = best ? best.getBoundingClientRect().height : 0;
+      for (var i = 1; i < cols.length; i++) {
+        var h2 = cols[i].getBoundingClientRect().height;
+        if (h2 < bh - 1) { best = cols[i]; bh = h2; }
+      }
+      if (best) best.appendChild(cardEl);
+    });
   }
   function railCard(c, list) {
     var art = el('article', 'shf-card shf-rail');

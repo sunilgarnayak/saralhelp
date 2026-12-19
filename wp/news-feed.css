@@ -92,6 +92,15 @@ html[data-theme="dark"] .sh-feed {
   align-items: start;
 }
 .shf-col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+/* desk rails: per-category browse section under the Top Stories masonry
+   (named -deskband: .shf-desk is the card byline span) */
+.shf-deskband { margin: 30px 0 6px; }
+.shf-deskband[hidden] { display: none; }
+.shf-deskband-h {
+  margin: 0 0 14px;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.01em;
+  color: var(--f-muted);
+}
 @media (min-width: 1101px) {   /* wide cards need air between them: 18px on a 388px card reads cramped */
   .shf-masonry, .shf-col, .shf-top.is-split { gap: 20px; }
 }
