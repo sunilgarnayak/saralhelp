@@ -439,6 +439,17 @@ px skills add. No hook was written into opencode.json.
 - **Local sources synced:** `wp/saralhelp-liquid-glass-footer.html` now carries the same lockup + style (~41 KB with the duplicated wordmark paths); `wp/saralhelp-liquid-glass-header.html` carries the `wm-mark` WebP image, so a re-deploy from the repo reproduces live.
 - **Status:** live / accepted.
 
+## D-035 — 2026-12-19 — Header wordmark: SVG lockup with gradient "Help"
+
+- **Request:** "in header also deploy" — apply the footer's logo treatment to the site header.
+- **Deployed:** snippet 31 (header) now renders the colourful mark (`site-mark-128.webp`, 22px) beside the outlined SVG wordmark at 96px wide, using the same files and treatment as the footer: ink wordmark + gradient "Help" in light, reversed wordmark + gradient "Help" in dark, gradient dot. Both the main capsule and the drawer head got it (2 anchors replaced).
+- **Gradient:** `#26d9e2 → #f60b7c → #ff8a00` across "Help" (`sh-help-hlight` / `sh-help-hdark`, `userSpaceOnUse`), via a duplicated clipped path because a `<use>` overlay cannot override the path's own fill.
+- **Narrow screens:** at 360px and below the mark hides and the wordmark drops to 84px. Without this the capsule came 29px over at 320 (inline `display:block` on the mark defeated the first rule until `!important`).
+- **Verified live (2026-12-19, headless Chrome):** `.wm` measures 123×22 at 1440 with 2 SVGs (light shown, dark hidden); header and page `scrollWidth` equal the viewport at 768/375/320 after the patch, mark hidden at 320, wordmark 84px. Screenshots `shots/live-header-wordmark-light.png`, `-dark.png`, `-375.png`, `live-header-320b.png`.
+- **Cost:** the header snippet grows by roughly 76 KB raw (two anchors × two themes × base+overlay path); ~4 KB gzipped. If that matters, move the two wordmark SVGs to R2/`/media/site/` and swap via `<img src>` + a CSS display rule.
+- **Backups:** `wpcode-snippets-backup-20261219-153841.json` (initial), `-154043.json`, `-154146.json` (narrow fixes). Local `wp/saralhelp-liquid-glass-header.html` synced, including the 320px rule.
+- **Status:** live / accepted.
+
 ## D-033 — 2026-12-19 — Site mark deployed live: header, footer, favicon
 
 - **Request:** "use this logo live in live site in header, footer and favicon now."
@@ -603,3 +614,19 @@ Not done here: the type-system fix (Inter on the region switch, Manrope in the f
 - **Decision:** `storyImageDetails()` (news-hero.mjs) extracts a scene brief from the article — preferred visual scene, subjects/keywords/tags, lead fact (decimal-safe first sentence), first takeaway, background cue, first section context (news) / thesis + strongest argument + counterpoint (opinion). Prompts assemble whole detail blocks into FLUX's 2000-char limit (`joinFittingParts`, no mid-sentence cuts). Bobblehead (`bobblehead-hero.mjs`) is first choice for detected public-figure roles with no-likeness rules baked into the prompt; the editorial pipeline passes the full editorial object; on-demand catalogue prompts gain lead-fact context. Self-tests assert the rich details appear.
 - **Reality check:** the FLUX endpoint still returns CONTENT_FILTERED for every prompt (retested 21:00), so the Commons/catalogue/typographic fallbacks carry live images; the bobblehead path activates automatically if the endpoint recovers.
 - **Committed:** df9a118 (pipeline) + a894ddd (wp layer).
+
+## D-044 - JSON pipeline calls run Nemotron with thinking disabled (2026-12-19)
+
+- **Evidence:** the pilot's first article quarantined after 38 min — the full 4-model chain (ultra → super-vl → nano-omni → lightning) returned `finish=length` with no content on every attempt. Nemotron reasoning models spend `max_tokens` on hidden chain-of-thought before emitting the JSON, so 7000-token article calls truncate before any JSON starts; each attempt also burns its full 240s timeout.
+- **Decision:** `chatJson` (agent/lib/ai.mjs) sends `chat_template_kwargs: { thinking: false }` on every NIM call. Verified live on all four article-chain models (0.4-2s responses with real content). Quality is carried by the per-category prompt modules + validators; throughput went from 0% article success to normal (~1-3 min/article). The 7000 max_tokens now bounds content, not reasoning.
+- **Rejected:** raising max_tokens/timeout to fit reasoning (5-10 min per article still, with the same truncation risk at the tail); keeping thinking on for articles only (inconsistent failure mode across the chain).
+- **Committed:** with the brief-post change (3d733e3 successor).
+
+## D-043 - Sports band rebuilt as the night sports desk (2026-12-19)
+
+- **Owner report:** "the sports section is pathetic ... must extremely beautiful and premium, i have already image there like a poster". Measured live first: the old band was a whole photo under two glass panels (white pane + red liquid-glass pane) with three duplicate-art cards below; on mobile the red slab and its rows read as a heavy block, and the poster was mostly hidden behind panes.
+- **Decision:** the band is now ONE dark plate in the same family as the horoscope night plate: the poster keeps its whole frame (never cropped, never scrimmed) inside a 14px hairline matte on the left, the story is set in the page's serif beside it (Sports kicker with a cream rule, headline, standfirst, hairline byline, one cream CTA with an arrow), and the rest of the desk is a ruled three-column index (01/02/03, serif titles, time) across the full plate under both. Colours are the plate's own tokens: ground #08131F -> #0C1D2E with one blue radial in the top-right, cream #F6EBC8, white text at 8:1-16:1, cream CTA at 13:1. Focus rings are the plate's cream, 3px outside the control (selector carries the plate, because the site-wide focus floor is blue and the plate is dark).
+- **Rejected:** keeping the white + red glass panes (two competing hues, and the photo became background wallpaper); a full-bleed crop under a scrim (the sport photos are 5:3 and 16:9, and the subject sits centre - a crop eats it); a second dark hue for sport (the site has one night-plate language); the three ordinary cards under the band (all three rendered the same category illustration and repeated what the index already says).
+- **Region-aware desk (bug found while redesigning):** the band was built once from India's sports posts and never repainted, so choosing International showed India's sports story under the International bar. sportsStories() now returns the posts of whichever chip in the visible bar is about sport (/sport/ slug), ender() repaints the band on every landing-view render, and a region with no sports post hides the band instead of showing the other region's.
+- **Verified live (news-feed.v31/.v32.css + .v28/.v29.js):** band 1040x546 at 1440, 688x941 at 768, 347x851 at 375, 292x839 at 320; picture 585x352 / 656x395 / 315x190; 0 horizontal overflow at every width; India shows India sports and International shows global sports, switching both ways; band hidden on category views and on reload of a category link; keyboard Tab gives the cream ring; axe (wcag2a/aa, 21a/aa, best-practice) 0 violations on the section; no page errors, no 4xx.
+- **Deploy lesson (recorded in COORDINATION):** .css must go up with put_css.mjs. put_js.mjs labels it application/javascript, the browser then refuses the sheet and the whole feed renders unstyled - silently, because the file still 200s.
