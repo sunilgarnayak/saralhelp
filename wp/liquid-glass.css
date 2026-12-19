@@ -3,12 +3,13 @@
 /* Theme tokens: keep quiet-newsroom (--sh-*) and liquid glass (data-theme) in step. */
 
 /* ===== Site-wide layout column (binding: .ai/DESIGN_SPEC.md) =====
-   Every page uses the news masthead plate's 1200px outer / 1120px content
-   column: 40px inner padding on desktop, 14px outer gutters + 18px inner
-   padding on phones. Header and footer align to the same column. */
+   Every page uses a fluid column: 1200px floor, 1600px cap, viewport-72px
+   in between (Indian Express-like coverage). 40px inner padding on desktop,
+   14px outer gutters + 18px inner padding on phones. Header and footer align
+   to the same column. */
 :root {
-  --sh-page-max: 1200px;       /* outer */
-  --sh-content-max: 1120px;    /* inner content */
+  --sh-page-max: clamp(1120px, 76vw, 1400px);        /* outer */
+  --sh-content-max: calc(var(--sh-page-max) - 80px);                 /* inner content */
   --sh-gutter: 20px;           /* masthead section / page side padding */
   --sh-page-pad: 40px;         /* inner padding on desktop */
   --sh-gutter-sm: 14px;        /* ≤720px */
@@ -164,12 +165,33 @@ body:has(.sh-masthead) .alignfull { margin-inline: 0 !important; }
     white-space: nowrap;
     transition: font-size 420ms var(--e-spr);
   }
-  .sh-lg .wm i { font-style: normal; color: var(--neel); }
+  /* "Help" wears the mark's own colours: cyan -> magenta -> orange from the logo, deepened for
+     the light theme so every stop clears 3:1 on the white capsule (raw logo tones are too pale
+     for text on white); the dark capsule uses the raw logo colours */
+  .sh-lg .wm i,
+  .sh-lg-drawer .wm i {
+    font-style: normal;
+    color: #E0006C;
+    background: linear-gradient(95deg, #0090B5 0%, #E0006C 52%, #D45300 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  :root[data-theme="dark"] .sh-lg .wm i,
+  :root[data-theme="dark"] .sh-lg-drawer .wm i {
+    background-image: linear-gradient(95deg, #01E1FC 0%, #FD0179 52%, #FD6902 100%);
+  }
+  @media (forced-colors: active) {
+    .sh-lg .wm i, .sh-lg-drawer .wm i { background: none; -webkit-text-fill-color: currentColor; }
+  }
+  /* brand mark: the three-figure SaralHelp logo (transparent webp) beside the wordmark */
+  .sh-lg .wm-mark { width: 28px; height: 28px; flex: none; display: block; object-fit: contain; }
   .sh-lg .wm-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--neel); flex: none; }
   .sh-lg-footer .wm { font-size: 22px; gap: 6px; }
+  .sh-lg-footer .wm-mark { width: 32px; height: 32px; }
   .sh-lg-footer .wm-dot { width: 8px; height: 8px; }
   .sh-lg .ic-btn {
-    width: 34px; height: 34px; padding: 0;
+    width: 30px; height: 30px; padding: 0;
     border-radius: 50%; border: 0; background: transparent; color: var(--ink);
     display: grid; place-items: center; cursor: pointer; flex: none;
     transition: background 150ms ease, color 150ms ease, width 420ms var(--e-spr), height 420ms var(--e-spr);
@@ -177,13 +199,13 @@ body:has(.sh-masthead) .alignfull { margin-inline: 0 !important; }
   .sh-lg .ic-btn:hover { background: var(--glass-hover); color: var(--neel); }
   /* Colourful sun/moon theme toggle. */
   .sh-lg [data-sh-theme] .ic {
-    width: 19px; height: 19px;
+    width: 17px; height: 17px;
     transition: transform 300ms var(--e-spr);
   }
   .sh-lg [data-sh-theme]:hover .ic { transform: rotate(14deg) scale(1.08); }
   .sh-lg [data-sh-theme]:active .ic { transform: scale(0.92); }
   .sh-lg .ic {
-    width: 17px; height: 17px; fill: none; stroke: currentColor;
+    width: 15px; height: 15px; fill: none; stroke: currentColor;
     stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
   }
   .sh-lg a:focus-visible, .sh-lg button:focus-visible, .sh-lg input:focus-visible, .sh-lg .lg-surface:focus-visible {
@@ -250,17 +272,7 @@ body:has(.sh-masthead) .alignfull { margin-inline: 0 !important; }
     transition: color 180ms ease, height 420ms var(--e-spr), padding 420ms var(--e-spr), font-size 420ms var(--e-spr);
   }
   .sh-lg .v1-nav a:hover { color: var(--ink); }
-  /* Active pillar mirrors the news bar's Top Stories pill: solid red, white text. */
-  .sh-lg .v1-nav a.active {
-    color: #fff;
-    font-weight: 600;
-    background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
-    border: 1px solid rgba(254, 202, 202, 0.72);
-    box-shadow: 0 4px 14px -2px rgba(220, 38, 38, 0.42), inset 0 1px 0.5px rgba(255, 255, 255, 0.4);
-  }
-  .sh-lg .v1-nav a.active:hover { color: #fff; }
-  /* The red pill replaces the old white lens highlight. */
-  .sh-lg .v1-lens { display: none; }
+  .sh-lg .v1-nav a.active { color: var(--ink); font-weight: 700; }
   .sh-lg .v1-lens {
     position: absolute;
     top: 3px;
@@ -491,7 +503,7 @@ body:has(.sh-masthead) .alignfull { margin-inline: 0 !important; }
   /* More popover */
   .sh-lg-header .more-wrap { position: relative; }
   .sh-lg-header .more-btn {
-    height: 34px; padding: 0 11px; border-radius: 999px; border: 0;
+    height: 30px; padding: 0 10px; border-radius: 999px; border: 0;
     background: transparent; color: var(--ink2);
     font: 600 13px/1 var(--ui);
     display: inline-flex; align-items: center; gap: 4px;
@@ -535,13 +547,13 @@ body:has(.sh-masthead) .alignfull { margin-inline: 0 !important; }
   .sh-lg-header.is-scrolled .v1-capsule { height: 44px; padding: 0 8px 0 14px; }
   .sh-lg-header.is-scrolled .wm { font-size: 17px; }
   .sh-lg-header.is-scrolled .v1-nav a { height: 28px; padding: 0 11px; font-size: 12.5px; }
-  .sh-lg-header.is-scrolled .ic-btn { width: 30px; height: 30px; }
-  .sh-lg-header.is-scrolled .more-btn { height: 30px; }
+  .sh-lg-header.is-scrolled .ic-btn { width: 28px; height: 28px; }
+  .sh-lg-header.is-scrolled .more-btn { height: 28px; }
   .sh-lg-header.is-scrolled .sh-emg-pill { height: 30px; padding: 0 11px; font-size: 12px; }
   .sh-lg-header.is-scrolled .emg-dot { width: 8px; height: 8px; }
-  .sh-lg-header.is-scrolled .sh-signin-pill { height: 30px; padding: 0 11px 0 4px; font-size: 12px; }
-  .sh-lg-header.is-scrolled .sh-auth-ic { width: 21px; height: 21px; }
-  .sh-lg-header.is-scrolled .sh-auth-ic svg { width: 11px; height: 11px; }
+  .sh-lg-header.is-scrolled .sh-signin-pill { height: 28px; padding: 0 11px 0 4px; font-size: 12px; }
+  .sh-lg-header.is-scrolled .sh-auth-ic { width: 19px; height: 19px; }
+  .sh-lg-header.is-scrolled .sh-auth-ic svg { width: 10px; height: 10px; }
 
   @media (max-width: 1150px) { .sh-lg .v1-nav a { padding: 0 10px; } }
   @media (max-width: 1000px) {
@@ -910,6 +922,7 @@ body:has(.sh-masthead) .alignfull { margin-inline: 0 !important; }
   body .sh-lg-header { padding-inline: 8px; gap: 2px; }
   body .sh-lg-header .sh-emg-pill { padding: 0 8px; }
   body .sh-lg-header .wm { font-size: 16px; }
+  body .sh-lg-header .wm-mark { width: 24px; height: 24px; }
 }
 
 @media (max-width: 1023px) and (prefers-reduced-motion: reduce) {
@@ -1198,3 +1211,309 @@ html body .sh-masthead .search-wrap:not(.open) .sr-beam:focus-within { transform
 @media (prefers-reduced-motion: reduce) {
   html body .sh-masthead .search-wrap .sr-beam { transition: none; }
 }
+
+/* ===== v16 — Sign in: pill dropped, only the Google + GitHub marks (2026-12-18, user request).
+   Header and drawer: no surface, no rim, no text (the button keeps its aria-label).
+   Idle: a slow alternating float. Hover/focus: the marks part slightly and lift with a
+   brand-tinted glow. Selectors use body + attribute + class so they beat every older
+   pill rule in this file, including the is-scrolled and drawer-quick variants. ===== */
+body .sh-lg [data-sh-signin].sh-signin-pill,
+body .sh-lg-drawer [data-sh-signin].sh-signin-pill {
+  width: auto;
+  height: 30px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  font-size: 0; /* kills the bare "Sign in" text node; the marks are fixed-px */
+  gap: 6px;
+  transform: none;
+  transition: none;
+}
+body .sh-lg [data-sh-signin].sh-signin-pill::before,
+body .sh-lg-drawer [data-sh-signin].sh-signin-pill::before { content: none; }
+body .sh-lg [data-sh-signin] .sh-auth-icons,
+body .sh-lg-drawer [data-sh-signin] .sh-auth-icons { gap: 6px; }
+body .sh-lg [data-sh-signin] .sh-auth-ic + .sh-auth-ic,
+body .sh-lg-drawer [data-sh-signin] .sh-auth-ic + .sh-auth-ic { margin-left: 0; }
+body .sh-lg [data-sh-signin] .sh-auth-ic,
+body .sh-lg-drawer [data-sh-signin] .sh-auth-ic {
+  width: 23px;
+  height: 23px;
+  animation: sh-auth-float 3.4s ease-in-out infinite;
+  transition: transform 320ms var(--e-spr), box-shadow 320ms ease;
+}
+body .sh-lg [data-sh-signin] .sh-auth-ic svg { width: 13px; height: 13px; }
+/* Drawer keeps its larger marks (mobile touch UI; only header widgets shrink). */
+body .sh-lg-drawer [data-sh-signin] .sh-auth-ic { width: 26px; height: 26px; }
+body .sh-lg-drawer [data-sh-signin] .sh-auth-ic svg { width: 15px; height: 15px; }
+body .sh-lg [data-sh-signin] .sh-auth-ic:nth-child(2),
+body .sh-lg-drawer [data-sh-signin] .sh-auth-ic:nth-child(2) { animation-delay: -1.7s; }
+@keyframes sh-auth-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.5px); }
+}
+/* Hover: the two marks lean apart, each lighting with its brand colour. */
+body .sh-lg [data-sh-signin]:hover .sh-auth-ic:nth-child(1),
+body .sh-lg-drawer [data-sh-signin]:hover .sh-auth-ic:nth-child(1) {
+  animation-play-state: paused;
+  transform: translate(-2px, -2px) scale(1.06);
+  box-shadow: 0 5px 14px -3px rgba(66, 133, 244, 0.55), 0 0 0 1px rgba(66, 133, 244, 0.35);
+}
+body .sh-lg [data-sh-signin]:hover .sh-auth-ic:nth-child(2),
+body .sh-lg-drawer [data-sh-signin]:hover .sh-auth-ic:nth-child(2) {
+  animation-play-state: paused;
+  transform: translate(2px, -2px) scale(1.06);
+  box-shadow: 0 5px 14px -3px rgba(24, 23, 23, 0.5), 0 0 0 1px rgba(24, 23, 23, 0.35);
+}
+body .sh-lg [data-sh-signin]:active .sh-auth-ic,
+body .sh-lg-drawer [data-sh-signin]:active .sh-auth-ic { transform: scale(0.94); }
+/* Keyboard: one ring on the button, not on each mark. */
+body .sh-lg [data-sh-signin]:focus-visible,
+body .sh-lg-drawer [data-sh-signin]:focus-visible {
+  outline: 2px solid var(--neel, #0b5c8a);
+  outline-offset: 3px;
+}
+/* Drawer quick row: same icon pair, sized for the 44px touch row. */
+body .sh-lg-drawer .sh-drawer-quick [data-sh-signin].sh-signin-pill { height: 44px; padding: 0 6px; }
+body .sh-lg-drawer .sh-drawer-quick [data-sh-signin] .sh-auth-ic { width: 30px; height: 30px; }
+body .sh-lg-drawer .sh-drawer-quick [data-sh-signin] .sh-auth-ic svg { width: 17px; height: 17px; }
+@media (prefers-reduced-motion: reduce) {
+  body .sh-lg [data-sh-signin] .sh-auth-ic,
+  body .sh-lg-drawer [data-sh-signin] .sh-auth-ic { animation: none; transition: none; }
+}
+html.sh-no-gpu body .sh-lg [data-sh-signin].sh-signin-pill,
+html.sh-no-gpu body .sh-lg-drawer [data-sh-signin].sh-signin-pill { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ===== v17: header/footer/nav text and widgets at full ink strength.
+   Light = #0A1F33, dark = #F2F7FC (the white/black from the masthead screenshots).
+   Placeholders, dropdown meta, editorial link accents stay muted. ===== */
+body .sh-lg .v1-nav a,
+body .sh-lg .more-btn,
+body .sh-lg .ic-btn,
+body .sh-lg-footer .f-col a,
+body .sh-lg-footer .f-col h4,
+body .sh-lg-footer .f3-island p,
+body .sh-lg-footer .f3-col-title,
+body .sh-lg-footer .f3-island h4, body .sh-lg-footer h4, body .sh-lg-footer h5,
+body .sh-lg-drawer .drawer-grp h4,
+body .sh-lg-drawer .drawer-grp a,
+body .sh-lg .sh-search-ic,
+body .sh-lg .sh-search-close,
+body .sh-lg .sh-search-beam input { color: var(--ink, #0A1F33); }
+
+body .sh-masthead,
+body .sh-masthead h1, body .sh-masthead [class*="mast-dek"], body .sh-masthead [class*="mast-tag"], body .sh-masthead [class*="mast-byline"],
+body .sh-masthead [class$="-topics"] a,
+body .sh-masthead .sr-beam input, body .sh-masthead .sr-clear,
+body .sh-masthead .sr-item,
+body .sh-catnav .sh-region-btn,
+body .sh-catnav .sh-cat { color: var(--ink, #0A1F33); }
+:root[data-theme="dark"] body .sh-masthead [class$="-topics"] a,
+:root[data-theme="dark"] body .sh-masthead .sr-item,
+:root[data-theme="dark"] body .sh-catnav .sh-region-btn,
+:root[data-theme="dark"] body .sh-catnav .sh-cat { color: var(--ink, #F2F7FC); }
+body .sh-masthead .sr-item.active, body .sh-lg .sr-item.active { color: var(--neel, #0B5FFF); }
+body .sh-catnav .sh-cat.is-lead, body .sh-catnav .sh-cat.is-lead.is-active, body .sh-catnav .sh-cat.is-lead:hover { color: #fff; }
+body .sh-masthead .sr-item small { color: var(--muted, #566A7F); }
+body .sh-lg-footer .f-col a:hover { color: var(--neel, #0B5FFF); }
+body .sh-masthead ::placeholder, body .sh-lg ::placeholder { color: var(--muted, #566A7F); }
+@media (max-width: 1023px) {
+  body .sh-lg-header .v1-nav a, body .sh-lg-header .ic-btn { color: var(--ink, #0A1F33); }
+}
+
+/* v18: header nav slide-glow - the category bar's springy hover, ported site-wide.
+   JS (navGlow) sets width + translateX; rests on a.active. */
+.sh-lg .v1-glow {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  height: calc(100% - 6px);
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(241, 245, 249, 0.9) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 6px 16px -4px rgba(15, 23, 42, 0.16), inset 0 1px 0.5px #fff;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition: transform 0.46s cubic-bezier(0.34, 1.48, 0.64, 1), width 0.38s cubic-bezier(0.34, 1.32, 0.64, 1), opacity 0.18s ease;
+}
+.sh-lg .v1-glow.is-on { opacity: 1; }
+html[data-theme="dark"] .sh-lg .v1-glow {
+  background: linear-gradient(180deg, rgba(60, 82, 106, 0.96) 0%, rgba(40, 58, 78, 0.92) 100%);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.5), inset 0 1px 0.5px rgba(255, 255, 255, 0.18);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sh-lg .v1-glow { transition-duration: 1ms; }
+}
+/* ===== v18 — Drawer Emergency action, quiet form (2026-12-18, user request).
+   "Remove that rectangle thing and the vivid red; put the number in an elegant pill."
+   The action now has no container at all: a muted-brick handset, an ink "Emergency"
+   label, and the rolling 112/100/108 inside a hairline ink chip. Colours come from the
+   theme's own --ink, so light and dark invert without a second palette. ===== */
+body .sh-lg-drawer .sh-drawer-quick .sh-emg-pill {
+  flex: 0 0 auto;
+  padding: 0;
+  gap: 9px;
+  height: 44px;
+  border-radius: 999px; /* the focus ring then follows the chip's stadium, not a box */
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--ink);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+body .sh-lg-drawer .sh-emg-pill::before { color: inherit; font-weight: 600; }
+/* The aria-hidden dot span becomes a handset glyph: a call cue, not a status light. */
+body .sh-lg-drawer .sh-emg-pill .emg-dot {
+  width: 15px;
+  height: 15px;
+  border-radius: 0;
+  background: #b23b2e;
+  box-shadow: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z'/%3E%3C/svg%3E") center / 15px 15px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z'/%3E%3C/svg%3E") center / 15px 15px no-repeat;
+}
+html[data-theme="dark"] body .sh-lg-drawer .sh-emg-pill .emg-dot { background: #e0897d; }
+/* The number sits in a hairline white-glass chip (28px tall), not a badge. */
+body .sh-lg-drawer .sh-emg-pill .emg-num-wrap {
+  box-sizing: content-box;
+  height: 26px;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--ink) 11%, transparent);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: none;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 26px;
+}
+html[data-theme="dark"] body .sh-lg-drawer .sh-emg-pill .emg-num-wrap {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+/* The rolling slots are absolutely placed against the padding box: same slot height, so the
+   digits sit on the chip's optical centre without touching the animated transform. */
+body .sh-lg-drawer .sh-emg-pill .emg-num { top: 0; line-height: 26px; }
+body .sh-lg-drawer .sh-drawer-quick .sh-emg-pill:hover {
+  background: none;
+  border-color: transparent;
+}
+body .sh-lg-drawer .sh-drawer-quick .sh-emg-pill:hover .emg-num-wrap {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: color-mix(in srgb, var(--ink) 22%, transparent);
+}
+html[data-theme="dark"] body .sh-lg-drawer .sh-drawer-quick .sh-emg-pill:hover .emg-num-wrap {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+body .sh-lg-drawer .sh-drawer-quick .sh-emg-pill:active { background: none; }
+
+/* ===== v19 - Header theme toggle as a liquid-glass switch =====
+   Ref: liquidglassdesign.com/gallery/liquid-glass-switch. Same button, same JS: the knob IS the
+   existing icon <svg>, so no markup or behaviour change. Label = the theme you get on tap
+   (matches the icon, which the JS already swaps to the target): moon -> "Dark", sun -> "Light". */
+body .sh-lg .ic-btn[data-sh-theme] {
+  position: relative;
+  width: 88px;
+  height: 30px;
+  padding: 0 26px 0 0;
+  border: 1px solid rgba(10, 31, 51, 0.10);
+  border-radius: 999px;
+  background: rgba(10, 31, 51, 0.045);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  backdrop-filter: blur(14px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(10, 31, 51, 0.05);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink2);
+  cursor: pointer;
+  transition: background 320ms ease, border-color 320ms ease, color 320ms ease;
+}
+body .sh-lg .ic-btn[data-sh-theme]::before {
+  content: "Dark";
+  position: relative;
+  z-index: 1;
+  font: 600 11.5px/1 var(--ui);
+  letter-spacing: 0.01em;
+}
+body .sh-lg .ic-btn[data-sh-theme]:hover { background: rgba(10, 31, 51, 0.075); color: var(--ink); }
+:root[data-theme="dark"] body .sh-lg .ic-btn[data-sh-theme] {
+  padding: 0 0 0 26px;
+  background: rgba(9, 20, 32, 0.62);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+:root[data-theme="dark"] body .sh-lg .ic-btn[data-sh-theme]::before { content: "Light"; }
+:root[data-theme="dark"] body .sh-lg .ic-btn[data-sh-theme]:hover { background: rgba(14, 28, 44, 0.76); color: var(--ink); }
+/* Knob: 24px glass disc drawn by the icon element itself; translateX is the whole animation. */
+body .sh-lg [data-sh-theme] > .ic,
+body .sh-lg [data-sh-theme]:hover > .ic,
+body .sh-lg [data-sh-theme]:active > .ic {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 24px;
+  height: 24px;
+  padding: 5px;
+  border-radius: 50%;
+  transform: translateX(58px);
+  background: radial-gradient(120% 120% at 30% 18%, #ffffff, #eaf0f7 62%, #d2dde9);
+  box-shadow: 0 2px 6px rgba(10, 31, 51, 0.26), 0 0 0 5px rgba(255, 255, 255, 0.07), inset 0 1px 0 #fff;
+  transition: transform 440ms var(--e-spr), background 320ms ease, box-shadow 320ms ease;
+}
+:root[data-theme="dark"] body .sh-lg [data-sh-theme] > .ic {
+  transform: translateX(0);
+  background: radial-gradient(120% 120% at 30% 18%, #2b3d52, #132335 60%, #08131f);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 0 0 5px rgba(255, 255, 255, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.20);
+}
+/* Phones: drop the text, keep the pill (48px) so it stays inside the capsule at 360px. */
+@media (max-width: 560px) {
+  body .sh-lg .ic-btn[data-sh-theme] { width: 48px; padding: 0; }
+  body .sh-lg .ic-btn[data-sh-theme]::before { display: none; }
+  body .sh-lg [data-sh-theme] > .ic,
+  body .sh-lg [data-sh-theme]:hover > .ic,
+  body .sh-lg [data-sh-theme]:active > .ic { transform: translateX(18px); }
+  :root[data-theme="dark"] body .sh-lg [data-sh-theme] > .ic { transform: translateX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body .sh-lg [data-sh-theme] > .ic { transition: none; }
+}
+
+/* ===== v20 - Page canvas: flat ghost-white #F8F8FF on every page (light theme) =====
+   Requested 2026-12-19: the background colour is #F8F8FF on every page, with no gradient wash over
+   it. !important because page-bg.v1.css (another session, loaded last in snippet #29) tints this
+   same canvas; their file stays untouched. Dark theme keeps its own #07121E canvas.
+   To restore the tinted version, delete this block and bump the version. */
+html[data-theme="light"] body,
+html:not([data-theme]) body {
+  --sh-lg-canvas: #F8F8FF;
+  background-color: #F8F8FF !important;
+  background-image: none !important;
+}
+
+/* ===== v21 - Header surface that stays clean over dense content =====
+   Requested 2026-12-19 ("this blurry bar... make it clean"). At blur(28px) / 50% fill the capsule
+   smeared card art into soft blobs behind the nav. The fill is now dense enough to read as one
+   surface and the blur only whispers through; saturate is dialled back so colours stop blooming.
+   Scoped to the header capsule: drawer, popovers and the category bar keep their own timing. */
+.sh-lg-header .v1-capsule {
+  background: rgba(255, 255, 255, 0.80);
+  border-color: rgba(255, 255, 255, 0.92);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  backdrop-filter: blur(18px) saturate(135%);
+}
+html[data-theme="dark"] .sh-lg-header .v1-capsule {
+  background: rgba(12, 25, 40, 0.86);
+  border-color: rgba(255, 255, 255, 0.13);
+}
+
