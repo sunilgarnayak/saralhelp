@@ -3,10 +3,11 @@
  * Plugin Name: SaralHelp - Horoscope reading and daily guidance
  * Description: Same-origin endpoint for the daily horoscope widget. The upstream API does not send
  *              CORS headers reliably, so the browser talks to this site instead; one upstream
- *              request per sign per three hours. The day's "what to do" guidance is written once
- *              per sign per date from that sign's real reading by a language model, validated and
- *              cached; with no key or no valid answer the field is simply absent. Nothing is
- *              invented here: if the source fails, the endpoint fails, and the widget says so.
+ *              request per sign per three hours. The day's brief (a rewrite of the licensed
+ *              reading plus six-area do / how / hold back guidance) is written once per sign per
+ *              date from that sign's real reading by a language model, validated and cached; with
+ *              no key or no valid answer the field is simply absent. Nothing is invented here: if
+ *              the source fails, the endpoint fails, and the widget says so.
  */
 
 if (!defined('ABSPATH')) exit;
@@ -49,57 +50,76 @@ function shx_hw_reading($sign) {
     return $out;
 }
 
-/** Keep one model answer only if it carries the six areas with usable one-line guidance. */
-function shx_hw_clean_guide($raw) {
-    $areas = array('work', 'money', 'people', 'home', 'health', 'travel');
-    $out   = array();
-    foreach ($areas as $a) {
-        if (!isset($raw[$a]) || !is_array($raw[$a])) continue;
-        $do   = isset($raw[$a]['do']) ? trim(wp_strip_all_tags((string) $raw[$a]['do'])) : '';
-        $skip = isset($raw[$a]['skip']) ? trim(wp_strip_all_tags((string) $raw[$a]['skip'])) : '';
-        if ('' === $do || strlen($do) > 220) continue;
-        if (strlen($skip) > 220) $skip = '';
-        $out[$a] = array('do' => $do, 'skip' => $skip);
+/** Keep a model answer only if it is a usable brief: a short summary, the four quick facts and at least four of the six areas. */
+function shx_hw_clean_brief($raw) {
+    if (!is_array($raw)) return null;
+    $txt = function ($v, $max) {
+        $s = trim(preg_replace('/\s+/', ' ', wp_strip_all_tags((string) $v)));
+        return ('' === $s || strlen($s) > $max) ? '' : $s;
+    };
+    $summary = $txt(isset($raw['summary']) ? $raw['summary'] : '', 600);
+    if ('' === $summary) return null;
+    $src = isset($raw['guide']) && is_array($raw['guide']) ? $raw['guide'] : (isset($raw['areas']) && is_array($raw['areas']) ? $raw['areas'] : $raw);
+    $out = array();
+    foreach (array('work', 'money', 'people', 'home', 'health', 'travel') as $a) {
+        if (!isset($src[$a]) || !is_array($src[$a])) continue;
+        $do = $txt(isset($src[$a]['do']) ? $src[$a]['do'] : '', 140);
+        if ('' === $do) continue;
+        $out[$a] = array(
+            'do'   => $do,
+            'how'  => $txt(isset($src[$a]['how']) ? $src[$a]['how'] : '', 160),
+            'skip' => $txt(isset($src[$a]['skip']) ? $src[$a]['skip'] : '', 140),
+        );
     }
-    return count($out) >= 4 ? $out : null;
+    if (count($out) < 4) return null;
+    $num = isset($raw['lucky_number']) ? (int) $raw['lucky_number'] : 0;
+    if ($num < 1 || $num > 9) $num = 0;
+    return array(
+        'summary'      => $summary,
+        'mood'         => $txt(isset($raw['mood']) ? $raw['mood'] : '', 24),
+        'lucky_colour' => $txt(isset($raw['lucky_colour']) ? $raw['lucky_colour'] : '', 24),
+        'lucky_number' => $num,
+        'focus_area'   => $txt(isset($raw['focus_area']) ? $raw['focus_area'] : '', 24),
+        'areas'        => $out,
+    );
 }
 
 /**
- * The day's guidance for one sign, written once per sign per date from that sign's own reading and
- * cached for the rest of the day. Null when no key is configured or no model gave a usable answer.
+ * The day's brief for one sign: a rewrite of that sign's own real reading plus six-area everyday
+ * guidance (do / how / hold back). Written once per sign per date and cached for the rest of the
+ * day. Null when no key is configured or no model gave a usable answer.
  */
-function shx_hw_guide($sign, $reading) {
+function shx_hw_brief($sign, $reading) {
     if (!defined('SHX_NVIDIA_KEYS') || !is_array(SHX_NVIDIA_KEYS) || !SHX_NVIDIA_KEYS) return null;
 
     $date = isset($reading['date']) ? (string) $reading['date'] : gmdate('Y-m-d');
-    $key  = 'shx_hwg_' . $sign . '_' . str_replace('-', '', $date);
+    $key  = 'shx_hwb_' . $sign . '_' . str_replace('-', '', $date);
     $hit  = get_transient($key);
-    if (is_array($hit) && !empty($hit['work'])) return $hit;
+    if (is_array($hit) && !empty($hit['summary']) && !empty($hit['areas'])) return $hit;
 
-    $system = 'You are a horoscope editor. You write short, practical guidance for one zodiac sign '
-        . 'for one day, using only the reading you are given. Rules: plain English; one sentence per '
-        . 'item, at most 110 characters; start with a verb; concrete and everyday; never invent '
-        . 'events, dates, numbers, names, diagnoses, medical advice, investment advice or promises; '
-        . 'no mention of stars, planets or predictions inside the sentences themselves. Reply with '
-        . 'one JSON object and nothing else, with exactly these keys: work, money, people, home, '
-        . 'health, travel. Each value is an object with "do" (one action for that area of the day) '
-        . 'and "skip" (one thing to hold back on that day).';
+    $system = 'You are the horoscope editor for SaralHelp, an India-first publication. You rewrite the day\'s real horoscope reading into one short, warm, practical daily brief for an ordinary Indian reader, and you write everyday guidance for six areas of daily life. Use only the reading given as the ground for the day\'s theme. '
+        . 'Rules: warm, practical, positive Indian English in plain words; entertainment and reflection only; never predict or promise death, illness, accidents, pregnancy, legal outcomes, job loss, exam results, lottery or specific financial gains; no fear-based language, no paid remedies, no claim of scientific accuracy, no real people or politics; no medical, legal or financial advice; health items may only suggest rest, water, a walk, sleep or stretching; money items are about everyday spending habits only; do not invent events, dates, numbers or names; do not mention stars, planets or predictions inside the sentences; never quote the reading verbatim for more than a few words. '
+        . 'Reply with one JSON object and nothing else, with exactly these keys: '
+        . '"summary" (45 to 65 words, 2 or 3 sentences, rewrites the reading: the feel of the day, work or study, and relationships), '
+        . '"mood" (one word), "lucky_colour" (one common colour name), "lucky_number" (whole number 1 to 9), '
+        . '"focus_area" (exactly one of Career, Money, Relationships, Health habits, Learning, Travel, Family), '
+        . '"guide" (an object with exactly six keys: work, money, people, home, health, travel; each is {"do": one concrete action, at most 90 characters, starts with a verb, "how": one concrete way to do it today, at most 110 characters, "skip": one thing to hold back, at most 90 characters, starting with "Do not" or "Avoid"}). '
+        . 'Make the six areas specific to this sign\'s reading and to ordinary Indian daily life (commute, office, household, family, meals, errands). No two lines may repeat.';
 
-    $user = "Sign: {$sign}\nDate: {$date}\nReading: {$reading['horoscope']}\n\n"
-        . 'Return the JSON object now.';
+    $user = "Sign: {$sign}\nDate: {$date}\nReading: {$reading['horoscope']}\n\nReturn the JSON object now.";
 
     $attempts = 0;
     $models = array(
+        'nvidia/nemotron-3.5-super-vl-120b-a12b',
         'nvidia/nemotron-3.5-lightning-30b-a3b',
         'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning',
-        'nvidia/nemotron-3-ultra-550b-a55b',
     );
 
     foreach ($models as $model) {
         foreach (SHX_NVIDIA_KEYS as $api_key) {
             if (++$attempts > 8) return null;   // bounded: a request never waits on the whole pool
             $res = wp_remote_post('https://integrate.api.nvidia.com/v1/chat/completions', array(
-                'timeout' => 22,
+                'timeout' => 28,
                 'headers' => array(
                     'Authorization' => 'Bearer ' . $api_key,
                     'Content-Type'  => 'application/json',
@@ -107,8 +127,9 @@ function shx_hw_guide($sign, $reading) {
                 ),
                 'body'    => wp_json_encode(array(
                     'model'                 => $model,
-                    'temperature'           => 0.4,
-                    'max_tokens'            => 800,
+                    'temperature'           => 0.5,
+                    'top_p'                 => 0.9,
+                    'max_tokens'            => 1800,
                     'chat_template_kwargs'  => array('thinking' => false),
                     'messages'              => array(
                         array('role' => 'system', 'content' => $system),
@@ -120,8 +141,8 @@ function shx_hw_guide($sign, $reading) {
                 continue;
             }
             $code = (int) wp_remote_retrieve_response_code($res);
-            if (401 === $code || 403 === $code) {
-                continue;   // dead key in the pool: try the next one
+            if (401 === $code || 403 === $code || 429 === $code) {
+                continue;   // that key is not usable right now: try the next one
             }
             if (200 !== $code) {
                 break;      // the model itself refused: move to the next model
@@ -138,7 +159,7 @@ function shx_hw_guide($sign, $reading) {
             if (!is_array($decoded) && preg_match('/\{.*\}/s', $body, $m)) {
                 $decoded = json_decode($m[0], true);
             }
-            $clean = is_array($decoded) ? shx_hw_clean_guide($decoded) : null;
+            $clean = is_array($decoded) ? shx_hw_clean_brief($decoded) : null;
             if ($clean) {
                 set_transient($key, $clean, 20 * HOUR_IN_SECONDS);
                 return $clean;
@@ -174,7 +195,7 @@ add_action('rest_api_init', function () {
                 $res = rest_ensure_response(array('data' => array(
                     'sign'  => $sign,
                     'date'  => $data['date'],
-                    'guide' => shx_hw_guide($sign, $data),
+                    'guide' => shx_hw_brief($sign, $data),
                 )));
             } else {
                 $res = rest_ensure_response(array('data' => $data));

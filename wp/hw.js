@@ -11,6 +11,7 @@
 
   var API = '/wp-json/saralhelp/v1/horoscope';
   var ART = 'https://saralhelp.com/media/site/hw/zodiac/icons/';
+  var PLATES = 'https://saralhelp.com/media/site/hw/zodiac/plates/';   // Urania's Mirror, 1825 (public domain)
   var DAY = new Date().toLocaleDateString('en-CA');   // local calendar date, YYYY-MM-DD
 
   // Conventional sun-sign facts; the reading and the guidance are the live part.
@@ -101,7 +102,7 @@
   var gmem = {};
   function getGuide(id) {
     if (id in gmem) return Promise.resolve(gmem[id]);
-    var gkey = 'hwg:' + DAY + ':' + id;
+    var gkey = 'hwb:' + DAY + ':' + id;
     try {
       var raw = sessionStorage.getItem(gkey);
       if (raw) return Promise.resolve((gmem[id] = JSON.parse(raw)));
@@ -224,6 +225,18 @@
     head.appendChild(nameWrap);
     d.appendChild(head);
 
+    // the constellation plate: a public-domain star chart for this sign, softly alive
+    els.plate = h('figure', 'hw-plate');
+    var frame = h('div', 'hw-plate-frame');
+    els.plateImg = new Image(960, 640);
+    els.plateImg.className = 'hw-plate-img';
+    els.plateImg.alt = '';
+    els.plateImg.decoding = 'async';
+    frame.appendChild(els.plateImg);
+    els.plate.appendChild(frame);
+    els.plate.appendChild(h('figcaption', 'hw-plate-cap', 'Urania\u2019s Mirror, 1825 \u00b7 public domain'));
+    d.appendChild(els.plate);
+
     var facts = h('dl', 'hw-facts');
     ['Element', 'Modality', 'Ruler', 'Polarity', 'House', 'Season'].forEach(function (lab) {
       var cell = h('div', 'hw-fact');
@@ -255,6 +268,10 @@
       els.popMore.textContent = opened ? 'Show less' : 'Read the full reading';
     });
     d.appendChild(els.popMore);
+
+    els.meta = h('ul', 'hw-meta');
+    els.meta.hidden = true;
+    d.appendChild(els.meta);
 
     els.guide = h('section', 'hw-guide');
     els.guide.setAttribute('aria-labelledby', 'hwGuideT');
@@ -324,6 +341,9 @@
     els.popName.textContent = s.n;
     els.popDates.textContent = s.from + ' \u2013 ' + s.to;
     els.pop.style.setProperty('--hwp-art', 'url("' + ART + s.id + '.webp")');
+    els.plateImg.src = PLATES + s.id + '.v1.webp';
+    els.meta.hidden = true;
+    els.meta.replaceChildren();
     els.popStamp.textContent = prettyDate(DAY);
     els.f_Element.textContent = s.el;
     els.f_Modality.textContent = s.mod;
@@ -338,6 +358,84 @@
     els.guideList.replaceChildren();
     els.popFoot.textContent = '';
     els.retry.hidden = true;
+  }
+
+  // ---------- the rewritten daily brief: summary, four quick facts, six areas of do / how / hold back ----------
+  function colourHex(name) {
+    var n = String(name || '').toLowerCase();
+    if (/white|cream|ivory|pearl|ivory|moon|snow/.test(n)) return '#f2ead8';
+    if (/saffron|marigold|haldi/.test(n)) return '#f08a1c';
+    if (/yellow|gold|amber|honey/.test(n)) return '#e0a400';
+    if (/orange|tangerine|rust/.test(n)) return '#e0681c';
+    if (/peach|coral/.test(n)) return '#f08a6a';
+    if (/pink|rose|blush/.test(n)) return '#e0397a';
+    if (/magenta|fuchsia/.test(n)) return '#c2187d';
+    if (/maroon|burgundy/.test(n)) return '#7b1e2b';
+    if (/red|crimson/.test(n)) return '#c62828';
+    if (/purple|violet|lavender|mauve/.test(n)) return '#7a4fc4';
+    if (/indigo/.test(n)) return '#3f51b5';
+    if (/navy/.test(n)) return '#1e3a8a';
+    if (/sky|azure|cerulean/.test(n)) return '#4aa8e8';
+    if (/cyan|turquoise|aqua/.test(n)) return '#00a7b8';
+    if (/teal/.test(n)) return '#0f8a8a';
+    if (/blue/.test(n)) return '#1d63d8';
+    if (/olive/.test(n)) return '#6b7a1e';
+    if (/leaf|mint|emerald|green|sage/.test(n)) return '#2e7d32';
+    if (/brown|earth|copper|terracotta|wood|chocolate/.test(n)) return '#8a5a2b';
+    if (/grey|gray|silver/.test(n)) return '#8a8a8a';
+    if (/black/.test(n)) return '#222222';
+    return '#0f6cbd';
+  }
+
+  function renderMeta(g) {
+    var items = [];
+    if (g.mood) items.push(['Mood', String(g.mood), '']);
+    if (g.lucky_colour) items.push(['Lucky colour', String(g.lucky_colour), colourHex(g.lucky_colour)]);
+    if (g.lucky_number) items.push(['Lucky number', String(g.lucky_number), '']);
+    if (g.focus_area) items.push(['Focus', String(g.focus_area), '']);
+    if (!items.length) { els.meta.hidden = true; return; }
+    els.meta.replaceChildren.apply(els.meta, items.map(function (it) {
+      var li = h('li', 'hw-chip');
+      if (it[2]) {
+        var sw = h('span', 'hw-chip-sw');
+        sw.style.background = it[2];
+        sw.setAttribute('aria-hidden', 'true');
+        li.appendChild(sw);
+      }
+      li.appendChild(h('span', 'hw-chip-k', it[0]));
+      li.appendChild(h('span', 'hw-chip-v', it[1]));
+      return li;
+    }));
+    els.meta.hidden = false;
+  }
+
+  function renderBriefAreas(areas) {
+    var line = function (cls, k, val) {
+      var p = h('p', cls);
+      p.appendChild(h('span', 'hw-g-k', k));
+      p.appendChild(document.createTextNode(' ' + val));
+      return p;
+    };
+    var rows = [];
+    AREAS.forEach(function (a) {
+      var v = areas[a[0]];
+      if (!v || typeof v.do !== 'string' || !v.do.trim()) return;
+      var row = h('div', 'hw-g-row');
+      var gi = h('span', 'hw-g-ic');
+      gi.innerHTML = GUIDE_ICONS[a[0]] || '';
+      gi.setAttribute('aria-hidden', 'true');
+      row.appendChild(gi);
+      row.appendChild(h('dt', 'hw-g-area', a[1]));
+      var dd = h('dd', 'hw-g-body');
+      dd.appendChild(line('hw-g-do', 'Do', v.do.trim()));
+      if (typeof v.how === 'string' && v.how.trim()) dd.appendChild(line('hw-g-how', 'How', v.how.trim()));
+      if (typeof v.skip === 'string' && v.skip.trim()) dd.appendChild(line('hw-g-skip', 'Hold back', v.skip.trim()));
+      row.appendChild(dd);
+      rows.push(row);
+    });
+    if (!rows.length) { els.guide.hidden = true; return; }
+    els.guideList.replaceChildren.apply(els.guideList, rows);
+    els.guide.hidden = false;
   }
 
   function renderGuide(g) {
@@ -378,10 +476,25 @@
       els.popFoot.textContent = 'Daily reading for ' + prettyDate(r.date) + (when ? ', refreshed ' + when : '') +
         ' \u00b7 source: licensed daily horoscope feed';
       els.guide.hidden = false;
-      els.guideList.replaceChildren(h('div', 'hw-g-wait', 'Preparing today\u2019s guidance\u2026'));
+      els.guideList.replaceChildren(h('div', 'hw-g-wait', 'Preparing today\u2019s brief\u2026'));
       return getGuide(s.id).then(function (g) {
         if (token !== reqToken) return;
-        renderGuide(g);
+        if (g && typeof g.summary === 'string' && g.areas) {
+          // the model's rewrite: summary leads, reading stays one tap away only if it was long
+          els.popTxt.removeAttribute('data-state');
+          els.popTxt.textContent = g.summary.trim();
+          els.popTxt.classList.add('is-open');
+          els.popMore.hidden = true;
+          els.popMore.setAttribute('aria-expanded', 'false');
+          els.popMore.textContent = 'Read the full reading';
+          renderMeta(g);
+          renderBriefAreas(g.areas);
+          els.popFoot.textContent = 'Daily brief for ' + prettyDate(r.date) +
+            ' \u00b7 rewritten from the licensed reading by NVIDIA NIM';
+          return;
+        }
+        renderGuide(g);   // older shape or none: the licensed reading stands as it is
+        els.meta.hidden = true;
       });
     }, function () {
       if (token !== reqToken) return;

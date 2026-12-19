@@ -596,3 +596,81 @@ html[data-theme="dark"] .hw-pop .hw-readmore:hover { color: var(--hwp-acc-strong
   .hw-pop { animation: none; }
   .hw-pop .hw-readmore { transition: none; }
 }
+
+/* ===== v13 - the constellation plate (Urania's Mirror, 1825; public domain) and the rewritten
+   daily brief: a summary that leads, four quick-fact chips, and six areas of Do / How / Hold back.
+   Everything is scoped to the dialog and shares the Fluent tokens above. */
+.hw-pop .hw-plate { margin: 18px 0 0; }
+.hw-pop .hw-plate-frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
+  border: 1px solid #c2ac7c;
+  border-radius: 8px;
+  background: #efe4cc;
+  box-shadow: inset 0 0 0 1px rgba(255, 252, 240, 0.6), 0 1px 2px rgba(40, 28, 6, 0.12);
+}
+html[data-theme="dark"] .hw-pop .hw-plate-frame {
+  border-color: #8c7a52;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+.hw-pop .hw-plate-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: 50% 46%;
+  animation: hw-plate-breathe 24s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+}
+/* a slow glint of lantern light crossing the old star chart */
+.hw-pop .hw-plate-frame::after {
+  content: "";
+  position: absolute;
+  inset: -12% -35%;
+  background: linear-gradient(100deg, rgba(255, 248, 228, 0) 41%, rgba(255, 246, 220, 0.4) 50%, rgba(255, 248, 228, 0) 59%);
+  transform: translateX(-72%);
+  animation: hw-plate-glint 9s ease-in-out 1.4s infinite;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+@keyframes hw-plate-breathe {
+  from { transform: scale(1); }
+  to { transform: scale(1.045); }
+}
+@keyframes hw-plate-glint {
+  0% { transform: translateX(-72%); }
+  58%, 100% { transform: translateX(72%); }
+}
+.hw-pop .hw-plate-cap { margin: 6px 2px 0; font-size: 11px; line-height: 15px; color: var(--hwp-t3); }
+
+/* the brief's quick facts */
+.hw-pop .hw-meta { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; padding: 0; }
+.hw-pop .hw-meta[hidden] { display: none; }
+.hw-pop .hw-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 8px;
+  border: 1px solid var(--hwp-line2);
+  border-radius: 10000px;
+  background: var(--hwp-bg2);
+  font-size: 12px;
+  line-height: 16px;
+}
+.hw-pop .hw-chip-k { color: var(--hwp-t3); }
+.hw-pop .hw-chip-v { color: var(--hwp-t1); font-weight: 600; }
+.hw-pop .hw-chip-sw { flex: none; width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.22); }
+
+/* guidance lines: Do (accent), How (secondary), Hold back (quiet) */
+.hw-pop .hw-g-k { display: inline-block; margin-right: 1px; font-weight: 600; }
+.hw-pop .hw-g-do .hw-g-k { color: var(--hwp-acc-strong); }
+html[data-theme="dark"] .hw-pop .hw-g-do .hw-g-k { color: var(--hwp-acc); }
+.hw-pop .hw-g-how { margin: 3px 0 0; font-size: 13px; line-height: 18px; color: var(--hwp-t2); }
+.hw-pop .hw-g-how .hw-g-k { color: var(--hwp-t3); }
+.hw-pop .hw-g-skip { margin: 4px 0 0; font-size: 12.5px; line-height: 17px; color: var(--hwp-t3); }
+.hw-pop .hw-g-skip .hw-g-k { color: var(--hwp-t3); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hw-pop .hw-plate-img { animation: none; }
+  .hw-pop .hw-plate-frame::after { display: none; }
+}
