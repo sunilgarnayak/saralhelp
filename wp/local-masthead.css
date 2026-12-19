@@ -7,10 +7,17 @@
    v4 supersedes the v3 Earth-globe overrides (the globe markup is no longer on the page).
    Scoped to .sh-local-masthead so /news/ and the other pillar replicas are untouched. */
 
-/* 1. City widgets row: hidden on Local only (masthead-widgets.vN.js still injects it site-wide).
-    .shw-dots is the mobile carousel's dot strip, injected as a sibling of .shw-row. */
+/* 1. City widgets: owner removed them from Local, but the NEWS plate size is the site standard
+   (owner: masthead must be strictly universal). The row stays in the layout with
+   visibility:hidden (+ aria-hidden, non-interactive) so the plate box is pixel-identical to
+   /news/ at every width (548/568/659/694 measured) - display:none would shrink the plate.
+   .shw-dots (mobile carousel dots) is a sibling and fully hidden. */
 .sh-local-masthead .shw-row,
-.sh-local-masthead .shw-dots { display: none !important; }
+.sh-local-masthead .shw-dots {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+.sh-local-masthead .shw-row * { visibility: hidden !important; }
 
 /* 2. Plate artwork = owner Earth photos, keyed to the site theme attribute (data-theme).
     !important beats the --art-url default and any inline style news-masthead.js might paint. */
@@ -18,13 +25,13 @@
 .sh-local-masthead .plate-shot.a,
 .sh-local-masthead .plate-shot.b {
   background-image: url("https://saralhelp.com/media/site/local-earth-day.v1.webp") !important;
-  background-position: center 62% !important; /* earth horizon + sun glow in frame */
+  background-position: center 68% !important; /* earth horizon + sun glow in frame */
 }
 html[data-theme="dark"] .sh-local-masthead .plate-shot,
 html[data-theme="dark"] .sh-local-masthead .plate-shot.a,
 html[data-theme="dark"] .sh-local-masthead .plate-shot.b {
   background-image: url("https://saralhelp.com/media/site/local-earth-night.v1.webp") !important;
-  background-position: center 68% !important;
+  background-position: center 72% !important;
 }
 
 /* 2b. Owner: the photo must show as-is — no gradient overlay. The news masthead's
@@ -41,9 +48,8 @@ html[data-theme="dark"] .sh-local-masthead .plate-shot.b {
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
 }
 
-/* Without the widgets row the plate collapses to ~280px, which cover-crops the photos
-   into a sky-only band. Give the artwork room to read as "Earth from orbit". */
-.sh-local-masthead .unified-plate { min-height: 440px; }
+/* No aspect-ratio here: with the invisible widgets row the plate geometry is byte-identical
+   to /news/ (v2 band + row box + paddings from plate-match), which is the strict standard. */
 
 /* The 1.05s crossfade + slow zoom is news category art behaviour; on Local both layers
    are the same photo, so keep only a short theme-switch fade and no drift. */

@@ -824,3 +824,11 @@ Decision: `.ai/DEPLOY-PROTOCOL.md` is the binding deploy/coordination procedure 
 - **Lost update:** snippets 30 (3139 B) + 31 (9341 B) reverted to pre-fix code within ~2 min; `wp cache flush` did not restore, so a concurrent DB write. Current live: footer inline 32px mark, header 334 at 320.
 - **Handoff:** COORDINATION entry + direct message to brand session: apply the patch to 30/31 or hand them back. Repo `wp/saralhelp-liquid-glass-header|footer.html` mirror current live; styled variants in backups `wpcode-snippets-backup-20261219-193941/194145/194345.json` (extract snippets only).
 - **Status:** partial; footer stack + 320 fix pending brand-owner apply or handover.
+
+## D-052e - Strict universal masthead size + lift re-entry guard liquid-glass.v21 (2026-12-20, amends D-052c/d)
+
+- **Owner:** masthead size differed per page; /news/ is the standard; make it universal + strict WITHOUT changing contents. Measurement (plate 1120): news/finance/schemes/education/travel 547-548px; /local/ 753px (my D-052 aspect-ratio was the outlier).
+- **Fix:** local-masthead.v9.css - widgets row kept in layout with `visibility:hidden` (owner keeps its removal: nothing visible) so the /local/ plate inherits the exact /news/ box (v2 band + row + paddings) and tracks it at every breakpoint with zero duplicated breakpoints. Measured LOCAL == NEWS: 548 @1024+, 568 @768-1023, 659 @480-767, 694 @<=360. Aspect-ratio dropped; photo positions retuned (68/72%).
+- **Vanish root cause (caught live):** liftSearch moves the wrap while focused -> synchronous focusout -> dismiss() -> dropSearch() nulls srVeil/srHost mid-lift -> `appendChild(srVeil)` throws (v20:416) -> bar orphaned. **liquid-glass.v21.js:** `srLifting` flag - liftSearch sets it, focusout/dropSearch ignore during the move. Verified: the exact v20 crash sequence clean on /local/; the Dec-19 Tab-focus repro clean on /news/; 0 console errors.
+- **Contents unchanged everywhere:** hero copy, photos, widgets-hidden-on-local, search placeholder all as the owner set them.
+- **Status:** Live. (news-masthead.v12.css de-slop from another session noted - hero line 2 now solid hues, accepted.)
