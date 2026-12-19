@@ -1,5 +1,14 @@
 // NVIDIA NIM client: rotating key pool (all NVIDIA_KEY_<n> in .env, any count).
 // Secrets come from .env or process.env. Never logs key values.
+//
+// KEY ROLES (each key has defined work; all chat keys share one cooling-aware pool):
+//   NVIDIA_KEY_1..6    — CI pool (GitHub Actions secrets; 7..13 not yet added by the user).
+//   NVIDIA_KEY_7..13   — local burst capacity (same pool locally; CI uses them once added).
+//   NVIDIA_IMAGE_KEY_1..2 — image-generation primaries (agent/images/nvidia-flux.mjs; also
+//                        chat-eligible there as last resort).
+// MODEL ROLES: articles ultra -> super-vl -> nano-omni -> lightning; triage/cards/micro
+// lightning-first; embeds nemotron-3.5-embed-1b/8b. A key that answers 429 cools down for
+// its Retry-After (default 30s) and is skipped until then, so runs never stall on a cap.
 import { loadEnv } from './env.mjs';
 
 export const NIM_BASE = process.env.NIM_BASE_URL || 'https://integrate.api.nvidia.com/v1';
@@ -10,6 +19,26 @@ export const ULTRA_MODEL = 'nvidia/nemotron-3-ultra-550b-a55b';
 export const SAFETY_MODEL = 'nvidia/llama-3.1-nemotron-safety-guard-8b-v3';
 
 let rr = 0;
+// Per-key 429 cooldowns (in-memory, per process): a capped key is skipped until its
+// Retry-After (or a 30s default) expires. Long generation runs therefore spread across
+// the whole pool instead of burning retries on one rate-limited key.
+const coolingUntil = new Map();
+const DEFAULT_COOLDOWN_MS = 30000;
+
+function pickKeys(keys) {
+  const now = Date.now();
+  for (const [k, until] of coolingUntil) if (until <= now) coolingUntil.delete(k);
+  const fresh = keys.filter((k) => !coolingUntil.has(k));
+  if (fresh.length) return fresh;
+  // Everything is cooling: use the key that frees up first rather than failing the task.
+  return [...keys].sort((a, b) => (coolingUntil.get(a) ?? 0) - (coolingUntil.get(b) ?? 0)).slice(0, 1);
+}
+
+function coolKey(key, res) {
+  const ra = Number(res?.headers?.get?.('retry-after'));
+  const ms = Number.isFinite(ra) && ra >= 0 ? ra * 1000 : DEFAULT_COOLDOWN_MS;
+  coolingUntil.set(key, Date.now() + Math.min(ms, 300000));
+}
 
 export function nimKeys() {
   loadEnv();
@@ -25,8 +54,10 @@ async function call(path, body, { timeoutMs = 90000, keys = nimKeys() } = {}) {
   let lastErr;
   // Rotate across the whole pool: some keys lack entitlement for some models (fast 403),
   // so auth failures must fall through to the next key instead of aborting the task.
-  for (let attempt = 0; attempt < Math.min(keys.length, 4); attempt++) {
-    const key = keys[rr++ % keys.length];
+  const maxAttempts = Math.min(keys.length, 6);
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    const pool = pickKeys(keys);
+    const key = pool[rr++ % pool.length];
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), timeoutMs);
     try {
@@ -39,6 +70,7 @@ async function call(path, body, { timeoutMs = 90000, keys = nimKeys() } = {}) {
       const text = await r.text();
       if (r.ok) return JSON.parse(text);
       lastErr = new Error(`NIM ${path} -> ${r.status} ${text.slice(0, 300)}`);
+      if (r.status === 429) coolKey(key, r);
       if (r.status === 401 || r.status === 403 || r.status === 429 || r.status >= 500 || (r.status === 400 && /DEGRADED/i.test(text))) continue;
       throw lastErr;
     } catch (e) {

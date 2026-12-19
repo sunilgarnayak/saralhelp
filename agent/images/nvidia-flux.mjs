@@ -44,15 +44,16 @@ function loadKeyState(path) {
   try {
     if (existsSync(path)) {
       const s = JSON.parse(readFileSync(path, 'utf8'));
-      return { updated_at: s.updated_at || null, next: Number.isInteger(s.next) && s.next >= 1 && s.next <= 64 ? s.next : 1, keys: s.keys || {} };
+      return { updated_at: s.updated_at || null, next: Number.isInteger(s.next) && s.next >= 1 && s.next <= 64 ? s.next : 1, keys: s.keys || {}, filtered_until: typeof s.filtered_until === 'string' ? s.filtered_until : null };
     }
   } catch {}
-  return { updated_at: null, next: 1, keys: {} };
+  return { updated_at: null, next: 1, keys: {}, filtered_until: null };
 }
 
 function saveKeyState(state, path) {
   // Schema stores ONLY cooldown timestamps + round-robin pointer, never API key values.
   const clean = { updated_at: new Date().toISOString(), next: state.next, keys: {} };
+  if (state.filtered_until) clean.filtered_until = state.filtered_until;
   for (const [n, st] of Object.entries(state.keys || {})) {
     if (st && typeof st.cooldown_until === 'string') clean.keys[n] = { cooldown_until: st.cooldown_until };
   }
@@ -100,6 +101,12 @@ export async function generateFluxImage(opts = {}) {
   if (!keys.length) return { ok: false, reason: 'no_nvidia_keys' };
   const byNum = new Map(keys.map((k) => [k.n, k]));
   const state = loadKeyState(statePath);
+  // Endpoint-wide filter cooldown: when klein returns CONTENT_FILTERED it does so for every
+  // key/prompt (upstream condition). Skip generation entirely for 10 minutes so runs fall
+  // through to the free-collection fallback immediately instead of burning calls per article.
+  if (state.filtered_until && Date.parse(state.filtered_until) > now()) {
+    return { ok: false, reason: 'content_filtered_cooldown', attempts: 0 };
+  }
   const disabledThisRun = new Set();
   let attempts = 0;
   let lastReason = 'all_keys_cooling';
@@ -134,7 +141,11 @@ export async function generateFluxImage(opts = {}) {
         let data;
         try { data = JSON.parse(text); } catch { return { ok: false, reason: 'invalid_json' }; }
         const art = data.artifacts?.[0];
-        if (art?.finishReason && /CONTENT_FILTERED/i.test(art.finishReason)) return { ok: false, reason: 'content_filtered' };
+        if (art?.finishReason && /CONTENT_FILTERED/i.test(art.finishReason)) {
+          state.filtered_until = new Date(nowMs + 10 * 60 * 1000).toISOString();
+          saveKeyState(state, statePath);
+          return { ok: false, reason: 'content_filtered' };
+        }
         if (!art?.base64) return { ok: false, reason: 'no_image_in_response' };
         const buffer = Buffer.from(art.base64, 'base64');
         if (buffer[0] !== 0xff || buffer[1] !== 0xd8) return { ok: false, reason: 'not_jpeg' };
