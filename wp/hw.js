@@ -216,6 +216,8 @@
     var nameWrap = h('div', 'hw-pop-title');
     nameWrap.appendChild(els.popName);
     nameWrap.appendChild(els.popDates);
+    els.popStamp = h('p', 'hw-pop-stamp');
+    nameWrap.appendChild(els.popStamp);
     head.appendChild(els.popArt);
     head.appendChild(nameWrap);
     d.appendChild(head);
@@ -281,10 +283,15 @@
       labels.push('<text x="' + (100 + 58 * Math.cos(am)).toFixed(1) + '" y="' + (100 + 58 * Math.sin(am)).toFixed(1) +
         '" class="hw-dial-lb' + (on ? ' on' : '') + '">' + SIGNS[k].n.slice(0, 3) + '</text>');
     }
+    var ticks = [];
+    for (var t = 0; t < 72; t++) {
+      var ta = (t * 5 - 90) * Math.PI / 180, big = t % 6 === 0, r1 = big ? 88 : 91, r2 = 95;
+      ticks.push('<path d="M' + (100 + r1 * Math.cos(ta)).toFixed(2) + ' ' + (100 + r1 * Math.sin(ta)).toFixed(2) + 'L' + (100 + r2 * Math.cos(ta)).toFixed(2) + ' ' + (100 + r2 * Math.sin(ta)).toFixed(2) + '" class="hw-dial-tick' + (big ? ' big' : '') + '"/>');
+    }
     var sa = (lon - 90) * Math.PI / 180;
     var deg = Math.round(lon % 30);
     var svg = '<svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">' +
-      d.join('') + labels.join('') +
+      d.join('') + ticks.join('') + labels.join('') +
       '<circle cx="' + (100 + R * Math.cos(sa)).toFixed(2) + '" cy="' + (100 + R * Math.sin(sa)).toFixed(2) +
       '" r="3.4" class="hw-dial-sun"/>' +
       '<text x="100" y="96" class="hw-dial-k">Sun today</text>' +
@@ -300,6 +307,8 @@
     els.popArt.replaceChildren(zimg(s.id));
     els.popName.textContent = s.n;
     els.popDates.textContent = s.from + ' \u2013 ' + s.to;
+    els.pop.style.setProperty('--hwp-art', 'url("' + ART + s.id + '.webp")');
+    els.popStamp.textContent = prettyDate(DAY);
     els.f_Element.textContent = s.el;
     els.f_Modality.textContent = s.mod;
     els.f_Ruler.textContent = s.ru;

@@ -839,3 +839,12 @@ Decision: celebrity stories live ONLY in categories `celebrity` (India) / `globa
 - Both CSS-only fixes in `.ai/patches/brand-footer-stack-and-header-narrow.css` are now present in live snippets 30/31 and render correctly: footer 64px mark above a one-line "SaralHelp" with the v50 `.wm i` gradient (centre delta 0 vs the island); header 320px `headScroll` 320 with the mark hidden. Screenshots `shots/live-final2-*`.
 - `wp/saralhelp-liquid-glass-header|footer.html` re-exported from the live snippets, so the repo matches live exactly (both style blocks included). D-036 handoff complete; no open brand items from this session.
 - **Status:** live / verified.
+
+## D-054 - Horoscope sign panel redesigned as the night almanac leaf (2026-12-20)
+
+- **Owner:** the sign-detail panel was "boring and pathetic"; redesign to award-level using the full design skill suite (unslop, hallmark, frontend-design, impeccable, ui-ux-pro-max - all loaded).
+- **Direction (unslop five lines):** product = the daily rashifal detail inside SaralHelp's news feed; character = calm, celestial, precise; world = the printed night almanac (ink sky, gold hairlines, ephemeris table); moments = the solar dial as a gold instrument + the sign header with its real zodiac art; signature = gold hairline rules with the real date stamp.
+- **Design:** always-night plate (both themes - matches the feed horo card, D-028), tokens scoped on `.hw-pop` (ink #0c1626/#12203a, gold #e9c47c, cream #f2efe9 ramp, hairlines rgba(233,196,124,.2)), Source Serif 4 display for sign name + dial degree + guidance heading, facts as a gold-hairline grid, dial 200px with 72 new tick marks + gold active sector + serif degree, sign art as a 10% watermark, ruled guidance rows, gold ghost close/retry, gold focus rings, reduced-motion kills the entry. Contents untouched - everything still from the licensed feed or computed astronomy; nothing invented.
+- **Deploy:** hw.v11.css + hw.v10.js on R2 (put_css/put_js, byte-verified; base = live v10.css/v9.js, NOT the stale repo copies), snippet #29 hw lines bumped only, rebuild_cache, LiteSpeed + CF purged. Repo wp/hw.js + wp/hw.css synced to the deployed bytes.
+- **Verified:** rendered click-through on /news/ (Aries), light + dark + 375, dialog contained, 0 overflow, 0 console errors. hw session: next-free = v12 css / v11 js.
+- **Status:** Live.
