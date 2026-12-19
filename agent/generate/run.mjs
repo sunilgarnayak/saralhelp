@@ -117,9 +117,9 @@ export async function generateAll(opts = {}) {
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
         const res = await chatJson({ models: chain(models.triage), system: cardPrompt, user: JSON.stringify(data) + (attempt ? `\nPrevious validation errors: ${lastErr}` : ''), temperature: 0.1, max_tokens: 1200 });
-        const v = validateCard(res.json, { category: t.category_slug });
+        const card = { ...normalizeCard(res.json), id: c.cluster_id, category: t.category_slug, url: null, published_at: istNow() };
+        const v = validateCard(card, { category: t.category_slug });
         if (!v.ok) throw new Error(v.errors.join('; '));
-        const card = { ...res.json, id: c.cluster_id, category: t.category_slug, url: null, published_at: istNow() };
         cards.items.push(card); out.cards++; return card;
       } catch (e) { lastErr = String(e.message || e).slice(0, 300); }
     }
@@ -137,8 +137,15 @@ export async function generateAll(opts = {}) {
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
         const res = await chatJson({ models: chain(route), system, user: JSON.stringify({ cluster: clusterPay(c), category_module: modFile, previous_errors: attempt ? errors : undefined }), temperature: route.temperature ?? 0.3, max_tokens: route.max_tokens ?? 7000, timeoutMs: 240000 });
-        article = res.json; article.generated_by = res.model;
-        const v = validateArticle(article, { category: t.category_slug, ymyl, word_range: cat.word_range });
+        article = normalizeArticle(res.json); article.generated_by = res.model;
+        let v = validateArticle(article, { category: t.category_slug, ymyl, word_range: cat.word_range });
+        if (!v.ok && isLengthOnly(v.errors)) {
+          try {
+            article = await expandToLength(article, v.errors, route);
+            article.generated_by = article.generated_by || res.model;
+            v = validateArticle(article, { category: t.category_slug, ymyl, word_range: cat.word_range });
+          } catch { /* keep the length errors */ }
+        }
         if (v.ok) { errors = []; break; }
         errors = v.errors;
         if (attempt === 1) {
@@ -189,6 +196,44 @@ export async function generateAll(opts = {}) {
 function checkDuplicateSlugs(slug) {
   // unique slugs: if a same slug file exists, overwrite idempotently (cluster_id-keyed reruns update draft)
   return existsSync(join(REPO_ROOT, 'state', 'drafts', `${slug}.json`));
+}
+
+// Deterministic fixes for over-limit values (models can't count characters reliably); never invents content.
+const cutLen = (s, n) => { s = String(s || '').trim(); return s.length > n ? (s.slice(0, n).replace(/\s+\S*$/, '').trim() || s.slice(0, n)) : s; };
+function normalizeArticle(a) {
+  a.title = cutLen(a.title, 65);
+  a.meta_description = cutLen(a.meta_description, 155);
+  if (a.image_alt_hint) a.image_alt_hint = cutLen(a.image_alt_hint, 200);
+  for (const k of ['image_subjects', 'image_keywords', 'secondary_keywords', 'tags']) if (Array.isArray(a[k])) a[k] = a[k].slice(0, 6);
+  if (Array.isArray(a.image_subjects)) a.image_subjects = a.image_subjects.slice(0, 3);
+  return a;
+}
+function normalizeCard(c) {
+  c.headline_seo = cutLen(c.headline_seo, 65);
+  c.dek = cutLen(c.dek, 130);
+  c.means_for_you = cutLen(c.means_for_you, 110);
+  if (c.alt_text) c.alt_text = cutLen(c.alt_text, 100);
+  if (Array.isArray(c.points) && c.points.length > 3) c.points = c.points.slice(0, 3).map((p) => cutLen(p, 85));
+  return c;
+}
+// Length-class failures only: word counts the model undershot. One targeted expansion call converges
+// where a full regeneration just undershoots again (D-046).
+const isLengthOnly = (errs) => errs.length > 0 && errs.every((e) => /^article word count \d+ not in \d+-\d+$/.test(e) || /words \d+ not in \d+-\d+$/.test(e) || /^takeaway \d+ >= 25 words$/.test(e) || /^upsc_bit \d+ mcq \d+ explanation <15 words$/.test(e));
+
+async function expandToLength(article, errors, route) {
+  const sys = 'You repair article length. You receive an article JSON and the exact length errors it failed. Expand ONLY the flagged fields and return the COMPLETE corrected article JSON object. Rules: never invent a fact; expand using details already present in the article or its source summary; do not change any field that is not flagged; plain Indian English; no exclamation marks; at most one em dash.';
+  const user = JSON.stringify({
+    errors,
+    targets: {
+      article_total_words: '750-950: add substantive paragraphs to body_sections (40-80 words each) from facts already in the article',
+      direct_answer: '45-60 words',
+      upsc_bit_explain: '100-180 words each',
+      mcq_explanations: 'at least 15 words each (why the answer is correct plus one line per wrong option)',
+    },
+    article,
+  });
+  const res = await chatJson({ models: chain(route), system: sys, user, temperature: 0.2, max_tokens: 8000, timeoutMs: 240000 });
+  return normalizeArticle(res.json);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

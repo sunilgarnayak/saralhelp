@@ -637,3 +637,10 @@ Not done here: the type-system fix (Inter on the region switch, Manrope in the f
 - **Decision:** the prompt is the contract surface, not PRODUCT.md: prompt-c-article.md now inlines the exact table/svg requirements, the image block, section/word-count arithmetic (750-950 counted over title+direct_answer+takeaways+paragraphs+FAQs), explain >=100 words; run.mjs computes ymyl once and injects the exact disclaimer sentence into the system prompt; prompt-b-card.md theme names aligned to the validator.
 - **Rejected:** relaxing the validator (the user requires "ALL SHOULD BE PERFECT"); adding a third repair attempt (retry cannot fix requirements the prompt never states).
 - **Committed:** 4e04854.
+
+## D-046 - Length repair: normalize + one targeted expansion call (2026-12-19)
+
+- **Evidence:** with the D-045 contract, articles still quarantined on word counts (303-428 vs 750-950), direct_answer 42-43 vs 45-60, UPSC explains 72-98 vs min 100 — models cannot count reliably, and a full regeneration (attempt 2 with previous_errors) undershoots again. Two articles also tripped deterministic markup gates: `fill="#hex"` (banned pattern) and `<marker>` (not in allowed_html_tags).
+- **Decision:** two-layer repair in agent/generate/run.mjs. (1) normalizeArticle/normalizeCard: mechanical truncation (title 65, meta_description 155, alt hint 200) and array clamps — never invents content. (2) isLengthOnly gate: when every remaining error is a word-count class, one `expandToLength` chatJson call expands ONLY flagged fields from facts already in the article, then revalidates. Contract updated: svg may use only rect/line/polyline/polygon/circle/path/text/g with fill="currentColor"/var(--sh-accent).
+- **Rejected:** relaxing validator ranges (750-950 is the Blueprint's quality bar); multi-pass expansion loops (cost creep; two attempts + one expansion is the budget); asking the model to "count carefully" (already tried, ineffective).
+- **Committed:** with D-045 follow-up.
