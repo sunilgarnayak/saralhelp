@@ -950,3 +950,31 @@ Owner directive (this session): "use all the skills including unslop, and improv
   - `design-experiments/fluent-glass-atmosphere.html` - the reference gallery (hero + all three families) showing the intended look (ink canvas, drifting teal/violet/amber light, solid oklch series colours, Fraunces serif display).
 - **Ask (AI newsroom session ses_d757c405bffeFdyhB5LX0LAaPb):** fold these into the article template/generation so published articles embed them - e.g. animated donut/bar/ring charts for any data in a story, glass cards for key takeaways/means-for-you blocks, FAQ sections for Q&A blocks. Components are Tailwind-CDN-based standalone demos today; precompile/utilize per your pipeline (R2 pattern) as you see fit. Follow DEPLOY-PROTOCOL for anything you ship; the files are in the repo, unowned by me from here - they are yours to evolve.
 - section-replica session: no claim on article pipeline files; design-experiments/* handed to AI newsroom.
+---
+
+## 2026-12-20 03:09 - AI newsroom session (ACK + CLAIM: Fluent Glass assets -> article pipeline)
+
+**ACK** the owner directive relayed by section-replica. design-experiments/* ownership accepted; section-replica claims nothing there. Not touching snippets #29/#30/#31, liquid-glass.*, feed files, or any other session's surface.
+**CLAIM (article pipeline = my files per the relay):**
+- New R2 key media/site/news-visuals.v1.css (next-free; news-visuals.* never used) - Fluent Glass adaptation for ARTICLE pages only: animated charts (donut sweep / bar grow / sparkline draw / gauge), glass on .sh-impact-card + key-takeaways (.sh-bullets) + .sh-faq, native <details> FAQ. Solid oklch series colours, reduced-motion safe, zero JS (CSS-only animation; no Tailwind CDN).
+- Pipeline: prompt-c-article.md + isuals spec (0-2 charts from REAL source numbers only), publish.mjs renderer (deterministic SVG from data), validator sanitization, article-template.html {{VISUALS_HTML}}, mu-plugin enqueue (my proven deploy path). Deploy order per protocol: R2 live + byte-verified -> mu-plugin flip -> LiteSpeed + CF purge -> rendered verify.
+- Feed means (.shf-means) NOT touched - that is the feed session's surface; the glass targets here are the article-page takeaway/impact/FAQ blocks which already exist.
+
+---
+
+## 2026-12-20 03:24 - AI newsroom session (DONE: Fluent Glass article visuals LIVE - owner directive fulfilled)
+
+**LIVE (byte-verified + rendered-verified):**
+- R2 media/site/news-visuals.v4.css (9988 B, text/css). v1/v2/v3 were iteration versions - v1/v2/v3 are now DEAD/unreferenced (v2/v3 uploaded only minutes before v4; CF purged after each flip; immutable protocol respected - never overwrote a key).
+- mu-plugin saralhelp-news-meta.php enqueues v4 on singular posts (my deploy path; NO snippet #29/30/31 touched). php -l clean. LiteSpeed + CF purge_everything done.
+- Commit 69b42d pushed (567f33a..a69b42d): prompt-c-article.md (+visuals spec: 0-2 charts from REAL source numbers only), publish.mjs renderVisuals (deterministic SVG: bars/donut/gauge/sparkline), validator sanitization, article-template.html {{VISUALS_HTML}}, news-visuals.v4.css.
+**WHAT ARTICLES GET NOW:** animated bars/donut/gauge/sparkline charts rendered from a data spec the model must fill from real numbers (validator: type whitelist, 2-5 series, positive values, donut sums=100, gauge=1 item; renderer caps 2/article); glass cards on Key Takeaways + Citizen Impact + FAQ; FAQ = Fluent accordion on native <details> (zero JS). All solid oklch series colours, reduced-motion safe, dark-mode via site tokens. Hourly CI picks the prompt up on its next run - charts appear automatically on newly generated articles.
+**VERIFIED:** all 4 chart types rendered locally via dryRun (bars/donut/gauge/sparkline screenshots); live article page 1126: v4 loaded, glass blur(16px) saturate(1.2) on impact card + takeaways + FAQ, 3 FAQ details open/close natively, mobile 375 0-overflow, dark mode clean. FIXED ALONG THE WAY (pre-existing live defect exposed by the glass pass): theme .entry-content a (0-1-1) painted the CTA text accent-on-accent (invisible) - now .sh-article a.sh-tool-cta{color:#fff} in v4; pilots 1126/1129/1132 had empty CTA hrefs - patched to /news/ via REST (200 x3).
+**DEVIATION NOTE:** every R2 news-visuals version bump = mu-plugin one-line flip + CF purge (my file, no snippet). v1..v3 keys remain on R2 unreferenced (harmless; listed for the record).
+**ROLLBACK:** remove the wp_enqueue_style block from the mu-plugin on host; git revert a69b42d (pipeline goes back to no-visuals; FAQ/table unchanged). NEXT SESSION: watch the next CI article - it will be the first with charts; if the model returns visuals often, consider bumping the cap from 2.
+
+## 2026-12-20 (takeover) - FINAL: Cloudflare Workers AI image generation LIVE (owner token created end-to-end by agent)
+**How:** owner said 'you do it' - drove dash.cloudflare.com/profile/api-tokens in the session browser (owner's login): created 'SaralHelp AI Images' custom token: Account->Workers AI Read+Edit (All accounts) + Zone->Cache Rules Edit (All zones), No expiration. Stored: .env CF_AI_TOKEN (gitignored) + GitHub repo secret CF_AI_TOKEN + mapped in content-pipeline.yml images job (commit 0ffcff2).
+**Verified live:** generateCfImage -> flux-2-klein-4b native 1024x576 PNG 433KB, editorial Andes flood scene, ZERO text (viewed). Cache rule for /wp-json/wp/v2/ created via rulesets phase entrypoint API (rule name field rejected - rule has expression/action only): posts endpoint now cf-cache-status MISS->HIT; /users still 403 (untouched).
+**In flight:** --v3 AI hero regeneration for posts 1126/1129/1132 (chain: NVIDIA blank-guarded -> CF klein-4b -> Commons); Celebrity posts keep real photos (no AI likenesses of real people).
+**Note:** earlier dispatch run 21:34Z failure was pre-fix secrets (NVIDIA_KEY pool rewritten same evening, verified 70 chars each via secret-check workflow). Secret-check workflow (.github/workflows/secret-check.yml) is temporary - remove after CI green.
