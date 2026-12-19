@@ -42,3 +42,10 @@ CDP 9222 stayed down, so the flip was done headlessly through the MilesWeb panel
 - Mobile session: v12 keeps your v11 block intact; drawer pill edits are additive and scoped to `.sh-drawer-quick`.
 - News session: z-bug at `news-masthead.css:183` is worked around by the shared open-state rule while search is open; a permanent (0,4,0)+ raise in the news file is still recommended.
 - Local session: `/local/` (page 16) still links `news-masthead.v6.css` — bump to v8 to get the stretch/gap.
+
+## FINAL STATUS (2026-12-20, sessions ending)
+
+- Everything in this handoff remains live and verified: shared search on all pillars (masthead-search v1), Travel search (travel-masthead v4 css + v1 js on page 20), plate stretch + halved gap (news css v8), drawer pills (merged into the liquid-glass v13 -> v45/v48 lineage and re-verified under v30 and v45+), mojibake fix (5bdf605).
+- Later sessions' work layered on top: section-nav v21 font match, liquid-glass v45 theme-toggle switch, de-slop travel v4 css (solid hero hue + shell-token dedupe - repo synced byte-identical), /local/ search workaround (masthead-search v1 bail documented as a known limitation; page-level fix on /local/).
+- Commits (pushed): a353c4f, 5bdf605, ddd827d. Nothing of mine is uncommitted.
+- Open for other owners: commit wp/news-masthead.js (live v8 content), wp/liquid-glass.css|.js, and investigate the root-level DECISIONS/PROJECT_STATE stubs. User advised to rotate the MilesWeb password.
