@@ -326,46 +326,110 @@ html[data-theme="dark"] .sh-feed {
   overflow: hidden;
 }
 
-/* ---------- "What it means for you": hairline rule, small-caps label, three one-line points ---------- */
+/* ---------- "What it means for you": the impact rail ----------
+   Per-bucket accent (data-bucket set in news-feed.js) tints the label, the three Fluent chips and
+   the hairline rail threading them. The pointer bows the rail toward itself and an energy segment
+   rides it to the nearest chip (engine in news-feed.js); on touch/reduced-motion the rail stays static. */
 .shf-means {
   margin: 0 0 14px;
   padding: 10px 20px 0;
   border-top: 1px solid var(--f-line2);
 }
+.shf-means[data-bucket="money"]     { --shf-acc: #107C41; }
+.shf-means[data-bucket="rules"]     { --shf-acc: #0F6CBD; }
+.shf-means[data-bucket="career"]    { --shf-acc: #B9470B; }
+.shf-means[data-bucket="data"]      { --shf-acc: #6E3EB8; }
+.shf-means[data-bucket="world"]     { --shf-acc: #AC4E00; }
+.shf-means[data-bucket="climate"]   { --shf-acc: #0E7C74; }
+.shf-means[data-bucket="weather"]   { --shf-acc: #55708E; }
+.shf-means[data-bucket="horoscope"] { --shf-acc: #B4146E; }
+.shf-means[data-bucket="opinion"]   { --shf-acc: #A4262C; }
+html[data-theme="dark"] .shf-means[data-bucket="money"]     { --shf-acc: #43BF6E; }
+html[data-theme="dark"] .shf-means[data-bucket="rules"]     { --shf-acc: #6CB0F8; }
+html[data-theme="dark"] .shf-means[data-bucket="career"]    { --shf-acc: #F98855; }
+html[data-theme="dark"] .shf-means[data-bucket="data"]      { --shf-acc: #B4A0FF; }
+html[data-theme="dark"] .shf-means[data-bucket="world"]     { --shf-acc: #FFAA44; }
+html[data-theme="dark"] .shf-means[data-bucket="climate"]   { --shf-acc: #52D0C6; }
+html[data-theme="dark"] .shf-means[data-bucket="weather"]   { --shf-acc: #A3BFD9; }
+html[data-theme="dark"] .shf-means[data-bucket="horoscope"] { --shf-acc: #F473BE; }
+html[data-theme="dark"] .shf-means[data-bucket="opinion"]   { --shf-acc: #F1707B; }
 .shf-means-label {
   display: block;
-  margin: 0 0 7px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--f-muted);
+  margin: 0 0 9px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--shf-acc, var(--f-accent));
 }
+.shf-mrail-wrap { position: relative; }
+.shf-mrail {
+  position: absolute;
+  top: 0; left: 0;
+  width: 24px; height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.shf-mrail path { fill: none; stroke-linecap: round; }
+.shf-mrail-base {
+  stroke: color-mix(in srgb, var(--shf-acc, var(--f-accent)) 30%, transparent);
+  stroke-width: 1.5;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+.shf-means.is-in .shf-mrail-base {   /* entrance: the rail draws top to bottom once geometry exists */
+  opacity: 1;
+  animation: shf-draw 0.7s cubic-bezier(0.1, 0.9, 0.2, 1) both;
+}
+@keyframes shf-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.shf-mrail-hot {
+  stroke: var(--shf-acc, var(--f-accent));
+  stroke-width: 2;
+  stroke-dasharray: 0.14 0.86;
+  opacity: 0;
+  transition: opacity 0.2s var(--f-ease);
+}
+.shf-mrail-wrap.is-live .shf-mrail-hot { opacity: 1; }
 .shf-means-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 5px;
-}
-.shf-means-list li {
-  display: flex;
-  align-items: baseline;
   gap: 8px;
+}
+.shf-mitem {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  animation: shf-mrise 0.5s var(--f-ease) both;
+}
+.shf-means-list .shf-mitem:nth-child(2) { animation-delay: 0.1s; }
+.shf-means-list .shf-mitem:nth-child(3) { animation-delay: 0.2s; }
+@keyframes shf-mrise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.shf-mnode {
+  width: 24px; height: 24px;
+  flex: none;
+  margin-top: -2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--shf-acc, var(--f-accent)) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--shf-acc, var(--f-accent)) 26%, transparent);
+  color: var(--shf-acc, var(--f-accent));
+  transition: transform 0.16s var(--f-ease), background-color 0.16s var(--f-ease), border-color 0.16s var(--f-ease);
+}
+.shf-mnode svg { display: block; width: 14px; height: 14px; fill: currentColor; }
+.shf-mnode.is-hot {
+  transform: scale(1.12);
+  background: color-mix(in srgb, var(--shf-acc, var(--f-accent)) 20%, transparent);
+  border-color: color-mix(in srgb, var(--shf-acc, var(--f-accent)) 60%, transparent);
+}
+.shf-mtxt {
+  min-width: 0;
   font-size: 13px;
   line-height: 1.45;
   color: var(--f-ink2);
-}
-.shf-means-list li::before {
-  content: '';
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--f-muted);
-  flex: none;
-}
-.shf-means-list li span {
-  min-width: 0;
   display: -webkit-box;
   -webkit-line-clamp: 2;                                 /* points target one line; 2 is the safety net on 320px */
   -webkit-box-orient: vertical;
@@ -501,6 +565,7 @@ body.shf-scr-up .sh-catnav { position: relative; top: auto; }
 /* ---------- responsive ---------- */
 @media (max-width: 1100px) {
   .shf-meta, .shf-ttl, .shf-sum { padding-inline: 16px; }
+  .shf-means { padding-inline: 16px; }
   .shf-foot { padding: 8px 12px 8px 16px; }
 }
 @media (max-width: 640px) {
@@ -531,6 +596,10 @@ html[data-theme="dark"] h2.wp-block-post-title > a:hover { color: #5B9BFF; }
   .shf-live-dot { animation: none; }
   .shf-rail.shf-swap .shf-rail-body { animation: none; }
   .shf-card, .shf-media, .shf-pages { scroll-behavior: auto; }
+  .shf-mrail-base { opacity: 1; animation: none; stroke-dashoffset: 0; }   /* rail simply shown, never drawn or bowed */
+  .shf-mrail-hot { display: none; }
+  .shf-mitem { animation: none; }
+  .shf-mnode { transition: none; }
 }
 
 /* ---------- sports band: the poster, set as the night sports desk ----------
