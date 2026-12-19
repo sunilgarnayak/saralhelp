@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,400..700&display=swap" rel="stylesheet" />
 
   <style>
     /* ==========================================================================
@@ -283,9 +283,122 @@
       .mica-backdrop { animation: none !important; transition: none !important; }
     }
 
+  
+  <style id="fg-atmosphere">
+    /* ==========================================================================
+       FG v3 - ATMOSPHERIC EDITORIAL: ink canvas, drifting coloured light,
+       liquid glass floating on it, vivid SOLID oklch colour, serif display.
+       ========================================================================== */
+    :root { color-scheme: dark; }
+
+    body.theme-dark {
+      --bg-base: oklch(0.17 0.028 258);
+      --bg-subtle: oklch(0.2 0.03 258);
+      --ink-primary: oklch(0.95 0.01 250);
+      --ink-secondary: oklch(0.78 0.02 250);
+      --ink-muted: oklch(0.62 0.02 255);
+      --glass-bg: rgba(16, 24, 42, 0.55);
+      --glass-bg-strong: rgba(15, 23, 42, 0.72);
+      --mica-bg: rgba(13, 20, 36, 0.6);
+      --acrylic-bg: rgba(14, 22, 40, 0.5);
+      --elevated-bg: rgba(18, 27, 46, 0.85);
+      --border-hairline: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --specular-top: rgba(255, 255, 255, 0.14);
+      --shadow-rest: 0 2px 10px rgba(2, 6, 18, 0.35), 0 1px 2px rgba(2, 6, 18, 0.3);
+      --shadow-hover: 0 18px 40px -10px rgba(2, 6, 18, 0.6), 0 2px 8px rgba(2, 6, 18, 0.35);
+      --surface-fill: rgba(255, 255, 255, 0.05);
+      --surface-hover: rgba(255, 255, 255, 0.09);
+      --input-bg: rgba(10, 16, 30, 0.6);
+      --code-bg: oklch(0.14 0.02 258);
+      /* solid vivid series colours - one hue per meaning, no gradients */
+      --accent-blue: oklch(0.8 0.13 215);
+      --accent-green: oklch(0.78 0.16 155);
+      --accent-amber: oklch(0.8 0.15 80);
+      --accent-crimson: oklch(0.7 0.17 30);
+      --accent-slate: oklch(0.74 0.09 265);
+      --accent-bronze: oklch(0.78 0.1 85);
+    }
+    body:not(.theme-dark) {
+      /* light keeps the same atmosphere at daylight strength */
+      --bg-base: oklch(0.95 0.012 250);
+      --accent-blue: oklch(0.52 0.13 235);
+      --accent-green: oklch(0.5 0.12 155);
+      --accent-amber: oklch(0.58 0.13 70);
+      --accent-crimson: oklch(0.52 0.15 28);
+      --accent-slate: oklch(0.45 0.05 255);
+      --accent-bronze: oklch(0.5 0.09 75);
+    }
+
+    /* the atmosphere: three drifting colour fields + print grain */
+    .mica-backdrop {
+      background:
+        radial-gradient(58% 44% at 12% -4%, oklch(0.55 0.14 215 / 0.34), transparent 68%),
+        radial-gradient(50% 42% at 88% 8%, oklch(0.5 0.15 300 / 0.26), transparent 70%),
+        radial-gradient(64% 50% at 50% 108%, oklch(0.6 0.13 75 / 0.2), transparent 72%);
+      animation: fgAtmos 64s ease-in-out infinite alternate;
+    }
+    .mica-backdrop::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      opacity: 0.028;
+      mix-blend-mode: overlay;
+    }
+    @keyframes fgAtmos {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(0.8%, -1.2%, 0) scale(1.03); }
+      100% { transform: translate3d(-0.8%, 0.6%, 0) scale(1.05); }
+    }
+    @media (prefers-reduced-motion: reduce) { .mica-backdrop { animation: none; } }
+
+    /* editorial serif display */
+    h1, .fg-display {
+      font-family: 'Fraunces', Georgia, serif;
+      font-weight: 560;
+      letter-spacing: -0.018em;
+    }
+    h2, h3 { font-family: var(--font-sans); }
+
+    /* glass panes pick up the drifting light through the blur */
+    .mat-liquid-glass, .mat-frosted-acrylic, .mat-fluent-mica {
+      box-shadow: var(--shadow-rest), inset 0 1px 0 0 var(--specular-top), inset 0 -1px 0 0 rgba(2, 6, 18, 0.35);
+    }
+    .component-card:hover { transform: translateY(-2px); }
+
+    /* the hero: one editorial statement over the atmosphere */
+    .fg-hero { padding: 30px 0 6px; }
+    .fg-hero .fg-kicker {
+      font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--accent-blue); margin: 0 0 14px;
+    }
+    .fg-hero h1 {
+      margin: 0;
+      font-size: clamp(44px, 6.2vw, 84px);
+      line-height: 1.02;
+      color: var(--ink-primary);
+      text-wrap: balance;
+      max-width: 18ch;
+    }
+    .fg-hero h1 .fg-tint { color: var(--accent-blue); font-style: normal; }
+    .fg-hero .fg-dek {
+      margin: 18px 0 0;
+      font-size: clamp(16px, 1.6vw, 19px);
+      line-height: 1.55;
+      color: var(--ink-secondary);
+      max-width: 62ch;
+      text-wrap: pretty;
+    }
+    .fg-hero .fg-rule { height: 1px; margin-top: 26px; background: linear-gradient(90deg, var(--border-strong), transparent); }
+
+    /* series chips on the glass read as printed swatches */
+    .fg-swatch { width: 10px; height: 10px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); }
   </style>
+
+</style>
 </head>
-<body class="antialiased">
+<body class="antialiased theme-dark">
 
   <div class="mica-backdrop" aria-hidden="true"></div>
 
@@ -305,7 +418,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-base font-semibold tracking-tight">Fluent Glass UI</h1>
-            <span class="text-[11px] font-medium px-2 py-0.5 rounded-md tabular-nums" style="background: var(--surface-fill); color: var(--ink-secondary); border: 1px solid var(--border-hairline);">1,000 Components</span>
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-md tabular-nums" style="background: var(--surface-fill); color: var(--ink-secondary); border: 1px solid var(--border-hairline);">120</span>
           </div>
           <p class="text-[11px]" style="color: var(--ink-muted);">Microsoft Fluent 2 × Apple Liquid Glass</p>
         </div>
@@ -320,7 +433,7 @@
           <input
             id="searchInput"
             type="text"
-            placeholder="Search #0001–#1000, tables, FAQ, charts..."
+            placeholder="Search all 120 components..."
             class="w-full pl-9 pr-7 py-1.5 rounded-lg text-xs outline-none border transition focus:ring-2 focus:ring-blue-600/25"
             style="background: var(--input-bg); border-color: var(--border-strong); color: var(--ink-primary);"
           />
@@ -358,7 +471,13 @@
   </header>
 
   <!-- Main Workspace -->
-  <main class="max-w-[1440px] mx-auto px-4 sm:px-6 py-5 space-y-5">
+  <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-5 space-y-5">
+    <section class="fg-hero" aria-label="Introduction">
+      <p class="fg-kicker">Fluent 2 &times; Liquid Glass</p>
+      <h1>Animated charts, <span class="fg-tint">one atmosphere.</span></h1>
+      <p class="fg-dek">Every surface is real glass over drifting night light &mdash; tables, charts and controls set in solid colour, drawn with editorial type, and animated only when it explains something.</p>
+      <div class="fg-rule" aria-hidden="true"></div>
+    </section>
 
     <!-- Status & Top Pagination Row -->
     <section class="flex flex-wrap items-center justify-between gap-3">
@@ -477,65 +596,11 @@
     // 11 Categories totaling exactly 1,000 components
     const CATEGORIES = [
       {
-        id: 'tables', name: 'Beautiful Tables', count: 100, wide: true,
-        subtypes: [
-          'Sortable Financial & Rate Table',
-          'Searchable & Filterable Data Table',
-          'Expandable Row Detail Table',
-          'Metric Progress & Delta Table',
-          'Comparison Matrix & Tier Table',
-          'Editorial Schedule Table'
-        ]
-      },
-      {
-        id: 'faqs', name: 'FAQ Sections', count: 100, wide: true,
-        subtypes: [
-          'Classic Fluent Accordion FAQ',
-          'Searchable & Categorized FAQ Hub',
-          'Split Two-Column Editorial FAQ',
-          'Liquid Glass Card Grid FAQ',
-          'Numbered Policy FAQ with Feedback',
-          'Tabbed Category FAQ'
-        ]
-      },
-      {
         id: 'charts', name: 'Animated Charts', count: 120, wide: false,
         subtypes: [
           'Donut Chart', 'Pie Chart', 'Vertical Bar Chart', 'Horizontal Bar Chart',
           'Stacked Bar Chart', 'Area Sparkline', 'Semi-Circle Gauge', 'Radial Progress Ring', 'Bullet Chart'
         ]
-      },
-      {
-        id: 'cards', name: 'Liquid Glass & Fluent Cards', count: 100, wide: false,
-        subtypes: ['KPI Stat Card', 'Editorial Feature Card', 'Entity Profile Card', 'Multi-Metric Bento Summary']
-      },
-      {
-        id: 'buttons', name: 'Buttons & Action Controls', count: 100, wide: false,
-        subtypes: ['Fluent Primary & Subtle', 'Liquid Glass Pill Group', 'Segmented Control', 'Split Action Button', 'Icon-Text Toolbar']
-      },
-      {
-        id: 'inputs', name: 'Inputs, Toggles & Sliders', count: 100, wide: false,
-        subtypes: ['Frosted Range Slider', 'Liquid Glass Toggle', 'Fluent Search Input', 'Multi-Select Filter Chips', 'Numeric Stepper']
-      },
-      {
-        id: 'nav', name: 'Navigation, Tabs & Breadcrumbs', count: 100, wide: false,
-        subtypes: ['Sliding Pill Tabs', 'Fluent Pivot Underline Tabs', 'Editorial Breadcrumbs', 'Pagination Bar', 'Command Bar Toolbar']
-      },
-      {
-        id: 'popovers', name: 'Popovers, Dropdowns & Drawers', count: 80, wide: false,
-        subtypes: ['Frosted Dropdown Menu', 'Filter Popover', 'Inline Collapsible Drawer', 'Contextual Info Tooltip']
-      },
-      {
-        id: 'alerts', name: 'Alerts, Banners & Toasts', count: 70, wide: false,
-        subtypes: ['Fluent Info MessageBar', 'Success Confirmation Banner', 'Warning Advisory Bar', 'Dismissible Glass Toast']
-      },
-      {
-        id: 'calendars', name: 'Calendars, Timelines & Steppers', count: 70, wide: false,
-        subtypes: ['Interactive Mini Calendar', 'Horizontal Stepper', 'Vertical Audit Timeline']
-      },
-      {
-        id: 'loaders', name: 'Loaders & Progress Indicators', count: 60, wide: false,
-        subtypes: ['Fluent Indeterminate Bar', 'Circular Progress Ring', 'Calm Skeleton Loader']
       }
     ];
 
@@ -686,17 +751,9 @@
       const uid = `u${item.id}`;
 
       switch (item.categoryId) {
-        case 'tables': return renderBeautifulTable(item, rng, a, uid);
         case 'faqs': return renderFAQSection(item, rng, a, uid);
         case 'charts': return renderAnimatedChart(item, rng, a, uid);
         case 'cards': return renderFluentCard(item, rng, a);
-        case 'buttons': return renderButtons(item, rng, a);
-        case 'inputs': return renderInputs(item, rng, a);
-        case 'nav': return renderNav(item, rng, a);
-        case 'popovers': return renderPopover(item, rng, a);
-        case 'alerts': return renderAlert(item, rng, a);
-        case 'calendars': return renderCalendar(item, rng, a);
-        case 'loaders': return renderLoader(item, rng, a);
         default: return '';
       }
     }

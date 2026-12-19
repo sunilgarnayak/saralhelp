@@ -1,0 +1,1951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fluent Glass UI — 1,000 Components</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,400..700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       FLUENT 2 × APPLE LIQUID GLASS — EDITORIAL DESIGN TOKENS (ZERO NEON)
+       ========================================================================== */
+    :root {
+      --font-sans: 'Segoe UI Variable', 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      /* Light Mode (Default) — Soft Mica Alabaster */
+      --bg-base: #F3F4F6;
+      --bg-subtle: #F7F7F8;
+      --ambient-1: rgba(203, 213, 225, 0.32);
+      --ambient-2: rgba(226, 232, 240, 0.42);
+
+      --ink-primary: #18181B;
+      --ink-secondary: #52525B;
+      --ink-muted: #71717A;
+
+      --glass-bg: rgba(255, 255, 255, 0.72);
+      --glass-bg-strong: rgba(255, 255, 255, 0.88);
+      --mica-bg: rgba(248, 249, 251, 0.86);
+      --acrylic-bg: rgba(255, 255, 255, 0.60);
+      --elevated-bg: #FFFFFF;
+
+      --border-hairline: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.14);
+      --specular-top: rgba(255, 255, 255, 0.92);
+
+      --shadow-rest: 0 2px 8px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.03);
+      --shadow-hover: 0 10px 28px -6px rgba(15, 23, 42, 0.09), 0 2px 6px rgba(15, 23, 42, 0.04);
+
+      --surface-fill: rgba(15, 23, 42, 0.035);
+      --surface-hover: rgba(15, 23, 42, 0.06);
+      --input-bg: rgba(255, 255, 255, 0.85);
+      --code-bg: #18191D;
+
+      /* Muted Dignified System Accents (Light) */
+      --accent-blue: #0F6CBD;
+      --accent-green: #157347;
+      --accent-amber: #B4690E;
+      --accent-crimson: #B93848;
+      --accent-slate: #475569;
+      --accent-bronze: #8C6D3F;
+    }
+
+    body.theme-dark, .preview-dark {
+      /* Dark Mode — Authentic Fluent / Apple Charcoal Obsidian */
+      --bg-base: #121316;
+      --bg-subtle: #18191D;
+      --ambient-1: rgba(51, 65, 85, 0.18);
+      --ambient-2: rgba(39, 39, 42, 0.24);
+
+      --ink-primary: #F4F4F5;
+      --ink-secondary: #A1A1AA;
+      --ink-muted: #71717A;
+
+      --glass-bg: rgba(32, 34, 40, 0.72);
+      --glass-bg-strong: rgba(38, 40, 48, 0.88);
+      --mica-bg: rgba(26, 28, 34, 0.88);
+      --acrylic-bg: rgba(30, 32, 38, 0.62);
+      --elevated-bg: #1E2026;
+
+      --border-hairline: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.15);
+      --specular-top: rgba(255, 255, 255, 0.12);
+
+      --shadow-rest: 0 4px 16px rgba(0, 0, 0, 0.28), 0 1px 2px rgba(0, 0, 0, 0.22);
+      --shadow-hover: 0 14px 32px -8px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.3);
+
+      --surface-fill: rgba(255, 255, 255, 0.045);
+      --surface-hover: rgba(255, 255, 255, 0.08);
+      --input-bg: rgba(24, 25, 29, 0.82);
+      --code-bg: #0D0E11;
+
+      /* Muted Dignified System Accents (Dark) */
+      --accent-blue: #5CA9F2;
+      --accent-green: #57B887;
+      --accent-amber: #DDA146;
+      --accent-crimson: #E07A85;
+      --accent-slate: #94A3B8;
+      --accent-bronze: #C9A875;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-base);
+      color: var(--ink-primary);
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* Ultra-subtle neutral paper/glass ambient backdrop (NO neon aurora) */
+    .mica-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 65% 50% at 15% 0%, var(--ambient-1), transparent 70%),
+        radial-gradient(ellipse 60% 45% at 85% 100%, var(--ambient-2), transparent 70%);
+    }
+
+    /* ==========================================================================
+       4 AUTHENTIC SURFACE MATERIALS
+       ========================================================================== */
+    .mat-liquid-glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(135%);
+      -webkit-backdrop-filter: blur(22px) saturate(135%);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-rest), inset 0 1px 0 0 var(--specular-top);
+    }
+
+    .mat-fluent-mica {
+      background: var(--mica-bg);
+      backdrop-filter: blur(16px) saturate(110%);
+      -webkit-backdrop-filter: blur(16px) saturate(110%);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-rest), inset 0 1px 0 0 var(--specular-top);
+    }
+
+    .mat-frosted-acrylic {
+      background: var(--acrylic-bg);
+      backdrop-filter: blur(28px) saturate(125%);
+      -webkit-backdrop-filter: blur(28px) saturate(125%);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-rest), inset 0 1px 0 0 var(--specular-top);
+    }
+
+    .mat-elevated-card {
+      background: var(--elevated-bg);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-rest);
+    }
+
+    .component-card {
+      transition: box-shadow 0.22s ease, border-color 0.22s ease, transform 0.22s ease;
+    }
+    .component-card:hover {
+      box-shadow: var(--shadow-hover), inset 0 1px 0 0 var(--specular-top);
+      border-color: var(--border-strong);
+    }
+
+    /* ==========================================================================
+       SMOOTH FAQ ACCORDION (CSS GRID-TEMPLATE-ROWS)
+       ========================================================================== */
+    .faq-body-wrap {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .faq-item.is-open .faq-body-wrap {
+      grid-template-rows: 1fr;
+    }
+    .faq-body-inner {
+      overflow: hidden;
+    }
+    .faq-chevron {
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .faq-item.is-open .faq-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* ==========================================================================
+       CALM FLUENT ANIMATIONS (NO NEON)
+       ========================================================================== */
+    @keyframes fluentIndeterminate {
+      0% { transform: translateX(-100%) scaleX(0.35); }
+      50% { transform: translateX(40%) scaleX(0.6); }
+      100% { transform: translateX(220%) scaleX(0.35); }
+    }
+    .fluent-indeterminate-bar {
+      animation: fluentIndeterminate 1.7s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    @keyframes calmPulse {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 0.9; }
+    }
+    .skeleton-calm {
+      background: var(--surface-hover);
+      animation: calmPulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes spinCalm {
+      to { transform: rotate(360deg); }
+    }
+    .spin-calm {
+      animation: spinCalm 1.1s linear infinite;
+    }
+
+    /* Custom Fluent Range Slider */
+    input[type="range"].fluent-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      outline: none;
+    }
+    input[type="range"].fluent-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 999px;
+      background: var(--slider-color, var(--accent-blue));
+      border: 2.5px solid var(--elevated-bg);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+
+    /* Chart hover transitions */
+    .chart-part {
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      cursor: pointer;
+    }
+    .chart-part:hover {
+      opacity: 0.85;
+    }
+
+    /* Scrollbar hide for horizontal pill bar */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  
+    /* ==========================================================================
+       FLUENT MOTION - CHART CHOREOGRAPHY (dash / transform / opacity only)
+       ========================================================================== */
+    [data-chart-kind] .chart-part,
+    [data-chart-kind] [data-fade],
+    [data-chart-kind] [data-fade-dot],
+    [data-chart-kind] [data-draw],
+    [data-chart-kind] [data-grow],
+    [data-chart-kind] [data-grow-x],
+    [data-chart-kind] [data-fg-ring] {
+      transition: stroke-dasharray 950ms cubic-bezier(0.22, 1, 0.36, 1),
+                  stroke-dashoffset 1150ms cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 780ms cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 520ms ease;
+    }
+    [data-chart-kind][data-fg-armed] .chart-part[data-slice-i] { transition-delay: calc(150ms + var(--fg-i, 0) * 110ms); }
+    [data-chart-kind][data-fg-armed] [data-grow] { transition-delay: calc(var(--fg-i, 0) * 75ms); }
+    [data-chart-kind][data-fg-armed] [data-fade-dot] { transition-delay: calc(650ms + var(--fg-i, 0) * 90ms); }
+    [data-chart-kind] circle.chart-part { transition-property: stroke-dasharray, opacity, stroke-width; }
+    [data-chart-kind][data-focus] circle.chart-part { opacity: 0.28; }
+    [data-chart-kind][data-focus] circle.chart-part.is-hot { opacity: 1; stroke-width: 15; }
+    [data-chart-kind] .fg-leg { cursor: default; border-radius: 6px; padding: 1px 4px; margin: 0 -4px; transition: background 150ms ease; }
+    [data-chart-kind] .fg-leg:hover, [data-chart-kind] .fg-leg.is-hot { background: var(--surface-fill); }
+
+    /* atmospheric editorial drift: the mica ambience breathes, very slowly */
+    .mica-backdrop { animation: fgAmbient 52s ease-in-out infinite alternate; }
+    @keyframes fgAmbient {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to { transform: translate3d(0, -1.4%, 0) scale(1.025); }
+    }
+
+    .fg-replay { animation: fgReplayPulse 0.5s ease; }
+    @keyframes fgReplayPulse { from { transform: scale(0.96); } to { transform: scale(1); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      [data-chart-kind] .chart-part,
+      [data-chart-kind] [data-fade], [data-chart-kind] [data-fade-dot], [data-chart-kind] [data-draw],
+      [data-chart-kind] [data-grow], [data-chart-kind] [data-grow-x], [data-chart-kind] [data-fg-ring],
+      .mica-backdrop { animation: none !important; transition: none !important; }
+    }
+
+  
+  <style id="fg-atmosphere">
+    /* ==========================================================================
+       FG v3 - ATMOSPHERIC EDITORIAL: ink canvas, drifting coloured light,
+       liquid glass floating on it, vivid SOLID oklch colour, serif display.
+       ========================================================================== */
+    :root { color-scheme: dark; }
+
+    body.theme-dark {
+      --bg-base: oklch(0.17 0.028 258);
+      --bg-subtle: oklch(0.2 0.03 258);
+      --ink-primary: oklch(0.95 0.01 250);
+      --ink-secondary: oklch(0.78 0.02 250);
+      --ink-muted: oklch(0.62 0.02 255);
+      --glass-bg: rgba(16, 24, 42, 0.55);
+      --glass-bg-strong: rgba(15, 23, 42, 0.72);
+      --mica-bg: rgba(13, 20, 36, 0.6);
+      --acrylic-bg: rgba(14, 22, 40, 0.5);
+      --elevated-bg: rgba(18, 27, 46, 0.85);
+      --border-hairline: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --specular-top: rgba(255, 255, 255, 0.14);
+      --shadow-rest: 0 2px 10px rgba(2, 6, 18, 0.35), 0 1px 2px rgba(2, 6, 18, 0.3);
+      --shadow-hover: 0 18px 40px -10px rgba(2, 6, 18, 0.6), 0 2px 8px rgba(2, 6, 18, 0.35);
+      --surface-fill: rgba(255, 255, 255, 0.05);
+      --surface-hover: rgba(255, 255, 255, 0.09);
+      --input-bg: rgba(10, 16, 30, 0.6);
+      --code-bg: oklch(0.14 0.02 258);
+      /* solid vivid series colours - one hue per meaning, no gradients */
+      --accent-blue: oklch(0.8 0.13 215);
+      --accent-green: oklch(0.78 0.16 155);
+      --accent-amber: oklch(0.8 0.15 80);
+      --accent-crimson: oklch(0.7 0.17 30);
+      --accent-slate: oklch(0.74 0.09 265);
+      --accent-bronze: oklch(0.78 0.1 85);
+    }
+    body:not(.theme-dark) {
+      /* light keeps the same atmosphere at daylight strength */
+      --bg-base: oklch(0.95 0.012 250);
+      --accent-blue: oklch(0.52 0.13 235);
+      --accent-green: oklch(0.5 0.12 155);
+      --accent-amber: oklch(0.58 0.13 70);
+      --accent-crimson: oklch(0.52 0.15 28);
+      --accent-slate: oklch(0.45 0.05 255);
+      --accent-bronze: oklch(0.5 0.09 75);
+    }
+
+    /* the atmosphere: three drifting colour fields + print grain */
+    .mica-backdrop {
+      background:
+        radial-gradient(58% 44% at 12% -4%, oklch(0.55 0.14 215 / 0.34), transparent 68%),
+        radial-gradient(50% 42% at 88% 8%, oklch(0.5 0.15 300 / 0.26), transparent 70%),
+        radial-gradient(64% 50% at 50% 108%, oklch(0.6 0.13 75 / 0.2), transparent 72%);
+      animation: fgAtmos 64s ease-in-out infinite alternate;
+    }
+    .mica-backdrop::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      opacity: 0.028;
+      mix-blend-mode: overlay;
+    }
+    @keyframes fgAtmos {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(0.8%, -1.2%, 0) scale(1.03); }
+      100% { transform: translate3d(-0.8%, 0.6%, 0) scale(1.05); }
+    }
+    @media (prefers-reduced-motion: reduce) { .mica-backdrop { animation: none; } }
+
+    /* editorial serif display */
+    h1, .fg-display {
+      font-family: 'Fraunces', Georgia, serif;
+      font-weight: 560;
+      letter-spacing: -0.018em;
+    }
+    h2, h3 { font-family: var(--font-sans); }
+
+    /* glass panes pick up the drifting light through the blur */
+    .mat-liquid-glass, .mat-frosted-acrylic, .mat-fluent-mica {
+      box-shadow: var(--shadow-rest), inset 0 1px 0 0 var(--specular-top), inset 0 -1px 0 0 rgba(2, 6, 18, 0.35);
+    }
+    .component-card:hover { transform: translateY(-2px); }
+
+    /* the hero: one editorial statement over the atmosphere */
+    .fg-hero { padding: 30px 0 6px; }
+    .fg-hero .fg-kicker {
+      font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--accent-blue); margin: 0 0 14px;
+    }
+    .fg-hero h1 {
+      margin: 0;
+      font-size: clamp(44px, 6.2vw, 84px);
+      line-height: 1.02;
+      color: var(--ink-primary);
+      text-wrap: balance;
+      max-width: 18ch;
+    }
+    .fg-hero h1 .fg-tint { color: var(--accent-blue); font-style: normal; }
+    .fg-hero .fg-dek {
+      margin: 18px 0 0;
+      font-size: clamp(16px, 1.6vw, 19px);
+      line-height: 1.55;
+      color: var(--ink-secondary);
+      max-width: 62ch;
+      text-wrap: pretty;
+    }
+    .fg-hero .fg-rule { height: 1px; margin-top: 26px; background: linear-gradient(90deg, var(--border-strong), transparent); }
+
+    /* series chips on the glass read as printed swatches */
+    .fg-swatch { width: 10px; height: 10px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); }
+  </style>
+
+</style>
+</head>
+<body class="antialiased theme-dark">
+
+  <div class="mica-backdrop" aria-hidden="true"></div>
+
+  <!-- Sticky Frosted Top Navigation Bar -->
+  <header class="sticky top-0 z-40 mat-liquid-glass border-x-0 border-t-0">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center border" style="background: var(--elevated-bg); border-color: var(--border-strong); box-shadow: var(--shadow-rest);">
+          <svg class="w-4 h-4" style="color: var(--accent-blue);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="3" y="3" width="8" height="8" rx="1.8" />
+            <rect x="13" y="3" width="8" height="8" rx="1.8" />
+            <rect x="3" y="13" width="8" height="8" rx="1.8" />
+            <rect x="13" y="13" width="8" height="8" rx="1.8" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-semibold tracking-tight">Fluent Glass UI</h1>
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-md tabular-nums" style="background: var(--surface-fill); color: var(--ink-secondary); border: 1px solid var(--border-hairline);">100</span>
+          </div>
+          <p class="text-[11px]" style="color: var(--ink-muted);">Microsoft Fluent 2 × Apple Liquid Glass</p>
+        </div>
+      </div>
+
+      <!-- Search, Surface Filter & Theme Toggle -->
+      <div class="flex items-center gap-2 sm:gap-2.5 flex-1 sm:flex-initial justify-end">
+        <div class="relative flex-1 sm:w-64 md:w-72">
+          <svg class="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--ink-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
+          </svg>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Search all 100 components..."
+            class="w-full pl-9 pr-7 py-1.5 rounded-lg text-xs outline-none border transition focus:ring-2 focus:ring-blue-600/25"
+            style="background: var(--input-bg); border-color: var(--border-strong); color: var(--ink-primary);"
+          />
+          <button id="clearSearchBtn" class="hidden absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded hover:opacity-75" title="Clear search">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <select id="surfaceFilter" class="hidden md:block text-xs rounded-lg px-2.5 py-1.5 outline-none border cursor-pointer" style="background: var(--input-bg); border-color: var(--border-strong); color: var(--ink-primary);">
+          <option value="all">All Surfaces</option>
+          <option value="Liquid Glass">Liquid Glass</option>
+          <option value="Fluent Mica">Fluent Mica</option>
+          <option value="Frosted Acrylic">Frosted Acrylic</option>
+          <option value="Elevated Card">Elevated Card</option>
+        </select>
+
+        <button id="fgReplay" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition hover:opacity-90" style="background: var(--elevated-bg); border-color: var(--border-strong); color: var(--ink-primary);" title="Replay chart animations">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 109-9"/><path d="M3 3v6h6"/></svg>
+          Replay charts
+        </button>
+        <button id="themeToggle" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition hover:opacity-90" style="background: var(--elevated-bg); border-color: var(--border-strong); color: var(--ink-primary);" title="Toggle Light / Dark Mode">
+          <svg id="iconMoon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg id="iconSun" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+          <span id="themeLabel" class="hidden sm:inline">Dark</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Category Filter Pills Bar -->
+    <div class="border-t" style="border-color: var(--border-hairline);">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="categoryPills">
+        <!-- Populated dynamically: All, Beautiful Tables, FAQ Sections, Animated Charts, etc. -->
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-5 space-y-5">
+    <section class="fg-hero" aria-label="Introduction">
+      <p class="fg-kicker">Fluent 2 &times; Liquid Glass</p>
+      <h1>FAQ sections, <span class="fg-tint">one atmosphere.</span></h1>
+      <p class="fg-dek">Every surface is real glass over drifting night light &mdash; tables, charts and controls set in solid colour, drawn with editorial type, and animated only when it explains something.</p>
+      <div class="fg-rule" aria-hidden="true"></div>
+    </section>
+
+    <!-- Status & Top Pagination Row -->
+    <section class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span id="resultCount" class="text-xs sm:text-sm font-medium tabular-nums">Showing 1–18 of 1,000 components</span>
+        <select id="surfaceFilterMobile" class="md:hidden text-xs rounded-lg px-2 py-1 outline-none border" style="background: var(--input-bg); border-color: var(--border-strong); color: var(--ink-primary);">
+          <option value="all">All Surfaces</option>
+          <option value="Liquid Glass">Liquid Glass</option>
+          <option value="Fluent Mica">Fluent Mica</option>
+          <option value="Frosted Acrylic">Frosted Acrylic</option>
+          <option value="Elevated Card">Elevated Card</option>
+        </select>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="prevPageTop" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition disabled:opacity-40" style="background: var(--elevated-bg); border-color: var(--border-strong);">Previous</button>
+        <div class="flex items-center gap-1.5 text-xs" style="color: var(--ink-secondary);">
+          <span>Page</span>
+          <input id="jumpPageInput" type="number" min="1" max="56" value="1" class="w-14 text-center py-1 rounded-md border outline-none text-xs font-semibold tabular-nums" style="background: var(--input-bg); border-color: var(--border-strong); color: var(--ink-primary);" />
+          <span id="totalPagesLabel" class="tabular-nums">of 56</span>
+        </div>
+        <button id="nextPageTop" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition disabled:opacity-40" style="background: var(--elevated-bg); border-color: var(--border-strong);">Next</button>
+      </div>
+    </section>
+
+    <!-- Responsive Component Grid (Tables & FAQs span 2 columns) -->
+    <section id="componentGrid" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-5 items-start">
+      <!-- Rendered dynamically at 60fps -->
+    </section>
+
+    <!-- Bottom Pagination Bar -->
+    <section class="flex flex-wrap items-center justify-center gap-1.5 pt-4 pb-10" id="bottomPagination">
+      <!-- Populated dynamically -->
+    </section>
+  </main>
+
+  <!-- Inspect & Copy Frosted Liquid Glass Modal -->
+  <div id="inspectModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/45 backdrop-blur-sm">
+    <div class="mat-liquid-glass rounded-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl" style="background: var(--elevated-bg); border-color: var(--border-strong);">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-5 py-3.5 border-b" style="border-color: var(--border-hairline);">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span id="modalCompId" class="text-xs font-mono font-semibold px-2 py-0.5 rounded" style="background: var(--surface-fill); color: var(--accent-blue);">#0001</span>
+            <h2 id="modalCompTitle" class="text-sm sm:text-base font-semibold truncate">Component Title</h2>
+          </div>
+          <p id="modalCompMeta" class="text-xs mt-0.5" style="color: var(--ink-secondary);">Category • Surface</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="modalThemeToggle" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border transition" style="background: var(--surface-fill); border-color: var(--border-strong); color: var(--ink-primary);">Preview: Light</button>
+          <button id="closeModalBtn" class="p-1.5 rounded-lg border hover:opacity-80 transition" style="border-color: var(--border-hairline);" aria-label="Close modal">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Content -->
+      <div class="overflow-y-auto flex-1 divide-y" style="border-color: var(--border-hairline);">
+        <!-- Full-Width Live Interactive Preview -->
+        <div id="modalPreviewSurface" class="p-6 transition-colors" style="background: var(--bg-base); color: var(--ink-primary);">
+          <div class="text-[11px] font-semibold uppercase tracking-wider mb-3" style="color: var(--ink-muted);">Live Interactive Preview</div>
+          <div id="modalPreviewContainer" class="w-full"></div>
+        </div>
+
+        <!-- Clean Formatted HTML Snippet -->
+        <div class="p-5" style="background: var(--code-bg);">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs font-mono text-zinc-400">component-snippet.html</span>
+            <button id="copyCodeBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-white transition active:scale-95" style="background: #0F6CBD;">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span id="copyBtnText">Copy HTML</span>
+            </button>
+          </div>
+          <pre id="modalCodeBlock" class="overflow-auto text-[11px] leading-relaxed font-mono text-zinc-200 p-3.5 rounded-xl bg-black/35 border border-white/10 max-h-[260px]"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Calm Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div class="mat-liquid-glass px-4 py-2.5 rounded-xl flex items-center gap-2.5 shadow-lg border-l-4" style="border-left-color: var(--accent-green);">
+      <span id="toastMessage" class="text-xs font-medium">Copied HTML to clipboard</span>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. SEEDED PRNG & DIGNIFIED EDITORIAL PALETTES (ZERO NEON)
+       ========================================================================== */
+    function mulberry32(seed) {
+      return function () {
+        let t = (seed += 0x6d2b79f5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    const ACCENTS = [
+      { name: 'Fluent Blue', var: 'var(--accent-blue)', soft: 'rgba(15, 108, 189, 0.11)' },
+      { name: 'Forest Green', var: 'var(--accent-green)', soft: 'rgba(21, 115, 71, 0.11)' },
+      { name: 'Warm Amber', var: 'var(--accent-amber)', soft: 'rgba(180, 105, 14, 0.11)' },
+      { name: 'Terracotta', var: 'var(--accent-crimson)', soft: 'rgba(185, 56, 72, 0.11)' },
+      { name: 'Slate Steel', var: 'var(--accent-slate)', soft: 'rgba(71, 85, 105, 0.12)' },
+      { name: 'Warm Bronze', var: 'var(--accent-bronze)', soft: 'rgba(140, 109, 63, 0.12)' }
+    ];
+
+    const SURFACES = [
+      { name: 'Liquid Glass', cls: 'mat-liquid-glass' },
+      { name: 'Fluent Mica', cls: 'mat-fluent-mica' },
+      { name: 'Frosted Acrylic', cls: 'mat-frosted-acrylic' },
+      { name: 'Elevated Card', cls: 'mat-elevated-card' }
+    ];
+
+    // 11 Categories totaling exactly 1,000 components
+    const CATEGORIES = [
+      {
+        id: 'faqs', name: 'FAQ Sections', count: 100, wide: true,
+        subtypes: [
+          'Classic Fluent Accordion FAQ',
+          'Searchable & Categorized FAQ Hub',
+          'Split Two-Column Editorial FAQ',
+          'Liquid Glass Card Grid FAQ',
+          'Numbered Policy FAQ with Feedback',
+          'Tabbed Category FAQ'
+        ]
+      }
+    ];
+
+    // Realistic, grounded real-world datasets (ZERO AI slop)
+    const TABLE_DOMAINS = [
+      {
+        topic: 'Fixed Deposit & Savings Rates',
+        cols: ['Institution', 'Tenure', 'Interest Rate', 'Min. Deposit', 'Status'],
+        rows: [
+          { a: 'State Reserve Bank', b: '36 Months', c: 7.25, cFmt: '7.25%', d: '$1,000', s: 'Open', note: 'Compounded quarterly; 0.50% senior citizen bonus.' },
+          { a: 'Northern Trust Savings', b: '24 Months', c: 6.85, cFmt: '6.85%', d: '$500', s: 'Open', note: 'Penalty-free partial withdrawal after 12 months.' },
+          { a: 'Pacific Union Credit', b: '12 Months', c: 6.40, cFmt: '6.40%', d: '$2,500', s: 'Limited', note: 'Auto-renewal enabled by default at maturity.' },
+          { a: 'First Civic Treasury', b: '60 Months', c: 7.50, cFmt: '7.50%', d: '$5,000', s: 'Open', note: 'Tax-saving lock-in eligible under Section 80C.' }
+        ]
+      },
+      {
+        topic: 'Index & Mutual Fund Performance',
+        cols: ['Fund Name', 'Category', '3Y CAGR', 'Expense Ratio', 'Risk'],
+        rows: [
+          { a: 'Vanguard Total Market', b: 'Large Cap', c: 12.4, cFmt: '12.4%', d: '0.04%', s: 'Moderate', note: 'Tracks broad domestic equity benchmark across 3,500+ holdings.' },
+          { a: 'Fidelity Short Bond', b: 'Fixed Income', c: 4.8, cFmt: '4.8%', d: '0.12%', s: 'Low', note: 'Investment-grade corporate and treasury notes under 3Y duration.' },
+          { a: 'Nifty 50 Direct Index', b: 'Large Cap', c: 14.1, cFmt: '14.1%', d: '0.18%', s: 'Moderate', note: 'Zero exit load; direct plan with quarterly rebalancing.' },
+          { a: 'Global Dividend Equity', b: 'Balanced', c: 9.6, cFmt: '9.6%', d: '0.28%', s: 'Low', note: 'Focuses on 10+ year consecutive dividend-growing enterprises.' }
+        ]
+      },
+      {
+        topic: 'Income Tax Slab & Filing Schedule',
+        cols: ['Income Bracket', 'Regime', 'Tax Rate', 'Standard Ded.', 'Filing'],
+        rows: [
+          { a: '$0 – $15,000', b: 'Standard', c: 0.0, cFmt: '0.0%', d: '$1,500', s: 'Exempt', note: 'No tax payable; nil return optional for record keeping.' },
+          { a: '$15,001 – $45,000', b: 'Standard', c: 10.0, cFmt: '10.0%', d: '$2,400', s: 'Required', note: 'Eligible for payroll withholding rebate and education credit.' },
+          { a: '$45,001 – $95,000', b: 'Itemized', c: 22.0, cFmt: '22.0%', d: '$4,200', s: 'Required', note: 'Quarterly estimated installments recommended for self-employed.' },
+          { a: '$95,001+', b: 'Itemized', c: 30.0, cFmt: '30.0%', d: '$6,000', s: 'Audit Ready', note: 'Requires digital signature verification and asset disclosure.' }
+        ]
+      },
+      {
+        topic: 'Regional Branch Quarterly Targets',
+        cols: ['Region', 'Manager', 'Attainment', 'Accounts', 'Status'],
+        rows: [
+          { a: 'North Atlantic', b: 'R. Kulkarni', c: 94, cFmt: '94%', d: '1,420', s: 'On Track', note: 'Exceeded commercial lending quota by 8.2% in Q3.' },
+          { a: 'Midwest Central', b: 'H. Lindqvist', c: 82, cFmt: '82%', d: '1,105', s: 'Steady', note: 'Small-business onboarding up 14% quarter-over-quarter.' },
+          { a: 'Pacific Coast', b: 'M. Alvarez', c: 98, cFmt: '98%', d: '1,890', s: 'Leading', note: 'Highest retention score across all 12 metropolitan branches.' },
+          { a: 'Southern Metro', b: 'D. Okafor', c: 76, cFmt: '76%', d: '940', s: 'Review', note: 'New municipal partnership scheduled to close next month.' }
+        ]
+      }
+    ];
+
+    const FAQ_SETS = [
+      {
+        topic: 'Personal Banking & Accounts',
+        items: [
+          { q: 'How long does an international wire transfer take to settle?', a: 'Standard SWIFT transfers settle within 1 to 3 business days depending on intermediary banks and cut-off times (4:00 PM local time).', cat: 'Transfers' },
+          { q: 'Are joint savings accounts insured separately per holder?', a: 'Yes. Each co-owner is insured up to the statutory deposit insurance limit, provided both holders have equal withdrawal rights.', cat: 'Security' },
+          { q: 'How can I download certified tax interest statements?', a: 'Navigate to Documents → Annual Statements and select the fiscal year. Signed PDF certificates are generated immediately.', cat: 'Tax' },
+          { q: 'What happens if my fixed deposit matures on a public holiday?', a: 'Maturity proceeds are credited on the next working day with accrued interest calculated through the actual settlement date.', cat: 'Billing' }
+        ]
+      },
+      {
+        topic: 'Civic Services & Property Permits',
+        items: [
+          { q: 'Which documents are required for residential building plan approval?', a: 'Submit the registered land deed, licensed architect drawings in PDF/CAD format, property tax receipt, and structural stability certificate.', cat: 'General' },
+          { q: 'How do I track my municipal water connection application?', a: 'Enter your 10-digit acknowledgement number in the Citizen Portal. SMS alerts are sent at site inspection and meter installation stages.', cat: 'General' },
+          { q: 'Can property tax be paid in semi-annual installments?', a: 'Yes, municipalities allow two equal installments due June 30 and December 31. Full annual payment before May 15 receives a 5% rebate.', cat: 'Billing' },
+          { q: 'How are zoning variance hearings scheduled?', a: 'Applications filed by the 10th of the month are placed on the Planning Board docket for the following month with 14-day public notice.', cat: 'Compliance' }
+        ]
+      },
+      {
+        topic: 'Enterprise Billing & Compliance',
+        items: [
+          { q: 'Do annual workspace subscriptions support purchase orders and net-30 terms?', a: 'Yes. Organizations with 25 or more seats can request net-30 invoicing via ACH, wire transfer, or corporate procurement portals.', cat: 'Billing' },
+          { q: 'Where is customer audit log data stored and how long is it retained?', a: 'Audit logs are stored in your chosen regional data center (US, EU, or APAC) with configurable retention from 90 days up to 7 years.', cat: 'Security' },
+          { q: 'How do we enforce SAML 2.0 Single Sign-On for all staff?', a: 'Upload your identity provider metadata XML under Organization → Identity, verify domain ownership via DNS TXT, and enable mandatory SSO.', cat: 'Security' },
+          { q: 'Can we downgrade seat counts mid-cycle?', a: 'Seat reductions take effect at the next renewal date. Unused paid seats remain assignable to other team members until then.', cat: 'General' }
+        ]
+      }
+    ];
+
+    const METRICS = [
+      'Quarterly Revenue', 'Operating Margin', 'Net Savings Rate', 'Property Tax Collection',
+      'Bond Portfolio Yield', 'Branch Occupancy', 'Invoice Settlement', 'Audit Readiness',
+      'Municipal Transit', 'Energy Efficiency', 'Inventory Turnover', 'Payroll Accuracy'
+    ];
+
+    /* ==========================================================================
+       2. GENERATE DETERMINISTIC 1,000-COMPONENT CATALOG
+       ========================================================================== */
+    const CATALOG = [];
+    let nextId = 1;
+    for (const cat of CATEGORIES) {
+      for (let i = 0; i < cat.count; i++) {
+        const id = nextId++;
+        const rng = mulberry32(id * 7919);
+        const subtype = cat.subtypes[i % cat.subtypes.length];
+        const accent = ACCENTS[Math.floor(rng() * ACCENTS.length)];
+        const surface = SURFACES[Math.floor(rng() * SURFACES.length)];
+        const metric = METRICS[Math.floor(rng() * METRICS.length)];
+
+        let title = `${metric} — ${subtype}`;
+        if (cat.id === 'tables') {
+          const dom = TABLE_DOMAINS[i % TABLE_DOMAINS.length];
+          title = `${dom.topic}: ${subtype}`;
+        } else if (cat.id === 'faqs') {
+          const set = FAQ_SETS[i % FAQ_SETS.length];
+          title = `${set.topic} — ${subtype}`;
+        }
+
+        CATALOG.push({
+          id,
+          code: `#${String(id).padStart(4, '0')}`,
+          categoryId: cat.id,
+          categoryName: cat.name,
+          wide: cat.wide,
+          subtype,
+          title,
+          accent,
+          surface,
+          metric,
+          seed: id * 104729,
+          variantIdx: i
+        });
+      }
+    }
+
+    // Curated initial order for "All" view: Beautiful Tables, FAQ Sections, and Animated Charts first
+    const CURATED_ORDER = (() => {
+      const tables = CATALOG.filter(c => c.categoryId === 'tables');
+      const faqs = CATALOG.filter(c => c.categoryId === 'faqs');
+      const charts = CATALOG.filter(c => c.categoryId === 'charts');
+      const rest = CATALOG.filter(c => !['tables', 'faqs', 'charts'].includes(c.categoryId));
+
+      const lead = [];
+      for (let i = 0; i < 6; i++) {
+        if (tables[i]) lead.push(tables[i]);
+        if (charts[i * 2]) lead.push(charts[i * 2]);
+        if (faqs[i]) lead.push(faqs[i]);
+        if (charts[i * 2 + 1]) lead.push(charts[i * 2 + 1]);
+      }
+      const leadIds = new Set(lead.map(x => x.id));
+      return [...lead, ...CATALOG.filter(c => !leadIds.has(c.id))];
+    })();
+
+    /* ==========================================================================
+       3. COMPONENT RENDERERS (ALL 11 CATEGORIES)
+       ========================================================================== */
+    function renderComponentHTML(item) {
+      const rng = mulberry32(item.seed);
+      const a = item.accent;
+      const uid = `u${item.id}`;
+
+      switch (item.categoryId) {
+        case 'faqs': return renderFAQSection(item, rng, a, uid);
+        case 'charts': return renderAnimatedChart(item, rng, a, uid);
+        case 'cards': return renderFluentCard(item, rng, a);
+        default: return '';
+      }
+    }
+
+    // --- 1. BEAUTIFUL TABLES (6 DISTINCT ARCHITECTURES, SPANNING 2 COLUMNS) ---
+    function renderBeautifulTable(item, rng, a, uid) {
+      const dom = TABLE_DOMAINS[item.variantIdx % TABLE_DOMAINS.length];
+
+      // (e) Comparison Matrix / Pricing Tier Table
+      if (item.subtype === 'Comparison Matrix & Tier Table') {
+        const specs = [
+          ['Monthly Transfers', '25 Included', 'Unlimited', 'Unlimited'],
+          ['Multi-Currency Accounts', '—', 'Up to 8', 'Up to 25'],
+          ['Dedicated Relationship Officer', '—', 'Business Hours', '24/7 Priority'],
+          ['Automated Tax Export', 'CSV Only', 'PDF + CSV', 'Direct API + CPA']
+        ];
+        return `
+          <div class="w-full overflow-x-auto rounded-xl border" style="border-color: var(--border-hairline);">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr style="background: var(--surface-fill); border-bottom: 1px solid var(--border-hairline);">
+                  <th class="px-3.5 py-2.5 font-semibold" style="color: var(--ink-secondary);">Capability</th>
+                  <th class="px-3.5 py-2.5 font-semibold text-center">Standard<div class="text-[10px] font-normal tabular-nums" style="color: var(--ink-muted);">$0 / mo</div></th>
+                  <th class="px-3.5 py-2.5 font-semibold text-center border-x" style="border-color: ${a.var}; background: ${a.soft}; color: ${a.var};">Professional<div class="text-[10px] font-normal tabular-nums">$29 / mo</div></th>
+                  <th class="px-3.5 py-2.5 font-semibold text-center">Institutional<div class="text-[10px] font-normal tabular-nums" style="color: var(--ink-muted);">$89 / mo</div></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y" style="border-color: var(--border-hairline);">
+                ${specs.map(r => `
+                  <tr class="hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors">
+                    <td class="px-3.5 py-2.5 font-medium">${r[0]}</td>
+                    <td class="px-3.5 py-2.5 text-center" style="color: var(--ink-secondary);">${r[1]}</td>
+                    <td class="px-3.5 py-2.5 text-center font-medium border-x" style="border-color: ${a.var}; background: ${a.soft};">${r[2]}</td>
+                    <td class="px-3.5 py-2.5 text-center" style="color: var(--ink-secondary);">${r[3]}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>`;
+      }
+
+      // (b) Searchable & Filterable Data Table
+      if (item.subtype === 'Searchable & Filterable Data Table') {
+        const statuses = ['All', ...new Set(dom.rows.map(r => r.s))];
+        return `
+          <div class="w-full space-y-2.5" data-table-scope="${uid}">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <input type="text" data-action="table-search" placeholder="Filter ${dom.topic.toLowerCase()}..." class="px-3 py-1.5 rounded-lg text-xs border outline-none w-full sm:w-56" style="background: var(--input-bg); border-color: var(--border-strong); color: var(--ink-primary);" />
+              <div class="flex items-center gap-1 flex-wrap">
+                ${statuses.map((st, idx) => `<button data-action="table-status-filter" data-status="${st}" data-accent="${a.var}" class="px-2.5 py-1 rounded-md text-[11px] font-medium border transition ${idx === 0 ? 'text-white' : ''}" style="${idx === 0 ? `background:${a.var};border-color:${a.var}` : 'background:var(--surface-fill);border-color:var(--border-hairline);color:var(--ink-secondary)'}">${st}</button>`).join('')}
+              </div>
+            </div>
+            <div class="overflow-x-auto rounded-xl border" style="border-color: var(--border-hairline);">
+              <table class="w-full text-left text-xs">
+                <thead style="background: var(--surface-fill); border-bottom: 1px solid var(--border-hairline);">
+                  <tr>
+                    ${dom.cols.map((c, idx) => `<th class="px-3.5 py-2.5 font-semibold cursor-pointer select-none whitespace-nowrap" data-sort-col="${idx}" style="color: var(--ink-secondary);">${c} <span class="opacity-45">↕</span></th>`).join('')}
+                  </tr>
+                </thead>
+                <tbody class="divide-y" style="border-color: var(--border-hairline);">
+                  ${dom.rows.map(r => `
+                    <tr data-row-status="${r.s}" class="hover:bg-black/[0.025] dark:hover:bg-white/[0.03] transition-colors">
+                      <td class="px-3.5 py-2.5 font-medium">${r.a}</td>
+                      <td class="px-3.5 py-2.5" style="color: var(--ink-secondary);">${r.b}</td>
+                      <td class="px-3.5 py-2.5 font-mono tabular-nums font-medium" data-val="${r.c}">${r.cFmt}</td>
+                      <td class="px-3.5 py-2.5 tabular-nums" style="color: var(--ink-secondary);">${r.d}</td>
+                      <td class="px-3.5 py-2.5"><span class="px-2 py-0.5 rounded-md text-[11px] font-medium" style="background: ${a.soft}; color: ${a.var};">${r.s}</span></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      }
+
+      // (c) Expandable Row Detail Table
+      if (item.subtype === 'Expandable Row Detail Table') {
+        return `
+          <div class="w-full overflow-x-auto rounded-xl border" style="border-color: var(--border-hairline);">
+            <table class="w-full text-left text-xs">
+              <thead style="background: var(--surface-fill); border-bottom: 1px solid var(--border-hairline);">
+                <tr>
+                  <th class="w-8 px-2 py-2.5"></th>
+                  <th class="px-3 py-2.5 font-semibold" style="color: var(--ink-secondary);">${dom.cols[0]}</th>
+                  <th class="px-3 py-2.5 font-semibold" style="color: var(--ink-secondary);">${dom.cols[1]}</th>
+                  <th class="px-3 py-2.5 font-semibold text-right" style="color: var(--ink-secondary);">${dom.cols[2]}</th>
+                  <th class="px-3 py-2.5 font-semibold text-right" style="color: var(--ink-secondary);">${dom.cols[4]}</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y" style="border-color: var(--border-hairline);">
+                ${dom.rows.map((r, idx) => `
+                  <tr data-action="expand-row" class="cursor-pointer hover:bg-black/[0.025] dark:hover:bg-white/[0.03] transition-colors">
+                    <td class="px-2.5 py-2.5 text-center"><span class="row-arrow inline-block transition-transform text-[10px]" style="color: var(--ink-muted);">▸</span></td>
+                    <td class="px-3 py-2.5 font-medium">${r.a}</td>
+                    <td class="px-3 py-2.5" style="color: var(--ink-secondary);">${r.b}</td>
+                    <td class="px-3 py-2.5 text-right font-mono tabular-nums font-medium">${r.cFmt}</td>
+                    <td class="px-3 py-2.5 text-right"><span class="px-2 py-0.5 rounded-md text-[11px] font-medium" style="background: ${a.soft}; color: ${a.var};">${r.s}</span></td>
+                  </tr>
+                  <tr class="row-detail ${idx === 0 ? '' : 'hidden'}" style="background: var(--surface-fill);">
+                    <td colspan="5" class="px-4 py-2.5 text-[11px]" style="color: var(--ink-secondary);">
+                      <strong style="color: var(--ink-primary);">Policy Summary:</strong> ${r.note} <span class="ml-2 font-mono tabular-nums">Ref: ${dom.cols[3]} ${r.d}</span>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>`;
+      }
+
+      // (d) Metric Progress & Delta Table
+      if (item.subtype === 'Metric Progress & Delta Table') {
+        return `
+          <div class="w-full overflow-x-auto rounded-xl border" style="border-color: var(--border-hairline);">
+            <table class="w-full text-left text-xs">
+              <thead style="background: var(--surface-fill); border-bottom: 1px solid var(--border-hairline);">
+                <tr>
+                  <th class="px-3.5 py-2.5 font-semibold" style="color: var(--ink-secondary);">${dom.cols[0]}</th>
+                  <th class="px-3.5 py-2.5 font-semibold w-44" style="color: var(--ink-secondary);">Allocation / Progress</th>
+                  <th class="px-3.5 py-2.5 font-semibold text-right" style="color: var(--ink-secondary);">Delta</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y" style="border-color: var(--border-hairline);">
+                ${dom.rows.map((r, i) => {
+                  const pct = Math.min(96, Math.max(28, Math.round(40 + rng() * 54)));
+                  const pos = i % 3 !== 2;
+                  return `
+                    <tr class="hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors">
+                      <td class="px-3.5 py-2.5"><div class="font-medium">${r.a}</div><div class="text-[10px]" style="color: var(--ink-muted);">${r.b}</div></td>
+                      <td class="px-3.5 py-2.5">
+                        <div class="flex items-center gap-2">
+                          <div class="flex-1 h-1.5 rounded-full overflow-hidden" style="background: var(--border-hairline);">
+                            <div class="h-full rounded-full" style="width: ${pct}%; background: ${a.var};"></div>
+                          </div>
+                          <span class="text-[11px] font-mono tabular-nums w-8 text-right">${pct}%</span>
+                        </div>
+                      </td>
+                      <td class="px-3.5 py-2.5 text-right font-mono tabular-nums text-[11px] font-medium" style="color: ${pos ? 'var(--accent-green)' : 'var(--accent-crimson)'};">${pos ? '+' : '-'}${(0.6 + rng() * 3.2).toFixed(1)}%</td>
+                    </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>`;
+      }
+
+      // (a) Sortable Financial & Rate Table / (f) Editorial Schedule Table
+      const isZebra = item.subtype === 'Editorial Schedule Table';
+      return `
+        <div class="w-full overflow-x-auto rounded-xl border" style="border-color: var(--border-hairline);">
+          <table class="w-full text-left text-xs">
+            <thead style="background: var(--surface-fill); border-bottom: 1px solid var(--border-hairline);">
+              <tr>
+                ${dom.cols.map((c, idx) => `<th class="px-3.5 py-2.5 font-semibold cursor-pointer select-none whitespace-nowrap" data-sort-col="${idx}" style="color: var(--ink-secondary);">${c} <span class="opacity-45">↕</span></th>`).join('')}
+              </tr>
+            </thead>
+            <tbody class="divide-y" style="border-color: var(--border-hairline);">
+              ${dom.rows.map((r, i) => `
+                <tr class="hover:bg-black/[0.025] dark:hover:bg-white/[0.03] transition-colors" style="${isZebra && i % 2 === 1 ? 'background: var(--surface-fill);' : ''}">
+                  <td class="px-3.5 py-2.5 font-medium">${r.a}</td>
+                  <td class="px-3.5 py-2.5" style="color: var(--ink-secondary);">${r.b}</td>
+                  <td class="px-3.5 py-2.5 font-mono tabular-nums font-medium" data-val="${r.c}">${r.cFmt}</td>
+                  <td class="px-3.5 py-2.5 tabular-nums" style="color: var(--ink-secondary);">${r.d}</td>
+                  <td class="px-3.5 py-2.5"><span class="px-2 py-0.5 rounded-md text-[11px] font-medium" style="background: ${a.soft}; color: ${a.var};">${r.s}</span></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    }
+
+    // --- 2. FAQ SECTIONS (6 DISTINCT ARCHITECTURES, SPANNING 2 COLUMNS) ---
+    function renderFAQSection(item, rng, a, uid) {
+      const set = FAQ_SETS[item.variantIdx % FAQ_SETS.length];
+
+      // (b) Searchable & Categorized FAQ Hub
+      if (item.subtype === 'Searchable & Categorized FAQ Hub') {
+        const cats = ['All', ...new Set(set.items.map(x => x.cat))];
+        return `
+          <div class="w-full space-y-3" data-faq-scope="${uid}">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <input type="text" data-action="faq-search" placeholder="Search questions..." class="px-3 py-1.5 rounded-lg text-xs border outline-none w-full sm:w-56" style="background: var(--input-bg); border-color: var(--border-strong); color: var(--ink-primary);" />
+              <div class="flex items-center gap-1 flex-wrap">
+                ${cats.map((c, idx) => `<button data-action="faq-cat-filter" data-cat="${c}" data-accent="${a.var}" class="px-2.5 py-1 rounded-md text-[11px] font-medium border transition ${idx === 0 ? 'text-white' : ''}" style="${idx === 0 ? `background:${a.var};border-color:${a.var}` : 'background:var(--surface-fill);border-color:var(--border-hairline);color:var(--ink-secondary)'}">${c}</button>`).join('')}
+              </div>
+            </div>
+            <div class="divide-y rounded-xl border" style="border-color: var(--border-hairline);">
+              ${set.items.map((q, idx) => `
+                <div class="faq-item ${idx === 0 ? 'is-open' : ''}" data-faq-cat="${q.cat}">
+                  <button data-action="faq-toggle" class="w-full px-3.5 py-2.5 flex items-center justify-between gap-3 text-left text-xs font-medium">
+                    <span>${q.q}</span>
+                    <svg class="faq-chevron w-3.5 h-3.5 shrink-0" style="color: var(--ink-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                  </button>
+                  <div class="faq-body-wrap"><div class="faq-body-inner"><div class="px-3.5 pb-3 text-xs leading-relaxed" style="color: var(--ink-secondary);">${q.a}</div></div></div>
+                </div>
+              `).join('')}
+            </div>
+          </div>`;
+      }
+
+      // (c) Split Two-Column Editorial FAQ
+      if (item.subtype === 'Split Two-Column Editorial FAQ') {
+        return `
+          <div class="w-full grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+            <div class="md:col-span-4 space-y-2 p-3.5 rounded-xl border" style="background: var(--surface-fill); border-color: var(--border-hairline);">
+              <div class="text-xs font-semibold">${set.topic}</div>
+              <p class="text-[11px] leading-relaxed" style="color: var(--ink-secondary);">Answers verified against current 2026 operating guidelines and statutory disclosures.</p>
+              <button data-action="simple-feedback" class="text-[11px] font-medium underline underline-offset-2" style="color: ${a.var};">Contact Advisory Desk →</button>
+            </div>
+            <div class="md:col-span-8 divide-y rounded-xl border" style="border-color: var(--border-hairline);">
+              ${set.items.slice(0, 3).map((q, idx) => `
+                <div class="faq-item ${idx === 0 ? 'is-open' : ''}">
+                  <button data-action="faq-toggle" class="w-full px-3.5 py-2.5 flex items-center justify-between gap-3 text-left text-xs font-medium">
+                    <span>${q.q}</span>
+                    <svg class="faq-chevron w-3.5 h-3.5 shrink-0" style="color: var(--ink-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                  </button>
+                  <div class="faq-body-wrap"><div class="faq-body-inner"><div class="px-3.5 pb-3 text-xs leading-relaxed" style="color: var(--ink-secondary);">${q.a}</div></div></div>
+                </div>
+              `).join('')}
+            </div>
+          </div>`;
+      }
+
+      // (d) Liquid Glass Card Grid FAQ
+      if (item.subtype === 'Liquid Glass Card Grid FAQ') {
+        return `
+          <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${set.items.map((q, idx) => `
+              <div class="faq-item ${idx === 0 ? 'is-open' : ''} rounded-xl border transition" style="background: var(--surface-fill); border-color: var(--border-hairline);">
+                <button data-action="faq-toggle" class="w-full px-3.5 py-2.5 flex items-start justify-between gap-2 text-left text-xs font-medium">
+                  <span>${q.q}</span>
+                  <svg class="faq-chevron w-3.5 h-3.5 shrink-0 mt-0.5" style="color: ${a.var};" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="faq-body-wrap"><div class="faq-body-inner"><div class="px-3.5 pb-3 text-[11px] leading-relaxed" style="color: var(--ink-secondary);">${q.a}</div></div></div>
+              </div>
+            `).join('')}
+          </div>`;
+      }
+
+      // (e) Numbered Policy FAQ with Helpful Feedback
+      if (item.subtype === 'Numbered Policy FAQ with Feedback') {
+        return `
+          <div class="w-full divide-y rounded-xl border" style="border-color: var(--border-hairline);">
+            ${set.items.slice(0, 3).map((q, idx) => `
+              <div class="faq-item ${idx === 0 ? 'is-open' : ''}">
+                <button data-action="faq-toggle" class="w-full px-3.5 py-2.5 flex items-center justify-between gap-3 text-left text-xs font-medium">
+                  <span class="flex items-center gap-2.5">
+                    <span class="text-[11px] font-mono font-semibold px-1.5 py-0.5 rounded" style="background: ${a.soft}; color: ${a.var};">0${idx + 1}</span>
+                    <span>${q.q}</span>
+                  </span>
+                  <svg class="faq-chevron w-3.5 h-3.5 shrink-0" style="color: var(--ink-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="faq-body-wrap"><div class="faq-body-inner">
+                  <div class="px-3.5 pb-3 pl-11 space-y-2">
+                    <p class="text-xs leading-relaxed" style="color: var(--ink-secondary);">${q.a}</p>
+                    <div class="flex items-center gap-2 text-[11px]" style="color: var(--ink-muted);">
+                      <span>Was this helpful?</span>
+                      <button data-action="faq-helpful" data-vote="yes" class="px-2 py-0.5 rounded border hover:opacity-85 transition" style="border-color: var(--border-strong); color: var(--ink-primary);">Yes (<span class="vote-count tabular-nums">${12 + idx * 5}</span>)</button>
+                      <button data-action="faq-helpful" data-vote="no" class="px-2 py-0.5 rounded border hover:opacity-85 transition" style="border-color: var(--border-strong); color: var(--ink-primary);">No (<span class="vote-count tabular-nums">${1 + idx}</span>)</button>
+                    </div>
+                  </div>
+                </div></div>
+              </div>
+            `).join('')}
+          </div>`;
+      }
+
+      // (f) Tabbed Category FAQ
+      if (item.subtype === 'Tabbed Category FAQ') {
+        const tabs = ['General', 'Billing', 'Security'];
+        return `
+          <div class="w-full space-y-2.5">
+            <div class="flex items-center gap-1 border-b pb-2" style="border-color: var(--border-hairline);">
+              ${tabs.map((t, i) => `<button data-action="faq-tab-btn" data-tab-idx="${i}" data-accent="${a.var}" class="px-3 py-1 rounded-md text-xs font-medium transition ${i === 0 ? 'text-white' : ''}" style="${i === 0 ? `background:${a.var}` : 'color:var(--ink-secondary)'}">${t}</button>`).join('')}
+            </div>
+            <div class="faq-tab-panels">
+              ${tabs.map((t, i) => `
+                <div class="faq-tab-panel ${i === 0 ? '' : 'hidden'} divide-y rounded-xl border" style="border-color: var(--border-hairline);">
+                  ${set.items.slice(i % 2, (i % 2) + 2).map((q, idx) => `
+                    <div class="faq-item ${idx === 0 ? 'is-open' : ''}">
+                      <button data-action="faq-toggle" class="w-full px-3.5 py-2.5 flex items-center justify-between gap-3 text-left text-xs font-medium">
+                        <span>${q.q}</span>
+                        <svg class="faq-chevron w-3.5 h-3.5 shrink-0" style="color: var(--ink-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                      </button>
+                      <div class="faq-body-wrap"><div class="faq-body-inner"><div class="px-3.5 pb-3 text-xs leading-relaxed" style="color: var(--ink-secondary);">${q.a}</div></div></div>
+                    </div>
+                  `).join('')}
+                </div>
+              `).join('')}
+            </div>
+          </div>`;
+      }
+
+      // (a) Classic Fluent Accordion FAQ
+      return `
+        <div class="w-full divide-y rounded-xl border" style="border-color: var(--border-hairline);">
+          ${set.items.slice(0, 3).map((q, idx) => `
+            <div class="faq-item ${idx === 0 ? 'is-open' : ''}">
+              <button data-action="faq-toggle" class="w-full px-3.5 py-2.5 flex items-center justify-between gap-3 text-left text-xs font-medium">
+                <span>${q.q}</span>
+                <svg class="faq-chevron w-3.5 h-3.5 shrink-0" style="color: var(--ink-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="faq-body-wrap"><div class="faq-body-inner"><div class="px-3.5 pb-3 text-xs leading-relaxed" style="color: var(--ink-secondary);">${q.a}</div></div></div>
+            </div>
+          `).join('')}
+        </div>`;
+    }
+
+    // --- 3. ANIMATED CHARTS (EDITORIAL NON-NEON SVG) ---
+    function renderAnimatedChart(item, rng, a, uid) {
+      const palette = ['var(--accent-blue)', 'var(--accent-green)', 'var(--accent-amber)', 'var(--accent-slate)'];
+      const labels = ['Q1', 'Q2', 'Q3', 'Q4'];
+      const vals = labels.map(() => Math.floor(24 + rng() * 58));
+      const total = vals.reduce((s, v) => s + v, 0);
+
+      if (item.subtype === 'Donut Chart' || item.subtype === 'Pie Chart') {
+        const isDonut = item.subtype === 'Donut Chart';
+        const r = 36;
+        const circ = 2 * Math.PI * r;
+        let offset = 0;
+        const slices = vals.map((v, i) => {
+          const pct = Math.round((v / total) * 100);
+          const dash = (v / total) * circ;
+          const seg = `<circle cx="50" cy="50" r="${r}" fill="none" stroke="${palette[i]}" stroke-width="${isDonut ? 13 : 36}"
+            stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}" stroke-dashoffset="${(-offset).toFixed(1)}"
+            class="chart-part" data-chart-tip="${labels[i]}: ${v} (${pct}%)" data-chart-uid="${uid}"
+            data-slice-i="${i}" data-fg-final="${dash.toFixed(1)} ${circ.toFixed(1)}" data-fg-circ="${circ.toFixed(1)}" />`;
+          offset += dash;
+          return seg;
+        }).join('');
+        return `
+          <div class="flex items-center justify-between gap-4 w-full" data-chart-kind="donut">
+            <div class="relative w-24 h-24 shrink-0">
+              <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90">${slices}</svg>
+              ${isDonut ? `<div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none"><span class="text-sm font-semibold tabular-nums" data-countup="${total}">${total}</span><span class="text-[9px]" style="color:var(--ink-muted)">Total</span></div>` : ''}
+            </div>
+            <div class="flex-1 space-y-1.5">
+              <div id="tip-${uid}" class="text-[11px] font-medium px-2 py-0.5 rounded border inline-block tabular-nums" style="background: var(--surface-fill); border-color: var(--border-hairline); color: ${a.var};">Hover segment</div>
+              <div class="grid grid-cols-2 gap-1 pt-0.5">
+                ${labels.map((l, i) => `<div class="flex items-center gap-1.5 text-[11px] tabular-nums"><span class="w-2 h-2 rounded-full" style="background:${palette[i]}"></span><span style="color:var(--ink-secondary)">${l}: ${vals[i]}</span></div>`).join('')}
+              </div>
+            </div>
+          </div>`;
+      }
+
+      if (item.subtype === 'Vertical Bar Chart' || item.subtype === 'Stacked Bar Chart') {
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+        return `
+          <div class="w-full space-y-2" data-chart-kind="vbar">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium">${item.metric}</span>
+              <span id="tip-${uid}" class="text-[11px] font-mono tabular-nums px-2 py-0.5 rounded" style="background: ${a.soft}; color: ${a.var};">Hover bar</span>
+            </div>
+            <div class="flex items-end gap-2 h-24 pt-2">
+              ${months.map((m, i) => {
+                const h = Math.floor(25 + rng() * 70);
+                return `
+                  <div class="flex-1 flex flex-col items-center gap-1 h-full justify-end">
+                    <div class="w-full rounded-t-md chart-part" data-grow style="height:${h}%; background:${i % 2 === 0 ? a.var : 'var(--accent-slate)'};" data-chart-tip="${m}: ${h}%" data-chart-uid="${uid}"></div>
+                    <span class="text-[10px]" style="color:var(--ink-muted)">${m}</span>
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>`;
+      }
+
+      if (item.subtype === 'Horizontal Bar Chart' || item.subtype === 'Bullet Chart') {
+        return `
+          <div class="w-full space-y-2" data-chart-kind="hbar">
+            ${['Direct', 'Partner', 'Municipal'].map((lbl, i) => {
+              const v = Math.floor(35 + rng() * 60);
+              return `
+                <div class="space-y-1">
+                  <div class="flex justify-between text-[11px]">
+                    <span style="color: var(--ink-secondary);">${lbl}</span>
+                    <span class="font-mono tabular-nums font-medium">${v}%</span>
+                  </div>
+                  <div class="h-2 w-full rounded-full overflow-hidden" style="background: var(--surface-fill);">
+                    <div class="h-full rounded-full chart-part" data-grow-x style="width:${v}%; background:${palette[i]};" data-chart-tip="${lbl}: ${v}%" data-chart-uid="${uid}"></div>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>`;
+      }
+
+      if (item.subtype === 'Area Sparkline') {
+        const pts = Array.from({ length: 7 }, (_, i) => ({ x: i * 36 + 8, y: Math.floor(16 + rng() * 48) }));
+        const statVal = (42 + rng() * 45).toFixed(1);
+        const line = pts.map((pt, i) => `${i === 0 ? 'M' : 'L'}${pt.x},${pt.y}`).join(' ');
+        const area = `${line} L${pts[pts.length - 1].x},72 L${pts[0].x},72 Z`;
+        return `
+          <div class="w-full space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-base font-semibold tabular-nums" data-countup="${statVal}" data-decimal="1">${statVal}%</span>
+              <span id="tip-${uid}" class="text-[11px] font-mono tabular-nums" style="color: ${a.var};">Hover points</span>
+            </div>
+            <svg viewBox="0 0 232 74" class="w-full h-16 overflow-visible" data-chart-kind="spark">
+              <path d="${area}" fill="${a.soft}" data-fade/>
+              <path d="${line}" fill="none" stroke="${a.var}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" pathLength="1" data-draw/>
+              ${pts.map((pt, i) => `<circle cx="${pt.x}" cy="${pt.y}" r="3" fill="${a.var}" class="chart-part" data-chart-tip="Wk ${i + 1}: ${100 - pt.y}%" data-chart-uid="${uid}" data-fade-dot/>`).join('')}
+            </svg>
+          </div>`;
+      }
+
+      // Semi-Circle Gauge / Radial Progress Ring
+      const pct = Math.floor(42 + rng() * 52);
+      const circ = 2 * Math.PI * 34;
+      return `
+        <div class="flex items-center justify-center gap-4 w-full" data-chart-kind="ring">
+          <div class="relative w-20 h-20">
+            <svg viewBox="0 0 84 84" class="w-full h-full -rotate-90">
+              <circle cx="42" cy="42" r="34" fill="none" stroke="var(--border-hairline)" stroke-width="7"/>
+              <circle cx="42" cy="42" r="34" fill="none" stroke="${a.var}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${((pct / 100) * circ).toFixed(1)} ${circ.toFixed(1)}" data-fg-ring="${((pct / 100) * circ).toFixed(1)} ${circ.toFixed(1)}"/>
+            </svg>
+            <div class="absolute inset-0 flex items-center justify-center text-xs font-semibold tabular-nums"><span data-countup="${pct}" data-suffix="%">${pct}%</span></div>
+          </div>
+          <div class="space-y-0.5">
+            <div class="text-xs font-semibold">${item.metric}</div>
+            <div class="text-[11px]" style="color: var(--ink-secondary);">Benchmark: 85%</div>
+          </div>
+        </div>`;
+    }
+
+    // --- 4. LIQUID GLASS & FLUENT CARDS ---
+    function renderFluentCard(item, rng, a) {
+      const val = (12 + rng() * 86).toFixed(1);
+      const delta = (0.8 + rng() * 6.4).toFixed(1);
+      return `
+        <div class="w-full p-3.5 rounded-xl border space-y-2" style="background: var(--surface-fill); border-color: var(--border-hairline);">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium" style="color: var(--ink-secondary);">${item.metric}</span>
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded tabular-nums" style="background: ${a.soft}; color: ${a.var};">+${delta}%</span>
+          </div>
+          <div class="text-2xl font-semibold tracking-tight tabular-nums">$${val}M</div>
+          <div class="text-[11px]" style="color: var(--ink-muted);">Audited fiscal quarter summary</div>
+        </div>`;
+    }
+
+    // --- 5. BUTTONS & ACTION CONTROLS ---
+    function renderButtons(item, rng, a) {
+      if (item.subtype === 'Segmented Control') {
+        return `
+          <div class="w-full p-1 rounded-lg grid grid-cols-3 gap-1 border" style="background: var(--surface-fill); border-color: var(--border-hairline);" data-accent="${a.var}">
+            <button data-action="segment-btn" class="py-1.5 rounded-md text-xs font-medium text-white transition" style="background: ${a.var};">Monthly</button>
+            <button data-action="segment-btn" class="py-1.5 rounded-md text-xs font-medium transition" style="color: var(--ink-secondary);">Quarterly</button>
+            <button data-action="segment-btn" class="py-1.5 rounded-md text-xs font-medium transition" style="color: var(--ink-secondary);">Annual</button>
+          </div>`;
+      }
+      return `
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <button data-action="btn-confirm" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-white transition active:scale-95" style="background: ${a.var};">Save Changes</button>
+          <button data-action="btn-confirm" class="px-3.5 py-1.5 rounded-lg text-xs font-medium border transition hover:opacity-80 active:scale-95" style="background: var(--elevated-bg); border-color: var(--border-strong); color: var(--ink-primary);">Export PDF</button>
+        </div>`;
+    }
+
+    // --- 6. INPUTS, TOGGLES & SLIDERS ---
+    function renderInputs(item, rng, a) {
+      if (item.subtype === 'Frosted Range Slider') {
+        const init = Math.floor(25 + rng() * 60);
+        return `
+          <div class="w-full space-y-2">
+            <div class="flex justify-between text-xs">
+              <span style="color: var(--ink-secondary);">Allocation Limit</span>
+              <span class="range-val font-mono font-semibold tabular-nums" style="color: ${a.var};">${init}%</span>
+            </div>
+            <input type="range" min="0" max="100" value="${init}" data-action="range-slider" class="w-full fluent-slider" style="--slider-color: ${a.var};" />
+          </div>`;
+      }
+      if (item.subtype === 'Liquid Glass Toggle') {
+        const on = rng() > 0.4;
+        return `
+          <div class="w-full flex items-center justify-between p-3 rounded-xl border" style="background: var(--surface-fill); border-color: var(--border-hairline);">
+            <span class="text-xs font-medium">Paperless Statements</span>
+            <button data-action="toggle-switch" data-on="${on}" data-accent="${a.var}" class="w-10 h-5 rounded-full p-0.5 transition-colors flex items-center ${on ? 'justify-end' : 'justify-start'}" style="background: ${on ? a.var : 'var(--border-strong)'};">
+              <span class="w-4 h-4 rounded-full bg-white shadow block"></span>
+            </button>
+          </div>`;
+      }
+      if (item.subtype === 'Multi-Select Filter Chips') {
+        return `
+          <div class="flex flex-wrap gap-1.5 justify-center">
+            ${['Direct', 'Tax-Free', 'Fixed', 'Liquid'].map((t, i) => `
+              <button data-action="toggle-chip" data-accent="${a.var}" class="px-2.5 py-1 rounded-md text-xs font-medium border transition ${i === 0 ? 'text-white' : ''}" style="${i === 0 ? `background:${a.var};border-color:${a.var}` : 'background:var(--surface-fill);border-color:var(--border-hairline);color:var(--ink-secondary)'}">${t}</button>
+            `).join('')}
+          </div>`;
+      }
+      return `
+        <div class="w-full space-y-1">
+          <label class="text-[11px] font-medium" style="color: var(--ink-secondary);">Account Reference</label>
+          <input type="text" placeholder="e.g. ACC-2026-8412" class="w-full px-3 py-1.5 rounded-lg text-xs border outline-none" style="background: var(--input-bg); border-color: var(--border-strong); color: var(--ink-primary);" />
+        </div>`;
+    }
+
+    // --- 7. NAVIGATION, TABS & BREADCRUMBS ---
+    function renderNav(item, rng, a) {
+      if (item.subtype === 'Editorial Breadcrumbs') {
+        return `
+          <nav class="flex items-center gap-1.5 text-xs px-3 py-2 rounded-lg border" style="background: var(--surface-fill); border-color: var(--border-hairline);">
+            <span style="color: var(--ink-muted);">Accounts</span><span style="color: var(--ink-muted);">/</span>
+            <span style="color: var(--ink-muted);">Statements</span><span style="color: var(--ink-muted);">/</span>
+            <span class="font-medium" style="color: ${a.var};">FY 2026</span>
+          </nav>`;
+      }
+      return `
+        <div class="w-full space-y-2">
+          <div class="flex items-center gap-1 border-b pb-1.5" style="border-color: var(--border-hairline);" data-accent="${a.var}">
+            <button data-action="nav-tab" data-text="Summary of active balances and schedules." class="px-2.5 py-1 rounded-md text-xs font-medium text-white transition" style="background: ${a.var};">Summary</button>
+            <button data-action="nav-tab" data-text="14 verified transactions in the current period." class="px-2.5 py-1 rounded-md text-xs font-medium transition" style="color: var(--ink-secondary);">Ledger</button>
+            <button data-action="nav-tab" data-text="Audit disclosures and downloadable certificates." class="px-2.5 py-1 rounded-md text-xs font-medium transition" style="color: var(--ink-secondary);">Documents</button>
+          </div>
+          <div class="nav-tab-panel text-[11px]" style="color: var(--ink-secondary);">Summary of active balances and schedules.</div>
+        </div>`;
+    }
+
+    // --- 8. POPOVERS, DROPDOWNS & DRAWERS ---
+    function renderPopover(item, rng, a) {
+      return `
+        <div class="relative inline-block">
+          <button data-action="toggle-dropdown" class="px-3.5 py-1.5 rounded-lg text-xs font-medium border flex items-center gap-2 transition" style="background: var(--elevated-bg); border-color: var(--border-strong);">
+            <span>Actions</span><span style="color: var(--ink-muted);">▾</span>
+          </button>
+          <div class="dropdown-menu hidden absolute left-0 top-9 z-20 w-44 rounded-xl p-1 mat-liquid-glass text-xs shadow-lg" style="background: var(--elevated-bg); border-color: var(--border-strong);">
+            <div class="px-2.5 py-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer">Download CSV</div>
+            <div class="px-2.5 py-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer">Print Statement</div>
+            <div class="px-2.5 py-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer" style="color: var(--accent-crimson);">Archive Record</div>
+          </div>
+        </div>`;
+    }
+
+    // --- 9. ALERTS, BANNERS & TOASTS ---
+    function renderAlert(item, rng, a) {
+      return `
+        <div class="w-full p-3 rounded-xl border border-l-4 flex items-start justify-between gap-2.5 transition-opacity" style="background: var(--surface-fill); border-color: var(--border-hairline); border-left-color: ${a.var};">
+          <div>
+            <div class="text-xs font-semibold">Statement Ready</div>
+            <div class="text-[11px] mt-0.5" style="color: var(--ink-secondary);">Your Q4 fiscal reconciliation report is available for review.</div>
+          </div>
+          <button data-action="dismiss-banner" class="text-xs opacity-60 hover:opacity-100 px-1">✕</button>
+        </div>`;
+    }
+
+    // --- 10. CALENDARS, TIMELINES & STEPPERS ---
+    function renderCalendar(item, rng, a) {
+      if (item.subtype === 'Horizontal Stepper') {
+        return `
+          <div class="w-full space-y-2">
+            <div class="flex items-center justify-between">
+              ${[1, 2, 3].map(s => `<button data-action="step-btn" data-step="${s}" data-accent="${a.var}" class="w-6 h-6 rounded-full text-[11px] font-semibold flex items-center justify-center transition ${s === 1 ? 'text-white' : 'border'}" style="${s === 1 ? `background:${a.var}` : 'border-color:var(--border-strong)'}">${s}</button>`).join('<div class="flex-1 h-px mx-2" style="background:var(--border-strong)"></div>')}
+            </div>
+            <div class="step-label text-center text-[11px]" style="color: var(--ink-secondary);">Step 1: Verify Identity</div>
+          </div>`;
+      }
+      const activeDay = Math.floor(1 + rng() * 14);
+      return `
+        <div class="w-full space-y-1.5">
+          <div class="flex justify-between text-[11px] font-semibold"><span>December 2026</span><span style="color: ${a.var};">Select Date</span></div>
+          <div class="grid grid-cols-7 gap-1 text-center text-[11px] tabular-nums">
+            ${Array.from({ length: 14 }, (_, i) => {
+              const d = i + 1;
+              return `<button data-action="cal-day" data-accent="${a.var}" class="py-1 rounded-md transition ${d === activeDay ? 'text-white font-semibold' : 'hover:bg-black/5 dark:hover:bg-white/5'}" style="${d === activeDay ? `background:${a.var}` : ''}">${d}</button>`;
+            }).join('')}
+          </div>
+        </div>`;
+    }
+
+    // --- 11. LOADERS & PROGRESS INDICATORS ---
+    function renderLoader(item, rng, a) {
+      if (item.subtype === 'Calm Skeleton Loader') {
+        return `
+          <div class="w-full space-y-2">
+            <div class="h-3 w-1/2 rounded skeleton-calm"></div>
+            <div class="h-2.5 w-full rounded skeleton-calm"></div>
+            <div class="h-2.5 w-4/5 rounded skeleton-calm"></div>
+          </div>`;
+      }
+      if (item.subtype === 'Circular Progress Ring') {
+        return `
+          <div class="flex items-center gap-3">
+            <div class="w-6 h-6 rounded-full border-2 spin-calm" style="border-color: var(--border-strong); border-top-color: ${a.var};"></div>
+            <span class="text-xs" style="color: var(--ink-secondary);">Verifying records...</span>
+          </div>`;
+      }
+      return `
+        <div class="w-full space-y-1.5">
+          <div class="text-[11px]" style="color: var(--ink-secondary);">Synchronizing ledger...</div>
+          <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: var(--border-hairline);">
+            <div class="h-full w-1/2 rounded-full fluent-indeterminate-bar" style="background: ${a.var};"></div>
+          </div>
+        </div>`;
+    }
+
+    /* ==========================================================================
+       4. STATE, FILTERING & 60FPS PAGINATION (18 PER PAGE)
+       ========================================================================== */
+    const state = {
+      search: '',
+      category: 'all',
+      surface: 'all',
+      page: 1,
+      perPage: 18
+    };
+
+    const els = {
+      grid: document.getElementById('componentGrid'),
+      pills: document.getElementById('categoryPills'),
+      search: document.getElementById('searchInput'),
+      clearSearch: document.getElementById('clearSearchBtn'),
+      surfaceFilter: document.getElementById('surfaceFilter'),
+      surfaceFilterMobile: document.getElementById('surfaceFilterMobile'),
+      resultCount: document.getElementById('resultCount'),
+      jumpPage: document.getElementById('jumpPageInput'),
+      totalPagesLabel: document.getElementById('totalPagesLabel'),
+      bottomPagination: document.getElementById('bottomPagination'),
+      modal: document.getElementById('inspectModal'),
+      modalId: document.getElementById('modalCompId'),
+      modalTitle: document.getElementById('modalCompTitle'),
+      modalMeta: document.getElementById('modalCompMeta'),
+      modalPreviewSurface: document.getElementById('modalPreviewSurface'),
+      modalPreview: document.getElementById('modalPreviewContainer'),
+      modalCode: document.getElementById('modalCodeBlock')
+    };
+
+    function getFilteredList() {
+      const q = state.search.trim().toLowerCase();
+      const source = (state.category === 'all' && state.surface === 'all' && !q) ? CURATED_ORDER : CATALOG;
+      return source.filter(item => {
+        if (state.category !== 'all' && item.categoryId !== state.category) return false;
+        if (state.surface !== 'all' && item.surface.name !== state.surface) return false;
+        if (q) {
+          const hay = `${item.code} ${item.title} ${item.categoryName} ${item.subtype} ${item.surface.name}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderCategoryPills() {
+      const allActive = state.category === 'all';
+      const allBtn = `<button data-cat="all" class="px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap border transition ${allActive ? 'text-white' : ''}" style="${allActive ? 'background:var(--accent-blue);border-color:var(--accent-blue)' : 'background:var(--surface-fill);border-color:var(--border-hairline);color:var(--ink-secondary)'}">All (1,000)</button>`;
+      const catBtns = CATEGORIES.map(c => {
+        const active = state.category === c.id;
+        return `<button data-cat="${c.id}" class="px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap border transition ${active ? 'text-white' : ''}" style="${active ? 'background:var(--accent-blue);border-color:var(--accent-blue)' : 'background:var(--surface-fill);border-color:var(--border-hairline);color:var(--ink-secondary)'}">${c.name} <span class="opacity-70">(${c.count})</span></button>`;
+      }).join('');
+      els.pills.innerHTML = allBtn + catBtns;
+    }
+
+    function renderGrid() {
+      const filtered = getFilteredList();
+      const total = filtered.length;
+      const totalPages = Math.max(1, Math.ceil(total / state.perPage));
+      if (state.page > totalPages) state.page = totalPages;
+
+      const start = (state.page - 1) * state.perPage;
+      const slice = filtered.slice(start, start + state.perPage);
+
+      els.resultCount.textContent = total === 0
+        ? 'No matching components found'
+        : `Showing ${start + 1}–${Math.min(start + state.perPage, total)} of ${total.toLocaleString()} components`;
+      els.jumpPage.max = totalPages;
+      els.jumpPage.value = state.page;
+      els.totalPagesLabel.textContent = `of ${totalPages}`;
+      document.getElementById('prevPageTop').disabled = state.page <= 1;
+      document.getElementById('nextPageTop').disabled = state.page >= totalPages;
+
+      if (slice.length === 0) {
+        els.grid.innerHTML = `<div class="col-span-full mat-liquid-glass rounded-2xl p-10 text-center space-y-1.5">
+          <div class="text-sm font-semibold">No components match your filter</div>
+          <p class="text-xs" style="color: var(--ink-secondary);">Try clearing your search query or switching category filters.</p>
+        </div>`;
+        els.bottomPagination.innerHTML = '';
+        return;
+      }
+
+      els.grid.innerHTML = slice.map(item => `
+        <article class="component-card ${item.surface.cls} rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 ${item.wide ? 'lg:col-span-2' : ''}">
+          <!-- Header -->
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[11px] font-mono font-semibold px-1.5 py-0.5 rounded tabular-nums" style="background: ${item.accent.soft}; color: ${item.accent.var};">${item.code}</span>
+                <span class="text-[11px] px-1.5 py-0.5 rounded" style="background: var(--surface-fill); color: var(--ink-secondary);">${item.categoryName}</span>
+                <span class="text-[11px]" style="color: var(--ink-muted);">• ${item.surface.name}</span>
+              </div>
+              <h3 class="text-xs sm:text-sm font-semibold mt-1.5 truncate">${item.title}</h3>
+            </div>
+            <button data-inspect-id="${item.id}" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-medium border transition hover:opacity-85" style="background: var(--elevated-bg); border-color: var(--border-strong); color: var(--ink-primary);">
+              Inspect &amp; Copy
+            </button>
+          </div>
+
+          <!-- Live Interactive Preview -->
+          <div class="w-full flex items-center justify-center py-1">
+            ${renderComponentHTML(item)}
+          </div>
+        </article>
+      `).join('');
+
+      renderBottomPagination(totalPages);
+    }
+
+    function renderBottomPagination(totalPages) {
+      const p = state.page;
+      const pages = new Set([1, totalPages, p, p - 1, p + 1].filter(x => x >= 1 && x <= totalPages));
+      const sorted = Array.from(pages).sort((a, b) => a - b);
+      let html = `<button data-go-page="${p - 1}" ${p <= 1 ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg text-xs font-medium border disabled:opacity-40" style="background:var(--elevated-bg);border-color:var(--border-strong)">Previous</button>`;
+      let prev = 0;
+      for (const num of sorted) {
+        if (prev && num - prev > 1) html += `<span class="px-1.5 text-xs" style="color:var(--ink-muted)">…</span>`;
+        const active = num === p;
+        html += `<button data-go-page="${num}" class="px-3 py-1.5 rounded-lg text-xs font-medium border tabular-nums ${active ? 'text-white' : ''}" style="${active ? 'background:var(--accent-blue);border-color:var(--accent-blue)' : 'background:var(--elevated-bg);border-color:var(--border-strong)'}">${num}</button>`;
+        prev = num;
+      }
+      html += `<button data-go-page="${p + 1}" ${p >= totalPages ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg text-xs font-medium border disabled:opacity-40" style="background:var(--elevated-bg);border-color:var(--border-strong)">Next</button>`;
+      els.bottomPagination.innerHTML = html;
+    }
+
+    /* ==========================================================================
+       5. UNIFIED EVENT DELEGATION (WORKS IN BOTH GRID & INSPECT MODAL)
+       ========================================================================== */
+    function wireInteractions(container) {
+      // Hover tooltips for SVG charts
+      container.addEventListener('mouseover', e => {
+        const t = e.target.closest('[data-chart-tip]');
+        if (!t) return;
+        const tip = container.querySelector(`#tip-${t.getAttribute('data-chart-uid')}`);
+        if (tip) tip.textContent = t.getAttribute('data-chart-tip');
+      });
+
+      // Live input events (sliders, table search, FAQ search)
+      container.addEventListener('input', e => {
+        if (e.target.matches('[data-action="range-slider"]')) {
+          const out = e.target.parentElement.querySelector('.range-val');
+          if (out) out.textContent = `${e.target.value}%`;
+        } else if (e.target.matches('[data-action="table-search"]')) {
+          const scope = e.target.closest('[data-table-scope]');
+          const q = e.target.value.toLowerCase();
+          scope.querySelectorAll('tbody tr').forEach(tr => {
+            tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+          });
+        } else if (e.target.matches('[data-action="faq-search"]')) {
+          const scope = e.target.closest('[data-faq-scope]');
+          const q = e.target.value.toLowerCase();
+          scope.querySelectorAll('.faq-item').forEach(item => {
+            item.style.display = item.textContent.toLowerCase().includes(q) ? '' : 'none';
+          });
+        }
+      });
+
+      // Click interactions
+      container.addEventListener('click', e => {
+        const inspectBtn = e.target.closest('[data-inspect-id]');
+        if (inspectBtn) {
+          openInspectModal(Number(inspectBtn.getAttribute('data-inspect-id')));
+          return;
+        }
+
+        // Table column sort
+        const sortTh = e.target.closest('[data-sort-col]');
+        if (sortTh) {
+          const col = Number(sortTh.getAttribute('data-sort-col'));
+          const table = sortTh.closest('table');
+          const tbody = table.querySelector('tbody');
+          const rows = Array.from(tbody.querySelectorAll('tr'));
+          const asc = sortTh.dataset.asc !== 'true';
+          sortTh.dataset.asc = asc;
+          rows.sort((a, b) => {
+            const ac = a.children[col], bc = b.children[col];
+            const av = ac.dataset.val ? Number(ac.dataset.val) : ac.textContent.trim();
+            const bv = bc.dataset.val ? Number(bc.dataset.val) : bc.textContent.trim();
+            return typeof av === 'number' ? (asc ? av - bv : bv - av) : (asc ? av.localeCompare(bv) : bv.localeCompare(av));
+          });
+          rows.forEach(r => tbody.appendChild(r));
+          return;
+        }
+
+        const el = e.target.closest('[data-action]');
+        if (!el) return;
+        const action = el.getAttribute('data-action');
+
+        if (action === 'expand-row') {
+          const detail = el.nextElementSibling;
+          if (detail && detail.classList.contains('row-detail')) {
+            detail.classList.toggle('hidden');
+            const arrow = el.querySelector('.row-arrow');
+            if (arrow) arrow.style.transform = detail.classList.contains('hidden') ? '' : 'rotate(90deg)';
+          }
+        } else if (action === 'table-status-filter') {
+          const scope = el.closest('[data-table-scope]');
+          const status = el.dataset.status;
+          const accent = el.dataset.accent;
+          el.parentElement.querySelectorAll('[data-action="table-status-filter"]').forEach(b => {
+            b.style.background = 'var(--surface-fill)';
+            b.style.borderColor = 'var(--border-hairline)';
+            b.style.color = 'var(--ink-secondary)';
+            b.classList.remove('text-white');
+          });
+          el.style.background = accent;
+          el.style.borderColor = accent;
+          el.style.color = '#fff';
+          scope.querySelectorAll('tbody tr').forEach(tr => {
+            tr.style.display = (status === 'All' || tr.dataset.rowStatus === status) ? '' : 'none';
+          });
+        } else if (action === 'faq-toggle') {
+          el.closest('.faq-item').classList.toggle('is-open');
+        } else if (action === 'faq-cat-filter') {
+          const scope = el.closest('[data-faq-scope]');
+          const cat = el.dataset.cat;
+          const accent = el.dataset.accent;
+          el.parentElement.querySelectorAll('[data-action="faq-cat-filter"]').forEach(b => {
+            b.style.background = 'var(--surface-fill)';
+            b.style.borderColor = 'var(--border-hairline)';
+            b.style.color = 'var(--ink-secondary)';
+          });
+          el.style.background = accent;
+          el.style.borderColor = accent;
+          el.style.color = '#fff';
+          scope.querySelectorAll('.faq-item').forEach(it => {
+            it.style.display = (cat === 'All' || it.dataset.faqCat === cat) ? '' : 'none';
+          });
+        } else if (action === 'faq-helpful') {
+          if (el.dataset.voted) return;
+          el.dataset.voted = 'true';
+          const span = el.querySelector('.vote-count');
+          if (span) span.textContent = Number(span.textContent) + 1;
+          el.style.borderColor = 'var(--accent-green)';
+          el.style.color = 'var(--accent-green)';
+        } else if (action === 'faq-tab-btn') {
+          const idx = Number(el.dataset.tabIdx);
+          const accent = el.dataset.accent;
+          Array.from(el.parentElement.children).forEach(b => {
+            b.style.background = 'transparent';
+            b.style.color = 'var(--ink-secondary)';
+          });
+          el.style.background = accent;
+          el.style.color = '#fff';
+          const panels = el.parentElement.nextElementSibling.querySelectorAll('.faq-tab-panel');
+          panels.forEach((p, i) => p.classList.toggle('hidden', i !== idx));
+        } else if (action === 'segment-btn' || action === 'nav-tab') {
+          const accent = el.parentElement.dataset.accent;
+          Array.from(el.parentElement.children).forEach(b => {
+            b.style.background = 'transparent';
+            b.style.color = 'var(--ink-secondary)';
+          });
+          el.style.background = accent;
+          el.style.color = '#fff';
+          if (action === 'nav-tab') {
+            const panel = el.parentElement.nextElementSibling;
+            if (panel) panel.textContent = el.dataset.text;
+          }
+        } else if (action === 'toggle-switch') {
+          const on = el.dataset.on === 'true';
+          el.dataset.on = !on;
+          el.classList.toggle('justify-end', !on);
+          el.classList.toggle('justify-start', on);
+          el.style.background = !on ? el.dataset.accent : 'var(--border-strong)';
+        } else if (action === 'toggle-chip') {
+          const active = el.dataset.active === 'true';
+          el.dataset.active = !active;
+          el.style.background = !active ? el.dataset.accent : 'var(--surface-fill)';
+          el.style.borderColor = !active ? el.dataset.accent : 'var(--border-hairline)';
+          el.style.color = !active ? '#fff' : 'var(--ink-secondary)';
+        } else if (action === 'toggle-dropdown') {
+          const menu = el.parentElement.querySelector('.dropdown-menu');
+          if (menu) menu.classList.toggle('hidden');
+        } else if (action === 'dismiss-banner') {
+          const box = el.parentElement;
+          box.style.opacity = '0.3';
+          setTimeout(() => { box.style.opacity = '1'; }, 1000);
+        } else if (action === 'step-btn') {
+          const step = Number(el.dataset.step);
+          const accent = el.dataset.accent;
+          el.parentElement.querySelectorAll('[data-action="step-btn"]').forEach(b => {
+            const on = Number(b.dataset.step) <= step;
+            b.style.background = on ? accent : 'transparent';
+            b.style.color = on ? '#fff' : 'var(--ink-primary)';
+          });
+          const lbl = el.parentElement.nextElementSibling;
+          if (lbl) lbl.textContent = `Step ${step}: Ready to proceed`;
+        } else if (action === 'cal-day') {
+          el.parentElement.querySelectorAll('[data-action="cal-day"]').forEach(b => {
+            b.style.background = '';
+            b.style.color = '';
+          });
+          el.style.background = el.dataset.accent;
+          el.style.color = '#fff';
+        } else if (action === 'btn-confirm') {
+          const orig = el.textContent;
+          el.textContent = '✓ Saved';
+          setTimeout(() => { el.textContent = orig; }, 900);
+        } else if (action === 'simple-feedback') {
+          showToast('Advisory desk link copied');
+        }
+      });
+    }
+
+    wireInteractions(els.grid);
+    wireInteractions(els.modalPreview);
+
+    /* ==========================================================================
+       6. INSPECT & COPY MODAL
+       ========================================================================== */
+    let currentSnippet = '';
+    let modalDark = false;
+
+    function openInspectModal(id) {
+      const item = CATALOG.find(c => c.id === id);
+      if (!item) return;
+
+      const inner = renderComponentHTML(item).trim();
+      els.modalId.textContent = item.code;
+      els.modalTitle.textContent = item.title;
+      els.modalMeta.textContent = `${item.categoryName} • ${item.surface.name} • ${item.accent.name}`;
+      els.modalPreview.innerHTML = `<div class="${item.surface.cls} rounded-2xl p-5">${inner}</div>`;
+
+      currentSnippet = `<!-- ${item.code} ${item.title} (${item.surface.name}) -->\n<div class="${item.surface.cls} rounded-2xl p-5">\n${inner}\n</div>`;
+      els.modalCode.textContent = currentSnippet;
+
+      modalDark = document.body.classList.contains('theme-dark');
+      syncModalTheme();
+
+      els.modal.classList.remove('hidden');
+      els.modal.classList.add('flex');
+    }
+
+    function syncModalTheme() {
+      els.modalPreviewSurface.classList.toggle('preview-dark', modalDark);
+      document.getElementById('modalThemeToggle').textContent = modalDark ? 'Preview: Dark' : 'Preview: Light';
+    }
+
+    document.getElementById('modalThemeToggle').addEventListener('click', () => {
+      modalDark = !modalDark;
+      syncModalTheme();
+    });
+
+    document.getElementById('copyCodeBtn').addEventListener('click', () => {
+      const ta = document.createElement('textarea');
+      ta.value = currentSnippet;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        document.getElementById('copyBtnText').textContent = 'Copied!';
+        showToast('HTML snippet copied to clipboard');
+        setTimeout(() => { document.getElementById('copyBtnText').textContent = 'Copy HTML'; }, 1500);
+      } catch {
+        showToast('Copy failed');
+      }
+      document.body.removeChild(ta);
+    });
+
+    function closeModal() {
+      els.modal.classList.add('hidden');
+      els.modal.classList.remove('flex');
+    }
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    els.modal.addEventListener('click', e => { if (e.target === els.modal) closeModal(); });
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      t.classList.remove('opacity-0', 'translate-y-2');
+      setTimeout(() => t.classList.add('opacity-0', 'translate-y-2'), 1800);
+    }
+
+    /* ==========================================================================
+       7. GLOBAL CONTROLS (THEME, SEARCH, FILTERS, PAGINATION)
+       ========================================================================== */
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      document.body.classList.toggle('theme-dark');
+      const isDark = document.body.classList.contains('theme-dark');
+      document.getElementById('iconSun').classList.toggle('hidden', !isDark);
+      document.getElementById('iconMoon').classList.toggle('hidden', isDark);
+      document.getElementById('themeLabel').textContent = isDark ? 'Light' : 'Dark';
+    });
+
+    els.pills.addEventListener('click', e => {
+      const btn = e.target.closest('[data-cat]');
+      if (!btn) return;
+      state.category = btn.getAttribute('data-cat');
+      state.page = 1;
+      renderCategoryPills();
+      renderGrid();
+    });
+
+    els.search.addEventListener('input', () => {
+      state.search = els.search.value;
+      state.page = 1;
+      els.clearSearch.classList.toggle('hidden', !state.search);
+      renderGrid();
+    });
+    els.clearSearch.addEventListener('click', () => {
+      els.search.value = '';
+      state.search = '';
+      state.page = 1;
+      els.clearSearch.classList.add('hidden');
+      renderGrid();
+    });
+
+    const handleSurfaceChange = val => {
+      state.surface = val;
+      els.surfaceFilter.value = val;
+      els.surfaceFilterMobile.value = val;
+      state.page = 1;
+      renderGrid();
+    };
+    els.surfaceFilter.addEventListener('change', e => handleSurfaceChange(e.target.value));
+    els.surfaceFilterMobile.addEventListener('change', e => handleSurfaceChange(e.target.value));
+
+    const goPage = p => {
+      const totalPages = Math.max(1, Math.ceil(getFilteredList().length / state.perPage));
+      state.page = Math.min(Math.max(1, p), totalPages);
+      renderGrid();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    document.getElementById('prevPageTop').addEventListener('click', () => goPage(state.page - 1));
+    document.getElementById('nextPageTop').addEventListener('click', () => goPage(state.page + 1));
+    els.jumpPage.addEventListener('change', () => goPage(Number(els.jumpPage.value) || 1));
+    els.bottomPagination.addEventListener('click', e => {
+      const btn = e.target.closest('[data-go-page]');
+      if (btn && !btn.disabled) goPage(Number(btn.getAttribute('data-go-page')));
+    });
+
+    // Initial Render
+    renderCategoryPills();
+    renderGrid();
+  </script>
+
+<script>
+/* Fluent Glass choreography: arms every chart, reveals on intersection, counts numbers up,
+   pairs legend rows with segments, honours reduced motion. Self-contained. */
+  window.__fgReplay = function () {
+    document.querySelectorAll("[data-chart-kind]").forEach(function (c) { delete c.dataset.fgDone; delete c.dataset.fgArmed; });
+    tickSoon();
+  };
+  (function () {
+    "use strict";
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function countUp(el, to, suffix, dur, decimals) {
+      if (reduce) { el.textContent = to.toLocaleString() + (suffix || ""); return; }
+      var t0 = performance.now();
+      (function step(t) {
+        var p = Math.min(1, (t - t0) / dur);
+        var v = to * (1 - Math.pow(1 - p, 3));
+        el.textContent = (decimals ? v.toFixed(1) : Math.round(v).toLocaleString()) + (suffix || "");
+        if (p < 1) requestAnimationFrame(step);
+      })(t0);
+    }
+
+    function arm(c) {
+      if (c.dataset.fgArmed || reduce) return;
+      c.dataset.fgArmed = "1";
+      var kind = c.dataset.chartKind;
+      if (kind === "donut") {
+        c.querySelectorAll("circle[data-fg-final]").forEach(function (s, i) {
+          s.style.transitionDelay = (150 + i * 110) + "ms";
+          s.style.strokeDasharray = "0 " + s.dataset.fgCirc;
+        });
+        var t = c.querySelector("[data-countup]");
+        if (t) t.textContent = "0";
+      }
+      if (kind === "vbar" || kind === "stacked") {
+        c.querySelectorAll("[data-grow]").forEach(function (b, i) {
+          b.style.transitionDelay = (i * 75) + "ms";
+          b.style.transformOrigin = "bottom";
+          b.style.transform = "scaleY(0.001)";
+        });
+      }
+      if (kind === "hbar") {
+        c.querySelectorAll("[data-grow-x]").forEach(function (f, i) {
+          f.style.transitionDelay = (i * 130) + "ms";
+          f.style.transformOrigin = "left";
+          f.style.transform = "scaleX(0.001)";
+        });
+      }
+      if (kind === "ring") {
+        var ring = c.querySelector("[data-fg-ring]");
+        if (ring) ring.style.strokeDasharray = "0 " + ring.dataset.fgRing.split(" ")[1];
+        var pc = c.querySelector("[data-countup]");
+        if (pc) pc.textContent = "0%";
+      }
+      if (kind === "spark") {
+        var line = c.querySelector("[data-draw]");
+        if (line) { line.style.strokeDasharray = "1"; line.style.strokeDashoffset = "1"; }
+        var area = c.querySelector("[data-fade]");
+        if (area) area.style.opacity = "0";
+        c.querySelectorAll("[data-fade-dot]").forEach(function (d) { d.style.opacity = "0"; });
+        var stat = c.querySelector("[data-countup]");
+        if (stat) stat.textContent = "0.0%";
+      }
+    }
+
+    function reveal(c) {
+      if (reduce) return;
+      var kind = c.dataset.chartKind;
+      if (kind === "donut") {
+        c.querySelectorAll("circle[data-fg-final]").forEach(function (s) { s.style.strokeDasharray = s.dataset.fgFinal; });
+        var t = c.querySelector("[data-countup]");
+        if (t) { var n = Number(t.dataset.countup); var t0 = performance.now();
+          (function step(now) { var p = Math.min(1, (now - t0) / 1000); t.textContent = Math.round(n * (1 - Math.pow(1 - p, 3))).toLocaleString(); if (p < 1) requestAnimationFrame(step); })(t0); }
+      }
+      if (kind === "vbar" || kind === "stacked" || kind === "hbar") {
+        c.querySelectorAll("[data-grow], [data-grow-x]").forEach(function (b) { b.style.transform = "scale(1)"; });
+      }
+      if (kind === "ring") {
+        var ring = c.querySelector("[data-fg-ring]");
+        if (ring) ring.style.strokeDasharray = ring.dataset.fgRing;
+        var p2 = c.querySelector("[data-countup]");
+        if (p2) { var n2 = Number(p2.dataset.countup); var t1 = performance.now();
+          (function step(now) { var p = Math.min(1, (now - t1) / 1000); p2.textContent = Math.round(n2 * (1 - Math.pow(1 - p, 3))) + "%"; if (p < 1) requestAnimationFrame(step); })(t1); }
+      }
+      if (kind === "spark") {
+        var line = c.querySelector("[data-draw]");
+        if (line) line.style.strokeDashoffset = "0";
+        var area = c.querySelector("[data-fade]");
+        if (area) area.style.opacity = "1";
+        c.querySelectorAll("[data-fade-dot]").forEach(function (d) { d.style.opacity = "1"; });
+        var stat = c.querySelector("[data-countup]");
+        var real = c.querySelector(".fg-true-val");
+        if (stat && real) stat.textContent = real.textContent;
+      }
+    }
+
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        io.unobserve(en.target);
+        reveal(en.target);
+      });
+    }, { threshold: 0.3 });
+
+    function enhance(root) {
+      root.querySelectorAll("[data-chart-kind]").forEach(function (c) {
+        if (c.dataset.fgDone) return;
+        c.dataset.fgDone = "1";
+        arm(c);
+        io.observe(c);
+      });
+    }
+
+    function tickSoon() {
+      clearTimeout(window.__fgT);
+      window.__fgT = setTimeout(function () {
+        var first = document.querySelector(".component-card");
+        var grid = first ? first.parentElement : null;
+        if (!grid) return;
+        enhance(grid);
+        if (window.__fgObsTarget !== grid) {
+          if (window.__fgObs) window.__fgObs.disconnect();
+          window.__fgObs = new MutationObserver(function () { tickSoon(); });
+          window.__fgObs.observe(grid, { childList: true });
+          window.__fgObsTarget = grid;
+        }
+      }, 80);
+    }
+
+    /* legend <-> segment pairing on donut/pie */
+    document.addEventListener("mouseover", function (e) {
+      var leg = e.target.closest && (e.target.closest(".fg-leg") || e.target.closest("circle[data-slice-i]"));
+      if (!leg) return;
+      var c = leg.closest("[data-chart-kind=" + "\"donut\"" + "]");
+      if (!c) return;
+      var idx = leg.dataset.sliceI !== undefined ? leg.dataset.sliceI : leg.dataset.legendI;
+      if (idx === undefined) return;
+      c.setAttribute("data-focus", "1");
+      c.querySelectorAll("circle[data-slice-i]").forEach(function (s) {
+        var hot = s.dataset.sliceI === idx;
+        s.classList.toggle("is-hot", hot);
+      });
+      c.querySelectorAll(".fg-leg").forEach(function (l) { l.classList.toggle("is-hot", l.dataset.legendI === idx); });
+    });
+    document.addEventListener("mouseout", function (e) {
+      var c = e.target.closest && e.target.closest('[data-chart-kind="donut"]');
+      if (!c) return;
+      c.querySelectorAll("circle.chart-part").forEach(function (s) { s.classList.remove("is-hot"); });
+    });
+
+    function tagLegends() {
+      document.querySelectorAll("[data-chart-kind=" + "\"donut\"" + "] .grid-cols-2 > div").forEach(function (l, i) {
+        l.classList.add("fg-leg"); l.dataset.legendI = String(i);
+      });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () { tagLegends(); tickSoon(); });
+    } else { tagLegends(); tickSoon(); }
+  })();
+</script>
+
+</body>
+</html>

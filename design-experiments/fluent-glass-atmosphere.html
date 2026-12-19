@@ -418,7 +418,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-base font-semibold tracking-tight">Fluent Glass UI</h1>
-            <span class="text-[11px] font-medium px-2 py-0.5 rounded-md tabular-nums" style="background: var(--surface-fill); color: var(--ink-secondary); border: 1px solid var(--border-hairline);">1,000 Components</span>
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-md tabular-nums" style="background: var(--surface-fill); color: var(--ink-secondary); border: 1px solid var(--border-hairline);">320 Components</span>
           </div>
           <p class="text-[11px]" style="color: var(--ink-muted);">Microsoft Fluent 2 × Apple Liquid Glass</p>
         </div>
@@ -433,7 +433,7 @@
           <input
             id="searchInput"
             type="text"
-            placeholder="Search #0001–#1000, tables, FAQ, charts..."
+            placeholder="Search #0001–#0320, FAQ, charts, cards..."
             class="w-full pl-9 pr-7 py-1.5 rounded-lg text-xs outline-none border transition focus:ring-2 focus:ring-blue-600/25"
             style="background: var(--input-bg); border-color: var(--border-strong); color: var(--ink-primary);"
           />
@@ -474,7 +474,7 @@
   <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-5 space-y-5">
     <section class="fg-hero" aria-label="Introduction">
       <p class="fg-kicker">Fluent 2 &times; Liquid Glass</p>
-      <h1>One thousand components, <span class="fg-tint">one atmosphere.</span></h1>
+      <h1>Charts, cards and answers, <span class="fg-tint">one atmosphere.</span></h1>
       <p class="fg-dek">Every surface is real glass over drifting night light &mdash; tables, charts and controls set in solid colour, drawn with editorial type, and animated only when it explains something.</p>
       <div class="fg-rule" aria-hidden="true"></div>
     </section>
@@ -596,17 +596,6 @@
     // 11 Categories totaling exactly 1,000 components
     const CATEGORIES = [
       {
-        id: 'tables', name: 'Beautiful Tables', count: 100, wide: true,
-        subtypes: [
-          'Sortable Financial & Rate Table',
-          'Searchable & Filterable Data Table',
-          'Expandable Row Detail Table',
-          'Metric Progress & Delta Table',
-          'Comparison Matrix & Tier Table',
-          'Editorial Schedule Table'
-        ]
-      },
-      {
         id: 'faqs', name: 'FAQ Sections', count: 100, wide: true,
         subtypes: [
           'Classic Fluent Accordion FAQ',
@@ -627,34 +616,6 @@
       {
         id: 'cards', name: 'Liquid Glass & Fluent Cards', count: 100, wide: false,
         subtypes: ['KPI Stat Card', 'Editorial Feature Card', 'Entity Profile Card', 'Multi-Metric Bento Summary']
-      },
-      {
-        id: 'buttons', name: 'Buttons & Action Controls', count: 100, wide: false,
-        subtypes: ['Fluent Primary & Subtle', 'Liquid Glass Pill Group', 'Segmented Control', 'Split Action Button', 'Icon-Text Toolbar']
-      },
-      {
-        id: 'inputs', name: 'Inputs, Toggles & Sliders', count: 100, wide: false,
-        subtypes: ['Frosted Range Slider', 'Liquid Glass Toggle', 'Fluent Search Input', 'Multi-Select Filter Chips', 'Numeric Stepper']
-      },
-      {
-        id: 'nav', name: 'Navigation, Tabs & Breadcrumbs', count: 100, wide: false,
-        subtypes: ['Sliding Pill Tabs', 'Fluent Pivot Underline Tabs', 'Editorial Breadcrumbs', 'Pagination Bar', 'Command Bar Toolbar']
-      },
-      {
-        id: 'popovers', name: 'Popovers, Dropdowns & Drawers', count: 80, wide: false,
-        subtypes: ['Frosted Dropdown Menu', 'Filter Popover', 'Inline Collapsible Drawer', 'Contextual Info Tooltip']
-      },
-      {
-        id: 'alerts', name: 'Alerts, Banners & Toasts', count: 70, wide: false,
-        subtypes: ['Fluent Info MessageBar', 'Success Confirmation Banner', 'Warning Advisory Bar', 'Dismissible Glass Toast']
-      },
-      {
-        id: 'calendars', name: 'Calendars, Timelines & Steppers', count: 70, wide: false,
-        subtypes: ['Interactive Mini Calendar', 'Horizontal Stepper', 'Vertical Audit Timeline']
-      },
-      {
-        id: 'loaders', name: 'Loaders & Progress Indicators', count: 60, wide: false,
-        subtypes: ['Fluent Indeterminate Bar', 'Circular Progress Ring', 'Calm Skeleton Loader']
       }
     ];
 
@@ -805,17 +766,9 @@
       const uid = `u${item.id}`;
 
       switch (item.categoryId) {
-        case 'tables': return renderBeautifulTable(item, rng, a, uid);
         case 'faqs': return renderFAQSection(item, rng, a, uid);
         case 'charts': return renderAnimatedChart(item, rng, a, uid);
         case 'cards': return renderFluentCard(item, rng, a);
-        case 'buttons': return renderButtons(item, rng, a);
-        case 'inputs': return renderInputs(item, rng, a);
-        case 'nav': return renderNav(item, rng, a);
-        case 'popovers': return renderPopover(item, rng, a);
-        case 'alerts': return renderAlert(item, rng, a);
-        case 'calendars': return renderCalendar(item, rng, a);
-        case 'loaders': return renderLoader(item, rng, a);
         default: return '';
       }
     }
