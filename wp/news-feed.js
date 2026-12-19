@@ -175,6 +175,7 @@
     var withImg = {};
     items.forEach(function (st) { if (st.img) withImg[st.id] = st; });
     Array.prototype.forEach.call(sec.querySelectorAll('.shf-card'), function (cardEl) {
+      if (cardEl.__railRefresh) { cardEl.__railRefresh(); return; }   // rail card: fill() re-reads the live story, which now carries img
       var st = withImg[cardEl.getAttribute('data-shf-id')];
       if (!st) return;
       var media = cardEl.querySelector('.shf-media');
@@ -1128,6 +1129,7 @@
     pg.appendChild(prev); pg.appendChild(next);
     art.appendChild(body); art.appendChild(pg);
     fill();
+    art.__railRefresh = fill;   // featured images arrive late: applyImages re-fills from the live story
     return art;
   }
   function syncChips() {
