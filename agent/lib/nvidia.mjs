@@ -28,9 +28,13 @@ const coolingUntil = new Map();
 // model-specific gap - disable it for the process so rotation stops wasting attempts.
 const forbiddenModels = new Map();
 const DEFAULT_COOLDOWN_MS = 30000;
-// Models NIM reports as DEGRADED are down for every key; memoise and skip instantly
-// so per-item loops do not re-probe a dead deployment hundreds of times.
-const degradedModels = new Set();
+// Models NIM reports as DEGRADED are down for every key; memoise with a TTL and skip
+// instantly so per-item loops do not re-probe a dead deployment hundreds of times.
+// TTL (not process-lifetime): NIM sometimes returns 400 DEGRADED transiently per
+// backend instance - a hard memo once killed an entire run even though the primary
+// model was healthy again seconds later.
+const DEGRADED_TTL_MS = 10 * 60 * 1000;
+const degradedModels = new Map();
 
 function pickKeys(keys) {
   const now = Date.now();
@@ -66,7 +70,7 @@ export function nimKeys() {
 async function call(path, body, { timeoutMs = 90000, keys = nimKeys() } = {}) {
   if (!keys.length) throw new Error('No NVIDIA keys configured (NVIDIA_KEY_1..N)');
   const model = body?.model || '';
-  if (model && degradedModels.has(model)) throw new Error(`NIM ${model} is DEGRADED upstream (skipping; memoised for this process)`);
+  if (model && (degradedModels.get(model) || 0) > Date.now()) throw new Error(`NIM ${model} is DEGRADED upstream (skipping; memoised for ${DEGRADED_TTL_MS / 60000}min)`);
   let lastErr;
   // Rotate across the whole pool: some keys lack entitlement for some models (fast 403),
   // so auth failures must fall through to the next key instead of aborting the task.
@@ -90,9 +94,11 @@ async function call(path, body, { timeoutMs = 90000, keys = nimKeys() } = {}) {
       if (r.status === 401 || r.status === 403) { noteForbidden(key, model, keys); continue; }
       if (r.status === 429 || r.status >= 500) continue;
       if (r.status === 400 && /DEGRADED/i.test(text)) {
-        // Model-wide upstream outage: one probe is enough, keys cannot fix it. Memoise so the
-        // rest of the run falls to the next model in the chain without re-probing.
-        degradedModels.add(model);
+        // Model-wide upstream outage: one probe is enough, keys cannot fix it. Memoise with a
+        // TTL so the rest of the run falls to the next model in the chain without re-probing,
+        // but a later run (or batch retry past the TTL) re-probes in case the outage was
+        // transient - NIM serves this 400 per degraded backend instance, not per model lifetime.
+        degradedModels.set(model, Date.now() + DEGRADED_TTL_MS);
         throw lastErr;
       }
       throw lastErr;
