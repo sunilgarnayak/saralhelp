@@ -22,7 +22,7 @@ Overnight owner directive: port the approved D "Fluent Cards" post template into
 - **verify round 2:** 3 defects — all **fixed**: stray theme meta-separator dot above hero (theme flex-group paragraphs hidden on `sh-art-v2`; render_block had already removed the date/terms so `:has` couldn't match), wpautop `<br>` inside related cards (markup now single-line + br guard; heights 562→355/379), double-escaped category labels (REST titles/names entity-decoded before esc). Polish: top dead-space collapsed (heroTop 224→118).
 - Sticky-rail note: the live header **shrinks 82→60 when pinned**; `--sha-shell-h` tracks it via ResizeObserver, so the rail pins at 60+16=76 — correct behaviour, not a defect.
 - R2: every version a NEW key (article.v1→v8.css, article.v1→v3.js, fonts) — nothing overwritten. Purges: LiteSpeed + CF .com + CF .in after every asset/content change.
-- **CI:** run `50551656236` on `213d335` in_progress ~40 min at handoff time (previous failures crashed within minutes — long run means triage is processing the 686-item ingest through the model chain). Confirm conclusion + the follow-on images/publish jobs.
+- **CI:** run `50551656236` on `213d335` in_progress ~40 min at handoff time. **Resolved since:** scheduled run on `618e412` = **full pipeline SUCCESS** (triage chain recovered post-fix); a later `75dcddf` failure was the healthcheck job's on-demand-image-selector self-test (image lane, not this fix). Board FINAL posted 05:30 IST (`6a070b6`); gate owner (post-template session) signed off round 3 PASS on all 10 width×theme combos — news-visuals v5 flip unblocked.
 
 ## Decisions worth knowing
 - **No double-hero strategy:** article embeds its own hero; theme chrome removed server-side via `render_block` filter (CSS-hiding alone left a hidden duplicate h1 in the DOM).
@@ -31,11 +31,12 @@ Overnight owner directive: port the approved D "Fluent Cards" post template into
 - **Related fallback:** sparse categories get any-category latest posts so the rail never starves.
 
 ## Open items / next actions
-1. Confirm CI run `50551656236` conclusion (green → pipeline recovered; red → pull the failing step log, first suspect per-step timeout vs 20-row batches).
-2. post-template session (ses_d6fe92c…) re-runs the full 5-width × 2-theme gate on the round-2 fixes (pinged 05:15 IST) — its PASS is the last gate before board FINAL "verified" stamp.
+1. ~~CI run `50551656236`~~ **Resolved:** full pipeline green on `618e412`; watch the hourly scheduled runs — if the generate step hangs >60 min repeatedly, add a `timeout-minutes` guard to the workflow (currently absent).
+2. ~~Gate~~ **PASS** (round 3, post-template session). Later `article.v*.css` bumps or mass re-renders → re-ping ses_d6fe92c… for a fresh gate.
 3. Remaining ~50 published posts stay on old styling until their draft JSONs are (re)published — rerender utility exists for when drafts carry `wp_post_id`.
 4. Hero generator: draft sidecars now rotate clean hero variants (v6) via AI newsroom; if a future sidecar carries a typographic card again, the article will double the H1 — generator fix belongs to AI newsroom (on-demand.mjs).
-5. Gap categories (schemes-policy, tech-cyber, …) = AI newsroom lane (real RSS feed publishing); /news/ feed grid fix = plasma lane.
+5. Healthcheck job failing at on-demand-image-selector self-test (75dcddf) — image lane owner to check (NVIDIA blank-JPEG guard suspicion).
+6. Gap categories (schemes-policy, tech-cyber, …) = AI newsroom lane (real RSS feed publishing); /news/ feed grid fix = plasma lane.
 
 ## Rollback
 Delete `wp-content/mu-plugins/saralhelp-article-skin.php` on milesweb → old styling returns (new post_content markup is inert without the skin). R2 keys are new and immutable; nothing was overwritten.
