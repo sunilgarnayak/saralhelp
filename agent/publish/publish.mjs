@@ -80,6 +80,51 @@ ${panels}
 </aside>`;
 }
 
+export function renderVisuals(visuals) {
+  if (!Array.isArray(visuals) || !visuals.length) return '';
+  const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  // Series colour order = the Fluent Glass oklch series (blue, green, amber, crimson, slate).
+  const seriesCount = visuals.length;
+  const fig = (inner, legend, v, i) => `<figure class="sh-viz sh-viz-${esc(v.type)}" data-vc="${i % 6}" style="--shv-n:${seriesCount}">${inner}${legend ? `<figcaption class="sh-viz-cap"><span class="sh-viz-title">${esc(v.title)}</span><ul class="sh-viz-legend">${legend}</ul></figcaption>` : ''}</figure>`;
+  const fmt = (v, unit) => `${v}${unit ? ' ' + unit : ''}`;
+  return visuals.slice(0, 2).map((v, i) => {
+    const items = (v.series || []).filter((s) => Number.isFinite(+s.value) && +s.value > 0).slice(0, 5);
+    if (!items.length) return '';
+    const vals = items.map((s) => +s.value);
+    const legend = items.map((s, j) => `<li data-vl="${j}"><i></i>${esc(s.label)} <b>${fmt(+s.value, v.unit)}</b></li>`).join('');
+    if (v.type === 'donut') {
+      const total = vals.reduce((a, b) => a + b, 0) || 100;
+      const R = 54, C = 2 * Math.PI * R;
+      let off = 0;
+      const segs = items.map((s, j) => {
+        const frac = (+s.value) / total, dash = (frac * C).toFixed(1);
+        const el = `<circle class="sh-viz-seg" data-vl="${j}" cx="70" cy="70" r="${R}" pathLength="100" stroke-dasharray="${(frac * 100).toFixed(2)} ${(100 - frac * 100).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" />`;
+        off += frac * 100; return el;
+      }).join('');
+      return fig(`<svg viewBox="0 0 140 140" role="img" aria-label="${esc(v.title)}"><title>${esc(v.title)}</title><circle cx="70" cy="70" r="${R}" class="sh-viz-track" />${segs}</svg>`, legend, v, i);
+    }
+    if (v.type === 'gauge') {
+      const pct = Math.max(0, Math.min(100, +vals[0]));
+      return fig(`<svg viewBox="0 0 140 140" role="img" aria-label="${esc(v.title)}: ${fmt(pct, '%')}"><title>${esc(v.title)}</title><circle cx="70" cy="70" r="54" class="sh-viz-track" pathLength="100" /><circle class="sh-viz-arc" cx="70" cy="70" r="54" pathLength="100" stroke-dasharray="${pct.toFixed(1)} ${(100 - pct).toFixed(1)}" stroke-dashoffset="25" /><text x="70" y="66" class="sh-viz-big">${Math.round(pct)}%</text><text x="70" y="88" class="sh-viz-sub">${esc(items[0].label)}</text></svg>`, legend, v, i);
+    }
+    if (v.type === 'sparkline') {
+      const W = 640, H = 150, max = Math.max(...vals), min = Math.min(...vals), span = (max - min) || 1;
+      const pts = vals.map((val, j) => `${(20 + (j * (W - 40)) / Math.max(1, vals.length - 1)).toFixed(1)},${(H - 25 - ((val - min) / span) * (H - 55)).toFixed(1)}`);
+      const dots = pts.map((p, j) => `<circle class="sh-viz-dot" data-vl="${j}" cx="${p.split(',')[0]}" cy="${p.split(',')[1]}" r="4" />`).join('');
+      return fig(`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(v.title)}"><title>${esc(v.title)}</title><polyline class="sh-viz-line" points="${pts.join(' ')}" />${dots}</svg>`, legend, v, i);
+    }
+    // bars (default)
+    const W = 640, H = 210, max = Math.max(...vals);
+    const bw = Math.min(84, (W - 40) / vals.length - 18);
+    const bars = items.map((s, j) => {
+      const h = ((+s.value) / max) * (H - 60);
+      const x = 20 + j * ((W - 40) / vals.length) + ((W - 40) / vals.length - bw) / 2;
+      return `<g class="sh-viz-bar" data-vl="${j}"><rect x="${x.toFixed(1)}" y="${(H - 34 - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="4" /><text class="sh-viz-val" x="${(x + bw / 2).toFixed(1)}" y="${(H - 42 - h).toFixed(1)}">${fmt(+s.value, v.unit)}</text><text class="sh-viz-lab" x="${(x + bw / 2).toFixed(1)}" y="${H - 12}">${esc(s.label)}</text></g>`;
+    }).join('');
+    return fig(`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(v.title)}"><title>${esc(v.title)}</title>${bars}</svg>`, '', v, i);
+  }).join('\n');
+}
+
 export function renderArticleHtml(d) {
   let tpl = readFileSync(join(REPO_ROOT, 'wp', 'article-template.html'), 'utf8');
   const cat = loadConfig('categories').categories.find((c) => c.slug === d.category_slug) || {};
@@ -105,7 +150,7 @@ export function renderArticleHtml(d) {
     DIRECT_ANSWER_45_TO_60_WORDS: esc(d2),
     TAKEAWAY_1: esc((d.key_takeaways || [])[0] || ''), TAKEAWAY_2: esc((d.key_takeaways || [])[1] || ''), TAKEAWAY_3: esc((d.key_takeaways || [])[2] || ''),
     SECTION_2_HEADING: esc(s2.heading), SECTION_2_PROSE: (s2.paragraphs || []).filter(clean).map((p) => `<p>${esc(p)}</p>`).join('\n'),
-    COMPARISON_TABLE_HTML: d.table_html || '', SECTION_3_HEADING: esc(s3.heading), SECTION_3_PROSE: (s3.paragraphs || []).filter(clean).map((p) => `<p>${esc(p)}</p>`).join('\n'),
+    COMPARISON_TABLE_HTML: d.table_html || '', VISUALS_HTML: renderVisuals(d.visuals), SECTION_3_HEADING: esc(s3.heading), SECTION_3_PROSE: (s3.paragraphs || []).filter(clean).map((p) => `<p>${esc(p)}</p>`).join('\n'),
     INLINE_SVG_DIAGRAM: d.svg_diagram_html || '', CITIZEN_IMPACT_COPY: esc(d.citizen_impact || ''),
     LINKED_TOOL_URL: esc(d.linked_tool_slug || ''), LINKED_TOOL_LABEL: esc(d.linked_tool_label || ''),
     FAQ_ITEMS_HTML: faqHtml, YMYL_DISCLAIMER_OR_EMPTY: esc(d.disclaimer || ''), ATTRIBUTED_ORIGINAL_SOURCES: sourcesHtml, JSON_LD_SCHEMA: buildJsonLd(d),

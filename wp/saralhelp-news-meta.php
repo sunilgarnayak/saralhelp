@@ -45,3 +45,12 @@ add_action('wp_head', function () {
         . '.shf-mnode.is-hot{background:transparent;border-color:transparent;box-shadow:0 0 14px color-mix(in srgb,var(--sh-accent,#0b5c8a) 45%,transparent)}'
         . '</style>' . "\n";
 }, 120);
+
+/** Fluent Glass article visuals (wp/news-visuals.v1.css on R2): animated charts, glass
+ * takeaway/impact/FAQ blocks on singular posts. Enqueued here (mu-plugin = this file's proven
+ * deploy path) instead of WPCode #29 to avoid a shared-snippet bump. Bump the URL version with
+ * the R2 key on every css change (R2 is immutable). Rollback: delete this enqueue block. */
+add_action('wp_enqueue_scripts', function () {
+    if (!is_singular('post')) return;
+    wp_enqueue_style('sh-news-visuals', 'https://saralhelp.com/media/site/news-visuals.v4.css', array(), null);
+}, 20);

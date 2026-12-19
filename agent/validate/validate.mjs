@@ -35,6 +35,24 @@ export function validateArticle(a, ctx = {}) {
     for (const p of s.paragraphs || []) if (words(p) > 80) errors.push(`section ${i + 1} paragraph > 80 words`);
   }
   if (!Array.isArray(a.faqs) || a.faqs.length !== 3) errors.push('faqs must be exactly 3');
+  // visuals (Fluent Glass charts, 2026-12-20): optional, max 2; spec-only (no HTML from the model).
+  if (a.visuals !== undefined) {
+    if (!Array.isArray(a.visuals) || a.visuals.length > 2) errors.push('visuals must be an array of 0-2');
+    else a.visuals.forEach((v, i) => {
+      const at = `visual ${i + 1}`;
+      if (!v || typeof v !== 'object') { errors.push(at + ' invalid'); return; }
+      if (!['donut', 'bars', 'gauge', 'sparkline'].includes(v.type)) errors.push(at + ' type invalid');
+      if (!v.title || v.title.length > 48) errors.push(at + ' title missing/>48');
+      if (v.unit && String(v.unit).length > 8) errors.push(at + ' unit >8');
+      if (!Array.isArray(v.series) || v.series.length < 2 || v.series.length > 5) { errors.push(at + ' series must be 2-5'); return; }
+      v.series.forEach((s, j) => {
+        if (!s || typeof s !== 'object' || !s.label || String(s.label).length > 24) errors.push(`${at} series ${j + 1} label missing/>24`);
+        else if (!Number.isFinite(+s.value) || +s.value <= 0) errors.push(`${at} series ${j + 1} value must be positive number`);
+      });
+      if (v.type === 'donut') { const sum = v.series.reduce((x, s) => x + (+s.value || 0), 0); if (Math.abs(sum - 100) > 0.5) errors.push(`${at} donut values must sum to 100 (got ${sum.toFixed(1)})`); }
+      if (v.type === 'gauge' && v.series.length !== 1) errors.push(at + ' gauge needs exactly 1 series item');
+    });
+  }
   if (!Array.isArray(a.secondary_keywords) || a.secondary_keywords.length < 3) errors.push('secondary_keywords < 3');
   if (!Array.isArray(a.tags) || a.tags.length < 3 || a.tags.length > 6) errors.push('tags must be 3-6');
   if (!Array.isArray(a.image_subjects) || a.image_subjects.length > 3) errors.push('image_subjects must be 0-3');
