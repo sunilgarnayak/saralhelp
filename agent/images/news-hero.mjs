@@ -1,12 +1,10 @@
 #!/usr/bin/env node
 // SaralHelp news hero — D-023 (news full posts only, not Opinion/Editorial).
-// Base image: NVIDIA FLUX generation (attempted first) or a free-licence Wikimedia
-// Commons photo (primary in practice since Dec 2026), then the headline is TYPESET
-// onto the image: centered, black serif, on an elegant bottom white gradient
-// (rendered at 2x, downscaled for crisp edges). Caption truthfully credits
-// AI generation or the Commons licence.
-// Typeset (not model-rendered) text guarantees spelling + Google OCR readability.
-// Bypasses catalogue ingest by design (the hero intentionally contains text).
+// Base image chain: NVIDIA FLUX -> Cloudflare Workers AI (free tier, when CF_AI_TOKEN
+// is set) -> free-licence Wikimedia Commons photo. The image NEVER carries the
+// headline or any text (owner directive 2026-12-20): newspapers typeset their own
+// headlines around the photo, and burned-in text breaks cards, shares and OCR.
+// Caption truthfully credits AI generation or the Commons licence.
 // Any failure returns null so selectImageForArticle falls back to the existing
 // catalogue / typographic path. Never throws, never blocks publish.
 import { createHash } from 'node:crypto';
@@ -16,6 +14,7 @@ import { pathToFileURL } from 'node:url';
 import sharp from 'sharp';
 import { REPO_ROOT, loadEnv } from '../lib/env.mjs';
 import { generateFluxImage, FLUX_WIDTH, FLUX_HEIGHT } from './nvidia-flux.mjs';
+import { generateCfImage, CF_SOURCE } from './cf-image.mjs';
 import { searchCommonsImage } from './free-commons.mjs';
 import { putR2Object, r2Config, r2Ready } from '../lib/r2.mjs';
 
@@ -119,14 +118,21 @@ export async function createNewsHero(article, opts = {}) {
   if (cache.entries?.[key]?.hero_image) return cache.entries[key].hero_image;
 
   const prompt = buildNewsHeroPrompt(article);
-  const gen = await (opts.generateImage || generateFluxImage)({ prompt, width: FLUX_WIDTH, height: FLUX_HEIGHT, ...(opts.generateOpts || {}) }).catch(() => null);
-  // Image chain: FLUX generation -> free-licence Commons photo -> (caller falls back to catalogue/typographic).
-  // The FLUX endpoint has returned CONTENT_FILTERED placeholders for all prompts since Dec 2026,
-  // so Commons is the working primary in practice; AI labelling follows whichever source wins.
+  let gen = await (opts.generateImage || generateFluxImage)({ prompt, width: FLUX_WIDTH, height: FLUX_HEIGHT, ...(opts.generateOpts || {}) }).catch(() => null);
+  // Image chain: NVIDIA FLUX -> Cloudflare Workers AI (free tier) -> free-licence Commons photo
+  // -> (caller falls back to catalogue/typographic).
   let baseBuffer = gen?.ok ? gen.buffer : null;
   let sourceType = 'ai_generated';
   let caption = 'Illustration (AI-generated)';
   let aiGenerated = true;
+  if (!baseBuffer && opts.generateCf !== false) {
+    const cf = await (opts.generateCfImage || generateCfImage)({ prompt, width: FLUX_WIDTH, height: FLUX_HEIGHT }).catch(() => null);
+    if (cf?.ok) {
+      baseBuffer = cf.buffer;
+      sourceType = CF_SOURCE;
+      caption = 'Illustration (AI-generated, Cloudflare)';
+    }
+  }
   if (!baseBuffer) {
     const commonsQuery = [article?.primary_keyword, ...(article?.image_keywords || []), title].filter(Boolean).join(' ');
     const found = await (opts.commonsFn || searchCommonsImage)({ query: commonsQuery }).catch(() => null);
