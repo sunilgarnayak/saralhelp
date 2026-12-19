@@ -2,7 +2,7 @@
 // Secrets come from .env or process.env. Never logs key values.
 //
 // KEY ROLES (each key has defined work; all chat keys share one cooling-aware pool):
-//   NVIDIA_KEY_1..6    — CI pool (GitHub Actions secrets; 7..13 not yet added by the user).
+//   NVIDIA_KEY_1..6    — CI pool (set as GitHub Actions secrets; user pastes values, agent cannot).
 //   NVIDIA_KEY_7..13   — local burst capacity (same pool locally; CI uses them once added).
 //   NVIDIA_IMAGE_KEY_1..2 — image-generation primaries (agent/images/nvidia-flux.mjs; also
 //                        chat-eligible there as last resort).
