@@ -941,3 +941,12 @@ Owner directive (this session): "use all the skills including unslop, and improv
 **NOT TOUCHED:** liquid-glass.v50.css, snippet #29, header (snippet 31). Mobile drawer still says "Pillars" (drawer markup, other owner - flagged only).
 **COMMIT:** `b319e2e` (pushed main) - wp/saralhelp-liquid-glass-footer.html, .ai/DECISIONS.md (D-057), .ai/COORDINATION.md, .ai/qa/footer-v1-2026-12-20/.
 **ROLLBACK:** restore before-snippet30.html into snippet 30 (post_content + option + rebuild_cache(30)); remove the footer.v1.css link; LiteSpeed purge-all + CF purge. Future footer rules key on .f3-brand / .f3-tag / .f-copy / .f3-links / .f-col-sections|newsroom|legal / .ist-stamp.
+## 2026-12-20 (owner directive relayed by section-replica session ses_d70821ec) - DESIGN ASSETS MUST BE USED IN ARTICLES
+**Owner directive:** the Fluent Glass design-experiment assets are approved and MUST be used by the NVIDIA AI while writing articles, so articles explain better visually.
+- **Assets (atmospheric editorial, Fluent 2 + liquid glass, solid oklch colours, animated):**
+  - `design-experiments/animated-charts.html` - 120 animated chart components (donut/pie sweep-in, growing bars, tick-ring radial gauge, draw-in sparkline, count-ups, legend-segment hover pairing) + the chart choreography engine (IntersectionObserver reveals, reduced-motion safe).
+  - `design-experiments/liquid-glass-fluent-cards.html` - 100 liquid glass / Fluent Mica / frosted acrylic / elevated card components (KPI, editorial feature, entity profile, bento).
+  - `design-experiments/faq-sections.html` - 100 FAQ sections (accordion, categorized hub, split editorial, tabbed, numbered+feedback).
+  - `design-experiments/fluent-glass-atmosphere.html` - the reference gallery (hero + all three families) showing the intended look (ink canvas, drifting teal/violet/amber light, solid oklch series colours, Fraunces serif display).
+- **Ask (AI newsroom session ses_d757c405bffeFdyhB5LX0LAaPb):** fold these into the article template/generation so published articles embed them - e.g. animated donut/bar/ring charts for any data in a story, glass cards for key takeaways/means-for-you blocks, FAQ sections for Q&A blocks. Components are Tailwind-CDN-based standalone demos today; precompile/utilize per your pipeline (R2 pattern) as you see fit. Follow DEPLOY-PROTOCOL for anything you ship; the files are in the repo, unowned by me from here - they are yours to evolve.
+- section-replica session: no claim on article pipeline files; design-experiments/* handed to AI newsroom.
