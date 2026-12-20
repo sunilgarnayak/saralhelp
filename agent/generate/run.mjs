@@ -106,12 +106,12 @@ export async function generateAll(opts = {}) {
     return 0.4 * ((t.importance || 50) / 100) + 0.2 * freshScore + 0.2 * srcScore + 0.2 * gapScore;
   };
   const ranked = [...fresh].sort((a, b) => scoreOf(b) - scoreOf(a));
-  const full = [], cardsOnly = [];
+  // Only full_article clusters become posts; card_only items stay cards (Blueprint 4.2) - briefs are waste.
+  const full = [];
   for (const c of ranked) {
     const t = c.lead_item?.triage || {};
     const slugCat = t.category_slug || 'top-stories';
     if (t.publish_mode === 'full_article' && full.length < (opts.maxArticles ?? 6)) { full.push({ c, t, cat: cats[slugCat] }); catsWithDraftToday.add(slugCat); }
-    else if ((t.publish_mode === 'card_only' || t.publish_mode === 'full_article') && cardsOnly.length < (opts.maxCards ?? 30)) cardsOnly.push({ c, t, cat: cats[slugCat] });
   }
 
   const sourceList = (c) => { const m = new Map(); for (const it of c.members || []) if (it.url) m.set(it.url, { name: it.source, url: it.url }); return [...m.values()].slice(0, 5); };
@@ -213,24 +213,6 @@ export async function generateAll(opts = {}) {
     checkDuplicateSlugs(slug);
   }
 
-  for (const { c, t } of cardsOnly) {
-    if (c.status === 'drafted') continue;
-    const card = await makeCard(c, t);
-    if (!card) continue;
-    c.status = 'card_drafted';
-    // Card-only clusters still publish as short brief posts — otherwise whole categories stay empty.
-    const briefYmyl = t.ymyl && t.ymyl !== 'none' ? t.ymyl : (cats[t.category_slug]?.ymyl || 'none');
-    const slug = slugify(card.headline_seo || c.lead_item.title);
-    writeFileSync(join(draftDir, `${slug}.json`), JSON.stringify({
-      title: card.headline_seo, slug, cluster_id: c.cluster_id, category_slug: t.category_slug,
-      category_label: cats[t.category_slug]?.label, theme: cats[t.category_slug]?.theme, ymyl: briefYmyl,
-      disclaimer: DISCLAIMERS[briefYmyl] || '', direct_answer: card.dek, key_takeaways: card.points,
-      citizen_impact: card.means_for_you, body_sections: [{ heading: 'The brief', paragraphs: [card.dek] }],
-      card, publish_mode: 'card_only', sources: sourceList(c),
-      linked_tool_slug: t.linked_tool_slug || cats[t.category_slug]?.default_tool || null,
-      status: 'draft', generated_at: istNow(), publish_date_ist: istNow(),
-    }, null, 2) + '\n', 'utf8');
-  }
   writeState('card-drafts.json', { updated_at: istNow(), items: cards.items.slice(-100) });
   writeState('clusters.json', { updated_at: istNow(), clusters });
   return out;

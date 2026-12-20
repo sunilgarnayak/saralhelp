@@ -213,3 +213,9 @@ Verified 2026-12-20 on /news/ at 1440/768/375/320 in light+dark: icons whole, le
 - CI root-cause: chatJson's break-regex did not match the DEGRADED memo error text -> memo'd models burned the in-model retry x2 (400 DEGRADED, function id 948fe171). Fixed in i.mjs (DEGRADED now skips same-model retry). Batch 60->20 + dead-model removal already on main via 09f1af5 (AI newsroom lane). Verification run 50551656236 dispatched on 213d335.
 - Commit 213d335 (port + rerender + ai.mjs hardening). QA matrix 1440/1024/768/375/320 x light/dark = background subagent ses_d6f73c681ffeQpvAcL25n2NJvt; FINAL board entry lands after it reports. AI newsroom holds news-visuals v5 flip until this FINAL.
 - Rollback: delete wp-content/mu-plugins/saralhelp-article-skin.php on milesweb (old styling returns; post_content keeps new markup but is styled by v4 news-visuals + custom_css).
+
+## 2026-12-20 ~16:00 IST - Waste brief posts removed, publish gate added
+- Root cause: card_only loop in `agent/generate/run.mjs` wrote `The brief` drafts, and `agent/publish/publish.mjs` published them unchecked; 56 raw wire posts were bypass-inserted. Only 10 full-template posts remained among 117 published.
+- Fixed `run.mjs` to only draft `full_article` clusters (no card_only posts / overflow downgrade) and `publish.mjs` to skip card_only + failed `validateArticle`.
+- Live: 107 waste posts set to draft (0 failures), 10 full-template posts kept; LiteSpeed + Cloudflare purged; dropped URLs 404, kept 200, REST count 10. Details in D-073.
+- Not done: full-article generator quarantine/validator strictness (word-count / UPSC bit edge failures) left as follow-up; no new content fabricated.

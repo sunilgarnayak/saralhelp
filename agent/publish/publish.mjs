@@ -7,6 +7,7 @@ import { REPO_ROOT } from '../lib/env.mjs';
 import { loadConfig } from '../lib/config.mjs';
 import { readState, writeState, istNow } from '../lib/state.mjs';
 import { wpConfig, wpAuthHeader, uploadWpMedia, setFeaturedMedia } from './wp-media.mjs';
+import { validateArticle } from '../validate/validate.mjs';
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const strip = (s) => String(s ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -254,6 +255,14 @@ export async function fetchRelated({ base, auth, categoryId, excludeId }) {
 export async function publishDraft(draftPath, opts = {}) {
   const d = JSON.parse(readFileSync(draftPath, 'utf8'));
   d.category_label = d.category_label || loadConfig('categories').categories.find((c) => c.slug === d.category_slug)?.label || 'News';
+  // Never publish card-only briefs or incomplete template drafts (owner directive 2026-12-20).
+  if (d.publish_mode === 'card_only') return { ok: true, skipped: 'card_only-brief', slug: d.slug };
+  const catCfg = loadConfig('categories').categories.find((c) => c.slug === d.category_slug) || {};
+  const gate = validateArticle(d, { category: d.category_slug, ymyl: d.ymyl, word_range: catCfg.word_range });
+  if (!gate.ok) {
+    console.error('SKIP incomplete article', d.slug, gate.errors.slice(0, 4).join('; '));
+    return { ok: true, skipped: 'incomplete-article', slug: d.slug, errors: gate.errors.slice(0, 6) };
+  }
   const imgPath = draftPath.replace(/\.json$/i, '.image.json');
   if (existsSync(imgPath)) { try { const img = JSON.parse(readFileSync(imgPath, 'utf8')); if (img.hero_image) d.hero_image = img.hero_image; } catch {} }
   // Rail related-posts data (fetched before render; renderArticleHtml is sync).
