@@ -1210,3 +1210,9 @@ Assets: R2 article.v14.css + article.v7.js; mu-plugin refs v14/v7. Rollback: mu-
 - **Verified live (mudslide-kills-21-peru-andes, 1440px, light + dark, fresh isolated contexts):** served `article.v15.css`; computed sec/take backdrop-filter `blur(26px) saturate(1.85)`, glass gradient present both themes; hero x160 w1120 h548; paired TOC/takeaways x180/x728 w532 h322 each; scrollWidth 1440 == innerWidth (overflow 0); 0 console errors. Screenshots `%TEMP%/opencode/v15-verify/{light,dark}-{fold,duo,body}.png`.
 - **Not re-checked this pass:** mobile/tablet viewports and Safari/Firefox (layout/breakpoints untouched vs verified v14).
 - Rollback: mu-plugin cssV -> 14 (`article.v14.css` still on R2).
+
+## D-094 - 2026-12-22 - Article skin: skip wpautop on ported posts
+- **Context:** stored article HTML is already complete semantic markup, but `the_content` wpautop (priority 10) wrapped the inline spans inside `.sha-toc__head` in stray `<p>` tags and injected `<br />` around the JSON-LD script.
+- **Change:** `mu-plugins/saralhelp-article-skin.php` removes `the_content` wpautop (priority 10) for posts carrying `sh-article-art` on both front-end singular views (`wp` action) and REST `/wp/v2/posts/<id>` responses (`parse_request`, priority 9). CSS v15 / JS v7 / template unchanged; no R2 upload.
+- **Verified live (mudslide-kills-21-peru-andes, 1440px):** server HTML `.sha-toc__head` has no stray `<p>`, JSON-LD parses (2269 chars), 0 `<br>` inside the article markup, 0 horizontal overflow, 0 console errors. Server file md5 matches local. Commit 8d77b7a.
+- Rollback: remove the `saralhelp_art_skip_wpautop` block from the mu-plugin.
