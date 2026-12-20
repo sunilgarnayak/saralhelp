@@ -262,3 +262,6 @@ Owner-supplied IR Helpline widget (Rail Madad 139 + IVRS, IRCTC 14646/1323, Safe
 
 ## 2026-12-21 - rail dashboard = owner's Fluent 2 Live Train Status design (D-087)
 Visual system: trvg- classes on travel-masthead.v15.css (command-deck forms, skeleton shimmer, telemetry + bento + animated rail/radar marker, beacon timeline w/ filter/locate/accordion, between cards w/ Track Live). Renderers in travel-rail.v17.js consume the real proxy (route lis); empty live data falls back to popup. Verified light+dark, 0 console errors, 0 overflow. Commit: see git log D-087.
+
+## 2026-12-22 - article page v15 glass polish live (D-093)
+R2 article.v15.css + mu-plugin cssV 15 (JS article.v7.js unchanged). Cards/toc/takeaways/related/upsc now use the glass surface gradient + blur(26px) saturate(1.85) + layered elevation in light and dark; page wash owned by site canvas. Verified live at 1440 light+dark: hero 1120x548 @x160, TOC+takeaways paired 532x322 @x180/x728, 0 overflow, 0 console errors. Rollback: mu-plugin cssV -> 14.

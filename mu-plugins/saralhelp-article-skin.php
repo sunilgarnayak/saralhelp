@@ -84,7 +84,7 @@ add_action('wp_enqueue_scripts', function () {
     if (strpos($content, 'sh-article-art') === false) {
         return;
     }
-    $cssV = '14'; // v13: D-074 - desktop reading rail (Related News + UPSC BITS + What It Means beside body/FAQ)
+    $cssV = '15'; // v15: D-074 glass polish (frosted card gradient/sheen, blur 26, layered elevation; page wash owned by site canvas)
     wp_enqueue_style('sh-article-skin', 'https://saralhelp.com/media/site/article.v' . $cssV . '.css', array(), null);
     wp_enqueue_script('sh-article-skin', 'https://saralhelp.com/media/site/article.v7.js', array(), null, true);
     add_filter('wp_script_attributes', function ($attr) {
