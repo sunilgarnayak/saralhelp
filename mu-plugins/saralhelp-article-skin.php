@@ -84,7 +84,7 @@ add_action('wp_enqueue_scripts', function () {
     if (strpos($content, 'sh-article-art') === false) {
         return;
     }
-    $cssV = '11'; // v11: D-074 Atmospheric Editorial Glass - hero = /news/ masthead plate, paired TOC/Takeaways + morph pills, post-article flow
+    $cssV = '12'; // v12: D-074 - related row fills the width when fewer than 3 eligible posts (v11 = Atmospheric Editorial Glass)
     wp_enqueue_style('sh-article-skin', 'https://saralhelp.com/media/site/article.v' . $cssV . '.css', array(), null);
     wp_enqueue_script('sh-article-skin', 'https://saralhelp.com/media/site/article.v6.js', array(), null, true);
     add_filter('wp_script_attributes', function ($attr) {
