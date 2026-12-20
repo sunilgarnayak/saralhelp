@@ -19,7 +19,11 @@
    plain ink; Top Stories stays red letters, no fill). Header nav untouched.
    v21: Top Stories is marked active by default (its black/white pill shows immediately,
    before the feed REST resolves); the feed's active class still takes over on category or
-   region change. */
+   region change.
+   v22: the menu now mounts on every frontend page, not only the six pillar pages: theme
+   pages without .sh-masthead get the nav inserted before main; /category/<slug>/ archives
+   mark that category active; other pages default Top Stories active. news-feed still only
+   mounts where .sh-masthead exists. */
 (function () {
   var C = function (t, h) { return { t: t, h: h }; };
   var TOP = C('Top Stories', '/category/top-stories/');
@@ -54,9 +58,12 @@
 
   var path = location.pathname.replace(/index\.php$/, '');
   if (path.slice(-1) !== '/') path += '/';
-  var cfg = PAGES[path];
+  var cfg = PAGES[path] || { regions: NEWS_REGIONS };
   var masthead = document.querySelector('.sh-masthead');
-  if (!cfg || !masthead) return;
+  var host = masthead || document.querySelector('main') || document.querySelector('.wp-site-blocks');
+  if (!host) return;
+  var archiveMatch = path.match(/^\/category\/([a-z0-9-]+)\/$/);
+  var archiveSlug = archiveMatch ? archiveMatch[1] : null;
 
   var reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -65,8 +72,7 @@
     el.className = 'sh-cat' + (a.lead ? ' is-lead' : '');
     el.href = a.h;
     el.textContent = a.t;
-    if (a.lead) { el.classList.add('is-active'); el.setAttribute('aria-current', 'true'); }
-    else if (a.h.charAt(0) !== '#' && a.h === path) { el.classList.add('is-active'); el.setAttribute('aria-current', 'page'); }
+    if (a.h.charAt(0) !== '#' && a.h === path) { el.classList.add('is-active'); el.setAttribute('aria-current', 'page'); }
     return el;
   }
 
@@ -101,7 +107,7 @@
   }
 
   if (cfg.regions) {
-    current = hashRegion() || savedRegion() || Object.keys(cfg.regions)[0];
+    current = hashRegion() || (archiveSlug ? regionOf(archiveSlug) : null) || savedRegion() || Object.keys(cfg.regions)[0];
     region = document.createElement('div');
     region.className = 'sh-region sh-glass';
     region.setAttribute('role', 'group');   // two toggle buttons: pressed state, no half-built tablist
@@ -160,6 +166,12 @@
       });
       track.appendChild(el);
     });
+    /* Active pill is visible immediately: an archive's own category wins; otherwise Top
+       Stories (lead) is the default until the feed announces a different active chip. */
+    if (!track.querySelector('.sh-cat.is-active')) {
+      var seed = track.querySelector('.sh-cat.is-lead') || track.querySelector('.sh-cat');
+      if (seed) { seed.classList.add('is-active'); seed.setAttribute('aria-current', 'true'); }
+    }
     track.scrollLeft = 0;
     requestAnimationFrame(function () { edgeFade(); });
   }
@@ -210,7 +222,8 @@
   addEventListener('resize', function () { measureHeader(); edgeFade(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { measureHeader(); edgeFade(); });
 
-  masthead.insertAdjacentElement('afterend', nav);
+  if (masthead) masthead.insertAdjacentElement('afterend', nav);
+  else host.parentNode.insertBefore(nav, host);
   document.documentElement.classList.add('sh-catnav-on');
   render();
   measureHeader();
