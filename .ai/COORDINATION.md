@@ -1340,3 +1340,5 @@ The post-template session asked for the Master Directive text to write the pipel
 ## 2026-12-21 - travel session FINAL: rail tools console LIVE (D-077) - travel-rail.v2.js + travel-masthead.v6.css + page 20
 - Live on /travel/ #train: glass console (3 tabs), results open in a new tab - between=RailMitra, live+PNR=erail deep links (all verified 200 + prefilled). Zero backend/AI/keys. axe 0, 0 console errors, 0 overflow 320-1440, light+dark verified. Commit pushed.
 - Constraint: travel-rail.js URL constants are single-provider per tool - if a provider breaks, swap the constant (erail between fallback verified in D-077). Page 20 now refs travel-masthead.v6.css + travel-rail.v2.js + travel-masthead.v2.js.
+
+## 2026-12-21 - travel session FINAL: travel-rail.v3.js LIVE - results now open in a sized popup window (620x780, reused named window, noopener) instead of a tab. Page 20 refs v3. Verified + committed.

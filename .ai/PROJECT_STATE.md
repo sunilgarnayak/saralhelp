@@ -227,3 +227,6 @@ travel-masthead.v5.css (page-20-scoped): mirrors the news :has(.sh-region) centr
 
 ## 2026-12-21 - /travel/ rail tools console live (D-077)
 Owner plan: our glass search UI under Train, results open in a new tab on providers (between=RailMitra, live+PNR=erail.in). Zero backend/AI/keys - no mu-plugin, no proxy. Files: page 20 content (console markup), wp/travel-rail.js -> R2 travel-rail.v2.js, wp/travel-masthead.css -> R2 v6.css. Spike found TrainTrack dead + erail data.aspx locked - deep links are the only zero-hosting path. Verified: tabs+pill, validation errors, correct provider URLs, axe 0, 0 console errors, 0 overflow 320-1440, light+dark. Commit: see git log D-077.
+
+## 2026-12-21 - rail console popup window (D-078)
+travel-rail.v3.js: results open in a 620x780 centered popup window (named trvResults, reused, noopener) instead of a new tab. In-page iframe modal impossible - providers send X-Frame-Options: SAMEORIGIN. Phones open a tab (platform). Verified via Playwright call capture. Commit: see git log D-078.

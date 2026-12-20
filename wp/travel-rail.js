@@ -66,8 +66,16 @@
     hint.textContent = fallback;
   }
   function openResults(url, label) {
-    window.open(url, '_blank', 'noopener');
-    announce('Opening ' + label + ' results in a new tab.');
+    /* sized popup window (desktop). Phones ignore size features and open a tab - platform behaviour. */
+    var w = Math.min(620, (screen && screen.availWidth) ? Math.max(320, screen.availWidth - 40) : 620);
+    var h = Math.min(780, (screen && screen.availHeight) ? Math.max(420, screen.availHeight - 90) : 780);
+    var feat = 'width=' + w + ',height=' + h + ',noopener';
+    if (screen && screen.availWidth) {
+      feat += ',left=' + Math.max(0, Math.round((screen.availWidth - w) / 2));
+      feat += ',top=' + Math.max(0, Math.round((screen.availHeight - h) / 4));
+    }
+    window.open(url, 'trvResults', feat);
+    announce('Opening ' + label + ' results in a popup window.');
   }
 
   var HINTS = {
