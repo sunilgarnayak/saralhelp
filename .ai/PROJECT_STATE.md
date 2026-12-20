@@ -259,3 +259,6 @@ Live tab: status hero (delay chip, next-stop chip, animated progress bar, depart
 
 ## 2026-12-21 - /travel/ helpline widgets (D-086)
 Owner-supplied IR Helpline widget (Rail Madad 139 + IVRS, IRCTC 14646/1323, Safety 1512/1098; glass cards, rolling pills, copy toast, mobile carousel) placed in the travel plate; dark-theme overrides added. Old weather/fuel widgets suppressed on /travel/ via a .shw-row guard div (masthead-widgets.js bails). travel-helpline.v1.css/.js on R2 + page 20 markup. Commit: see git log D-086.
+
+## 2026-12-21 - rail dashboard = owner's Fluent 2 Live Train Status design (D-087)
+Visual system: trvg- classes on travel-masthead.v15.css (command-deck forms, skeleton shimmer, telemetry + bento + animated rail/radar marker, beacon timeline w/ filter/locate/accordion, between cards w/ Track Live). Renderers in travel-rail.v17.js consume the real proxy (route lis); empty live data falls back to popup. Verified light+dark, 0 console errors, 0 overflow. Commit: see git log D-087.

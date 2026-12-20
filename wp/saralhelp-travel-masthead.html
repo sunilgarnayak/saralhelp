@@ -7,11 +7,11 @@
      RailMitra (between) / erail.in (live, PNR) - zero backend, zero AI credits. Menu chips all anchor #train.
      Static content only: no fares/timings/distances/estimates until real sourced Travel data exists. -->
 <link rel="stylesheet" href="https://saralhelp.com/media/site/news-masthead.v12.css">
-<link rel="stylesheet" href="https://saralhelp.com/media/site/travel-masthead.v14.css">
+<link rel="stylesheet" href="https://saralhelp.com/media/site/travel-masthead.v15.css">
 <link rel="stylesheet" href="https://saralhelp.com/media/site/travel-helpline.v1.css">
 <script src="https://saralhelp.com/media/site/travel-masthead.v2.js" defer></script>
 <script src="https://saralhelp.com/media/site/travel-helpline.v1.js" defer></script>
-<script src="https://saralhelp.com/media/site/travel-rail.v15.js" defer></script>
+<script src="https://saralhelp.com/media/site/travel-rail.v17.js" defer></script>
 <section class="sh-masthead sh-travel-masthead alignfull" aria-label="SaralHelp Travel masthead">
   <!-- guard: masthead-widgets.js bails when a .shw-row already exists - keeps the old weather/fuel widgets off /travel/ -->
   <div class="shw-row" style="display:none" aria-hidden="true"></div>
@@ -246,48 +246,65 @@
           <span class="trv-pill" aria-hidden="true"></span>
         </div>
         <div class="trv-pan is-on" id="trvPanBet" role="tabpanel" aria-labelledby="trvTabBet">
-          <form class="trv-form" data-tool="between" novalidate>
-            <div class="trv-field trv-ac-field">
-              <label for="trvFrom">From</label>
-              <input id="trvFrom" name="from" type="text" role="combobox" aria-expanded="false" aria-controls="trvListFrom" aria-autocomplete="list" placeholder="Station name or code — e.g. Bhubaneswar, BBS" autocomplete="off" spellcheck="false" maxlength="64">
+          <form class="trvg-form" data-tool="between" novalidate>
+            <div class="trvg-input-wrap trvg-ac-field">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17s5.5-4.8 5.5-9.2a5.5 5.5 0 1 0-11 0C4.5 12.2 10 17 10 17Z"></path><circle cx="10" cy="7.8" r="2"></circle></svg>
+              <input id="trvFrom" name="from" type="text" role="combobox" aria-expanded="false" aria-controls="trvListFrom" aria-autocomplete="list" aria-label="From station name or code" placeholder="Origin station — e.g. Bhubaneswar, BBS" autocomplete="off" spellcheck="false" maxlength="64">
               <div class="trv-ac" id="trvListFrom" role="listbox" aria-label="From station suggestions" hidden></div>
             </div>
-            <button type="button" class="trv-swap" aria-label="Swap from and to stations"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.99 11 3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 15V9z"/></svg></button>
-            <div class="trv-field trv-ac-field">
-              <label for="trvTo">To</label>
-              <input id="trvTo" name="to" type="text" role="combobox" aria-expanded="false" aria-controls="trvListTo" aria-autocomplete="list" placeholder="Station name or code — e.g. New Delhi, NDLS" autocomplete="off" spellcheck="false" maxlength="64">
+            <button type="button" class="trv-swap" aria-label="Swap from and to stations"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h12m0 0-3-3m3 3-3 3M16 13H4m0 0 3-3m-3 3 3 3"></path></svg></button>
+            <div class="trvg-input-wrap trvg-ac-field">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17s5.5-4.8 5.5-9.2a5.5 5.5 0 1 0-11 0C4.5 12.2 10 17 10 17Z"></path><circle cx="10" cy="7.8" r="2"></circle></svg>
+              <input id="trvTo" name="to" type="text" role="combobox" aria-expanded="false" aria-controls="trvListTo" aria-autocomplete="list" aria-label="To station name or code" placeholder="Destination station — e.g. New Delhi, NDLS" autocomplete="off" spellcheck="false" maxlength="64">
               <div class="trv-ac" id="trvListTo" role="listbox" aria-label="To station suggestions" hidden></div>
             </div>
-            <div class="trv-field trv-field-date">
-              <label for="trvDate">Journey date</label>
-              <input id="trvDate" name="date" type="date" autocomplete="off">
+            <div class="trvg-input-wrap trvg-input-wrap--date">
+              <input id="trvDate" name="date" type="date" aria-label="Journey date" autocomplete="off">
             </div>
-            <button type="submit" class="trv-go">Find trains<svg class="trv-go-ic" viewBox="0 0 16 19" aria-hidden="true" focusable="false"><path d="M7 18C7 18.5523 7.44772 19 8 19C8.55228 19 9 18.5523 9 18H7ZM8.70711 0.292893C8.31658 -0.0976311 7.68342 -0.0976311 7.29289 0.292893L0.928932 6.65685C0.538408 7.04738 0.538408 7.68054 0.928932 8.07107C1.31946 8.46159 1.95262 8.46159 2.34315 8.07107L8 2.41421L13.6569 8.07107C14.0474 8.46159 14.6805 8.46159 15.0711 8.07107C15.4616 7.68054 15.4616 7.04738 15.0711 6.65685L8.70711 0.292893ZM9 18L9 1H7L7 18H9Z"/></svg></button>
+            <button type="submit" class="trvg-btn-primary">Find trains<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"></path></svg></button>
             <p class="trv-hint" hidden data-trv-hint></p>
           </form>
-          <!-- From Uiverse.io by nathAd17 - https://uiverse.io/nathAd17/heavy-warthog-57 (button above, adapted) -->
+          <div class="trvg-chip-bar" aria-label="Quick routes">
+            <span class="trvg-micro">Quick routes</span>
+            <button type="button" class="trvg-chip" data-from="BBS" data-to="MAS">BBS &rarr; MAS</button>
+            <button type="button" class="trvg-chip" data-from="BBS" data-to="NDLS">BBS &rarr; NDLS</button>
+            <button type="button" class="trvg-chip" data-from="HWH" data-to="BBS">HWH &rarr; BBS</button>
+          </div>
           <div class="trv-results" data-trv-results hidden></div>
         </div>
         <div class="trv-pan" id="trvPanLive" role="tabpanel" aria-labelledby="trvTabLive">
-          <form class="trv-form" data-tool="live" novalidate>
-            <div class="trv-field">
-              <label for="trvTrain">Train number</label>
-              <input id="trvTrain" name="train" type="text" inputmode="numeric" maxlength="5" placeholder="12841" autocomplete="off" spellcheck="false">
+          <form class="trvg-form" data-tool="live" novalidate>
+            <div class="trvg-input-wrap">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="6"></circle><path d="m14 14 3.5 3.5"></path></svg>
+              <input id="trvTrain" name="train" type="text" inputmode="numeric" maxlength="5" aria-label="Train number" placeholder="Enter 5-digit train number — e.g. 12841" autocomplete="off" spellcheck="false">
             </div>
-            <button type="submit" class="trv-go">Track train<svg class="trv-go-ic" viewBox="0 0 16 19" aria-hidden="true" focusable="false"><path d="M7 18C7 18.5523 7.44772 19 8 19C8.55228 19 9 18.5523 9 18H7ZM8.70711 0.292893C8.31658 -0.0976311 7.68342 -0.0976311 7.29289 0.292893L0.928932 6.65685C0.538408 7.04738 0.538408 7.68054 0.928932 8.07107C1.31946 8.46159 1.95262 8.46159 2.34315 8.07107L8 2.41421L13.6569 8.07107C14.0474 8.46159 14.6805 8.46159 15.0711 8.07107C15.4616 7.68054 15.4616 7.04738 15.0711 6.65685L8.70711 0.292893ZM9 18L9 1H7L7 18H9Z"/></svg></button>
+            <button type="submit" class="trvg-btn-primary">Track train<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"></path></svg></button>
             <p class="trv-hint" hidden data-trv-hint></p>
           </form>
+          <div class="trvg-chip-bar" aria-label="Quick select trains">
+            <span class="trvg-micro">Quick select</span>
+            <button type="button" class="trvg-chip" data-train="12841"><span class="trvg-tabular">12841</span> Coromandal Exp</button>
+            <button type="button" class="trvg-chip" data-train="12801"><span class="trvg-tabular">12801</span> Purushottam Exp</button>
+            <button type="button" class="trvg-chip" data-train="18477"><span class="trvg-tabular">18477</span> Utkal Express</button>
+          </div>
+          <div class="trvg-skel-card" data-trv-skel hidden aria-hidden="true">
+            <div class="trvg-skel" style="height:26px; width:46%;"></div>
+            <div class="trvg-skel" style="height:44px; width:100%;"></div>
+            <div class="trvg-skel" style="height:64px; width:100%;"></div>
+            <div class="trvg-skel" style="height:210px; width:100%;"></div>
+          </div>
           <div class="trv-results" data-trv-results hidden></div>
         </div>
         <div class="trv-pan" id="trvPanPnr" role="tabpanel" aria-labelledby="trvTabPnr">
-          <form class="trv-form" data-tool="pnr" novalidate>
-            <div class="trv-field">
-              <label for="trvPnr">PNR number</label>
-              <input id="trvPnr" name="pnr" type="text" inputmode="numeric" maxlength="10" placeholder="10-digit PNR" autocomplete="off" spellcheck="false">
+          <form class="trvg-form" data-tool="pnr" novalidate>
+            <div class="trvg-input-wrap">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5A1.5 1.5 0 0 1 5 5h10a1.5 1.5 0 0 1 1.5 1.5v2a1.5 1.5 0 0 0 0 3v2A1.5 1.5 0 0 1 15 15H5a1.5 1.5 0 0 1-1.5-1.5v-2a1.5 1.5 0 0 0 0-3v-2Z"></path><path d="M10 5v10" stroke-dasharray="2 2"></path></svg>
+              <input id="trvPnr" name="pnr" type="text" inputmode="numeric" maxlength="10" aria-label="PNR number" placeholder="Enter 10-digit PNR" autocomplete="off" spellcheck="false">
             </div>
-            <button type="submit" class="trv-go">Check PNR<svg class="trv-go-ic" viewBox="0 0 16 19" aria-hidden="true" focusable="false"><path d="M7 18C7 18.5523 7.44772 19 8 19C8.55228 19 9 18.5523 9 18H7ZM8.70711 0.292893C8.31658 -0.0976311 7.68342 -0.0976311 7.29289 0.292893L0.928932 6.65685C0.538408 7.04738 0.538408 7.68054 0.928932 8.07107C1.31946 8.46159 1.95262 8.46159 2.34315 8.07107L8 2.41421L13.6569 8.07107C14.0474 8.46159 14.6805 8.46159 15.0711 8.07107C15.4616 7.68054 15.4616 7.04738 15.0711 6.65685L8.70711 0.292893ZM9 18L9 1H7L7 18H9Z"/></svg></button>
+            <button type="submit" class="trvg-btn-primary">Check PNR<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"></path></svg></button>
             <p class="trv-hint" hidden data-trv-hint></p>
           </form>
+          <p class="trv-hint">PNR results open in a popup window on erail.in — Indian Railways enquiry data.</p>
         </div>
         <p class="trv-sr" role="status" aria-live="polite" data-trv-sr></p>
       </div>

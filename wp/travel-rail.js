@@ -1,9 +1,9 @@
-/* SaralHelp Travel rail tools console (travel-rail.v13.js) — page /travel/ Train section.
-   v9: results render in their own surface sheet below the form (outside the form element);
-   re-clicking the active tab resets the panel to a fresh search. Between stations + live status
-   render in-page from the same-origin proxy (mu-plugin saralhelp-rail.php, cached, erail.in /
-   Indian Railways data); popup deep links stay as the automatic fallback. PNR stays a popup
-   deep link. Station-name autocomplete over stations.v1.json. Zero AI, zero keys. ES5. */
+/* SaralHelp Travel rail tools console (travel-rail.v16.js) — page /travel/ Train section.
+   v16: adopts the owner's "Live Train Status" Fluent 2 + liquid-glass design (trvg- classes):
+   command-deck forms, skeleton shimmer, telemetry card (status banner, animated route rail with
+   radar marker, bento metrics), beacon timeline with filter + locate + per-row drawer, and
+   between-station glass cards with Track Live. Data = same-origin proxy (mu-plugin
+   saralhelp-rail.php, erail.in / Indian Railways); popup fallbacks kept. Zero AI, zero keys. */
 (function () {
   'use strict';
   var root = document.querySelector('[data-trv-console]');
@@ -22,7 +22,7 @@
 
   function reduce() { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
 
-  /* ---- tabs (APG: roving tabindex, arrows, sliding pill) ---- */
+  /* ---- tabs (APG: roving tabindex, arrows, sliding pill, re-click = fresh search) ---- */
   function placePill(btn) {
     if (!pill || !btn) return;
     if (window.getComputedStyle && getComputedStyle(pill).display === 'none') return;
@@ -40,22 +40,24 @@
       if (pan) { pan.classList.toggle('is-on', on); pan.hidden = !on; }
     });
     placePill(btn);
-    if (wasActive) freshSearch(btn);      // re-click the active tab = fresh search
+    if (wasActive) freshSearch(btn);
     if (moveFocus && btn.focus) btn.focus();
   }
   function freshSearch(btn) {
     var pan = document.getElementById(btn.getAttribute('aria-controls'));
     if (!pan) return;
-    Array.prototype.forEach.call(pan.querySelectorAll('.trv-form input'), function (i) {
-      i.value = '';
+    Array.prototype.forEach.call(pan.querySelectorAll('[data-tool] input'), function (i) {
+      if (i.type !== 'date') i.value = '';
       i.removeAttribute('aria-invalid');
       if (i.dataset) i.dataset.code = '';
     });
     var hint = pan.querySelector('[data-trv-hint]');
-    if (hint) hint.hidden = true;
+    if (hint && !hint.classList.contains('trv-static')) hint.hidden = true;
     var res = pan.querySelector('[data-trv-results]');
     if (res) { res.hidden = true; res.innerHTML = ''; }
-    var first = pan.querySelector('.trv-form input');
+    var skel = pan.querySelector('[data-trv-skel]');
+    if (skel) skel.hidden = true;
+    var first = pan.querySelector('[data-tool] input');
     if (first && first.focus) first.focus();
     announce('Fresh search — the form is cleared.');
   }
@@ -226,7 +228,6 @@
     return null;
   }
   function openResults(url, label) {
-    /* sized popup window (desktop). Phones ignore size features and open a tab - platform behaviour. */
     var w = Math.min(620, (screen && screen.availWidth) ? Math.max(320, screen.availWidth - 40) : 620);
     var h = Math.min(780, (screen && screen.availHeight) ? Math.max(420, screen.availHeight - 90) : 780);
     var feat = 'width=' + w + ',height=' + h + ',noopener';
@@ -248,138 +249,18 @@
     var m = /^(\d+)\.(\d+)$/.exec(String(d || ''));
     return m ? m[1] + 'h ' + m[2] + 'm' : String(d || '');
   }
-
-  /* ---- in-page results ---- */
   function resultsOf(tool) { return root.querySelector('#trvPan' + (tool === 'between' ? 'Bet' : 'Live') + ' [data-trv-results]'); }
-  function loading(res) {
-    res.hidden = false;
-    res.innerHTML = '';
-    res.appendChild(el('div', 'trv-ac-status', 'Loading\u2026'));
-  }
   function showHint(form, msg) {
     var hint = form.querySelector('[data-trv-hint]');
     if (hint) { hint.hidden = false; hint.classList.add('is-err'); hint.textContent = msg; }
     announce(msg);
   }
-
-  function renderBetween(res, d, fromCode, toCode, form, dateVal) {
-    res.innerHTML = '';
-    var dayIdx = dateVal ? (new Date(dateVal + 'T12:00:00').getDay() + 6) % 7 : -1;
-    var list = dayIdx > -1 ? d.trains.filter(function (t) { return String(t.days).charAt(dayIdx) === '1'; }) : d.trains;
-    var head = el('div', 'trv-res-head');
-    var dated = dateVal ? ' \u00b7 ' + dateLabel(dateVal) : '';
-    head.appendChild(el('span', 'trv-res-title', list.length + ' train' + (list.length === 1 ? '' : 's') + ' \u00b7 ' + fromCode + ' \u2192 ' + toCode + dated));
-    head.appendChild(el('span', 'trv-res-note', 'Data: ' + d.source));
-    res.appendChild(head);
-    if (!list.length) {
-      res.appendChild(el('div', 'trv-ac-status', 'No trains run on ' + dateLabel(dateVal) + ' for this route.'));
-      var showAll = el('button', 'trv-link', 'Show all trains');
-      showAll.type = 'button';
-      showAll.addEventListener('click', function () {
-        renderRows(res, d.trains);
-        var h = res.querySelector('.trv-res-title');
-        if (h) h.textContent = d.trains.length + ' train' + (d.trains.length === 1 ? '' : 's') + ' \u00b7 ' + fromCode + ' \u2192 ' + toCode;
-      });
-      res.appendChild(showAll);
-      res.hidden = false;
-      return;
-    }
-    renderRows(res, list);
-    res.hidden = false;
-  }
-  function renderRows(res, list) {
-    list.forEach(function (t) {
-      var row = el('div', 'trv-row');
-      row.appendChild(el('span', 'trv-row-no', t.n));
-      var main = el('div', 'trv-row-main');
-      main.appendChild(el('span', 'trv-row-name', t.name));
-      if (String(t.days) === '1111111') main.appendChild(el('span', 'trv-row-days', 'Runs daily'));
-      row.appendChild(main);
-      row.appendChild(el('span', 'trv-row-dep', timeFmt(t.dep)));
-      var mid = el('span', 'trv-row-mid');
-      mid.appendChild(el('span', 'trv-row-dur', durFmt(t.dur)));
-      row.appendChild(mid);
-      row.appendChild(el('span', 'trv-row-arr', timeFmt(t.arr)));
-      res.appendChild(row);
-    });
-    res.hidden = false;
-  }
-
-  function renderLive(res, d, form) {
-    res.innerHTML = '';
-    var head = el('div', 'trv-res-head');
-    var title = el('span', 'trv-res-title', (d.train ? d.train + ' ' : '') + d.name + (d.type ? ' \u00b7 ' + d.type : ''));
-    head.appendChild(title);
-    if (d.updated) head.appendChild(el('span', 'trv-res-note', d.updated));
-    res.appendChild(head);
-
-    /* status hero: where the train is, what's next, journey progress */
-    var hero = el('div', 'trv-live-hero');
-    var st = el('div', 'trv-state');
-    if (d.state && d.state.text) st.appendChild(el('span', 'trv-chip ' + (d.state.kind === 'late' ? 'late' : 'ok'), d.state.text));
-    if (d.next && d.next.name) st.appendChild(el('span', 'trv-chip trv-chip-next', 'Next: ' + d.next.name + (d.next.km ? ' \u00b7 ' + d.next.km : '')));
-    hero.appendChild(st);
-    if (d.progress && d.progress.total) {
-      var prog = el('div', 'trv-progress');
-      var bar = el('div', 'trv-progress-bar');
-      var fill = el('i', 'trv-progress-fill');
-      bar.appendChild(fill);
-      prog.appendChild(bar);
-      prog.appendChild(el('span', 'trv-progress-note', d.progress.done + ' of ' + d.progress.total + ' stops completed'));
-      hero.appendChild(prog);
-      var pct = Math.round(100 * d.progress.done / d.progress.total);
-      if (reduce()) fill.style.width = pct + '%';
-      else setTimeout(function () { fill.style.width = pct + '%'; }, 60);
-    }
-    if (d.departed && d.departed.station) {
-      hero.appendChild(el('p', 'trv-departed', 'Departed ' + d.departed.station + ' \u00b7 ' + d.departed.time));
-    } else if (d.position) {
-      hero.appendChild(el('p', 'trv-departed', d.position));
-    }
-    res.appendChild(hero);
-
-    /* route timeline with the train marker after the last completed stop */
-    if (d.route && d.route.length) {
-      var tl = el('div', 'trv-tl');
-      var hd = el('div', 'trv-tl-head');
-      hd.appendChild(el('span', 'trv-tl-h', 'Arrival'));
-      hd.appendChild(el('span', 'trv-tl-h', 'Station'));
-      hd.appendChild(el('span', 'trv-tl-h', 'Departure'));
-      tl.appendChild(hd);
-      var lastDone = -1;
-      d.route.forEach(function (s, i) { if (s.done) lastDone = i; });
-      d.route.forEach(function (s, i) {
-        var row = el('div', 'trv-tl-row' + (s.done ? ' is-done' : ''));
-        row.appendChild(el('span', 'trv-tl-t', s.arr || '\u2014'));
-        var dotcol = el('span', 'trv-tl-dotcol');
-        dotcol.appendChild(el('i', 'trv-tl-dot'));
-        row.appendChild(dotcol);
-        var stn = el('div', 'trv-tl-st');
-        stn.appendChild(el('b', 'trv-tl-name', s.name));
-        var meta = [s.delay, s.pf].filter(Boolean).join(' \u00b7 ');
-        if (meta) stn.appendChild(el('span', 'trv-tl-meta', meta));
-        row.appendChild(stn);
-        row.appendChild(el('span', 'trv-tl-d', s.dep || '\u2014'));
-        tl.appendChild(row);
-        if (i === lastDone && lastDone < d.route.length - 1) {
-          var marker = el('div', 'trv-tl-trainrow');
-          var mark = el('span', 'trv-tl-train');
-          mark.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2C8.7 2 5 4.3 5 8v7c0 1.9 1.6 3.5 3.5 3.5h7c1.9 0 3.5-1.6 3.5-3.5V8c0-3.7-3.7-6-7-6zM8.5 10.5c0-.8.7-1.5 1.5-1.5h4c.8 0 1.5.7 1.5 1.5S14.8 12 14 12h-4c-.8 0-1.5-.7-1.5-1.5zM9.2 17a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2zm5.6 0a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2z"/></svg>';
-          marker.appendChild(mark);
-          tl.appendChild(marker);
-        }
-      });
-      res.appendChild(tl);
-    }
-    res.hidden = false;
-  }
-
   function popupFallback(tool) {
     if (tool === 'between') openResults('https://www.railmitra.com/', 'RailMitra');
     else openResults('https://erail.in/', 'erail.in');
   }
 
-  /* ---- journey date (between stations): defaults to today; filters by the running-days bitmask (Mon-first, verified against erail live pages) ---- */
+  /* ---- journey date (between stations): defaults to today; filters by the running-days bitmask (Mon-first, verified) ---- */
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   var dateInput = document.getElementById('trvDate');
   if (dateInput) {
@@ -396,7 +277,357 @@
     return days[d.getDay()] + ', ' + d.getDate() + ' ' + mons[d.getMonth()] + ' ' + d.getFullYear();
   }
 
-  Array.prototype.forEach.call(root.querySelectorAll('.trv-form'), function (form) {
+  /* ---- Fluent reveal: pointer-tracking specular sheen ---- */
+  if (window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.addEventListener('pointermove', function (e) {
+      var surfaces = root.querySelectorAll('.trvg-reveal, .trvg-btn-primary');
+      Array.prototype.forEach.call(surfaces, function (node) {
+        var r = node.getBoundingClientRect();
+        if (e.clientX < r.left - 80 || e.clientX > r.right + 80 || e.clientY < r.top - 80 || e.clientY > r.bottom + 80) return;
+        node.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        node.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      });
+    }, { passive: true });
+  }
+
+  /* ---- animated count-up (telemetry bento) ---- */
+  function countUp(node, target, suffix) {
+    if (!node) return;
+    if (reduce() || isNaN(target)) { node.textContent = (isNaN(target) ? '' : target) + (suffix || ''); return; }
+    var start = null, dur = 520;
+    function step(ts) {
+      if (start === null) start = ts;
+      var t = Math.min((ts - start) / dur, 1);
+      var eased = 1 - Math.pow(1 - t, 3);
+      node.textContent = Math.round(eased * target) + (suffix || '');
+      if (t < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  /* ======================================================================
+     BETWEEN STATIONS — glass result cards with Track Live
+     ====================================================================== */
+  function renderBetween(res, d, fromCode, toCode, dateVal) {
+    res.innerHTML = '';
+    var dayIdx = dateVal ? (new Date(dateVal + 'T12:00:00').getDay() + 6) % 7 : -1;
+    var list = dayIdx > -1 ? d.trains.filter(function (t) { return String(t.days).charAt(dayIdx) === '1'; }) : d.trains;
+    var head = el('div', 'trv-res-head');
+    var dated = dateVal ? ' \u00b7 ' + dateLabel(dateVal) : '';
+    var title = el('span', 'trv-res-title', list.length + ' train' + (list.length === 1 ? '' : 's') + ' \u00b7 ' + fromCode + ' \u2192 ' + toCode + dated);
+    head.appendChild(title);
+    head.appendChild(el('span', 'trv-res-note', 'Data: ' + d.source));
+    res.appendChild(head);
+    if (!list.length) {
+      res.appendChild(el('div', 'trv-ac-status', 'No trains run on ' + dateLabel(dateVal) + ' for this route.'));
+      var showAll = el('button', 'trv-link', 'Show all trains');
+      showAll.type = 'button';
+      showAll.addEventListener('click', function () {
+        renderCards(res, d, fromCode, toCode, d.trains);
+        title.textContent = d.trains.length + ' trains \u00b7 ' + fromCode + ' \u2192 ' + toCode;
+      });
+      res.appendChild(showAll);
+      res.hidden = false;
+      return;
+    }
+    renderCards(res, d, fromCode, toCode, list);
+    res.hidden = false;
+  }
+  function renderCards(res, d, fromCode, toCode, list) {
+    var wrap = el('div', 'trvg-between-list');
+    list.forEach(function (t) {
+      var card = el('div', 'trvg-between-card trvg-reveal');
+      var left = el('div', 'trvg-between-left');
+      var line = el('div', 'trvg-between-line');
+      line.appendChild(el('span', 'trvg-num-pill', t.n));
+      line.appendChild(el('strong', 'trvg-between-name', t.name));
+      if (String(t.days) === '1111111') line.appendChild(el('span', 'trvg-mini-tag', 'Daily'));
+      left.appendChild(line);
+      left.appendChild(el('span', 'trvg-tl-sub', fromCode + ' \u2192 ' + toCode + ' \u00b7 ' + t.from + ' \u2192 ' + t.to));
+      card.appendChild(left);
+      var times = el('div', 'trvg-between-times');
+      times.appendChild(el('span', '', timeFmt(t.dep)));
+      times.appendChild(el('span', 'trvg-micro', durFmt(t.dur)));
+      times.appendChild(el('span', '', timeFmt(t.arr)));
+      card.appendChild(times);
+      var act = el('div', 'trvg-between-act');
+      var live = el('button', 'trvg-track-live', 'Track Live');
+      live.type = 'button';
+      live.addEventListener('click', function () { trackLive(t.n); });
+      act.appendChild(live);
+      card.appendChild(act);
+      wrap.appendChild(card);
+    });
+    res.appendChild(wrap);
+  }
+
+  /* ======================================================================
+     LIVE STATUS — telemetry card + beacon timeline (owner's design)
+     ====================================================================== */
+  var liveState = { d: null, showAll: false };
+
+  function renderLive(res, d, form) {
+    res.innerHTML = '';
+    liveState.d = d;
+    liveState.showAll = false;
+
+    var route = d.route || [];
+    var doneIdx = [];
+    route.forEach(function (s, i) { if (s.done) doneIdx.push(i); });
+    var done = doneIdx.length;
+    var total = route.length;
+    var nextIdx = -1;
+    route.forEach(function (s, i) { if (!s.done && nextIdx === -1) nextIdx = i; });
+    var nextStop = nextIdx > -1 ? route[nextIdx] : null;
+    var pct = total ? Math.round(100 * done / total) : 0;
+    var origin = route.length ? route[0].name : '';
+    var dest = route.length ? route[route.length - 1].name : '';
+    var delayText = d.state ? d.state.text : '';
+    var isLate = d.state ? d.state.kind !== 'ok' : false;
+    var distNext = d.next && d.next.km ? parseInt(d.next.km, 10) : NaN;
+    var nextEta = nextStop && nextStop.arr ? nextStop.arr : '';
+
+    var stack = el('div', 'trvg-liveview');
+
+    /* --- telemetry card --- */
+    var tel = el('article', 'trvg-glass-card trvg-reveal trvg-telemetry');
+    var hd = el('div', 'trvg-tel-header');
+    var gid = el('div', 'trvg-train-id');
+    gid.appendChild(el('span', 'trvg-num-pill', d.train || ''));
+    gid.appendChild(el('h3', 'trvg-train-heading', d.name || ''));
+    var routePill = [d.type, origin && dest ? origin + ' \u2192 ' + dest : ''].filter(Boolean).join(' \u00b7 ');
+    if (routePill) gid.appendChild(el('span', 'trvg-route-pill', routePill));
+    hd.appendChild(gid);
+    if (d.updated) hd.appendChild(el('span', 'trv-res-note', d.updated));
+    tel.appendChild(hd);
+
+    var banner = el('div', 'trvg-status-banner');
+    if (delayText) {
+      var pill1 = el('span', 'trvg-status-pill ' + (isLate ? 'trvg-status-pill--alert' : 'trvg-status-pill--success'));
+      pill1.appendChild(el('span', 'trvg-status-dot'));
+      pill1.appendChild(document.createTextNode(delayText));
+      banner.appendChild(pill1);
+    }
+    if (d.next && d.next.name) {
+      banner.appendChild(el('span', 'trvg-status-pill trvg-status-pill--info', 'Next: ' + d.next.name + (d.next.km ? ' \u00b7 ' + d.next.km : '')));
+    }
+    var nar = el('span', 'trvg-narrative');
+    if (d.departed && d.departed.station) {
+      nar.appendChild(document.createTextNode('Departed '));
+      nar.appendChild(el('strong', '', d.departed.station));
+      nar.appendChild(document.createTextNode(' \u00b7 ' + d.departed.time));
+      if (d.passing) {
+        nar.appendChild(document.createTextNode(' \u00b7 Passing '));
+        nar.appendChild(el('strong', '', d.passing));
+      }
+    } else if (d.position) {
+      nar.textContent = d.position;
+    }
+    if (nar.textContent) banner.appendChild(nar);
+    tel.appendChild(banner);
+
+    if (total) {
+      var tbox = el('div', 'trvg-track-box');
+      var ends = el('div', 'trvg-track-ends');
+      ends.appendChild(el('span', '', origin));
+      ends.appendChild(el('span', '', dest));
+      tbox.appendChild(ends);
+      var stage = el('div', 'trvg-rail-stage');
+      var railBg = el('div', 'trvg-rail-bg');
+      var fill = el('div', 'trvg-rail-fill');
+      railBg.appendChild(fill);
+      stage.appendChild(railBg);
+      var marker = el('div', 'trvg-rail-marker');
+      marker.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="13.5" rx="3"></rect><path d="M5 10.5h14M9 13.5h.01M15 13.5h.01"></path></svg>';
+      stage.appendChild(marker);
+      tbox.appendChild(stage);
+      tel.appendChild(tbox);
+      setTimeout(function () {
+        fill.style.width = pct + '%';
+        marker.style.left = pct + '%';
+      }, reduce() ? 0 : 60);
+    }
+
+    var bento = el('div', 'trvg-bento');
+    var t1 = el('div', 'trvg-bento-tile trvg-reveal');
+    t1.appendChild(el('span', 'trvg-micro', 'Stops completed'));
+    var v1 = el('span', 'trvg-bento-val trvg-tabular');
+    var cStops = el('span', '', '0');
+    v1.appendChild(cStops);
+    v1.appendChild(document.createTextNode(' / ' + total));
+    t1.appendChild(v1);
+    t1.appendChild(el('span', 'trvg-bento-sub trvg-tabular', pct + '% of journey'));
+    bento.appendChild(t1);
+
+    var t2 = el('div', 'trvg-bento-tile trvg-reveal');
+    t2.appendChild(el('span', 'trvg-micro', 'Current status'));
+    t2.appendChild(el('span', 'trvg-bento-val trvg-tabular ' + (isLate ? 'trvg-bento-val--alert' : 'trvg-bento-val--success'), delayText || '\u2014'));
+    t2.appendChild(el('span', 'trvg-bento-sub', isLate ? 'Behind schedule' : 'Running on time'));
+    bento.appendChild(t2);
+
+    var t3 = el('div', 'trvg-bento-tile trvg-reveal');
+    t3.appendChild(el('span', 'trvg-micro', 'Next stop ETA'));
+    t3.appendChild(el('span', 'trvg-bento-val trvg-tabular', nextEta || '\u2014'));
+    t3.appendChild(el('span', 'trvg-bento-sub', nextStop ? nextStop.name : '\u2014'));
+    bento.appendChild(t3);
+
+    var t4 = el('div', 'trvg-bento-tile trvg-reveal');
+    t4.appendChild(el('span', 'trvg-micro', 'Distance to next'));
+    var v4 = el('span', 'trvg-bento-val trvg-tabular');
+    var cKm = el('span', '', '\u2014');
+    v4.appendChild(cKm);
+    t4.appendChild(v4);
+    t4.appendChild(el('span', 'trvg-bento-sub', nextStop ? 'To ' + nextStop.name : '\u2014'));
+    bento.appendChild(t4);
+    tel.appendChild(bento);
+    stack.appendChild(tel);
+
+    /* --- timeline card --- */
+    var tlCard = el('article', 'trvg-glass-card trvg-tl-card');
+    var bar = el('div', 'trvg-tl-toolbar');
+    var tg = el('div', 'trvg-tl-title-group');
+    tg.appendChild(el('h3', 'trvg-tl-title', 'Route schedule'));
+    tg.appendChild(el('span', 'trvg-tl-sub', 'Tap a station row for its expected times'));
+    bar.appendChild(tg);
+    var ctr = el('div', 'trvg-tl-controls');
+    var filter = el('div', 'trvg-filter');
+    var fSlider = el('span', 'trvg-filter-slider');
+    filter.appendChild(fSlider);
+    var upCount = total - done;
+    var bUp = el('button', 'trvg-filter-btn is-active', 'Upcoming \u00b7 ' + upCount);
+    bUp.type = 'button';
+    var bAll = el('button', 'trvg-filter-btn', 'All stops \u00b7 ' + total);
+    bAll.type = 'button';
+    filter.appendChild(bUp);
+    filter.appendChild(bAll);
+    ctr.appendChild(filter);
+    var locate = el('button', 'trvg-locate', 'Locate train');
+    locate.type = 'button';
+    locate.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"></circle><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2"></path></svg>Locate train';
+    ctr.appendChild(locate);
+    bar.appendChild(ctr);
+    tlCard.appendChild(bar);
+    var vp = el('div', 'trvg-tl-viewport');
+    tlCard.appendChild(vp);
+    stack.appendChild(tlCard);
+    res.appendChild(stack);
+    res.hidden = false;
+
+    countUp(cStops, done, '');
+    countUp(cKm, isNaN(distNext) ? '' : distNext, isNaN(distNext) ? '' : ' km');
+
+    function drawTimeline() {
+      vp.innerHTML = '';
+      var head = el('div', 'trvg-tl-grid trvg-tl-sticky');
+      head.appendChild(el('div', 'trvg-micro', 'Arrival'));
+      head.appendChild(el('div', 'trvg-micro trvg-tl-center', 'Track'));
+      head.appendChild(el('div', 'trvg-micro', 'Station & live detail'));
+      head.appendChild(el('div', 'trvg-micro trvg-tl-right trvg-tl-h-halt', 'Platform'));
+      head.appendChild(el('div', 'trvg-micro trvg-tl-right', 'Departure'));
+      vp.appendChild(head);
+
+      var visible = [];
+      route.forEach(function (s, i) { if (liveState.showAll || !s.done) visible.push({ s: s, i: i }); });
+      var beaconPlaced = false;
+      visible.forEach(function (item, k) {
+        var s = item.s;
+        var isNext = item.i === nextIdx;
+        if (!s.done && !beaconPlaced && nextStop && (done > 0 || d.position)) {
+          beaconPlaced = true;
+          var beacon = el('div', 'trvg-live-beacon');
+          beacon.setAttribute('data-trv-beacon', '');
+          beacon.appendChild(el('span', 'trvg-beacon-tag', 'In transit'));
+          var btxt = d.next && d.next.name
+            ? (d.next.km ? d.next.km + ' to ' : '') + d.next.name
+            : (d.position || '');
+          beacon.appendChild(el('span', 'trvg-beacon-text', btxt));
+          if (d.passing) beacon.appendChild(el('span', 'trvg-beacon-pass', 'Passing ' + d.passing));
+          vp.appendChild(beacon);
+        }
+        var wrap = el('div', 'trvg-tl-item');
+        wrap.style.animationDelay = Math.min(k * 28, 300) + 'ms';
+        var row = el('div', 'trvg-tl-grid trvg-tl-row' + (s.done ? ' is-passed' : '') + (isNext ? ' is-next' : ''));
+        row.setAttribute('tabindex', '0');
+        row.setAttribute('role', 'button');
+        row.setAttribute('aria-expanded', 'false');
+        var tcol = el('div', 'trvg-tl-timestack');
+        tcol.appendChild(el('span', 'trvg-tl-time', s.arr || '\u2014'));
+        if (s.delay) tcol.appendChild(el('span', 'trvg-tl-tag trvg-tl-tag--late', s.delay + ' late'));
+        else if (s.done && s.arr) tcol.appendChild(el('span', 'trvg-tl-tag trvg-tl-tag--ontime', 'On time'));
+        row.appendChild(tcol);
+        var track = el('div', 'trvg-tl-trackcol');
+        track.appendChild(el('span', 'trvg-tl-rail'));
+        var node = el('span', 'trvg-tl-node');
+        if (s.done) node.innerHTML = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.5 5 9l4.5-5.5"></path></svg>';
+        track.appendChild(node);
+        row.appendChild(track);
+        var stn = el('div', 'trvg-tl-station');
+        var sline = el('div', 'trvg-tl-station-line');
+        sline.appendChild(el('span', 'trvg-tl-stname', s.name));
+        if (isNext) sline.appendChild(el('span', 'trvg-tl-nextbadge', 'Next stop'));
+        stn.appendChild(sline);
+        row.appendChild(stn);
+        row.appendChild(el('div', 'trvg-tl-halt trvg-tl-h-col-halt', s.pf || '\u2014'));
+        var dcol = el('div', 'trvg-tl-timestack trvg-tl-right');
+        dcol.appendChild(el('span', 'trvg-tl-time', s.dep || '\u2014'));
+        row.appendChild(dcol);
+        wrap.appendChild(row);
+        var drawer = el('div', 'trvg-tl-drawer');
+        var metrics = el('div', 'trvg-tl-drawer-metrics');
+        [['Expected arrival', s.arr || '\u2014'], ['Expected departure', s.dep || '\u2014'], ['Platform', s.pf || '\u2014'], ['Delay', s.delay ? s.delay + ' late' : (s.done ? 'None' : 'No update yet')]].forEach(function (pair) {
+          var ds = el('div', 'trvg-tl-dstat');
+          ds.appendChild(el('span', 'trvg-micro', pair[0]));
+          ds.appendChild(el('span', 'trvg-tl-dval', pair[1]));
+          metrics.appendChild(ds);
+        });
+        drawer.appendChild(metrics);
+        wrap.appendChild(drawer);
+        vp.appendChild(wrap);
+        (function (r, w) {
+          function toggle() {
+            var open = w.classList.toggle('is-open');
+            r.setAttribute('aria-expanded', open ? 'true' : 'false');
+          }
+          r.addEventListener('click', toggle);
+          r.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+          });
+        })(row, wrap);
+      });
+    }
+    drawTimeline();
+
+    function setFilter(all) {
+      liveState.showAll = all;
+      bUp.classList.toggle('is-active', !all);
+      bAll.classList.toggle('is-active', all);
+      fSlider.style.transform = all ? 'translateX(100%)' : 'translateX(0%)';
+      drawTimeline();
+    }
+    bUp.addEventListener('click', function () { setFilter(false); });
+    bAll.addEventListener('click', function () { setFilter(true); });
+    locate.addEventListener('click', function () {
+      var beacon = vp.querySelector('[data-trv-beacon]');
+      if (!beacon) return;
+      beacon.scrollIntoView({ behavior: reduce() ? 'auto' : 'smooth', block: 'center' });
+      beacon.classList.add('is-highlighted');
+      setTimeout(function () { beacon.classList.remove('is-highlighted'); }, 1200);
+    });
+  }
+
+  /* switch to the Live tab and track a train number (Track Live + quick chips) */
+  function trackLive(n) {
+    var liveTab = document.getElementById('trvTabLive');
+    activate(liveTab, false);
+    document.getElementById('trvTrain').value = n;
+    var form = root.querySelector('#trvPanLive [data-tool="live"]');
+    if (form) form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+  }
+
+  /* ======================================================================
+     FORM SUBMITS
+     ====================================================================== */
+  Array.prototype.forEach.call(root.querySelectorAll('[data-tool]'), function (form) {
     var tool = form.getAttribute('data-tool');
     var inputs = form.querySelectorAll('input');
     Array.prototype.forEach.call(inputs, function (inp) {
@@ -416,13 +647,14 @@
         if (from === to) return fail(document.getElementById('trvTo'), 'From and to stations are the same \u2014 change one of them.');
         var res = resultsOf('between');
         var dateVal = dateInput ? dateInput.value : '';
-        loading(res);
+        res.hidden = false;
+        res.innerHTML = '<div class="trv-ac-status">Loading trains\u2026</div>';
         announce('Loading trains between ' + from + ' and ' + to + '.');
         fetch(API_BASE + '/between?from=' + encodeURIComponent(from) + '&to=' + encodeURIComponent(to))
           .then(function (r) { return r.json(); })
           .then(function (d) {
             if (d && d.ok && d.trains && d.trains.length) {
-              renderBetween(res, d, from, to, form, dateVal);
+              renderBetween(res, d, from, to, dateVal);
               announce(d.count + ' trains found between ' + from + ' and ' + to + '.');
             } else if (d && d.error === 'no-trains') {
               res.hidden = true;
@@ -444,22 +676,29 @@
         if (t.length < 4 || t.length > 5) return fail(document.getElementById('trvTrain'), 'Enter the 4\u20135 digit train number, e.g. 12841.');
         while (t.length < 5) t = '0' + t;
         var resL = resultsOf('live');
-        loading(resL);
+        var skel = root.querySelector('[data-trv-skel]');
+        var started = Date.now();
+        resL.hidden = true;
+        resL.innerHTML = '';
+        if (skel) skel.hidden = false;
         announce('Loading live status for train ' + t + '.');
         fetch(API_BASE + '/live?train=' + encodeURIComponent(t))
           .then(function (r) { return r.json(); })
           .then(function (d) {
-            if (d && d.ok) {
-              renderLive(resL, d, form);
-              announce('Live status loaded for train ' + t + '.');
-            } else {
-              resL.hidden = true;
-              showHint(form, 'Live data unavailable right now \u2014 opened erail.in in a popup instead.');
-              openResults('https://erail.in/train-running-status/' + t + '/', 'erail.in');
-            }
+            var wait = Math.max(0, 320 - (Date.now() - started));
+            setTimeout(function () {
+              if (skel) skel.hidden = true;
+              if (d && d.ok && d.route && d.route.length) {
+                renderLive(resL, d, form);
+                announce('Live status loaded for train ' + t + '.');
+              } else {
+                showHint(form, 'Live status for this train is not available right now \u2014 opened erail.in in a popup instead.');
+                openResults('https://erail.in/train-running-status/' + t + '/', 'erail.in');
+              }
+            }, reduce() ? 0 : wait);
           })
           .catch(function () {
-            resL.hidden = true;
+            if (skel) skel.hidden = true;
             showHint(form, 'Live data unavailable right now \u2014 opened erail.in in a popup instead.');
             openResults('https://erail.in/train-running-status/' + t + '/', 'erail.in');
           });
@@ -471,7 +710,26 @@
     });
   });
 
-  /* swap button (between stations) */
+  /* ---- quick chips ---- */
+  Array.prototype.forEach.call(root.querySelectorAll('.trvg-chip[data-train]'), function (chip) {
+    chip.addEventListener('click', function () {
+      Array.prototype.forEach.call(root.querySelectorAll('.trvg-chip[data-train]'), function (c) { c.classList.toggle('is-active', c === chip); });
+      trackLive(chip.getAttribute('data-train'));
+    });
+  });
+  Array.prototype.forEach.call(root.querySelectorAll('.trvg-chip[data-from]'), function (chip) {
+    chip.addEventListener('click', function () {
+      var f = document.getElementById('trvFrom'), t = document.getElementById('trvTo');
+      if (!f || !t) return;
+      var fc = chip.getAttribute('data-from'), tc = chip.getAttribute('data-to');
+      f.value = fc; f.dataset.code = fc;
+      t.value = tc; t.dataset.code = tc;
+      var form = root.querySelector('#trvPanBet [data-tool="between"]');
+      if (form) form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    });
+  });
+
+  /* ---- swap button ---- */
   var swap = root.querySelector('.trv-swap');
   if (swap) swap.addEventListener('click', function () {
     var f = document.getElementById('trvFrom'), t = document.getElementById('trvTo');
