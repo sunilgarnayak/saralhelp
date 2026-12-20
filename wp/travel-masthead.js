@@ -1,4 +1,5 @@
-/* SaralHelp Travel masthead search behaviour — v1 Fluent combobox (page /travel/ only).
+/* SaralHelp Travel masthead search behaviour — v2 Fluent combobox (page /travel/ only).
+   v2: catalog follows the owner's travel menu (Train, Flight, Bus, Find Routes, Destinations).
    Focus pops the bar over a blurred page (dual acrylic scrims, mechanics of the site spotlight D-012);
    typing shows a dropdown of travel guides + real routes; free text searches news posts.
    Fluent/APG details: options are tabindex="-1" (aria-activedescendant owns selection), groups are
@@ -15,9 +16,11 @@
 
   // Static, honest catalog: the page's own guides + real routes. Nothing fabricated.
   var catalog = [
-    { cat: 'Travel guides', label: 'Rail Guide', meta: 'Guide', href: '#rail-guide', k: 'rail pnr quota tatkal booking window irctc indian railways train reservation' },
-    { cat: 'Travel guides', label: 'Road Costs', meta: 'Guide', href: '#road-costs', k: 'road distance fuel toll cost driving car highway' },
-    { cat: 'Travel guides', label: 'Trip Checklist', meta: 'Guide', href: '#trip-checklist', k: 'trip checklist packing documents seasonal advisory heritage' },
+    { cat: 'Travel guides', label: 'Train', meta: 'Guide', href: '#train', k: 'train rail pnr quota tatkal booking window irctc indian railways reservation' },
+    { cat: 'Travel guides', label: 'Flight', meta: 'Guide', href: '#flight', k: 'flight airfare airport dgca visa baggage airline rule' },
+    { cat: 'Travel guides', label: 'Bus', meta: 'Guide', href: '#bus', k: 'bus state carrier rtc booking pass concession route' },
+    { cat: 'Travel guides', label: 'Find Routes', meta: 'Guide', href: '#find-routes', k: 'find route road distance fuel toll cost driving car highway' },
+    { cat: 'Travel guides', label: 'Destinations', meta: 'Guide', href: '#destinations', k: 'destination trip checklist packing documents seasonal advisory heritage tourism' },
     { cat: 'Travel news & topics', label: 'Travel & Weather News', meta: 'Category', href: '/category/travel-weather/', k: 'travel weather rail rule flight airfare visa advisory news' },
     { cat: 'Travel news & topics', label: 'Weather for Your District', meta: 'Local', href: '/local/', k: 'weather district imd alert rain forecast' },
     { cat: 'Travel news & topics', label: 'Latest News', meta: 'News', href: '/news/', k: 'latest news headlines today' }

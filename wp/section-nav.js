@@ -3,7 +3,10 @@
    Destinations are real /category/ pages and on-page anchors that exist on that page.
    v14: /finance/ /local/ /schemes/ /education/ carry the full News region bar — the owner
    asked for the news page replicated exactly on those pillars, and the feed mounts from
-   these chips. Travel keeps its own anchor items. */
+   these chips. Travel keeps its own anchor items.
+   v16: /travel/ chips are the owner's travel menu — Train, Flight, Bus, Find Routes,
+   Destinations — each an anchor to its guide section on the page. With no /category/
+   chip the news feed intentionally does not mount on /travel/. */
 (function () {
   var C = function (t, h) { return { t: t, h: h }; };
   var TOP = C('Top Stories', '/category/top-stories/');
@@ -32,8 +35,8 @@
     '/local/': { regions: NEWS_REGIONS },
     '/schemes/': { regions: NEWS_REGIONS },
     '/education/': { regions: NEWS_REGIONS },
-    '/travel/': { items: [C('Travel & Weather', '/category/travel-weather/'), C('Rail Guide', '#rail-guide'),
-      C('Road Costs', '#road-costs'), C('Trip Checklist', '#trip-checklist')] }
+    '/travel/': { items: [C('Train', '#train'), C('Flight', '#flight'), C('Bus', '#bus'),
+      C('Find Routes', '#find-routes'), C('Destinations', '#destinations')] }
   };
 
   var path = location.pathname.replace(/index\.php$/, '');

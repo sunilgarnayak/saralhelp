@@ -219,3 +219,5 @@ Verified 2026-12-20 on /news/ at 1440/768/375/320 in light+dark: icons whole, le
 - Fixed `run.mjs` to only draft `full_article` clusters (no card_only posts / overflow downgrade) and `publish.mjs` to skip card_only + failed `validateArticle`.
 - Live: 107 waste posts set to draft (0 failures), 10 full-template posts kept; LiteSpeed + Cloudflare purged; dropped URLs 404, kept 200, REST count 10. Details in D-073.
 - Not done: full-article generator quarantine/validator strictness (word-count / UPSC bit edge failures) left as follow-up; no new content fabricated.
+## 2026-12-21 - /travel/ chip menu live (D-075)
+Live: section-nav.v16.js (WPCode #29) + page 20 content v3 + travel-masthead.v2.js. Travel menu = Train / Flight / Bus / Find Routes / Destinations anchor chips (news-catbar component, red-pill hover) scrolling to 5 matching guide stubs; search catalog matches. News feed intentionally does not mount on /travel/ anymore (no category chip -> empty-state box gone). Verified: 1440/768/375/320 zero overflow, light+dark screenshots shots/travel-menu-*.png, 0 console errors, /news/ regression clean on v16. Commit: see git log D-075.
