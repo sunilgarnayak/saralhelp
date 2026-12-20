@@ -46,8 +46,7 @@ your money"), so keep the copy inside that frame:
 
 ## points — exactly 3, each ONE line
 
-- 5–7 words each (about 25–40 characters; 42 characters is the hard max — that is
-  one line on the news card). No line breaks, no trailing period.
+- 5-12 words each, hard max 85 characters (validator-enforced; aim for 25-70). No line breaks, no trailing period.
 - Each point is a distinct, concrete takeaway for an ordinary Indian reader: what
   changes, who is affected, what to watch, or the one sensible next step.
 - Order: most consequential first.
@@ -72,7 +71,7 @@ the headline does not already say.
 
 ## Output discipline
 
-- If any point would exceed 70 characters, shorten it rather than truncating.
+- If any point would exceed 85 characters, shorten it rather than truncating.
 - If fewer than 3 honest points are possible from the article, return the points
   you can defend and pad the array to 3 only with distinct neutral facts already
   in the text. Never fabricate.

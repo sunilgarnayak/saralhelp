@@ -28,7 +28,7 @@
     "attempts_per_task": 8,
     "concurrency": 6,
     "timeouts_seconds": {
-      "triage": 60,
+      "triage": 120,
       "embeddings": 15,
       "articles": 240,
       "editorial": 240,
@@ -45,6 +45,9 @@
         "poolside/laguna-xs-2.1"
       ],
       "temperature": 0.1,
+      "max_tokens": 6000,
+      "card_max_tokens": 1400,
+      "timeout_seconds": 120,
       "json_only": true
     },
     "cluster": {
@@ -66,6 +69,10 @@
       ],
       "temperature": 0.3,
       "max_tokens": 7000,
+      "bits_max_tokens": 5000,
+      "repair_temperature": 0.2,
+      "repair_max_tokens": 8000,
+      "timeout_seconds": 240,
       "json_only": true
     },
     "opinion": {

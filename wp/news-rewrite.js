@@ -168,7 +168,8 @@
   var existing = document.querySelector('.sh-upsc-widget');
   if (existing) {
     wireWidget(existing);
-  } else if (document.body.classList.contains('single-post')) {
+  } else if (document.body.classList.contains('single-post') && !document.querySelector('.sh-article-art')) {
+// Template-built articles render UPSC bits themselves (exam desks only); never inject legacy copy into them.
     var mId = document.body.className.match(/postid-(\d+)/);
     if (mId) {
       fetch('/wp-json/wp/v2/posts/' + mId[1] + '?_fields=meta', { credentials: 'omit' })

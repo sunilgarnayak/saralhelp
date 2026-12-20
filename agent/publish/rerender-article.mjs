@@ -7,7 +7,8 @@ import { join } from 'node:path';
 import { REPO_ROOT } from '../lib/env.mjs';
 import { loadConfig } from '../lib/config.mjs';
 import { wpConfig, wpAuthHeader } from './wp-media.mjs';
-import { wpApi, renderArticleHtml, fetchRelated } from './publish.mjs';
+import { wpApi, renderArticleHtml, fetchRelated, diagramFromLegacySvg } from './publish.mjs';
+import { validateArticle } from '../validate/validate.mjs';
 
 const only = process.argv.slice(2);
 const dir = join(REPO_ROOT, 'state', 'drafts');
@@ -25,6 +26,15 @@ for (const f of drafts) {
     // hero_image stays the sidecar's url_hero: the hero files are AI-newsroom-owned and rotate
     // (v4 typographic cards -> clean variants); WP featured media may lag behind the sidecar.
     d.category_label = d.category_label || loadConfig('categories').categories.find((c) => c.slug === d.category_slug)?.label || 'News';
+    // Legacy drafts stored an ad-hoc model SVG; migrate visible text to a structured diagram
+    // before the validation gate (same rule as publishDraft).
+    if (!d.diagram && d.svg_diagram_html) {
+      const migrated = diagramFromLegacySvg(d.svg_diagram_html);
+      if (migrated) { d.diagram = migrated; delete d.svg_diagram_html; }
+    }
+    const catCfg = loadConfig('categories').categories.find((c) => c.slug === d.category_slug) || {};
+    const gate = validateArticle(d, { category: d.category_slug, ymyl: d.ymyl, word_range: catCfg.word_range });
+    if (!gate.ok) { console.log(`${f}: SKIP invalid article (${gate.errors.slice(0, 4).join('; ')})`); skipped++; continue; }
     // fresh related-posts data at re-render time
     try {
       const cats = await wpApi('/wp-json/wp/v2/categories?slug=' + encodeURIComponent(d.category_slug), { base: cfg.base, auth });

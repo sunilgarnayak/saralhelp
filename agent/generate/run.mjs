@@ -7,7 +7,7 @@ import { loadConfig, slugify } from '../lib/config.mjs';
 import { readState, writeState, istNow, istDate } from '../lib/state.mjs';
 import { chatJson } from '../lib/ai.mjs';
 import { clusterItems } from '../cluster/cluster.mjs';
-import { validateArticle, validateCard, DISCLAIMERS, words } from '../validate/validate.mjs';
+import { validateArticle, validateCard, DISCLAIMERS, words, articleWordCount } from '../validate/validate.mjs';
 import { enforceRegion } from '../lib/region.mjs';
 
 loadEnv();
@@ -30,11 +30,13 @@ const MODULES = {
   'mf-insurance': 'module-money-tax-insurance.md', 'finance-tax': 'module-money-tax-insurance.md',
   'international': 'module-tech-international.md', 'horoscope-panchang': 'module-entertainment-travel-weather.md',
 };
-const fillPrompt = (s, catLabel) => String(s)
-  .replaceAll('{{SHARED_PREAMBLE}}', '')
-  .replaceAll('{{TODAY_IST}}', istDate())
-  .replaceAll('{{PILLAR}}', 'news')
-  .replaceAll('{{CATEGORY_LABEL}}', catLabel || 'News');
+const fillPrompt = (s, catLabel, extra = {}) => {
+  const rep = { SHARED_PREAMBLE: '', TODAY_IST: istDate(), PILLAR: 'news', CATEGORY_LABEL: catLabel || 'News', ...extra };
+  let out = String(s);
+  for (const [k, v] of Object.entries(rep)) out = out.replaceAll(`{{${k}}}`, String(v));
+  return out;
+};
+const wordExtras = (cat) => { const [a, b] = (cat && cat.word_range) || [750, 950]; return { WORD_MIN: a, WORD_MAX: b }; };
 const chain = (route) => [route.model, ...(route.fallbacks || [])];
 const categoryMap = () => Object.fromEntries(loadConfig('categories').categories.map((c) => [c.slug, c]));
 
@@ -68,7 +70,7 @@ export async function generateAll(opts = {}) {
     for (let retry = 0; retry < 3 && !tri; retry++) {
       if (retry) await new Promise((r) => setTimeout(r, 20000 * retry));
       try {
-        tri = await chatJson({ models: chain(models.triage), system: triagePrompt, user: JSON.stringify(chunk.map(triRowOf)), temperature: models.triage.temperature ?? 0.1, max_tokens: 6000, timeoutMs: 120000, validate: triageValidator });
+        tri = await chatJson({ models: chain(models.triage), system: triagePrompt, user: JSON.stringify(chunk.map(triRowOf)), temperature: models.triage.temperature ?? 0.1, max_tokens: models.triage.max_tokens ?? 6000, timeoutMs: (models.triage.timeout_seconds ?? 120) * 1000, validate: triageValidator });
       } catch (e) { triErr = e; console.error(`[triage] batch ${i / 60 + 1} try ${retry + 1} failed: ${String(e.message || e).slice(0, 140)}`); }
     }
     if (!tri) throw triErr;
@@ -94,7 +96,14 @@ export async function generateAll(opts = {}) {
   writeState('clusters.json', { updated_at: istNow(), clusters });
   const fresh = clusters.filter((c) => !c.post_id && !c.status?.startsWith('published'));
 
+  // Strict full-article eligibility: triage must say full_article, importance >= 60 and the cluster
+  // must carry enough raw source substance to fill the contractual word range honestly. Thin clusters
+  // are downgraded to card_only before any article call (never padded into a full article).
+  const clusterMaterial = (c) => (c.members || []).reduce((n, m) => n + String(m.raw_text || '').length + String(m.summary || '').length, 0);
+  const fullEligible = (c, t) => t.publish_mode === 'full_article' && (t.importance ?? 0) >= 60 && clusterMaterial(c) >= 900;
+
   // Stage 3: Rank (Blueprint §4.2 Step 5)
+  const out = { triaged: items.length, kept: enriched.length, articles: 0, cards: 0, quarantined: 0, downgraded: 0 };
   const catsWithDraftToday = new Set();
   const scoreOf = (c) => {
     const t = c.lead_item?.triage || {};
@@ -111,9 +120,10 @@ export async function generateAll(opts = {}) {
   for (const c of ranked) {
     const t = c.lead_item?.triage || {};
     const slugCat = t.category_slug || 'top-stories';
-    if (t.publish_mode === 'full_article' && full.length < (opts.maxArticles ?? 6)) { full.push({ c, t, cat: cats[slugCat] }); catsWithDraftToday.add(slugCat); }
+    if (fullEligible(c, t) && full.length < (opts.maxArticles ?? 6)) { full.push({ c, t, cat: cats[slugCat] }); catsWithDraftToday.add(slugCat); }
     else if ((t.publish_mode === 'card_only' || t.publish_mode === 'full_article') && cardsOnly.length < (opts.maxCards ?? 30)) cardsOnly.push({ c, t, cat: cats[slugCat] });
   }
+  out.downgraded = ranked.filter((c) => (c.lead_item?.triage?.publish_mode) === 'full_article' && !fullEligible(c, c.lead_item.triage)).length;
 
   const sourceList = (c) => { const m = new Map(); for (const it of c.members || []) if (it.url) m.set(it.url, { name: it.source, url: it.url }); return [...m.values()].slice(0, 5); };
   const clusterPay = (c) => ({
@@ -124,21 +134,22 @@ export async function generateAll(opts = {}) {
   });
 
   const cards = readState('card-drafts.json', { items: [] });
-  const out = { triaged: items.length, kept: enriched.length, articles: 0, cards: 0, quarantined: 0 };
 
   async function makeCard(c, t, article = null) {
-    const cardPrompt = fillPrompt(shared + '\n\n' + readPrompt('prompt-b-card.md') + '\n\n' + styleGuard, cats[t.category_slug]?.label);
-    const data = article ? { cluster_id: c.cluster_id, headline: article.title, summary: article.direct_answer, category: t.category_slug, sources: sourceList(c) } : clusterPay(c);
+    const modFile = MODULES[t.category_slug] || '';
+    const cardPrompt = fillPrompt(shared + '\n\n' + readPrompt('prompt-b-card.md') + '\n\n' + readPrompt('prompt-m-means.md') + (modFile ? '\n\n' + readPrompt(modFile) : '') + '\n\n' + styleGuard, cats[t.category_slug]?.label);
+    const tOpts = { temperature: models.triage.temperature ?? 0.1, max_tokens: models.triage.card_max_tokens ?? 1400, timeoutMs: (models.triage.timeout_seconds ?? 120) * 1000 };
+    const data = article ? { cluster_id: c.cluster_id, headline: article.title, summary: article.direct_answer, category: t.category_slug, sources: sourceList(c) } : { ...clusterPay(c), category_module: modFile };
     let lastErr = null;
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        const res = await chatJson({ models: chain(models.triage), system: cardPrompt, user: JSON.stringify(data) + (attempt ? `\nPrevious validation errors: ${lastErr}` : ''), temperature: 0.1, max_tokens: 1200 });
+        const res = await chatJson({ models: chain(models.triage), system: cardPrompt, user: JSON.stringify(data) + (attempt ? `\nPrevious validation errors: ${lastErr}` : ''), ...tOpts });
         const built = (j) => ({ ...normalizeCard(j), id: c.cluster_id, category: t.category_slug, url: null, published_at: istNow() });
         const cand = built(res.json);
         let v = validateCard(cand, { category: t.category_slug });
         if (!v.ok) {
           try {
-            const rep = await chatJson({ models: chain(models.triage), system: 'You revise a news card JSON to pass validation. You receive the card and the exact validation errors. Return the COMPLETE corrected card JSON. Fix only what the errors name; never invent facts; keep sources and points grounded in the cluster data.', user: JSON.stringify({ errors: v.errors, rules: { headline_seo: 'max 65 chars', dek: 'max 130 chars, 2 short sentences', means_for_you: 'max 110 chars, ONE sentence', points: 'exactly 3, each max 85 chars, distinct, not repeating dek', card_visual_theme: 'one of civic-slate, market-green, bullion-ochre, policy-navy, editorial-umber, rail-teal', svg_spark_or_badge: 'inline <svg viewBox="0 0 120 48" width="120" height="48" aria-hidden="true"> with currentColor/var(--sh-accent) only' }, cluster: clusterPay(c), card: res.json }), temperature: 0.1, max_tokens: 1200 });
+            const rep = await chatJson({ models: chain(models.triage), system: 'You revise a news card JSON to pass validation. You receive the card and the exact validation errors. Return the COMPLETE corrected card JSON. Fix only what the errors name; never invent facts; keep sources and points grounded in the cluster data.', user: JSON.stringify({ errors: v.errors, rules: { headline_seo: 'max 65 chars', dek: 'max 130 chars, 2 short sentences', means_for_you: 'max 110 chars, ONE sentence', points: 'exactly 3, each max 85 chars, distinct, not repeating dek', card_visual_theme: 'one of civic-slate, market-green, bullion-ochre, policy-navy, editorial-umber, rail-teal', svg_spark_or_badge: 'inline <svg viewBox="0 0 120 48" width="120" height="48" aria-hidden="true"> with currentColor/var(--sh-accent) only' }, cluster: clusterPay(c), card: res.json }), ...tOpts });
             const cand2 = built(rep.json);
             const v2 = validateCard(cand2, { category: t.category_slug });
             if (!v2.ok) throw new Error(v2.errors.join('; '));
@@ -157,33 +168,39 @@ export async function generateAll(opts = {}) {
     const ymyl = t.ymyl && t.ymyl !== 'none' ? t.ymyl : (cat.ymyl || 'none');
     // The validator requires the disclaimer sentence verbatim in the article JSON; the model can only include it if the prompt states it.
     const disclaimer = DISCLAIMERS[ymyl] ? `\n\nMANDATORY DISCLAIMER: end the final section with this exact sentence as its own short paragraph: "${DISCLAIMERS[ymyl]}"` : '';
-    const system = fillPrompt(shared + '\n\n' + readPrompt('prompt-c-article.md') + (modFile ? '\n\n' + readPrompt(modFile) : '') + disclaimer + '\n\n' + styleGuard, cat.label);
+    const routeOpts = { temperature: route.temperature ?? 0.3, max_tokens: route.max_tokens ?? 7000, timeoutMs: (route.timeout_seconds ?? models.limits?.timeouts_seconds?.articles ?? 240) * 1000 };
+    const bitsOpts = { temperature: route.bits_temperature ?? 0.3, max_tokens: route.bits_max_tokens ?? 5000, timeoutMs: routeOpts.timeoutMs };
+    const repairOpts = { temperature: route.repair_temperature ?? 0.2, max_tokens: route.repair_max_tokens ?? 8000, timeoutMs: routeOpts.timeoutMs };
+    const wExtra = wordExtras(cat);
+    const system = fillPrompt(shared + '\n\n' + readPrompt('prompt-c-article.md') + (modFile ? '\n\n' + readPrompt(modFile) : '') + disclaimer + '\n\n' + styleGuard, cat.label, wExtra);
     // Stage B is a focused UPSC-desk call: one giant 19-field JSON made models write terse prose (D-046/D-047).
-    const bitsSystem = fillPrompt(shared + '\n\n' + readPrompt('prompt-e-upsc-bits.md') + (modFile ? '\n\n' + readPrompt(modFile) : ''), cat.label);
+    const bitsSystem = fillPrompt(shared + '\n\n' + readPrompt('prompt-e-upsc-bits.md') + (modFile ? '\n\n' + readPrompt(modFile) : '') + '\n\n' + styleGuard, cat.label, wExtra);
+    const validateCtx = { category: t.category_slug, ymyl, word_range: cat.word_range || (wExtra.WORD_MIN !== 750 ? [wExtra.WORD_MIN, wExtra.WORD_MAX] : undefined) };
     let article = null, errors = [];
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        const res = await chatJson({ models: chain(route), system, user: JSON.stringify({ cluster: clusterPay(c), category_module: modFile, previous_errors: attempt ? errors : undefined }), temperature: route.temperature ?? 0.3, max_tokens: route.max_tokens ?? 7000, timeoutMs: 240000 });
+        const res = await chatJson({ models: chain(route), system, user: JSON.stringify({ cluster: clusterPay(c), category_module: modFile, previous_errors: attempt ? errors : undefined }), ...routeOpts });
         article = normalizeArticle(res.json, ymyl); article.generated_by = res.model;
         let bits = null, bitErr = '';
         for (let b = 0; b < 2; b++) {
           try {
-            const resB = await chatJson({ models: chain(route), system: bitsSystem, user: JSON.stringify({ cluster: clusterPay(c), article: { title: article.title, direct_answer: article.direct_answer, body_sections: article.body_sections }, previous_errors: b ? bitErr : undefined }), temperature: 0.3, max_tokens: 4500, timeoutMs: 240000 });
+            const resB = await chatJson({ models: chain(route), system: bitsSystem, user: JSON.stringify({ cluster: clusterPay(c), article: { title: article.title, direct_answer: article.direct_answer, body_sections: article.body_sections }, previous_errors: b ? bitErr : undefined }), ...bitsOpts });
             const bj = Array.isArray(resB.json) ? resB.json : resB.json?.upsc_bits;
             if (Array.isArray(bj) && bj.length === 5) { bits = bj; break; }
             bitErr = 'return exactly 5 bit objects as a JSON array';
           } catch (e) { bitErr = String(e.message || e).slice(0, 200); }
         }
-        if (bits) article.upsc_bits = bits;
-        let v = validateArticle(article, { category: t.category_slug, ymyl, word_range: cat.word_range });
-        const totalW = (a) => words(a.title) + words(a.direct_answer) + (a.key_takeaways || []).map(words).reduce((x, y) => x + y, 0) + (a.body_sections || []).map((s) => words(s.heading) + (s.paragraphs || []).map(words).reduce((x, y) => x + y, 0)).reduce((x, y) => x + y, 0) + (a.faqs || []).map((f) => words(f.q) + words(f.a)).reduce((x, y) => x + y, 0);
+        if (!bits) { errors = ['upsc_bits generation failed: ' + (bitErr || 'no bits returned')]; if (attempt === 1) writeFileSync(join(quarantineDir, `${c.cluster_id}.json`), JSON.stringify({ cluster_id: c.cluster_id, article, errors, at: istNow() }, null, 2) + '\n'), out.quarantined++; continue; }
+        article.upsc_bits = bits;
+        let v = validateArticle(article, validateCtx);
+        const totalW = articleWordCount;
         if (!v.ok) {
           let prevCount = v.errors.length;
           for (let r = 0; r < 2 && v.errors.length; r++) {
             try {
-              const rep = await repairArticle(article, v.errors, route, clusterPay(c));
+              const rep = await repairArticle(article, v.errors, route, clusterPay(c), { ...validateCtx, catLabel: cat.label, modFile, styleGuard, disclaimer, repairOpts });
               article = normalizeArticle(rep, ymyl); article.generated_by = article.generated_by || res.model;
-              v = validateArticle(article, { category: t.category_slug, ymyl, word_range: cat.word_range });
+              v = validateArticle(article, validateCtx);
               console.error(`[repair${r + 1}] ${c.cluster_id} attempt ${attempt}: ${totalW(article)}w, ${v.errors.length ? 'errors: ' + v.errors.join('; ').slice(0, 220) : 'PASS'}`);
             } catch (e) { console.error(`[repair-fail] ${c.cluster_id}:`, String(e.message || e).slice(0, 140)); break; }
             if (r === 0 && v.errors.length >= prevCount) break;   // no progress: second call would repeat it
@@ -201,12 +218,19 @@ export async function generateAll(opts = {}) {
     if (!article || errors.length) continue;
 
     const card = await makeCard(c, t, article);
+    // Strict: no article without a validated card (no placeholder fallback that would fail publish or bypass card rules).
+    if (!card) {
+      errors = ['card generation failed validation'];
+      writeFileSync(join(quarantineDir, `${c.cluster_id}.json`), JSON.stringify({ cluster_id: c.cluster_id, article, errors, at: istNow() }, null, 2) + '\n');
+      out.quarantined++;
+      continue;
+    }
     const slug = slugify(article.slug || article.title);
     const draft = {
       ...article, slug, cluster_id: c.cluster_id, category_slug: t.category_slug, category_label: cat.label,
       theme: cat.theme, ymyl, disclaimer: DISCLAIMERS[ymyl] || '', sources: sourceList(c),
       linked_tool_slug: t.linked_tool_slug || cat.default_tool || null,
-      card: card || { headline_seo: article.title.slice(0, 65), dek: (article.meta_description || '').slice(0, 130), means_for_you: String(article.citizen_impact || '').split(/(?<=[.!?])\s+/)[0]?.slice(0, 110) || '', points: [...(article.key_takeaways || []), ...(String(article.direct_answer || '').match(/[^.!?]+[.!?]/g) || [])].slice(0, 3).map((s) => String(s).trim().slice(0, 85)).filter(Boolean), tag: (article.primary_keyword || '').slice(0, 40), card_visual_theme: cat.theme, linked_tool_slug: t.linked_tool_slug || cat.default_tool || null, freshness_label: 'Today', sources: sourceList(c), alt_text: (article.image_alt_hint || 'Editorial illustration').slice(0, 100) },
+      card: { ...card, linked_tool_slug: card.linked_tool_slug ?? (t.linked_tool_slug || cat.default_tool || null) },
       status: 'draft', generated_at: istNow(), publish_date_ist: istNow(),
     };
     writeFileSync(join(draftDir, `${slug}.json`), JSON.stringify(draft, null, 2) + '\n', 'utf8');
@@ -233,6 +257,8 @@ function checkDuplicateSlugs(slug) {
 // Deterministic fixes for over-limit values (models can't count characters reliably); never invents content.
 const cutLen = (s, n) => { s = String(s || '').trim(); return s.length > n ? (s.slice(0, n).replace(/\s+\S*$/, '').trim() || s.slice(0, n)) : s; };
 export function normalizeArticle(a, ymyl) {
+  // Raw model SVG is never accepted: diagrams are structured specs rendered by publish.mjs.
+  delete a.svg_diagram_html;
   // Clamp arrays and invisible metadata only. Title stays for repair (H1 quality matters);
   // meta_description is a SERP snippet where truncation is normal, so it is cut safely here.
   if (a.image_alt_hint) a.image_alt_hint = cutLen(a.image_alt_hint, 200);
@@ -311,34 +337,39 @@ function normalizeCard(c) {
 }
 // Models undershoot/overshoot lengths; vague "expand" prompts don't converge. The repair call
 // receives exact numbers (current counts vs targets) and a per-section paragraph plan (D-048).
-async function repairArticle(article, errors, route, cluster) {
-  const sys = 'You revise a news article JSON to pass validation. You receive the article, the exact validation errors, the current word counts and the source cluster. Return the COMPLETE corrected article JSON object. Rules: fix only what the fix list says; never invent a fact beyond the cluster and the article; do not change fields the fix list does not mention; plain Indian English; keep every fact, source anchor and static: prefix exactly.';
-  const secs = article.body_sections || [];
-  const total = words(article.title) + words(article.direct_answer) + (article.key_takeaways || []).map(words).reduce((a, b) => a + b, 0) + secs.map((s) => words(s.heading) + (s.paragraphs || []).map(words).reduce((a, b) => a + b, 0)).reduce((a, b) => a + b, 0) + (article.faqs || []).map((f) => words(f.q) + words(f.a)).reduce((a, b) => a + b, 0);
+async function repairArticle(article, errors, route, cluster, ctx = {}) {
+  const range = ctx.word_range && ctx.word_range.length === 2 ? ctx.word_range : [750, 950];
+  const mod = ctx.modFile ? '\n\n' + readPrompt(ctx.modFile) : '';
+  const sys = 'You revise a news article JSON to pass validation. You receive the article, the exact validation errors, the current word counts and the source cluster. Return the COMPLETE corrected article JSON object. Rules: fix only what the fix list says; never invent a fact beyond the cluster and the article; do not change fields the fix list does not mention; plain Indian English; keep every fact, source anchor and static: prefix exactly. The diagram field must remain a structured object (type/title/steps/series/items as allowed) - never return svg_diagram_html or raw SVG/HTML. Every upsc_bit explain must stay 100-220 words and keep at least one "source_anchor:" and one "static:" prefix, plus Prelims angle: and Mains angle: lines. Keep the category module rules and style guard below.\n\n' + readPrompt('style-guard.md') + mod + (ctx.disclaimer || '');
+  const total = articleWordCount(article);
   const fixes = [];
-  if (total < 750) {
-    const need = Math.max(60, 820 - total);
-    const per = Math.round(need / Math.max(1, secs.length));
-    fixes.push(`TOTAL is ${total} words, must be 750-950. Add ${need} words total: ${per} more words to EACH body section as 2-3 new paragraphs of 40-80 words drawn from cluster facts (real numbers, context, what-happens-next). New paragraphs must not duplicate existing sentences.`);
-  } else if (total > 950) {
-    fixes.push(`TOTAL is ${total} words, must be 750-950: trim padding sentences, keep every fact.`);
+  if (total < range[0]) {
+    const need = Math.max(40, Math.round((range[0] + 70 - total)));
+    const per = Math.round(need / Math.max(1, (article.body_sections || []).length));
+    fixes.push(`TOTAL is ${total} words, must be ${range[0]}-${range[1]} (counts include title, direct_answer, takeaways, section headings and paragraphs, FAQ questions and answers). Add at least ${need} words: about ${per} more words in EACH body section as new paragraphs of 40-80 words drawn only from cluster facts. Never add new unsupported facts or pad with filler.`);
+  } else if (total > range[1]) {
+    fixes.push(`TOTAL is ${total} words, must be ${range[0]}-${range[1]}: trim padding and repetition, keep every fact.`);
   }
   const daW = words(article.direct_answer);
   if (daW < 45 || daW > 60) fixes.push(`direct_answer is ${daW} words; rewrite it to 45-60 words (one standalone snippet, concrete facts).`);
   for (const [i, b] of (article.upsc_bits || []).entries()) {
     const ew = words(b.explain);
-    if (ew < 100) fixes.push(`upsc_bit ${i + 1} explain is ${ew} words; expand to 120-180 words (definition, static background, news link, Prelims angle:, Mains angle:).`);
-    else if (ew > 220) fixes.push(`upsc_bit ${i + 1} explain is ${ew} words; trim to 180-220 words.`);
+    if (ew < 100) fixes.push(`upsc_bit ${i + 1} explain is ${ew} words; expand to 130-190 words (definition, static background with "static:" prefix, news link with "source_anchor:", Prelims angle:, Mains angle:).`);
+    else if (ew > 220) fixes.push(`upsc_bit ${i + 1} explain is ${ew} words; trim to 130-190 words (must be 100-220).`);
+    if (!/source_anchor:/i.test(b.explain || '')) fixes.push(`upsc_bit ${i + 1} explain must include a "source_anchor:" prefix on the news-derived data point.`);
+    if (!/static:/i.test(b.explain || '')) fixes.push(`upsc_bit ${i + 1} explain must include a "static:" prefix on static syllabus facts.`);
+    if (words(b.mains?.question) > 35 || String(b.mains?.question || '').length > 220) fixes.push(`upsc_bit ${i + 1} mains question must be max 35 words and max 220 chars.`);
     for (const [j, q] of (b.mcqs || []).entries()) if (words(q.explanation) < 15) fixes.push(`upsc_bit ${i + 1} mcq ${j + 1} explanation is too short; rewrite with at least 15 words (why correct + one line per wrong option).`);
   }
   for (const [i, tk] of (article.key_takeaways || []).entries()) if (words(tk) >= 25) fixes.push(`takeaway ${i + 1} is ${words(tk)} words; rewrite under 25 words.`);
   const user = JSON.stringify({
     validation_errors: errors,
     fix_list: fixes.length ? fixes : ['resolve the validation errors listed above'],
+    word_target: range,
     cluster,
     article,
   });
-  const res = await chatJson({ models: chain(route), system: sys, user, temperature: 0.2, max_tokens: 8000, timeoutMs: 240000 });
+  const res = await chatJson({ models: chain(route), system: sys, user, ...(ctx.repairOpts || {}) });
   return res.json;
 }
 

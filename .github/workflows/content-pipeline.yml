@@ -26,6 +26,7 @@ jobs:
   generate:
     name: Ingest, cluster and draft
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -72,6 +73,7 @@ jobs:
     name: On-demand images (single catalogue writer)
     needs: generate
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     # Single writer for data/images/catalogue.json + data/images/embeddings.json.
     concurrency:
       group: image-catalogue-single-writer
@@ -133,6 +135,7 @@ jobs:
     name: Publish to WordPress and purge Cloudflare
     needs: images
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

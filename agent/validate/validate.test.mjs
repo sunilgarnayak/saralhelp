@@ -1,0 +1,157 @@
+// Unit contracts for the strict pipeline (node --test agent/validate/validate.test.mjs).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { validateDiagram, validateCard, validateArticle, wordRangeFor, articleWordCount } from './validate.mjs';
+import { renderDiagram, diagramFromLegacySvg, renderVisuals, renderUpscBits, renderArticleHtml, deskFor, OPINION_CATS } from '../publish/publish.mjs';
+
+const wordsN = (n, seed = 'word') => Array.from({ length: n }, (_, i) => `${seed}${i}`).join(' ');
+
+function baseArticle(over = {}) {
+  return {
+    title: 'Test scheme expands cover for rural families',
+    slug: 'test-scheme-expands-cover',
+    meta_description: 'A concise test description under the length limit.',
+    primary_keyword: 'test scheme',
+    secondary_keywords: ['scheme cover', 'rural families', 'policy update'],
+    direct_answer: wordsN(50, 'answer'),
+    key_takeaways: [wordsN(12, 'take'), wordsN(12, 'point'), wordsN(12, 'note')],
+    body_sections: [
+      { heading: 'What changed', paragraphs: [wordsN(55, 'alpha'), wordsN(55, 'beta')] },
+      { heading: 'What happens next', paragraphs: [wordsN(55, 'gamma'), wordsN(55, 'delta')] },
+    ],
+    table_html: '<table class="sh-table"><caption>Key facts</caption><thead><tr><th scope="col">Item</th><th scope="col">Detail</th></tr></thead><tbody><tr><td>Eligibility</td><td>Rural households</td></tr></tbody></table>',
+    diagram: { type: 'flow', title: 'How the scheme works', steps: [{ label: 'Register' }, { label: 'Verify' }, { label: 'Receive benefit' }] },
+    citizen_impact: 'Families can check eligibility at the official portal. Applications open with the notified window.',
+    linked_tool_label: 'Check the official scheme page',
+    faqs: [
+      { q: 'Who is eligible?', a: wordsN(15, 'faq') },
+      { q: 'When does it start?', a: wordsN(15, 'faq') },
+      { q: 'Where do I apply?', a: wordsN(15, 'faq') },
+    ],
+    what_is_unconfirmed: ['Exact disbursement date'],
+    tags: ['scheme', 'policy', 'rural'],
+    image_subjects: ['office'],
+    image_keywords: ['scheme', 'rural', 'policy'],
+    image_sensitive: false,
+    image_alt_hint: 'Rural families',
+    upsc_bits: Array.from({ length: 5 }, (_, i) => ({
+      title: 'Bit ' + (i + 1),
+      syllabus_tags: ['GS2 Polity'],
+      explain: 'source_anchor: official release\nstatic: Article 14\nPrelims angle: which ministry runs it\nMains angle: discuss delivery ' + wordsN(95, 'exp'),
+      mcqs: [
+        { question: 'Question one?', options: { a: 'One', b: 'Two', c: 'Three', d: 'Four' }, answer: 'a', explanation: wordsN(16, 'why') },
+        { question: 'Question two?', options: { a: 'One', b: 'Two', c: 'Three', d: 'Four' }, answer: 'b', explanation: wordsN(16, 'why') },
+      ],
+      mains: { question: 'Discuss the scheme.', guideline: { demand: 'Explain', word_limit: '150 words', intro: 'Intro', body_skeleton: ['Point one', 'Point two', 'Point three'], value_addition: 'Data', conclusion: 'Close', pitfall: 'Avoid' } },
+    })),
+    ...over,
+  };
+}
+
+const validCard = () => ({
+  headline_seo: 'Scheme cover expands for rural families',
+  dek: 'The update widens eligibility and adds a simpler verification step for applicants.',
+  means_for_you: 'Check the official eligibility list before applying.',
+  points: ['Eligibility widens', 'Verification is simpler', 'Applications open soon'],
+  tag: 'Policy',
+  card_visual_theme: 'civic-slate',
+  svg_spark_or_badge: '<svg viewBox="0 0 120 48" width="120" height="48" aria-hidden="true"><rect width="12" height="24"/></svg>',
+  sources: ['https://example.gov.in/notification'],
+  alt_text: 'Policies brief',
+  freshness_label: 'Today',
+});
+
+test('validateDiagram accepts structured chart/diagram specs and rejects raw markup/misshaped data', () => {
+  assert.deepEqual(validateDiagram({ type: 'bars', title: 'Budget by year', series: [{ label: '2024', value: 10 }, { label: '2025', value: 14 }] }), []);
+  assert.deepEqual(validateDiagram({ type: 'donut', title: 'Share', series: [{ label: 'A', value: 60 }, { label: 'B', value: 40 }] }), []);
+  assert.deepEqual(validateDiagram({ type: 'gauge', title: 'Progress', series: [{ label: 'Done', value: 72 }] }), []);
+  assert.deepEqual(validateDiagram({ type: 'timeline', title: 'Key dates', steps: [{ label: 'Filed' }, { label: 'Passed', detail: 'Both houses' }] }), []);
+  assert.deepEqual(validateDiagram({ type: 'compare', title: 'Options', items: [{ label: 'Old', value: '30 days' }, { label: 'New', value: '7 days' }] }), []);
+  assert.match(validateDiagram({ type: 'donut', title: 'Share', series: [{ label: 'A', value: 70 }, { label: 'B', value: 20 }] })[0], /sum to 100/);
+  assert.match(validateDiagram({ type: 'gauge', title: 'Progress', series: [{ label: 'Done', value: 140 }] })[0], /0-100/);
+  assert.match(validateDiagram({ type: 'flow', title: 'Steps', steps: [{ label: 'A' }, { label: 'B' }] })[0], /3-5/);
+  assert.match(validateDiagram({ type: 'bars', title: '<b>Bad</b>', series: [{ label: 'A', value: 1 }, { label: 'B', value: 2 }] })[0], /plain text/);
+  assert.match(validateDiagram({ type: 'svg', title: 'nope' })[0], /type invalid/);
+});
+
+test('validateCard requires the complete card contract', () => {
+  assert.equal(validateCard(validCard()).ok, true);
+  assert.equal(validateCard({ ...validCard(), points: ['a', 'b'] }).ok, false);
+  assert.equal(validateCard({ ...validCard(), svg_spark_or_badge: '' }).ok, false);
+  assert.equal(validateCard({ ...validCard(), card_visual_theme: 'neon' }).ok, false);
+  assert.equal(validateCard({ ...validCard(), points: ['same point', 'same point', 'third'] }).ok, false);
+});
+
+test('validateArticle enforces the full article contract and bans raw model SVG', () => {
+  const a = baseArticle();
+  const ctx = { category: 'politics', ymyl: 'none', word_range: [100, 2000] };
+  assert.equal(validateArticle(a, ctx).ok, true, validateArticle(a, ctx).errors.join('; '));
+  const noDiagram = { ...a }; delete noDiagram.diagram;
+  assert.match(validateArticle(noDiagram, ctx).errors.join('; '), /missing field: diagram/);
+  const legacy = { ...a, svg_diagram_html: '<svg><text>x</text></svg>' };
+  assert.match(validateArticle(legacy, ctx).errors.join('; '), /svg_diagram_html is banned/);
+  const badBits = { ...a, upsc_bits: a.upsc_bits.slice(0, 4) };
+  assert.match(validateArticle(badBits, ctx).errors.join('; '), /upsc_bits must be exactly 5/);
+  assert.match(validateArticle({ ...a, key_takeaways: [wordsN(25, 'long'), wordsN(10, 'ok'), wordsN(10, 'ok')] }, ctx).errors.join('; '), /takeaway 1 >= 25 words/);
+  assert.equal(articleWordCount(a) > 0, true);
+  assert.deepEqual(wordRangeFor('entertainment'), [400, 600]);
+  assert.deepEqual(wordRangeFor('does-not-exist'), [750, 950]);
+});
+
+test('renderDiagram outputs deterministic chart/diagram markup with no model SVG for non-chart types', () => {
+  const bars = renderDiagram({ type: 'bars', title: 'Budget', series: [{ label: '2024', value: 10 }, { label: '2025', value: 14 }] });
+  assert.match(bars, /sh-viz-bars/);
+  assert.match(bars, /<svg /);
+  const flow = renderDiagram({ type: 'flow', title: 'Steps', steps: [{ label: 'A', detail: 'First' }, { label: 'B' }, { label: 'C' }] });
+  assert.match(flow, /class="sh-diag-steps"/);
+  assert.equal(/<svg/.test(flow), false);
+  const cmp = renderDiagram({ type: 'compare', title: 'Compare', items: [{ label: 'Old', value: '30', note: 'days' }, { label: 'New', value: '7' }] });
+  assert.match(cmp, /sh-diag-compare/);
+  assert.equal(renderDiagram({ type: 'nope', title: 'x' }), '');
+});
+
+test('renderVisuals filters invalid values and renders chart figure', () => {
+  const html = renderVisuals([{ type: 'bars', title: 'T', series: [{ label: 'A', value: 2 }, { label: 'B', value: 0 }, { label: 'C', value: 4 }] }]);
+  assert.match(html, /sh-viz-bars/);
+  assert.equal((html.match(/class="sh-viz-bar"/g) || []).length, 2);
+  assert.equal(renderVisuals([{ type: 'bars', title: 'T', series: [] }]), '');
+});
+
+test('legacy SVG migrates via deterministic text extraction only', () => {
+  const svg = '<svg viewBox="0 0 600 300"><title>Timeline of the bill</title><text x="10" y="20">Introduced</text><text x="10" y="60">Passed</text><text x="10" y="100">Notified</text><rect fill="#ff00ff"/></svg>';
+  const spec = diagramFromLegacySvg(svg);
+  assert.deepEqual(spec, { type: 'flow', title: 'Timeline of the bill', steps: [{ label: 'Introduced' }, { label: 'Passed' }, { label: 'Notified' }] });
+  assert.equal(/svg|rect|path/i.test(JSON.stringify(spec)), false);
+  assert.equal(diagramFromLegacySvg('<svg><text>only</text></svg>'), null);
+  assert.equal(diagramFromLegacySvg(''), null);
+});
+
+test('renderUpscBits uses a dynamic count and renderArticleHtml uses the new template contract', () => {
+  const bits = baseArticle().upsc_bits;
+  assert.match(renderUpscBits(bits), /5 exam-ready ideas/);
+  assert.match(renderUpscBits(bits.slice(0, 1)), /1 exam-ready idea /);
+  assert.equal(renderUpscBits([]), '');
+  assert.match(renderUpscBits(bits), /Prelims angle:/);
+  const a = baseArticle({ category_slug: 'politics', category_label: 'Politics', slug: 'test-scheme-expands-cover', _related: [{ link: 'https://saralhelp.com/x/', title: 'Other story', cat: 'Politics', dateHuman: '20 Dec 2026', iso: '2026-12-20T10:00:00.000Z', ex: 'Short summary' }] });
+  const html = renderArticleHtml(a);
+  assert.equal(/\{\{[A-Z0-9_]+\}\}/.test(html), false);
+  assert.match(html, /data-desk="civic"/);
+  assert.match(html, /<nav class="sha-toc"/);
+  assert.match(html, /class="sha-duo"/);
+  assert.match(html, /id="sha-rel-h">Related News</);
+  assert.match(html, /class="sha-card sha-impact"/);
+  assert.match(html, /class="sh-diag-steps"|sh-diag-steps/);
+  assert.equal(html.includes('sha-cta'), false); // no linked tool slug => no dead link
+  // Opinion gets a distinct notice + argument label; entertainment drops UPSC bits.
+  const op = renderArticleHtml({ ...a, category_slug: 'opinion', category_label: 'Opinion & Editorial' });
+  assert.match(op, /data-desk="opinion"/);
+  assert.match(op, /Analysis &amp; opinion\. Not a verified news report\./);
+  assert.match(op, /id="sha-answer-h">The argument</);
+  assert.equal(OPINION_CATS.has('opinion'), true);
+  const ent = renderArticleHtml({ ...a, category_slug: 'entertainment', category_label: 'Celebrity & Entertainment' });
+  assert.equal(/sh-upsc-widget/.test(ent), false);
+  // Legacy SVG is migrated at render time.
+  const legacy = { ...a }; delete legacy.diagram; legacy.svg_diagram_html = '<svg><title>Stages</title><text>One</text><text>Two</text></svg>';
+  assert.match(renderArticleHtml(legacy), /sh-diag-steps/);
+  assert.equal(deskFor('stock-market'), 'market');
+});

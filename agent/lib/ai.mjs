@@ -23,16 +23,19 @@ export function parseJsonLoose(text) {
   throw new Error('model JSON truncated/unbalanced: ' + t.slice(0, 160));
 }
 
-export async function chatJson({ models, system, user, temperature = 0.2, max_tokens = 3500, timeoutMs = 90000, validate = null }) {
+export async function chatJson({ models, system, user, temperature = 0.2, max_tokens = 3500, timeoutMs = 90000, totalTimeoutMs, validate = null }) {
   const chain = (Array.isArray(models) ? models : [models]).filter(Boolean);
+  const deadline = Date.now() + (totalTimeoutMs || timeoutMs * 2);
   let lastErr;
   for (const model of chain) {
+    const remain = deadline - Date.now();
+    if (remain < 500) break;
     let messages = [{ role: 'system', content: system }, { role: 'user', content: user }];
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
         // Reasoning models burn max_tokens on hidden chain-of-thought (finish=length, no JSON).
         // JSON pipeline calls run with thinking disabled: content-only output, well inside timeouts.
-        const text = await nimChat(model, messages, { temperature, max_tokens, timeoutMs, chat_template_kwargs: { thinking: false } });
+        const text = await nimChat(model, messages, { temperature, max_tokens, timeoutMs: Math.max(1000, Math.min(timeoutMs, deadline - Date.now())), chat_template_kwargs: { thinking: false } });
         const json = parseJsonLoose(text);
         if (validate) { const v = validate(json); if (v !== true) throw new Error('schema: ' + v); }
         return { json, model, raw: text };

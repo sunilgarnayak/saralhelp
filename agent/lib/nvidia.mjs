@@ -74,12 +74,16 @@ async function call(path, body, { timeoutMs = 90000, keys = nimKeys() } = {}) {
   let lastErr;
   // Rotate across the whole pool: some keys lack entitlement for some models (fast 403),
   // so auth failures must fall through to the next key instead of aborting the task.
+  // Wall-clock budget: one slow/hung key must not multiply the timeout by the pool size.
   const maxAttempts = Math.min(keys.length, 6);
+  const deadline = Date.now() + timeoutMs;
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    const remain = deadline - Date.now();
+    if (remain < 250) { lastErr = lastErr || new Error(`NIM ${path} timed out after ${timeoutMs}ms`); break; }
     const pool = pickKeys(keys);
     const key = pool[rr++ % pool.length];
     const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), timeoutMs);
+    const timer = setTimeout(() => ctl.abort(), remain);
     try {
       const r = await fetch(`${NIM_BASE}${path}`, {
         method: 'POST',

@@ -7,7 +7,7 @@ import { REPO_ROOT } from '../lib/env.mjs';
 import { loadConfig } from '../lib/config.mjs';
 import { readState, writeState, istNow } from '../lib/state.mjs';
 import { wpConfig, wpAuthHeader, uploadWpMedia, setFeaturedMedia } from './wp-media.mjs';
-import { validateArticle } from '../validate/validate.mjs';
+import { validateArticle, validateCard } from '../validate/validate.mjs';
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const strip = (s) => String(s ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -73,9 +73,10 @@ export function renderUpscBits(bits) {
 ${mcqHtml(b.mcqs)}
 ${mainsHtml(b.mains)}
 </div>`).join('\n');
+  const count = bits.length;
   return `<aside class="sh-upsc-widget" aria-label="UPSC BITS">
 <h2 class="sh-upsc-title">UPSC BITS</h2>
-<p class="sh-upsc-sub">Five exam-ready ideas from this story. Tap one to revise it.</p>
+<p class="sh-upsc-sub">${count} exam-ready idea${count === 1 ? '' : 's'} from this story. Tap one to revise it.</p>
 <ol class="sh-upsc-list">
 ${buttons}
 </ol>
@@ -91,7 +92,7 @@ export function renderVisuals(visuals) {
   const fig = (inner, legend, v, i) => `<figure class="sh-viz sh-viz-${esc(v.type)}" data-vc="${i % 6}" style="--shv-n:${seriesCount}">${inner}${legend ? `<figcaption class="sh-viz-cap"><span class="sh-viz-title">${esc(v.title)}</span><ul class="sh-viz-legend">${legend}</ul></figcaption>` : ''}</figure>`;
   const fmt = (v, unit) => `${v}${unit ? ' ' + unit : ''}`;
   return visuals.slice(0, 2).map((v, i) => {
-    const items = (v.series || []).filter((s) => Number.isFinite(+s.value) && +s.value > 0).slice(0, 5);
+    const items = (v.type === 'gauge' ? (v.series || []).filter((s) => Number.isFinite(+s.value)) : (v.series || []).filter((s) => Number.isFinite(+s.value) && +s.value > 0)).slice(0, 5);
     if (!items.length) return '';
     const vals = items.map((s) => +s.value);
     const legend = items.map((s, j) => `<li data-vl="${j}"><i></i>${esc(s.label)} <b>${fmt(+s.value, v.unit)}</b></li>`).join('');
@@ -144,10 +145,70 @@ export function splitLeadSpan(text) {
   return esc(s);
 }
 
+// Deterministic inline article diagram from the structured spec (no model SVG). Chart specs
+// reuse the Fluent Glass chart component (renderVisuals); timeline/flow/compare render as
+// semantic, theme-token-driven HTML so labels stay readable in light and dark modes.
+export function renderDiagram(d) {
+  if (!d || typeof d !== 'object' || !d.title) return '';
+  const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  if (['bars', 'donut', 'gauge', 'sparkline'].includes(d.type)) {
+    return renderVisuals([{ ...d, type: d.type }]);
+  }
+  const cap = `<figcaption class="sh-viz-cap"><span class="sh-viz-title">${esc(d.title)}</span></figcaption>`;
+  if (d.type === 'timeline' || d.type === 'flow') {
+    const steps = (Array.isArray(d.steps) ? d.steps : []).map((s, j) => {
+      const detail = s.detail ? `<span class="sh-diag-detail">${esc(s.detail)}</span>` : '';
+      return `<li class="sh-diag-step"><span class="sh-diag-num" aria-hidden="true">${j + 1}</span><span class="sh-diag-body"><strong class="sh-diag-label">${esc(s.label)}</strong>${detail}</span></li>`;
+    }).join('');
+    if (!steps) return '';
+    return `<figure class="sh-viz sh-viz-diagram sh-viz-${esc(d.type)}" data-diagram="${esc(d.type)}"><ol class="sh-diag-steps">${steps}</ol>${cap}</figure>`;
+  }
+  if (d.type === 'compare') {
+    const items = (Array.isArray(d.items) ? d.items : []).map((it) => {
+      const note = it.note ? `<span class="sh-diag-detail">${esc(it.note)}</span>` : '';
+      return `<li class="sh-diag-item"><span class="sh-diag-label">${esc(it.label)}</span><strong class="sh-diag-value">${esc(it.value)}</strong>${note}</li>`;
+    }).join('');
+    if (!items) return '';
+    return `<figure class="sh-viz sh-viz-diagram sh-viz-compare" data-diagram="compare"><ul class="sh-diag-compare">${items}</ul>${cap}</figure>`;
+  }
+  return '';
+}
+
+// Migration helper for legacy posts that stored a raw model SVG: extract only its visible
+// title/labels into a structured flow/timeline spec (never reuse any model geometry/colour).
+export function diagramFromLegacySvg(svg) {
+  const s = String(svg || '');
+  if (!s) return null;
+  const dec = (x) => String(x || '').replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/\s+/g, ' ').trim();
+  const title = dec((s.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '').slice(0, 48);
+  if (!title) return null;
+  const labels = [...s.matchAll(/<text[^>]*>([\s\S]*?)<\/text>/gi)].map((m) => dec(m[1]).replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 5);
+  const uniq = [...new Set(labels)];
+  if (uniq.length < 2) return null;
+  const steps = uniq.map((label) => ({ label: label.slice(0, 32) }));
+  return { type: uniq.length >= 3 ? 'flow' : 'timeline', title, steps };
+}
+
+// Category -> presentation desk (CSS data-desk accent + opinion treatment + UPSC relevance).
+const DESK_BY_CAT = {
+  politics: 'civic', 'india-civic': 'civic', 'top-stories': 'civic', 'geopolitics-conflict': 'civic', international: 'civic', 'us-americas': 'civic', 'asia-neighbourhood': 'civic', 'tech-cyber': 'civic', 'tech-ai': 'civic',
+  economy: 'market', 'stock-market': 'market', 'company-news': 'market', 'mf-insurance': 'market', 'global-economy-markets': 'market',
+  'schemes-policy': 'schemes', 'finance-tax': 'schemes',
+  'education-jobs': 'education',
+  entertainment: 'entertainment', 'culture-entertainment': 'entertainment', 'horoscope-panchang': 'entertainment',
+  sports: 'sports', 'global-sports': 'sports',
+  'travel-weather': 'climate', 'climate-science': 'climate',
+  opinion: 'opinion', 'opinion-explainers': 'opinion',
+};
+export const OPINION_CATS = new Set(['opinion', 'opinion-explainers']);
+const NO_UPSC_CATS = new Set(['entertainment', 'culture-entertainment', 'horoscope-panchang', 'sports', 'global-sports']);
+export const deskFor = (slug) => DESK_BY_CAT[slug] || 'civic';
+
 export function renderArticleHtml(d) {
   let tpl = readFileSync(join(REPO_ROOT, 'wp', 'article-template.html'), 'utf8');
   const cat = loadConfig('categories').categories.find((c) => c.slug === d.category_slug) || {};
   const categoryLabel = esc(d.category_label || cat.label || 'News');
+  const isOpinion = OPINION_CATS.has(d.category_slug);
   const faqHtml = (d.faqs || []).map((f) => `<details class="sh-faq-item"><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('\n');
   const sec = d.body_sections || [];
   // Drafts written before the disclaimer-dedupe fix may carry the YMYL sentence as a body
@@ -156,16 +217,17 @@ export function renderArticleHtml(d) {
   const clean = (p) => !disc0 || !String(p || '').includes(disc0);
   const s2 = sec[0] || { heading: '', paragraphs: [] }, s3 = sec[1] || { heading: '', paragraphs: [] };
   const d2 = d.direct_answer || '';
-  // D "Fluent Cards" template: the article embeds the hero itself; the article-skin mu-plugin adds
-  // body class sh-art-v2 on posts carrying sh-article-art, which hides the theme's own title and
-  // featured-image blocks (no double hero). Attribution stays in the footer credit line.
+  // The article embeds the hero itself; the article-skin mu-plugin adds body class sh-art-v2
+  // on posts carrying sh-article-art, which hides the theme's own title/featured-image blocks.
   const hero = d.hero_image && d.hero_image.url_hero
     ? `<figure class="sha-hero"><img src="${esc(d.hero_image.url_hero)}" alt="${esc(d.hero_image.alt || d.title)}" width="${esc(d.hero_image.width || 1280)}" height="${esc(d.hero_image.height || 720)}" decoding="async" fetchpriority="high"></figure>`
     : '';
+  const extraSections = sec.slice(2).filter((s) => s.heading);
   const tocEntries = [
     ['sha-take-h', 'Key takeaways'],
     ...(s2.heading ? [['sha-s2', s2.heading]] : []),
     ...(s3.heading ? [['sha-s3', s3.heading]] : []),
+    ...extraSections.map((s, j) => [`sha-s${j + 4}`, s.heading]),
     ...((Array.isArray(d.faqs) && d.faqs.length) ? [['sha-faq-h', 'Frequently Asked Questions']] : []),
   ];
   const tocHtml = tocEntries.length > 1 ? `<nav class="sha-toc" aria-labelledby="sha-toc-h">
@@ -173,21 +235,26 @@ export function renderArticleHtml(d) {
   <div class="sha-toc__bar" aria-hidden="true"><span class="sha-toc__fill"></span></div>
   <ol class="sha-toc__list">${tocEntries.map(([id, label]) => `<li><a class="sha-toc__link" href="#${id}">${esc(label)}</a></li>`).join('')}</ol>
 </nav>` : '';
+  const takeawaysHtml = (d.key_takeaways || []).map((t) => `<li><span>${esc(t)}</span></li>`).join('');
   const related = Array.isArray(d._related) ? d._related : [];
   // Single line: wpautop turns newlines inside the card markup into <br> (huge flex gaps).
-  const relatedHtml = related.length ? `<section class="sha-rel" aria-labelledby="sha-rel-h"><h2 class="sha-rel__h" id="sha-rel-h">Related posts</h2><div class="sha-rel__list">${related.map((r) => `<article class="sha-rel-card"><a class="sha-rel-card__link" href="${esc(r.link)}">${r.img ? `<img class="sha-rel-card__img" src="${esc(r.img)}" alt="" width="768" height="480" loading="lazy" decoding="async">` : ''}<span class="sha-rel-card__body"><span class="sha-rel-card__top"><span class="sha-rel-card__cat">${esc(r.cat || 'News')}</span><span class="sha-rel-card__sep" aria-hidden="true">&middot;</span><time class="sha-rel-card__date" datetime="${esc(r.iso || '')}">${esc(r.dateHuman || '')}</time></span><span class="sha-rel-card__title">${esc(r.title || '')}</span>${r.ex ? `<span class="sha-rel-card__ex">${esc(r.ex)}</span>` : ''}</span></a></article>`).join('')}</div></section>` : '';
-  const extraHtml = sec.slice(2).filter((s) => s.heading).map((s) => `<section class="sha-card sha-sec"><h2>${esc(s.heading)}</h2>\n${(s.paragraphs || []).filter(clean).map((p) => `<p>${esc(p)}</p>`).join('\n')}</section>`).join('\n');
+  const relatedHtml = related.length ? `<section class="sha-rel" aria-labelledby="sha-rel-h"><h2 class="sha-rel__h" id="sha-rel-h">Related News</h2><div class="sha-rel__list">${related.map((r) => `<article class="sha-rel-card"><a class="sha-rel-card__link" href="${esc(r.link)}">${r.img ? `<img class="sha-rel-card__img" src="${esc(r.img)}" alt="" width="768" height="480" loading="lazy" decoding="async">` : ''}<span class="sha-rel-card__body"><span class="sha-rel-card__top"><span class="sha-rel-card__cat">${esc(r.cat || 'News')}</span><span class="sha-rel-card__sep" aria-hidden="true">&middot;</span><time class="sha-rel-card__date" datetime="${esc(r.iso || '')}">${esc(r.dateHuman || '')}</time></span><span class="sha-rel-card__title">${esc(r.title || '')}</span>${r.ex ? `<span class="sha-rel-card__ex">${esc(r.ex)}</span>` : ''}</span></a></article>`).join('')}</div></section>` : '';
+  const extraHtml = extraSections.map((s, j) => `<section class="sha-card sha-sec"><h2 id="sha-s${j + 4}">${esc(s.heading)}</h2>\n${(s.paragraphs || []).filter(clean).map((p) => `<p>${esc(p)}</p>`).join('\n')}</section>`).join('\n');
+  const diagramSpec = d.diagram || diagramFromLegacySvg(d.svg_diagram_html);
+  const diagramHtml = renderDiagram(diagramSpec);
+  const upscHtml = d.category_slug && NO_UPSC_CATS.has(d.category_slug) ? '' : renderUpscBits(d.upsc_bits || []);
+  const toolUrl = String(d.linked_tool_slug || '').trim();
+  const ctaHtml = /^(\/|https?:\/\/)/.test(toolUrl) && d.linked_tool_label ? `<a class="sha-cta" href="${esc(toolUrl)}">${esc(d.linked_tool_label)}</a>` : '';
+  const impactHtml = d.citizen_impact ? `<section class="sha-card sha-impact" aria-labelledby="sha-impact-h"><h2 class="sha-card__label" id="sha-impact-h">What this means for you</h2><p>${esc(d.citizen_impact)}</p>${ctaHtml}</section>` : '';
+  const opinionNotice = isOpinion ? '<span class="sha-notice">Analysis &amp; opinion. Not a verified news report.</span>' : '';
   const map = {
-    CATEGORY_SLUG: esc(d.category_slug), CLUSTER_ID: esc(d.cluster_id), CATEGORY_LABEL: categoryLabel, PUBLISHED_IST: esc(d.publish_date_ist || istNow()), PUBLISHED_ISO: esc(d.publish_date_ist || istNow()), PUBLISHED_HUMAN: humanIst(d.publish_date_ist || istNow()),
-    POST_TITLE: esc(d.title), DESK_BYLINE: 'SaralHelp News Bureau', UPDATED_HTML: d.updated_line ? `<p class="sha-updated">${esc(d.updated_line)}</p>` : '',
-    HERO_HTML: hero, TOC_HTML: tocHtml, RELATED_HTML: relatedHtml, EXTRA_SECTIONS_HTML: extraHtml,
-    UPSC_BITS_HTML: renderUpscBits(d.upsc_bits || []),
+    CATEGORY_SLUG: esc(d.category_slug), CLUSTER_ID: esc(d.cluster_id), CATEGORY_LABEL: categoryLabel, DESK_KEY: deskFor(d.category_slug), PUBLISHED_ISO: esc(d.publish_date_ist || istNow()), PUBLISHED_HUMAN: humanIst(d.publish_date_ist || istNow()),
+    POST_TITLE: esc(d.title), DESK_BYLINE: 'SaralHelp News Bureau', UPDATED_HTML: d.updated_line ? `<p class="sha-updated">${esc(d.updated_line)}</p>` : '', OPINION_NOTICE_HTML: opinionNotice,
+    HERO_HTML: hero, TOC_HTML: tocHtml, TAKEAWAYS_HTML: takeawaysHtml, RELATED_HTML: relatedHtml, EXTRA_SECTIONS_HTML: extraHtml, UPSC_BITS_HTML: upscHtml, IMPACT_HTML: impactHtml,
+    ANSWER_LABEL: isOpinion ? 'The argument' : 'The short answer',
     DIRECT_ANSWER_45_TO_60_WORDS: splitLeadSpan(d2),
-    TAKEAWAY_1: esc((d.key_takeaways || [])[0] || ''), TAKEAWAY_2: esc((d.key_takeaways || [])[1] || ''), TAKEAWAY_3: esc((d.key_takeaways || [])[2] || ''),
     SECTION_2_HEADING: esc(s2.heading), SECTION_2_PROSE: (s2.paragraphs || []).filter(clean).map((p) => `<p>${esc(p)}</p>`).join('\n'),
-    COMPARISON_TABLE_HTML: d.table_html ? '<div class="sh-table-wrap">' + d.table_html + '</div>' : '', VISUALS_HTML: renderVisuals(d.visuals), SECTION_3_HEADING: esc(s3.heading), SECTION_3_PROSE: (s3.paragraphs || []).filter(clean).map((p) => `<p>${esc(p)}</p>`).join('\n'),
-    INLINE_SVG_DIAGRAM: d.svg_diagram_html || '', CITIZEN_IMPACT_COPY: esc(d.citizen_impact || ''),
-    LINKED_TOOL_URL: esc(d.linked_tool_slug || ''), LINKED_TOOL_LABEL: esc(d.linked_tool_label || ''),
+    COMPARISON_TABLE_HTML: d.table_html ? '<div class="sh-table-wrap">' + d.table_html + '</div>' : '', VISUALS_HTML: renderVisuals(d.visuals), SECTION_3_HEADING: esc(s3.heading), SECTION_3_PROSE: (s3.paragraphs || []).filter(clean).map((p) => `<p>${esc(p)}</p>`).join('\n'), DIAGRAM_HTML: diagramHtml,
     FAQ_ITEMS_HTML: faqHtml, JSON_LD_SCHEMA: buildJsonLd(d),
   };
   for (const [k, v] of Object.entries(map)) tpl = tpl.replaceAll(`{{${k}}}`, v);
@@ -258,10 +325,21 @@ export async function publishDraft(draftPath, opts = {}) {
   // Never publish card-only briefs or incomplete template drafts (owner directive 2026-12-20).
   if (d.publish_mode === 'card_only') return { ok: true, skipped: 'card_only-brief', slug: d.slug };
   const catCfg = loadConfig('categories').categories.find((c) => c.slug === d.category_slug) || {};
+  // Legacy drafts stored an ad-hoc model SVG; migrate its visible text into a structured diagram
+  // spec before the validation gate (never carry model geometry forward).
+  if (!d.diagram && d.svg_diagram_html) {
+    const migrated = diagramFromLegacySvg(d.svg_diagram_html);
+    if (migrated) { d.diagram = migrated; delete d.svg_diagram_html; }
+  }
   const gate = validateArticle(d, { category: d.category_slug, ymyl: d.ymyl, word_range: catCfg.word_range });
   if (!gate.ok) {
     console.error('SKIP incomplete article', d.slug, gate.errors.slice(0, 4).join('; '));
     return { ok: true, skipped: 'incomplete-article', slug: d.slug, errors: gate.errors.slice(0, 6) };
+  }
+  const cardGate = d.card ? validateCard(d.card, { category: d.category_slug }) : { ok: false, errors: ['card missing'] };
+  if (!cardGate.ok) {
+    console.error('SKIP incomplete card', d.slug, cardGate.errors.slice(0, 4).join('; '));
+    return { ok: true, skipped: 'incomplete-card', slug: d.slug, errors: cardGate.errors.slice(0, 6) };
   }
   const imgPath = draftPath.replace(/\.json$/i, '.image.json');
   if (existsSync(imgPath)) { try { const img = JSON.parse(readFileSync(imgPath, 'utf8')); if (img.hero_image) d.hero_image = img.hero_image; } catch {} }

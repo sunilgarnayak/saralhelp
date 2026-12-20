@@ -14,11 +14,93 @@ export const words = (s) => stripHtml(String(s || '')).trim().split(/\s+/).filte
 export function stripHtml(s) { return String(s || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(); }
 const count = (s, re) => (String(s || '').match(re) || []).length;
 
+export const DIAGRAM_TYPES = new Set(['bars', 'donut', 'gauge', 'sparkline', 'timeline', 'flow', 'compare']);
+
+// Structured diagram/chart spec (rendered deterministically by publish.mjs). Plain text only:
+// models never write SVG/HTML, so colours and labels stay theme-safe in light and dark modes.
+export function validateDiagram(d, label = 'diagram') {
+  const errors = [];
+  const at = label;
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return [`${at} must be an object`];
+  if (!DIAGRAM_TYPES.has(d.type)) errors.push(`${at} type invalid (use ${[...DIAGRAM_TYPES].join('|')})`);
+  if (typeof d.title !== 'string' || !d.title.trim() || d.title.length > 48) errors.push(`${at} title missing/>48`);
+  const hasMarkup = (s) => /[<>]/.test(String(s || ''));
+  if (hasMarkup(d.title)) errors.push(`${at} title must be plain text (no HTML/SVG)`);
+  if (d.unit !== undefined && (typeof d.unit !== 'string' || d.unit.length > 8)) errors.push(`${at} unit >8`);
+  const textFields = [];
+  if (['bars', 'donut', 'gauge', 'sparkline'].includes(d.type)) {
+    const series = d.series;
+    const gauge = d.type === 'gauge';
+    if (!Array.isArray(series) || (gauge ? series.length !== 1 : series.length < 2 || series.length > 5)) {
+      errors.push(gauge ? `${at} gauge needs exactly 1 series item` : `${at} series must be 2-5`);
+    } else {
+      series.forEach((s, j) => {
+        const st = `${at} series ${j + 1}`;
+        if (!s || typeof s !== 'object') { errors.push(st + ' invalid'); return; }
+        if (typeof s.label !== 'string' || !s.label.trim() || s.label.length > 24) errors.push(st + ' label missing/>24');
+        else { textFields.push(s.label); if (hasMarkup(s.label)) errors.push(st + ' label must be plain text'); }
+        const v = +s.value;
+        if (!Number.isFinite(v) || (gauge ? (v < 0 || v > 100) : v <= 0)) errors.push(gauge ? st + ' value must be 0-100' : st + ' value must be positive number');
+      });
+      if (d.type === 'donut') {
+        const sum = series.reduce((x, s) => x + (+s.value || 0), 0);
+        if (Math.abs(sum - 100) > 0.5) errors.push(`${at} donut values must sum to 100 (got ${sum.toFixed(1)})`);
+      }
+    }
+  } else if (d.type === 'timeline' || d.type === 'flow') {
+    const steps = d.steps;
+    const min = d.type === 'flow' ? 3 : 2;
+    if (!Array.isArray(steps) || steps.length < min || steps.length > 5) errors.push(`${at} ${d.type} needs ${d.type === 'flow' ? '3-5' : '2-5'} steps`);
+    else steps.forEach((s, j) => {
+      const st = `${at} step ${j + 1}`;
+      if (!s || typeof s !== 'object') { errors.push(st + ' invalid'); return; }
+      if (typeof s.label !== 'string' || !s.label.trim() || s.label.length > 32) errors.push(st + ' label missing/>32');
+      else { textFields.push(s.label); if (hasMarkup(s.label)) errors.push(st + ' label must be plain text'); }
+      if (s.detail !== undefined) {
+        if (typeof s.detail !== 'string' || s.detail.length > 72) errors.push(st + ' detail >72');
+        else { textFields.push(s.detail); if (hasMarkup(s.detail)) errors.push(st + ' detail must be plain text'); }
+      }
+    });
+  } else if (d.type === 'compare') {
+    const items = d.items;
+    if (!Array.isArray(items) || items.length < 2 || items.length > 4) errors.push(`${at} compare needs 2-4 items`);
+    else items.forEach((it, j) => {
+      const st = `${at} item ${j + 1}`;
+      if (!it || typeof it !== 'object') { errors.push(st + ' invalid'); return; }
+      if (typeof it.label !== 'string' || !it.label.trim() || it.label.length > 36) errors.push(st + ' label missing/>36');
+      else { textFields.push(it.label); if (hasMarkup(it.label)) errors.push(st + ' label must be plain text'); }
+      if (typeof it.value !== 'string' || !it.value.trim() || it.value.length > 28) errors.push(st + ' value missing/>28');
+      else { textFields.push(it.value); if (hasMarkup(it.value)) errors.push(st + ' value must be plain text'); }
+      if (it.note !== undefined) {
+        if (typeof it.note !== 'string' || it.note.length > 60) errors.push(st + ' note >60');
+        else { textFields.push(it.note); if (hasMarkup(it.note)) errors.push(st + ' note must be plain text'); }
+      }
+    });
+  }
+  if (textFields.some(hasMarkup)) { /* already reported per field */ }
+  return errors;
+}
+
+export function wordRangeFor(category) {
+  const c = loadConfig('categories').categories.find((x) => x.slug === category);
+  return Array.isArray(c?.word_range) && c.word_range.length === 2 ? c.word_range : [750, 950];
+}
+
+// Single source of truth for the article length contract (prompt-c, repair and validator all use this).
+export function articleWordCount(a) {
+  return words(a.title) + words(a.direct_answer)
+    + (a.key_takeaways || []).reduce((x, t) => x + words(t), 0)
+    + (a.body_sections || []).reduce((x, s) => x + words(s.heading) + (s.paragraphs || []).reduce((y, p) => y + words(p), 0), 0)
+    + (a.faqs || []).reduce((x, f) => x + words(f.q) + words(f.a), 0);
+}
+
 export function validateArticle(a, ctx = {}) {
   const errors = [];
   const rules = loadConfig('slop-rules');
-  const req = ['title', 'slug', 'meta_description', 'primary_keyword', 'secondary_keywords', 'direct_answer', 'key_takeaways', 'body_sections', 'table_html', 'svg_diagram_html', 'citizen_impact', 'linked_tool_label', 'faqs', 'what_is_unconfirmed', 'tags', 'image_subjects', 'image_keywords', 'image_sensitive', 'image_alt_hint'];
+  const req = ['title', 'slug', 'meta_description', 'primary_keyword', 'secondary_keywords', 'direct_answer', 'key_takeaways', 'body_sections', 'table_html', 'diagram', 'citizen_impact', 'linked_tool_label', 'faqs', 'what_is_unconfirmed', 'tags', 'image_subjects', 'image_keywords', 'image_sensitive', 'image_alt_hint'];
   for (const k of req) if (a[k] === undefined || a[k] === null || a[k] === '') errors.push(`missing field: ${k}`);
+  if (a.svg_diagram_html) errors.push('svg_diagram_html is banned; use the structured diagram spec');
+  if (a.diagram !== undefined && a.diagram !== null) errors.push(...validateDiagram(a.diagram, 'diagram'));
   if ((a.title || '').length > 65) errors.push('title > 65 chars');
   if ((a.meta_description || '').length > 155) errors.push('meta_description > 155 chars');
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(a.slug || '') || (a.slug || '').length > 70) errors.push('bad slug');
@@ -27,8 +109,8 @@ export function validateArticle(a, ctx = {}) {
   if (!Array.isArray(a.key_takeaways) || a.key_takeaways.length < 3 || a.key_takeaways.length > 4) errors.push('key_takeaways must be 3-4');
   else a.key_takeaways.forEach((t, i) => { if (words(t) >= 25) errors.push(`takeaway ${i + 1} >= 25 words`); });
   if (!Array.isArray(a.body_sections) || a.body_sections.length < 2 || a.body_sections.length > 3) errors.push('body_sections must be 2-3');
-  const totalWords = words(a.title + ' ' + a.direct_answer + ' ' + (a.key_takeaways || []).join(' ') + ' ' + (a.body_sections || []).map((s) => s.heading + ' ' + (s.paragraphs || []).join(' ')).join(' ') + ' ' + (a.faqs || []).map((f) => f.q + ' ' + f.a).join(' '));
-  const range = ctx.word_range || (ctx.category === 'entertainment' ? [400, 600] : [750, 950]);
+  const totalWords = articleWordCount(a);
+  const range = ctx.word_range || wordRangeFor(ctx.category);
   if (totalWords < range[0] || totalWords > range[1]) errors.push(`article word count ${totalWords} not in ${range[0]}-${range[1]}`);
   for (const [i, s] of (a.body_sections || []).entries()) {
     if (!s.heading || !Array.isArray(s.paragraphs) || s.paragraphs.length < 2) errors.push(`section ${i + 1} invalid`);
@@ -72,6 +154,8 @@ export function validateArticle(a, ctx = {}) {
       const ew = words(b.explain);
       if (ew < 100 || ew > 220) errors.push(`${at} explain words ${ew} not in 100-220`);
       if (!/Prelims angle:/i.test(b.explain || '') || !/Mains angle:/i.test(b.explain || '')) errors.push(at + ' explain needs Prelims/Mains angle lines');
+      if (!/source_anchor:/i.test(b.explain || '')) errors.push(at + ' explain needs source_anchor:');
+      if (!/static:/i.test(b.explain || '')) errors.push(at + ' explain needs static:');
       if (!Array.isArray(b.mcqs) || b.mcqs.length !== 2) errors.push(at + ' mcqs must be exactly 2');
       else b.mcqs.forEach((q, j) => {
         const qt = `${at} mcq ${j + 1}`;
@@ -82,7 +166,7 @@ export function validateArticle(a, ctx = {}) {
         if (words(q.explanation) < 15) errors.push(qt + ' explanation <15 words');
       });
       const m = b.mains || {}, g = m.guideline || {};
-      if (!m.question || m.question.length > 220) errors.push(at + ' mains question missing/>220');
+      if (!m.question || m.question.length > 220 || words(m.question) > 35) errors.push(at + ' mains question missing/>35 words or >220 chars');
       for (const k of ['demand', 'word_limit', 'intro', 'value_addition', 'conclusion', 'pitfall']) if (!g[k]) errors.push(at + ' guideline missing ' + k);
       if (!Array.isArray(g.body_skeleton) || g.body_skeleton.length < 3 || g.body_skeleton.length > 7) errors.push(at + ' body_skeleton must be 3-7');
     });
@@ -91,17 +175,14 @@ export function validateArticle(a, ctx = {}) {
   // disclaimers for YMYL
   if (ctx.ymyl && ctx.ymyl !== 'none' && DISCLAIMERS[ctx.ymyl] && !JSON.stringify(a).includes(DISCLAIMERS[ctx.ymyl].slice(0, 40))) errors.push(`missing ${ctx.ymyl} disclaimer`);
 
-  // table + svg standards
+  // table standard (diagrams come from the structured spec, never model-written SVG)
   const table = String(a.table_html || '');
   if (!/<table[^>]*class=["'][^"']*sh-table/i.test(table)) errors.push('table missing class sh-table');
   if (!/<caption[\s>]/i.test(table)) errors.push('table missing caption');
   if (!/<thead[\s>]/i.test(table) || !/<th[^>]*scope=["']col["']/i.test(table)) errors.push('table missing thead/scope=col');
-  const svg = String(a.svg_diagram_html || '');
-  for (const t of ['viewBox="0 0 720 230"', 'role="img"', 'aria-label', '<title', '<desc']) if (!svg.includes(t)) errors.push('svg missing ' + t);
-  for (const bad of ['<script', '<foreignObject', 'href="http', ' onload=', ' onerror=']) if (svg.toLowerCase().includes(bad.toLowerCase())) errors.push('svg forbidden ' + bad);
 
   // HTML sanitisation (allowlist + anti-slop scan)
-  const htmlAll = [a.table_html, a.svg_diagram_html, ...(a.body_sections || []).flatMap((s) => s.paragraphs || []), ...(a.faqs || []).map((f) => f.a)].join('\n');
+  const htmlAll = [a.table_html, ...(a.body_sections || []).flatMap((s) => s.paragraphs || []), ...(a.faqs || []).map((f) => f.a)].join('\n');
   const tags = [...htmlAll.matchAll(/<\/?([a-zA-Z0-9-]+)/g)].map((m) => m[1].toLowerCase());
   const allowed = new Set((rules.allowed_html_tags || []).map((x) => x.toLowerCase()));
   for (const t of tags) if (!allowed.has(t)) errors.push('disallowed html tag: ' + t);

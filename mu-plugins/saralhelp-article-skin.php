@@ -84,9 +84,9 @@ add_action('wp_enqueue_scripts', function () {
     if (strpos($content, 'sh-article-art') === false) {
         return;
     }
-    $cssV = '10'; // v10: owner round 2 - hero plate = /news/ plate geometry + gap, answer lede split, meta hidden
+    $cssV = '11'; // v11: D-074 Atmospheric Editorial Glass - hero = /news/ masthead plate, paired TOC/Takeaways + morph pills, post-article flow
     wp_enqueue_style('sh-article-skin', 'https://saralhelp.com/media/site/article.v' . $cssV . '.css', array(), null);
-    wp_enqueue_script('sh-article-skin', 'https://saralhelp.com/media/site/article.v5.js', array(), null, true);
+    wp_enqueue_script('sh-article-skin', 'https://saralhelp.com/media/site/article.v6.js', array(), null, true);
     add_filter('wp_script_attributes', function ($attr) {
         if (isset($attr['id']) && $attr['id'] === 'sh-article-skin-js') {
             $attr['defer'] = true;
