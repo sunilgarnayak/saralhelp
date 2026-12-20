@@ -1,13 +1,15 @@
-﻿<!-- SaralHelp Travel masthead + page shell v3 (page content of /travel/, WordPress Custom HTML block).
+﻿<!-- SaralHelp Travel masthead + page shell v4 (page content of /travel/, WordPress Custom HTML block).
      Reuses the News plate CSS (news-masthead.v12) + travel overrides on R2; bump versions on every change.
-     v2: Fluent search experience — focus pops the bar over blurred page (dual acrylic scrims) + typing dropdown (travel-masthead.v1.js).
-     v3: guide cards + stubs follow the owner's chip menu (Train, Flight, Bus, Find Routes, Destinations; section-nav.v16.js).
-     Static content only: guide anchors + topic links. No fares/timings/distances/estimates until real sourced Travel data exists.
-     Shell stubs use .sh-page-shell/.sh-page-container (DESIGN_SPEC 1200/1120, tokens carried in travel-masthead.css). -->
+     v2: Fluent search experience. v3: guide cards + stubs follow the chip menu.
+     v4: owner asked for ONE premium rail dashboard - Flight/Bus/Find Routes/Destinations stubs and their
+     guide texts removed; #train carries the glass rail tools console (travel-rail.v4.js + travel-masthead.v7.css)
+     with station-name autocomplete (stations.v1.json on R2). Results open in a popup window on
+     RailMitra (between) / erail.in (live, PNR) - zero backend, zero AI credits. Menu chips all anchor #train.
+     Static content only: no fares/timings/distances/estimates until real sourced Travel data exists. -->
 <link rel="stylesheet" href="https://saralhelp.com/media/site/news-masthead.v12.css">
-<link rel="stylesheet" href="https://saralhelp.com/media/site/travel-masthead.v6.css">
+<link rel="stylesheet" href="https://saralhelp.com/media/site/travel-masthead.v7.css">
 <script src="https://saralhelp.com/media/site/travel-masthead.v2.js" defer></script>
-<script src="https://saralhelp.com/media/site/travel-rail.v3.js" defer></script>
+<script src="https://saralhelp.com/media/site/travel-rail.v7.js" defer></script>
 <section class="sh-masthead sh-travel-masthead alignfull" aria-label="SaralHelp Travel masthead">
   <div class="trv-scrim" aria-hidden="true"></div>
   <div class="unified-plate">
@@ -42,15 +44,6 @@
       <p class="trv-disclaimer">Fares, timings and rules change often. When figures are shown, they carry their official source and date — always confirm with the operator before you book.</p>
     </div>
 
-    <h2 class="sh-sr-only">Travel guides</h2>
-    <ul class="trv-tools">
-      <li><a href="#train"><span class="trv-tool-name">Train</span><span class="trv-tool-desc">PNR status, quotas and Tatkal booking windows, explained step by step.</span><span class="trv-tool-note">Guide section below</span></a></li>
-      <li><a href="#flight"><span class="trv-tool-name">Flight</span><span class="trv-tool-desc">Airfare, baggage and visa rule changes, with the official source and date.</span><span class="trv-tool-note">Guide section below</span></a></li>
-      <li><a href="#bus"><span class="trv-tool-name">Bus</span><span class="trv-tool-desc">Booking windows, passes and state carrier rules, in plain words.</span><span class="trv-tool-note">Guide section below</span></a></li>
-      <li><a href="#find-routes"><span class="trv-tool-name">Find Routes</span><span class="trv-tool-desc">Road distance, fuel and toll costs, estimated before you set out.</span><span class="trv-tool-note">Guide section below</span></a></li>
-      <li><a href="#destinations"><span class="trv-tool-name">Destinations</span><span class="trv-tool-desc">Trip and heritage checklists with seasonal advisories, in one place.</span><span class="trv-tool-note">Guide section below</span></a></li>
-    </ul>
-
     <nav class="trv-topics" aria-label="Travel topics">
       <a href="/category/travel-weather/">Travel &amp; Weather News</a>
       <a href="/local/">Weather for Your District</a>
@@ -63,28 +56,32 @@
   <div class="sh-page-container">
     <section id="train" class="trv-stub" tabindex="-1" aria-labelledby="train-h">
       <h2 id="train-h">Train</h2>
-      <p>PNR status, quotas and Tatkal booking windows, explained step by step from official Indian Railways and IRCTC sources. This guide is being built. Travel news with sources is published under <a href="/category/travel-weather/">Travel &amp; Weather</a> as it arrives.</p>
-
-      <div class="trv-console sh-glass" data-trv-console>
+      <div class="trv-console" data-trv-console>
+        <div class="trv-head">
+          <span class="trv-title">Rail tools</span>
+          <span class="trv-src">Results in a popup window · RailMitra / erail.in · Indian Railways enquiry data</span>
+        </div>
         <div class="trv-tabs" role="tablist" aria-label="Train tools">
-          <button type="button" class="trv-tab is-on" id="trvTabBet" role="tab" aria-selected="true" aria-controls="trvPanBet">Trains between stations</button>
+          <button type="button" class="trv-tab is-on" id="trvTabBet" role="tab" aria-selected="true" aria-controls="trvPanBet">Between stations</button>
           <button type="button" class="trv-tab" id="trvTabLive" role="tab" aria-selected="false" aria-controls="trvPanLive">Live status</button>
           <button type="button" class="trv-tab" id="trvTabPnr" role="tab" aria-selected="false" aria-controls="trvPanPnr">PNR status</button>
           <span class="trv-pill" aria-hidden="true"></span>
         </div>
         <div class="trv-pan is-on" id="trvPanBet" role="tabpanel" aria-labelledby="trvTabBet">
           <form class="trv-form" data-tool="between" novalidate>
-            <div class="trv-field">
-              <label for="trvFrom">From station code</label>
-              <input id="trvFrom" name="from" type="text" maxlength="6" placeholder="BBS" autocomplete="off" spellcheck="false">
+            <div class="trv-field trv-ac-field">
+              <label for="trvFrom">From</label>
+              <input id="trvFrom" name="from" type="text" role="combobox" aria-expanded="false" aria-controls="trvListFrom" aria-autocomplete="list" placeholder="Station name or code — e.g. Bhubaneswar, BBS" autocomplete="off" spellcheck="false" maxlength="64">
+              <div class="trv-ac" id="trvListFrom" role="listbox" aria-label="From station suggestions" hidden></div>
             </div>
             <button type="button" class="trv-swap" aria-label="Swap from and to stations"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 3l5 5-5 5v-3.5H7V9.5h9V3zM8 21l-5-5 5-5v3.5h9v2H8V21z"/></svg></button>
-            <div class="trv-field">
-              <label for="trvTo">To station code</label>
-              <input id="trvTo" name="to" type="text" maxlength="6" placeholder="NDLS" autocomplete="off" spellcheck="false">
+            <div class="trv-field trv-ac-field">
+              <label for="trvTo">To</label>
+              <input id="trvTo" name="to" type="text" role="combobox" aria-expanded="false" aria-controls="trvListTo" aria-autocomplete="list" placeholder="Station name or code — e.g. New Delhi, NDLS" autocomplete="off" spellcheck="false" maxlength="64">
+              <div class="trv-ac" id="trvListTo" role="listbox" aria-label="To station suggestions" hidden></div>
             </div>
             <button type="submit" class="trv-go">Find trains</button>
-            <p class="trv-hint">Type the 2–6 letter station code printed on your ticket — e.g. BBS, NDLS, HWH, SBC.</p>
+            <p class="trv-hint" hidden data-trv-hint></p>
           </form>
         </div>
         <div class="trv-pan" id="trvPanLive" role="tabpanel" aria-labelledby="trvTabLive">
@@ -94,7 +91,7 @@
               <input id="trvTrain" name="train" type="text" inputmode="numeric" maxlength="5" placeholder="12841" autocomplete="off" spellcheck="false">
             </div>
             <button type="submit" class="trv-go">Track train</button>
-            <p class="trv-hint">The 5-digit train number — e.g. 12841 (Coromandel Express).</p>
+            <p class="trv-hint" hidden data-trv-hint></p>
           </form>
         </div>
         <div class="trv-pan" id="trvPanPnr" role="tabpanel" aria-labelledby="trvTabPnr">
@@ -104,28 +101,11 @@
               <input id="trvPnr" name="pnr" type="text" inputmode="numeric" maxlength="10" placeholder="10-digit PNR" autocomplete="off" spellcheck="false">
             </div>
             <button type="submit" class="trv-go">Check PNR</button>
-            <p class="trv-hint">The 10-digit PNR printed at the top of your ticket.</p>
+            <p class="trv-hint" hidden data-trv-hint></p>
           </form>
         </div>
-        <p class="trv-src">Search runs here; results open in a popup window on RailMitra and erail.in — Indian Railways enquiry data. Always confirm with the operator before you book.</p>
         <p class="trv-sr" role="status" aria-live="polite" data-trv-sr></p>
       </div>
-    </section>
-    <section id="flight" class="trv-stub" tabindex="-1" aria-labelledby="flight-h">
-      <h2 id="flight-h">Flight</h2>
-      <p>Airfare and baggage rules, airport notices and visa changes, explained from official DGCA, airline and MEA sources with the date shown for every figure. This guide is being built. Travel news with sources is published under <a href="/category/travel-weather/">Travel &amp; Weather</a> as it arrives.</p>
-    </section>
-    <section id="bus" class="trv-stub" tabindex="-1" aria-labelledby="bus-h">
-      <h2 id="bus-h">Bus</h2>
-      <p>Booking windows, passes and state carrier rules, explained in plain words from official RTC sources. This guide is being built. Travel news with sources is published under <a href="/category/travel-weather/">Travel &amp; Weather</a> as it arrives.</p>
-    </section>
-    <section id="find-routes" class="trv-stub" tabindex="-1" aria-labelledby="find-routes-h">
-      <h2 id="find-routes-h">Find Routes</h2>
-      <p>Road distance, fuel and toll estimates before you set out, with the source and date shown for every figure. This tool is being built. Check <a href="/local/">weather for your district</a> before you start.</p>
-    </section>
-    <section id="destinations" class="trv-stub" tabindex="-1" aria-labelledby="destinations-h">
-      <h2 id="destinations-h">Destinations</h2>
-      <p>Trip and heritage checklists with seasonal travel advisories, linked to weather warnings for your route. This guide is being built. Check <a href="/local/">weather for your district</a> before you travel.</p>
     </section>
   </div>
 </div>

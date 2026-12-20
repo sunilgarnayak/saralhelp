@@ -6,7 +6,9 @@
    these chips. Travel keeps its own anchor items.
    v16: /travel/ chips are the owner's travel menu — Train, Flight, Bus, Find Routes,
    Destinations — each an anchor to its guide section on the page. With no /category/
-   chip the news feed intentionally does not mount on /travel/. */
+   chip the news feed intentionally does not mount on /travel/.
+   v17: the four guide sections were removed (owner wants one premium rail dashboard), so
+   all five chips anchor #train — the single rail tools dashboard. */
 (function () {
   var C = function (t, h) { return { t: t, h: h }; };
   var TOP = C('Top Stories', '/category/top-stories/');
@@ -35,8 +37,8 @@
     '/local/': { regions: NEWS_REGIONS },
     '/schemes/': { regions: NEWS_REGIONS },
     '/education/': { regions: NEWS_REGIONS },
-    '/travel/': { items: [C('Train', '#train'), C('Flight', '#flight'), C('Bus', '#bus'),
-      C('Find Routes', '#find-routes'), C('Destinations', '#destinations')] }
+    '/travel/': { items: [C('Train', '#train'), C('Flight', '#train'), C('Bus', '#train'),
+      C('Find Routes', '#train'), C('Destinations', '#train')] }
   };
 
   var path = location.pathname.replace(/index\.php$/, '');

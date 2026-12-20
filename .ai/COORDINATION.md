@@ -1342,3 +1342,5 @@ The post-template session asked for the Master Directive text to write the pipel
 - Constraint: travel-rail.js URL constants are single-provider per tool - if a provider breaks, swap the constant (erail between fallback verified in D-077). Page 20 now refs travel-masthead.v6.css + travel-rail.v2.js + travel-masthead.v2.js.
 
 ## 2026-12-21 - travel session FINAL: travel-rail.v3.js LIVE - results now open in a sized popup window (620x780, reused named window, noopener) instead of a tab. Page 20 refs v3. Verified + committed.
+
+## 2026-12-21 - travel session FINAL: premium rail dashboard LIVE (D-079) - travel-rail.v7.js + travel-masthead.v7.css + stations.v1.json (R2) + page 20 v4 + section-nav.v17.js (snippet #29 bumped). Stub sections removed; menu chips all anchor #train. Verified + committed.

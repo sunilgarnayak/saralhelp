@@ -230,3 +230,6 @@ Owner plan: our glass search UI under Train, results open in a new tab on provid
 
 ## 2026-12-21 - rail console popup window (D-078)
 travel-rail.v3.js: results open in a 620x780 centered popup window (named trvResults, reused, noopener) instead of a new tab. In-page iframe modal impossible - providers send X-Frame-Options: SAMEORIGIN. Phones open a tab (platform). Verified via Playwright call capture. Commit: see git log D-078.
+
+## 2026-12-21 - /travel/ premium rail dashboard (D-079)
+Train section = one glass dashboard: station-name autocomplete (9,892 stations, R2 stations.v1.json, exact-code ranking), 3 tabs, popup-window results (between=RailMitra, live+PNR=erail). Flight/Bus/Find Routes/Destinations stubs removed - all menu chips anchor #train. Files: page 20, wp/travel-rail.js (v7 on R2), wp/travel-masthead.css (v7 on R2), wp/section-nav.js (v17 on R2 + snippet). Verified axe 0, 0 console errors, 0 overflow, light+dark. Commit: see git log D-079.

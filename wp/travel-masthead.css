@@ -1,7 +1,7 @@
-/* SaralHelp Travel masthead v6 — loaded AFTER news-masthead.css (plate system reused, DESIGN_SPEC 1200/1120).
-   v5: centred catbar + chip padding mirroring the news :has(.sh-region) rules + scroll-margin for the new guide ids.
-   v6: rail tools console (glass panel, tab strip w/ sliding pill, Fluent fields) — search UI is ours,
-       results open on RailMitra/erail deep links in a new tab (zero backend).
+/* SaralHelp Travel masthead v7 — loaded AFTER news-masthead.css (plate system reused, DESIGN_SPEC 1200/1120).
+   v5: centred catbar + scroll-margin for guide ids. v6: rail tools console.
+   v7: premium dashboard — station-name autocomplete (stations.v1.json on R2), layered glass,
+   serif micro-head, popup-window results; owns every .trv-console rule (v6 console block removed).
    Static guide links only: no fares, timings, distances or estimates until real sourced Travel data/tools exist.
    Served from R2 at media/site/travel-masthead.vN.css (immutable; bump version on every change). */
 .sh-masthead.sh-travel-masthead {
@@ -60,199 +60,135 @@ html[data-theme="dark"] .trv-stub a { color: var(--trv-accent-ink); }
 .sh-catnav .sh-track { justify-content: center; }
 .sh-catnav .sh-cat { padding: 0 9px; }
 #train, #flight, #bus, #find-routes, #destinations { scroll-margin-top: var(--sh-cat-offset); }
-
-/* ===== v6: rail tools console — our search UI, provider results in a new tab =====
-   Glass surface in the sitewide liquid-glass recipe; Fluent fields; sliding tab pill like the catbar.
-   Tokens are console-scoped (the masthead's --trv-* vars do not reach the page shell). */
+/* ===== v7: premium rail tools dashboard =====
+   Layered liquid glass, serif micro-head, station-name autocomplete (glass listbox over
+   stations.v1.json), popup-window results. Owns every .trv-console rule (v6 block removed). */
 .trv-console {
-  --trvc-accent: #1F5F63; --trvc-accent-ink: #144B4F; --trvc-on-accent: #ffffff;
-  --trvc-ink: #1b2531; --trvc-muted: #5b6670; --trvc-line: rgba(10, 31, 51, .16);
-  --trvc-field: rgba(255, 255, 255, .85); --trvc-neg: #a1262c;
-  --trvc-glass: linear-gradient(135deg, rgba(255, 255, 255, .88) 0%, rgba(255, 255, 255, .74) 55%, rgba(242, 249, 255, .80) 100%);
-  --trvc-glass-line: rgba(255, 255, 255, .85);
-  position: relative; margin: 20px 0 6px; padding: 16px 18px 14px;
-  border-radius: 16px; border: 1px solid var(--trvc-glass-line); background: var(--trvc-glass);
-  -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
+  --trvc-accent: #1F5F63; --trvc-accent-soft: rgba(31, 95, 99, .12); --trvc-accent-ink: #144B4F; --trvc-on-accent: #ffffff;
+  --trvc-ink: #14212e; --trvc-muted: #5b6670; --trvc-line: rgba(10, 31, 51, .14);
+  --trvc-field: rgba(255, 255, 255, .9); --trvc-neg: #a1262c;
+  --trvc-glass: linear-gradient(155deg, rgba(255, 255, 255, .93) 0%, rgba(255, 255, 255, .80) 55%, rgba(242, 249, 255, .86) 100%);
+  --trvc-glass-line: rgba(255, 255, 255, .9);
+  --trvc-ac-bg: linear-gradient(180deg, #22706F 0%, #1F5F63 100%);
+  position: relative; margin: 16px 0 4px; padding: 18px 22px 16px;
+  border-radius: 20px; border: 1px solid var(--trvc-glass-line); background: var(--trvc-glass);
+  -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%);
+  box-shadow: 0 24px 48px -26px rgba(10, 31, 51, .28), inset 0 1px 0 rgba(255, 255, 255, .55);
+}
+.trv-console::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(460px 220px at 12% -10%, var(--trvc-accent-soft), transparent 70%);
 }
 html[data-theme="dark"] .trv-console {
-  --trvc-accent: #7FB8BB; --trvc-accent-ink: #A8D8DB; --trvc-on-accent: #07121e;
+  --trvc-accent: #7FB8BB; --trvc-accent-soft: rgba(127, 184, 187, .16); --trvc-accent-ink: #A8D8DB; --trvc-on-accent: #07121e;
   --trvc-ink: #e8eef5; --trvc-muted: #a2adb8; --trvc-line: rgba(255, 255, 255, .18);
   --trvc-field: rgba(9, 21, 37, .55); --trvc-neg: #e07a7f;
-  --trvc-glass: linear-gradient(135deg, rgba(14, 27, 43, .72) 0%, rgba(9, 21, 37, .78) 100%);
-  --trvc-glass-line: rgba(255, 255, 255, .16);
+  --trvc-glass: linear-gradient(155deg, rgba(14, 27, 43, .74) 0%, rgba(9, 21, 37, .80) 100%);
+  --trvc-glass-line: rgba(255, 255, 255, .17);
+  --trvc-ac-bg: linear-gradient(180deg, #8FC2C5 0%, #7FB8BB 100%);
+  box-shadow: 0 24px 48px -26px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .08);
 }
-html.sh-no-gpu .trv-console { background: rgba(238, 244, 251, .95); }
-html.sh-no-gpu[data-theme="dark"] .trv-console { background: rgba(11, 26, 45, .95); }
+html.sh-no-gpu .trv-console { background: rgba(238, 244, 251, .96); }
+html.sh-no-gpu[data-theme="dark"] .trv-console { background: rgba(11, 26, 45, .96); }
 
-/* tab strip: pill slide like the catbar; pill hidden on small screens where buttons fill instead */
+.trv-head { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 14px; margin-bottom: 12px; }
+.trv-title { font: 600 18px/1.3 'Source Serif 4', Georgia, serif; color: var(--trvc-ink); }
+.trv-src { font: 400 12.5px/1.5 'Segoe UI', system-ui, sans-serif; color: var(--trvc-muted); }
+
 .trv-tabs { position: relative; display: flex; flex-wrap: wrap; gap: 6px; }
 .trv-tab {
-  position: relative; z-index: 1; height: 40px; padding: 0 15px; border: 0; border-radius: 999px;
-  background: transparent; color: var(--trvc-ink); font: 600 14px/1 'Segoe UI', system-ui, sans-serif;
+  position: relative; z-index: 1; height: 42px; padding: 0 17px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--trvc-ink); font: 600 14.5px/1 'Segoe UI', system-ui, sans-serif;
   cursor: pointer; transition: color .18s ease, background-color .18s ease;
 }
 .trv-tab:hover { color: var(--trvc-accent-ink); }
+html[data-theme="dark"] .trv-tab:hover { color: var(--trvc-accent-ink); }
 .trv-tab:focus-visible { outline: 2px solid var(--trvc-accent); outline-offset: 2px; }
 .trv-tab.is-on { color: var(--trvc-on-accent); }
-html[data-theme="dark"] .trv-tab.is-on { color: #07121e; }
 .trv-pill {
-  position: absolute; top: 0; left: 0; width: 0; height: 40px; border-radius: 999px;
+  position: absolute; top: 0; left: 0; width: 0; height: 42px; border-radius: 999px;
   background: var(--trvc-accent); opacity: 0; transform: translateX(0);
+  box-shadow: 0 8px 18px -10px rgba(31, 95, 99, .6);
   transition: transform 220ms cubic-bezier(.1, .9, .2, 1), width 220ms cubic-bezier(.1, .9, .2, 1), opacity 160ms ease;
 }
-.trv-pill.is-on { opacity: 1; }
 .trv-js .trv-pill { opacity: 1; }
 @media (max-width: 640px) {
   .trv-pill { display: none; }
   .trv-tab.is-on { background: var(--trvc-accent); }
 }
 
-/* panels + forms */
 .trv-pan { padding: 14px 2px 2px; }
 .trv-pan[hidden] { display: none; }
 .trv-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
-.trv-field { flex: 1 1 150px; min-width: 0; }
-.trv-field label { display: block; margin-bottom: 6px; font: 600 13px/1.2 'Segoe UI', system-ui, sans-serif; color: var(--trvc-muted); }
+.trv-field { flex: 1 1 170px; min-width: 0; }
+.trv-ac-field { position: relative; }
+.trv-field label { display: block; margin-bottom: 7px; font: 600 13px/1.2 'Segoe UI', system-ui, sans-serif; color: var(--trvc-muted); }
 .trv-field input {
-  box-sizing: border-box; width: 100%; height: 44px; padding: 0 12px;
-  border: 1px solid var(--trvc-line); border-radius: 10px; background: var(--trvc-field);
-  color: var(--trvc-ink); font: 500 15px/1 'Segoe UI', system-ui, sans-serif; letter-spacing: .02em;
-  transition: border-color .18s ease;
+  box-sizing: border-box; width: 100%; height: 50px; padding: 0 14px;
+  border: 1px solid var(--trvc-line); border-radius: 12px; background: var(--trvc-field);
+  color: var(--trvc-ink); font: 500 16px/1.1 'Segoe UI', system-ui, sans-serif;
+  transition: border-color .18s ease, box-shadow .18s ease;
 }
-.trv-field input::placeholder { color: var(--trvc-muted); opacity: .65; }
-.trv-field input:focus-visible { outline: 2px solid var(--trvc-accent); outline-offset: 1px; }
+.trv-field input::placeholder { color: var(--trvc-muted); opacity: .62; }
+.trv-field input:focus-visible { outline: none; border-color: var(--trvc-accent); box-shadow: 0 0 0 3px var(--trvc-accent-soft); }
 .trv-field input[aria-invalid="true"] { border-color: var(--trvc-neg); }
 .trv-swap {
-  flex: 0 0 44px; width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--trvc-line);
-  background: transparent; color: var(--trvc-muted); cursor: pointer; margin-bottom: 0;
+  flex: 0 0 50px; width: 50px; height: 50px; border-radius: 999px; border: 1px solid var(--trvc-line);
+  background: transparent; color: var(--trvc-muted); cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center;
   transition: color .18s ease, border-color .18s ease;
 }
-.trv-swap svg { width: 18px; height: 18px; fill: currentColor; }
+.trv-swap svg { width: 19px; height: 19px; fill: currentColor; }
 .trv-swap:hover { color: var(--trvc-accent-ink); border-color: var(--trvc-accent-ink); }
 .trv-swap:focus-visible { outline: 2px solid var(--trvc-accent); outline-offset: 2px; }
 .trv-go {
-  height: 44px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--trvc-accent);
-  color: var(--trvc-on-accent); font: 600 15px/1 'Segoe UI', system-ui, sans-serif; cursor: pointer;
-  transition: background-color .18s ease;
+  height: 50px; padding: 0 26px; border: 0; border-radius: 999px; background: var(--trvc-ac-bg);
+  color: var(--trvc-on-accent); font: 600 15.5px/1 'Segoe UI', system-ui, sans-serif; cursor: pointer;
+  box-shadow: 0 10px 20px -10px rgba(31, 95, 99, .55);
+  transition: box-shadow .18s ease, transform .18s ease;
 }
 html[data-theme="dark"] .trv-go { color: #07121e; }
-.trv-go:hover { background: var(--trvc-accent-ink); }
-html[data-theme="dark"] .trv-go:hover { background: var(--trvc-accent-ink); }
+.trv-go:hover { transform: translateY(-1px); box-shadow: 0 14px 24px -10px rgba(31, 95, 99, .6); }
 .trv-go:focus-visible { outline: 2px solid var(--trvc-accent); outline-offset: 2px; }
 .trv-hint { flex-basis: 100%; margin: 2px 0 0; font: 400 13px/1.45 'Segoe UI', system-ui, sans-serif; color: var(--trvc-muted); }
 .trv-hint.is-err { color: var(--trvc-neg); font-weight: 600; }
+.trv-hint[hidden] { display: none; }
 
-.trv-src { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--trvc-line); font: 400 12.5px/1.5 'Segoe UI', system-ui, sans-serif; color: var(--trvc-muted); }
+/* station autocomplete dropdown — glass listbox */
+.trv-ac {
+  position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 40; max-height: 288px; overflow: auto;
+  border-radius: 14px; border: 1px solid var(--trvc-glass-line); padding: 6px;
+  background: rgba(252, 252, 255, .97);
+  -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: 0 18px 44px -18px rgba(10, 31, 51, .4);
+}
+html[data-theme="dark"] .trv-ac { background: rgba(9, 21, 37, .97); }
+html.sh-no-gpu .trv-ac { background: rgba(238, 244, 251, .99); }
+html.sh-no-gpu[data-theme="dark"] .trv-ac { background: rgba(11, 26, 45, .99); }
+.trv-ac[hidden] { display: none; }
+.trv-ac-opt {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 12px; border-radius: 10px; cursor: pointer; color: var(--trvc-ink);
+  font: 500 15px/1.3 'Segoe UI', system-ui, sans-serif;
+}
+.trv-ac-opt .code {
+  flex: 0 0 auto; font: 700 12px/1 'Segoe UI', system-ui, sans-serif; letter-spacing: .05em;
+  color: var(--trvc-accent-ink); background: var(--trvc-accent-soft); padding: 4px 8px; border-radius: 7px;
+}
+.trv-ac-opt.is-active, .trv-ac-opt:hover { background: var(--trvc-accent-soft); }
+.trv-ac-opt:focus-visible { outline: 2px solid var(--trvc-accent); outline-offset: -2px; }
+.trv-ac-status { padding: 10px 12px; font: 400 13px/1.4 'Segoe UI', system-ui, sans-serif; color: var(--trvc-muted); }
+
 .trv-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 @media (max-width: 720px) {
-  .trv-console { padding: 14px 14px 12px; }
-  .trv-form { gap: 8px; }
+  .trv-console { padding: 16px 14px 14px; }
+  .trv-form { gap: 10px; }
   .trv-field { flex-basis: 100%; }
   .trv-swap { align-self: flex-end; }
   .trv-go { flex: 1 1 100%; }
+  .trv-head { flex-direction: column; gap: 2px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .trv-console *, .trv-console *::before, .trv-console *::after { transition: none !important; animation: none !important; }
 }
-
-/* Page shell (DESIGN_SPEC §3, verbatim values). Carried here until the sitewide tokens land in
-   wp/liquid-glass.css (another session owns that file) — then dedupe these three rules from there. */
-.sh-page-shell {
-  /* tokens now inherit from :root in liquid-glass (deduped per DESIGN_SPEC note) */
-  --sh-gutter: 20px; --sh-page-pad: 40px;
-  --sh-gutter-sm: 14px; --sh-page-pad-sm: 18px;
-  box-sizing: border-box; width: 100%; max-width: none; margin: 0; padding-inline: var(--sh-gutter);
-}
-.sh-page-container { box-sizing: border-box; max-width: var(--sh-page-max); margin-inline: auto; padding-inline: var(--sh-page-pad); }
-@media (max-width: 720px) {
-  .sh-page-shell { padding-inline: var(--sh-gutter-sm); }
-  .sh-page-container { padding-inline: var(--sh-page-pad-sm); }
-}
-
-/* ===== v2 Fluent search experience: focus pops the bar, the page behind it blurs =====
-   Two acrylic layers (mechanics of the site spotlight, D-012/D-016):
-   .trv-scrim        fixed to the viewport (child of the section, which creates no stacking context) —
-                     blurs the page and the site header at z 84, below the elevated plate (z 86).
-   .trv-plate-scrim  clipped inside the plate at z 3 — blurs the plate art/guides/topics behind the
-                     search layer; hero + search stay crisp (v2-top is z 5). */
-.sh-travel-masthead .trv-scrim {
-  position: fixed;
-  inset: 0;
-  z-index: 84;
-  background: rgba(14, 29, 46, 0.18);
-  -webkit-backdrop-filter: blur(12px) saturate(140%);
-  backdrop-filter: blur(12px) saturate(140%);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 200ms cubic-bezier(0.1, 0.9, 0.2, 1);
-}
-.sh-travel-masthead .trv-plate-scrim {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  border-radius: inherit;
-  background: rgba(255, 255, 255, 0.12);
-  -webkit-backdrop-filter: blur(10px) saturate(130%);
-  backdrop-filter: blur(10px) saturate(130%);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 200ms cubic-bezier(0.1, 0.9, 0.2, 1);
-}
-.sh-travel-masthead.trv-search-open .trv-scrim,
-.sh-travel-masthead.trv-search-open .trv-plate-scrim { opacity: 1; pointer-events: auto; }
-/* News CSS caps every plate child at z 2 with a (0,4,0) rule; these (0,4,0)+ rules load later and win
-   the tie, so the plate scrim sits above guides/topics (z 2) and the search layer above the scrim. */
-.sh-masthead.sh-travel-masthead .unified-plate > .trv-plate-scrim { position: absolute; z-index: 30; }
-.sh-travel-masthead.trv-search-open .unified-plate > .v2-top { z-index: 40; }
-/* While search is open the plate (bar + dropdown) paints above both scrims; the plate unclips so
-   the dropdown can pass the plate edge, and the aurora (inset -18%) leaves the layout instead of bleeding. */
-.sh-travel-masthead.trv-search-open .unified-plate { z-index: 86; overflow: visible; }
-.sh-travel-masthead.trv-search-open .local-aurora { display: none; }
-/* Fluent pop: the bar lifts with shadow16-style elevation, 200ms decelerate.
-   While search is open the bar carries ONE halo: the tricolor beam pauses its spin and the blue
-   focus outline steps aside — ring + lift shadow own the moment (visual review 2026-12-18). */
-.sh-travel-masthead .sr-beam { transition: transform 200ms cubic-bezier(0.1, 0.9, 0.2, 1), box-shadow 200ms cubic-bezier(0.1, 0.9, 0.2, 1); }
-.sh-travel-masthead .sr-beam:focus-within {
-  transform: scale(1.02);
-  box-shadow: 0 0 2px rgba(10, 31, 51, 0.16), 0 8px 16px rgba(10, 31, 51, 0.16), 0 16px 32px rgba(10, 31, 51, 0.12);
-}
-.sh-travel-masthead.trv-search-open .sr-beam { outline: 2px solid var(--trv-accent); outline-offset: 3px; } /* visible indicator stays (WCAG 2.4.7), in accent not blue */
-.sh-travel-masthead.trv-search-open .sr-beam::before { animation-play-state: paused; }
-/* One glyph colour per state: the native search-cancel X duplicates the submit chevron — hide it. */
-.sh-travel-masthead .sr-beam input::-webkit-search-cancel-button,
-.sh-travel-masthead .sr-beam input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
-/* The disclaimer is background while search is open — recede instead of colliding with the panel. */
-.sh-travel-masthead.trv-search-open .trv-disclaimer { opacity: 0.35; }
-.sh-travel-masthead .trv-disclaimer { transition: opacity 200ms cubic-bezier(0.1, 0.9, 0.2, 1); }
-/* Phones: the panel shares the content edges instead of floating centred on the bar. */
-@media (max-width: 720px) {
-  .sh-travel-masthead .sr-dropdown {
-    left: 0;
-    right: 0;
-    width: auto;
-    transform: none;
-  }
-  .sh-travel-masthead .search-wrap.open .sr-dropdown { transform: none; }
-}
-/* Dropdown rests a touch lower, then settles — same curve, keeps the pop readable. */
-/* Dropdown rests a touch lower, then settles — same curve, keeps the pop readable.
-   Exit accelerates (Fluent motion rule) while entry stays decelerate. */
-.sh-travel-masthead .sr-dropdown { transition: opacity 160ms ease, transform 200ms cubic-bezier(0.1, 0.9, 0.2, 1), visibility 0s linear 200ms; }
-.sh-travel-masthead .search-wrap:not(.open) .sr-dropdown { transition: opacity 140ms cubic-bezier(0.8, 0, 0.78, 1), transform 160ms cubic-bezier(0.8, 0, 0.78, 1), visibility 0s linear 160ms; }
-html[data-theme="dark"] .sh-travel-masthead .trv-scrim { background: rgba(5, 12, 20, 0.45); }
-html[data-theme="dark"] .sh-travel-masthead .trv-plate-scrim { background: rgba(9, 21, 37, 0.30); }
-/* No-GPU fallback (D-016): opaque tints instead of live backdrop blur — same read, no per-frame cost. */
-html.sh-no-gpu .sh-travel-masthead .trv-scrim {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  background: rgba(238, 244, 251, 0.85);
-}
-html.sh-no-gpu .sh-travel-masthead .trv-plate-scrim {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  background: rgba(255, 255, 255, 0.55);
-}
-html.sh-no-gpu[data-theme="dark"] .sh-travel-masthead .trv-scrim { background: rgba(7, 14, 24, 0.88); }
-html.sh-no-gpu[data-theme="dark"] .sh-travel-masthead .trv-plate-scrim { background: rgba(11, 26, 45, 0.62); }

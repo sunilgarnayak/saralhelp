@@ -1,17 +1,22 @@
-/* SaralHelp Travel rail tools console (travel-rail.v1.js) — page /travel/ Train section.
-   Owner plan: the search interface is ours (liquid glass console); results open in a NEW TAB on
-   verified provider deep links — between = railmitra.com/{from}/{to}, live + PNR = erail.in.
-   Zero backend: no proxy, no API, no AI credits. ES5, no dependencies. */
+/* SaralHelp Travel rail tools console (travel-rail.v4.js) — page /travel/ Train section.
+   Owner plan: our glass search UI; results open in a sized POPUP WINDOW on verified provider
+   deep links — between = railmitra.com/{from}/{to}, live + PNR = erail.in. Zero backend.
+   v4: station-name autocomplete (combobox + glass listbox) over media/site/stations.v1.json
+   (9,892 stations, busiest-first, self-hosted on R2 - lazy loaded once). ES5, no dependencies. */
 (function () {
   'use strict';
   var root = document.querySelector('[data-trv-console]');
   if (!root) return;
   root.classList.add('trv-js');
 
+  var STATIONS_URL = 'https://saralhelp.com/media/site/stations.v1.json';
+  var CODE_RE = /^[A-Z0-9]{2,6}$/;
+  var CODE_IN_VALUE = /\(([A-Z0-9]{2,6})\)\s*$/;
+  var LIMIT = 8;
+
   var tabs = Array.prototype.slice.call(root.querySelectorAll('.trv-tab'));
   var pill = root.querySelector('.trv-pill');
   var sr = root.querySelector('[data-trv-sr]');
-  var CODE_RE = /^[A-Z0-9]{2,6}$/;
 
   function reduce() { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
 
@@ -47,23 +52,161 @@
     });
   });
   var current = root.querySelector('.trv-tab.is-on') || tabs[0];
-  activate(current, false);            // set the initial hidden/is-on state (markup ships without hidden for no-JS)
+  activate(current, false);
   addEventListener('resize', function () { placePill(root.querySelector('.trv-tab.is-on')); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { placePill(root.querySelector('.trv-tab.is-on')); });
 
-  /* ---- forms: validate here, results open on the provider in a new tab ---- */
+  /* ---- station dataset (lazy, once) ---- */
+  var stations = null, stationsFail = false, stationsPromise = null;
+  function loadStations() {
+    if (stations || stationsFail) return stationsPromise;
+    stationsPromise = fetch(STATIONS_URL, { credentials: 'omit' }).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).then(function (j) { stations = j; return stations; }).catch(function () { stationsFail = true; return null; });
+    return stationsPromise;
+  }
+
+  /* ---- autocomplete combobox ---- */
+  function Autocomplete(input, listEl) {
+    this.input = input; this.list = listEl; this.active = -1; this.items = [];
+    var self = this;
+    var timer = 0;
+    input.addEventListener('input', function () {
+      input.removeAttribute('aria-invalid');
+      self.clearErr();
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(function () { self.query(input.value.trim()); }, 60);
+    });
+    input.addEventListener('focus', function () { if (input.value.trim().length) self.query(input.value.trim()); });
+    input.addEventListener('keydown', function (e) { self.onKey(e); });
+    input.addEventListener('blur', function () { setTimeout(function () { self.close(); }, 140); });
+    listEl.addEventListener('pointerdown', function (e) {
+      var opt = e.target.closest ? e.target.closest('.trv-ac-opt') : null;
+      if (!opt) return;
+      e.preventDefault();
+      self.pick(Number(opt.getAttribute('data-idx')));
+    });
+    listEl.addEventListener('click', function (e) {
+      var opt = e.target.closest ? e.target.closest('.trv-ac-opt') : null;
+      if (!opt) return;
+      self.pick(Number(opt.getAttribute('data-idx')));
+    });
+  }
+  Autocomplete.prototype.clearErr = function () {
+    var hint = this.input.form.querySelector('[data-trv-hint]');
+    if (hint) hint.hidden = true;
+    this.input.removeAttribute('aria-invalid');
+  };
+  Autocomplete.prototype.open = function () {
+    this.list.hidden = false;
+    this.input.setAttribute('aria-expanded', 'true');
+  };
+  Autocomplete.prototype.close = function () {
+    this.list.hidden = true;
+    this.input.setAttribute('aria-expanded', 'false');
+    this.input.removeAttribute('aria-activedescendant');
+    this.active = -1;
+  };
+  Autocomplete.prototype.render = function (rows, status) {
+    var self = this;
+    if (status) {
+      this.list.innerHTML = '<div class="trv-ac-status">' + status + '</div>';
+      this.items = [];
+      this.open();
+      return;
+    }
+    var html = '';
+    this.items = rows;
+    rows.forEach(function (row, i) {
+      html += '<div class="trv-ac-opt" role="option" id="' + self.list.id + '-o' + i + '" data-idx="' + i + '">' +
+        '<span>' + esc(row[1]) + '</span><span class="code">' + esc(row[0]) + '</span></div>';
+    });
+    this.list.innerHTML = html;
+    this.active = -1;
+    this.open();
+  };
+  Autocomplete.prototype.query = function (q) {
+    var self = this;
+    if (!q) { this.close(); return; }
+    if (CODE_IN_VALUE.test(q.toUpperCase())) { this.close(); return; }   // a picked selection is never re-queried
+    if (stations) { this.filter(q); return; }
+    this.render(null, 'Loading stations\u2026');
+    loadStations().then(function () { if (stations) self.filter(q); else self.render(null, 'Station list unavailable \u2014 type the station code.'); });
+  };
+  Autocomplete.prototype.filter = function (q) {
+    var ql = q.toLowerCase();
+    var exact = [], prefix = [], nameHits = [];
+    for (var i = 0; i < stations.length; i++) {
+      var code = stations[i][0].toLowerCase(), name = stations[i][1].toLowerCase();
+      if (code === ql) exact.push(stations[i]);
+      else if (code.indexOf(ql) === 0) prefix.push(stations[i]);
+      else if (name.indexOf(ql) > -1) nameHits.push(stations[i]);
+    }
+    var rows = exact.concat(prefix, nameHits).slice(0, LIMIT);
+    if (rows.length) this.render(rows, null);
+    else this.render(null, 'No station matches \u2014 check the spelling or type the code.');
+  };
+  Autocomplete.prototype.setActive = function (idx) {
+    var opts = this.list.querySelectorAll('.trv-ac-opt');
+    if (!opts.length) return;
+    if (this.active > -1 && opts[this.active]) opts[this.active].classList.remove('is-active');
+    this.active = (idx + opts.length) % opts.length;
+    var el = opts[this.active];
+    el.classList.add('is-active');
+    this.input.setAttribute('aria-activedescendant', el.id);
+    if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
+  };
+  Autocomplete.prototype.onKey = function (e) {
+    var opts = this.list.querySelectorAll('.trv-ac-opt');
+    var isOpen = !this.list.hidden;
+    if (e.key === 'ArrowDown') {
+      if (!isOpen) { this.query(this.input.value.trim()); e.preventDefault(); return; }
+      if (opts.length) { this.setActive(this.active + 1); e.preventDefault(); }
+    } else if (e.key === 'ArrowUp') {
+      if (isOpen && opts.length) { this.setActive(this.active <= 0 ? opts.length - 1 : this.active - 1); e.preventDefault(); }
+    } else if (e.key === 'Enter') {
+      if (isOpen && opts.length) { e.preventDefault(); this.pick(this.active > -1 ? this.active : 0); }
+    } else if (e.key === 'Escape') {
+      if (isOpen) { this.close(); e.preventDefault(); }
+    }
+  };
+  Autocomplete.prototype.pick = function (idx) {
+    var row = this.items[idx];
+    if (!row) return;
+    this.input.value = row[1] + ' (' + row[0] + ')';
+    this.input.dataset.code = row[0];
+    this.close();
+    announce('Selected ' + row[1] + ' (' + row[0] + ').');
+    if (this.input.focus) this.input.focus();
+  };
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  new Autocomplete(document.getElementById('trvFrom'), document.getElementById('trvListFrom'));
+  new Autocomplete(document.getElementById('trvTo'), document.getElementById('trvListTo'));
+
+  /* ---- forms: validate here, results open on the provider in a popup window ---- */
   function announce(msg) { if (sr) sr.textContent = msg; }
-  function fail(input, hint, msg) {
+  function fail(input, msg) {
     input.setAttribute('aria-invalid', 'true');
-    hint.classList.add('is-err');
-    hint.textContent = msg;
+    var hint = input.form.querySelector('[data-trv-hint]');
+    if (hint) { hint.hidden = false; hint.classList.add('is-err'); hint.textContent = msg; }
     input.focus();
     announce(msg);
   }
-  function pass(input, hint, fallback) {
-    input.removeAttribute('aria-invalid');
-    hint.classList.remove('is-err');
-    hint.textContent = fallback;
+  function codeOf(input) {
+    if (input.dataset.code) {
+      var v = input.value.trim();
+      if (v.indexOf('(' + input.dataset.code + ')') === v.length - input.dataset.code.length - 2) return input.dataset.code;
+    }
+    var m = CODE_IN_VALUE.exec(input.value.trim().toUpperCase());
+    if (m) return m[1];
+    var raw = input.value.trim().toUpperCase();
+    if (CODE_RE.test(raw)) return raw;
+    return null;
   }
   function openResults(url, label) {
     /* sized popup window (desktop). Phones ignore size features and open a tab - platform behaviour. */
@@ -78,37 +221,33 @@
     announce('Opening ' + label + ' results in a popup window.');
   }
 
-  var HINTS = {
-    bet: 'Type the 2\u20136 letter station code printed on your ticket \u2014 e.g. BBS, NDLS, HWH, SBC.',
-    live: 'The 5-digit train number \u2014 e.g. 12841 (Coromandel Express).',
-    pnr: 'The 10-digit PNR printed at the top of your ticket.'
-  };
-
   Array.prototype.forEach.call(root.querySelectorAll('.trv-form'), function (form) {
     var tool = form.getAttribute('data-tool');
     var inputs = form.querySelectorAll('input');
-    var hint = form.querySelector('.trv-hint');
     Array.prototype.forEach.call(inputs, function (inp) {
-      inp.addEventListener('input', function () { pass(inp, hint, HINTS[tool]); });
+      inp.addEventListener('input', function () {
+        inp.removeAttribute('aria-invalid');
+        var hint = form.querySelector('[data-trv-hint]');
+        if (hint) hint.hidden = true;
+      });
     });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var vals = [];
-      Array.prototype.forEach.call(inputs, function (inp) { vals.push(inp.value.trim().toUpperCase()); });
-
       if (tool === 'between') {
-        if (!CODE_RE.test(vals[0])) return fail(inputs[0], hint, 'Enter a valid from station code \u2014 2\u20136 letters, e.g. BBS.');
-        if (!CODE_RE.test(vals[1])) return fail(inputs[1], hint, 'Enter a valid to station code \u2014 2\u20136 letters, e.g. NDLS.');
-        if (vals[0] === vals[1]) return fail(inputs[1], hint, 'From and to stations are the same \u2014 change one of them.');
-        openResults('https://www.railmitra.com/trains-between-stations/' + vals[0].toLowerCase() + '/' + vals[1].toLowerCase() + '/', 'RailMitra');
+        var from = codeOf(document.getElementById('trvFrom'));
+        var to = codeOf(document.getElementById('trvTo'));
+        if (!from) return fail(document.getElementById('trvFrom'), 'Pick a from station from the list, or type its code \u2014 e.g. BBS.');
+        if (!to) return fail(document.getElementById('trvTo'), 'Pick a to station from the list, or type its code \u2014 e.g. NDLS.');
+        if (from === to) return fail(document.getElementById('trvTo'), 'From and to stations are the same \u2014 change one of them.');
+        openResults('https://www.railmitra.com/trains-between-stations/' + from.toLowerCase() + '/' + to.toLowerCase() + '/', 'RailMitra');
       } else if (tool === 'live') {
-        var t = vals[0].replace(/\D/g, '');
-        if (t.length < 4 || t.length > 5) return fail(inputs[0], hint, 'Enter the 4\u20135 digit train number, e.g. 12841.');
+        var t = document.getElementById('trvTrain').value.replace(/\D/g, '');
+        if (t.length < 4 || t.length > 5) return fail(document.getElementById('trvTrain'), 'Enter the 4\u20135 digit train number, e.g. 12841.');
         while (t.length < 5) t = '0' + t;
         openResults('https://erail.in/train-running-status/' + t + '/', 'erail.in');
       } else if (tool === 'pnr') {
-        var p = vals[0].replace(/\D/g, '');
-        if (p.length !== 10) return fail(inputs[0], hint, 'A PNR has exactly 10 digits \u2014 check your ticket and try again.');
+        var p = document.getElementById('trvPnr').value.replace(/\D/g, '');
+        if (p.length !== 10) return fail(document.getElementById('trvPnr'), 'A PNR has exactly 10 digits \u2014 check your ticket and try again.');
         openResults('https://erail.in/pnr-status/' + p + '/', 'erail.in');
       }
     });
@@ -120,6 +259,7 @@
     var f = document.getElementById('trvFrom'), t = document.getElementById('trvTo');
     if (!f || !t) return;
     var v = f.value; f.value = t.value; t.value = v;
+    var c = f.dataset.code; f.dataset.code = t.dataset.code; t.dataset.code = c;
     announce('Stations swapped.');
   });
 })();
