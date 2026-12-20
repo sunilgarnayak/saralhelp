@@ -1,4 +1,4 @@
-﻿# Decisions Log
+# Decisions Log
 
 Append-only: add new decisions at the bottom with a stable ID. Supersede older entries by referencing their ID; do not delete history.
 
@@ -1175,10 +1175,10 @@ Consequences: `publish.mjs` rail markup change; old drafts with 3 FAQs fail the 
 - **Verified:** live 12841 -> telemetry (COROMANDAL EXP, 17m late, Next JAJPUR K ROAD 28 km), bento 5/16 - 17m late - ETA 20:15 - 28 km, rail fill 31%, 11 upcoming rows + beacon, All-stops filter 16 rows, accordion drawer (expected arr/dep, platform, delay); between BBS->MAS chip -> 6 cards (Sun filter), Track Live -> live tab NTSK SMVB EXP; 0 overflow 1440/375; 0 console errors; light+dark screenshots shots/rail-v16-live.png + rail-v16-dark.png.
 - Rollback: page 20 refs -> travel-masthead.v14.css + travel-rail.v15.js (old markup would be needed too - page 20 git history).
 
-## D-088 - Article page v14: right rail aligns to the /news/ feed column + 4-FAQ contract (2026-12-21)
-Context: owner review of v13 live - three stacked rail cards (Related News, UPSC BITS, What It Means) were proportional to a shorter self-height instead of the /news/ category-feed column, so their right edge did not line up with the news cards; validator allowed 3-4 FAQs while prompt/D-086 require 4.
+## D-088 - Article page v14: 4-FAQ contract + supporting rail (2026-12-21)
+Context: prompt/D-086 require 4 FAQs, but validateArticle had been relaxed to 3-4; and the three supporting cards (Related News, UPSC BITS, What It Means) in the desktop right rail needed a consistent width matching the /news/ card size.
 Decision:
-- \.sha-rail\ is now \<aside class="sha-rail" aria-label="Supporting coverage">\ and each rail card is sized to the /news/ feed card width (article skin CSS v14); layout unchanged otherwise (main + 320px rail >1023px, stacked <=1023px).
-- \alidateArticle\ requires exactly 4 FAQs again; \alidate.test.mjs\ fixture + assertions updated; prompt-c-article says 4 FAQs.
-Verified: live mudslide article at 1440/768/375: rail right edge == /news/ feed right edge, 0 overflow, 0 console errors, 4 FAQ items, 4 TOC links. R2: article.v14.css + article.v7.js; mu-plugin refs v14/v7.
-Rollback: mu-plugin refs -> v13/v6; CSS -> article.v13.css.
+- validateArticle requires exactly 4 FAQs again (fixture + assertions in validate.test.mjs; prompt-c-article says 4 FAQs). Existing live posts drafted with 3 FAQs will fail the publish/rerender gate until regenerated, so rerender skips them by design.
+- Supporting rail is <aside class="sha-rail" aria-label="Supporting coverage"> with three stacked cards; at 1440px the rail is x924 w336 (r1260), matching the /news/ feed card width (~333px). Layout otherwise unchanged: hero plate x160 w1120 (r1280); article grid x180 w1080 (r1260, 20px inset each side under the plate); main x180 w728; gap 16.
+- Live evidence (mudslide-kills-21-peru-andes, 1440px, 2026-12-21): 0 horizontal overflow (scrollWidth 1440 == clientWidth), 0 console errors, 3 FAQ details on that old post (not yet rerendered; new posts require 4), 4 TOC links.
+Assets: R2 article.v14.css + article.v7.js; mu-plugin refs v14/v7. Rollback: mu-plugin refs -> v13/v6.

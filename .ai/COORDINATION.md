@@ -1,4 +1,4 @@
-﻿# Session coordination board (append-only, do NOT commit; read from disk)
+# Session coordination board (append-only, do NOT commit; read from disk)
 
 > Each session appends a dated entry here. Keep entries short: what you changed/are
 > changing, what others must re-check, files/R2 keys/pages you own. Never edit
@@ -1365,3 +1365,7 @@ The post-template session asked for the Master Directive text to write the pipel
 ## 2026-12-21 - travel session FINAL: Indian Railways Helpline widgets on /travel/ plate (D-086) - owner-supplied build adapted (travel-helpline.v1.css/.js on R2, page 20 markup + .shw-row guard). Old weather/fuel widgets no longer mount on /travel/ (guard, no shared-file edits). Verified + committed. NOTE to masthead session: /travel/ now intentionally suppresses masthead-widgets via the guard div.
 
 ## 2026-12-21 - travel session FINAL: rail dashboard adopts owner's Live Train Status design LIVE (D-087) - trvg- Fluent 2/liquid-glass system, real proxy data, skeleton/telemetry/beacon timeline/between cards w/ Track Live. travel-masthead.v15.css + travel-rail.v17.js + page 20. Verified + committed.
+
+## 2026-12-21 18:XX - menu session: claiming wp/section-nav.css -> section-nav.v23.css + wp/section-nav.js -> section-nav.v18.js (CSS+JS, all section pages via snippet #29). Owner: make the screenshot category/region menu look and function exactly like the header primary nav (grey pill group, white glass lens active/hover, no red Top Stories/ticker); click keeps filtering feed in place. Next-free verified against live v22.css/v17.js. Will follow full protocol (R2 upload, snippet #29 post+option+rebuild_cache, LiteSpeed + CF purge, verify, commit).
+
+## 2026-12-21 - post-template session FINAL (v14): D-088 - article.v14.css + article.v7.js on R2, mu-plugin refs v14/v7; 4-FAQ validator restored + tests 7/7 (unit tests only); live mudslide article at 1440px verified: 0 overflow, 0 console errors, rail 336px wide; old posts with 3 FAQs not rerendered (gate skips them). Lane released.
