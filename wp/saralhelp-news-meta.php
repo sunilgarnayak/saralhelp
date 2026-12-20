@@ -52,5 +52,9 @@ add_action('wp_head', function () {
  * the R2 key on every css change (R2 is immutable). Rollback: delete this enqueue block. */
 add_action('wp_enqueue_scripts', function () {
     if (!is_singular('post')) return;
+    // v4 = legacy sh-* content blocks (old-template posts); v5 = D-066 plain treatment for the
+    // sha-template blocks the template also styles (sh-viz / sh-faq-item). v5 last => wins ties.
+    // Retire v4 once every post is re-rendered to the sha template.
     wp_enqueue_style('sh-news-visuals', 'https://saralhelp.com/media/site/news-visuals.v4.css', array(), null);
+    wp_enqueue_style('sh-news-visuals-v5', 'https://saralhelp.com/media/site/news-visuals.v5.css', array('sh-news-visuals'), null);
 }, 20);
