@@ -7,9 +7,9 @@
      RailMitra (between) / erail.in (live, PNR) - zero backend, zero AI credits. Menu chips all anchor #train.
      Static content only: no fares/timings/distances/estimates until real sourced Travel data exists. -->
 <link rel="stylesheet" href="https://saralhelp.com/media/site/news-masthead.v12.css">
-<link rel="stylesheet" href="https://saralhelp.com/media/site/travel-masthead.v10.css">
+<link rel="stylesheet" href="https://saralhelp.com/media/site/travel-masthead.v11.css">
 <script src="https://saralhelp.com/media/site/travel-masthead.v2.js" defer></script>
-<script src="https://saralhelp.com/media/site/travel-rail.v9.js" defer></script>
+<script src="https://saralhelp.com/media/site/travel-rail.v11.js" defer></script>
 <section class="sh-masthead sh-travel-masthead alignfull" aria-label="SaralHelp Travel masthead">
   <div class="trv-scrim" aria-hidden="true"></div>
   <div class="unified-plate">
@@ -80,9 +80,14 @@
               <input id="trvTo" name="to" type="text" role="combobox" aria-expanded="false" aria-controls="trvListTo" aria-autocomplete="list" placeholder="Station name or code — e.g. New Delhi, NDLS" autocomplete="off" spellcheck="false" maxlength="64">
               <div class="trv-ac" id="trvListTo" role="listbox" aria-label="To station suggestions" hidden></div>
             </div>
-            <button type="submit" class="trv-go">Find trains</button>
+            <div class="trv-field trv-field-date">
+              <label for="trvDate">Journey date</label>
+              <input id="trvDate" name="date" type="date" autocomplete="off">
+            </div>
+            <button type="submit" class="trv-go">Find trains<svg class="trv-go-ic" viewBox="0 0 16 19" aria-hidden="true" focusable="false"><path d="M7 18C7 18.5523 7.44772 19 8 19C8.55228 19 9 18.5523 9 18H7ZM8.70711 0.292893C8.31658 -0.0976311 7.68342 -0.0976311 7.29289 0.292893L0.928932 6.65685C0.538408 7.04738 0.538408 7.68054 0.928932 8.07107C1.31946 8.46159 1.95262 8.46159 2.34315 8.07107L8 2.41421L13.6569 8.07107C14.0474 8.46159 14.6805 8.46159 15.0711 8.07107C15.4616 7.68054 15.4616 7.04738 15.0711 6.65685L8.70711 0.292893ZM9 18L9 1H7L7 18H9Z"/></svg></button>
             <p class="trv-hint" hidden data-trv-hint></p>
           </form>
+          <!-- From Uiverse.io by nathAd17 - https://uiverse.io/nathAd17/heavy-warthog-57 (button above, adapted) -->
           <div class="trv-results" data-trv-results hidden></div>
         </div>
         <div class="trv-pan" id="trvPanLive" role="tabpanel" aria-labelledby="trvTabLive">
@@ -91,7 +96,7 @@
               <label for="trvTrain">Train number</label>
               <input id="trvTrain" name="train" type="text" inputmode="numeric" maxlength="5" placeholder="12841" autocomplete="off" spellcheck="false">
             </div>
-            <button type="submit" class="trv-go">Track train</button>
+            <button type="submit" class="trv-go">Track train<svg class="trv-go-ic" viewBox="0 0 16 19" aria-hidden="true" focusable="false"><path d="M7 18C7 18.5523 7.44772 19 8 19C8.55228 19 9 18.5523 9 18H7ZM8.70711 0.292893C8.31658 -0.0976311 7.68342 -0.0976311 7.29289 0.292893L0.928932 6.65685C0.538408 7.04738 0.538408 7.68054 0.928932 8.07107C1.31946 8.46159 1.95262 8.46159 2.34315 8.07107L8 2.41421L13.6569 8.07107C14.0474 8.46159 14.6805 8.46159 15.0711 8.07107C15.4616 7.68054 15.4616 7.04738 15.0711 6.65685L8.70711 0.292893ZM9 18L9 1H7L7 18H9Z"/></svg></button>
             <p class="trv-hint" hidden data-trv-hint></p>
           </form>
           <div class="trv-results" data-trv-results hidden></div>
@@ -102,7 +107,7 @@
               <label for="trvPnr">PNR number</label>
               <input id="trvPnr" name="pnr" type="text" inputmode="numeric" maxlength="10" placeholder="10-digit PNR" autocomplete="off" spellcheck="false">
             </div>
-            <button type="submit" class="trv-go">Check PNR</button>
+            <button type="submit" class="trv-go">Check PNR<svg class="trv-go-ic" viewBox="0 0 16 19" aria-hidden="true" focusable="false"><path d="M7 18C7 18.5523 7.44772 19 8 19C8.55228 19 9 18.5523 9 18H7ZM8.70711 0.292893C8.31658 -0.0976311 7.68342 -0.0976311 7.29289 0.292893L0.928932 6.65685C0.538408 7.04738 0.538408 7.68054 0.928932 8.07107C1.31946 8.46159 1.95262 8.46159 2.34315 8.07107L8 2.41421L13.6569 8.07107C14.0474 8.46159 14.6805 8.46159 15.0711 8.07107C15.4616 7.68054 15.4616 7.04738 15.0711 6.65685L8.70711 0.292893ZM9 18L9 1H7L7 18H9Z"/></svg></button>
             <p class="trv-hint" hidden data-trv-hint></p>
           </form>
         </div>

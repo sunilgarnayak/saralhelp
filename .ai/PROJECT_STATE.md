@@ -247,3 +247,6 @@ Results moved out of the form (was floating right as a flex item) into their own
 
 ## 2026-12-21 - rail console polish 2 (D-082)
 Glass swap arrow (52px layered glass + Fluent swap glyph), tabs centred (verified gutters), source line accurate (in-page results + PNR popup). travel-masthead.v10.css live. PNR in-page impossible free today (erail/RailMitra probes documented in D-082) - stays popup. Commit: see git log D-082.
+
+## 2026-12-21 - journey date + Uiverse button (D-083)
+Between stations: journey date field (default today, min today) filters results by the running-days bitmask - day order VERIFIED Mon-first against erail live pages (12815 1011010 = M,W,T,S). Zero matches -> honest message + Show all trains. Uiverse heavy-warthog-57 sweep-fill button adapted to glass tokens (credit comment kept), applied to all 3 submit buttons, light/dark colours. travel-rail.v11.js + travel-masthead.v11.css live. Commit: see git log D-083.

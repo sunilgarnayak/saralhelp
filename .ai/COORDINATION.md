@@ -1353,3 +1353,5 @@ The post-template session asked for the Master Directive text to write the pipel
 ## 2026-12-21 - travel session FINAL: results sheet redesign + fresh-search on tab re-click LIVE (D-081) - travel-rail.v9.js + travel-masthead.v9.css + page 20 (results outside form). Verified + committed.
 
 ## 2026-12-21 - travel session FINAL: rail console polish 2 LIVE (D-082) - glass swap arrow + centred tabs + accurate source line (travel-masthead.v10.css, page 20). PNR in-page not possible free (probed; documented). Verified + committed.
+
+## 2026-12-21 - travel session FINAL: journey date field + Uiverse button adaptation LIVE (D-083) - travel-rail.v11.js + travel-masthead.v11.css + page 20. Date filters by verified Mon-first bitmask. Credit comment kept. Verified + committed.

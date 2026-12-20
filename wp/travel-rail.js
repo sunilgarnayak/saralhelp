@@ -262,19 +262,38 @@
     announce(msg);
   }
 
-  function renderBetween(res, d, fromCode, toCode, form) {
+  function renderBetween(res, d, fromCode, toCode, form, dateVal) {
     res.innerHTML = '';
+    var dayIdx = dateVal ? (new Date(dateVal + 'T12:00:00').getDay() + 6) % 7 : -1;
+    var list = dayIdx > -1 ? d.trains.filter(function (t) { return String(t.days).charAt(dayIdx) === '1'; }) : d.trains;
     var head = el('div', 'trv-res-head');
-    head.appendChild(el('span', 'trv-res-title', d.count + ' train' + (d.count === 1 ? '' : 's') + ' \u00b7 ' + fromCode + ' \u2192 ' + toCode));
+    var dated = dateVal ? ' \u00b7 ' + dateLabel(dateVal) : '';
+    head.appendChild(el('span', 'trv-res-title', list.length + ' train' + (list.length === 1 ? '' : 's') + ' \u00b7 ' + fromCode + ' \u2192 ' + toCode + dated));
     head.appendChild(el('span', 'trv-res-note', 'Data: ' + d.source));
     res.appendChild(head);
-    d.trains.forEach(function (t) {
+    if (!list.length) {
+      res.appendChild(el('div', 'trv-ac-status', 'No trains run on ' + dateLabel(dateVal) + ' for this route.'));
+      var showAll = el('button', 'trv-link', 'Show all trains');
+      showAll.type = 'button';
+      showAll.addEventListener('click', function () {
+        renderRows(res, d.trains);
+        var h = res.querySelector('.trv-res-title');
+        if (h) h.textContent = d.trains.length + ' train' + (d.trains.length === 1 ? '' : 's') + ' \u00b7 ' + fromCode + ' \u2192 ' + toCode;
+      });
+      res.appendChild(showAll);
+      res.hidden = false;
+      return;
+    }
+    renderRows(res, list);
+    res.hidden = false;
+  }
+  function renderRows(res, list) {
+    list.forEach(function (t) {
       var row = el('div', 'trv-row');
       row.appendChild(el('span', 'trv-row-no', t.n));
       var main = el('div', 'trv-row-main');
       main.appendChild(el('span', 'trv-row-name', t.name));
-      var daily = String(t.days) === '1111111';
-      if (daily) main.appendChild(el('span', 'trv-row-days', 'Runs daily'));
+      if (String(t.days) === '1111111') main.appendChild(el('span', 'trv-row-days', 'Runs daily'));
       row.appendChild(main);
       var times = el('div', 'trv-times');
       times.appendChild(el('span', 'trv-row-times', timeFmt(t.dep) + ' \u2192 ' + timeFmt(t.arr)));
@@ -318,6 +337,23 @@
     else openResults('https://erail.in/', 'erail.in');
   }
 
+  /* ---- journey date (between stations): defaults to today; filters by the running-days bitmask (Mon-first, verified against erail live pages) ---- */
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  var dateInput = document.getElementById('trvDate');
+  if (dateInput) {
+    var now = new Date();
+    var iso = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
+    dateInput.value = iso;
+    dateInput.min = iso;
+  }
+  function dateLabel(dateVal) {
+    var d = dateVal ? new Date(dateVal + 'T12:00:00') : new Date();
+    if (isNaN(d.getTime())) return '';
+    var days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    var mons = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return days[d.getDay()] + ', ' + d.getDate() + ' ' + mons[d.getMonth()] + ' ' + d.getFullYear();
+  }
+
   Array.prototype.forEach.call(root.querySelectorAll('.trv-form'), function (form) {
     var tool = form.getAttribute('data-tool');
     var inputs = form.querySelectorAll('input');
@@ -337,13 +373,14 @@
         if (!to) return fail(document.getElementById('trvTo'), 'Pick a to station from the list, or type its code \u2014 e.g. NDLS.');
         if (from === to) return fail(document.getElementById('trvTo'), 'From and to stations are the same \u2014 change one of them.');
         var res = resultsOf('between');
+        var dateVal = dateInput ? dateInput.value : '';
         loading(res);
         announce('Loading trains between ' + from + ' and ' + to + '.');
         fetch(API_BASE + '/between?from=' + encodeURIComponent(from) + '&to=' + encodeURIComponent(to))
           .then(function (r) { return r.json(); })
           .then(function (d) {
             if (d && d.ok && d.trains && d.trains.length) {
-              renderBetween(res, d, from, to, form);
+              renderBetween(res, d, from, to, form, dateVal);
               announce(d.count + ' trains found between ' + from + ' and ' + to + '.');
             } else if (d && d.error === 'no-trains') {
               res.hidden = true;
