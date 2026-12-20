@@ -10,11 +10,14 @@
    v17: the four guide sections were removed (owner wants one premium rail dashboard), so
    all five chips anchor #train — the single rail tools dashboard.
    v18: the category/region menu uses the header nav's pill-group + sliding lens look and
-   hover/focus behaviour (Top Stories is a normal pill, no ticker/red fill); clicks still
-   filter the feed in place, and region switching/state are unchanged. */
+   hover/focus behaviour; clicks still filter the feed in place, and region switching/state
+   are unchanged.
+   v19: each grey pill group sits inside a frosted outer capsule (header-style frost);
+   Top Stories is the red pill again (static label, no ticker). */
 (function () {
   var C = function (t, h) { return { t: t, h: h }; };
   var TOP = C('Top Stories', '/category/top-stories/');
+  TOP.lead = true;
 
   var INDIA = [TOP,
     C('India & Civic', '/category/india-civic/'), C('Politics', '/category/politics/'),
@@ -29,6 +32,7 @@
     C('Tech & AI', '/category/tech-ai/'), C('Climate & Science', '/category/climate-science/'),
     C('Global Sports', '/category/global-sports/'), C('Culture', '/category/culture-entertainment/'),
     C('Opinion', '/category/opinion-explainers/')];
+  INTERNATIONAL[0].lead = true;
 
   var NEWS_REGIONS = { India: INDIA, International: INTERNATIONAL };
 
@@ -54,7 +58,7 @@
 
   function item(a) {
     var el = document.createElement('a');
-    el.className = 'sh-cat';
+    el.className = 'sh-cat' + (a.lead ? ' is-lead' : '');
     el.href = a.h;
     el.textContent = a.t;
     if (a.h.charAt(0) !== '#' && a.h === path) { el.classList.add('is-active'); el.setAttribute('aria-current', 'page'); }
@@ -69,7 +73,7 @@
   nav.appendChild(inner);
 
   // Region switch (news only): plain-text India | International, sliding pill.
-  var region = null, regionPill = null, regionBtns = [], current = 'India';
+  var region = null, regionGroup = null, regionPill = null, regionBtns = [], current = 'India';
   var REGION_KEY = 'sh-news-region';
 
   // Which region owns a category slug (exact match: 'opinion' and 'opinion-explainers' are different lists).
@@ -100,7 +104,9 @@
     regionPill = document.createElement('div');
     regionPill.className = 'sh-region-pill';
     regionPill.setAttribute('aria-hidden', 'true');
-    region.appendChild(regionPill);
+    regionGroup = document.createElement('div');
+    regionGroup.className = 'sh-region-group';
+    regionGroup.appendChild(regionPill);
     Object.keys(cfg.regions).forEach(function (name, i) {
       var b = document.createElement('button');
       b.type = 'button';
@@ -110,9 +116,10 @@
       b.addEventListener('mouseenter', function () { placeRegion(b); });
       b.addEventListener('focus', function () { placeRegion(b); });
       b.addEventListener('click', function () { pickRegion(name); });
-      region.appendChild(b);
+      regionGroup.appendChild(b);
       regionBtns.push(b);
     });
+    region.appendChild(regionGroup);
     region.addEventListener('mouseleave', function () { placeRegion(); });
     region.addEventListener('focusout', function (e) { if (!region.contains(e.relatedTarget)) placeRegion(); });
     region.addEventListener('keydown', function (e) {
@@ -134,8 +141,11 @@
   var catPill = document.createElement('div');
   catPill.className = 'sh-cat-pill';
   catPill.setAttribute('aria-hidden', 'true');
-  bar.appendChild(catPill);
-  bar.appendChild(track);
+  var catGroup = document.createElement('div');
+  catGroup.className = 'sh-cat-group';
+  catGroup.appendChild(catPill);
+  catGroup.appendChild(track);
+  bar.appendChild(catGroup);
   inner.appendChild(bar);
 
   function activeRegion() {
@@ -143,16 +153,16 @@
   }
   function placeRegion(b) {
     b = b || activeRegion();
-    if (!b || !regionPill || !region) return;
-    var rr = region.getBoundingClientRect(), r = b.getBoundingClientRect();
+    if (!b || !regionPill || !regionGroup) return;
+    var rr = regionGroup.getBoundingClientRect(), r = b.getBoundingClientRect();
     if (!r.width) return;
     set(regionPill, 'width', r.width + 'px');
     set(regionPill, 'transform', 'translateX(' + (r.left - rr.left - 3).toFixed(1) + 'px)');
   }
 
   function placePill(a) {
-    if (!a) { catPill.classList.remove('is-on'); return; }
-    var br = bar.getBoundingClientRect(), r = a.getBoundingClientRect();
+    if (!a || a.classList.contains('is-lead')) { catPill.classList.remove('is-on'); return; }
+    var br = catGroup.getBoundingClientRect(), r = a.getBoundingClientRect();
     if (!r.width) { catPill.classList.remove('is-on'); return; }
     set(catPill, 'width', r.width + 'px');
     set(catPill, 'transform', 'translateX(' + (r.left - br.left - 3).toFixed(1) + 'px)');

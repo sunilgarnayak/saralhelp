@@ -1,5 +1,5 @@
-﻿/* SaralHelp section nav - liquid glass category bar under the masthead (+ India | International on /news/).
-   Served from R2 at https://saralhelp.com/media/site/section-nav.v21.css (immutable; bump the version on every change).
+﻿/* SaralHelp section nav - frosted category bar under the masthead (+ India | International on /news/).
+   Served from R2 at https://saralhelp.com/media/site/section-nav.v24.css (immutable; bump the version on every change).
    Only real destinations: each section's own /category/ pages and on-page anchors that exist. */
 
 /* Sticky lives on the nav, not the bar: sticky is bounded by its parent box, and the bar's
@@ -35,31 +35,54 @@
 /* The bar capsule itself is width: fit-content and centred by .sh-catnav-inner when it
    fits; flex-start keeps overflowing chips scrollable (never clipped on the left). */
 .sh-catnav:has(.sh-region) .sh-track { justify-content: flex-start; }
-.sh-catnav:has(.sh-region) .sh-cat { padding: 0 12px; }
+.sh-catnav:has(.sh-region) .sh-cat { padding: 0 11px; }
 
-/* Header-menu style pill group (same container as .sh-lg .v1-nav): light grey tint,
-   no glass capsule/rim/shadow; the white lens is the only raised surface. */
+/* Frosted outer capsule (matches the header capsule frost) around the grey header-style
+   pill groups. The grey inner groups carry the .v1-nav tint + white sliding lens. */
 .sh-catnav .sh-glass {
   box-sizing: border-box;
   border-radius: 999px;
-  border: 0;
-  background: var(--glass-hover, rgba(10, 31, 51, 0.055));
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  box-shadow: none;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.74) 55%, rgba(242, 249, 255, 0.8) 100%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  box-shadow:
+    0 16px 38px -14px rgba(15, 23, 42, 0.16),
+    0 4px 12px -6px rgba(11, 92, 138, 0.1),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -1.5px 3px rgba(15, 23, 42, 0.05);
 }
 html[data-theme="dark"] .sh-catnav .sh-glass {
-  background: var(--glass-hover, rgba(255, 255, 255, 0.08));
+  border-color: rgba(255, 255, 255, 0.14);
+  background: linear-gradient(135deg, rgba(30, 46, 66, 0.88) 0%, rgba(18, 30, 44, 0.78) 55%, rgba(23, 41, 60, 0.82) 100%);
+  box-shadow:
+    0 16px 38px -14px rgba(0, 0, 0, 0.55),
+    0 4px 12px -6px rgba(0, 0, 0, 0.4),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.14),
+    inset 0 -1.5px 3px rgba(0, 0, 0, 0.3);
 }
 
-/* 1. India | International - same pill group + sliding lens as the header nav. */
+/* 1. India | International - frosted outer capsule around the grey switch group. */
 .sh-region {
   position: relative;
   display: inline-flex;
   align-items: center;
+  padding: 4px;
+  flex: 0 0 auto;
+}
+.sh-region-group {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
   gap: 2px;
   padding: 3px;
-  flex: 0 0 auto;
+  border-radius: 999px;
+  background: var(--glass-hover, rgba(10, 31, 51, 0.055));
+  box-sizing: border-box;
+}
+html[data-theme="dark"] .sh-region-group {
+  background: var(--glass-hover, rgba(255, 255, 255, 0.08));
 }
 .sh-region-pill {
   position: absolute;
@@ -101,14 +124,28 @@ html[data-theme="dark"] .sh-region-pill {
 .sh-region-btn:hover { color: var(--ink, #1b1f23); }
 .sh-region-btn[aria-pressed="true"] { color: var(--ink, #1b1f23); font-weight: 700; }
 
-/* 2. Category bar - same pill group, spacing and sliding lens as the header nav. */
+/* 2. Category bar - frosted outer capsule around the grey pill group + sliding lens. */
 .sh-catbar {
   position: relative;
   width: 100%;
-  padding: 3px;
+  padding: 4px;
+  box-sizing: border-box;
   overflow: hidden;
 }
 .sh-catbar:has(.sh-track:not(.has-overflow)) { overflow: visible; }
+.sh-cat-group {
+  position: relative;
+  z-index: 1;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--glass-hover, rgba(10, 31, 51, 0.055));
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+html[data-theme="dark"] .sh-cat-group {
+  background: var(--glass-hover, rgba(255, 255, 255, 0.08));
+}
 .sh-track {
   position: relative;
   z-index: 2;
@@ -158,7 +195,7 @@ html[data-theme="dark"] .sh-cat-pill {
   align-items: center;
   justify-content: center;
   height: 32px;
-  padding: 0 12px;
+  padding: 0 11px;
   border-radius: 999px;
   font-family: inherit;
   font-size: 13px;
@@ -172,6 +209,18 @@ html[data-theme="dark"] .sh-cat-pill {
 }
 .sh-cat:hover { color: var(--ink, #1b1f23); text-decoration: none; }
 .sh-cat.is-active { color: var(--ink, #1b1f23); font-weight: 700; }
+
+/* Top Stories: red pill, white label (static; no ticker). */
+.sh-cat.is-lead {
+  box-sizing: border-box;
+  color: #fff;
+  font-weight: 600;
+  background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+  border: 1px solid rgba(254, 202, 202, 0.72);
+  box-shadow: 0 4px 14px -2px rgba(220, 38, 38, 0.42), inset 0 1px 0.5px rgba(255, 255, 255, 0.4);
+}
+.sh-cat.is-lead:hover,
+.sh-cat.is-lead.is-active { color: #fff; }
 
 /* Focus: an inset ring, so the track's overflow never clips it. */
 .sh-catnav :is(.sh-cat, .sh-region-btn):focus-visible {
@@ -209,26 +258,9 @@ html[data-theme="dark"] .sh-cat-pill {
   .sh-catnav:has(.sh-region) .sh-glass { width: fit-content; max-width: 100%; }
 }
 
-/* v23: header-menu look overrides news-scroll-morph's old white glass capsule (loaded after
-   this sheet). The bar is the grey .v1-nav pill group; in the compact scroll state the bar
-   itself stays transparent so only the selected chip pill shows (existing morph behaviour). */
-html body .sh-catnav:has(.sh-region) .sh-catbar.sh-glass {
-  background: var(--glass-hover, rgba(10, 31, 51, 0.055)) !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-}
-html[data-theme="dark"] body .sh-catnav:has(.sh-region) .sh-catbar.sh-glass {
-  background: var(--glass-hover, rgba(255, 255, 255, 0.08)) !important;
-}
-html body .sh-catnav:has(.sh-region) .sh-catbar.sh-glass::before {
-  background: none !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-}
-html body .sh-catnav:has(.sh-region).is-compact .sh-catbar.sh-glass {
-  background: transparent !important;
+/* v24: nested groups under news-scroll-morph (loaded after this sheet paints the outer
+   frosted capsule on .sh-catbar::before). In the compact scroll state the bar frost is
+   hidden, so the inner grey group also goes transparent (only the selected chip shows). */
+html body .sh-catnav:has(.sh-region).is-compact .sh-cat-group {
+  background: transparent;
 }
