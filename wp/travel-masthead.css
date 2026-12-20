@@ -1,5 +1,7 @@
-/* SaralHelp Travel masthead v5 — loaded AFTER news-masthead.css (plate system reused, DESIGN_SPEC 1200/1120).
+/* SaralHelp Travel masthead v6 — loaded AFTER news-masthead.css (plate system reused, DESIGN_SPEC 1200/1120).
    v5: centred catbar + chip padding mirroring the news :has(.sh-region) rules + scroll-margin for the new guide ids.
+   v6: rail tools console (glass panel, tab strip w/ sliding pill, Fluent fields) — search UI is ours,
+       results open on RailMitra/erail deep links in a new tab (zero backend).
    Static guide links only: no fares, timings, distances or estimates until real sourced Travel data/tools exist.
    Served from R2 at media/site/travel-masthead.vN.css (immutable; bump version on every change). */
 .sh-masthead.sh-travel-masthead {
@@ -58,6 +60,102 @@ html[data-theme="dark"] .trv-stub a { color: var(--trv-accent-ink); }
 .sh-catnav .sh-track { justify-content: center; }
 .sh-catnav .sh-cat { padding: 0 9px; }
 #train, #flight, #bus, #find-routes, #destinations { scroll-margin-top: var(--sh-cat-offset); }
+
+/* ===== v6: rail tools console — our search UI, provider results in a new tab =====
+   Glass surface in the sitewide liquid-glass recipe; Fluent fields; sliding tab pill like the catbar.
+   Tokens are console-scoped (the masthead's --trv-* vars do not reach the page shell). */
+.trv-console {
+  --trvc-accent: #1F5F63; --trvc-accent-ink: #144B4F; --trvc-on-accent: #ffffff;
+  --trvc-ink: #1b2531; --trvc-muted: #5b6670; --trvc-line: rgba(10, 31, 51, .16);
+  --trvc-field: rgba(255, 255, 255, .85); --trvc-neg: #a1262c;
+  --trvc-glass: linear-gradient(135deg, rgba(255, 255, 255, .88) 0%, rgba(255, 255, 255, .74) 55%, rgba(242, 249, 255, .80) 100%);
+  --trvc-glass-line: rgba(255, 255, 255, .85);
+  position: relative; margin: 20px 0 6px; padding: 16px 18px 14px;
+  border-radius: 16px; border: 1px solid var(--trvc-glass-line); background: var(--trvc-glass);
+  -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
+}
+html[data-theme="dark"] .trv-console {
+  --trvc-accent: #7FB8BB; --trvc-accent-ink: #A8D8DB; --trvc-on-accent: #07121e;
+  --trvc-ink: #e8eef5; --trvc-muted: #a2adb8; --trvc-line: rgba(255, 255, 255, .18);
+  --trvc-field: rgba(9, 21, 37, .55); --trvc-neg: #e07a7f;
+  --trvc-glass: linear-gradient(135deg, rgba(14, 27, 43, .72) 0%, rgba(9, 21, 37, .78) 100%);
+  --trvc-glass-line: rgba(255, 255, 255, .16);
+}
+html.sh-no-gpu .trv-console { background: rgba(238, 244, 251, .95); }
+html.sh-no-gpu[data-theme="dark"] .trv-console { background: rgba(11, 26, 45, .95); }
+
+/* tab strip: pill slide like the catbar; pill hidden on small screens where buttons fill instead */
+.trv-tabs { position: relative; display: flex; flex-wrap: wrap; gap: 6px; }
+.trv-tab {
+  position: relative; z-index: 1; height: 40px; padding: 0 15px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--trvc-ink); font: 600 14px/1 'Segoe UI', system-ui, sans-serif;
+  cursor: pointer; transition: color .18s ease, background-color .18s ease;
+}
+.trv-tab:hover { color: var(--trvc-accent-ink); }
+.trv-tab:focus-visible { outline: 2px solid var(--trvc-accent); outline-offset: 2px; }
+.trv-tab.is-on { color: var(--trvc-on-accent); }
+html[data-theme="dark"] .trv-tab.is-on { color: #07121e; }
+.trv-pill {
+  position: absolute; top: 0; left: 0; width: 0; height: 40px; border-radius: 999px;
+  background: var(--trvc-accent); opacity: 0; transform: translateX(0);
+  transition: transform 220ms cubic-bezier(.1, .9, .2, 1), width 220ms cubic-bezier(.1, .9, .2, 1), opacity 160ms ease;
+}
+.trv-pill.is-on { opacity: 1; }
+.trv-js .trv-pill { opacity: 1; }
+@media (max-width: 640px) {
+  .trv-pill { display: none; }
+  .trv-tab.is-on { background: var(--trvc-accent); }
+}
+
+/* panels + forms */
+.trv-pan { padding: 14px 2px 2px; }
+.trv-pan[hidden] { display: none; }
+.trv-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.trv-field { flex: 1 1 150px; min-width: 0; }
+.trv-field label { display: block; margin-bottom: 6px; font: 600 13px/1.2 'Segoe UI', system-ui, sans-serif; color: var(--trvc-muted); }
+.trv-field input {
+  box-sizing: border-box; width: 100%; height: 44px; padding: 0 12px;
+  border: 1px solid var(--trvc-line); border-radius: 10px; background: var(--trvc-field);
+  color: var(--trvc-ink); font: 500 15px/1 'Segoe UI', system-ui, sans-serif; letter-spacing: .02em;
+  transition: border-color .18s ease;
+}
+.trv-field input::placeholder { color: var(--trvc-muted); opacity: .65; }
+.trv-field input:focus-visible { outline: 2px solid var(--trvc-accent); outline-offset: 1px; }
+.trv-field input[aria-invalid="true"] { border-color: var(--trvc-neg); }
+.trv-swap {
+  flex: 0 0 44px; width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--trvc-line);
+  background: transparent; color: var(--trvc-muted); cursor: pointer; margin-bottom: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: color .18s ease, border-color .18s ease;
+}
+.trv-swap svg { width: 18px; height: 18px; fill: currentColor; }
+.trv-swap:hover { color: var(--trvc-accent-ink); border-color: var(--trvc-accent-ink); }
+.trv-swap:focus-visible { outline: 2px solid var(--trvc-accent); outline-offset: 2px; }
+.trv-go {
+  height: 44px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--trvc-accent);
+  color: var(--trvc-on-accent); font: 600 15px/1 'Segoe UI', system-ui, sans-serif; cursor: pointer;
+  transition: background-color .18s ease;
+}
+html[data-theme="dark"] .trv-go { color: #07121e; }
+.trv-go:hover { background: var(--trvc-accent-ink); }
+html[data-theme="dark"] .trv-go:hover { background: var(--trvc-accent-ink); }
+.trv-go:focus-visible { outline: 2px solid var(--trvc-accent); outline-offset: 2px; }
+.trv-hint { flex-basis: 100%; margin: 2px 0 0; font: 400 13px/1.45 'Segoe UI', system-ui, sans-serif; color: var(--trvc-muted); }
+.trv-hint.is-err { color: var(--trvc-neg); font-weight: 600; }
+
+.trv-src { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--trvc-line); font: 400 12.5px/1.5 'Segoe UI', system-ui, sans-serif; color: var(--trvc-muted); }
+.trv-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+@media (max-width: 720px) {
+  .trv-console { padding: 14px 14px 12px; }
+  .trv-form { gap: 8px; }
+  .trv-field { flex-basis: 100%; }
+  .trv-swap { align-self: flex-end; }
+  .trv-go { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trv-console *, .trv-console *::before, .trv-console *::after { transition: none !important; animation: none !important; }
+}
 
 /* Page shell (DESIGN_SPEC §3, verbatim values). Carried here until the sitewide tokens land in
    wp/liquid-glass.css (another session owns that file) — then dedupe these three rules from there. */

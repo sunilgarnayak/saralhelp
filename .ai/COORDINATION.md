@@ -1334,3 +1334,9 @@ The post-template session asked for the Master Directive text to write the pipel
 
 ## 2026-12-21 - travel session FINAL: travel-masthead.v5.css LIVE (centred catbar + anchor scroll-margin, D-076)
 - Page 20 link bumped v4 -> v5; REST POST 200; LiteSpeed + CF purged; served HTML verified (v5 in, v4 out). section-nav.css/snippet #29 untouched by this round. Commit pushed.
+
+## 2026-12-21 - travel session: claiming travel-masthead.v6.css + travel-rail.v1.js (new rail tools console: our glass search UI, results open on RailMitra/erail in a new tab - zero backend per owner plan) + WP page 20 content
+
+## 2026-12-21 - travel session FINAL: rail tools console LIVE (D-077) - travel-rail.v2.js + travel-masthead.v6.css + page 20
+- Live on /travel/ #train: glass console (3 tabs), results open in a new tab - between=RailMitra, live+PNR=erail deep links (all verified 200 + prefilled). Zero backend/AI/keys. axe 0, 0 console errors, 0 overflow 320-1440, light+dark verified. Commit pushed.
+- Constraint: travel-rail.js URL constants are single-provider per tool - if a provider breaks, swap the constant (erail between fallback verified in D-077). Page 20 now refs travel-masthead.v6.css + travel-rail.v2.js + travel-masthead.v2.js.

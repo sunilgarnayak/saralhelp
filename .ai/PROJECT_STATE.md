@@ -224,3 +224,6 @@ Live: section-nav.v16.js (WPCode #29) + page 20 content v3 + travel-masthead.v2.
 
 ## 2026-12-21 - /travel/ catbar centred like news (D-076)
 travel-masthead.v5.css (page-20-scoped): mirrors the news :has(.sh-region) centre rules (track centred, capsule full 1200, chip pad 0 9px) + scroll-margin for #train/#flight/#bus/#find-routes/#destinations. Verified centred (400/400 gutters) light+dark, Train click lands 132px below top, 0 overflow 1440/375/320, 0 console errors. Host WAF now 444s bare 'Mozilla/5.0' UA - use full Chrome UA in checks.
+
+## 2026-12-21 - /travel/ rail tools console live (D-077)
+Owner plan: our glass search UI under Train, results open in a new tab on providers (between=RailMitra, live+PNR=erail.in). Zero backend/AI/keys - no mu-plugin, no proxy. Files: page 20 content (console markup), wp/travel-rail.js -> R2 travel-rail.v2.js, wp/travel-masthead.css -> R2 v6.css. Spike found TrainTrack dead + erail data.aspx locked - deep links are the only zero-hosting path. Verified: tabs+pill, validation errors, correct provider URLs, axe 0, 0 console errors, 0 overflow 320-1440, light+dark. Commit: see git log D-077.

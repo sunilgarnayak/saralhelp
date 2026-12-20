@@ -5,8 +5,9 @@
      Static content only: guide anchors + topic links. No fares/timings/distances/estimates until real sourced Travel data exists.
      Shell stubs use .sh-page-shell/.sh-page-container (DESIGN_SPEC 1200/1120, tokens carried in travel-masthead.css). -->
 <link rel="stylesheet" href="https://saralhelp.com/media/site/news-masthead.v12.css">
-<link rel="stylesheet" href="https://saralhelp.com/media/site/travel-masthead.v5.css">
+<link rel="stylesheet" href="https://saralhelp.com/media/site/travel-masthead.v6.css">
 <script src="https://saralhelp.com/media/site/travel-masthead.v2.js" defer></script>
+<script src="https://saralhelp.com/media/site/travel-rail.v2.js" defer></script>
 <section class="sh-masthead sh-travel-masthead alignfull" aria-label="SaralHelp Travel masthead">
   <div class="trv-scrim" aria-hidden="true"></div>
   <div class="unified-plate">
@@ -63,6 +64,52 @@
     <section id="train" class="trv-stub" tabindex="-1" aria-labelledby="train-h">
       <h2 id="train-h">Train</h2>
       <p>PNR status, quotas and Tatkal booking windows, explained step by step from official Indian Railways and IRCTC sources. This guide is being built. Travel news with sources is published under <a href="/category/travel-weather/">Travel &amp; Weather</a> as it arrives.</p>
+
+      <div class="trv-console sh-glass" data-trv-console>
+        <div class="trv-tabs" role="tablist" aria-label="Train tools">
+          <button type="button" class="trv-tab is-on" id="trvTabBet" role="tab" aria-selected="true" aria-controls="trvPanBet">Trains between stations</button>
+          <button type="button" class="trv-tab" id="trvTabLive" role="tab" aria-selected="false" aria-controls="trvPanLive">Live status</button>
+          <button type="button" class="trv-tab" id="trvTabPnr" role="tab" aria-selected="false" aria-controls="trvPanPnr">PNR status</button>
+          <span class="trv-pill" aria-hidden="true"></span>
+        </div>
+        <div class="trv-pan is-on" id="trvPanBet" role="tabpanel" aria-labelledby="trvTabBet">
+          <form class="trv-form" data-tool="between" novalidate>
+            <div class="trv-field">
+              <label for="trvFrom">From station code</label>
+              <input id="trvFrom" name="from" type="text" maxlength="6" placeholder="BBS" autocomplete="off" spellcheck="false">
+            </div>
+            <button type="button" class="trv-swap" aria-label="Swap from and to stations"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 3l5 5-5 5v-3.5H7V9.5h9V3zM8 21l-5-5 5-5v3.5h9v2H8V21z"/></svg></button>
+            <div class="trv-field">
+              <label for="trvTo">To station code</label>
+              <input id="trvTo" name="to" type="text" maxlength="6" placeholder="NDLS" autocomplete="off" spellcheck="false">
+            </div>
+            <button type="submit" class="trv-go">Find trains</button>
+            <p class="trv-hint">Type the 2–6 letter station code printed on your ticket — e.g. BBS, NDLS, HWH, SBC.</p>
+          </form>
+        </div>
+        <div class="trv-pan" id="trvPanLive" role="tabpanel" aria-labelledby="trvTabLive">
+          <form class="trv-form" data-tool="live" novalidate>
+            <div class="trv-field">
+              <label for="trvTrain">Train number</label>
+              <input id="trvTrain" name="train" type="text" inputmode="numeric" maxlength="5" placeholder="12841" autocomplete="off" spellcheck="false">
+            </div>
+            <button type="submit" class="trv-go">Track train</button>
+            <p class="trv-hint">The 5-digit train number — e.g. 12841 (Coromandel Express).</p>
+          </form>
+        </div>
+        <div class="trv-pan" id="trvPanPnr" role="tabpanel" aria-labelledby="trvTabPnr">
+          <form class="trv-form" data-tool="pnr" novalidate>
+            <div class="trv-field">
+              <label for="trvPnr">PNR number</label>
+              <input id="trvPnr" name="pnr" type="text" inputmode="numeric" maxlength="10" placeholder="10-digit PNR" autocomplete="off" spellcheck="false">
+            </div>
+            <button type="submit" class="trv-go">Check PNR</button>
+            <p class="trv-hint">The 10-digit PNR printed at the top of your ticket.</p>
+          </form>
+        </div>
+        <p class="trv-src">Search runs here; results open in a new tab on RailMitra and erail.in — Indian Railways enquiry data. Always confirm with the operator before you book.</p>
+        <p class="trv-sr" role="status" aria-live="polite" data-trv-sr></p>
+      </div>
     </section>
     <section id="flight" class="trv-stub" tabindex="-1" aria-labelledby="flight-h">
       <h2 id="flight-h">Flight</h2>
