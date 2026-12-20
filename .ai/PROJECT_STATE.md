@@ -250,3 +250,6 @@ Glass swap arrow (52px layered glass + Fluent swap glyph), tabs centred (verifie
 
 ## 2026-12-21 - journey date + Uiverse button (D-083)
 Between stations: journey date field (default today, min today) filters results by the running-days bitmask - day order VERIFIED Mon-first against erail live pages (12815 1011010 = M,W,T,S). Zero matches -> honest message + Show all trains. Uiverse heavy-warthog-57 sweep-fill button adapted to glass tokens (credit comment kept), applied to all 3 submit buttons, light/dark colours. travel-rail.v11.js + travel-masthead.v11.css live. Commit: see git log D-083.
+
+## 2026-12-21 - live route timeline (D-084)
+Live status renders a vertical rail timeline (Arrival|Station|Departure, dots + rail line, done/target states, delay+PF chips) from the proxy's ordered route extraction (erail ls-route lis). mu-plugin + travel-rail.v12.js + travel-masthead.v13.css live. Commit: see git log D-084.

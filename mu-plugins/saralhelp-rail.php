@@ -163,6 +163,31 @@ function sh_rail_live($request) {
   $pos = $pick("~class='ls-pos'>([^<]+)<~");
   preg_match("~class='ls-next'><span>[^<]*</span><b>([^<]+)</b><em>([^<]+)</em>~", $html, $nx);
   preg_match("~class='ls-next ls-pass'><span>[^<]*</span><b>([^<]+)</b>~", $html, $ps);
+  /* ordered route: <li class='ls-stop ...'> items — arrival (ls-time b), departure (ls-time span),
+     name (ls-info b), delay + PF (ls-meta). Pass li items (grouped minor halts) are skipped. */
+  $route = array();
+  $routePos = strpos($html, "class='ls-route'");
+  if ($routePos !== false) {
+    $parts = preg_split("~(<li class='ls-stop[^']*'>)~", substr($html, $routePos), -1, PREG_SPLIT_DELIM_CAPTURE);
+    $n = count($parts);
+    for ($i = 1; $i < $n; $i += 2) {
+      $cls = $parts[$i];
+      $block = isset($parts[$i + 1]) ? $parts[$i + 1] : '';
+      $nm = preg_match("~class='ls-info'><b>([^<]+)</b>~", $block, $m1) ? trim($m1[1]) : '';
+      $lt = preg_match("~class='ls-time'>(.*?)</div>~s", $block, $mt) ? $mt[1] : '';
+      $arr = preg_match("~<b[^>]*>([^<]*)</b>~", $lt, $m2) ? trim($m2[1]) : '';
+      $dep = preg_match("~<span[^>]*>([^<]*)</span>~", $lt, $m3) ? trim($m3[1]) : '';
+      $dl = preg_match("~class='ls-dl'>([^<]+)<~", $block, $m4) ? trim($m4[1]) : '';
+      $pf = preg_match("~class='ls-chip'>([^<]+)<~", $block, $m5) ? trim($m5[1]) : '';
+      if ($nm === '' || ($arr === '' && $dep === '' && $dl === '' && $pf === '')) continue;
+      if (strpos($nm, 'Departed from') !== false) continue;
+      $route[] = array(
+        'name' => $nm, 'arr' => $arr, 'dep' => $dep, 'delay' => $dl, 'pf' => $pf,
+        'done' => strpos($cls, 'ls-done') !== false,
+        'target' => strpos($cls, 'ls-target') !== false,
+      );
+    }
+  }
   if (!$pos && !$name) {
     return sh_rail_headers(new WP_REST_Response(array('ok' => false, 'error' => 'parse-failed'), 200));
   }
@@ -172,6 +197,7 @@ function sh_rail_live($request) {
     'updated' => $updated, 'position' => $pos,
     'next' => array('name' => isset($nx[1]) ? $nx[1] : '', 'km' => isset($nx[2]) ? $nx[2] : ''),
     'passing' => isset($ps[1]) ? $ps[1] : '',
+    'route' => $route,
     'source' => 'erail.in / Indian Railways',
   );
   set_transient($ck, $out, 60);

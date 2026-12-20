@@ -314,12 +314,33 @@
     if (d.state && d.state.text) {
       var st = el('div', 'trv-state');
       st.appendChild(el('span', 'trv-chip ' + (d.state.kind === 'late' ? 'late' : 'ok'), d.state.text));
+      if (d.next && d.next.name) st.appendChild(el('span', 'trv-chip trv-chip-next', 'Next: ' + d.next.name + (d.next.km ? ' \u00b7 ' + d.next.km : '')));
       res.appendChild(st);
     }
-    if (d.position) res.appendChild(el('p', 'trv-pos', d.position));
-    if (d.next && d.next.name) {
-      res.appendChild(el('p', 'trv-next', 'Next stop: ' + d.next.name + (d.next.km ? ' \u00b7 ' + d.next.km : '') + (d.passing ? ' \u00b7 passing ' + d.passing : '')));
+    if (d.route && d.route.length) {
+      var tl = el('div', 'trv-tl');
+      var hd = el('div', 'trv-tl-head');
+      hd.appendChild(el('span', 'trv-tl-h', 'Arrival'));
+      hd.appendChild(el('span', 'trv-tl-h', 'Station'));
+      hd.appendChild(el('span', 'trv-tl-h', 'Departure'));
+      tl.appendChild(hd);
+      d.route.forEach(function (s) {
+        var row = el('div', 'trv-tl-row' + (s.done ? ' is-done' : '') + (s.target ? ' is-target' : ''));
+        row.appendChild(el('span', 'trv-tl-t', s.arr || s.dep || '\u2014'));
+        var dotcol = el('span', 'trv-tl-dotcol');
+        dotcol.appendChild(el('i', 'trv-tl-dot'));
+        row.appendChild(dotcol);
+        var stn = el('div', 'trv-tl-st');
+        stn.appendChild(el('b', 'trv-tl-name', s.name));
+        var meta = [s.delay, s.pf].filter(Boolean).join(' \u00b7 ');
+        if (meta) stn.appendChild(el('span', 'trv-tl-meta', meta));
+        row.appendChild(stn);
+        row.appendChild(el('span', 'trv-tl-d', s.dep || '\u2014'));
+        tl.appendChild(row);
+      });
+      res.appendChild(tl);
     }
+    if (d.position) res.appendChild(el('p', 'trv-pos', d.position));
     var foot = el('div', 'trv-state');
     var more = el('button', 'trv-link', 'Full route in a popup window');
     more.type = 'button';
