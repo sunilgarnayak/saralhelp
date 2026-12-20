@@ -1413,3 +1413,12 @@ The post-template session asked for the Master Directive text to write the pipel
 - **Verified live (fresh isolated contexts):** refs v26/v22 on /, /news/, /finance/, /category/politics/, /west-bengal-chinakuri-mine-rescue/, /about/, /travel/; 1440 + 375 dark: nav under header y82/76, active pill exact (home/article/about Top Stories; category Politics; intl category International + Geopolitics; travel Train), category top-stories red letters, no overflow, no console errors, feedMounted true only on /news/ pillars. Screenshots shots/menu-liveall-*.png. Rollback: snippet #29 refs -> section-nav.v21.js (CSS unchanged).
 
 ## 2026-12-21 - travel session FINAL (D-094): liquid-glass premium pass on rail console LIVE - glass capsule tabs, glass status pills, glass autocomplete, red/green glowing timeline nodes, Apple bento tiles, typing-rectangle root cause fixed (.sh-lg input:focus-visible specificity) in travel-masthead.v17.css. Verified light+dark, 0 errors.
+
+## 2026-12-22 - post-template session: claiming new mu-plugin saralhelp-latest-reveal.php + R2 media/site/latest-reveal.v1.css (new asset family, next-free) for the 'Latest news' reveal slider replacing the comments block on ported articles (D-096). No WPCode #29 change; no existing file touched.
+
+
+## 2026-12-22 ~00:1x - travel-hero session (glm takeover): claiming NEW R2 asset media/site/travel-art.v1.webp (new family) + wp/travel-masthead.css -> travel-masthead.v18.css (page-20 link bump only, no snippet change). Owner supplied Gemini aerial-island hero: watermark removed, WebP, wired as travel plate art (--art-url override). Full protocol; next-free v18 verified before upload.
+
+## 2026-12-22 - post-template session FINAL (D-096): 'Latest news' reveal strip LIVE
+- **LIVE:** mu-plugin `saralhelp-latest-reveal.php` on server (replaces `core/comments` block on ported posts carrying `sh-article-art` with a 6-card latest-news reveal strip, server-rendered, CSS-only hover/focus, no JS) + R2 `media/site/latest-reveal.v1.css` (new family v1, source `wp/latest-reveal.css`, 9938 bytes). No WPCode #29 change; no existing file touched.
+- **Verified live:** css 200; `/west-bengal-chinakuri-mine-rescue/` links v1 css, 6 `.sh-latest__item` cards, comment form gone, no PHP notices; `/about/` unaffected; legacy ported post also gets strip; HTML source checked. Screenshots shots/latest-1440.png, shots/latest-375.png. Code commit 65097b3. Rollback: delete mu-plugin.
