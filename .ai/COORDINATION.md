@@ -1349,3 +1349,5 @@ The post-template session asked for the Master Directive text to write the pipel
 
 ## 2026-12-21 - post-template session FINAL: D-074 LIVE - article.v12.css + article.v6.js on R2, mu-plugin refs v12/v6, pipeline commit 2aa8b7a (strict diagram spec, eligibility, card quarantine, timeouts). v12 = v11 + Related News row fills the width when <3 eligible posts. Verified live: hero = /news/ plate box 1440/1024/900/768/375/320, pills/dropdowns both scroll directions, mobile drawer, 0 overflow / 0 console errors. Lane released. Rollback: mu-plugin refs -> v11/v5; pipeline -> 6788108.
 ## 2026-12-21 - travel session FINAL: IN-PAGE rail results LIVE (D-080) - mu-plugin saralhelp-rail.php installed (REST /saralhelp/v1/rail/between + /live, erail proxy, cached, throttled), travel-rail.v8.js renders in-page with popup fallback, travel-masthead.v8.css. PNR stays popup (no free server source). Verified + committed.
+
+## 2026-12-21 - travel session FINAL: results sheet redesign + fresh-search on tab re-click LIVE (D-081) - travel-rail.v9.js + travel-masthead.v9.css + page 20 (results outside form). Verified + committed.

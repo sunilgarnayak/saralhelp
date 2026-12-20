@@ -241,3 +241,6 @@ Train section = one glass dashboard: station-name autocomplete (9,892 stations, 
 - Rollback: mu-plugin refs -> article.v11.css + article.v5.js (still on R2); pipeline -> `6788108`.
 ## 2026-12-21 - /travel/ rail results IN-PAGE (D-080)
 mu-plugin saralhelp-rail.php (server-side erail proxy + cache + throttle): between=6h, live=60s. Frontend v8 renders results inside the glass dashboard; popup deep links = automatic fallback; PNR = popup only (no free server source). Verified live data in-page (14 trains BBS-NDLS; 12841 live card), axe 0, 0 console errors. Commit: see git log D-080.
+
+## 2026-12-21 - rail results sheet + fresh search (D-081)
+Results moved out of the form (was floating right as a flex item) into their own tinted sheet below: timetable ledger rows, times right tabular, Runs daily labels. Tab re-click = fresh search (fields cleared, focus, results hidden). travel-rail.v9.js + travel-masthead.v9.css live. Commit: see git log D-081.

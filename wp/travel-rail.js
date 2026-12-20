@@ -1,8 +1,9 @@
-/* SaralHelp Travel rail tools console (travel-rail.v8.js) — page /travel/ Train section.
-   v8: IN-PAGE RESULTS. Between stations + live status render inside the dashboard from the
-   same-origin proxy (mu-plugin saralhelp-rail.php, cached, erail.in / Indian Railways data).
-   If the proxy fails, the popup deep link opens automatically (graceful fallback). PNR stays a
-   popup deep link (no free server source exists). Zero AI, zero keys. ES5, no dependencies. */
+/* SaralHelp Travel rail tools console (travel-rail.v9.js) — page /travel/ Train section.
+   v9: results render in their own surface sheet below the form (outside the form element);
+   re-clicking the active tab resets the panel to a fresh search. Between stations + live status
+   render in-page from the same-origin proxy (mu-plugin saralhelp-rail.php, cached, erail.in /
+   Indian Railways data); popup deep links stay as the automatic fallback. PNR stays a popup
+   deep link. Station-name autocomplete over stations.v1.json. Zero AI, zero keys. ES5. */
 (function () {
   'use strict';
   var root = document.querySelector('[data-trv-console]');
@@ -29,6 +30,7 @@
     pill.style.transform = 'translateX(' + btn.offsetLeft + 'px)';
   }
   function activate(btn, moveFocus) {
+    var wasActive = btn.classList.contains('is-on');
     tabs.forEach(function (t) {
       var on = t === btn;
       t.classList.toggle('is-on', on);
@@ -38,7 +40,24 @@
       if (pan) { pan.classList.toggle('is-on', on); pan.hidden = !on; }
     });
     placePill(btn);
+    if (wasActive) freshSearch(btn);      // re-click the active tab = fresh search
     if (moveFocus && btn.focus) btn.focus();
+  }
+  function freshSearch(btn) {
+    var pan = document.getElementById(btn.getAttribute('aria-controls'));
+    if (!pan) return;
+    Array.prototype.forEach.call(pan.querySelectorAll('.trv-form input'), function (i) {
+      i.value = '';
+      i.removeAttribute('aria-invalid');
+      if (i.dataset) i.dataset.code = '';
+    });
+    var hint = pan.querySelector('[data-trv-hint]');
+    if (hint) hint.hidden = true;
+    var res = pan.querySelector('[data-trv-results]');
+    if (res) { res.hidden = true; res.innerHTML = ''; }
+    var first = pan.querySelector('.trv-form input');
+    if (first && first.focus) first.focus();
+    announce('Fresh search — the form is cleared.');
   }
   tabs.forEach(function (t, i) {
     t.tabIndex = t.classList.contains('is-on') ? 0 : -1;
@@ -254,9 +273,13 @@
       row.appendChild(el('span', 'trv-row-no', t.n));
       var main = el('div', 'trv-row-main');
       main.appendChild(el('span', 'trv-row-name', t.name));
-      main.appendChild(el('span', 'trv-row-dur', durFmt(t.dur)));
+      var daily = String(t.days) === '1111111';
+      if (daily) main.appendChild(el('span', 'trv-row-days', 'Runs daily'));
       row.appendChild(main);
-      row.appendChild(el('span', 'trv-row-times', timeFmt(t.dep) + ' \u2192 ' + timeFmt(t.arr)));
+      var times = el('div', 'trv-times');
+      times.appendChild(el('span', 'trv-row-times', timeFmt(t.dep) + ' \u2192 ' + timeFmt(t.arr)));
+      times.appendChild(el('span', 'trv-row-dur', durFmt(t.dur)));
+      row.appendChild(times);
       res.appendChild(row);
     });
     res.hidden = false;
