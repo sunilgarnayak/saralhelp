@@ -87,6 +87,8 @@
   update();
 
   let isOpen = false;
+  const tocTitle = toc.querySelector(".sha-toc__title");
+  if (tocTitle && !tocTitle.id) tocTitle.id = "sha-toc-title";
   const setOpen = (on) => {
     if (on === isOpen || (on && !mq.matches)) return;
     isOpen = on;
@@ -96,10 +98,12 @@
     if (on) {
       toc.setAttribute("role", "dialog");
       toc.setAttribute("aria-modal", "true");
+      if (tocTitle && tocTitle.id) toc.setAttribute("aria-labelledby", tocTitle.id);
       close.focus({ preventScroll: true });
     } else {
       toc.removeAttribute("role");
       toc.removeAttribute("aria-modal");
+      toc.removeAttribute("aria-labelledby");
     }
   };
   const dismiss = () => { setOpen(false); btn.focus({ preventScroll: true }); };
@@ -127,7 +131,10 @@
     if (e.shiftKey && i <= 0) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && (i === -1 || i === f.length - 1)) { e.preventDefault(); first.focus(); }
   });
-  const onMq = () => { if (!mq.matches) setOpen(false); };
+  const onMq = () => {
+    if (mq.matches) return;
+    if (isOpen) { setOpen(false); if (btn.offsetParent) btn.focus({ preventScroll: true }); }   // widening the window closes the drawer: hand focus back
+  };
   if (mq.addEventListener) mq.addEventListener("change", onMq);
   else if (mq.addListener) mq.addListener(onMq);
 })();
