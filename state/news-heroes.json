@@ -1472,165 +1472,453 @@
       },
       "at": "2026-12-20T00:24:21.766Z"
     },
-    "c37f5080765cb0813b6fc324d2fad83328cf4ab93946ca569d7d32504ee84813": {
+    "12a378d61bfeac20ddf56e4923f838160d363fa56ebdc11d669f053837caf45b": {
       "hero_image": {
-        "id": "news-hero-bank-of-maharashtra-rs-92-5-crore-cyber-attack",
-        "source_type": "wikimedia_commons",
-        "url_hero": "https://saralhelp.com/media/heroes/rs-925-crore-stolen-from-bank-of-maharashtra-in-cyber-attack--hero.webp",
-        "url_thumb": "https://saralhelp.com/media/heroes/rs-925-crore-stolen-from-bank-of-maharashtra-in-cyber-attack--thumb.webp",
-        "url_og": "https://saralhelp.com/media/heroes/rs-925-crore-stolen-from-bank-of-maharashtra-in-cyber-attack--og.jpg",
+        "id": "news-hero-us-lawmakers-override-trump-veto-to-release-epstein-files",
+        "source_type": "cloudflare_workers_ai",
+        "url_hero": "https://saralhelp.com/media/heroes/us-lawmakers-override-trump-veto-to-release-epstein-files-v7--hero.webp",
+        "url_thumb": "https://saralhelp.com/media/heroes/us-lawmakers-override-trump-veto-to-release-epstein-files-v7--thumb.webp",
+        "url_og": "https://saralhelp.com/media/heroes/us-lawmakers-override-trump-veto-to-release-epstein-files-v7--og.jpg",
         "width": 1280,
         "height": 720,
-        "alt": "Rs 92.5 crore stolen from Bank of Maharashtra in cyber attack",
-        "caption": "Photo: Rodhullandemu / Wikimedia Commons (CC BY-SA 4.0)",
-        "credit": "Photo: Rodhullandemu / Wikimedia Commons (CC BY-SA 4.0)",
-        "ai_generated": false
+        "alt": "US lawmakers override Trump veto to release Epstein files",
+        "caption": "Illustration (AI-generated, Cloudflare)",
+        "credit": "Illustration (AI-generated, Cloudflare)",
+        "ai_generated": true
       },
-      "at": "2026-12-20T05:03:39.842Z"
+      "at": "2026-12-20T01:14:28.608Z"
     },
-    "623b29a12616c380c50cecdf95d6f0cc447d26dc7e4f4ac0223c5b67c3677ed8": {
+    "c342b33e69fd5e8c0c8abab5fecf5a8736da00402380f47624deded0830f9ff9": {
       "hero_image": {
-        "id": "news-hero-brazilian-justice-reduces-sentences-for-bolsonaro-supporters",
-        "source_type": "wikimedia_commons",
-        "url_hero": "https://saralhelp.com/media/heroes/brazilian-justice-reduces-sentences-for-bolsonaro-supporters--hero.webp",
-        "url_thumb": "https://saralhelp.com/media/heroes/brazilian-justice-reduces-sentences-for-bolsonaro-supporters--thumb.webp",
-        "url_og": "https://saralhelp.com/media/heroes/brazilian-justice-reduces-sentences-for-bolsonaro-supporters--og.jpg",
+        "id": "news-hero-tmc-m-seeks-supreme-court-bench-in-chennai",
+        "source_type": "cloudflare_workers_ai",
+        "url_hero": "https://saralhelp.com/media/heroes/tmcm-seeks-supreme-court-bench-in-chennai-v7--hero.webp",
+        "url_thumb": "https://saralhelp.com/media/heroes/tmcm-seeks-supreme-court-bench-in-chennai-v7--thumb.webp",
+        "url_og": "https://saralhelp.com/media/heroes/tmcm-seeks-supreme-court-bench-in-chennai-v7--og.jpg",
         "width": 1280,
         "height": 720,
-        "alt": "Brazilian justice reduces sentences for Bolsonaro supporters",
-        "caption": "Photo: Wilfredo Rodríguez (Wilfredor) / Wikimedia Commons (CC BY-SA 4.0)",
-        "credit": "Photo: Wilfredo Rodríguez (Wilfredor) / Wikimedia Commons (CC BY-SA 4.0)",
-        "ai_generated": false
+        "alt": "TMC(M) seeks Supreme Court bench in Chennai",
+        "caption": "Illustration (AI-generated, Cloudflare)",
+        "credit": "Illustration (AI-generated, Cloudflare)",
+        "ai_generated": true
       },
-      "at": "2026-12-20T05:03:46.820Z"
+      "at": "2026-12-20T01:14:40.808Z"
     },
-    "721f5f03d9688f9f7e0282451bbff04605186e3638007452077e3677a7d27903": {
+    "753b6c5adeb91371f848cc6faf03cb08779066f3a382f2fd7a869303ab4dfa25": {
       "hero_image": {
-        "id": "news-hero-heavy-rain-likely-in-tamil-nadu-kerala-dense-fog-alert-delhi-up",
-        "source_type": "wikimedia_commons",
-        "url_hero": "https://saralhelp.com/media/heroes/heavy-rain-likely-in-tamil-nadu-kerala-dense-fog-alert-delhi-up--hero.webp",
-        "url_thumb": "https://saralhelp.com/media/heroes/heavy-rain-likely-in-tamil-nadu-kerala-dense-fog-alert-delhi-up--thumb.webp",
-        "url_og": "https://saralhelp.com/media/heroes/heavy-rain-likely-in-tamil-nadu-kerala-dense-fog-alert-delhi-up--og.jpg",
+        "id": "news-hero-thousands-protest-israel-s-government-since-eisenkot-took-office",
+        "source_type": "cloudflare_workers_ai",
+        "url_hero": "https://saralhelp.com/media/heroes/thousands-protest-israels-government-since-eisenkot-took-office-v7--hero.webp",
+        "url_thumb": "https://saralhelp.com/media/heroes/thousands-protest-israels-government-since-eisenkot-took-office-v7--thumb.webp",
+        "url_og": "https://saralhelp.com/media/heroes/thousands-protest-israels-government-since-eisenkot-took-office-v7--og.jpg",
         "width": 1280,
         "height": 720,
-        "alt": "Heavy rain likely in Tamil Nadu Kerala dense fog alert Delhi UP",
-        "caption": "Photo: NASA image courtesy the MODIS Rapid Response Team at NASA GS / Wikimedia Commons (Public domain)",
-        "credit": "Photo: NASA image courtesy the MODIS Rapid Response Team at NASA GS / Wikimedia Commons (Public domain)",
-        "ai_generated": false
+        "alt": "Thousands protest Israel's government since Eisenkot took office",
+        "caption": "Illustration (AI-generated, Cloudflare)",
+        "credit": "Illustration (AI-generated, Cloudflare)",
+        "ai_generated": true
       },
-      "at": "2026-12-20T05:03:52.100Z"
+      "at": "2026-12-20T01:14:53.915Z"
     },
-    "aba0633a32c6f7aaaffce020b7098ebdd577d79f891e4b9a5eb87cd55daee755": {
+    "0d10866b28bd9454179aad27d357b496cb7dacb78b0a3849dd601b39ba59e45b": {
       "hero_image": {
-        "id": "news-hero-himachal-pradesh-fresh-snowfall-likely-dec-23-26-imd-predicts",
-        "source_type": "wikimedia_commons",
-        "url_hero": "https://saralhelp.com/media/heroes/himachal-pradesh-fresh-snowfall-likely-dec-23-26-imd-predicts--hero.webp",
-        "url_thumb": "https://saralhelp.com/media/heroes/himachal-pradesh-fresh-snowfall-likely-dec-23-26-imd-predicts--thumb.webp",
-        "url_og": "https://saralhelp.com/media/heroes/himachal-pradesh-fresh-snowfall-likely-dec-23-26-imd-predicts--og.jpg",
+        "id": "news-hero-srikant-jena-calls-special-session-to-frame-pesa-rules-for-odisha",
+        "source_type": "cloudflare_workers_ai",
+        "url_hero": "https://saralhelp.com/media/heroes/srikant-jena-calls-special-session-to-frame-pesa-rules-for-odisha-v7--hero.webp",
+        "url_thumb": "https://saralhelp.com/media/heroes/srikant-jena-calls-special-session-to-frame-pesa-rules-for-odisha-v7--thumb.webp",
+        "url_og": "https://saralhelp.com/media/heroes/srikant-jena-calls-special-session-to-frame-pesa-rules-for-odisha-v7--og.jpg",
         "width": 1280,
         "height": 720,
-        "alt": "Himachal Pradesh: Fresh snowfall likely Dec 23-26, IMD predicts",
-        "caption": "Photo: Numerounovedant / Wikimedia Commons (CC BY-SA 4.0)",
-        "credit": "Photo: Numerounovedant / Wikimedia Commons (CC BY-SA 4.0)",
-        "ai_generated": false
+        "alt": "Srikant Jena calls special session to frame PESA rules for Odisha",
+        "caption": "Illustration (AI-generated, Cloudflare)",
+        "credit": "Illustration (AI-generated, Cloudflare)",
+        "ai_generated": true
       },
-      "at": "2026-12-20T05:03:56.268Z"
+      "at": "2026-12-20T01:15:06.403Z"
     },
-    "18dbade693b8d24a103cf9d1c1bee1f4828a42846966b3844694f55b3080d3c5": {
+    "43ba09d5e70a1f1aa5945ed0e6de6279990c233adfdf5abfe03dd4e51033c329": {
       "hero_image": {
-        "id": "news-hero-house-overrides-trump-veto-of-epstein-bill",
-        "source_type": "wikimedia_commons",
-        "url_hero": "https://saralhelp.com/media/heroes/house-overrides-trump-veto-of-epstein-bill--hero.webp",
-        "url_thumb": "https://saralhelp.com/media/heroes/house-overrides-trump-veto-of-epstein-bill--thumb.webp",
-        "url_og": "https://saralhelp.com/media/heroes/house-overrides-trump-veto-of-epstein-bill--og.jpg",
+        "id": "news-hero-softbank-sony-venture-builds-sovereign-ai-models-for-japan",
+        "source_type": "cloudflare_workers_ai",
+        "url_hero": "https://saralhelp.com/media/heroes/softbank-sony-venture-builds-sovereign-ai-models-for-japan-v7--hero.webp",
+        "url_thumb": "https://saralhelp.com/media/heroes/softbank-sony-venture-builds-sovereign-ai-models-for-japan-v7--thumb.webp",
+        "url_og": "https://saralhelp.com/media/heroes/softbank-sony-venture-builds-sovereign-ai-models-for-japan-v7--og.jpg",
         "width": 1280,
         "height": 720,
-        "alt": "House overrides Trump veto of Epstein bill",
-        "caption": "Photo: U.S. Senate / Wikimedia Commons (Public domain)",
-        "credit": "Photo: U.S. Senate / Wikimedia Commons (Public domain)",
-        "ai_generated": false
+        "alt": "SoftBank Sony venture builds sovereign AI models for Japan",
+        "caption": "Illustration (AI-generated, Cloudflare)",
+        "credit": "Illustration (AI-generated, Cloudflare)",
+        "ai_generated": true
       },
-      "at": "2026-12-20T05:04:00.824Z"
+      "at": "2026-12-20T01:15:19.097Z"
     },
-    "27cb3dd83a5bc939e5a85d0b025a05bb38bfea3fa816fe2fe03c5ab4bd28b572": {
+    "9e20b649fd0c50c98236bea70be6483ae850e2faf1649c8d00109ec79e5aa6fd": {
       "hero_image": {
-        "id": "news-hero-house-overrides-trump-veto-to-release-epstein-files",
-        "source_type": "wikimedia_commons",
-        "url_hero": "https://saralhelp.com/media/heroes/house-overrides-trump-veto-to-release-epstein-files--hero.webp",
-        "url_thumb": "https://saralhelp.com/media/heroes/house-overrides-trump-veto-to-release-epstein-files--thumb.webp",
-        "url_og": "https://saralhelp.com/media/heroes/house-overrides-trump-veto-to-release-epstein-files--og.jpg",
+        "id": "news-hero-romania-accuses-russia-of-black-sea-drone-attacks",
+        "source_type": "cloudflare_workers_ai",
+        "url_hero": "https://saralhelp.com/media/heroes/romania-accuses-russia-of-black-sea-drone-attacks-v7--hero.webp",
+        "url_thumb": "https://saralhelp.com/media/heroes/romania-accuses-russia-of-black-sea-drone-attacks-v7--thumb.webp",
+        "url_og": "https://saralhelp.com/media/heroes/romania-accuses-russia-of-black-sea-drone-attacks-v7--og.jpg",
         "width": 1280,
         "height": 720,
-        "alt": "House overrides Trump veto to release Epstein files",
-        "caption": "Photo: U.S. Senate / Wikimedia Commons (Public domain)",
-        "credit": "Photo: U.S. Senate / Wikimedia Commons (Public domain)",
-        "ai_generated": false
+        "alt": "Romania accuses Russia of Black Sea drone attacks",
+        "caption": "Illustration (AI-generated, Cloudflare)",
+        "credit": "Illustration (AI-generated, Cloudflare)",
+        "ai_generated": true
       },
-      "at": "2026-12-20T05:04:05.252Z"
+      "at": "2026-12-20T01:15:32.613Z"
     },
-    "c10d2b8385bc1a9a84905be6744c1a5c1c92e12c9ec647f4d6d9d57c9eebf8e9": {
+    "2428365fc640eef4a6f7baeb88fbd7d77240c314878f0e1fab4ab35b14547951": {
+      "hero_image": {
+        "id": "news-hero-road-crash-interim-compensation-rules",
+        "source_type": "cloudflare_workers_ai",
+        "url_hero": "https://saralhelp.com/media/heroes/road-crash-victims-to-get-rs-1-lakh-interim-aid-v7--hero.webp",
+        "url_thumb": "https://saralhelp.com/media/heroes/road-crash-victims-to-get-rs-1-lakh-interim-aid-v7--thumb.webp",
+        "url_og": "https://saralhelp.com/media/heroes/road-crash-victims-to-get-rs-1-lakh-interim-aid-v7--og.jpg",
+        "width": 1280,
+        "height": 720,
+        "alt": "Road crash victims to get Rs 1 lakh interim aid",
+        "caption": "Illustration (AI-generated, Cloudflare)",
+        "credit": "Illustration (AI-generated, Cloudflare)",
+        "ai_generated": true
+      },
+      "at": "2026-12-20T01:15:45.823Z"
+    },
+    "6c9e013ff825591f7db3df7f35a5978d91f97dfe67d9f19824c20c37c6422df1": {
+      "hero_image": {
+        "id": "news-hero-republicans-and-democrats-slam-trump-s-epstein-veto-override",
+        "source_type": "cloudflare_workers_ai",
+        "url_hero": "https://saralhelp.com/media/heroes/republicans-and-democrats-slam-trumps-epstein-veto-override-v7--hero.webp",
+        "url_thumb": "https://saralhelp.com/media/heroes/republicans-and-democrats-slam-trumps-epstein-veto-override-v7--thumb.webp",
+        "url_og": "https://saralhelp.com/media/heroes/republicans-and-democrats-slam-trumps-epstein-veto-override-v7--og.jpg",
+        "width": 1280,
+        "height": 720,
+        "alt": "Republicans and Democrats slam Trump's Epstein veto override",
+        "caption": "Illustration (AI-generated, Cloudflare)",
+        "credit": "Illustration (AI-generated, Cloudflare)",
+        "ai_generated": true
+      },
+      "at": "2026-12-20T01:15:57.115Z"
+    },
+    "6643142976c3b6e7e595b2fd9348d5df87760fedd3795ce91ac3c9f04dfe578a": {
+      "hero_image": {
+        "id": "news-hero-police-fire-tear-gas-as-anti-government-protests-sweep-france",
+        "source_type": "cloudflare_workers_ai",
+        "url_hero": "https://saralhelp.com/media/heroes/police-fire-tear-gas-as-anti-government-protests-sweep-france-v7--hero.webp",
+        "url_thumb": "https://saralhelp.com/media/heroes/police-fire-tear-gas-as-anti-government-protests-sweep-france-v7--thumb.webp",
+        "url_og": "https://saralhelp.com/media/heroes/police-fire-tear-gas-as-anti-government-protests-sweep-france-v7--og.jpg",
+        "width": 1280,
+        "height": 720,
+        "alt": "Police fire tear gas as anti-government protests sweep France",
+        "caption": "Illustration (AI-generated, Cloudflare)",
+        "credit": "Illustration (AI-generated, Cloudflare)",
+        "ai_generated": true
+      },
+      "at": "2026-12-20T01:16:11.057Z"
+    },
+    "282af83ee4dd369a8f1b60615d947c58b9e423cf14ab98a4d1dadbe4570e279f": {
+      "hero_image": {
+        "id": "news-hero-new-zealand-mayor-to-undergo-conflict-resolution-training",
+        "source_type": "cloudflare_workers_ai",
+        "url_hero": "https://saralhelp.com/media/heroes/new-zealand-mayor-to-undergo-conflict-resolution-training-v7--hero.webp",
+        "url_thumb": "https://saralhelp.com/media/heroes/new-zealand-mayor-to-undergo-conflict-resolution-training-v7--thumb.webp",
+        "url_og": "https://saralhelp.com/media/heroes/new-zealand-mayor-to-undergo-conflict-resolution-training-v7--og.jpg",
+        "width": 1280,
+        "height": 720,
+        "alt": "New Zealand mayor to undergo conflict resolution training",
+        "caption": "Illustration (AI-generated, Cloudflare)",
+        "credit": "Illustration (AI-generated, Cloudflare)",
+        "ai_generated": true
+      },
+      "at": "2026-12-20T01:16:21.449Z"
+    },
+    "cd90d0908d4f0744936c7d0324593b0c843018ff33564fe45ef7d3ea23e058c2": {
+      "hero_image": {
+        "id": "news-hero-melania-trump-calls-republican-s-epstein-allegations-lies",
+        "source_type": "cloudflare_workers_ai",
+        "url_hero": "https://saralhelp.com/media/heroes/melania-trump-calls-republicans-epstein-allegations-lies-v7--hero.webp",
+        "url_thumb": "https://saralhelp.com/media/heroes/melania-trump-calls-republicans-epstein-allegations-lies-v7--thumb.webp",
+        "url_og": "https://saralhelp.com/media/heroes/melania-trump-calls-republicans-epstein-allegations-lies-v7--og.jpg",
+        "width": 1280,
+        "height": 720,
+        "alt": "Melania Trump calls Republican's Epstein allegations lies",
+        "caption": "Illustration (AI-generated, Cloudflare)",
+        "credit": "Illustration (AI-generated, Cloudflare)",
+        "ai_generated": true
+      },
+      "at": "2026-12-20T01:16:33.016Z"
+    },
+    "4f3a1f94a10a89959273292464fb7e71765f4fdfc7549db186afac6a2d220374": {
       "hero_image": {
         "id": "news-hero-indian-couple-s-europe-trip-costs-9-5-lakh-rupees",
-        "source_type": "wikimedia_commons",
-        "url_hero": "https://saralhelp.com/media/heroes/indian-couples-europe-trip-costs-95-lakh-rupees--hero.webp",
-        "url_thumb": "https://saralhelp.com/media/heroes/indian-couples-europe-trip-costs-95-lakh-rupees--thumb.webp",
-        "url_og": "https://saralhelp.com/media/heroes/indian-couples-europe-trip-costs-95-lakh-rupees--og.jpg",
+        "source_type": "cloudflare_workers_ai",
+        "url_hero": "https://saralhelp.com/media/heroes/indian-couples-europe-trip-costs-95-lakh-rupees-v7--hero.webp",
+        "url_thumb": "https://saralhelp.com/media/heroes/indian-couples-europe-trip-costs-95-lakh-rupees-v7--thumb.webp",
+        "url_og": "https://saralhelp.com/media/heroes/indian-couples-europe-trip-costs-95-lakh-rupees-v7--og.jpg",
         "width": 1280,
         "height": 720,
         "alt": "Indian couple's Europe trip costs 9.5 lakh rupees",
-        "caption": "Photo: Unknown author Unknown author / Wikimedia Commons (Public domain)",
-        "credit": "Photo: Unknown author Unknown author / Wikimedia Commons (Public domain)",
-        "ai_generated": false
+        "caption": "Illustration (AI-generated, Cloudflare)",
+        "credit": "Illustration (AI-generated, Cloudflare)",
+        "ai_generated": true
       },
-      "at": "2026-12-20T05:04:12.425Z"
+      "at": "2026-12-20T01:16:44.402Z"
     },
-    "e748901fd10c7da03142b3c58fc3e9b268a95a5989d5db9fdd9a280c337d73a0": {
+    "b75cf6ec416def9b0fd782b4d7809d0b762871285f6d50e810727f21eaac845c": {
       "hero_image": {
-        "id": "news-hero-ukraine-identifies-suspect-in-kyiv-car-bomb-that-killed-general",
-        "source_type": "wikimedia_commons",
-        "url_hero": "https://saralhelp.com/media/heroes/ukraine-identifies-suspect-in-kyiv-car-bomb-that-killed-general--hero.webp",
-        "url_thumb": "https://saralhelp.com/media/heroes/ukraine-identifies-suspect-in-kyiv-car-bomb-that-killed-general--thumb.webp",
-        "url_og": "https://saralhelp.com/media/heroes/ukraine-identifies-suspect-in-kyiv-car-bomb-that-killed-general--og.jpg",
+        "id": "news-hero-india-seals-3-trade-pacts-with-canada-us-eu-in-6-days",
+        "source_type": "cloudflare_workers_ai",
+        "url_hero": "https://saralhelp.com/media/heroes/india-seals-3-trade-pacts-with-canada-us-eu-in-6-days-v7--hero.webp",
+        "url_thumb": "https://saralhelp.com/media/heroes/india-seals-3-trade-pacts-with-canada-us-eu-in-6-days-v7--thumb.webp",
+        "url_og": "https://saralhelp.com/media/heroes/india-seals-3-trade-pacts-with-canada-us-eu-in-6-days-v7--og.jpg",
         "width": 1280,
         "height": 720,
-        "alt": "Ukraine identifies suspect in Kyiv car bomb that killed general",
-        "caption": "Photo: Editor-in-Chief Tsareva, Technical Editor Shachtman Z.G. (Sc / Wikimedia Commons (Public domain)",
-        "credit": "Photo: Editor-in-Chief Tsareva, Technical Editor Shachtman Z.G. (Sc / Wikimedia Commons (Public domain)",
-        "ai_generated": false
+        "alt": "India seals 3 trade pacts with Canada US EU in 6 days",
+        "caption": "Illustration (AI-generated, Cloudflare)",
+        "credit": "Illustration (AI-generated, Cloudflare)",
+        "ai_generated": true
       },
-      "at": "2026-12-20T05:04:20.201Z"
+      "at": "2026-12-20T01:16:55.866Z"
     },
-    "a8fe8d8a352ff248f32831271a55521d3d66ee3d473cb6fc0c3055a620631701": {
+    "1b676a714544e0177d982eedf3e57115dd224f5bbad4b37b33d5a1c717bd1411": {
       "hero_image": {
-        "id": "news-hero-us-tightens-immigration-curbs-somali-fraud-probes",
-        "source_type": "wikimedia_commons",
-        "url_hero": "https://saralhelp.com/media/heroes/us-tightens-immigration-curbs-somali-fraud-probes--hero.webp",
-        "url_thumb": "https://saralhelp.com/media/heroes/us-tightens-immigration-curbs-somali-fraud-probes--thumb.webp",
-        "url_og": "https://saralhelp.com/media/heroes/us-tightens-immigration-curbs-somali-fraud-probes--og.jpg",
+        "id": "news-hero-india-and-us-announce-500bn-trade-pact-details-unclear",
+        "source_type": "cloudflare_workers_ai",
+        "url_hero": "https://saralhelp.com/media/heroes/india-and-us-announce-500bn-trade-pact-details-unclear-v7--hero.webp",
+        "url_thumb": "https://saralhelp.com/media/heroes/india-and-us-announce-500bn-trade-pact-details-unclear-v7--thumb.webp",
+        "url_og": "https://saralhelp.com/media/heroes/india-and-us-announce-500bn-trade-pact-details-unclear-v7--og.jpg",
         "width": 1280,
         "height": 720,
-        "alt": "US tightens immigration curbs, Somali fraud probes",
-        "caption": "Photo: Official Navy Page from United States of America Mass Commun / Wikimedia Commons (Public domain)",
-        "credit": "Photo: Official Navy Page from United States of America Mass Commun / Wikimedia Commons (Public domain)",
-        "ai_generated": false
+        "alt": "India and US announce $500bn trade pact details unclear",
+        "caption": "Illustration (AI-generated, Cloudflare)",
+        "credit": "Illustration (AI-generated, Cloudflare)",
+        "ai_generated": true
       },
-      "at": "2026-12-20T05:04:26.612Z"
+      "at": "2026-12-20T01:17:08.049Z"
     },
-    "176e959440e24007e474fa4c29a96d4071990fee4660fa71b0f7389d12bc199f": {
+    "637b5b48e169354a46e467a72cd375b820c00f54642b8314865b0f3ca003e738": {
       "hero_image": {
-        "id": "news-hero-west-bengal-chinakuri-mine-rescue",
-        "source_type": "wikimedia_commons",
-        "url_hero": "https://saralhelp.com/media/heroes/west-bengal-mine-explosion-rescue-work-continues-at-chinakuri--hero.webp",
-        "url_thumb": "https://saralhelp.com/media/heroes/west-bengal-mine-explosion-rescue-work-continues-at-chinakuri--thumb.webp",
-        "url_og": "https://saralhelp.com/media/heroes/west-bengal-mine-explosion-rescue-work-continues-at-chinakuri--og.jpg",
+        "id": "news-hero-imd-warns-heavy-rain-in-5-states-cold-wave-delhi-ncr-fog-today",
+        "source_type": "cloudflare_workers_ai",
+        "url_hero": "https://saralhelp.com/media/heroes/imd-warns-heavy-rain-in-5-states-cold-wave-delhi-ncr-fog-today-v7--hero.webp",
+        "url_thumb": "https://saralhelp.com/media/heroes/imd-warns-heavy-rain-in-5-states-cold-wave-delhi-ncr-fog-today-v7--thumb.webp",
+        "url_og": "https://saralhelp.com/media/heroes/imd-warns-heavy-rain-in-5-states-cold-wave-delhi-ncr-fog-today-v7--og.jpg",
         "width": 1280,
         "height": 720,
-        "alt": "West Bengal mine explosion: rescue work continues at Chinakuri",
-        "caption": "Photo: Joydeep / Wikimedia Commons (CC BY-SA 3.0)",
-        "credit": "Photo: Joydeep / Wikimedia Commons (CC BY-SA 3.0)",
+        "alt": "IMD warns heavy rain in 5 states cold wave Delhi-NCR fog today",
+        "caption": "Illustration (AI-generated, Cloudflare)",
+        "credit": "Illustration (AI-generated, Cloudflare)",
+        "ai_generated": true
+      },
+      "at": "2026-12-20T01:17:19.502Z"
+    },
+    "210b54500572f95442761fe80d8e83616253e0f726cc005b800e38e882b1eb8f": {
+      "hero_image": {
+        "id": "news-hero-govt-distributes-free-bicycles-to-1000-class-9-girls-in-delhi",
+        "source_type": "cloudflare_workers_ai",
+        "url_hero": "https://saralhelp.com/media/heroes/govt-distributes-free-bicycles-to-1000-class-9-girls-in-delhi-v7--hero.webp",
+        "url_thumb": "https://saralhelp.com/media/heroes/govt-distributes-free-bicycles-to-1000-class-9-girls-in-delhi-v7--thumb.webp",
+        "url_og": "https://saralhelp.com/media/heroes/govt-distributes-free-bicycles-to-1000-class-9-girls-in-delhi-v7--og.jpg",
+        "width": 1280,
+        "height": 720,
+        "alt": "Govt distributes free bicycles to 1000 Class 9 girls in Delhi",
+        "caption": "Illustration (AI-generated, Cloudflare)",
+        "credit": "Illustration (AI-generated, Cloudflare)",
+        "ai_generated": true
+      },
+      "at": "2026-12-20T01:17:32.585Z"
+    },
+    "ba0ddd2025fa4ea4dfc773e070ed7bdf0e0dccbafb0e9cd9c390afd07d48bf00": {
+      "hero_image": {
+        "id": "news-hero-dense-fog-alerts-across-north-india-imd-warns-poor-visibility",
+        "source_type": "cloudflare_workers_ai",
+        "url_hero": "https://saralhelp.com/media/heroes/dense-fog-alerts-across-north-india-imd-warns-poor-visibility-v7--hero.webp",
+        "url_thumb": "https://saralhelp.com/media/heroes/dense-fog-alerts-across-north-india-imd-warns-poor-visibility-v7--thumb.webp",
+        "url_og": "https://saralhelp.com/media/heroes/dense-fog-alerts-across-north-india-imd-warns-poor-visibility-v7--og.jpg",
+        "width": 1280,
+        "height": 720,
+        "alt": "Dense fog alerts across north India IMD warns poor visibility",
+        "caption": "Illustration (AI-generated, Cloudflare)",
+        "credit": "Illustration (AI-generated, Cloudflare)",
+        "ai_generated": true
+      },
+      "at": "2026-12-20T01:17:44.209Z"
+    },
+    "71d62f219b867749b656302b8cefbf5e302a90f2edf5a66819e21e476aa210f5": {
+      "hero_image": {
+        "id": "news-hero-chile-orders-anglo-american-mine-suspend-after-spill",
+        "source_type": "cloudflare_workers_ai",
+        "url_hero": "https://saralhelp.com/media/heroes/chile-orders-anglo-american-mine-to-suspend-work-after-spill-v7--hero.webp",
+        "url_thumb": "https://saralhelp.com/media/heroes/chile-orders-anglo-american-mine-to-suspend-work-after-spill-v7--thumb.webp",
+        "url_og": "https://saralhelp.com/media/heroes/chile-orders-anglo-american-mine-to-suspend-work-after-spill-v7--og.jpg",
+        "width": 1280,
+        "height": 720,
+        "alt": "Chile orders Anglo American mine to suspend work after spill",
+        "caption": "Illustration (AI-generated, Cloudflare)",
+        "credit": "Illustration (AI-generated, Cloudflare)",
+        "ai_generated": true
+      },
+      "at": "2026-12-20T01:17:56.592Z"
+    },
+    "ec31a3cd1ef8c8e54e23a36521e68a7ec832f94c295becd6bfe0d046e4b9d2b6": {
+      "hero_image": {
+        "id": "news-hero-bengaluru-auto-driver-trains-women-despite-hostility",
+        "source_type": "cloudflare_workers_ai",
+        "url_hero": "https://saralhelp.com/media/heroes/bengaluru-auto-driver-trains-women-despite-hostility-v7--hero.webp",
+        "url_thumb": "https://saralhelp.com/media/heroes/bengaluru-auto-driver-trains-women-despite-hostility-v7--thumb.webp",
+        "url_og": "https://saralhelp.com/media/heroes/bengaluru-auto-driver-trains-women-despite-hostility-v7--og.jpg",
+        "width": 1280,
+        "height": 720,
+        "alt": "Bengaluru auto driver trains women despite hostility",
+        "caption": "Illustration (AI-generated, Cloudflare)",
+        "credit": "Illustration (AI-generated, Cloudflare)",
+        "ai_generated": true
+      },
+      "at": "2026-12-20T01:18:10.594Z"
+    },
+    "48ecbdbc1620a10ccac7ac3cd25de60a96ceb8ae285f14279f9b977b5b36a0b8": {
+      "hero_image": {
+        "id": "news-hero-asansol-mine-tragedy-death-toll-reaches-42-six-held",
+        "source_type": "cloudflare_workers_ai",
+        "url_hero": "https://saralhelp.com/media/heroes/asansol-mine-tragedy-death-toll-reaches-42-six-held-v7--hero.webp",
+        "url_thumb": "https://saralhelp.com/media/heroes/asansol-mine-tragedy-death-toll-reaches-42-six-held-v7--thumb.webp",
+        "url_og": "https://saralhelp.com/media/heroes/asansol-mine-tragedy-death-toll-reaches-42-six-held-v7--og.jpg",
+        "width": 1280,
+        "height": 720,
+        "alt": "Asansol mine tragedy death toll reaches 42 six held",
+        "caption": "Illustration (AI-generated, Cloudflare)",
+        "credit": "Illustration (AI-generated, Cloudflare)",
+        "ai_generated": true
+      },
+      "at": "2026-12-20T01:18:22.648Z"
+    },
+    "b62d6dcf1a66194de8bdc0431ec33c2de14fc1987d983ce58cc1d8365879ea75": {
+      "hero_image": {
+        "id": "news-hero-7-die-in-awami-supporter-clashes-with-security-forces",
+        "source_type": "cloudflare_workers_ai",
+        "url_hero": "https://saralhelp.com/media/heroes/7-die-in-awami-supporter-clashes-with-security-forces-v7--hero.webp",
+        "url_thumb": "https://saralhelp.com/media/heroes/7-die-in-awami-supporter-clashes-with-security-forces-v7--thumb.webp",
+        "url_og": "https://saralhelp.com/media/heroes/7-die-in-awami-supporter-clashes-with-security-forces-v7--og.jpg",
+        "width": 1280,
+        "height": 720,
+        "alt": "7 die in Awami supporter clashes with security forces",
+        "caption": "Illustration (AI-generated, Cloudflare)",
+        "credit": "Illustration (AI-generated, Cloudflare)",
+        "ai_generated": true
+      },
+      "at": "2026-12-20T01:18:35.397Z"
+    },
+    "e7b0e4ea9bc3e22eaa2f979265df215b92c802c64b1d48c1d73c5751072a6208": {
+      "hero_image": {
+        "id": "news-hero-radhika-five-years-after-covid-schooling-disruption-in-jharkhand",
+        "source_type": "wikimedia_commons",
+        "url_hero": "https://saralhelp.com/media/heroes/radhika-five-years-after-covid-schooling-disruption-in-jharkhand-v7--hero.webp",
+        "url_thumb": "https://saralhelp.com/media/heroes/radhika-five-years-after-covid-schooling-disruption-in-jharkhand-v7--thumb.webp",
+        "url_og": "https://saralhelp.com/media/heroes/radhika-five-years-after-covid-schooling-disruption-in-jharkhand-v7--og.jpg",
+        "width": 1280,
+        "height": 720,
+        "alt": "Radhika five years after covid schooling disruption in jharkhand",
+        "caption": "Photo: Ms Sarah Welch / Wikimedia Commons (CC0)",
+        "credit": "Photo: Ms Sarah Welch / Wikimedia Commons (CC0)",
         "ai_generated": false
       },
-      "at": "2026-12-20T05:04:30.790Z"
+      "at": "2026-12-20T05:14:30.589Z"
+    },
+    "155d8ff4600d4b16cbf648218e6177281ecacc4440849851a18b9d4dbb496d8b": {
+      "hero_image": {
+        "id": "news-hero-imd-issues-winter-alert-for-delhi-up-bihar-and-5-other-states",
+        "source_type": "wikimedia_commons",
+        "url_hero": "https://saralhelp.com/media/heroes/imd-issues-winter-alert-for-delhi-up-bihar-and-5-other-states-v7--hero.webp",
+        "url_thumb": "https://saralhelp.com/media/heroes/imd-issues-winter-alert-for-delhi-up-bihar-and-5-other-states-v7--thumb.webp",
+        "url_og": "https://saralhelp.com/media/heroes/imd-issues-winter-alert-for-delhi-up-bihar-and-5-other-states-v7--og.jpg",
+        "width": 1280,
+        "height": 720,
+        "alt": "IMD issues winter alert for Delhi, UP, Bihar and 5 other states",
+        "caption": "Photo: India Meteorological Department / Wikimedia Commons (CC BY-SA 4.0)",
+        "credit": "Photo: India Meteorological Department / Wikimedia Commons (CC BY-SA 4.0)",
+        "ai_generated": false
+      },
+      "at": "2026-12-20T05:14:44.404Z"
+    },
+    "5c6ec03eb4ecf95d7d6e8374acbcc54284e4fe1ce183264d37164b5be0c30adc": {
+      "hero_image": {
+        "id": "news-hero-kohli-scores-57th-odi-ton-guides-india-closer-to-win-vs-sri-lanka-in-3rd-odi",
+        "source_type": "wikimedia_commons",
+        "url_hero": "https://saralhelp.com/media/heroes/kohli-scores-57th-odi-ton-guides-india-closer-to-win-vs-sri-lanka-in-3rd-odi-v7--hero.webp",
+        "url_thumb": "https://saralhelp.com/media/heroes/kohli-scores-57th-odi-ton-guides-india-closer-to-win-vs-sri-lanka-in-3rd-odi-v7--thumb.webp",
+        "url_og": "https://saralhelp.com/media/heroes/kohli-scores-57th-odi-ton-guides-india-closer-to-win-vs-sri-lanka-in-3rd-odi-v7--og.jpg",
+        "width": 1280,
+        "height": 720,
+        "alt": "Kohli scores 57th ODI ton, guides India closer to win vs Sri Lanka in 3rd ODI",
+        "caption": "Photo: It's No Game / Wikimedia Commons (CC BY 2.0)",
+        "credit": "Photo: It's No Game / Wikimedia Commons (CC BY 2.0)",
+        "ai_generated": false
+      },
+      "at": "2026-12-20T06:14:37.687Z"
+    },
+    "2905fd510934fe2f43b18a8e9cc42facbc8ea3cef44bd52cadf7fb206e33ac83": {
+      "hero_image": {
+        "id": "news-hero-who-is-nadimul-haque-tmc-mp-arrested-in-%e2%82%b960-cr-money-laundering-case-inside-his-financial-disclosures",
+        "source_type": "wikimedia_commons",
+        "url_hero": "https://saralhelp.com/media/heroes/who-is-nadimul-haque-tmc-mp-arrested-in-60-cr-money-laundering-case-inside-his-f-v7--hero.webp",
+        "url_thumb": "https://saralhelp.com/media/heroes/who-is-nadimul-haque-tmc-mp-arrested-in-60-cr-money-laundering-case-inside-his-f-v7--thumb.webp",
+        "url_og": "https://saralhelp.com/media/heroes/who-is-nadimul-haque-tmc-mp-arrested-in-60-cr-money-laundering-case-inside-his-f-v7--og.jpg",
+        "width": 1280,
+        "height": 720,
+        "alt": "Who is Nadimul Haque? TMC MP arrested in ₹60-cr money laundering case – Inside his financial disclosures",
+        "caption": "Photo: Vintage Fan 5678 / Wikimedia Commons (CC BY-SA 4.0)",
+        "credit": "Photo: Vintage Fan 5678 / Wikimedia Commons (CC BY-SA 4.0)",
+        "ai_generated": false
+      },
+      "at": "2026-12-20T06:14:52.591Z"
+    },
+    "67d0bab53d5aab1488e65f87f709968820c2ea37e6bb268fc5e9f5a1e4da48d4": {
+      "hero_image": {
+        "id": "news-hero-up-election-2027-why-mayawati-want-uttar-pradesh-divided-into-four-states-heres-what-she-proposed",
+        "source_type": "wikimedia_commons",
+        "url_hero": "https://saralhelp.com/media/heroes/up-election-2027-why-mayawati-want-uttar-pradesh-divided-into-four-states-heres-v7--hero.webp",
+        "url_thumb": "https://saralhelp.com/media/heroes/up-election-2027-why-mayawati-want-uttar-pradesh-divided-into-four-states-heres-v7--thumb.webp",
+        "url_og": "https://saralhelp.com/media/heroes/up-election-2027-why-mayawati-want-uttar-pradesh-divided-into-four-states-heres-v7--og.jpg",
+        "width": 1280,
+        "height": 720,
+        "alt": "UP Election 2027: Why Mayawati want Uttar Pradesh divided into four states? Here's what she proposed",
+        "caption": "Photo: Singh PreetManak / Wikimedia Commons (CC0)",
+        "credit": "Photo: Singh PreetManak / Wikimedia Commons (CC0)",
+        "ai_generated": false
+      },
+      "at": "2026-12-20T06:15:05.339Z"
+    },
+    "337840a8f25472d45f8cf19001d9c8daa27fda8242a178e28ac50a87008dab1a": {
+      "hero_image": {
+        "id": "news-hero-iranian-girl-invades-pitch-to-hug-favourite-player",
+        "source_type": "wikimedia_commons",
+        "url_hero": "https://saralhelp.com/media/heroes/iranian-girl-invades-pitch-to-hug-favourite-player-v7--hero.webp",
+        "url_thumb": "https://saralhelp.com/media/heroes/iranian-girl-invades-pitch-to-hug-favourite-player-v7--thumb.webp",
+        "url_og": "https://saralhelp.com/media/heroes/iranian-girl-invades-pitch-to-hug-favourite-player-v7--og.jpg",
+        "width": 1280,
+        "height": 720,
+        "alt": "Iranian girl invades pitch to hug favourite player",
+        "caption": "Photo: Unknown artist Unknown artist / Wikimedia Commons (Public domain)",
+        "credit": "Photo: Unknown artist Unknown artist / Wikimedia Commons (Public domain)",
+        "ai_generated": false
+      },
+      "at": "2026-12-20T06:15:17.526Z"
+    },
+    "ca7709f29b7e8fcc579a0e5a9c9b9fc36d85bd3e4d8c2f98f7ee19532fa41909": {
+      "hero_image": {
+        "id": "news-hero-when-your-data-leaks-who-pays-the-price",
+        "source_type": "wikimedia_commons",
+        "url_hero": "https://saralhelp.com/media/heroes/when-your-data-leaks-who-pays-the-price-v7--hero.webp",
+        "url_thumb": "https://saralhelp.com/media/heroes/when-your-data-leaks-who-pays-the-price-v7--thumb.webp",
+        "url_og": "https://saralhelp.com/media/heroes/when-your-data-leaks-who-pays-the-price-v7--og.jpg",
+        "width": 1280,
+        "height": 720,
+        "alt": "When your data leaks, who pays the price?",
+        "caption": "Photo: Wilfredo Rodríguez (Wilfredor) / Wikimedia Commons (CC0)",
+        "credit": "Photo: Wilfredo Rodríguez (Wilfredor) / Wikimedia Commons (CC0)",
+        "ai_generated": false
+      },
+      "at": "2026-12-20T08:46:03.050Z"
     }
   }
 }
