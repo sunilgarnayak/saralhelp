@@ -1495,7 +1495,7 @@
       alpha: true, premultipliedAlpha: true, antialias: false,
       depth: false, stencil: false, powerPreference: 'high-performance'
     });
-    if (!gl) return;   // no WebGL2: the drawn CSS sky stays as the fallback
+    if (!gl) { canvas.remove(); return null; } // no WebGL2: the drawn CSS sky stays as the fallback
     var floatTargets = !!gl.getExtension('EXT_color_buffer_float');
     function compile(type, source) {
       var shader = gl.createShader(type);
@@ -1523,7 +1523,7 @@
       return { program: program, uniforms: uniforms };
     }
     var volumeP = link(PLASMA_VOLUME), compositeP = link(PLASMA_COMPOSITE);
-    if (!volumeP || !compositeP) return;
+    if (!volumeP || !compositeP) { canvas.remove(); return null; }
     var buffer = gl.createBuffer();
     var vao = gl.createVertexArray();
     gl.bindVertexArray(vao);
@@ -1684,19 +1684,35 @@
     }
     function onPointerLeave() { pointer.inside = false; wake(); }
     function onVisibility() { last = 0; wake(); }
-    if (window.ResizeObserver) new ResizeObserver(resize).observe(host);
+    var resizeObserver = window.ResizeObserver ? new ResizeObserver(resize) : null;
+    if (resizeObserver) resizeObserver.observe(host);
     else window.addEventListener('resize', resize);
-    if (window.IntersectionObserver) {
-      new IntersectionObserver(function (entries) {
-        visible = entries[0].isIntersecting;
-        if (visible) { last = 0; wake(); }
-      }).observe(host);
-    }
+    var intersectionObserver = window.IntersectionObserver ? new IntersectionObserver(function (entries) {
+    visible = entries[0].isIntersecting;
+    if (visible) { last = 0; wake(); }
+    }) : null;
+    if (intersectionObserver) intersectionObserver.observe(host);
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     document.documentElement.addEventListener('pointerleave', onPointerLeave);
     document.addEventListener('visibilitychange', onVisibility);
     resize();
-  }
+    return {
+    canvas: canvas,
+    destroy: function () {
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0; visible = false;
+    if (resizeObserver) resizeObserver.disconnect();
+    else window.removeEventListener('resize', resize);
+    if (intersectionObserver) intersectionObserver.disconnect();
+    window.removeEventListener('pointermove', onPointerMove);
+    document.documentElement.removeEventListener('pointerleave', onPointerLeave);
+    document.removeEventListener('visibilitychange', onVisibility);
+    var lose = gl.getExtension('WEBGL_lose_context');
+    if (lose) lose.loseContext(); // release the GL context now: a theme toggle should not stack contexts
+    canvas.remove();
+    }
+    };
+    }
   // ---------- horoscope card: a night plate that sits between the news cards ----------
   // No forecast prose is written here. The CTA opens a real horoscope-panchang post, and each sign
   // states only its element and traditional ruling planet - fixed reference facts, not predictions.
@@ -1759,18 +1775,31 @@
     var sky = el('div', 'shf-horo-sky');   // drawn sky sits behind, so the glass has something to refract
     sky.setAttribute('aria-hidden', 'true');
     c.appendChild(sky);
-    shfPlasma(c);      // React Bits Plasma (MIT), vanilla port: nebula behind the whole card (the hw widget hides the sky)
-    // the hw widget paints a white plate over a card-level nebula: move the canvas inside it once it mounts,
+    // React Bits Plasma (MIT), vanilla port. Light theme only: on the dark plate the same flow reads as a beige wash.
+    var nebula = null, nebObs = null;
+    var syncNebula = function () {
+    if (document.documentElement.getAttribute('data-theme') === 'dark') {
+    if (nebula) { nebula.destroy(); nebula = null; }
+    if (nebObs) { nebObs.disconnect(); nebObs = null; }
+    return;
+    }
+    if (nebula) return;
+    nebula = shfPlasma(c);
+    if (!nebula) return;
+    // the hw widget paints an opaque plate over a card-level nebula: move the canvas inside it once it mounts,
     // so the flow sits between the plate's background and its icons (z-index -1 inside their stacking context)
-    var nebCv = c.querySelector(':scope > .plasma-canvas');
     var nebIntoHw = function () {
-      var hw = c.querySelector('.hw');
-      if (hw && nebCv && !hw.contains(nebCv)) hw.appendChild(nebCv);
-      return !!hw;
+    var hw = c.querySelector('.hw');
+    if (hw && nebula && !hw.contains(nebula.canvas)) hw.appendChild(nebula.canvas);
+    return !!hw;
     };
     if (!nebIntoHw()) {
-      new MutationObserver(function (muts, mo) { if (nebIntoHw()) mo.disconnect(); }).observe(c, { childList: true });
+    nebObs = new MutationObserver(function (muts, mo) { if (nebIntoHw()) { mo.disconnect(); nebObs = null; } });
+    nebObs.observe(c, { childList: true });
     }
+    };
+    syncNebula();
+    new MutationObserver(syncNebula).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
     var top = el('div', 'shf-horo-top');
     var kick = el('p', 'shf-horo-kick'); kick.textContent = 'Horoscope';
