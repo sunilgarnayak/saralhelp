@@ -107,11 +107,12 @@ export async function generateAll(opts = {}) {
   };
   const ranked = [...fresh].sort((a, b) => scoreOf(b) - scoreOf(a));
   // Only full_article clusters become posts; card_only items stay cards (Blueprint 4.2) - briefs are waste.
-  const full = [];
+  const full = [], cardsOnly = [];
   for (const c of ranked) {
     const t = c.lead_item?.triage || {};
     const slugCat = t.category_slug || 'top-stories';
     if (t.publish_mode === 'full_article' && full.length < (opts.maxArticles ?? 6)) { full.push({ c, t, cat: cats[slugCat] }); catsWithDraftToday.add(slugCat); }
+    else if ((t.publish_mode === 'card_only' || t.publish_mode === 'full_article') && cardsOnly.length < (opts.maxCards ?? 30)) cardsOnly.push({ c, t, cat: cats[slugCat] });
   }
 
   const sourceList = (c) => { const m = new Map(); for (const it of c.members || []) if (it.url) m.set(it.url, { name: it.source, url: it.url }); return [...m.values()].slice(0, 5); };
@@ -213,6 +214,12 @@ export async function generateAll(opts = {}) {
     checkDuplicateSlugs(slug);
   }
 
+  for (const { c, t } of cardsOnly) {
+    if (c.status === 'drafted') continue;
+    const card = await makeCard(c, t);
+    if (!card) continue;
+    c.status = 'card_drafted';
+  }
   writeState('card-drafts.json', { updated_at: istNow(), items: cards.items.slice(-100) });
   writeState('clusters.json', { updated_at: istNow(), clusters });
   return out;
