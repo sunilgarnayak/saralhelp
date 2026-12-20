@@ -15,9 +15,11 @@
   --art-hero: radial-gradient(70% 52% at 50% 10%, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.26) 55%, rgba(255, 255, 255, 0) 100%);
   --art-overlay: linear-gradient(180deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.12) 45%, rgba(255, 255, 255, 0.05) 100%);
 }
-/* Photo hero: ink/teal copy needs a light halo over dark foliage (measured: worst 3.2:1 without) */
-.sh-travel-masthead .h1-line-1, .sh-travel-masthead .h1-line-2, .sh-travel-masthead .hero-line-3 {
-  text-shadow: 0 1px 3px rgba(255, 255, 255, 0.55), 0 0 18px rgba(255, 255, 255, 0.45);
+/* Photo hero: ink/teal copy needs a light halo over dark foliage (measured: worst 3.2:1 without).
+   NOTE: .h1-line-2 is background-clip:text with transparent fill — a text-shadow bleeds THROUGH the
+   glyph and washes it out, so line-2 gets no text-shadow (light theme measured AA-large pass bare). */
+.sh-travel-masthead .h1-line-1, .sh-travel-masthead .hero-line-3 {
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.85), 0 0 8px rgba(255, 255, 255, 0.35);
 }
 html[data-theme="dark"] .sh-masthead.sh-travel-masthead {
   --trv-accent: #7FB8BB;
@@ -26,9 +28,14 @@ html[data-theme="dark"] .sh-masthead.sh-travel-masthead {
   --art-hero: radial-gradient(90% 62% at 50% 14%, rgba(9, 21, 37, 0.62) 0%, rgba(10, 24, 41, 0.26) 55%, rgba(10, 24, 41, 0) 100%);
   --art-overlay: linear-gradient(180deg, rgba(9, 21, 37, 0.58) 0%, rgba(10, 24, 41, 0.32) 50%, rgba(11, 26, 45, 0.20) 100%);
 }
-/* Photo hero: light/cyan copy needs a navy halo over sun-glint water (measured: fails without) */
-html[data-theme="dark"] .sh-travel-masthead .h1-line-1, html[data-theme="dark"] .sh-travel-masthead .h1-line-2, html[data-theme="dark"] .sh-travel-masthead .hero-line-3 {
+/* Photo hero: light/cyan copy needs a navy halo over sun-glint water (measured: fails without).
+   drop-shadow (not text-shadow): background-clip:text has a transparent fill — a text-shadow would
+   bleed through the glyph and wash out the gradient. */
+html[data-theme="dark"] .sh-travel-masthead .h1-line-1, html[data-theme="dark"] .sh-travel-masthead .hero-line-3 {
   text-shadow: 0 2px 4px rgba(9, 21, 37, 0.85), 0 0 18px rgba(9, 21, 37, 0.75);
+}
+html[data-theme="dark"] .sh-travel-masthead .h1-line-2 {
+  filter: drop-shadow(0 2px 3px rgba(9, 21, 37, 0.9)) drop-shadow(0 0 10px rgba(9, 21, 37, 0.7));
 }
 /* news-masthead.css <=720px re-strengthens the veils for the tall plate — keep them light here too */
 @media (max-width: 720px) {
