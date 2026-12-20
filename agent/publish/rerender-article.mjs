@@ -34,7 +34,10 @@ for (const f of drafts) {
     }
     const catCfg = loadConfig('categories').categories.find((c) => c.slug === d.category_slug) || {};
     const gate = validateArticle(d, { category: d.category_slug, ymyl: d.ymyl, word_range: catCfg.word_range });
-    if (!gate.ok) { console.log(`${f}: SKIP invalid article (${gate.errors.slice(0, 4).join('; ')})`); skipped++; continue; }
+    // Published text can't be rewritten here: the word-count target is a generation rule, so only
+ // structural/template errors block a re-render.
+ const blocking = gate.errors.filter((e) => !/^article word count/.test(e));
+ if (blocking.length) { console.log(`${f}: SKIP invalid article (${blocking.slice(0, 4).join('; ')})`); skipped++; continue; }
     // fresh related-posts data at re-render time
     try {
       const cats = await wpApi('/wp-json/wp/v2/categories?slug=' + encodeURIComponent(d.category_slug), { base: cfg.base, auth });

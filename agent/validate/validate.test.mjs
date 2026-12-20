@@ -27,6 +27,7 @@ function baseArticle(over = {}) {
       { q: 'Who is eligible?', a: wordsN(15, 'faq') },
       { q: 'When does it start?', a: wordsN(15, 'faq') },
       { q: 'Where do I apply?', a: wordsN(15, 'faq') },
+      { q: 'What documents are needed?', a: wordsN(15, 'faq') },
     ],
     what_is_unconfirmed: ['Exact disbursement date'],
     tags: ['scheme', 'policy', 'rural'],
@@ -139,7 +140,16 @@ test('renderUpscBits uses a dynamic count and renderArticleHtml uses the new tem
   assert.match(html, /<nav class="sha-toc"/);
   assert.match(html, /class="sha-duo"/);
   assert.match(html, /id="sha-rel-h">Related News</);
-  assert.match(html, /class="sha-card sha-impact"/);
+  assert.match(html, /class="sha-main"/);
+ // Desktop rail holds related coverage, UPSC BITS and the impact card (no full-width dead space).
+ assert.match(html, /<aside class="sha-rail"/);
+ assert.equal(/<aside class="sh-upsc-widget"/.test(html), false);
+ const rail = html.slice(html.indexOf('class="sha-rail"'), html.indexOf('</aside>'));
+ ['sha-rel-h', 'sh-upsc-widget', 'sha-impact-h'].forEach((k) => assert.equal(rail.includes(k), true, k));
+ // Post-article order: FAQ -> Related News -> UPSC BITS -> What this means.
+ const order = [html.indexOf('sha-faq-h'), html.indexOf('sha-rel-h'), html.indexOf('sh-upsc-widget'), html.indexOf('sha-impact-h')];
+ assert.deepEqual(order, [...order].sort((x, y) => x - y));
+ assert.equal(order.every((i) => i > 0), true);
   assert.match(html, /class="sh-diag-steps"|sh-diag-steps/);
   assert.equal(html.includes('sha-cta'), false); // no linked tool slug => no dead link
   // Opinion gets a distinct notice + argument label; entertainment drops UPSC bits.

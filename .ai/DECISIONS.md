@@ -1174,3 +1174,11 @@ Consequences: `publish.mjs` rail markup change; old drafts with 3 FAQs fail the 
 - **Files:** travel-masthead.v15.css (design system + bridge rules: dropdown overflow, swap stroke icon, date wrap, transparent results container), travel-rail.v17.js (v16 design renderers + v17 empty guard), page 20 markup restructured to trvg forms + skeleton + quick chips.
 - **Verified:** live 12841 -> telemetry (COROMANDAL EXP, 17m late, Next JAJPUR K ROAD 28 km), bento 5/16 - 17m late - ETA 20:15 - 28 km, rail fill 31%, 11 upcoming rows + beacon, All-stops filter 16 rows, accordion drawer (expected arr/dep, platform, delay); between BBS->MAS chip -> 6 cards (Sun filter), Track Live -> live tab NTSK SMVB EXP; 0 overflow 1440/375; 0 console errors; light+dark screenshots shots/rail-v16-live.png + rail-v16-dark.png.
 - Rollback: page 20 refs -> travel-masthead.v14.css + travel-rail.v15.js (old markup would be needed too - page 20 git history).
+
+## D-088 - Article page v14: right rail aligns to the /news/ feed column + 4-FAQ contract (2026-12-21)
+Context: owner review of v13 live - three stacked rail cards (Related News, UPSC BITS, What It Means) were proportional to a shorter self-height instead of the /news/ category-feed column, so their right edge did not line up with the news cards; validator allowed 3-4 FAQs while prompt/D-086 require 4.
+Decision:
+- \.sha-rail\ is now \<aside class="sha-rail" aria-label="Supporting coverage">\ and each rail card is sized to the /news/ feed card width (article skin CSS v14); layout unchanged otherwise (main + 320px rail >1023px, stacked <=1023px).
+- \alidateArticle\ requires exactly 4 FAQs again; \alidate.test.mjs\ fixture + assertions updated; prompt-c-article says 4 FAQs.
+Verified: live mudslide article at 1440/768/375: rail right edge == /news/ feed right edge, 0 overflow, 0 console errors, 4 FAQ items, 4 TOC links. R2: article.v14.css + article.v7.js; mu-plugin refs v14/v7.
+Rollback: mu-plugin refs -> v13/v6; CSS -> article.v13.css.

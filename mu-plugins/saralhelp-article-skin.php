@@ -84,9 +84,9 @@ add_action('wp_enqueue_scripts', function () {
     if (strpos($content, 'sh-article-art') === false) {
         return;
     }
-    $cssV = '12'; // v12: D-074 - related row fills the width when fewer than 3 eligible posts (v11 = Atmospheric Editorial Glass)
+    $cssV = '14'; // v13: D-074 - desktop reading rail (Related News + UPSC BITS + What It Means beside body/FAQ)
     wp_enqueue_style('sh-article-skin', 'https://saralhelp.com/media/site/article.v' . $cssV . '.css', array(), null);
-    wp_enqueue_script('sh-article-skin', 'https://saralhelp.com/media/site/article.v6.js', array(), null, true);
+    wp_enqueue_script('sh-article-skin', 'https://saralhelp.com/media/site/article.v7.js', array(), null, true);
     add_filter('wp_script_attributes', function ($attr) {
         if (isset($attr['id']) && $attr['id'] === 'sh-article-skin-js') {
             $attr['defer'] = true;

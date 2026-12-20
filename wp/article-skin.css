@@ -1,4 +1,4 @@
-/* SaralHelp article skin v11 — "Atmospheric Editorial Glass" (D-074, 2026-12-20).
+/* SaralHelp article skin v13 - "Atmospheric Editorial Glass" (D-074, 2026-12-20).
  * Keeps the live newsroom identity (Titan White #f8f8ff + midnight ink #0a1f33 + Selawik UI /
  * Source Serif 4) and rebuilds the single-post reading experience:
  * - Hero plate mirrors the /news/ masthead .unified-plate box at every breakpoint
@@ -206,16 +206,25 @@ html[data-theme="dark"] .sh-article-art .sha-take { background: linear-gradient(
 .sh-article-art .sha-take li:first-child { padding-top: 6px; }
 .sh-article-art .sha-take li:last-child { border-bottom: 0; padding-bottom: 4px; }
 
-/* ---------- article body ---------- */
+/* ---------- article body + post-article cards (one full-width column) ---------- */
+/* Desktop: body sections + FAQ on the left, related coverage / UPSC BITS / What It Means in a
+ * 336px rail on the right (news-home card language, no full-width dead space under the prose). */
+.sh-article-art .sha-body { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; min-width: 0; }
 .sh-article-art .sha-main { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.sh-article-art .sha-rail { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.sh-article-art .sha-rail > * { margin-top: 0; }
 .sh-article-art .sha-sec { padding: 26px 32px; }
-.sh-article-art .sha-sec h2 { font: 700 clamp(22px, 1.2vw + 16px, 28px)/1.28 var(--sha-font-serif); letter-spacing: -0.01em; margin: 0 0 14px; text-wrap: balance; max-width: 26ch; }
-.sh-article-art .sha-sec p { font: 400 clamp(17px, 0.4vw + 15px, 18px)/1.66 var(--sha-font-serif); color: var(--sha-ink); margin: 0 0 14px; max-width: 72ch; text-wrap: pretty; }
+/* Prose keeps an editorial measure (~70ch) centred inside the full-width card so the
+ * whitespace is symmetric at desktop; tables/figures stay full width. */
+.sh-article-art .sha-sec > h2 { font: 700 clamp(22px, 1.2vw + 16px, 28px)/1.28 var(--sha-font-serif); letter-spacing: -0.01em; margin: 0 auto 14px; text-wrap: balance; max-width: 70ch; }
+.sh-article-art .sha-sec > p { font: 400 clamp(17px, 0.4vw + 15px, 18px)/1.66 var(--sha-font-serif); color: var(--sha-ink); margin: 0 auto 14px; max-width: 70ch; text-wrap: pretty; }
 .sh-article-art .sha-sec p:last-child { margin-bottom: 0; }
+.sh-article-art .sha-answer .sha-lead { margin-inline: auto; }
 .sh-article-art .sha-sec a { color: var(--sha-desk-hi); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 
 /* tables */
 .sh-article-art .sha-sec .sh-table-wrap { margin: 22px 0 4px; overflow-x: auto; border-radius: 12px; border: 1px solid var(--sha-line); -webkit-overflow-scrolling: touch; }
+.sh-article-art .sha-sec .sh-table-wrap:focus-visible { outline: 2px solid var(--sha-desk-hi); outline-offset: 2px; }
 .sh-article-art .sha-sec table.sh-table { width: 100%; border-collapse: collapse; min-width: 520px; font: 400 14.5px/1.45 var(--sha-font-ui); font-variant-numeric: tabular-nums; background: transparent; }
 .sh-article-art .sha-sec table.sh-table caption { text-align: left; font: 600 13px/1.3 var(--sha-font-ui); color: var(--sha-ink); padding: 12px 14px 8px; }
 .sh-article-art .sha-sec table.sh-table th { text-align: left; font: 600 13px/1.3 var(--sha-font-ui); color: var(--sha-muted); padding: 8px 14px; border-bottom: 1px solid var(--sha-line-2); background: color-mix(in srgb, var(--sha-ink) 3%, transparent); }
@@ -243,8 +252,9 @@ html[data-theme="dark"] .sh-article-art .sha-take { background: linear-gradient(
 .sh-article-art .sha-sec .sh-viz-arc { fill: none; stroke: var(--sha-desk-hi); stroke-width: 22; }
 .sh-article-art .sha-sec .sh-viz-big { font: 700 26px var(--sha-font-serif); fill: var(--sha-ink); text-anchor: middle; }
 .sh-article-art .sha-sec .sh-viz-sub { font: 500 11px var(--sha-font-ui); fill: var(--sha-muted); text-anchor: middle; }
-.sh-article-art .sha-sec .sh-viz-line { fill: none; stroke: var(--sha-desk-hi); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.sh-article-art .sha-sec .sh-viz-dot { fill: var(--shv-c, var(--sha-desk-hi)); }
+.sh-article-art .sha-sec .sh-viz-line { fill: none; stroke: var(--sha-desk-hi); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.sh-article-art .sha-sec .sh-viz-dot { fill: var(--shv-c, var(--sha-desk-hi)); stroke: var(--sha-surface-2); stroke-width: 2; }
+.sh-article-art .sha-sec .sh-viz-sparkline .sh-viz-dot { fill: var(--sha-desk-hi); }
 .sh-article-art .sha-sec .sh-viz-bar rect { fill: var(--shv-c, var(--sha-desk-hi)); }
 .sh-article-art .sha-sec .sh-viz-bar .sh-viz-val { font: 600 14px var(--sha-font-ui); fill: var(--sha-ink); text-anchor: middle; }
 .sh-article-art .sha-sec .sh-viz-bar .sh-viz-lab { font: 500 11.5px var(--sha-font-ui); fill: var(--sha-muted); text-anchor: middle; }
@@ -276,7 +286,7 @@ html[data-theme="dark"] .sh-article-art .sha-take { background: linear-gradient(
 /* ---------- FAQ ---------- */
 .sh-article-art .sha-faqcard { padding: 26px 32px; }
 .sh-article-art .sha-faqcard > .sha-card__label { font: 700 clamp(22px, 1.2vw + 16px, 28px)/1.28 var(--sha-font-serif); letter-spacing: -0.01em; color: var(--sha-ink); margin: 0 0 14px; }
-.sh-article-art .sha-faqs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.sh-article-art .sha-faqs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-items: start; }
 .sh-article-art .sha-faqs .sh-faq-item { margin: 0; background: var(--sha-surface); border: 1px solid var(--sha-line-2); border-radius: 12px; box-shadow: 0 1px 2px rgba(10, 31, 51, .04); transition: border-color .16s var(--sha-ease), box-shadow .16s var(--sha-ease); scroll-margin-top: calc(var(--sha-shell-h, 0px) + 20px); }
 html[data-theme="dark"] .sh-article-art .sha-faqs .sh-faq-item { box-shadow: 0 1px 2px rgba(0, 0, 0, .3); }
 .sh-article-art .sha-faqs .sh-faq-item:hover { border-color: color-mix(in srgb, var(--sha-ink) 30%, transparent); }
@@ -410,6 +420,21 @@ html[data-theme="dark"] dialog.sh-upsc-dialog .sh-dlg-title { color: #f2f7fc; }
 html[data-theme="dark"] dialog.sh-upsc-dialog .sh-dlg-close { color: #bfd0e0; }
 
 /* ---------- responsive ---------- */
+@media (min-width: 1024px) {
+ .sh-article-art .sha-body { grid-template-columns: minmax(0, 1fr) 336px; }
+.sh-article-art .sha-body > .sha-main { grid-column: auto; }
+ .sh-article-art .sha-rail .sha-rel__list { grid-template-columns: 1fr; gap: 10px; }
+ .sh-article-art .sha-rail .sha-rel__h { font-size: 18px; }
+ .sh-article-art .sha-rail .sha-rel-card__link { flex-direction: row; }
+ .sh-article-art .sha-rail .sha-rel-card__img { width: 92px; height: 92px; flex: none; aspect-ratio: auto; }
+ .sh-article-art .sha-rail .sha-rel-card__body { align-items: flex-start; text-align: left; padding: 10px 12px; }
+ .sh-article-art .sha-rail .sha-rel-card__top { justify-content: flex-start; }
+ .sh-article-art .sha-rail .sha-rel-card__title { margin-top: 5px; font-size: 15px; line-height: 1.34; }
+ .sh-article-art .sha-rail .sha-rel-card__ex { display: none; }
+ .sh-article-art .sha-rail .sh-upsc-widget { padding: 18px 16px 14px; }
+ .sh-article-art .sha-rail .sh-upsc-widget .sh-upsc-list { grid-template-columns: 1fr; }
+ .sh-article-art .sha-rail .sha-impact { padding: 20px 18px; }
+}
 @media (max-width: 1023.98px) {
   .sh-article-art .sha-title { padding: 26px 26px 22px; }
   .sh-article-art .sha-sec, .sh-article-art .sha-faqcard, .sh-article-art .sha-impact { padding: 24px 26px; }
@@ -472,4 +497,9 @@ html[data-theme="dark"] dialog.sh-upsc-dialog .sh-dlg-close { color: #bfd0e0; }
   .sh-article-art .sha-faqs .sh-faq-item p { padding: 0 16px 15px; font-size: 15px; }
   .sh-article-art .sha-rel__list { grid-template-columns: 1fr; gap: 12px; }
   .sh-article-art .sha-sec figure { padding: 14px 12px 10px; }
+ /* SVG text scales with the viewBox; bump user-unit sizes so labels stay ~11px at 320-640px. */
+ .sh-article-art .sha-sec .sh-viz-bar .sh-viz-lab { font-size: 22px; }
+ .sh-article-art .sha-sec .sh-viz-bar .sh-viz-val { font-size: 26px; }
+ .sh-article-art .sha-sec .sh-viz-big { font-size: 34px; }
+ .sh-article-art .sha-sec .sh-viz-sub { font-size: 16px; }
 }

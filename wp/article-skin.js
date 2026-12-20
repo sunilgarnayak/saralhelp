@@ -86,6 +86,7 @@
     scrim.setAttribute("aria-hidden", "true");
     (art.querySelector(".sha-wrap") || art).append(btn, scrim);
     art.classList.add("has-tocdrawer");
+    if (mqMobile.matches) art.classList.add("is-tocbtn-visible");
 
     const setDrawer = (on) => {
       if (on === drawerOpen || (on && !mqMobile.matches)) return;
@@ -231,7 +232,7 @@
       // Mobile TOC pill only appears once the inline Contents row has scrolled away.
 const showBtn = !mqDesktop.matches && y > ON_AT && duoOut();
 art.classList.toggle("is-tocbtn-visible", showBtn);
-if (!mqDesktop.matches) { if (compact) setCompact(false); return; }
+if (!mqDesktop.matches) { art.classList.add("is-tocbtn-visible"); if (compact) setCompact(false); return; }
       if (!compact) {
         if (dir === "down" && y > ON_AT && duoOut()) { peak = y; setCompact(true); }
         return;
@@ -252,7 +253,7 @@ if (!mqDesktop.matches) { if (compact) setCompact(false); return; }
     if (mqDesktop.addEventListener) mqDesktop.addEventListener("change", onMqDesktop);
     else if (mqDesktop.addListener) mqDesktop.addListener(onMqDesktop);
     if (mqDesktop.matches && window.scrollY > ON_AT && duoOut()) { compact = true; peak = window.scrollY; art.classList.add("is-duo-compact"); }
-if (!mqDesktop.matches && window.scrollY > ON_AT && duoOut()) art.classList.add("is-tocbtn-visible");
+if (!mqDesktop.matches) art.classList.add("is-tocbtn-visible");
   }
 
   update();

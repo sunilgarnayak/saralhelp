@@ -116,7 +116,7 @@ export function validateArticle(a, ctx = {}) {
     if (!s.heading || !Array.isArray(s.paragraphs) || s.paragraphs.length < 2) errors.push(`section ${i + 1} invalid`);
     for (const p of s.paragraphs || []) if (words(p) > 80) errors.push(`section ${i + 1} paragraph > 80 words`);
   }
-  if (!Array.isArray(a.faqs) || a.faqs.length !== 3) errors.push('faqs must be exactly 3');
+  if (!Array.isArray(a.faqs) || a.faqs.length !== 4) errors.push('faqs must be exactly 4');
   // visuals (Fluent Glass charts, 2026-12-20): optional, max 2; spec-only (no HTML from the model).
   if (a.visuals !== undefined) {
     if (!Array.isArray(a.visuals) || a.visuals.length > 2) errors.push('visuals must be an array of 0-2');

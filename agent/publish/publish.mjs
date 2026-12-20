@@ -74,14 +74,14 @@ ${mcqHtml(b.mcqs)}
 ${mainsHtml(b.mains)}
 </div>`).join('\n');
   const count = bits.length;
-  return `<aside class="sh-upsc-widget" aria-label="UPSC BITS">
+  return `<section class="sh-upsc-widget" aria-label="UPSC BITS">
 <h2 class="sh-upsc-title">UPSC BITS</h2>
 <p class="sh-upsc-sub">${count} exam-ready idea${count === 1 ? '' : 's'} from this story. Tap one to revise it.</p>
 <ol class="sh-upsc-list">
 ${buttons}
 </ol>
 ${panels}
-</aside>`;
+</section>`;
 }
 
 export function renderVisuals(visuals) {
@@ -90,7 +90,7 @@ export function renderVisuals(visuals) {
   // Series colour order = the Fluent Glass oklch series (blue, green, amber, crimson, slate).
   const seriesCount = visuals.length;
   const fig = (inner, legend, v, i) => `<figure class="sh-viz sh-viz-${esc(v.type)}" data-vc="${i % 6}" style="--shv-n:${seriesCount}">${inner}${legend ? `<figcaption class="sh-viz-cap"><span class="sh-viz-title">${esc(v.title)}</span><ul class="sh-viz-legend">${legend}</ul></figcaption>` : ''}</figure>`;
-  const fmt = (v, unit) => `${v}${unit ? ' ' + unit : ''}`;
+  const fmt = (v, unit) => `${v}${!unit ? '' : unit === '%' ? '%' : ' ' + unit}`;
   return visuals.slice(0, 2).map((v, i) => {
     const items = (v.type === 'gauge' ? (v.series || []).filter((s) => Number.isFinite(+s.value)) : (v.series || []).filter((s) => Number.isFinite(+s.value) && +s.value > 0)).slice(0, 5);
     if (!items.length) return '';
@@ -109,7 +109,7 @@ export function renderVisuals(visuals) {
     }
     if (v.type === 'gauge') {
       const pct = Math.max(0, Math.min(100, +vals[0]));
-      return fig(`<svg viewBox="0 0 140 140" role="img" aria-label="${esc(v.title)}: ${fmt(pct, '%')}"><title>${esc(v.title)}</title><circle cx="70" cy="70" r="54" class="sh-viz-track" pathLength="100" /><circle class="sh-viz-arc" cx="70" cy="70" r="54" pathLength="100" stroke-dasharray="${pct.toFixed(1)} ${(100 - pct).toFixed(1)}" stroke-dashoffset="25" /><text x="70" y="66" class="sh-viz-big">${Math.round(pct)}%</text><text x="70" y="88" class="sh-viz-sub">${esc(items[0].label)}</text></svg>`, legend, v, i);
+      return fig(`<svg viewBox="0 0 140 140" role="img" aria-label="${esc(v.title)}: ${fmt(pct, '%')}"><title>${esc(v.title)}</title><circle cx="70" cy="70" r="54" class="sh-viz-track" pathLength="100" /><circle class="sh-viz-arc" cx="70" cy="70" r="54" pathLength="100" stroke-dasharray="${pct.toFixed(1)} ${(100 - pct).toFixed(1)}" stroke-dashoffset="25" /><text x="70" y="66" class="sh-viz-big">${Math.round(pct)}%</text><text x="70" y="88" class="sh-viz-sub">${esc(items[0].label)}</text></svg>`, '', v, i);
     }
     if (v.type === 'sparkline') {
       const W = 640, H = 150, max = Math.max(...vals), min = Math.min(...vals), span = (max - min) || 1;
@@ -174,19 +174,43 @@ export function renderDiagram(d) {
   return '';
 }
 
-// Migration helper for legacy posts that stored a raw model SVG: extract only its visible
-// title/labels into a structured flow/timeline spec (never reuse any model geometry/colour).
+// Migration helper for legacy posts that stored a raw model SVG: read only its visible text plus
+// its box/bar layout into a structured spec (never reuse model geometry, colour or coordinates).
 export function diagramFromLegacySvg(svg) {
-  const s = String(svg || '');
-  if (!s) return null;
-  const dec = (x) => String(x || '').replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/\s+/g, ' ').trim();
-  const title = dec((s.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '').slice(0, 48);
-  if (!title) return null;
-  const labels = [...s.matchAll(/<text[^>]*>([\s\S]*?)<\/text>/gi)].map((m) => dec(m[1]).replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 5);
-  const uniq = [...new Set(labels)];
-  if (uniq.length < 2) return null;
-  const steps = uniq.map((label) => ({ label: label.slice(0, 32) }));
-  return { type: uniq.length >= 3 ? 'flow' : 'timeline', title, steps };
+const s = String(svg || '');
+if (!s) return null;
+const dec = (x) => String(x || '').replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/\s+/g, ' ').trim();
+const attrs = (raw) => Object.fromEntries([...String(raw).matchAll(/([\w:-]+)\s*=\s*"([^"]*)"/g)].map((m) => [m[1], m[2]]));
+const num = (v) => { const n = parseFloat(v); return Number.isFinite(n) ? n : 0; };
+const title = dec((s.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '').slice(0, 48);
+if (!title) return null;
+const rects = [...s.matchAll(/<rect\b([^>]*)>/gi)].map((m) => {
+const a = attrs(m[1]); return { x: num(a.x), y: num(a.y), w: num(a.width), h: num(a.height) };
+}).filter((r) => r.w > 0 && r.h > 0);
+const texts = [...s.matchAll(/<text\b([^>]*)>([\s\S]*?)<\/text>/gi)].map((m) => {
+const a = attrs(m[1]); const t = dec(m[2]).slice(0, 40);
+return t ? { x: num(a.x), y: num(a.y), t } : null;
+}).filter(Boolean);
+if (!texts.length) return null;
+const inside = (r, t) => t.x >= r.x - 2 && t.x <= r.x + r.w + 2 && t.y >= r.y - 2 && t.y <= r.y + r.h + 2;
+// Box-and-arrow sequences: the text inside each box, ordered left-to-right then top-to-bottom.
+const boxes = rects.map((r) => ({ r, t: texts.filter((x) => inside(r, x)).sort((a, b) => a.y - b.y) }))
+.filter((g) => g.t.length).sort((a, b) => a.r.x - b.r.x || a.r.y - b.r.y);
+if (boxes.length >= 3) {
+return { type: 'flow', title, steps: boxes.slice(0, 5).map((g) => ({ label: g.t[0].t, ...(g.t[1] ? { detail: g.t[1].t } : {}) })) };
+}
+// Bars: axis label below the bar, value word/number above it.
+const pairs = rects.map((r) => {
+const near = (t) => t.x >= r.x - 4 && t.x <= r.x + r.w + 4 && !inside(r, t);
+const below = texts.filter((t) => near(t) && t.y >= r.y + r.h / 2).sort((a, b) => a.y - b.y)[0];
+const above = texts.filter((t) => near(t) && t.y < r.y + r.h / 2).sort((a, b) => b.y - a.y)[0];
+return below && above ? { label: below.t, value: above.t } : null;
+}).filter(Boolean);
+if (pairs.length >= 2) return { type: 'compare', title, items: pairs.slice(0, 5) };
+// Fallback: the distinct visible labels, in document order.
+const uniq = [...new Set(texts.map((t) => t.t))];
+if (uniq.length < 2) return null;
+return { type: uniq.length >= 3 ? 'flow' : 'timeline', title, steps: uniq.slice(0, 5).map((label) => ({ label })) };
 }
 
 // Category -> presentation desk (CSS data-desk accent + opinion treatment + UPSC relevance).
@@ -254,7 +278,7 @@ export function renderArticleHtml(d) {
     ANSWER_LABEL: isOpinion ? 'The argument' : 'The short answer',
     DIRECT_ANSWER_45_TO_60_WORDS: splitLeadSpan(d2),
     SECTION_2_HEADING: esc(s2.heading), SECTION_2_PROSE: (s2.paragraphs || []).filter(clean).map((p) => `<p>${esc(p)}</p>`).join('\n'),
-    COMPARISON_TABLE_HTML: d.table_html ? '<div class="sh-table-wrap">' + d.table_html + '</div>' : '', VISUALS_HTML: renderVisuals(d.visuals), SECTION_3_HEADING: esc(s3.heading), SECTION_3_PROSE: (s3.paragraphs || []).filter(clean).map((p) => `<p>${esc(p)}</p>`).join('\n'), DIAGRAM_HTML: diagramHtml,
+    COMPARISON_TABLE_HTML: d.table_html ? '<div class="sh-table-wrap" role="region" tabindex="0" aria-label="Data table">' + d.table_html + '</div>' : '', VISUALS_HTML: renderVisuals(d.visuals), SECTION_3_HEADING: esc(s3.heading), SECTION_3_PROSE: (s3.paragraphs || []).filter(clean).map((p) => `<p>${esc(p)}</p>`).join('\n'), DIAGRAM_HTML: diagramHtml,
     FAQ_ITEMS_HTML: faqHtml, JSON_LD_SCHEMA: buildJsonLd(d),
   };
   for (const [k, v] of Object.entries(map)) tpl = tpl.replaceAll(`{{${k}}}`, v);
