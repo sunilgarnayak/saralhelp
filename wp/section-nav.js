@@ -16,7 +16,10 @@
    Top Stories red pill restored.
    v20: premium segmented capsule menu (white light / near-black dark outer capsule with
    soft shadow; active segment solid black light / white dark with opposite text, inactive
-   plain ink; Top Stories stays red letters, no fill). Header nav untouched. */
+   plain ink; Top Stories stays red letters, no fill). Header nav untouched.
+   v21: Top Stories is marked active by default (its black/white pill shows immediately,
+   before the feed REST resolves); the feed's active class still takes over on category or
+   region change. */
 (function () {
   var C = function (t, h) { return { t: t, h: h }; };
   var TOP = C('Top Stories', '/category/top-stories/');
@@ -62,7 +65,8 @@
     el.className = 'sh-cat' + (a.lead ? ' is-lead' : '');
     el.href = a.h;
     el.textContent = a.t;
-    if (a.h.charAt(0) !== '#' && a.h === path) { el.classList.add('is-active'); el.setAttribute('aria-current', 'page'); }
+    if (a.lead) { el.classList.add('is-active'); el.setAttribute('aria-current', 'true'); }
+    else if (a.h.charAt(0) !== '#' && a.h === path) { el.classList.add('is-active'); el.setAttribute('aria-current', 'page'); }
     return el;
   }
 

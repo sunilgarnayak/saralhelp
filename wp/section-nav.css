@@ -20,6 +20,7 @@
   --sh-seg-active-shadow: 0 4px 12px -3px rgba(0, 0, 0, 0.28);
   --sh-seg-hover-bg: rgba(10, 31, 51, 0.06);
   --sh-seg-lead: #b91c1c;
+  --sh-seg-lead-active: #ff7a7a;
   --sh-seg-blur: blur(18px) saturate(160%);
   position: sticky;
   top: var(--sh-header-h, 82px);
@@ -44,6 +45,7 @@ html[data-theme="dark"] .sh-catnav {
   --sh-seg-active-shadow: 0 4px 12px -3px rgba(0, 0, 0, 0.35);
   --sh-seg-hover-bg: rgba(255, 255, 255, 0.09);
   --sh-seg-lead: #ff7a7a;
+  --sh-seg-lead-active: #b91c1c;
 }
 .sh-catnav-inner {
   position: relative;
@@ -175,15 +177,25 @@ html[data-theme="dark"] .sh-catnav {
   box-shadow: var(--sh-seg-active-shadow);
 }
 
-/* Top Stories: red letters only (light #b91c1c / dark #ff7a7a), no fill, no ticker. */
+/* Top Stories: red letters, no ticker. Active segment gets the same solid black/white
+   pill as every other active category, with a red tuned for that pill's contrast
+   (bright red on black in light; dark red on white in dark). */
 .sh-catnav .sh-cat.is-lead,
 .sh-catnav .sh-cat.is-lead:hover,
-.sh-catnav .sh-cat.is-lead:focus-visible,
-.sh-catnav .sh-cat.is-lead.is-active {
+.sh-catnav .sh-cat.is-lead:focus-visible {
   color: var(--sh-seg-lead) !important;
   background: transparent !important;
   box-shadow: none !important;
   font-weight: 600;
+}
+.sh-catnav .sh-cat.is-lead:not(.is-active):hover {
+  background: var(--sh-seg-hover-bg) !important;
+}
+.sh-catnav .sh-cat.is-lead.is-active {
+  background: var(--sh-seg-active-bg) !important;
+  color: var(--sh-seg-lead-active) !important;
+  font-weight: 700;
+  box-shadow: var(--sh-seg-active-shadow) !important;
 }
 
 /* Focus: currentColor inset outline works on normal, active and red-lead segments. */
@@ -258,8 +270,8 @@ html body .sh-catnav:has(.sh-region).is-compact .sh-cat.sh-morph-show:not(.is-le
   box-shadow: var(--sh-seg-active-shadow) !important;
 }
 html body .sh-catnav:has(.sh-region).is-compact .sh-cat.sh-morph-show.is-lead {
-  background: var(--sh-seg-bg) !important;
-  color: var(--sh-seg-lead) !important;
-  border: 1px solid var(--sh-seg-border) !important;
-  box-shadow: var(--sh-seg-shadow) !important;
+  background: var(--sh-seg-active-bg) !important;
+  color: var(--sh-seg-lead-active) !important;
+  border: 0 !important;
+  box-shadow: var(--sh-seg-active-shadow) !important;
 }
