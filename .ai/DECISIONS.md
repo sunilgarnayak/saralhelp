@@ -1244,3 +1244,10 @@ Assets: R2 article.v14.css + article.v7.js; mu-plugin refs v14/v7. Rollback: mu-
 - **Files:** travel-masthead.v19.css (v18 beam/locate + v19 width fix), travel-rail.v18.js (locate redesign + geo flow), page 20 (tabs casing, beam-in wrappers, refs v19 css/v18 js).
 - **Verified:** beam computed (999px radius, aurora anim, inner fills 834/839), labels correct, live 12841 renders, locate click -> denial note chip shows in headless (no permission), between tab unchanged, light+dark screenshots shots/rail-v19-*.png, 0 overflow 768/375/320, 0 console errors.
 - Rollback: page 20 refs -> travel-masthead.v17.css + travel-rail.v17.js (markup beam-in wrappers are inert without v18 css).
+
+## D-096 - 2026-12-21 - Between Stations fields join the masthead beam family (travel-masthead.v21.css)
+- **Owner:** do the beam search bar in Between Stations too.
+- From/To/date `.trvg-input-wrap` -> beam capsules (same aurora ring + `.trvg-beam-in` inner capsule as Live/PNR). Because these fields host the `.trv-ac` autocomplete dropdown (must not be clipped), the ring is drawn as the wrap's own background using a registered custom property angle (`@property --trvg-ang` + `trvgAuroraAngle` keyframes) instead of the overflowing rotating ::before used on Live/PNR; `overflow: visible` kept for the dropdown, `::before/::after` disabled, dropdown `z-index: 6`. Reduced-motion stops the rotation; unsupported browsers get a static gradient ring.
+- **Deploy incident:** v20 upload reported `sameBytes: false` and the browser parsed only up to the v19 tail (truncated/partial CDN copy) -> re-uploaded full file as travel-masthead.v21.css (70311 bytes, sameBytes true); page ref v21. v20 key retired, never reuse.
+- **Verified:** all three between fields computed 999px radius + animating conic (from 167.88deg = mid-rotation), dropdown open with 2 options unclipped, between search BBS->MAS 9 cards + date filter (Mon 21 Dec) and swap button regression pass, 0 overflow, 0 console errors, dark screenshot shots/rail-v21-between-light.png (dark).
+- Rollback: page css ref -> travel-masthead.v19.css (between fields revert to rounded rectangles; beam-in wrappers are inert).

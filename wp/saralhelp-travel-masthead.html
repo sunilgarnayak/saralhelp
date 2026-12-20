@@ -7,7 +7,7 @@
      RailMitra (between) / erail.in (live, PNR) - zero backend, zero AI credits. Menu chips all anchor #train.
      Static content only: no fares/timings/distances/estimates until real sourced Travel data exists. -->
 <link rel="stylesheet" href="https://saralhelp.com/media/site/news-masthead.v12.css">
-<link rel="stylesheet" href="https://saralhelp.com/media/site/travel-masthead.v19.css">
+<link rel="stylesheet" href="https://saralhelp.com/media/site/travel-masthead.v21.css">
 <link rel="stylesheet" href="https://saralhelp.com/media/site/travel-helpline.v1.css">
 <script src="https://saralhelp.com/media/site/travel-masthead.v2.js" defer></script>
 <script src="https://saralhelp.com/media/site/travel-helpline.v1.js" defer></script>
@@ -248,18 +248,24 @@
         <div class="trv-pan is-on" id="trvPanBet" role="tabpanel" aria-labelledby="trvTabBet">
           <form class="trvg-form" data-tool="between" novalidate>
             <div class="trvg-input-wrap trvg-ac-field">
-              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17s5.5-4.8 5.5-9.2a5.5 5.5 0 1 0-11 0C4.5 12.2 10 17 10 17Z"></path><circle cx="10" cy="7.8" r="2"></circle></svg>
-              <input id="trvFrom" name="from" type="text" role="combobox" aria-expanded="false" aria-controls="trvListFrom" aria-autocomplete="list" aria-label="From station name or code" placeholder="Origin station — e.g. Bhubaneswar, BBS" autocomplete="off" spellcheck="false" maxlength="64">
+              <span class="trvg-beam-in">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17s5.5-4.8 5.5-9.2a5.5 5.5 0 1 0-11 0C4.5 12.2 10 17 10 17Z"></path><circle cx="10" cy="7.8" r="2"></circle></svg>
+                <input id="trvFrom" name="from" type="text" role="combobox" aria-expanded="false" aria-controls="trvListFrom" aria-autocomplete="list" aria-label="From station name or code" placeholder="Origin station — e.g. Bhubaneswar, BBS" autocomplete="off" spellcheck="false" maxlength="64">
+              </span>
               <div class="trv-ac" id="trvListFrom" role="listbox" aria-label="From station suggestions" hidden></div>
             </div>
             <button type="button" class="trv-swap" aria-label="Swap from and to stations"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h12m0 0-3-3m3 3-3 3M16 13H4m0 0 3-3m-3 3 3 3"></path></svg></button>
             <div class="trvg-input-wrap trvg-ac-field">
-              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17s5.5-4.8 5.5-9.2a5.5 5.5 0 1 0-11 0C4.5 12.2 10 17 10 17Z"></path><circle cx="10" cy="7.8" r="2"></circle></svg>
-              <input id="trvTo" name="to" type="text" role="combobox" aria-expanded="false" aria-controls="trvListTo" aria-autocomplete="list" aria-label="To station name or code" placeholder="Destination station — e.g. New Delhi, NDLS" autocomplete="off" spellcheck="false" maxlength="64">
+              <span class="trvg-beam-in">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17s5.5-4.8 5.5-9.2a5.5 5.5 0 1 0-11 0C4.5 12.2 10 17 10 17Z"></path><circle cx="10" cy="7.8" r="2"></circle></svg>
+                <input id="trvTo" name="to" type="text" role="combobox" aria-expanded="false" aria-controls="trvListTo" aria-autocomplete="list" aria-label="To station name or code" placeholder="Destination station — e.g. New Delhi, NDLS" autocomplete="off" spellcheck="false" maxlength="64">
+              </span>
               <div class="trv-ac" id="trvListTo" role="listbox" aria-label="To station suggestions" hidden></div>
             </div>
             <div class="trvg-input-wrap trvg-input-wrap--date">
-              <input id="trvDate" name="date" type="date" aria-label="Journey date" autocomplete="off">
+              <span class="trvg-beam-in">
+                <input id="trvDate" name="date" type="date" aria-label="Journey date" autocomplete="off">
+              </span>
             </div>
             <button type="submit" class="trvg-btn-primary">Find trains<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"></path></svg></button>
             <p class="trv-hint" hidden data-trv-hint></p>

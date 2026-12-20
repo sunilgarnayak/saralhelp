@@ -9,12 +9,35 @@
   --trv-accent: #1F5F63; /* rail-teal (categories.yaml travel-weather theme) */
   --trv-accent-ink: #144B4F;
   --h1-grad: linear-gradient(90deg, #0E7490 0%, #0E7490 100%);
-  --art-url: url("https://saralhelp.com/media/site/travel-art.v1.webp"); /* owner-supplied aerial island hero (Gemini mark removed) */
+  --art-url: url("https://saralhelp.com/media/site/travel-art.v2.webp"); /* owner-supplied aerial island hero (Gemini mark removed) */
+  /* Owner: the news plate's heavy gradient veils were washing the photo out — much lighter veils here,
+     kept only where the copy needs contrast (top-centre radial + gentle top-down tint). */
+  --art-hero: radial-gradient(70% 52% at 50% 10%, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.26) 55%, rgba(255, 255, 255, 0) 100%);
+  --art-overlay: linear-gradient(180deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.12) 45%, rgba(255, 255, 255, 0.05) 100%);
+}
+/* Photo hero: ink/teal copy needs a light halo over dark foliage (measured: worst 3.2:1 without) */
+.sh-travel-masthead .h1-line-1, .sh-travel-masthead .h1-line-2, .sh-travel-masthead .hero-line-3 {
+  text-shadow: 0 1px 3px rgba(255, 255, 255, 0.55), 0 0 18px rgba(255, 255, 255, 0.45);
 }
 html[data-theme="dark"] .sh-masthead.sh-travel-masthead {
   --trv-accent: #7FB8BB;
   --trv-accent-ink: #A8D8DB;
   --h1-grad: linear-gradient(90deg, #22D3EE 0%, #22D3EE 100%);
+  --art-hero: radial-gradient(90% 62% at 50% 14%, rgba(9, 21, 37, 0.62) 0%, rgba(10, 24, 41, 0.26) 55%, rgba(10, 24, 41, 0) 100%);
+  --art-overlay: linear-gradient(180deg, rgba(9, 21, 37, 0.58) 0%, rgba(10, 24, 41, 0.32) 50%, rgba(11, 26, 45, 0.20) 100%);
+}
+/* Photo hero: light/cyan copy needs a navy halo over sun-glint water (measured: fails without) */
+html[data-theme="dark"] .sh-travel-masthead .h1-line-1, html[data-theme="dark"] .sh-travel-masthead .h1-line-2, html[data-theme="dark"] .sh-travel-masthead .hero-line-3 {
+  text-shadow: 0 2px 4px rgba(9, 21, 37, 0.85), 0 0 18px rgba(9, 21, 37, 0.75);
+}
+/* news-masthead.css <=720px re-strengthens the veils for the tall plate — keep them light here too */
+@media (max-width: 720px) {
+  .sh-masthead.sh-travel-masthead {
+    --art-overlay: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.18) 45%, rgba(255, 255, 255, 0.10) 100%);
+  }
+  :root[data-theme="dark"] .sh-masthead.sh-travel-masthead {
+    --art-overlay: linear-gradient(180deg, rgba(9, 22, 38, 0.62) 0%, rgba(10, 24, 41, 0.42) 45%, rgba(11, 26, 44, 0.28) 100%);
+  }
 }
 /* News CSS hides the arc when empty; Travel has no arc, so keep the plate body visible. */
 .sh-travel-masthead .arc-stage, .sh-travel-masthead .arc-ctrl { display: none !important; }
@@ -891,3 +914,51 @@ html[data-theme="dark"] .trvg-geo-note { background: rgba(20, 36, 58, .6); borde
 /* v19: beam inner capsule must fill the outer wrap (flex child defaults to content width,
    which let the conic aurora show through the middle of the field) */
 .trvg-beam-in { width: 100%; }
+/* ===== v20: Between Stations fields join the masthead beam family =====
+   From/To/date get the same aurora ring + capsule as Live/PNR. These fields host the
+   autocomplete dropdown, so the ring is drawn as the wrap's own background (animated
+   registered custom property angle) instead of an overflowing rotating layer - the
+   dropdown stays unclipped and the capsule edge shows the ring exactly the same way. */
+
+@property --trvg-ang {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.trvg-form[data-tool="between"] .trvg-input-wrap {
+  position: relative; height: auto; padding: 2.5px;
+  border-radius: 999px; border: 0; border-bottom: 0;
+  background: conic-gradient(from var(--trvg-ang), #0B5FFF, #00808F, #0B8F3E, #FFB000, #FF7A00, #0B5FFF);
+  overflow: visible;
+  box-shadow: 0 10px 26px -14px rgba(10, 31, 51, .28), 0 2px 6px -2px rgba(10, 31, 51, .08);
+  transition: box-shadow 220ms cubic-bezier(.32, .72, 0, 1);
+  animation: trvgAuroraAngle 6s linear infinite;
+}
+@keyframes trvgAuroraAngle { to { --trvg-ang: 360deg; } }
+html[data-theme="dark"] .trvg-form[data-tool="between"] .trvg-input-wrap {
+  background: conic-gradient(from var(--trvg-ang), #5B9BFF, #2FD0DE, #35C46B, #FFC53D, #FF9A3D, #5B9BFF);
+}
+.trvg-form[data-tool="between"] .trvg-input-wrap::before,
+.trvg-form[data-tool="between"] .trvg-input-wrap::after { content: none; }
+.trvg-form[data-tool="between"] .trvg-input-wrap:focus-within {
+  background: conic-gradient(from var(--trvg-ang), #0B5FFF, #00808F, #0B8F3E, #FFB000, #FF7A00, #0B5FFF);
+  border-color: transparent;
+  box-shadow: 0 14px 30px -14px rgba(10, 31, 51, .35), 0 2px 8px -2px rgba(10, 31, 51, .1);
+}
+html[data-theme="dark"] .trvg-form[data-tool="between"] .trvg-input-wrap:focus-within {
+  background: conic-gradient(from var(--trvg-ang), #5B9BFF, #2FD0DE, #35C46B, #FFC53D, #FF9A3D, #5B9BFF);
+}
+/* inner capsule (shared with Live/PNR beams) */
+.trvg-form[data-tool="between"] .trvg-beam-in { height: 46px; }
+.trvg-form[data-tool="between"] .trvg-beam-in input { font-size: 15px; }
+.trvg-form[data-tool="between"] .trvg-input-wrap input[type="date"] { flex: 1; min-width: 0; }
+/* dropdown sits above the beam and must never be clipped */
+.trvg-form[data-tool="between"] .trv-ac { z-index: 6; }
+.sh-lg .trvg-form[data-tool="between"] .trvg-beam-in input:focus-visible,
+.trvg-form[data-tool="between"] .trvg-beam-in input:focus-visible { outline: none !important; box-shadow: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .trvg-form[data-tool="between"] .trvg-input-wrap { animation: none; }
+}
+

@@ -1424,3 +1424,5 @@ The post-template session asked for the Master Directive text to write the pipel
 - **Verified live:** css 200; `/west-bengal-chinakuri-mine-rescue/` links v1 css, 6 `.sh-latest__item` cards, comment form gone, no PHP notices; `/about/` unaffected; legacy ported post also gets strip; HTML source checked. Screenshots shots/latest-1440.png, shots/latest-375.png. Code commit 65097b3. Rollback: delete mu-plugin.
 
 ## 2026-12-21 - travel session FINAL (D-095): beam search fields on Live+PNR (exact masthead search style), premium locate button with geolocation on click (Nominatim reverse geocode, honest fallbacks), menu casing 'Between Stations/Live Status/PNR Status'. travel-masthead.v19.css + travel-rail.v18.js + page 20. Verified.
+
+## 2026-12-21 - travel session FINAL (D-096): Between Stations fields now beam capsules too (aurora via @property angle so the autocomplete dropdown stays unclipped). travel-masthead.v21.css on R2 (v20 was served truncated - sameBytes false caught it, re-uploaded as v21). Page ref v21. Verified.
