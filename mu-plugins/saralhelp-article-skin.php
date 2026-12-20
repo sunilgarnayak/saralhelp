@@ -16,6 +16,27 @@ add_filter('body_class', function ($classes) {
     return $classes;
 });
 
+/* Stored article HTML is already complete semantic markup. wpautop (the_content priority 10) wrapped
+ * bare inline spans inside .sha-toc__head in stray <p> tags and injected <br /> around the JSON-LD
+ * script, so skip it for ported posts (removed on wp, before any the_content filter can run). */
+function saralhelp_art_skip_wpautop($post_id) {
+    $content = (string) get_post_field('post_content', (int) $post_id);
+    if (strpos($content, 'sh-article-art') !== false) {
+        remove_filter('the_content', 'wpautop', 10);
+    }
+}
+add_action('wp', function () {
+    if (is_singular('post')) {
+        saralhelp_art_skip_wpautop(get_queried_object_id());
+    }
+});
+// REST post responses apply the_content before the wp action; drop wpautop for /wp/v2/posts/<id> too.
+add_action('parse_request', function ($wp) {
+    if (!empty($wp->query_vars['rest_route']) && preg_match('#^/wp/v2/posts/(\d+)#', $wp->query_vars['rest_route'], $m)) {
+        saralhelp_art_skip_wpautop((int) $m[1]);
+    }
+}, 9);
+
 /* Ported posts render their own hero + h1 + byline; drop the theme's duplicate blocks at the source. */
 add_filter('render_block', function ($block_content, $block) {
     if (!is_singular('post') || !in_array($block['blockName'] ?? '', array('core/post-title', 'core/post-featured-image', 'core/post-date', 'core/post-terms'), true)) {
