@@ -1,8 +1,8 @@
-/* SaralHelp Travel rail tools console (travel-rail.v4.js) — page /travel/ Train section.
-   Owner plan: our glass search UI; results open in a sized POPUP WINDOW on verified provider
-   deep links — between = railmitra.com/{from}/{to}, live + PNR = erail.in. Zero backend.
-   v4: station-name autocomplete (combobox + glass listbox) over media/site/stations.v1.json
-   (9,892 stations, busiest-first, self-hosted on R2 - lazy loaded once). ES5, no dependencies. */
+/* SaralHelp Travel rail tools console (travel-rail.v8.js) — page /travel/ Train section.
+   v8: IN-PAGE RESULTS. Between stations + live status render inside the dashboard from the
+   same-origin proxy (mu-plugin saralhelp-rail.php, cached, erail.in / Indian Railways data).
+   If the proxy fails, the popup deep link opens automatically (graceful fallback). PNR stays a
+   popup deep link (no free server source exists). Zero AI, zero keys. ES5, no dependencies. */
 (function () {
   'use strict';
   var root = document.querySelector('[data-trv-console]');
@@ -10,6 +10,7 @@
   root.classList.add('trv-js');
 
   var STATIONS_URL = 'https://saralhelp.com/media/site/stations.v1.json';
+  var API_BASE = 'https://saralhelp.com/wp-json/saralhelp/v1/rail';
   var CODE_RE = /^[A-Z0-9]{2,6}$/;
   var CODE_IN_VALUE = /\(([A-Z0-9]{2,6})\)\s*$/;
   var LIMIT = 8;
@@ -98,10 +99,7 @@
     if (hint) hint.hidden = true;
     this.input.removeAttribute('aria-invalid');
   };
-  Autocomplete.prototype.open = function () {
-    this.list.hidden = false;
-    this.input.setAttribute('aria-expanded', 'true');
-  };
+  Autocomplete.prototype.open = function () { this.list.hidden = false; this.input.setAttribute('aria-expanded', 'true'); };
   Autocomplete.prototype.close = function () {
     this.list.hidden = true;
     this.input.setAttribute('aria-expanded', 'false');
@@ -188,7 +186,7 @@
   new Autocomplete(document.getElementById('trvFrom'), document.getElementById('trvListFrom'));
   new Autocomplete(document.getElementById('trvTo'), document.getElementById('trvListTo'));
 
-  /* ---- forms: validate here, results open on the provider in a popup window ---- */
+  /* ---- shared helpers ---- */
   function announce(msg) { if (sr) sr.textContent = msg; }
   function fail(input, msg) {
     input.setAttribute('aria-invalid', 'true');
@@ -220,6 +218,82 @@
     window.open(url, 'trvResults', feat);
     announce('Opening ' + label + ' results in a popup window.');
   }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = text;
+    return n;
+  }
+  function timeFmt(t) { return String(t || '').replace('.', ':'); }
+  function durFmt(d) {
+    var m = /^(\d+)\.(\d+)$/.exec(String(d || ''));
+    return m ? m[1] + 'h ' + m[2] + 'm' : String(d || '');
+  }
+
+  /* ---- in-page results ---- */
+  function resultsOf(tool) { return root.querySelector('#trvPan' + (tool === 'between' ? 'Bet' : 'Live') + ' [data-trv-results]'); }
+  function loading(res) {
+    res.hidden = false;
+    res.innerHTML = '';
+    res.appendChild(el('div', 'trv-ac-status', 'Loading\u2026'));
+  }
+  function showHint(form, msg) {
+    var hint = form.querySelector('[data-trv-hint]');
+    if (hint) { hint.hidden = false; hint.classList.add('is-err'); hint.textContent = msg; }
+    announce(msg);
+  }
+
+  function renderBetween(res, d, fromCode, toCode, form) {
+    res.innerHTML = '';
+    var head = el('div', 'trv-res-head');
+    head.appendChild(el('span', 'trv-res-title', d.count + ' train' + (d.count === 1 ? '' : 's') + ' \u00b7 ' + fromCode + ' \u2192 ' + toCode));
+    head.appendChild(el('span', 'trv-res-note', 'Data: ' + d.source));
+    res.appendChild(head);
+    d.trains.forEach(function (t) {
+      var row = el('div', 'trv-row');
+      row.appendChild(el('span', 'trv-row-no', t.n));
+      var main = el('div', 'trv-row-main');
+      main.appendChild(el('span', 'trv-row-name', t.name));
+      main.appendChild(el('span', 'trv-row-dur', durFmt(t.dur)));
+      row.appendChild(main);
+      row.appendChild(el('span', 'trv-row-times', timeFmt(t.dep) + ' \u2192 ' + timeFmt(t.arr)));
+      res.appendChild(row);
+    });
+    res.hidden = false;
+  }
+
+  function renderLive(res, d, form) {
+    res.innerHTML = '';
+    var head = el('div', 'trv-res-head');
+    var title = el('span', 'trv-res-title', (d.train ? d.train + ' ' : '') + d.name + (d.type ? ' \u00b7 ' + d.type : ''));
+    head.appendChild(title);
+    if (d.updated) head.appendChild(el('span', 'trv-res-note', d.updated));
+    res.appendChild(head);
+    if (d.state && d.state.text) {
+      var st = el('div', 'trv-state');
+      st.appendChild(el('span', 'trv-chip ' + (d.state.kind === 'late' ? 'late' : 'ok'), d.state.text));
+      res.appendChild(st);
+    }
+    if (d.position) res.appendChild(el('p', 'trv-pos', d.position));
+    if (d.next && d.next.name) {
+      res.appendChild(el('p', 'trv-next', 'Next stop: ' + d.next.name + (d.next.km ? ' \u00b7 ' + d.next.km : '') + (d.passing ? ' \u00b7 passing ' + d.passing : '')));
+    }
+    var foot = el('div', 'trv-state');
+    var more = el('button', 'trv-link', 'Full route in a popup window');
+    more.type = 'button';
+    more.addEventListener('click', function () {
+      openResults('https://erail.in/train-running-status/' + d.train + '/', 'erail.in');
+    });
+    foot.appendChild(more);
+    foot.appendChild(el('span', 'trv-res-note', 'Data: ' + d.source));
+    res.appendChild(foot);
+    res.hidden = false;
+  }
+
+  function popupFallback(tool) {
+    if (tool === 'between') openResults('https://www.railmitra.com/', 'RailMitra');
+    else openResults('https://erail.in/', 'erail.in');
+  }
 
   Array.prototype.forEach.call(root.querySelectorAll('.trv-form'), function (form) {
     var tool = form.getAttribute('data-tool');
@@ -239,12 +313,54 @@
         if (!from) return fail(document.getElementById('trvFrom'), 'Pick a from station from the list, or type its code \u2014 e.g. BBS.');
         if (!to) return fail(document.getElementById('trvTo'), 'Pick a to station from the list, or type its code \u2014 e.g. NDLS.');
         if (from === to) return fail(document.getElementById('trvTo'), 'From and to stations are the same \u2014 change one of them.');
-        openResults('https://www.railmitra.com/trains-between-stations/' + from.toLowerCase() + '/' + to.toLowerCase() + '/', 'RailMitra');
+        var res = resultsOf('between');
+        loading(res);
+        announce('Loading trains between ' + from + ' and ' + to + '.');
+        fetch(API_BASE + '/between?from=' + encodeURIComponent(from) + '&to=' + encodeURIComponent(to))
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (d && d.ok && d.trains && d.trains.length) {
+              renderBetween(res, d, from, to, form);
+              announce(d.count + ' trains found between ' + from + ' and ' + to + '.');
+            } else if (d && d.error === 'no-trains') {
+              res.hidden = true;
+              showHint(form, 'No direct trains found for ' + from + ' \u2192 ' + to + ' \u2014 check the codes, or open RailMitra for connecting routes.');
+              openResults('https://www.railmitra.com/trains-between-stations/' + from.toLowerCase() + '/' + to.toLowerCase() + '/', 'RailMitra');
+            } else {
+              res.hidden = true;
+              showHint(form, 'The data source did not answer \u2014 opened RailMitra in a popup instead.');
+              popupFallback('between');
+            }
+          })
+          .catch(function () {
+            res.hidden = true;
+            showHint(form, 'The data source did not answer \u2014 opened RailMitra in a popup instead.');
+            popupFallback('between');
+          });
       } else if (tool === 'live') {
         var t = document.getElementById('trvTrain').value.replace(/\D/g, '');
         if (t.length < 4 || t.length > 5) return fail(document.getElementById('trvTrain'), 'Enter the 4\u20135 digit train number, e.g. 12841.');
         while (t.length < 5) t = '0' + t;
-        openResults('https://erail.in/train-running-status/' + t + '/', 'erail.in');
+        var resL = resultsOf('live');
+        loading(resL);
+        announce('Loading live status for train ' + t + '.');
+        fetch(API_BASE + '/live?train=' + encodeURIComponent(t))
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (d && d.ok) {
+              renderLive(resL, d, form);
+              announce('Live status loaded for train ' + t + '.');
+            } else {
+              resL.hidden = true;
+              showHint(form, 'Live data unavailable right now \u2014 opened erail.in in a popup instead.');
+              openResults('https://erail.in/train-running-status/' + t + '/', 'erail.in');
+            }
+          })
+          .catch(function () {
+            resL.hidden = true;
+            showHint(form, 'Live data unavailable right now \u2014 opened erail.in in a popup instead.');
+            openResults('https://erail.in/train-running-status/' + t + '/', 'erail.in');
+          });
       } else if (tool === 'pnr') {
         var p = document.getElementById('trvPnr').value.replace(/\D/g, '');
         if (p.length !== 10) return fail(document.getElementById('trvPnr'), 'A PNR has exactly 10 digits \u2014 check your ticket and try again.');

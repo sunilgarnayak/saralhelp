@@ -1,0 +1,179 @@
+<?php
+/**
+ * Plugin Name: SaralHelp Rail Proxy
+ * Description: Same-origin rail data for the /travel/ Train dashboard. Trains-between-stations + live
+ *              status are fetched server-side from erail.in (Indian Railways enquiry data), parsed,
+ *              cached and served as JSON. PNR has no free server source - the frontend keeps the
+ *              popup deep-link for it. Zero AI, zero external keys. Cache-first + per-IP throttle:
+ *              polite to the upstream (unofficial source).
+ *              Owner plan D-077/D-079/D-080. Cache: between 6h (schedules), live 60s.
+ */
+if (!defined('ABSPATH')) exit;
+
+add_action('rest_api_init', function () {
+  register_rest_route('saralhelp/v1', '/rail/between', array(
+    'methods' => 'GET', 'permission_callback' => '__return_true',
+    'callback' => 'sh_rail_between', 'args' => array(
+      'from' => array('required' => true), 'to' => array('required' => true),
+    ),
+  ));
+  register_rest_route('saralhelp/v1', '/rail/live', array(
+    'methods' => 'GET', 'permission_callback' => '__return_true',
+    'callback' => 'sh_rail_live', 'args' => array(
+      'train' => array('required' => true),
+    ),
+  ));
+});
+
+function sh_rail_client() {
+  return 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36';
+}
+
+/* erail wants a homepage cookie + referer; cache the cookie jar for 2h. */
+function sh_rail_cookies() {
+  $jar = get_transient('shrail_jar');
+  if ($jar) return $jar;
+  $res = wp_remote_get('https://erail.in/', array(
+    'timeout' => 12, 'user-agent' => sh_rail_client(),
+    'headers' => array('Accept' => 'text/html'),
+  ));
+  if (is_wp_error($res) || empty($res['cookies'])) return null;
+  $jar = array();
+  foreach ((array) $res['cookies'] as $c) {
+    $jar[] = array('name' => $c->name, 'value' => $c->value);
+  }
+  set_transient('shrail_jar', $jar, 2 * HOUR_IN_SECONDS);
+  return $jar;
+}
+
+function sh_rail_get($url, $referer) {
+  $cookies = sh_rail_cookies();
+  $args = array(
+    'timeout' => 14, 'user-agent' => sh_rail_client(),
+    'headers' => array('Referer' => $referer, 'Accept' => '*/*', 'X-Requested-With' => 'XMLHttpRequest'),
+  );
+  if ($cookies) $args['cookies'] = $cookies;
+  return wp_remote_get($url, $args);
+}
+
+/* light per-IP throttle: 30/min, polite for an unofficial source */
+function sh_rail_throttled() {
+  $ip = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '0';
+  $key = 'shrail_rl_' . md5($ip);
+  $n = (int) get_transient($key);
+  if ($n >= 30) return true;
+  set_transient($key, $n + 1, MINUTE_IN_SECONDS);
+  return false;
+}
+
+function sh_rail_headers($response) {
+  $response->header('Cache-Control', 'public, max-age=300');
+  return $response;
+}
+
+function sh_rail_days_label($mask) {
+  $mask = preg_replace('/[^01]/', '', (string) $mask);
+  if ($mask === '1111111') return 'Runs daily';
+  return '';
+}
+
+function sh_rail_between($request) {
+  if (sh_rail_throttled()) {
+    $r = array('ok' => false, 'error' => 'busy');
+    return sh_rail_headers(new WP_REST_Response($r, 429));
+  }
+  $from = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $request->get_param('from')));
+  $to = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $request->get_param('to')));
+  if (strlen($from) < 2 || strlen($from) > 6 || strlen($to) < 2 || strlen($to) > 6) {
+    return sh_rail_headers(new WP_REST_Response(array('ok' => false, 'error' => 'bad-codes'), 400));
+  }
+  $ck = 'shrail_bw_' . $from . '_' . $to;
+  $hit = get_transient($ck);
+  if ($hit) return sh_rail_headers(new WP_REST_Response($hit, 200));
+
+  $res = sh_rail_get(
+    'https://erail.in/rail/getTrains.aspx?Station_From=' . rawurlencode($from) . '&Station_To=' . rawurlencode($to) . '&TrainType=ALL&RailwayDir=',
+    'https://erail.in/'
+  );
+  if (is_wp_error($res) || empty($res['body'])) {
+    return sh_rail_headers(new WP_REST_Response(array('ok' => false, 'error' => 'source-failed'), 200));
+  }
+  $body = trim($res['body']);
+  $rows = explode('^', $body);
+  $trains = array();
+  $fromName = '';
+  $toName = '';
+  foreach ($rows as $row) {
+    $t = explode('~', $row);
+    if (count($t) < 14 || !ctype_digit(substr($t[0], 0, 1))) {
+      // meta row: ~BBS~Bhubaneswar~NDLS~New Delhi~~ts~~~
+      if (count($t) > 4 && $fromName === '') { $fromName = $t[2]; $toName = $t[4]; }
+      continue;
+    }
+    $trains[] = array(
+      'n' => $t[0], 'name' => $t[1],
+      'from' => $t[2], 'fromCode' => $t[3], 'to' => $t[4], 'toCode' => $t[5],
+      'dep' => $t[10], 'arr' => $t[11], 'dur' => $t[12], 'days' => $t[13],
+    );
+  }
+  if (!$trains) {
+    $out = array('ok' => false, 'error' => 'no-trains', 'fromCode' => $from, 'toCode' => $to);
+    set_transient($ck, $out, 10 * MINUTE_IN_SECONDS);
+    return sh_rail_headers(new WP_REST_Response($out, 200));
+  }
+  $out = array(
+    'ok' => true, 'from' => array('code' => $from, 'name' => $fromName),
+    'to' => array('code' => $to, 'name' => $toName),
+    'count' => count($trains), 'trains' => $trains,
+    'source' => 'erail.in / Indian Railways',
+  );
+  set_transient($ck, $out, 6 * HOUR_IN_SECONDS);
+  return sh_rail_headers(new WP_REST_Response($out, 200));
+}
+
+function sh_rail_live($request) {
+  if (sh_rail_throttled()) {
+    return sh_rail_headers(new WP_REST_Response(array('ok' => false, 'error' => 'busy'), 429));
+  }
+  $train = preg_replace('/[^0-9]/', '', $request->get_param('train'));
+  if (strlen($train) < 4 || strlen($train) > 5) {
+    return sh_rail_headers(new WP_REST_Response(array('ok' => false, 'error' => 'bad-train'), 400));
+  }
+  while (strlen($train) < 5) $train = '0' . $train;
+  $ck = 'shrail_lv_' . $train;
+  $hit = get_transient($ck);
+  if ($hit) return sh_rail_headers(new WP_REST_Response($hit, 200));
+
+  $res = sh_rail_get('https://erail.in/train-running-status/' . $train . '/', 'https://erail.in/');
+  if (is_wp_error($res) || empty($res['body'])) {
+    return sh_rail_headers(new WP_REST_Response(array('ok' => false, 'error' => 'source-failed'), 200));
+  }
+  $html = $res['body'];
+  $pick = function ($re) use ($html) {
+    return preg_match($re, $html, $m) ? trim(preg_replace('/\s+/', ' ', $m[1])) : '';
+  };
+  $no = $pick("~class='ts-no'>([^<]+)<~");
+  $name = $pick("~class='ts-name'>([^<]+)<~");
+  $type = $pick("~class='ts-type'>([^<]+)<~");
+  $state = array('kind' => '', 'text' => '');
+  if (preg_match("~class='ls-st ls-st-(\w+)'>\s*([^<]+?)\s*<~", $html, $sm)) {
+    $state = array('kind' => $sm[1], 'text' => trim($sm[2]));
+  }
+  $updated = $pick("~class='ls-upd'>([^<]+)<~");
+  $pos = $pick("~class='ls-pos'>([^<]+)<~");
+  preg_match("~class='ls-next'><span>[^<]*</span><b>([^<]+)</b><em>([^<]+)</em>~", $html, $nx);
+  preg_match("~class='ls-next ls-pass'><span>[^<]*</span><b>([^<]+)</b>~", $html, $ps);
+  if (!$pos && !$name) {
+    return sh_rail_headers(new WP_REST_Response(array('ok' => false, 'error' => 'parse-failed'), 200));
+  }
+  $out = array(
+    'ok' => true, 'train' => $no ? $no : $train, 'name' => $name, 'type' => $type,
+    'state' => ($state['kind'] !== '') ? $state : null,
+    'updated' => $updated, 'position' => $pos,
+    'next' => array('name' => isset($nx[1]) ? $nx[1] : '', 'km' => isset($nx[2]) ? $nx[2] : ''),
+    'passing' => isset($ps[1]) ? $ps[1] : '',
+    'source' => 'erail.in / Indian Railways',
+  );
+  set_transient($ck, $out, 60);
+  return sh_rail_headers(new WP_REST_Response($out, 200));
+}
