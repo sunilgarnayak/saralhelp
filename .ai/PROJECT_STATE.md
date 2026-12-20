@@ -265,3 +265,6 @@ Visual system: trvg- classes on travel-masthead.v15.css (command-deck forms, ske
 
 ## 2026-12-22 - article page v15 glass polish live (D-093)
 R2 article.v15.css + mu-plugin cssV 15 (JS article.v7.js unchanged). Cards/toc/takeaways/related/upsc now use the glass surface gradient + blur(26px) saturate(1.85) + layered elevation in light and dark; page wash owned by site canvas. Verified live at 1440 light+dark: hero 1120x548 @x160, TOC+takeaways paired 532x322 @x180/x728, 0 overflow, 0 console errors. Rollback: mu-plugin cssV -> 14.
+
+## 2026-12-21 - rail console premium glass pass (D-094)
+travel-masthead.v17.css = v16 glass pass (capsule tabs, glass pills/dropdown/cards, red/green glowing nodes, Apple bento) + focus-ring fix (.sh-lg input:focus-visible outranked the console reset; killed with !important reset, focus shown by wrapper underline). Page 20 ref v17, js still travel-rail.v17.js.
