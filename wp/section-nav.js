@@ -13,7 +13,10 @@
    hover/focus behaviour; clicks still filter the feed in place, and region switching/state
    are unchanged.
    v19: each grey pill group sits inside a frosted outer capsule (header-style frost);
-   Top Stories is the red pill again (static label, no ticker). */
+   Top Stories red pill restored.
+   v20: premium segmented capsule menu (white light / near-black dark outer capsule with
+   soft shadow; active segment solid black light / white dark with opposite text, inactive
+   plain ink; Top Stories stays red letters, no fill). Header nav untouched. */
 (function () {
   var C = function (t, h) { return { t: t, h: h }; };
   var TOP = C('Top Stories', '/category/top-stories/');
@@ -54,8 +57,6 @@
 
   var reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
-  function set(el, attr, val) { if (el) el.style[attr] = val; }
-
   function item(a) {
     var el = document.createElement('a');
     el.className = 'sh-cat' + (a.lead ? ' is-lead' : '');
@@ -72,8 +73,8 @@
   inner.className = 'sh-catnav-inner';
   nav.appendChild(inner);
 
-  // Region switch (news only): plain-text India | International, sliding pill.
-  var region = null, regionGroup = null, regionPill = null, regionBtns = [], current = 'India';
+  // Region switch (news only): India | International segmented capsule.
+  var region = null, regionBtns = [], current = 'India';
   var REGION_KEY = 'sh-news-region';
 
   // Which region owns a category slug (exact match: 'opinion' and 'opinion-explainers' are different lists).
@@ -101,27 +102,16 @@
     region.className = 'sh-region sh-glass';
     region.setAttribute('role', 'group');   // two toggle buttons: pressed state, no half-built tablist
     region.setAttribute('aria-label', 'News region');
-    regionPill = document.createElement('div');
-    regionPill.className = 'sh-region-pill';
-    regionPill.setAttribute('aria-hidden', 'true');
-    regionGroup = document.createElement('div');
-    regionGroup.className = 'sh-region-group';
-    regionGroup.appendChild(regionPill);
     Object.keys(cfg.regions).forEach(function (name, i) {
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'sh-region-btn';
       b.textContent = name;
       b.setAttribute('aria-pressed', name === current ? 'true' : 'false');
-      b.addEventListener('mouseenter', function () { placeRegion(b); });
-      b.addEventListener('focus', function () { placeRegion(b); });
       b.addEventListener('click', function () { pickRegion(name); });
-      regionGroup.appendChild(b);
+      region.appendChild(b);
       regionBtns.push(b);
     });
-    region.appendChild(regionGroup);
-    region.addEventListener('mouseleave', function () { placeRegion(); });
-    region.addEventListener('focusout', function (e) { if (!region.contains(e.relatedTarget)) placeRegion(); });
     region.addEventListener('keydown', function (e) {
       if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
       e.preventDefault();
@@ -138,41 +128,8 @@
   var track = document.createElement('nav');
   track.className = 'sh-track';
   track.setAttribute('aria-label', (cfg.regions ? 'News' : path.replace(/\//g, ' ').trim()) + ' categories');
-  var catPill = document.createElement('div');
-  catPill.className = 'sh-cat-pill';
-  catPill.setAttribute('aria-hidden', 'true');
-  var catGroup = document.createElement('div');
-  catGroup.className = 'sh-cat-group';
-  catGroup.appendChild(catPill);
-  catGroup.appendChild(track);
-  bar.appendChild(catGroup);
+  bar.appendChild(track);
   inner.appendChild(bar);
-
-  function activeRegion() {
-    return regionBtns.filter(function (x) { return x.getAttribute('aria-pressed') === 'true'; })[0] || regionBtns[0];
-  }
-  function placeRegion(b) {
-    b = b || activeRegion();
-    if (!b || !regionPill || !regionGroup) return;
-    var rr = regionGroup.getBoundingClientRect(), r = b.getBoundingClientRect();
-    if (!r.width) return;
-    set(regionPill, 'width', r.width + 'px');
-    set(regionPill, 'transform', 'translateX(' + (r.left - rr.left - 3).toFixed(1) + 'px)');
-  }
-
-  function placePill(a) {
-    if (!a || a.classList.contains('is-lead')) { catPill.classList.remove('is-on'); return; }
-    var br = catGroup.getBoundingClientRect(), r = a.getBoundingClientRect();
-    if (!r.width) { catPill.classList.remove('is-on'); return; }
-    set(catPill, 'width', r.width + 'px');
-    set(catPill, 'transform', 'translateX(' + (r.left - br.left - 3).toFixed(1) + 'px)');
-    catPill.classList.add('is-on');
-  }
-
-  function activeCat() {
-    return track.querySelector('.sh-cat.is-active') ||
-      (cfg.regions ? track.querySelector('.sh-cat') : null);
-  }
 
   function edgeFade() {
     var ov = track.scrollWidth > track.clientWidth + 2;
@@ -190,8 +147,6 @@
     track.querySelectorAll('.sh-cat').forEach(function (el) { el.remove(); });
     (cfg.regions ? cfg.regions[current] : cfg.items).forEach(function (a) {
       var el = item(a);
-      el.addEventListener('mouseenter', function () { placePill(el); });
-      el.addEventListener('focus', function () { placePill(el); });
       el.addEventListener('click', function (e) {
         if (a.h.charAt(0) !== '#') return;
         var target = document.getElementById(a.h.slice(1));
@@ -202,11 +157,8 @@
       track.appendChild(el);
     });
     track.scrollLeft = 0;
-    requestAnimationFrame(function () { placePill(activeCat()); edgeFade(); });
+    requestAnimationFrame(function () { edgeFade(); });
   }
-  track.addEventListener('mouseleave', function () { placePill(activeCat()); });
-  track.addEventListener('focusout', function (e) { if (!track.contains(e.relatedTarget)) placePill(activeCat()); });
-  document.addEventListener('sh-catnav', function () { placePill(activeCat()); });   // the feed changed the active chip
 
   function pickRegion(name) {
     if (!cfg.regions || !cfg.regions[name]) return;
@@ -215,7 +167,6 @@
       var on = b.textContent === name;
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
-    placeRegion();
     render();
     try { localStorage.setItem(REGION_KEY, name); } catch (e) {}
     // The feed listens for this: its chip list just changed under it.
@@ -251,13 +202,12 @@
     raf = requestAnimationFrame(function () { raf = 0; measureHeader(); });
   }, { passive: true });
 
-  track.addEventListener('scroll', function () { placePill(activeCat()); edgeFade(); });
-  addEventListener('resize', function () { measureHeader(); placeRegion(); placePill(activeCat()); edgeFade(); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { measureHeader(); placeRegion(); placePill(activeCat()); edgeFade(); });
+  track.addEventListener('scroll', function () { edgeFade(); });
+  addEventListener('resize', function () { measureHeader(); edgeFade(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { measureHeader(); edgeFade(); });
 
   masthead.insertAdjacentElement('afterend', nav);
   document.documentElement.classList.add('sh-catnav-on');
   render();
   measureHeader();
-  placeRegion();
 })();
