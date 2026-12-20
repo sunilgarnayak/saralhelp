@@ -154,6 +154,8 @@ body.sh-art-v2 .sh-article-art { padding-top: 12px; }
 .sh-article-art .sha-toc__link:focus-visible { outline: 2px solid var(--sha-accent); outline-offset: 1px; }
 .sh-article-art .sha-toc__link.is-active { background: color-mix(in srgb, var(--sha-accent) 10%, transparent); color: var(--sha-ink); font-weight: 600; }
 .sh-article-art .sha-toc__link.is-active::before { transform: scaleY(.7); }
+/* mobile TOC drawer controls (injected by article-skin.js; hidden on desktop / when inactive) */
+.sh-article-art .sha-tocbtn, .sh-article-art .sha-tocscrim, .sh-article-art .sha-toc__close { display: none; }
 
 /* related cards: live feed-card pattern — glass card, image on top, chip pill + date, centred serif title */
 .sh-article-art .sha-rel { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
@@ -224,6 +226,7 @@ html[data-theme="dark"] .sh-article-art .sha-faqs .sh-faq-item { background: var
 .sh-article-art a:focus-visible, .sh-article-art summary:focus-visible { outline: 2px solid var(--sha-accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   .sh-article-art *, .sh-article-art *::before, .sh-article-art *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+  .sh-article-art.has-tocdrawer .sha-toc { transition-delay: 0s !important; }
   html { scroll-behavior: auto !important; }
 }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
@@ -243,18 +246,43 @@ html[data-theme="dark"] dialog.sh-upsc-dialog .sh-dlg-close { color: #bfd0e0; }
 @media (max-width: 900px) {
   .sh-article-art .sha-grid { display: flex; flex-direction: column; align-items: stretch; }
   .sh-article-art .sha-split, .sh-article-art .sha-railwrap, .sh-article-art .sha-main, .sh-article-art .sha-rail { display: contents; }
-  /* curated single-column order (mock D): hero, title, answer, toc, upsc, take, sections, impact, faq, related, meta */
+  /* curated single-column order (owner directive 2026-12-20): hero, title, answer, take, sections, impact,
+     faq, related, upsc, meta. The TOC is an off-canvas drawer on mobile (see .has-tocdrawer below); without
+     JS it falls back to an inline card after the answer (order 4). */
   .sh-article-art .sha-hero { order: 1; aspect-ratio: 16 / 9; }
   .sh-article-art .sha-title { order: 2; }
   .sh-article-art .sha-answer { order: 3; }
-  .sh-article-art .sha-toc { order: 4; margin-bottom: 12px; }
-  .sh-article-art .sh-upsc-widget { order: 5; margin-bottom: 12px; }
-  .sh-article-art .sha-take { order: 6; }
-  .sh-article-art .sha-sec { order: 7; }
-  .sh-article-art .sha-impact { order: 9; }
-  .sh-article-art .sha-faqcard { order: 10; }
-  .sh-article-art .sha-rel { order: 11; margin-top: 22px; }
-  .sh-article-art .sha-meta { order: 12; }
+  .sh-article-art .sha-toc { order: 4; }
+  .sh-article-art .sha-take { order: 5; }
+  .sh-article-art .sha-sec { order: 6; }
+  .sh-article-art .sha-impact { order: 7; }
+  .sh-article-art .sha-faqcard { order: 8; }
+  .sh-article-art .sha-rel { order: 9; margin-top: 0; }
+  .sh-article-art .sh-upsc-widget { order: 10; }
+  .sh-article-art .sha-meta { order: 11; }
+
+  /* ---------- mobile TOC: floating trigger + left off-canvas drawer + scrim (JS: .has-tocdrawer) ---------- */
+  .sh-article-art.has-tocdrawer .sha-tocbtn { display: inline-flex; position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 940; align-items: center; gap: 10px; min-height: 48px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--sha-accent); color: var(--sha-accent-ink); font: 600 15px/1 var(--sha-font-ui); box-shadow: 0 10px 28px -10px rgba(4, 12, 22, .5), inset 0 1px 0 rgba(255, 255, 255, .22); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .14s var(--sha-ease), transform .14s var(--sha-ease); }
+  .sh-article-art.has-tocdrawer .sha-tocbtn:hover { background: color-mix(in srgb, var(--sha-accent) 88%, var(--sha-ink)); }
+  .sh-article-art.has-tocdrawer .sha-tocbtn:active { transform: scale(.97); }
+  .sh-article-art.has-tocdrawer .sha-tocbtn:focus-visible { outline: 2px solid var(--sha-ink); outline-offset: 2px; }
+  .sh-article-art.has-tocdrawer .sha-tocbtn__now { padding-left: 9px; border-left: 1px solid color-mix(in srgb, var(--sha-accent-ink) 34%, transparent); font-size: 12.5px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .sh-article-art.has-tocdrawer .sha-toc { position: fixed; top: 0; left: 0; bottom: 0; z-index: 1001; display: flex; flex-direction: column; box-sizing: border-box; width: min(340px, 88vw); max-width: none; max-height: none; margin: 0; padding: calc(14px + env(safe-area-inset-top, 0px)) 12px calc(16px + env(safe-area-inset-bottom, 0px)); border: 0; border-right: 1px solid var(--sha-line-2); border-radius: 0 18px 18px 0; background: var(--sha-surface); box-shadow: 24px 0 60px -24px rgba(4, 12, 22, .5); -webkit-backdrop-filter: none; backdrop-filter: none; overflow: hidden; visibility: hidden; transform: translateX(-105%); transition: transform .3s var(--sha-ease), visibility 0s linear .3s; }
+  .sh-article-art.has-tocdrawer.is-toc-open .sha-toc { visibility: visible; transform: none; transition: transform .3s var(--sha-ease); }
+  .sh-article-art.has-tocdrawer .sha-toc__head { align-items: center; gap: 8px; padding: 0 0 0 8px; }
+  .sh-article-art.has-tocdrawer .sha-toc__head > p { margin: 0 0 0 auto; }
+  .sh-article-art.has-tocdrawer .sha-toc__title { font-size: 16px; }
+  .sh-article-art.has-tocdrawer .sha-toc__count { margin-left: 0; }
+  .sh-article-art.has-tocdrawer .sha-toc__close { display: inline-flex; align-items: center; justify-content: center; flex: none; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--sha-accent-soft); color: var(--sha-accent); font: 600 14px/1 var(--sha-font-ui); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .14s var(--sha-ease); }
+  .sh-article-art.has-tocdrawer .sha-toc__close:hover { background: color-mix(in srgb, var(--sha-accent) 16%, transparent); }
+  .sh-article-art.has-tocdrawer .sha-toc__close:focus-visible { outline: 2px solid var(--sha-accent); outline-offset: 2px; }
+  .sh-article-art.has-tocdrawer .sha-toc__bar { margin: 12px 8px 10px; }
+  .sh-article-art.has-tocdrawer .sha-toc__list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; gap: 2px; padding-bottom: 4px; }
+  .sh-article-art.has-tocdrawer .sha-toc__link { min-height: 48px; padding: 12px 12px 12px 14px; border-radius: 10px; font-size: 15.5px; }
+  .sh-article-art.has-tocdrawer .sha-toc__link::before { top: 10px; bottom: 10px; }
+  .sh-article-art.has-tocdrawer.is-toc-open .sha-tocscrim { display: block; position: fixed; inset: 0; width: 100vw; height: 100dvh; z-index: 1000; background: rgba(4, 12, 22, .52); animation: sha-tocfade .2s var(--sha-ease); }
+  html.sha-drawer-lock, html.sha-drawer-lock body { overflow: hidden; }
+  @keyframes sha-tocfade { from { opacity: 0; } to { opacity: 1; } }
 }
 @media (max-width: 720px) {
   /* Full-bleed breakout: the theme's narrow column (x=24 gutter) would leave a ~200-255px grid;

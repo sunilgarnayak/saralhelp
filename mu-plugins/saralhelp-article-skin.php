@@ -1,9 +1,9 @@
 <?php
 /**
- * SaralHelp article skin (D "Fluent Cards" port, D-066): enqueues article.v1.css/js on single posts
- * whose content carries the new .sh-article-art marker, and adds body class sh-art-v2 (the skin's
- * hook for hiding the theme's own title/featured-image blocks on ported posts only).
- * Owner: takeover session (2026-12-20). Assets: /media/site/article.v1.* on R2 (immutable).
+ * SaralHelp article skin (D "Fluent Cards" port, D-066): enqueues the versioned article skin assets
+ * on single posts whose content carries the new .sh-article-art marker, and adds body class sh-art-v2
+ * (the skin's hook for hiding the theme's own title/featured-image blocks on ported posts only).
+ * Owner: takeover session (2026-12-20). Assets: /media/site/article.vN.* on R2 (immutable, new key per bump).
  * Rollback: delete wp-content/mu-plugins/saralhelp-article-skin.php on the server.
  */
 add_filter('body_class', function ($classes) {
@@ -33,9 +33,9 @@ add_action('wp_enqueue_scripts', function () {
     if (strpos($content, 'sh-article-art') === false) {
         return;
     }
-    $cssV = '8'; // v8: hide orphaned theme meta separator paragraph + top dead-space polish
+    $cssV = '9'; // v9: mobile (<=900px) TOC left drawer + related/UPSC after FAQ on mobile
     wp_enqueue_style('sh-article-skin', 'https://saralhelp.com/media/site/article.v' . $cssV . '.css', array(), null);
-    wp_enqueue_script('sh-article-skin', 'https://saralhelp.com/media/site/article.v3.js', array(), null, true);
+    wp_enqueue_script('sh-article-skin', 'https://saralhelp.com/media/site/article.v4.js', array(), null, true);
     add_filter('wp_script_attributes', function ($attr) {
         if (isset($attr['id']) && $attr['id'] === 'sh-article-skin-js') {
             $attr['defer'] = true;
