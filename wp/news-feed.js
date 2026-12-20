@@ -1,7 +1,7 @@
 /* SaralHelp News Feed \u2014 uniform 3-column story grid under the category bar.
    Served from R2 at https://saralhelp.com/media/site/news-feed.vN.js (immutable; bump version on every change).
-   Behaviour: Top Stories shows ONE card per category, each paged through that category's posts with
-   liquid-glass arrow buttons; clicking any other chip shows that category's full paginated feed (9 per page,
+   Behaviour: Top Stories shows ONE card per category (its newest story), each paged to that category's
+   previous stories by the arrow in the card's right corner; clicking any other chip shows that category's full paginated feed (9 per page,
    newest first, next page auto-appends near the bottom). State lives in #feed/slug/p/n. The bar pins while
    scrolling down and releases while scrolling up. Data comes from WP REST; on failure the feed shows
    clearly-labelled sample stories (shortcut: remove DEMO once real posts exist). */
@@ -117,7 +117,9 @@
   function keyOf(wall) { var t = new Date(wall); return t.getUTCFullYear() + '-' + pad(t.getUTCMonth() + 1) + '-' + pad(t.getUTCDate()); }
   function wallFromLocal(dateStr) {  // WP local date 'YYYY-MM-DDTHH:mm:ss' -> IST wall ms
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(String(dateStr));
-    return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) : Date.UTC(+String(dateStr).slice(0, 4), 0, 1);
+    if (m) return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+    var t = new Date(String(dateStr)).getTime();   // malformed date: never let NaN poison sort keys
+    return isNaN(t) ? Date.UTC(2026, 0, 1) : t;
   }
   function plain(htmlStr) {
     try { return new DOMParser().parseFromString('<p>' + (htmlStr || '') + '</p>', 'text/html').body.textContent.replace(/\s+/g, ' ').trim(); }
@@ -400,7 +402,8 @@
     story.means.slice(0, 3).forEach(function (pt, idx) {
       var li = el('li', 'shf-mitem');
       var node = el('span', 'shf-mnode', mic(icons[idx] || icons[0]));
-      var txt = el('span', 'shf-mtxt', pt);
+      var txt = el('span', 'shf-mtxt');
+      txt.textContent = pt;   // REST meta is untrusted text: never innerHTML
       txt.title = pt;   // full text on hover when the clamp cuts a long point
       li.appendChild(node); li.appendChild(txt);
       ul.appendChild(li);
@@ -485,9 +488,10 @@
   });
   sec.addEventListener('pointerleave', railOff);
   // ---------- uniform card (equal size: media + meta + clamped title + clamped summary + footer) ----------
-  function storyBody(box, story) {
+  function storyBody(box, story, ratioCls) {
     // ratio from the story id, so neighbouring cards never repeat and the columns stagger like a pinboard
-    box.appendChild(mediaEl(story, ['shf-r-tall', 'shf-r-mid', 'shf-r-short'][Math.abs(story.id || 0) % 3]));
+    var seed = parseInt(String(story.id).replace(/\D/g, ''), 10) || 0;   // ids are strings ('p1126'): hash the digits
+    box.appendChild(mediaEl(story, ratioCls || ['shf-r-tall', 'shf-r-mid', 'shf-r-short'][seed % 3]));
     box.appendChild(metaRow(story));
     var h = el('h3', 'shf-ttl'); var a = el('a', 'shf-link'); a.href = story.url; a.textContent = story.title; h.appendChild(a);
     box.appendChild(h);
@@ -592,13 +596,13 @@
   document.addEventListener('sh-region', function () {
     if (celebBand && celebBandRegion && celebBandRegion !== celebLiveRegion()) celebTeardown();
   });
-  // Top Stories: the reel owns the right two columns for the first two rows, so the first two cards
-  // take the left column beside it instead of the pinboard.
+  // Top Stories: the reel owns the right two columns, so the hero desk card takes the left column
+  // beside it instead of the pinboard (three-column layouts only).
   function leadCol() {
     if (!reelTop) return null;
-    var lead = reelTop.querySelector('.shf-lead');
     var split = colCount() === 3;
     reelTop.classList.toggle('is-split', split);
+    var lead = reelTop.querySelector('.shf-lead');
     if (!split) {
       if (lead) reelTop.removeChild(lead);
       return null;
@@ -610,14 +614,8 @@
     }
     return lead;
   }
-  function placeAll(cards) {
-    var lead = leadCol();
-    if (lead) lead.innerHTML = '';   // re-renders (region switch, back) must not stack stale lead cards
-    var list = cards.slice();
-    if (horoCard && curCat === 'top-stories') list.splice(Math.min(3, list.length), 0, horoCard);   // night plate: Top Stories only, fixed 3rd pinboard card (first row, 3rd column)
-    var i = 0;
-    if (lead) for (; i < 1 && i < list.length; i++) lead.appendChild(list[i]);   // one card, stretched to the deck's height
-    for (; i < list.length; i++) place(list[i]);
+  function placeAll(cards) {   // plain card feeds (chip views): shortest-column drop, then level the columns
+    cards.forEach(place);
     levelCols();
   }
   // Pinterest ends flush: a column that runs short grows the art of its last cards, never the cards
@@ -637,6 +635,7 @@
       if (deficit < 4) return;
       var kids = Array.prototype.slice.call(c.children).reverse();
       for (var k = 0; k < kids.length && deficit >= 4; k++) {
+        if (kids[k].classList.contains('shf-rail') || kids[k].classList.contains('shf-horo')) continue;   // fixed-ratio desk card: never stretched
         var m = kids[k].querySelector('.shf-media');
         if (!m) continue;
         var grow = Math.min(deficit, 150);
@@ -663,10 +662,10 @@
       if (!colEls.length) { lastCols = 0; return; }
       var n = colCount();
       if (n === lastCols) return;
-      var cards = Array.prototype.slice.call(sec.querySelectorAll('.shf-card:not(.shf-reel-card):not(.shf-horo):not(.shf-rail)'));   // lead column first, then the pinboard
+      if (curCat === 'top-stories') { renderLanding(); return; }   // desk cards + hero split rebuild for the new track count
+      var cards = Array.prototype.slice.call(sec.querySelectorAll('.shf-card:not(.shf-reel-card):not(.shf-horo):not(.shf-rail)'));
       masonryReset();
       placeAll(cards);
-      if (railWrap && railWrap.parentNode) buildDeskRails();   // desk rails re-drop at the new column count
     }, 160);
   }, { passive: true });
 
@@ -680,10 +679,11 @@
   var REEL_CHEV_L = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var REEL_CHEV_R = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var reelBox = null, reelTop = null, reelStage = null, reelCap = null, reelCards = [], reelArts = [], reelItems = [];
-  var reelCtl = null, reelPrev = null, reelDots = null, reelNext = null, reelDotEls = [], reelCur = -1, reelIdleUntil = 0;
+  var reelCtl = null, reelPrev = null, reelDots = null, reelNext = null, reelPauseBtn = null, reelDotEls = [], reelCur = -1, reelIdleUntil = 0;
   var reelStep = 130, reelCycle = 0, reelRaf = null, reelLast = 0, reelVisible = false;
   var reelTarget = 0, reelRendered = 0, reelMomentum = 0, reelSpringVel = 0;
-  var reelPointer = null, reelMoved = false, reelPaused = false, reelLastX = 0, reelLastT = 0;
+  var reelPointer = null, reelMoved = false, reelPaused = false, reelLastX = 0, reelLastT = 0, reelIO = null;
+  var reelHold = false, reelManual = false;   // reelHold: mouse is over the deck; reelManual: reader pressed Pause (WCAG 2.2.2)
   var reelReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Carousel eligibility by category: a global marker beats the shared 'entertainment' desk,
   // because the global celebrity posts also carry 'entertainment' (the takeover merged it onto all 11).
@@ -748,7 +748,7 @@
     var nearest = Math.round(active);
     var front = null, frontAbs = 9, frontIdx = 0;
     reelCards.forEach(function (cardEl, slot) {
-      if (solo && slot !== 2) { cardEl.style.opacity = '0'; cardEl.style.pointerEvents = 'none'; return; }
+      if (solo && slot !== 2) { cardEl.style.opacity = '0'; cardEl.style.pointerEvents = 'none'; cardEl.tabIndex = -1; cardEl.setAttribute('aria-hidden', 'true'); return; }
       var virtual = nearest + (slot - 2);
       var n = reelItems.length;
       var itemIdx = ((virtual % n) + n) % n;
@@ -760,26 +760,30 @@
       var blurPx = REEL.blur <= 0 ? 0 : REEL.blur * smoothstep(0.35, 2.25, abs);
       var sh = smoothstep(0, 1.5, abs);
       cardEl.style.zIndex = String(1000 - Math.round(clamped * 100));
-      cardEl.style.opacity = String(Math.max(0, Math.min(1, 1 - smoothstep(1.35, 2.85, abs))));
+      var op = Math.max(0, Math.min(1, 1 - smoothstep(1.35, 2.85, abs)));
+      cardEl.style.opacity = String(op);
+      if (op <= 0.01) { cardEl.tabIndex = -1; cardEl.setAttribute('aria-hidden', 'true'); }   // faded-off copies leave the tab order and the a11y tree
+      else { cardEl.removeAttribute('tabindex'); cardEl.removeAttribute('aria-hidden'); }
       cardEl.style.transform = 'translate3d(calc(-50% + ' + (raw * reelStep) + 'px), -50%, ' + (110 - depth * 160) + 'px)'
         + ' rotateY(' + (-dir * depth * REEL.sideRotation) + 'deg)'
         + ' rotateZ(' + (dir * depth * REEL.sideTilt) + 'deg)'
         + ' scale(' + (1 - depth * 0.24) + ')';
       cardEl.style.filter = blurPx > 0 ? 'blur(' + blurPx + 'px)' : 'none';
       cardEl.style.boxShadow = '0 ' + (20 - sh * 8) + 'px ' + (40 - sh * 12) + 'px rgba(10, 31, 51, ' + Math.max(0.10, 0.30 - sh * 0.09) + ')';   // ink-tinted, not neutral black
-      if (cardEl.reelIdx !== itemIdx || (st.img && reelArts[slot]._imgSrc !== st.img)) {   // slot change, or the story's photo just arrived
+      if (cardEl.reelIdx !== itemIdx || (st.img && st.img !== reelArts[slot]._imgFail && reelArts[slot]._imgSrc !== st.img)) {   // slot change, or the story's photo just arrived
         cardEl.reelIdx = itemIdx;
         cardEl.href = st.url;
         cardEl.setAttribute('aria-label', 'Open story: ' + st.title);
-        if (st.img) {   // real featured image covers the card; the SVG art stays the fallback
+        if (st.img && st.img !== reelArts[slot]._imgFail) {   // real featured image covers the card; the SVG art stays the fallback
           if (reelArts[slot]._imgSrc !== st.img) {
             reelArts[slot]._imgSrc = st.img;
             reelArts[slot].innerHTML = '';
             var im = document.createElement('img');
             im.alt = ''; im.decoding = 'async'; im.loading = 'lazy';
+            im.draggable = false;   // a natively draggable image fires dragstart -> pointercancel and kills the swipe
             im.src = st.img;
-            im.onerror = function () {   // broken photo: the slot falls back to its SVG art on the next frame
-              reelArts[slot]._imgSrc = '';
+            im.onerror = function () {   // broken photo: keep the SVG art and never retry this URL
+              reelArts[slot]._imgFail = st.img;
               var fb = reelArt(st);
               reelArts[slot].innerHTML = fb.html;
               reelArts[slot].style.background = fb.bg;
@@ -805,7 +809,7 @@
       reelCap.href = front.url;
       if (frontIdx !== reelCur) {
         reelCur = frontIdx;
-        var win = window.innerWidth < 400 ? 3 : 4;   // seven dots at 320px keeps both arrows on screen
+        var win = window.innerWidth < 400 ? 2 : 4;   // five dots at 320px keeps both arrows on screen (32px touch targets)
         reelDotEls.forEach(function (d, i) {
           var gap = Math.min(Math.abs(i - reelCur), reelDotEls.length - Math.abs(i - reelCur));   // wraps round the deck
           d.hidden = gap > win;                  // a window, not a strip: the row never crowds the arrows
@@ -823,7 +827,7 @@
       reelTarget = reelRendered;
       reelMomentum = reelSpringVel = 0;
     } else {
-      if (reelVisible && reelPointer === null && !reelPaused && t >= reelIdleUntil && reelItems.length > 1) reelTarget += REEL.dir * REEL.speed * dt;
+      if (reelVisible && reelPointer === null && !reelPaused && !reelHold && !reelManual && t >= reelIdleUntil && reelItems.length > 1) reelTarget += REEL.dir * REEL.speed * dt;
       reelTarget += reelMomentum * dt;
       reelMomentum *= Math.pow(0.94, dt * 60);
       if (Math.abs(reelMomentum) < 0.2) reelMomentum = 0;
@@ -858,6 +862,15 @@
     reelMomentum = reelSpringVel = 0;
     reelIdleUntil = (performance.now ? performance.now() : Date.now()) + 7000;   // let the chosen story be read before the drift resumes
     if (reelReduced) reelSettle(); else reelRun();
+    reelSay();
+  }
+  var reelSayT = 0;
+  function reelSay() {   // announce the story the reader moved to, once the spring has settled on it
+    clearTimeout(reelSayT);
+    reelSayT = setTimeout(function () {
+      if (!reelCap || !reelCap.st || !reelItems.length) return;
+      sr.textContent = 'Reel: ' + reelCap.st.title + ' (' + (reelCurIdx() + 1) + ' of ' + reelItems.length + ')';
+    }, 480);
   }
   function buildReel() {
     var list = reelList();
@@ -900,6 +913,20 @@
     reelBox.appendChild(reelCtl);
     reelPrev.addEventListener('click', function () { reelGoTo((reelCurIdx() - 1 + reelItems.length) % reelItems.length); });
     reelNext.addEventListener('click', function () { reelGoTo((reelCurIdx() + 1) % reelItems.length); });
+    // Pause / start auto-advance in the deck's top-right corner: visible whenever the reel moves on its own.
+    var REEL_PAUSE_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5.5 3.5v9M10.5 3.5v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+    var REEL_PLAY_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 3l8 5-8 5z" fill="currentColor"/></svg>';
+    reelPauseBtn = el('button', 'shf-gbtn shf-reel-pause');
+    reelPauseBtn.type = 'button';
+    function paintPause() {
+      reelPauseBtn.innerHTML = reelManual ? REEL_PLAY_ICON : REEL_PAUSE_ICON;
+      reelPauseBtn.setAttribute('aria-label', reelManual ? 'Start auto-advance' : 'Pause auto-advance');
+    }
+    paintPause();
+    if (list.length < 2 || reelReduced) reelPauseBtn.hidden = true;
+    // resuming from the Start button must not be blocked by the focus-pause on that same button
+    reelPauseBtn.addEventListener('click', function () { reelManual = !reelManual; paintPause(); if (!reelManual) { reelPaused = false; reelRun(); } });
+    reelBox.appendChild(reelPauseBtn);
     reelDotEls = [];
     list.forEach(function (st, i) {
       var d = el('button', 'shf-reel-dot');
@@ -925,6 +952,8 @@
       reelLastT = e.timeStamp;
       reelTarget = reelRendered;
       reelMomentum = reelSpringVel = 0;
+      window.addEventListener('pointerup', reelRelease);       // release can land outside the reel: catch it on the window
+      window.addEventListener('pointercancel', reelRelease);
       reelRun();   // no pointer capture yet: capturing here retargets the click to the reel and eats card links
     });
     reelBox.addEventListener('pointermove', function (e) {
@@ -946,13 +975,17 @@
     function reelRelease(e) {
       if (reelPointer !== e.pointerId) return;
       reelPointer = null;
+      window.removeEventListener('pointerup', reelRelease);
+      window.removeEventListener('pointercancel', reelRelease);
       if (reelBox.hasPointerCapture(e.pointerId)) reelBox.releasePointerCapture(e.pointerId);
       if (reelReduced) reelSettle(); else reelRun();
+      if (reelMoved) reelSay();
     }
-    reelBox.addEventListener('pointerup', reelRelease);
-    reelBox.addEventListener('pointercancel', reelRelease);
+    reelBox.addEventListener('dragstart', function (e) { e.preventDefault(); });   // belt and braces: no native drag inside the deck
     reelBox.addEventListener('focusin', function () { reelPaused = true; });     // the card under the ring must not slide away
     reelBox.addEventListener('focusout', function () { reelPaused = false; reelRun(); });
+    reelBox.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') reelHold = true; });   // hover pauses the drift too
+    reelBox.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { reelHold = false; if (reelPointer === null && !reelReduced) reelRun(); } });
     reelBox.addEventListener('click', function (e) {   // a drag is not a click on the card underneath
       if (reelMoved) { reelMoved = false; e.preventDefault(); e.stopPropagation(); }
     }, true);
@@ -960,13 +993,16 @@
       if (reelItems.length < 2 || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
       e.preventDefault();
       reelTarget += (e.key === 'ArrowRight' ? -1 : 1) * reelStep;
+      reelIdleUntil = (performance.now ? performance.now() : Date.now()) + 7000;
       if (reelReduced) reelSettle(); else reelRun();
+      reelSay();
     });
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (rs) {
+      reelIO = new IntersectionObserver(function (rs) {
         reelVisible = rs[0].isIntersecting;
         if (reelVisible) reelRun();
-      }, { threshold: 0.2 }).observe(reelBox);
+      }, { threshold: 0.2 });
+      reelIO.observe(reelBox);
     } else {
       reelVisible = true;
     }
@@ -974,11 +1010,13 @@
   }
   function reelRebuild() {   // region switch: tear the reel down completely so no state or dot survives from the other region
     if (reelRaf !== null) { cancelAnimationFrame(reelRaf); reelRaf = null; }
+    if (reelIO) { reelIO.disconnect(); reelIO = null; }
     if (reelTop && reelTop.parentNode) reelTop.parentNode.removeChild(reelTop);
-    reelBox = reelTop = reelStage = reelCap = reelCtl = reelPrev = reelDots = reelNext = null;
+    reelBox = reelTop = reelStage = reelCap = reelCtl = reelPrev = reelDots = reelNext = reelPauseBtn = null;
     reelCards = []; reelArts = []; reelItems = []; reelDotEls = [];
     reelCur = -1; reelTarget = reelRendered = reelMomentum = reelSpringVel = 0;
     reelCycle = 0; reelIdleUntil = 0; reelVisible = false; reelPointer = null;
+    reelPaused = false; reelMoved = false; reelHold = false; reelManual = false;
     buildReel();
   }
   var reelRz = 0;
@@ -1085,7 +1123,8 @@
     curPage++;
     paint(true);
     syncHash();
-    setTimeout(checkSentinel, 400);   // tall viewports: keep loading while the sentinel stays in view
+    clearTimeout(sentTimer);
+    sentTimer = setTimeout(checkSentinel, 400);   // tall viewports: keep loading while the sentinel stays in view
   }
   if (window.IntersectionObserver) {
     new IntersectionObserver(function (es) {
@@ -1093,16 +1132,20 @@
     }, { rootMargin: '0px 0px 800px 0px' }).observe(sent);
   }
   // the sentinel stays "intersecting" across appends, so the observer alone can miss pages — scroll events re-check
-  window.addEventListener('scroll', checkSentinel, { passive: true });
+  var sentRaf = 0, sentTimer = 0;
+  window.addEventListener('scroll', function () {
+    if (sentRaf) return;
+    sentRaf = requestAnimationFrame(function () { sentRaf = 0; checkSentinel(); });
+  }, { passive: true });
 
   function render() {
     lastJump = Date.now();   // stop the observer instantly re-appending after a category switch / popstate
+    clearTimeout(sentTimer);   // and drop any queued re-check from the previous view
     if (!sportBox && sportsStories().length) buildSports();   // the feed can land after boot(): build it then
     if (location.pathname === '/news/' && !horoCard) buildHoro();   // the card always shows, story or not
     if (reelTop) reelTop.hidden = curCat !== 'top-stories';   // celeb & film reel belongs to the landing view
     if (sportBox) sportBox.hidden = curCat !== 'top-stories';   // sports band belongs to the landing view too
     if (horoCard && horoCard.parentNode && curCat !== 'top-stories') horoCard.parentNode.removeChild(horoCard);
-    if (railWrap && railWrap.parentNode && curCat !== 'top-stories') railWrap.parentNode.removeChild(railWrap);
     if (curCat === 'top-stories') { curPage = viewStart = 1; renderLanding(); paintSports(); syncHash(); return; }
     var f = filtered(curCat);
     totalPages = Math.max(1, Math.ceil(f.length / PAGE));
@@ -1116,7 +1159,7 @@
   // The photos are section art, not reportage: the image is chosen from the story's own words, so a new
   // or edited sports post picks a different picture on the next load.
   var sportBox = null, sportImg = null, sportHead = null, sportLink = null, sportSum = null,
-    sportMeta = null, sportCta = null, sportMore = null, sportList = null, sportAll = null, sportImgAlt = null, sportBand = null;
+    sportMeta = null, sportCta = null, sportMore = null, sportList = null, sportAll = null, sportImgAlt = null, sportBand = null, sportIO = null;
   var ARROW_R = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>';
   var SPORT_WORDS = {
     football: ['football', 'soccer', 'striker', 'midfielder', 'keeper', 'goalkeeper', 'offside', 'derby', 'league', 'transfer', 'loan', 'trophy', 'fixture', 'clubs', 'pitch', 'boot'],
@@ -1155,12 +1198,22 @@
     });
     return best || SPORT_FALLBACK;
   }
+  // Strict regional sports: the desk's own category is not enough (misfiled general news lands there),
+  // so a story must also read as sport in its title/dek, and an India-bar story must name India.
+  var SPORT_TEXT_RE = /\b(cricket(?:er)?s?|test matches?|odis?|t20i?s?|t20s?|wickets?|innings|stumps|batsm[ae]n|batswom[ae]n|bowlers?|all-?rounders?|run-?rate|cover drive|googly|football(?:er)?s?|soccer|strikers?|midfielders?|goalkeepers?|offside|premier league|la liga|serie a|bundesliga|champions league|europa league|fifa|uefa|world cup|indian super league|hockey|penalty corner|penalty stroke|badminton|shuttlecocks?|wimbledon|grand slam|us open|australian open|french open|\batp\b|\bwta\b|tie-?break|athletics|marathon|sprinters?|relay race|long jump|high jump|javelin|discus|shot put|pole vault|olympics?|olympians?|asian games|commonwealth games|kabaddi|chess|grandmaster|checkmate|boxers?|boxing|heavyweight|flyweight|wrestlers?|wrestling|archery|recurve|quiver|weightlifting|weightlifters?|powerlifting|swimmers?|swimming|backstroke|butterfly stroke|medley|gymnastics|gymnasts?|basketball|volleyball|table tennis|ping pong|squash|golf(?:er)?s?|birdie|bogey|fairway|formula (?:1|one)|\bf1\b|grand prix|motogp|motorsport|pole position|podium|sailing|rowing|equestrian|fencing|judo|taekwondo|kho kho|santosh trophy|durand cup|ranji|duleep|deodhar|semi-?finals?|quarter-?finals?|knockouts?|hat-?trick|clean sheet|man of the match|player of the match|medal(?:ist)?s?|title race|league (?:title|cup|crown))\b/i;
+  var INDIA_SPORT_RE = /\b(indian?|bcci|ipl|ranji|pro kabaddi|indian super league|hockey india|santosh trophy|durand cup|khelo india|kabaddi league)\b/i;
+  function sportDesk() {   // the current region's own sports desk: whichever chip of the visible bar is about sport
+    return chips.filter(function (c) { return /sport/.test(c.slug); })[0] || null;
+  }
   function sportsStories() {
-    // the current region's own sports desk: whichever chip of the visible bar is about sport
-    var slugs = chips.filter(function (c) { return /sport/.test(c.slug); }).map(function (c) { return c.slug; });
-    if (!slugs.length) return [];
-    return items.filter(function (s) {
-      return slugs.some(function (x) { return s.cats.indexOf(x) !== -1; });
+    var desk = sportDesk();
+    if (!desk) return [];
+    var intl = desk.slug === 'global-sports';
+    return items.filter(function (st) {
+      if (st.cats.indexOf(desk.slug) === -1) return false;
+      var txt = st.title + ' ' + (st.summary || '') + ' ' + (st.bullets || []).join(' ');
+      if (!SPORT_TEXT_RE.test(txt)) return false;   // shortcut: a sport story that never names the sport is dropped until the term list grows
+      return intl || INDIA_SPORT_RE.test(txt);
     });
   }
   // pointing at or tabbing to a row previews that story's own art on the poster, so the desk answers the eye
@@ -1169,12 +1222,14 @@
     var src = 'https://saralhelp.com/media/site/sports/' + sportArt(st) + '.webp';
     var gen = sportGen, want = false;
     a.setAttribute('data-art', src);   // the warm-up reads it, so a preview never fades in empty
+    function shown() { return gen === sportGen && want && sportImgAlt.getAttribute('src') === src && sportImgAlt.complete && sportImgAlt.naturalWidth; }
+    function loaded() { if (shown()) sportImgAlt.classList.add('is-on'); }   // the handler never flips a newer row's preview on or off
     function apply() {
       if (gen !== sportGen) return;
       if (!want) { sportImgAlt.classList.remove('is-on'); return; }
       if (sportImgAlt.getAttribute('src') !== src) sportImgAlt.setAttribute('src', src);
-      if (sportImgAlt.complete && sportImgAlt.naturalWidth) sportImgAlt.classList.add('is-on');
-      else sportImgAlt.onload = apply;   // fade in only once the art is there: never a dark hole
+      if (shown()) sportImgAlt.classList.add('is-on');
+      else sportImgAlt.onload = loaded;   // fade in only once the art is there: never a dark hole
     }
     a.addEventListener('pointerenter', function () { want = true; apply(); });
     a.addEventListener('focus', function () { want = true; apply(); });
@@ -1198,7 +1253,7 @@
       sportMeta.appendChild(cell);
     });
     sportCta.href = lead.url;
-    var desk = chips.filter(function (c) { return /sport/.test(c.slug); })[0];
+    var desk = sportDesk();
     if (desk) sportAll.href = desk.el.getAttribute('href');   // the region's own sports desk, from the live bar
     sportAll.hidden = !desk;
     sportGen++;   // a late preview load from the previous region is now ignored
@@ -1222,11 +1277,11 @@
     });
     sportMore.hidden = !sportList.children.length;
     sportBox.hidden = curCat !== 'top-stories';
-    if ('IntersectionObserver' in window) {   // one reveal, once: the index rises into place as the desk arrives
-      var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (x) { if (x.isIntersecting) { sportBand.classList.add('is-in'); io.disconnect(); } });
+    if (!sportIO && !sportBand.classList.contains('is-in') && 'IntersectionObserver' in window) {   // one reveal, once: the index rises into place as the desk arrives
+      sportIO = new IntersectionObserver(function (entries) {
+        entries.forEach(function (x) { if (x.isIntersecting) { sportBand.classList.add('is-in'); sportIO.disconnect(); sportIO = null; } });
       }, { rootMargin: '0px 0px -12% 0px' });
-      io.observe(sportBand);
+      sportIO.observe(sportBand);
     }
   }
   function buildSports() {
@@ -1569,6 +1624,7 @@
       gl.uniform1i(c.uVolume, 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
+    var lastDraw = 0;
     function frame(now) {
       raf = 0;
       if (!visible || document.hidden) return;
@@ -1579,6 +1635,9 @@
       if (!o.intro || reduce) state.intro = 1;
       else if (state.intro < 1) state.intro = Math.min(1, state.intro + dt / PLASMA_INTRO_SECONDS);
       var engaged = o.mouseInteractive && pointer.inside && !reduce;
+      // idle drift runs at 30fps: the shader is fill-rate bound and the slow orbit does not need 60
+      if (moving && !engaged && state.intro >= 1 && now - lastDraw < 33) { raf = requestAnimationFrame(frame); return; }
+      lastDraw = now;
       var goalYaw = engaged ? (pointer.x / view.width - 0.5) * 0.9 : 0;
       var goalPitch = engaged ? (pointer.y / view.height - 0.5) * 0.18 : 0;
       state.yawVelocity += (40 * (goalYaw - state.yaw) - 11 * state.yawVelocity) * dt;
@@ -1604,7 +1663,7 @@
     function resize() {
       var width = Math.max(1, host.clientWidth);
       var height = Math.max(1, host.clientHeight);
-      var ratio = Math.min(o.dpr || window.devicePixelRatio || 1, 2);
+      var ratio = Math.min(o.dpr || window.devicePixelRatio || 1, 1.5);   // 1.5 cap: DPR 3 phones were drawing 4.5x the pixels
       view.width = width; view.height = height;
       canvas.width = Math.max(1, Math.round(width * ratio));
       canvas.height = Math.max(1, Math.round(height * ratio));
@@ -1616,6 +1675,7 @@
       wake();
     }
     function onPointerMove(event) {
+      if (!host.isConnected) return;   // card detached / page switched: do not measure a dead node on every move
       var rect = host.getBoundingClientRect();
       pointer.x = event.clientX - rect.left;
       pointer.y = event.clientY - rect.top;
@@ -1758,90 +1818,73 @@
     horoCard.querySelector('.shf-horo-cta').href = horoPool.length ? horoPool[0].url : '/category/horoscope-panchang/';
   }
 
-  // ---------- Top Stories landing: the latest stories as a full masonry (lead + numbered
-  // pagination), with the per-category desk rails below as a browse section ----------
+  // ---------- Top Stories landing: ONE card per visible category (its newest story) + horoscope + reel.
+  // The first desk card takes the lead column beside the reel; the rest fall into the pinboard with the
+  // horoscope at the top of column three. Sports has its own band; entertainment/celebrity live in the reel. ----------
+  var LANDING_SKIP = { 'top-stories': 1, 'horoscope-panchang': 1 };
+  function deskList(slug) {   // a desk's stories newest-first, never repeating a reel story as a card
+    var reel = reelAllIds();
+    return items.filter(function (st) { return st.cats.indexOf(slug) > -1 && !reel[st.id]; });
+  }
   function renderLanding() {
+    if (celebBand || gridMore) celebTeardown();   // arriving from an entertainment/culture chip view
     masonryReset();
-    var f = filtered('top-stories');
-    totalPages = Math.max(1, Math.ceil(f.length / PAGE));
+    var lead = leadCol();
+    if (lead) lead.innerHTML = '';
     var cards = [];
-    for (var j = 0; j < Math.min(PAGE, f.length); j++) cards.push(card(f[j]));
-    if (!cards.length) {
+    chips.forEach(function (c) {
+      if (LANDING_SKIP[c.slug] || /sport/.test(c.slug) || REEL_INDIA[c.slug] || REEL_INTL[c.slug]) return;
+      var list = deskList(c.slug);
+      if (list.length) cards.push(railCard(c, list));
+    });
+    if (lead && cards.length) lead.appendChild(cards.shift());   // hero desk card beside the reel
+    if (horoCard) cards.splice(Math.min(2, cards.length), 0, horoCard);   // 3rd pinboard drop: top of column three
+    if (!cards.length && !(lead && lead.firstChild)) {
       var e = el('div', 'shf-empty');
       var b = el('b'); b.textContent = 'Top Stories \u2014 no stories filed here yet.';
       var s = el('span'); s.textContent = 'Pick another category above; new stories publish through the day.';
       e.appendChild(b); e.appendChild(s); grid.appendChild(e);
     }
     placeAll(cards);
-    queueRailBuild();
-    buildDeskRails();
-    renderPages();
+    totalPages = 1;
+    renderPages();   // hides the numbered pager: the landing pages per card, not per page
     if (reelBox) { reelMetrics(); reelFrame(reelRendered); }   // stage width depends on the split above
     ensureNote();
     grid.setAttribute('aria-busy', 'false');
-  }
-
-  // ---------- desk rails: one card per category under the landing masonry ----------
-  var railWrap = null;
-  function buildDeskRails() {
-    var cards = [];
-    chips.forEach(function (c) {
-      if (c.slug === 'top-stories') return;
-      if (c.slug === 'sports' || c.slug === 'global-sports' || c.slug === 'india-civic') return;   // sports band owns sports; India & Civic is the India bar's own top view
-      var list = filtered(c.slug);
-      if (list.length) cards.push(railCard(c, list));
-    });
-    if (!railWrap) {
-      railWrap = el('section', 'shf-deskband');
-      var h = el('h2', 'shf-deskband-h'); h.id = 'shfDeskbandH'; h.textContent = 'Browse by desk';
-      railWrap.appendChild(h);
-      railWrap.appendChild(el('div', 'shf-masonry'));
-      railWrap.setAttribute('aria-labelledby', 'shfDeskbandH');
-    }
-    if (railWrap.parentNode && curCat !== 'top-stories') return;   // removed for chip views; rebuilt on return
-    if (!railWrap.parentNode) pages.parentNode.insertBefore(railWrap, pages);
-    var m = railWrap.lastElementChild;
-    m.innerHTML = '';
-    if (!cards.length) { railWrap.parentNode.removeChild(railWrap); return; }
-    var tpl = getComputedStyle(m).gridTemplateColumns || '';
-    var cols = [], n = Math.max(1, Math.min(3, tpl.split(' ').filter(Boolean).length || 1));
-    for (var i = 0; i < n; i++) {
-      var c = el('div', 'shf-col');
-      c.setAttribute('role', 'none');
-      m.appendChild(c); cols.push(c);
-    }
-    cards.forEach(function (cardEl) {   // shortest-column drop, same rule as the pinboard
-      var best = cols[0], bh = best ? best.getBoundingClientRect().height : 0;
-      for (var i = 1; i < cols.length; i++) {
-        var h2 = cols[i].getBoundingClientRect().height;
-        if (h2 < bh - 1) { best = cols[i]; bh = h2; }
-      }
-      if (best) best.appendChild(cardEl);
-    });
   }
   function railCard(c, list) {
     var art = el('article', 'shf-card shf-rail');
     var name = catByName[c.slug] || c.slug;
     var body = el('div', 'shf-rail-body');
-    var idx = 0;
-    function fill() {
+    var n = list.length, idx = 0;
+    var fill = function () {
       body.innerHTML = '';
       var st = Object.assign({}, list[idx]); st.catName = name;   // pill says the desk, not "Top Stories"
-      storyBody(body, st);
+      storyBody(body, st, 'shf-r-short');   // fixed media ratio keeps the card steady while paging
+      art.setAttribute('data-shf-id', st.id);
+      count.textContent = (idx + 1) + ' / ' + n;
+      count.hidden = idx === 0;   // at rest: one frosted arrow only; the count joins once you step
+      newer.hidden = idx === 0;
       queueRailBuild();
-    }
-    function step(d) {
-      idx = (idx + d + list.length) % list.length;
+    };
+    function step(d) {   // d = +1 older story, -1 newer story; wraps back to the latest after the oldest
+      if (n < 2) return;
+      idx = (idx + d + n) % n;
       fill();
-      art.classList.remove('shf-swap'); void art.offsetWidth; art.classList.add('shf-swap');
+      art.classList.remove('shf-swap', 'is-back'); void art.offsetWidth;
+      art.classList.add('shf-swap');
+      if (d < 0) art.classList.add('is-back');
+      sr.textContent = name + ': ' + list[idx].title + ' (' + (idx + 1) + ' of ' + n + ')';
     }
-    var prev = el('button', 'shf-gbtn'); prev.type = 'button'; prev.innerHTML = CHEV_L; prev.setAttribute('aria-label', 'Previous story in ' + name);
-    var next = el('button', 'shf-gbtn'); next.type = 'button'; next.innerHTML = CHEV_R; next.setAttribute('aria-label', 'Next story in ' + name);
-    prev.addEventListener('click', function () { step(-1); });
-    next.addEventListener('click', function () { step(1); });
-    var pg = el('div', 'shf-rail-nav');   // two liquid-glass circles, no counter: the deck is self-evident
-    pg.appendChild(prev); pg.appendChild(next);
-    art.appendChild(body); art.appendChild(pg);
+    var count = el('span', 'shf-rail-count'); count.setAttribute('aria-hidden', 'true');
+    var newer = el('button', 'shf-gbtn'); newer.type = 'button'; newer.innerHTML = CHEV_L; newer.setAttribute('aria-label', 'Newer story in ' + name); newer.hidden = true;
+    var older = el('button', 'shf-gbtn'); older.type = 'button'; older.innerHTML = CHEV_R; older.setAttribute('aria-label', 'Older story in ' + name);
+    newer.addEventListener('click', function () { step(-1); });
+    older.addEventListener('click', function () { step(1); });
+    var pg = el('div', 'shf-rail-nav');   // one frosted arrow at rest; the way back and the count join after stepping
+    pg.appendChild(count); pg.appendChild(newer); pg.appendChild(older);
+    art.appendChild(body);
+    if (n > 1) art.appendChild(pg);   // one story in the desk: nothing to page
     fill();
     art.__railRefresh = fill;   // featured images arrive late: applyImages re-fills from the live story
     return art;
@@ -1852,7 +1895,7 @@
       c.el.classList.toggle('is-active', on);
       if (on) c.el.setAttribute('aria-current', 'true'); else c.el.removeAttribute('aria-current');
     });
-    if (window.dispatchEvent) window.dispatchEvent(new Event('resize'));   // let the catbar pill retarget
+    document.dispatchEvent(new CustomEvent('sh-catnav'));   // let the catbar pill retarget (no fake full resize)
   }
   function setCat(slug, focus) {
     curCat = slug;
@@ -1977,7 +2020,7 @@
 
   // ---------- boot ----------
   todayKey = keyOf(wallIST());
-  function boot() { hashRoute(); syncChips(); if (location.pathname === '/news/') buildReel(); buildSports(); if (location.pathname === '/news/') buildHoro(); render(); }
+  function boot() { hashRoute(); syncChips(); if (location.pathname === '/news/' && !reelBox) buildReel(); buildSports(); if (location.pathname === '/news/') buildHoro(); render(); }   // a cross-region hashRoute already built the reel
   load().then(boot).catch(function () {
     sample = true;
     items = buildDemo();

@@ -73,14 +73,15 @@
   var REGION_KEY = 'sh-news-region';
 
   // Which region owns a category slug (exact match: 'opinion' and 'opinion-explainers' are different lists).
+  // A slug both bars carry (Top Stories) belongs to neither: it must not override the saved region.
   function regionOf(slug) {
     if (!cfg.regions) return null;
-    var names = Object.keys(cfg.regions);
+    var names = Object.keys(cfg.regions), hit = null, n = 0;
     for (var i = 0; i < names.length; i++) {
       var list = cfg.regions[names[i]];
-      for (var j = 0; j < list.length; j++) if (list[j].h === '/category/' + slug + '/') return names[i];
+      for (var j = 0; j < list.length; j++) if (list[j].h === '/category/' + slug + '/') { hit = names[i]; n++; break; }
     }
-    return null;
+    return n === 1 ? hit : null;
   }
   function hashRegion() {   // a shared #feed/<slug> link decides the region it belongs to
     var m = location.hash.match(/feed\/([a-z0-9-]+)/);
@@ -94,7 +95,7 @@
     current = hashRegion() || savedRegion() || Object.keys(cfg.regions)[0];
     region = document.createElement('div');
     region.className = 'sh-region sh-glass';
-    region.setAttribute('role', 'tablist');
+    region.setAttribute('role', 'group');   // two toggle buttons: pressed state, no half-built tablist
     region.setAttribute('aria-label', 'News region');
     regionPill = document.createElement('div');
     regionPill.className = 'sh-region-pill';
@@ -105,8 +106,7 @@
       b.type = 'button';
       b.className = 'sh-region-btn';
       b.textContent = name;
-      b.setAttribute('role', 'tab');
-      b.setAttribute('aria-selected', name === current ? 'true' : 'false');
+      b.setAttribute('aria-pressed', name === current ? 'true' : 'false');
       b.addEventListener('click', function () { pickRegion(name); });
       region.appendChild(b);
       regionBtns.push(b);
@@ -135,7 +135,7 @@
   inner.appendChild(bar);
 
   function placeRegion() {
-    var b = regionBtns[current === 'India' ? 0 : 1];
+    var b = regionBtns.filter(function (x) { return x.textContent === current; })[0];
     if (!b || !regionPill) return;
     set(regionPill, 'width', b.offsetWidth + 'px');
     set(regionPill, 'transform', 'translateX(' + (b.offsetLeft - 4) + 'px)');
@@ -177,18 +177,19 @@
       });
       track.appendChild(el);
     });
-    track.addEventListener('mouseleave', function () { placePill(activeCat()); });
-    track.addEventListener('focusout', function () { placePill(activeCat()); });
     track.scrollLeft = 0;
     requestAnimationFrame(function () { placePill(activeCat()); edgeFade(); });
   }
+  track.addEventListener('mouseleave', function () { placePill(activeCat()); });
+  track.addEventListener('focusout', function () { placePill(activeCat()); });
+  document.addEventListener('sh-catnav', function () { placePill(activeCat()); });   // the feed changed the active chip
 
   function pickRegion(name) {
     if (!cfg.regions || !cfg.regions[name]) return;
     current = name;
     regionBtns.forEach(function (b) {
       var on = b.textContent === name;
-      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     placeRegion();
     render();

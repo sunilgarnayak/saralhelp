@@ -119,6 +119,6 @@ function shx_celeb_route() {
 /** Front-end assets for the celebrity band. Self-contained: never touches WPCode snippet #29. */
 add_action('wp_enqueue_scripts', 'shx_celeb_assets');
 function shx_celeb_assets() {
-    wp_enqueue_style('sh-celebrity', 'https://saralhelp.com/media/site/celebrity-flow.v4.css', array(), null);
+    wp_enqueue_style('sh-celebrity', 'https://saralhelp.com/media/site/celebrity-flow.v5.css', array(), null);
     wp_enqueue_script('sh-celebrity', 'https://saralhelp.com/media/site/celebrity-flow.v5.js', array(), null, true);
 }

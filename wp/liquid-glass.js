@@ -153,10 +153,16 @@
     applyScrollState();
   }
 
-  // "More" glass popover.
+  // "More" glass popover. Closed = inert, so its links are not invisible tab stops.
+  function moreInert(wrap, on) {
+    var pop = wrap && wrap.querySelector('[data-sh-pop]');
+    if (pop && 'inert' in pop) pop.inert = on;
+  }
+  qsa('.more-wrap').forEach(function (w) { moreInert(w, !w.classList.contains('open')); });
   function closeMore() {
     qsa('.sh-lg-header .more-wrap.open').forEach(function (w) {
       w.classList.remove('open');
+      moreInert(w, true);
       var b = w.querySelector('[data-sh-more]');
       if (b) b.setAttribute('aria-expanded', 'false');
     });
@@ -170,6 +176,7 @@
       closeMore();
       if (!wasOpen) {
         wrap.classList.add('open');
+        moreInert(wrap, false);
         trig.setAttribute('aria-expanded', 'true');
       }
       return;
@@ -192,6 +199,30 @@
   }
   syncSearchPlaceholder();
   window.addEventListener('resize', syncSearchPlaceholder);
+  // Modal search spotlight: the page behind goes inert and Tab stays inside the layer.
+  var searchInert = [];
+  function searchModalInert(on) {
+    if (!('inert' in document.documentElement)) return;
+    if (on) {
+      searchInert = [];
+      Array.prototype.forEach.call(document.body.children, function (c) {
+        if (c === searchLayer || c === searchScrim || c.contains(searchLayer) || c.contains(searchScrim)) return;
+        if (!c.inert) { c.inert = true; searchInert.push(c); }
+      });
+    } else {
+      searchInert.forEach(function (c) { c.inert = false; });
+      searchInert = [];
+    }
+  }
+  function trapSearchFocus(e) {
+    if (e.key !== 'Tab' || !searchLayer || searchLayer.hidden) return;
+    var f = searchLayer.querySelectorAll('a[href], button:not([disabled]), input:not([disabled])');
+    if (!f.length) return;
+    var first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    else if (!searchLayer.contains(document.activeElement)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+  }
   function openSearch() {
     if (!searchLayer) return;
     closeMore();
@@ -202,6 +233,8 @@
     var sbw = window.innerWidth - document.documentElement.clientWidth;
     document.body.style.paddingRight = sbw > 0 ? sbw + 'px' : '';
     if (searchHeader && 'inert' in searchHeader) searchHeader.inert = true;
+    searchModalInert(true);
+    document.addEventListener('keydown', trapSearchFocus, true);
     if (searchBtn) searchBtn.setAttribute('aria-expanded', 'true');
     if (searchInput) searchInput.focus();
     probeSlow();
@@ -229,6 +262,8 @@
     if (searchScrim) searchScrim.hidden = true;
     document.body.classList.remove('sh-search-open');
     document.body.style.paddingRight = '';
+    document.removeEventListener('keydown', trapSearchFocus, true);
+    searchModalInert(false);
     if (searchHeader && 'inert' in searchHeader) searchHeader.inert = false;
     if (searchBtn) {
       searchBtn.setAttribute('aria-expanded', 'false');
