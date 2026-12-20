@@ -127,12 +127,27 @@ export function renderVisuals(visuals) {
   }).join('\n');
 }
 
+// Owner round 2 (D-072): the short answer renders its first sentence as the serif lede span and the
+// rest as supporting copy. Same rule as saralhelp_split_lead() in mu-plugins/saralhelp-article-skin.php.
+const LEAD_ABBR = new Set(['mr', 'mrs', 'ms', 'dr', 'prof', 'sr', 'jr', 'st', 'vs', 'no', 'rs', 'sh', 'gen', 'col', 'lt', 'gov', 'min', 'max', 'inc', 'ltd', 'co', 'corp', 'jan', 'feb', 'mar', 'apr', 'jun', 'jul', 'aug', 'sep', 'sept', 'oct', 'nov', 'dec', 'etc', 'approx', 'dept', 'dist', 'est', 'fig', 'vol', 'eg', 'ie', 'u.s', 'u.k', 'u.n', 'u.s.a', 'a.i', 'b.j.p', 't.m.c']);
+export function splitLeadSpan(text) {
+  const s = String(text ?? '');
+  const re = /[.!?](?=\s|$)/g;
+  for (const m of s.matchAll(re)) {
+    const tok = (s.slice(0, m.index).match(/([A-Za-z0-9.]+)$/) || [])[1]?.toLowerCase() || '';
+    if (tok && (LEAD_ABBR.has(tok) || /^([a-z]\.)*[a-z]$/.test(tok))) continue;
+    const rest = s.slice(m.index + 1).trimStart();
+    if (!rest) return esc(s);
+    return `<span class="sha-lead__lead">${esc(s.slice(0, m.index + 1))}</span><span class="sha-lead__rest">${esc(rest)}</span>`;
+  }
+  return esc(s);
+}
+
 export function renderArticleHtml(d) {
   let tpl = readFileSync(join(REPO_ROOT, 'wp', 'article-template.html'), 'utf8');
   const cat = loadConfig('categories').categories.find((c) => c.slug === d.category_slug) || {};
   const categoryLabel = esc(d.category_label || cat.label || 'News');
   const faqHtml = (d.faqs || []).map((f) => `<details class="sh-faq-item"><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('\n');
-  const sourcesHtml = (d.sources || []).map((s) => `<a href="${esc(s.url)}" rel="noopener nofollow" target="_blank">${esc(s.name)}</a>`).join(', ');
   const sec = d.body_sections || [];
   // Drafts written before the disclaimer-dedupe fix may carry the YMYL sentence as a body
   // paragraph; the template renders it in a styled box, so skip in-body copies at render time.
@@ -160,20 +175,19 @@ export function renderArticleHtml(d) {
   const related = Array.isArray(d._related) ? d._related : [];
   // Single line: wpautop turns newlines inside the card markup into <br> (huge flex gaps).
   const relatedHtml = related.length ? `<section class="sha-rel" aria-labelledby="sha-rel-h"><h2 class="sha-rel__h" id="sha-rel-h">Related posts</h2><div class="sha-rel__list">${related.map((r) => `<article class="sha-rel-card"><a class="sha-rel-card__link" href="${esc(r.link)}">${r.img ? `<img class="sha-rel-card__img" src="${esc(r.img)}" alt="" width="768" height="480" loading="lazy" decoding="async">` : ''}<span class="sha-rel-card__body"><span class="sha-rel-card__top"><span class="sha-rel-card__cat">${esc(r.cat || 'News')}</span><span class="sha-rel-card__sep" aria-hidden="true">&middot;</span><time class="sha-rel-card__date" datetime="${esc(r.iso || '')}">${esc(r.dateHuman || '')}</time></span><span class="sha-rel-card__title">${esc(r.title || '')}</span>${r.ex ? `<span class="sha-rel-card__ex">${esc(r.ex)}</span>` : ''}</span></a></article>`).join('')}</div></section>` : '';
-  const credit = d.hero_image && d.hero_image.caption ? `<p class="sha-credit">${esc(d.hero_image.caption)}</p>\n        ` : '';
   const extraHtml = sec.slice(2).filter((s) => s.heading).map((s) => `<section class="sha-card sha-sec"><h2>${esc(s.heading)}</h2>\n${(s.paragraphs || []).filter(clean).map((p) => `<p>${esc(p)}</p>`).join('\n')}</section>`).join('\n');
   const map = {
     CATEGORY_SLUG: esc(d.category_slug), CLUSTER_ID: esc(d.cluster_id), CATEGORY_LABEL: categoryLabel, PUBLISHED_IST: esc(d.publish_date_ist || istNow()), PUBLISHED_ISO: esc(d.publish_date_ist || istNow()), PUBLISHED_HUMAN: humanIst(d.publish_date_ist || istNow()),
     POST_TITLE: esc(d.title), DESK_BYLINE: 'SaralHelp News Bureau', UPDATED_HTML: d.updated_line ? `<p class="sha-updated">${esc(d.updated_line)}</p>` : '',
-    HERO_HTML: hero, TOC_HTML: tocHtml, RELATED_HTML: relatedHtml, CREDIT_HTML: credit, EXTRA_SECTIONS_HTML: extraHtml,
+    HERO_HTML: hero, TOC_HTML: tocHtml, RELATED_HTML: relatedHtml, EXTRA_SECTIONS_HTML: extraHtml,
     UPSC_BITS_HTML: renderUpscBits(d.upsc_bits || []),
-    DIRECT_ANSWER_45_TO_60_WORDS: esc(d2),
+    DIRECT_ANSWER_45_TO_60_WORDS: splitLeadSpan(d2),
     TAKEAWAY_1: esc((d.key_takeaways || [])[0] || ''), TAKEAWAY_2: esc((d.key_takeaways || [])[1] || ''), TAKEAWAY_3: esc((d.key_takeaways || [])[2] || ''),
     SECTION_2_HEADING: esc(s2.heading), SECTION_2_PROSE: (s2.paragraphs || []).filter(clean).map((p) => `<p>${esc(p)}</p>`).join('\n'),
     COMPARISON_TABLE_HTML: d.table_html ? '<div class="sh-table-wrap">' + d.table_html + '</div>' : '', VISUALS_HTML: renderVisuals(d.visuals), SECTION_3_HEADING: esc(s3.heading), SECTION_3_PROSE: (s3.paragraphs || []).filter(clean).map((p) => `<p>${esc(p)}</p>`).join('\n'),
     INLINE_SVG_DIAGRAM: d.svg_diagram_html || '', CITIZEN_IMPACT_COPY: esc(d.citizen_impact || ''),
     LINKED_TOOL_URL: esc(d.linked_tool_slug || ''), LINKED_TOOL_LABEL: esc(d.linked_tool_label || ''),
-    FAQ_ITEMS_HTML: faqHtml, YMYL_DISCLAIMER_OR_EMPTY: esc(d.disclaimer || ''), ATTRIBUTED_ORIGINAL_SOURCES: sourcesHtml, JSON_LD_SCHEMA: buildJsonLd(d),
+    FAQ_ITEMS_HTML: faqHtml, JSON_LD_SCHEMA: buildJsonLd(d),
   };
   for (const [k, v] of Object.entries(map)) tpl = tpl.replaceAll(`{{${k}}}`, v);
   const left = tpl.match(/\{\{[A-Z0-9_]+\}\}/g);

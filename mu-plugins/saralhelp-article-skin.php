@@ -25,6 +25,57 @@ add_filter('render_block', function ($block_content, $block) {
     return strpos($content, 'sh-article-art') !== false ? '' : $block_content;
 }, 10, 2);
 
+/* Owner round 2 (D-072): content normalisation for ported posts, after wpautop (priority 20).
+ * (a) a hero figure stored before <article> (old backfill-heroes prepend) rendered outside the skin's
+ *     scoped styles - move it to the first .sha-grid slot; (b) drop any stored footer.sha-meta strip;
+ *     (c) split the short-answer paragraph's first sentence into the serif lede span. */
+function saralhelp_split_lead($html) {
+    if (strpos($html, 'sha-lead__') !== false) {
+        return $html;
+    }
+    $abbr = array('mr', 'mrs', 'ms', 'dr', 'prof', 'sr', 'jr', 'st', 'vs', 'no', 'rs', 'sh', 'gen', 'col', 'lt', 'gov', 'min', 'max', 'inc', 'ltd', 'co', 'corp', 'jan', 'feb', 'mar', 'apr', 'jun', 'jul', 'aug', 'sep', 'sept', 'oct', 'nov', 'dec', 'etc', 'approx', 'dept', 'dist', 'est', 'fig', 'vol', 'eg', 'ie', 'u.s', 'u.k', 'u.n', 'u.s.a', 'a.i', 'b.j.p', 't.m.c');
+    if (!preg_match_all('/([.!?])(?=\s|$)/u', $html, $mm, PREG_OFFSET_CAPTURE)) {
+        return $html;
+    }
+    foreach ($mm[0] as $hit) {
+        $pos = $hit[1];
+        $before = substr($html, 0, $pos);
+        if (preg_match('/([A-Za-z0-9.]+)$/', $before, $tm)) {
+            $tok = strtolower($tm[1]);
+            // skip abbreviations (U.S., Dr., Rs. ...) and single-letter initials (A., J.)
+            if (in_array($tok, $abbr, true) || preg_match('/^([a-z]\.)*[a-z]$/', $tok)) {
+                continue;
+            }
+        }
+        $rest = ltrim(substr($html, $pos + 1));
+        if ($rest === '') {
+            return $html;
+        }
+        return '<span class="sha-lead__lead">' . substr($html, 0, $pos + 1) . '</span><span class="sha-lead__rest">' . $rest . '</span>';
+    }
+    return $html;
+}
+
+add_filter('the_content', function ($content) {
+    if (!is_singular('post') || strpos($content, 'sh-article-art') === false) {
+        return $content;
+    }
+    if (preg_match('#(<figure class="sha-hero"[^>]*>.*?</figure>)\s*(?=<article\b[^>]*\bsh-article-art\b)#s', $content, $m, PREG_OFFSET_CAPTURE)) {
+        $figure = $m[1][0];
+        $content = substr($content, 0, $m[0][1]) . substr($content, $m[0][1] + strlen($m[0][0]));
+        $open = '<div class="sha-grid">';
+        $pos = strpos($content, $open);
+        if ($pos !== false && strpos($content, 'sha-hero') === false) {
+            $content = substr($content, 0, $pos + strlen($open)) . $figure . substr($content, $pos + strlen($open));
+        }
+    }
+    $content = preg_replace('#<footer class="sha-meta">.*?</footer>#s', '', $content);
+    $content = preg_replace_callback('#(<p class="sha-lead">)(.*?)(</p>)#s', function ($m) {
+        return $m[1] . saralhelp_split_lead($m[2]) . $m[3];
+    }, $content);
+    return $content;
+}, 20);
+
 add_action('wp_enqueue_scripts', function () {
     if (!is_singular('post')) {
         return;
@@ -33,9 +84,9 @@ add_action('wp_enqueue_scripts', function () {
     if (strpos($content, 'sh-article-art') === false) {
         return;
     }
-    $cssV = '9'; // v9: mobile (<=900px) TOC left drawer + related/UPSC after FAQ on mobile
+    $cssV = '10'; // v10: owner round 2 - hero plate = /news/ plate geometry + gap, answer lede split, meta hidden
     wp_enqueue_style('sh-article-skin', 'https://saralhelp.com/media/site/article.v' . $cssV . '.css', array(), null);
-    wp_enqueue_script('sh-article-skin', 'https://saralhelp.com/media/site/article.v4.js', array(), null, true);
+    wp_enqueue_script('sh-article-skin', 'https://saralhelp.com/media/site/article.v5.js', array(), null, true);
     add_filter('wp_script_attributes', function ($attr) {
         if (isset($attr['id']) && $attr['id'] === 'sh-article-skin-js') {
             $attr['defer'] = true;

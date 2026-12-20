@@ -1,5 +1,8 @@
-/* SaralHelp article skin v1 — D "Fluent Cards" port, theme = live /news/ feed (D-066, supersedes D-065).
+/* SaralHelp article skin v10 — D "Fluent Cards" port, theme = live /news/ feed (D-066, supersedes D-065).
  * Source: post-mocks.html @ 448874d (.mock.d block + shared rail/toc/faq at ?v=20/r7 QA).
+ * v9 (D-069): mobile <=900 TOC drawer. v10 (D-072): owner round 2 — hero = /news/ masthead plate
+ * geometry + exact masthead gap, width:auto fix for theme .sh-article padding, stray empty <p> hidden,
+ * short-answer label pill + lede split, meta strip hidden.
  * Titan White canvas + fixed radial washes, editorial glass cards (blur 18px saturate 1.6),
  * blue accent #0b5fff/#5b9bff, zero decorative icons, whole-rail sticky scrollport.
  * Scope: body.sh-art-v2 (added by mu-plugin saralhelp-article-skin.php on posts carrying
@@ -25,6 +28,11 @@
   --sha-card-border: var(--sha-glass-line);
   --sha-card-elev: 0 1px 2px rgba(10, 31, 51, .06), 0 18px 40px -18px rgba(10, 31, 51, .26), inset 0 1px 0 var(--sha-glass-hi);
   --sha-card-backdrop: blur(18px) saturate(1.6);
+  /* hero plate = /news/ masthead plate (news-masthead.css .unified-plate; D-072) */
+  --sha-plate-bg: rgba(255, 255, 255, .62); --sha-plate-sheen: rgba(255, 255, 255, .5);
+  --sha-plate-line: rgba(255, 255, 255, .86);
+  --sha-plate-elev: 0 2px 6px rgba(10, 31, 51, .06), 0 22px 54px rgba(10, 31, 51, .10), inset 0 1px 0 rgba(255, 255, 255, .90);
+  --sha-plate-backdrop: blur(28px) saturate(1.65);
   --sha-answer-bg: linear-gradient(135deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 44%), rgba(238, 243, 250, .88);
   --sha-impact-bg: #0a1f33; --sha-impact-fg: #f2f7fc; --sha-impact-muted: #a9bdd1;
   --sha-impact-border: transparent; --sha-impact-btn-bg: #f2f7fc; --sha-impact-btn-fg: #0a1f33; --sha-impact-btn-hover: #dde7f3;
@@ -47,6 +55,9 @@ html[data-theme="dark"] .sh-article-art {
   --sha-line: rgba(255, 255, 255, .1); --sha-line-2: rgba(255, 255, 255, .18); --sha-chip-ink: #bfd0e0;
   --sha-glass-bg: rgba(20, 36, 54, .62); --sha-glass-sheen: rgba(255, 255, 255, .06);
   --sha-glass-line: rgba(255, 255, 255, .12); --sha-glass-hi: rgba(255, 255, 255, .1);
+  --sha-plate-bg: rgba(14, 29, 46, .62); --sha-plate-sheen: rgba(255, 255, 255, .06);
+  --sha-plate-line: rgba(255, 255, 255, .14);
+  --sha-plate-elev: 0 4px 12px rgba(0, 0, 0, .38), 0 28px 64px rgba(0, 0, 0, .50), inset 0 1px 0 rgba(255, 255, 255, .12);
   --sha-answer-bg: linear-gradient(135deg, rgba(91, 155, 255, .16), rgba(91, 155, 255, 0) 46%), rgba(20, 36, 54, .72);
   --sha-card-elev: 0 1px 2px rgba(0, 0, 0, .34), 0 18px 40px -18px rgba(0, 0, 0, .6), inset 0 1px 0 var(--sha-glass-hi);
   --sha-impact-bg: linear-gradient(135deg, rgba(91, 155, 255, .2), rgba(91, 155, 255, .05) 60%), #0e1d2e;
@@ -67,13 +78,18 @@ body.sh-art-v2 .wp-block-post-featured-image { display: none; }
  * stripped server-side (stray middot above the hero) - the stripped blocks no longer exist in the
  * DOM, so target the orphaned separator paragraph inside theme-chrome flex groups. */
 body.sh-art-v2 .wp-block-group.is-layout-flex > .wp-block-paragraph { display: none; }
-/* Dead-space polish (verify round 2): collapse the group's top margin, keep a 12px article gap. */
+/* Dead-space polish (verify round 2) + owner round 2 (D-072): the hero plate sits the exact same
+ * distance under the header as the /news/ masthead plate. On /news/ that gap is the entry-content
+ * margin-top clamp(24px, 2.33vw, 32px) + .sh-masthead padding-top (14px, 10px <=720) -> 46..38px
+ * (34px <=720). Same formula here: art padding-top + .sha-wrap padding-top (14px / 10px <=720). */
 body.sh-art-v2 .wp-block-group.has-global-padding.is-layout-constrained { margin-top: 0; }
-body.sh-art-v2 .sh-article-art { padding-top: 12px; }
+body.sh-art-v2 .sh-article-art { padding-top: clamp(24px, 2.33vw, 32px); }
 
 /* WP constrained layout caps direct children at --content-size (~623px); the D layout needs its
  * full width back (:where() in the core rule loses to any class selector, but be explicit). */
-.entry-content > .sh-article-art, .sh-article-art { max-width: 1120px; width: 100%; margin-inline: auto; }
+.entry-content > .sh-article-art, .sh-article-art { max-width: 1120px; width: auto; margin-inline: auto; }
+/* width:auto (not 100%): the theme's .sh-article adds 16px side padding in content-box; with width:100%
+ * the box overflowed the entry-content column by 32px and shifted the grid centre +16px at 1024-1215px. */
 /* wpautop turns the template's newlines inside inline rows into <br>; the rows are flex. */
 .sh-article-art .sha-byline br, .sh-article-art .sha-crumbs br,
 .sh-article-art .sha-rel-card br, .sh-article-art .sha-toc br { display: none; }
@@ -81,16 +97,33 @@ body.sh-art-v2 .sh-article-art { padding-top: 12px; }
 /* ---------- base ---------- */
 .sh-article-art { font-family: var(--sha-font-ui); line-height: 1.5; }
 .sh-article-art [hidden] { display: none !important; }
-.sh-article-art .sha-wrap { max-width: 1200px; margin: 0 auto; padding: 24px 20px 0; }
+.sh-article-art .sha-wrap { max-width: 1200px; margin: 0 auto; padding: 14px 20px 0; }
 .sh-article-art .sha-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; align-items: start; }
 .sh-article-art .sha-grid > *, .sh-article-art .sha-split > *, .sh-article-art .sha-main > * { min-width: 0; max-width: 100%; }
 .sh-article-art .sha-card { background: var(--sha-card-surface, var(--sha-surface)); border: 1px solid var(--sha-card-border, var(--sha-line)); border-radius: 18px; padding: 24px 26px; box-shadow: var(--sha-card-elev, none); -webkit-backdrop-filter: var(--sha-card-backdrop, none); backdrop-filter: var(--sha-card-backdrop, none); min-width: 0; }
 .sh-article-art .sha-card__label { display: block; font: 600 13px/1.3 var(--sha-font-ui); letter-spacing: 0; color: var(--sha-muted); margin: 0 0 10px; }
 .sh-article-art .sha-grid [id] { scroll-margin-top: calc(var(--sha-shell-h, 0px) + 20px); }
 
-/* ---------- hero + headline card ---------- */
-.sh-article-art .sha-hero { grid-column: span 12; margin: 0; border-radius: 18px; overflow: hidden; aspect-ratio: 16 / 6; background: var(--sha-accent-soft); }
-.sh-article-art .sha-hero img { width: 100%; height: 100%; object-fit: cover; object-position: center 52%; }
+/* ---------- hero plate (owner round 2: mirrors the /news/ masthead .unified-plate) + headline card ----------
+ * Plate geometry matches /news/ .unified-plate at every width: 1120px centred when the viewport is wide
+ * enough, full width 1024-1119, 10px inset <=1023, radius 24 (>1023) / 20 (<=1023). The grid is the
+ * 1080px card column inside the plate; the hero breaks out of it by the exact gutter difference. */
+.sh-article-art .sha-hero { grid-column: 1 / -1; box-sizing: border-box; margin: 0 -20px; padding: 10px; border-radius: 24px; overflow: hidden; aspect-ratio: 16 / 6; background: linear-gradient(135deg, var(--sha-plate-sheen), rgba(255, 255, 255, 0) 44%), var(--sha-plate-bg); border: 1px solid var(--sha-plate-line); box-shadow: var(--sha-plate-elev); -webkit-backdrop-filter: var(--sha-plate-backdrop); backdrop-filter: var(--sha-plate-backdrop); }
+.sh-article-art .sha-grid > .sha-hero { max-width: none; } /* the plate breaks out past the 1080px card column */
+/* 1024-1208: plate = min(1120, viewport); grid = min(1120, vw-2*ecPad-32)-40 -> margin = ecPad + min(596px-50vw, 36px).
+ * shortcut: 50vw includes a classic scrollbar (~15px) -> in the 1120-1208px band with classic scrollbars the
+ * plate is up to ~7.5px narrower than /news/ (no overflow); exact on overlay-scrollbar devices and DevTools. */
+@media (min-width: 1024px) and (max-width: 1208.98px) {
+  .sh-article-art .sha-hero { margin-inline: calc(-1 * (clamp(24px, 2.33vw, 32px) + min(596px - 50vw, 36px))); }
+}
+@media (max-width: 1023.98px) {
+  .sh-article-art .sha-hero { border-radius: 20px; padding: 8px; margin-inline: calc(-1 * (clamp(24px, 2.33vw, 32px) + 26px)); }
+  .sh-article-art .sha-hero img { border-radius: 12px; }
+}
+.sh-article-art .sha-hero img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 52%; border-radius: 14px; background: var(--sha-accent-soft); }
+/* wpautop leaves an empty <p> at the end of .sha-split; at <=900 the split is display:contents so it
+ * became a zero-height flex item before the hero and pushed the plate down. Never render it. */
+.sh-article-art .sha-grid p:empty { display: none; }
 .sh-article-art .sha-title { grid-column: span 12; padding: 28px 32px 24px; text-align: center; }
 .sh-article-art .sha-crumbs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; font: 400 13px/1.3 var(--sha-font-ui); color: var(--sha-muted); margin: 0 0 16px; padding: 0; }
 .sh-article-art .sha-crumbs a { color: var(--sha-muted); text-decoration: none; }
@@ -108,7 +141,14 @@ body.sh-art-v2 .sh-article-art { padding-top: 12px; }
 /* ---------- answer + takeaways bento row ---------- */
 .sh-article-art .sha-answer { grid-column: span 7; background: var(--sha-answer-bg, var(--sha-tint)); }
 .sh-article-art .sha-take { grid-column: span 5; }
-.sh-article-art .sha-lead { font: 600 clamp(18px, 0.8vw + 14px, 20px)/1.6 var(--sha-font-serif); color: var(--sha-ink); margin: 0; text-wrap: pretty; }
+/* Owner round 2: the short answer reads as an editorial lede - accent pill label, first sentence in
+ * the serif lede size, the remaining sentences as regular supporting copy. The split (spans below)
+ * is done server-side (mu-plugin saralhelp-article-skin.php) for old and new template posts alike. */
+.sh-article-art .sha-answer .sha-card__label { display: inline-flex; align-items: center; min-height: 26px; padding: 5px 12px; margin: 0 0 14px; border-radius: 999px; background: var(--sha-accent); color: var(--sha-accent-ink); font: 600 12.5px/1.2 var(--sha-font-ui); }
+.sh-article-art .sha-lead { font: 400 clamp(16.5px, 0.35vw + 15px, 17.5px)/1.62 var(--sha-font-serif); color: var(--sha-ink-2); margin: 0; text-wrap: pretty; }
+.sh-article-art .sha-lead__lead, .sh-article-art .sha-lead:not(:has(.sha-lead__lead)) { font: 600 clamp(20px, 0.8vw + 15px, 23px)/1.42 var(--sha-font-serif); letter-spacing: -0.008em; color: var(--sha-ink); text-wrap: pretty; }
+.sh-article-art .sha-lead__lead { display: block; }
+.sh-article-art .sha-lead__rest { display: block; margin-top: 10px; }
 .sh-article-art .sha-take ul { list-style: none; margin: 0; padding: 0; }
 .sh-article-art .sha-take li { display: grid; grid-template-columns: 5px minmax(0, 1fr); column-gap: 12px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--sha-line); font: 400 16px/1.5 var(--sha-font-ui); color: var(--sha-ink); }
 .sh-article-art .sha-take li::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--sha-muted); margin-top: 9px; }
@@ -215,12 +255,8 @@ html[data-theme="dark"] .sh-article-art .sha-faqs .sh-faq-item { background: var
 .sh-article-art .sha-faqs .sh-faq-item[open] summary { padding-bottom: 10px; }
 .sh-article-art .sha-faqs .sh-faq-item p { margin: 0; padding: 0 18px 16px; font: 400 15.5px/1.6 var(--sha-font-ui); color: var(--sha-ink-2); max-width: none; }
 
-/* ---------- footer meta ---------- */
-.sh-article-art .sha-meta { grid-column: 1 / -1; padding: 20px 4px 0; display: flex; flex-wrap: wrap; gap: 4px 20px; }
-.sh-article-art .sha-meta p { margin: 0; font: 400 13px/1.5 var(--sha-font-ui); color: var(--sha-muted); max-width: none; }
-.sh-article-art .sha-credit { color: var(--sha-ink-2); }
-.sh-article-art .sha-disclaimer { color: var(--sha-ink-2); }
-.sh-article-art .sha-sources a { color: var(--sha-accent); }
+/* ---------- footer meta (owner round 2: not shown; stripped from the content server-side too) ---------- */
+.sh-article-art .sha-meta { display: none !important; }
 
 /* ---------- focus rings (accent) + reduced motion ---------- */
 .sh-article-art a:focus-visible, .sh-article-art summary:focus-visible { outline: 2px solid var(--sha-accent); outline-offset: 2px; }
@@ -288,14 +324,14 @@ html[data-theme="dark"] dialog.sh-upsc-dialog .sh-dlg-close { color: #bfd0e0; }
   /* Full-bleed breakout: the theme's narrow column (x=24 gutter) would leave a ~200-255px grid;
    * span the viewport and let the wrap's 16px padding be the page gutter (mock: 343px @375).
    * .entry-content > selector needed: the desktop squeeze rule is (0,2,0). */
-  .entry-content > .sh-article-art, .sh-article-art { max-width: none; width: 100dvw; margin-inline: calc(50% - 50dvw) !important; /* !important: WP constrained layout forces auto margins */ box-sizing: border-box; padding-inline: 0; /* theme pads the article element itself (16px/side, content-box) -> 32px overflow */ }
-  .sh-article-art .sha-wrap { padding-top: 16px; padding-left: 16px; padding-right: 16px; }
+  .entry-content > .sh-article-art, .sh-article-art { max-width: none; width: auto; margin-inline: -24px !important; /* !important: WP constrained layout forces auto margins; -24 = the theme's ec side padding at <=720, so no 100dvw scrollbar overflow */ box-sizing: border-box; padding-inline: 0; /* theme pads the article element itself (16px/side, content-box) -> 32px overflow */ }
+  .sh-article-art .sha-hero { margin-inline: -6px; } /* grid gutter 16 -> plate inset 10 (wrap pad 16 - 6) */
+  .sh-article-art .sha-wrap { padding-top: 10px; padding-left: 16px; padding-right: 16px; }
   .sh-article-art .sha-grid { gap: 12px; }
   .sh-article-art .sha-card { padding: 18px 16px; }
   .sh-article-art .sha-title { padding: 20px 16px; }
   .sh-article-art .sha-byline { column-gap: 8px; row-gap: 2px; }
   .sh-article-art .sha-byline__sep { display: none; }
-  .sh-article-art .sha-lead { font-size: 18px; line-height: 1.56; }
   .sh-article-art .sha-sec p { font-size: 17px; line-height: 1.65; }
 }
 @media (max-width: 640px) {

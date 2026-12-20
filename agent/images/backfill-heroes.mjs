@@ -43,9 +43,13 @@ for (const p of targets) {
         mediaId = media.id;
       }
     } catch (e) { console.log(`[${p.id}] WARN media failed: ${String(e.message || e).slice(0, 90)}`); }
-    // Embed the exact publish.mjs hero figure at the top of content (single line, wpautop-safe)
+    // Embed the exact publish.mjs hero figure as the first .sha-grid slot (D-072: a figure prepended
+    // before <article> rendered outside the article skin). Old-template posts have no grid: prepend.
     const fig = `<figure class="sha-hero"><img src="${hero.url_hero}" alt="${(hero.alt || title).replace(/"/g, '&quot;')}" width="${hero.width || 1280}" height="${hero.height || 720}" decoding="async" fetchpriority="high"></figure>`;
-    const up = await wpApi(`/wp-json/wp/v2/posts/${p.id}`, { method: 'POST', body: { content: fig + '\n' + (p.content?.rendered || '') }, base: cfg.base, auth });
+    const body = p.content?.rendered || '';
+    const gi = body.indexOf('<header class="sha-card sha-title"');
+    const content = gi >= 0 && body.includes('sh-article-art') ? body.slice(0, gi) + fig + '\n' + body.slice(gi) : fig + '\n' + body;
+    const up = await wpApi(`/wp-json/wp/v2/posts/${p.id}`, { method: 'POST', body: { content }, base: cfg.base, auth });
     if (up?.id) { ok++; console.log(`[${p.id}] OK ${p.slug.slice(0, 40)} | ${hero.source_type} | media ${mediaId}`); }
     else { fail++; console.log(`[${p.id}] FAIL patch`); }
     await new Promise(r => setTimeout(r, 1200));
