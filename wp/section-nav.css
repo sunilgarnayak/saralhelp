@@ -32,53 +32,48 @@
 /* News: capsule spans the full 1200 column (same as the header plate), pills centered so
    both gutters are equal; 9px pad keeps all 10 International pills uncut at 13px text. */
 .sh-catnav:has(.sh-region) .sh-catnav-inner { padding-inline: 0; }
-.sh-catnav:has(.sh-region) .sh-track { justify-content: center; }
-.sh-catnav:has(.sh-region) .sh-cat { padding: 0 9px; }
+/* The bar capsule itself is width: fit-content and centred by .sh-catnav-inner when it
+   fits; flex-start keeps overflowing chips scrollable (never clipped on the left). */
+.sh-catnav:has(.sh-region) .sh-track { justify-content: flex-start; }
+.sh-catnav:has(.sh-region) .sh-cat { padding: 0 12px; }
 
-/* Glass capsule shared by the switch and the bar. */
+/* Header-menu style pill group (same container as .sh-lg .v1-nav): light grey tint,
+   no glass capsule/rim/shadow; the white lens is the only raised surface. */
 .sh-catnav .sh-glass {
   box-sizing: border-box;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.74) 55%, rgba(242, 249, 255, 0.8) 100%);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  backdrop-filter: blur(22px) saturate(180%);
-  box-shadow:
-    0 16px 38px -14px rgba(15, 23, 42, 0.16),
-    0 4px 12px -6px rgba(11, 92, 138, 0.1),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
-    inset 0 -1.5px 3px rgba(15, 23, 42, 0.05);
+  border: 0;
+  background: var(--glass-hover, rgba(10, 31, 51, 0.055));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
 }
 html[data-theme="dark"] .sh-catnav .sh-glass {
-  border-color: rgba(255, 255, 255, 0.14);
-  background: linear-gradient(135deg, rgba(30, 46, 66, 0.88) 0%, rgba(18, 30, 44, 0.78) 55%, rgba(23, 41, 60, 0.82) 100%);
-  box-shadow:
-    0 16px 38px -14px rgba(0, 0, 0, 0.55),
-    0 4px 12px -6px rgba(0, 0, 0, 0.4),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.14),
-    inset 0 -1.5px 3px rgba(0, 0, 0, 0.3);
+  background: var(--glass-hover, rgba(255, 255, 255, 0.08));
 }
 
-/* 1. India | International - plain text sliding switch (news only). */
+/* 1. India | International - same pill group + sliding lens as the header nav. */
 .sh-region {
   position: relative;
   display: inline-flex;
   align-items: center;
-  padding: 4px;
+  gap: 2px;
+  padding: 3px;
   flex: 0 0 auto;
 }
 .sh-region-pill {
   position: absolute;
-  top: 4px;
-  left: 4px;
-  height: calc(100% - 8px);
+  top: 3px;
+  left: 3px;
+  height: calc(100% - 6px);
+  box-sizing: border-box;
   border-radius: 999px;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(241, 245, 249, 0.9) 100%);
   border: 1px solid rgba(255, 255, 255, 0.95);
   box-shadow: 0 6px 16px -4px rgba(15, 23, 42, 0.16), inset 0 1px 0.5px #fff;
   pointer-events: none;
   z-index: 0;
-  transition: transform 0.46s cubic-bezier(0.34, 1.48, 0.64, 1), width 0.38s cubic-bezier(0.34, 1.32, 0.64, 1);
+  transition: transform 0.46s cubic-bezier(0.34, 1.48, 0.64, 1), width 0.38s cubic-bezier(0.34, 1.32, 0.64, 1), opacity 0.18s ease;
 }
 html[data-theme="dark"] .sh-region-pill {
   background: linear-gradient(180deg, rgba(60, 82, 106, 0.96) 0%, rgba(40, 58, 78, 0.92) 100%);
@@ -88,8 +83,8 @@ html[data-theme="dark"] .sh-region-pill {
 .sh-region-btn {
   position: relative;
   z-index: 1;
-  height: 30px;
-  padding: 0 14px;
+  height: 32px;
+  padding: 0 13px;
   border: 0;
   border-radius: 999px;
   background: none;
@@ -106,40 +101,25 @@ html[data-theme="dark"] .sh-region-pill {
 .sh-region-btn:hover { color: var(--ink, #1b1f23); }
 .sh-region-btn[aria-pressed="true"] { color: var(--ink, #1b1f23); font-weight: 700; }
 
-/* 2. Category bar. */
+/* 2. Category bar - same pill group, spacing and sliding lens as the header nav. */
 .sh-catbar {
   position: relative;
   width: 100%;
-  padding: 4px;
+  padding: 3px;
   overflow: hidden;
-  isolation: isolate;
 }
-.sh-catbar::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: radial-gradient(220px circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.5), transparent 68%);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  pointer-events: none;
-  z-index: 1;
-}
-@media (hover: hover) and (pointer: fine) {
-  .sh-catbar:hover::after { opacity: 1; }
-}
+.sh-catbar:has(.sh-track:not(.has-overflow)) { overflow: visible; }
 .sh-track {
   position: relative;
   z-index: 2;
   display: flex;
   align-items: center;
-  gap: 1px;
+  gap: 2px;
   overflow-x: auto;
   overflow-y: hidden;
   scroll-behavior: smooth;
   scrollbar-width: none;
   -ms-overflow-style: none;
-  padding: 1px;
 }
 .sh-track::-webkit-scrollbar { display: none; }
 .sh-track > * { flex: 0 0 auto; }
@@ -151,17 +131,18 @@ html[data-theme="dark"] .sh-region-pill {
 
 .sh-cat-pill {
   position: absolute;
-  top: 1px;
-  left: 0;
-  height: calc(100% - 2px);
+  top: 3px;
+  left: 3px;
+  height: calc(100% - 6px);
+  box-sizing: border-box;
   border-radius: 999px;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(241, 245, 249, 0.9) 100%);
   border: 1px solid rgba(255, 255, 255, 0.95);
   box-shadow: 0 6px 16px -4px rgba(15, 23, 42, 0.16), inset 0 1px 0.5px #fff;
   pointer-events: none;
-  z-index: 0;
+  z-index: 1;
   opacity: 0;
-  transition: transform 0.48s cubic-bezier(0.34, 1.44, 0.64, 1), width 0.4s cubic-bezier(0.34, 1.32, 0.64, 1), opacity 0.18s ease;
+  transition: transform 0.46s cubic-bezier(0.34, 1.48, 0.64, 1), width 0.38s cubic-bezier(0.34, 1.32, 0.64, 1), opacity 0.18s ease;
 }
 .sh-cat-pill.is-on { opacity: 1; }
 html[data-theme="dark"] .sh-cat-pill {
@@ -172,12 +153,12 @@ html[data-theme="dark"] .sh-cat-pill {
 
 .sh-cat {
   position: relative;
-  z-index: 1;
+  z-index: 3;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   height: 32px;
-  padding: 0 11px;
+  padding: 0 12px;
   border-radius: 999px;
   font-family: inherit;
   font-size: 13px;
@@ -191,29 +172,6 @@ html[data-theme="dark"] .sh-cat-pill {
 }
 .sh-cat:hover { color: var(--ink, #1b1f23); text-decoration: none; }
 .sh-cat.is-active { color: var(--ink, #1b1f23); font-weight: 700; }
-
-/* Top Stories: solid red at all times, text slides vertically (no blink). */
-.sh-cat.is-lead {
-  color: #fff;
-  font-weight: 600;
-  background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
-  border: 1px solid rgba(254, 202, 202, 0.72);
-  box-shadow: 0 4px 14px -2px rgba(220, 38, 38, 0.42), inset 0 1px 0.5px rgba(255, 255, 255, 0.4);
-}
-.sh-cat.is-lead:hover,
-.sh-cat.is-lead.is-active { color: #fff; }
-.sh-ticker { display: inline-block; height: 1.25em; line-height: 1.25em; overflow: hidden; vertical-align: middle; }
-.sh-ticker-track {
-  display: flex;
-  flex-direction: column;
-  animation: shTopStoriesSlideY 3.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
-}
-.sh-ticker-track > span { display: block; height: 1.25em; line-height: 1.25em; white-space: nowrap; }
-@keyframes shTopStoriesSlideY {
-  0%, 28% { transform: translateY(0); }
-  45%, 78% { transform: translateY(-50%); }
-  95%, 100% { transform: translateY(0); }
-}
 
 /* Focus: an inset ring, so the track's overflow never clips it. */
 .sh-catnav :is(.sh-cat, .sh-region-btn):focus-visible {
@@ -239,12 +197,6 @@ html[data-theme="dark"] .sh-cat-pill {
   .sh-catnav *::after { transition-duration: 1ms !important; animation: none !important; scroll-behavior: auto !important; }
 }
 
-/* No GPU / no backdrop support: solid tint so text stays legible. */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .sh-catnav .sh-glass { background: rgba(255, 255, 255, 0.94); }
-  html[data-theme="dark"] .sh-catnav .sh-glass { background: rgba(18, 30, 44, 0.94); }
-}
-
 /* v19: news bar sits directly below the plate  kill the theme's 32px block gap.
    (v16 plate-mode rules removed: the bar lives outside the plate again.) */
 .sh-catnav:has(.sh-region) { margin-top: 0; }
@@ -255,4 +207,28 @@ html[data-theme="dark"] .sh-cat-pill {
 /* v20: news bar capsule wraps the pills (user circled the dead ends). Desktop only; mobile keeps the full-width scroller. */
 @media (min-width: 1024px) {
   .sh-catnav:has(.sh-region) .sh-glass { width: fit-content; max-width: 100%; }
+}
+
+/* v23: header-menu look overrides news-scroll-morph's old white glass capsule (loaded after
+   this sheet). The bar is the grey .v1-nav pill group; in the compact scroll state the bar
+   itself stays transparent so only the selected chip pill shows (existing morph behaviour). */
+html body .sh-catnav:has(.sh-region) .sh-catbar.sh-glass {
+  background: var(--glass-hover, rgba(10, 31, 51, 0.055)) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html[data-theme="dark"] body .sh-catnav:has(.sh-region) .sh-catbar.sh-glass {
+  background: var(--glass-hover, rgba(255, 255, 255, 0.08)) !important;
+}
+html body .sh-catnav:has(.sh-region) .sh-catbar.sh-glass::before {
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html body .sh-catnav:has(.sh-region).is-compact .sh-catbar.sh-glass {
+  background: transparent !important;
 }

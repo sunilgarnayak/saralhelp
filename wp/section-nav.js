@@ -8,11 +8,13 @@
    Destinations — each an anchor to its guide section on the page. With no /category/
    chip the news feed intentionally does not mount on /travel/.
    v17: the four guide sections were removed (owner wants one premium rail dashboard), so
-   all five chips anchor #train — the single rail tools dashboard. */
+   all five chips anchor #train — the single rail tools dashboard.
+   v18: the category/region menu uses the header nav's pill-group + sliding lens look and
+   hover/focus behaviour (Top Stories is a normal pill, no ticker/red fill); clicks still
+   filter the feed in place, and region switching/state are unchanged. */
 (function () {
   var C = function (t, h) { return { t: t, h: h }; };
   var TOP = C('Top Stories', '/category/top-stories/');
-  TOP.lead = true;
 
   var INDIA = [TOP,
     C('India & Civic', '/category/india-civic/'), C('Politics', '/category/politics/'),
@@ -27,7 +29,6 @@
     C('Tech & AI', '/category/tech-ai/'), C('Climate & Science', '/category/climate-science/'),
     C('Global Sports', '/category/global-sports/'), C('Culture', '/category/culture-entertainment/'),
     C('Opinion', '/category/opinion-explainers/')];
-  INTERNATIONAL[0].lead = true;
 
   var NEWS_REGIONS = { India: INDIA, International: INTERNATIONAL };
 
@@ -53,15 +54,9 @@
 
   function item(a) {
     var el = document.createElement('a');
-    el.className = 'sh-cat' + (a.lead ? ' is-lead' : '');
+    el.className = 'sh-cat';
     el.href = a.h;
-    if (a.lead) {
-      el.setAttribute('aria-label', a.t);
-      el.innerHTML = '<span class="sh-ticker" aria-hidden="true"><span class="sh-ticker-track"><span>' + a.t +
-        '</span><span>' + a.t + '</span></span></span>';
-    } else {
-      el.textContent = a.t;
-    }
+    el.textContent = a.t;
     if (a.h.charAt(0) !== '#' && a.h === path) { el.classList.add('is-active'); el.setAttribute('aria-current', 'page'); }
     return el;
   }
@@ -112,10 +107,14 @@
       b.className = 'sh-region-btn';
       b.textContent = name;
       b.setAttribute('aria-pressed', name === current ? 'true' : 'false');
+      b.addEventListener('mouseenter', function () { placeRegion(b); });
+      b.addEventListener('focus', function () { placeRegion(b); });
       b.addEventListener('click', function () { pickRegion(name); });
       region.appendChild(b);
       regionBtns.push(b);
     });
+    region.addEventListener('mouseleave', function () { placeRegion(); });
+    region.addEventListener('focusout', function (e) { if (!region.contains(e.relatedTarget)) placeRegion(); });
     region.addEventListener('keydown', function (e) {
       if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
       e.preventDefault();
@@ -135,25 +134,35 @@
   var catPill = document.createElement('div');
   catPill.className = 'sh-cat-pill';
   catPill.setAttribute('aria-hidden', 'true');
-  track.appendChild(catPill);
+  bar.appendChild(catPill);
   bar.appendChild(track);
   inner.appendChild(bar);
 
-  function placeRegion() {
-    var b = regionBtns.filter(function (x) { return x.textContent === current; })[0];
-    if (!b || !regionPill) return;
-    set(regionPill, 'width', b.offsetWidth + 'px');
-    set(regionPill, 'transform', 'translateX(' + (b.offsetLeft - 4) + 'px)');
+  function activeRegion() {
+    return regionBtns.filter(function (x) { return x.getAttribute('aria-pressed') === 'true'; })[0] || regionBtns[0];
+  }
+  function placeRegion(b) {
+    b = b || activeRegion();
+    if (!b || !regionPill || !region) return;
+    var rr = region.getBoundingClientRect(), r = b.getBoundingClientRect();
+    if (!r.width) return;
+    set(regionPill, 'width', r.width + 'px');
+    set(regionPill, 'transform', 'translateX(' + (r.left - rr.left - 3).toFixed(1) + 'px)');
   }
 
   function placePill(a) {
-    if (!a || a.classList.contains('is-lead')) { catPill.classList.remove('is-on'); return; }
-    set(catPill, 'width', a.offsetWidth + 'px');
-    set(catPill, 'transform', 'translateX(' + (a.offsetLeft - track.scrollLeft - 1) + 'px)');
+    if (!a) { catPill.classList.remove('is-on'); return; }
+    var br = bar.getBoundingClientRect(), r = a.getBoundingClientRect();
+    if (!r.width) { catPill.classList.remove('is-on'); return; }
+    set(catPill, 'width', r.width + 'px');
+    set(catPill, 'transform', 'translateX(' + (r.left - br.left - 3).toFixed(1) + 'px)');
     catPill.classList.add('is-on');
   }
 
-  function activeCat() { return track.querySelector('.sh-cat.is-active'); }
+  function activeCat() {
+    return track.querySelector('.sh-cat.is-active') ||
+      (cfg.regions ? track.querySelector('.sh-cat') : null);
+  }
 
   function edgeFade() {
     var ov = track.scrollWidth > track.clientWidth + 2;
@@ -186,7 +195,7 @@
     requestAnimationFrame(function () { placePill(activeCat()); edgeFade(); });
   }
   track.addEventListener('mouseleave', function () { placePill(activeCat()); });
-  track.addEventListener('focusout', function () { placePill(activeCat()); });
+  track.addEventListener('focusout', function (e) { if (!track.contains(e.relatedTarget)) placePill(activeCat()); });
   document.addEventListener('sh-catnav', function () { placePill(activeCat()); });   // the feed changed the active chip
 
   function pickRegion(name) {
@@ -231,15 +240,6 @@
     if (raf) return;
     raf = requestAnimationFrame(function () { raf = 0; measureHeader(); });
   }, { passive: true });
-
-  // Cursor-following sheen on the bar (fine pointers only).
-  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    bar.addEventListener('mousemove', function (e) {
-      var r = bar.getBoundingClientRect();
-      bar.style.setProperty('--gx', (e.clientX - r.left) + 'px');
-      bar.style.setProperty('--gy', (e.clientY - r.top) + 'px');
-    });
-  }
 
   track.addEventListener('scroll', function () { placePill(activeCat()); edgeFade(); });
   addEventListener('resize', function () { measureHeader(); placeRegion(); placePill(activeCat()); edgeFade(); });
