@@ -119,3 +119,10 @@ html[data-theme="dark"] .sh-catnav:has(.sh-region).is-compact .sh-cat.sh-morph-s
     0 6px 16px -4px rgba(0, 0, 0, 0.5),
     inset 0 1px 0.5px rgba(255, 255, 255, 0.18);
 }
+
+/* 7. Compact state keeps its full height so nothing reflows, but only the two visible capsules
+      take pointer events. The empty box used to swallow taps on whatever scrolled under it
+      (e.g. the reel Pause button at 375). */
+.sh-catnav:has(.sh-region).is-compact { pointer-events: none; }
+.sh-catnav:has(.sh-region).is-compact .sh-region,
+.sh-catnav:has(.sh-region).is-compact .sh-cat.sh-morph-show { pointer-events: auto; }
