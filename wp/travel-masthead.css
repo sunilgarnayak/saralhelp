@@ -1,4 +1,5 @@
-/* SaralHelp Travel masthead v1 — loaded AFTER news-masthead.css (plate system reused, DESIGN_SPEC 1200/1120).
+/* SaralHelp Travel masthead v5 — loaded AFTER news-masthead.css (plate system reused, DESIGN_SPEC 1200/1120).
+   v5: centred catbar + chip padding mirroring the news :has(.sh-region) rules + scroll-margin for the new guide ids.
    Static guide links only: no fares, timings, distances or estimates until real sourced Travel data/tools exist.
    Served from R2 at media/site/travel-masthead.vN.css (immutable; bump version on every change). */
 .sh-masthead.sh-travel-masthead {
@@ -46,6 +47,17 @@ html[data-theme="dark"] .sh-masthead.sh-travel-masthead {
 .trv-stub a { color: var(--trv-accent-ink); font-weight: 600; text-underline-offset: 3px; }
 html[data-theme="dark"] .trv-stub a { color: var(--trv-accent-ink); }
 .trv-stub a:focus-visible { outline: 3px solid var(--trv-accent, #1F5F63); outline-offset: 2px; }
+
+/* ===== v5: centred news-bar look + anchor offsets (travel-only sheet; section-nav.css untouched) =====
+   Travel has no region switch, so section-nav.css's :has(.sh-region) rules never match here.
+   Mirror them verbatim (same declarations, same specificity wins over the (0,1,0) bases and the
+   <=720px media rule) so the capsule spans the 1200 column with centred chips, exactly like /news/.
+   The new guide ids also need the scroll-margin the old rail-guide/road-costs/trip-checklist ids
+   got from section-nav.css, or the heading lands under the sticky header + bar. */
+.sh-catnav .sh-catnav-inner { padding-inline: 0; }
+.sh-catnav .sh-track { justify-content: center; }
+.sh-catnav .sh-cat { padding: 0 9px; }
+#train, #flight, #bus, #find-routes, #destinations { scroll-margin-top: var(--sh-cat-offset); }
 
 /* Page shell (DESIGN_SPEC §3, verbatim values). Carried here until the sitewide tokens land in
    wp/liquid-glass.css (another session owns that file) — then dedupe these three rules from there. */

@@ -221,3 +221,6 @@ Verified 2026-12-20 on /news/ at 1440/768/375/320 in light+dark: icons whole, le
 - Not done: full-article generator quarantine/validator strictness (word-count / UPSC bit edge failures) left as follow-up; no new content fabricated.
 ## 2026-12-21 - /travel/ chip menu live (D-075)
 Live: section-nav.v16.js (WPCode #29) + page 20 content v3 + travel-masthead.v2.js. Travel menu = Train / Flight / Bus / Find Routes / Destinations anchor chips (news-catbar component, red-pill hover) scrolling to 5 matching guide stubs; search catalog matches. News feed intentionally does not mount on /travel/ anymore (no category chip -> empty-state box gone). Verified: 1440/768/375/320 zero overflow, light+dark screenshots shots/travel-menu-*.png, 0 console errors, /news/ regression clean on v16. Commit: see git log D-075.
+
+## 2026-12-21 - /travel/ catbar centred like news (D-076)
+travel-masthead.v5.css (page-20-scoped): mirrors the news :has(.sh-region) centre rules (track centred, capsule full 1200, chip pad 0 9px) + scroll-margin for #train/#flight/#bus/#find-routes/#destinations. Verified centred (400/400 gutters) light+dark, Train click lands 132px below top, 0 overflow 1440/375/320, 0 console errors. Host WAF now 444s bare 'Mozilla/5.0' UA - use full Chrome UA in checks.

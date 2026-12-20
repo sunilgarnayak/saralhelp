@@ -1327,3 +1327,10 @@ The post-template session asked for the Master Directive text to write the pipel
 - Live: `media/site/section-nav.v16.js` (snippet #29 post + option + rebuild_cache done) + `media/site/travel-masthead.v2.js` (page 20 script tag) + page 20 content v3 (5 stubs: train/flight/bus/find-routes/destinations). LiteSpeed purge_all + CF purge_everything done. Commit pushed.
 - Constraint for other sessions: /travel/ now has NO /category/ chip by owner design, so news-feed.js does not mount there (clean exit, no crash) - do not "fix" the missing feed on /travel/. v16 differs from v15 only by the /travel/ config line; news pages unaffected (regression-verified).
 - Rollback: snippet #29 refs -> section-nav.v15.js + rebuild_cache(29) + purge; page 20 from git history.
+
+## 2026-12-20 ~20:00 IST - post-template session: claiming article.v11.css + article.v6.js on R2 + mu-plugin saralhelp-article-skin.php refs (D-074 rebuild, live flip)
+
+## 2026-12-21 - travel session: claiming travel-masthead.v5.css (page-20-scoped: centre the travel catbar like news + scroll-margin for the new guide ids) - section-nav.css untouched
+
+## 2026-12-21 - travel session FINAL: travel-masthead.v5.css LIVE (centred catbar + anchor scroll-margin, D-076)
+- Page 20 link bumped v4 -> v5; REST POST 200; LiteSpeed + CF purged; served HTML verified (v5 in, v4 out). section-nav.css/snippet #29 untouched by this round. Commit pushed.
