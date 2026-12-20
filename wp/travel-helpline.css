@@ -1,0 +1,701 @@
+/* ==========================================================================
+       SCOPED MASTHEAD WIDGET: .rail-masthead-widget
+       Self-contained & WordPress-safe
+       ========================================================================== */
+    .rail-masthead-widget {
+      --rmw-font-sans: 'Segoe UI Variable', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'SF Pro Text', Roboto, sans-serif;
+      --rmw-font-serif: Georgia, 'Times New Roman', serif;
+
+      --rmw-surface: rgba(255, 255, 255, 0.86);
+      --rmw-border: rgba(15, 23, 42, 0.075);
+      --rmw-border-hover: rgba(15, 23, 42, 0.13);
+      --rmw-divider: rgba(15, 23, 42, 0.07);
+      --rmw-shadow:
+        0 10px 28px -10px rgba(15, 23, 42, 0.07),
+        0 2px 6px -2px rgba(15, 23, 42, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --rmw-shadow-hover:
+        0 14px 32px -10px rgba(15, 23, 42, 0.10),
+        0 3px 8px -2px rgba(15, 23, 42, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+
+      --rmw-ink-primary: #111827;
+      --rmw-ink-secondary: #4B5563;
+      --rmw-ink-muted: #64748B;
+      --rmw-accent-blue: #0F6CBD;
+
+      --rmw-pill-gradient: linear-gradient(180deg, #F04438 0%, #DC2626 52%, #B91C1C 100%);
+      --rmw-pill-gradient-hover: linear-gradient(180deg, #F45347 0%, #E02B2B 52%, #C11E1E 100%);
+      --rmw-pill-shadow:
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.45),
+        inset 0 -1px 1px rgba(127, 29, 29, 0.35),
+        0 6px 14px -4px rgba(220, 38, 38, 0.42),
+        0 1px 3px rgba(220, 38, 38, 0.20);
+      --rmw-pill-shadow-hover:
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.54),
+        inset 0 -1px 1px rgba(127, 29, 29, 0.40),
+        0 8px 18px -4px rgba(220, 38, 38, 0.50),
+        0 2px 4px rgba(220, 38, 38, 0.24);
+
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      font-family: var(--rmw-font-sans);
+      color: var(--rmw-ink-primary);
+      position: relative;
+    }
+
+    /* 3-Column Horizontal Desktop Grid */
+    .rail-masthead-widget .rmw-grid {
+      display: grid;
+      grid-template-columns: 1.38fr 1fr 1fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    /* Frosted Liquid Glass Card */
+    .rail-masthead-widget .rmw-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 200px;
+      background: var(--rmw-surface);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      border-radius: 22px;
+      border: 1px solid var(--rmw-border);
+      box-shadow: var(--rmw-shadow);
+      padding: 15px 18px 13px;
+      overflow: hidden;
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .rail-masthead-widget .rmw-card:hover {
+      transform: translateY(-1.5px);
+      border-color: var(--rmw-border-hover);
+      box-shadow: var(--rmw-shadow-hover);
+    }
+
+    /* Hero Card Atmospheric Top-Right Warm Rose-Peach Wash */
+    .rail-masthead-widget .rmw-card--hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        ellipse 65% 60% at 88% 12%,
+        rgba(254, 215, 195, 0.48) 0%,
+        rgba(254, 226, 226, 0.22) 42%,
+        transparent 75%
+      );
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .rail-masthead-widget .rmw-card--hero > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Hairline Horizontal Divider */
+    .rail-masthead-widget .rmw-divider {
+      height: 1px;
+      width: 100%;
+      background: var(--rmw-divider);
+      border: 0;
+      margin: 10px 0;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       GLOSSY LIQUID GLASS CRIMSON PILLS + UP-TO-DOWN ROLLING WHITE NUMBERS
+       ========================================================================== */
+    @keyframes rmwRollDown {
+      0%, 72% {
+        transform: translateY(-50%);
+      }
+      96%, 100% {
+        transform: translateY(0%);
+      }
+    }
+
+    @keyframes rmwLivePulse {
+      0%, 100% { opacity: 0.65; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.18); }
+    }
+
+    .rail-masthead-widget .rmw-red-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border-radius: 999px;
+      background: var(--rmw-pill-gradient);
+      box-shadow: var(--rmw-pill-shadow);
+      color: #FFFFFF;
+      text-decoration: none;
+      cursor: pointer;
+      user-select: none;
+      flex-shrink: 0;
+      transition: background 0.18s ease, box-shadow 0.18s ease, transform 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .rail-masthead-widget .rmw-red-pill:hover {
+      background: var(--rmw-pill-gradient-hover);
+      box-shadow: var(--rmw-pill-shadow-hover);
+      transform: translateY(-1px);
+    }
+
+    .rail-masthead-widget .rmw-red-pill:active {
+      transform: scale(0.97);
+    }
+
+    .rail-masthead-widget .rmw-red-pill:focus-visible {
+      outline: 2px solid #DC2626;
+      outline-offset: 2px;
+    }
+
+    /* Hero 139 Pill */
+    .rail-masthead-widget .rmw-red-pill--hero {
+      min-width: 96px;
+      height: 42px;
+      padding: 0 16px;
+      font-size: 23px;
+      font-weight: 700;
+    }
+
+    /* Secondary Uniform Pills (14646, 1323, 1512, 1098) */
+    .rail-masthead-widget .rmw-red-pill--row {
+      min-width: 82px;
+      height: 32px;
+      padding: 0 13px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    /* Subtle Live White Dot Inside Hero Pill */
+    .rail-masthead-widget .rmw-pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 0 6px rgba(255, 255, 255, 0.85);
+      flex-shrink: 0;
+      animation: rmwLivePulse 2.4s ease-in-out infinite;
+    }
+
+    /* Masked Vertical Reel Viewport */
+    .rail-masthead-widget .rmw-reel {
+      display: inline-block;
+      height: 1.25em;
+      overflow: hidden;
+      position: relative;
+      line-height: 1.25em;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+    }
+
+    .rail-masthead-widget .rmw-reel-track {
+      display: flex;
+      flex-direction: column;
+      will-change: transform;
+      animation: rmwRollDown 4.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      animation-delay: var(--rmw-delay, 0s);
+    }
+
+    .rail-masthead-widget .rmw-red-pill:hover .rmw-reel-track,
+    .rail-masthead-widget .rmw-red-pill:focus-visible .rmw-reel-track {
+      animation-play-state: paused;
+    }
+
+    .rail-masthead-widget .rmw-reel-num {
+      display: block;
+      height: 1.25em;
+      line-height: 1.25em;
+      color: #FFFFFF;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.015em;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .rail-masthead-widget .rmw-reel-track {
+        animation: none;
+        transform: translateY(-50%);
+      }
+      .rail-masthead-widget .rmw-pill-dot {
+        animation: none;
+      }
+    }
+
+    /* ==========================================================================
+       CARD 1: HERO — RAIL MADAD (139)
+       ========================================================================== */
+    .rail-masthead-widget .rmw-hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .rail-masthead-widget .rmw-hero-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    /* Sculptural 44px Blue-Glass Orb (Inspired by Weather Orb) */
+    .rail-masthead-widget .rmw-hero-orb {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.82) 0%, rgba(147, 197, 253, 0.55) 36%, rgba(59, 130, 246, 0.78) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow:
+        inset 0 2px 5px rgba(255, 255, 255, 0.90),
+        inset 0 -3px 6px rgba(29, 78, 216, 0.28),
+        0 5px 14px -3px rgba(59, 130, 246, 0.34);
+      color: #FFFFFF;
+    }
+
+    .rail-masthead-widget .rmw-hero-orb svg {
+      width: 21px;
+      height: 21px;
+      filter: drop-shadow(0 1px 2px rgba(15, 23, 42, 0.18));
+    }
+
+    .rail-masthead-widget .rmw-hero-titles {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .rail-masthead-widget .rmw-hero-title {
+      margin: 0;
+      font-family: var(--rmw-font-serif);
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--rmw-ink-primary);
+    }
+
+    .rail-masthead-widget .rmw-hero-sub {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--rmw-ink-secondary);
+      line-height: 1.25;
+    }
+
+    .rail-masthead-widget .rmw-hero-meta {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--rmw-ink-muted);
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    /* 5-Column IVRS Strip */
+    .rail-masthead-widget .rmw-ivrs-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      margin: 0 -4px;
+    }
+
+    .rail-masthead-widget .rmw-ivrs-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 5px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.16s ease;
+    }
+
+    .rail-masthead-widget .rmw-ivrs-btn:hover {
+      background: rgba(15, 23, 42, 0.04);
+    }
+
+    .rail-masthead-widget .rmw-ivrs-btn:focus-visible {
+      outline: 2px solid var(--rmw-accent-blue);
+      outline-offset: -1px;
+    }
+
+    .rail-masthead-widget .rmw-ivrs-btn:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: 16%;
+      bottom: 16%;
+      width: 1px;
+      background: var(--rmw-divider);
+      pointer-events: none;
+    }
+
+    .rail-masthead-widget .rmw-ivrs-key {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--rmw-ink-muted);
+      line-height: 1.1;
+    }
+
+    .rail-masthead-widget .rmw-ivrs-icon {
+      width: 15px;
+      height: 15px;
+      color: var(--rmw-ink-secondary);
+      flex-shrink: 0;
+    }
+
+    .rail-masthead-widget .rmw-ivrs-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--rmw-ink-primary);
+      line-height: 1.15;
+    }
+
+    /* Hero Bottom Footer Row */
+    .rail-masthead-widget .rmw-hero-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .rail-masthead-widget .rmw-util-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid rgba(15, 23, 42, 0.11);
+      background: rgba(255, 255, 255, 0.78);
+      color: var(--rmw-ink-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    }
+
+    .rail-masthead-widget .rmw-util-circle:hover {
+      background: #FFFFFF;
+      color: var(--rmw-ink-primary);
+      border-color: rgba(15, 23, 42, 0.22);
+    }
+
+    .rail-masthead-widget .rmw-util-circle:active {
+      transform: scale(0.93);
+    }
+
+    .rail-masthead-widget .rmw-util-circle:focus-visible {
+      outline: 2px solid var(--rmw-accent-blue);
+      outline-offset: 2px;
+    }
+
+    .rail-masthead-widget .rmw-util-circle svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    .rail-masthead-widget .rmw-portal-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 28px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(15, 108, 189, 0.22);
+      background: rgba(255, 255, 255, 0.82);
+      color: var(--rmw-accent-blue);
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    }
+
+    .rail-masthead-widget .rmw-portal-pill:hover {
+      background: #FFFFFF;
+      border-color: rgba(15, 108, 189, 0.45);
+    }
+
+    .rail-masthead-widget .rmw-portal-pill:active {
+      transform: scale(0.97);
+    }
+
+    .rail-masthead-widget .rmw-portal-pill:focus-visible {
+      outline: 2px solid var(--rmw-accent-blue);
+      outline-offset: 2px;
+    }
+
+    .rail-masthead-widget .rmw-portal-pill svg {
+      width: 12px;
+      height: 12px;
+    }
+
+    /* ==========================================================================
+       CARDS 2 & 3: IRCTC & CATERING + SAFETY & POLICE
+       ========================================================================== */
+    .rail-masthead-widget .rmw-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rail-masthead-widget .rmw-head-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .rail-masthead-widget .rmw-icon-sq {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .rail-masthead-widget .rmw-icon-sq svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .rail-masthead-widget .rmw-icon-sq--coral {
+      background: #FFF1ED;
+      border: 1px solid rgba(234, 88, 12, 0.14);
+      color: #C2410C;
+    }
+
+    .rail-masthead-widget .rmw-icon-sq--mint {
+      background: #ECFDF5;
+      border: 1px solid rgba(16, 185, 129, 0.16);
+      color: #047857;
+    }
+
+    .rail-masthead-widget .rmw-card-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--rmw-ink-primary);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rail-masthead-widget .rmw-head-caption {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--rmw-ink-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Two Cleanly Padded Rows */
+    .rail-masthead-widget .rmw-rows {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    .rail-masthead-widget .rmw-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 0;
+    }
+
+    .rail-masthead-widget .rmw-row-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .rail-masthead-widget .rmw-row-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--rmw-ink-primary);
+      line-height: 1.2;
+    }
+
+    .rail-masthead-widget .rmw-row-sub {
+      font-size: 11.5px;
+      color: var(--rmw-ink-muted);
+      line-height: 1.25;
+    }
+
+    .rail-masthead-widget .rmw-row-action {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .rail-masthead-widget .rmw-pill-caption {
+      font-size: 10.5px;
+      color: var(--rmw-ink-muted);
+      line-height: 1.15;
+      padding-right: 3px;
+    }
+
+    /* ==========================================================================
+       FLOATING LIQUID GLASS TOAST
+       ========================================================================== */
+    .rail-masthead-widget .rmw-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translate(-50%, 14px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 9999;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(20px) saturate(170%);
+      -webkit-backdrop-filter: blur(20px) saturate(170%);
+      border: 1px solid rgba(15, 23, 42, 0.10);
+      box-shadow:
+        0 10px 28px -6px rgba(15, 23, 42, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      color: var(--rmw-ink-primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .rail-masthead-widget .rmw-toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .rail-masthead-widget .rmw-toast svg {
+      width: 15px;
+      height: 15px;
+      color: #047857;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       RESPONSIVE MOBILE CAROUSEL (< 960px)
+       ========================================================================== */
+    .rail-masthead-widget .rmw-dots {
+      display: none;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .rail-masthead-widget .rmw-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      border: none;
+      padding: 0;
+      background: rgba(15, 23, 42, 0.18);
+      cursor: pointer;
+      transition: width 0.22s ease, background 0.22s ease;
+    }
+
+    .rail-masthead-widget .rmw-dot.is-active {
+      width: 20px;
+      background: #DC2626;
+    }
+
+    @media (max-width: 960px) {
+      .rail-masthead-widget .rmw-grid {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 12px;
+        padding: 4px 2px 8px;
+      }
+
+      .rail-masthead-widget .rmw-grid::-webkit-scrollbar {
+        display: none;
+      }
+
+      .rail-masthead-widget .rmw-card {
+        flex: 0 0 88%;
+        max-width: 440px;
+        scroll-snap-align: center;
+      }
+
+      .rail-masthead-widget .rmw-dots {
+        display: flex;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .rail-masthead-widget .rmw-card {
+        flex: 0 0 92%;
+        padding: 14px 14px 12px;
+      }
+
+      .rail-masthead-widget .rmw-red-pill--hero {
+        min-width: 84px;
+        height: 36px;
+        font-size: 20px;
+        padding: 0 12px;
+      }
+
+      .rail-masthead-widget .rmw-ivrs-label {
+        font-size: 10px;
+      }
+    }
+
+/* ===== SaralHelp dark-theme adaptation ===== */
+html[data-theme="dark"] .rail-masthead-widget {
+  --rmw-surface: rgba(14, 27, 43, .74);
+  --rmw-border: rgba(255, 255, 255, .14);
+  --rmw-border-hover: rgba(255, 255, 255, .26);
+  --rmw-divider: rgba(255, 255, 255, .12);
+  --rmw-shadow: 0 10px 28px -10px rgba(0, 0, 0, .45), 0 2px 6px -2px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .08);
+  --rmw-shadow-hover: 0 14px 32px -10px rgba(0, 0, 0, .55), 0 3px 8px -2px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .1);
+  --rmw-ink-primary: #e8eef5;
+  --rmw-ink-secondary: #b9c4d0;
+  --rmw-ink-muted: #8fa0b3;
+}
+html[data-theme="dark"] .rail-masthead-widget .rmw-card--hero::before {
+  background: radial-gradient(ellipse 65% 60% at 88% 12%, rgba(254, 215, 195, .14) 0%, rgba(254, 226, 226, .06) 42%, transparent 75%);
+}
+html[data-theme="dark"] .rail-masthead-widget .rmw-icon-sq--coral { background: rgba(234, 88, 12, .16); border-color: rgba(234, 88, 12, .26); color: #FDBA8C; }
+html[data-theme="dark"] .rail-masthead-widget .rmw-icon-sq--mint { background: rgba(16, 185, 129, .16); border-color: rgba(16, 185, 129, .26); color: #6EE7B7; }
+html[data-theme="dark"] .rail-masthead-widget .rmw-util-circle { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .16); color: #cdd8e4; }
+html[data-theme="dark"] .rail-masthead-widget .rmw-util-circle:hover { background: rgba(255, 255, 255, .16); color: #e8eef5; border-color: rgba(255, 255, 255, .3); }
+html[data-theme="dark"] .rail-masthead-widget .rmw-portal-pill { background: rgba(9, 21, 37, .55); border-color: rgba(127, 184, 187, .32); color: #A8D8DB; }
+html[data-theme="dark"] .rail-masthead-widget .rmw-portal-pill:hover { background: rgba(9, 21, 37, .9); border-color: rgba(127, 184, 187, .55); }
+html[data-theme="dark"] .rail-masthead-widget .rmw-ivrs-btn:hover { background: rgba(255, 255, 255, .06); }
+html[data-theme="dark"] .rail-masthead-widget .rmw-toast { background: rgba(9, 21, 37, .92); border-color: rgba(255, 255, 255, .14); color: #e8eef5; }
+html[data-theme="dark"] .rail-masthead-widget .rmw-dot { background: rgba(255, 255, 255, .22); }
+html.sh-no-gpu .rail-masthead-widget .rmw-card { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(255, 255, 255, .95); }
+html.sh-no-gpu[data-theme="dark"] .rail-masthead-widget .rmw-card { background: rgba(11, 26, 45, .96); }

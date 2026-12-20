@@ -1359,3 +1359,7 @@ The post-template session asked for the Master Directive text to write the pipel
 ## 2026-12-21 - travel session FINAL: live route timeline LIVE (D-084) - proxy route extraction + travel-rail.v12.js timeline render + travel-masthead.v13.css. Verified + committed.
 
 ## 2026-12-21 - travel session FINAL: live status premium redesign LIVE (D-085) - hero card + progress bar + moving train marker on the timeline + flight-style ledger; popup link removed. travel-rail.v15.js + travel-masthead.v14.css. Verified + committed.
+
+## 2026-12-21 - post-template session: claiming article layout v13 for owner request (premium content page: appearance + atmosphere, related News/thumbs in right rail like news/home, UPSC BITS + What It Means in rail, no dead vertical whitespace, 4 FAQs in pipeline, FAQ not split) - wp/article-template.html + wp/article-skin.css v13 + wp/article-skin.js v7 + agent/publish/publish.mjs related markup + agent/validate/validate.mjs FAQ rule. Assets are mine (article.v* on R2).
+
+## 2026-12-21 - travel session FINAL: Indian Railways Helpline widgets on /travel/ plate (D-086) - owner-supplied build adapted (travel-helpline.v1.css/.js on R2, page 20 markup + .shw-row guard). Old weather/fuel widgets no longer mount on /travel/ (guard, no shared-file edits). Verified + committed. NOTE to masthead session: /travel/ now intentionally suppresses masthead-widgets via the guard div.

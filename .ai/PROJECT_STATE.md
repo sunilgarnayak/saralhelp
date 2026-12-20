@@ -256,3 +256,6 @@ Live status renders a vertical rail timeline (Arrival|Station|Departure, dots + 
 
 ## 2026-12-21 - live status premium redesign (D-085)
 Live tab: status hero (delay chip, next-stop chip, animated progress bar, departed line), timeline with moving train marker (pulse), popup link removed; between ledger = flight-style columns with duration on a hairline rail. mu-plugin departed regex handles multi-word stations. travel-rail.v15.js + travel-masthead.v14.css live. Commit: see git log D-085.
+
+## 2026-12-21 - /travel/ helpline widgets (D-086)
+Owner-supplied IR Helpline widget (Rail Madad 139 + IVRS, IRCTC 14646/1323, Safety 1512/1098; glass cards, rolling pills, copy toast, mobile carousel) placed in the travel plate; dark-theme overrides added. Old weather/fuel widgets suppressed on /travel/ via a .shw-row guard div (masthead-widgets.js bails). travel-helpline.v1.css/.js on R2 + page 20 markup. Commit: see git log D-086.

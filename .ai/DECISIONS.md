@@ -1149,3 +1149,21 @@ Decision: owner-approved token created via dashboard (browser automation): Accou
   3. Between stations ledger: flight-search style columns - code chip | name + Runs daily | dep time | duration ON a hairline rail (line through the sheet-masked label) | arr time; mobile stacks (dep/mid/arr under the name like a mini timeline).
 - **Verified:** progress fill 25% (4/16), hero chips, train marker present, popup link gone, 16 timeline rows, 0 console errors, 0 overflow. Screenshots shots/rail-v15-final.png + rail-v14-live.png. mu-plugin departed regex fixed for multi-word stations ("Ranital Link Jn Cabin").
 - Rollback: page 20 refs -> travel-rail.v12.js + travel-masthead.v12.css.
+
+## D-086 - Article page v13: premium rail layout (2026-12-21)
+Context: owner reviewed D-074 live and asked for a further pass: content page should look never-before / premium with real atmosphere (saving reference points below), Related News with thumbnails belongs in a right rail like /news and the homepage, UPSC BITS and What It Means for You move out of the full-width column into that rail, no dead vertical whitespace, FAQ must not be split across columns, pipeline should produce 4 FAQs instead of 3.
+Decision:
+- Body becomes `.sha-body` two-column: main article (sections + FAQ) + `.sha-rail` aside (Related News card -> UPSC BITS -> What It Means). Desktop 1fr/320px; <=1023 single column (rail after FAQ, DOM order). Rail is `position: sticky` only when it actually fits the viewport (JS `.has-sticky-rail`), never with internal scrolling.
+- Reference points kept: premium editorial-atmosphere while staying on the site's Titan White / midnight ink / Selawik + Source Serif 4 brand (no second design system).
+- Premium layer = restrained desk-tinted gradients + one soft page aurora + deeper layered elevation + micro-interaction on rail thumbs; no glow, no gradient text, no animation beyond transform/opacity.
+- Headings: article H2s no longer capped at 26ch (they wrapped mid-phrase); FAQ heading aligned with section headings; FAQ items stay one grid (no split).
+- Pipeline: `validateArticle` requires exactly 4 FAQs, prompt + repair prompt say 4.
+Alternatives: a Figma-grade "reference" screenshot restyle (rejected: would clone another site's identity and break brand continuity); keeping full-width UPSC/impact after the article (rejected: leaves the wide rail dead and pushes support content below the fold).
+Consequences: `publish.mjs` rail markup change; old drafts with 3 FAQs fail the gate until regenerated (live HTML is migrated by direct template rerender, not by re-validation).
+
+## D-086 - 2026-12-21 - Indian Railways Helpline widgets on /travel/ masthead, old weather/fuel widgets removed (owner-supplied build)
+- **Owner provided** "Indian Railways Helpline Masthead Widget (1).html" (self-contained 3-card glass build): Rail Madad 139 hero (IVRS quick-keys Key 1-4 + *, copy-to-clipboard toast, Rail Madad Portal link), IRCTC & Catering (14646, 1323), Safety & Police (1512, 1098); rolling number reels in crimson pills; mobile carousel with dots; reduced-motion + focus-visible built in.
+- **Adaptation:** scoped CSS extracted (21 KB, preview canvas excluded) -> R2 travel-helpline.v1.css; widget JS (3.9 KB) -> travel-helpline.v1.js; markup placed in the plate after .v2-top (same slot as the old widgets). ADDED dark-theme token overrides (surface/border/ink/icon-squares/portal-pill/toast/ivrs hover + no-GPU fallbacks) - the source was light-only. Red pills kept crimson (works on dark).
+- **Old widgets removed from /travel/ ONLY:** masthead-widgets.js bails when any .shw-row exists - a hidden guard div (.shw-row display:none) added to the travel masthead markup stops weather/fuel/forecast mounting on this page; zero shared-file edits, other pages unaffected. masthead-forecast.js also bails (targets .shw-row children that never mount).
+- **Verified:** 3 cards + 5 pills + 5 IVRS keys render; copy toast works ("Copied 139 - Rail Madad Helpline"); old widgets absent; light + dark screenshots shots/helpline-*.png; mobile carousel dots visible; 0 console errors; 0 overflow.
+- Rollback: remove the guard div + widget markup from page 20 (old widgets return); delete the two R2 refs.
