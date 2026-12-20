@@ -107,13 +107,13 @@ html[data-theme="dark"] .sh-feed {
 /* Top Stories: the same three tracks as the pinboard, so the reel's right-hand block lines up with it.
    The lead column is the pinboard's first column; the reel owns tracks 2-3 for the first two rows. */
 .shf-top { margin: 6px 0 18px; }
-.shf-top[hidden] { display: none; }
 .shf-top.is-split {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
   align-items: stretch;   /* the lead card takes the deck's height, so no dead band beside it */
 }
+.shf-top[hidden] { display: none; }   /* after .is-split: equal specificity, so the hidden rule must come last (chip views hide the reel + lead) */
 .shf-top.is-split .shf-lead { grid-column: 1; align-self: stretch; }
 /* the lead card must fit inside the reel's row: art gets a short 5:3 base and absorbs
    the slack (img is absolutely filled + object-fit: cover, so its natural ratio never

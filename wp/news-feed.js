@@ -685,17 +685,30 @@
   var reelTarget = 0, reelRendered = 0, reelMomentum = 0, reelSpringVel = 0;
   var reelPointer = null, reelMoved = false, reelPaused = false, reelLastX = 0, reelLastT = 0;
   var reelReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function reelList() {   // celeb and film desks only, newest first, one entry per story
-    var intl = !!(window.shRegionNav && window.shRegionNav.current() === 'International');
-    var desk = intl ? 'culture-entertainment' : 'entertainment';   // India reel: India entertainment; International: culture-entertainment
-    var seen = {}, out = [];
+  // Carousel eligibility by category: a global marker beats the shared 'entertainment' desk,
+  // because the global celebrity posts also carry 'entertainment' (the takeover merged it onto all 11).
+  var REEL_INTL = { 'global-celebrity': 1, 'culture-entertainment': 1 };
+  var REEL_INDIA = { celebrity: 1, entertainment: 1 };
+  function reelRegion(st) {   // 'intl' | 'india' | '' - which region's carousel a story belongs to
+    var i;
+    for (i = 0; i < st.cats.length; i++) if (REEL_INTL[st.cats[i]]) return 'intl';
+    for (i = 0; i < st.cats.length; i++) if (REEL_INDIA[st.cats[i]]) return 'india';
+    return '';
+  }
+  function reelList() {   // the active region's celeb & entertainment stories only, newest first, one entry per story
+    var reg = celebLiveRegion(), seen = {}, out = [];
     items.forEach(function (st) {
-      if (st.cats.indexOf(desk) < 0) return;
+      if (reelRegion(st) !== reg) return;
       if (seen[st.id]) return;
       seen[st.id] = 1;
       out.push(st);
     });
     return out;
+  }
+  function reelAllIds() {   // every carousel story (either region): never repeated as a card under Top Stories
+    var m = {};
+    items.forEach(function (st) { if (reelRegion(st)) m[st.id] = 1; });
+    return m;
   }
   function smoothstep(e0, e1, x) {
     if (e0 === e1) return x < e0 ? 0 : 1;
@@ -728,12 +741,14 @@
     if (reelStage) reelStage.style.height = Math.round(REEL.ch * 1.12) + 'px';   // 1.12 (was 1.18): reserves room for the caption + controls row
   }
   function reelFrame(rendered) {
-    if (!reelCards.length) return;
+    if (!reelCards.length || !reelItems.length) return;
+    var solo = reelItems.length < 2;   // one story: a single centred poster, no ring of copies
     var signed = signedWrap(rendered, reelCycle);
     var active = -signed / reelStep;
     var nearest = Math.round(active);
     var front = null, frontAbs = 9, frontIdx = 0;
     reelCards.forEach(function (cardEl, slot) {
+      if (solo && slot !== 2) { cardEl.style.opacity = '0'; cardEl.style.pointerEvents = 'none'; return; }
       var virtual = nearest + (slot - 2);
       var n = reelItems.length;
       var itemIdx = ((virtual % n) + n) % n;
@@ -808,7 +823,7 @@
       reelTarget = reelRendered;
       reelMomentum = reelSpringVel = 0;
     } else {
-      if (reelVisible && reelPointer === null && !reelPaused && t >= reelIdleUntil) reelTarget += REEL.dir * REEL.speed * dt;
+      if (reelVisible && reelPointer === null && !reelPaused && t >= reelIdleUntil && reelItems.length > 1) reelTarget += REEL.dir * REEL.speed * dt;
       reelTarget += reelMomentum * dt;
       reelMomentum *= Math.pow(0.94, dt * 60);
       if (Math.abs(reelMomentum) < 0.2) reelMomentum = 0;
@@ -846,7 +861,7 @@
   }
   function buildReel() {
     var list = reelList();
-    if (list.length < 3) return;   // the wrap needs a couple of stories either side
+    if (!list.length) return;   // no carousel story in this region: the landing falls back to the plain grid
     reelItems = list;
     reelBox = el('section', 'shf-reel');
     reelBox.tabIndex = 0;
@@ -881,6 +896,7 @@
     reelCtl.appendChild(reelPrev);
     reelCtl.appendChild(reelDots);
     reelCtl.appendChild(reelNext);
+    if (list.length < 2) reelCtl.style.display = 'none';
     reelBox.appendChild(reelCtl);
     reelPrev.addEventListener('click', function () { reelGoTo((reelCurIdx() - 1 + reelItems.length) % reelItems.length); });
     reelNext.addEventListener('click', function () { reelGoTo((reelCurIdx() + 1) % reelItems.length); });
@@ -902,7 +918,7 @@
     reelFrame(0);
 
     reelBox.addEventListener('pointerdown', function (e) {
-      if (e.button > 0) return;
+      if (e.button > 0 || reelItems.length < 2) return;
       reelPointer = e.pointerId;
       reelMoved = false;
       reelLastX = e.clientX;
@@ -941,7 +957,7 @@
       if (reelMoved) { reelMoved = false; e.preventDefault(); e.stopPropagation(); }
     }, true);
     reelBox.addEventListener('keydown', function (e) {
-      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      if (reelItems.length < 2 || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
       e.preventDefault();
       reelTarget += (e.key === 'ArrowRight' ? -1 : 1) * reelStep;
       if (reelReduced) reelSettle(); else reelRun();
@@ -980,7 +996,8 @@
   var curPage = 1, totalPages = 1, viewStart = 1;   // viewStart = first page currently shown (deep links show one page only)
 
   function filtered(slug) {
-    return items.filter(function (st) { return st.cats.indexOf(slug) > -1; });
+    var reel = slug === 'top-stories' ? reelAllIds() : null;   // carousel stories never repeat as Top Stories cards
+    return items.filter(function (st) { return st.cats.indexOf(slug) > -1 && !(reel && reel[st.id]); });
   }
   function paint(append) {
     var f = filtered(curCat);
@@ -1081,7 +1098,7 @@
   function render() {
     lastJump = Date.now();   // stop the observer instantly re-appending after a category switch / popstate
     if (!sportBox && sportsStories().length) buildSports();   // the feed can land after boot(): build it then
-    if (location.pathname === '/news/' && !horoCard && horoStories().length) buildHoro();
+    if (location.pathname === '/news/' && !horoCard) buildHoro();   // the card always shows, story or not
     if (reelTop) reelTop.hidden = curCat !== 'top-stories';   // celeb & film reel belongs to the landing view
     if (sportBox) sportBox.hidden = curCat !== 'top-stories';   // sports band belongs to the landing view too
     if (horoCard && horoCard.parentNode && curCat !== 'top-stories') horoCard.parentNode.removeChild(horoCard);
@@ -1675,9 +1692,7 @@
     });
   }
   function buildHoro() {
-    var pool = horoStories();
-    if (!pool.length) return;
-    horoPool = pool;
+    horoPool = horoStories();   // may be empty: the card still shows (date, signs, astro desk link)
     var c = el('article', 'shf-card shf-horo');
     c.setAttribute('aria-labelledby', 'shfHoroH');
 
@@ -1738,9 +1753,9 @@
     paintHoro();
   }
   function paintHoro() {
-    if (!horoCard || !horoPool.length) return;
+    if (!horoCard) return;
     horoDateEl.textContent = longDate(todayKey) + ' \u00B7 IST';
-    horoCard.querySelector('.shf-horo-cta').href = horoPool[0].url;
+    horoCard.querySelector('.shf-horo-cta').href = horoPool.length ? horoPool[0].url : '/category/horoscope-panchang/';
   }
 
   // ---------- Top Stories landing: the latest stories as a full masonry (lead + numbered
