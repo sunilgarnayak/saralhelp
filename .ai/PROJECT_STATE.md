@@ -244,3 +244,6 @@ mu-plugin saralhelp-rail.php (server-side erail proxy + cache + throttle): betwe
 
 ## 2026-12-21 - rail results sheet + fresh search (D-081)
 Results moved out of the form (was floating right as a flex item) into their own tinted sheet below: timetable ledger rows, times right tabular, Runs daily labels. Tab re-click = fresh search (fields cleared, focus, results hidden). travel-rail.v9.js + travel-masthead.v9.css live. Commit: see git log D-081.
+
+## 2026-12-21 - rail console polish 2 (D-082)
+Glass swap arrow (52px layered glass + Fluent swap glyph), tabs centred (verified gutters), source line accurate (in-page results + PNR popup). travel-masthead.v10.css live. PNR in-page impossible free today (erail/RailMitra probes documented in D-082) - stays popup. Commit: see git log D-082.
