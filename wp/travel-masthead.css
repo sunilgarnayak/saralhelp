@@ -9,6 +9,7 @@
   --trv-accent: #1F5F63; /* rail-teal (categories.yaml travel-weather theme) */
   --trv-accent-ink: #144B4F;
   --h1-grad: linear-gradient(90deg, #0E7490 0%, #0E7490 100%);
+  --art-url: url("https://saralhelp.com/media/site/travel-art.v1.webp"); /* owner-supplied aerial island hero (Gemini mark removed) */
 }
 html[data-theme="dark"] .sh-masthead.sh-travel-masthead {
   --trv-accent: #7FB8BB;
@@ -764,3 +765,129 @@ html.sh-no-gpu[data-theme="dark"] .trvg-tl-sticky { background: rgba(13, 27, 46,
   outline: none !important;
   box-shadow: none;
 }
+/* ===== v18: masthead-beam search fields (Live + PNR) + premium locate button with geolocation =====
+   Live Status + PNR Status fields match the header search beam exactly: rotating conic aurora ring,
+   capsule surface, scale-on-focus. Locate train = gradient capsule, crosshair in glass disc, ping rings. */
+
+:root { --trvg-aurora-spin-from: 0deg; }
+.trv-console {
+  --trvg-aurora: conic-gradient(from var(--trvg-aurora-spin-from), #0B5FFF, #00808F, #0B8F3E, #FFB000, #FF7A00, #0B5FFF);
+  --trvg-beam-surface: #FFFFFF;
+  --trvg-beam-line: rgba(10, 31, 51, 0.11);
+}
+html[data-theme="dark"] .trv-console {
+  --trvg-aurora: conic-gradient(from var(--trvg-aurora-spin-from), #5B9BFF, #2FD0DE, #35C46B, #FFC53D, #FF9A3D, #5B9BFF);
+  --trvg-beam-surface: #0E1D2E;
+  --trvg-beam-line: rgba(255, 255, 255, 0.11);
+}
+
+/* --- beam fields (Live + PNR only) --- */
+.trvg-form[data-tool="live"] .trvg-input-wrap,
+.trvg-form[data-tool="pnr"] .trvg-input-wrap {
+  position: relative; height: auto; padding: 2.5px;
+  border-radius: 999px; border: 0; border-bottom: 0;
+  background: var(--trvg-beam-line);
+  overflow: hidden; isolation: isolate;
+  box-shadow: 0 10px 26px -14px rgba(10, 31, 51, .28), 0 2px 6px -2px rgba(10, 31, 51, .08);
+  transition: transform 220ms cubic-bezier(.32, .72, 0, 1), box-shadow 220ms;
+}
+.trvg-form[data-tool="live"] .trvg-input-wrap::before,
+.trvg-form[data-tool="pnr"] .trvg-input-wrap::before {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 104%; aspect-ratio: 1;
+  background: var(--trvg-aurora);
+  transform: translate(-50%, -50%) rotate(0deg);
+  animation: trvgAuroraSpin 6s linear infinite;
+  will-change: transform; pointer-events: none; z-index: 0;
+}
+@keyframes trvgAuroraSpin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+.trvg-form[data-tool="live"] .trvg-input-wrap:focus-within,
+.trvg-form[data-tool="pnr"] .trvg-input-wrap:focus-within {
+  background: var(--trvg-beam-line);
+  border-color: transparent;
+  transform: scale(1.01);
+  box-shadow: 0 14px 30px -14px rgba(10, 31, 51, .35), 0 2px 8px -2px rgba(10, 31, 51, .1);
+}
+.trvg-form[data-tool="live"] .trvg-input-wrap::after,
+.trvg-form[data-tool="pnr"] .trvg-input-wrap::after { content: none; }
+.trvg-beam-in {
+  position: relative; z-index: 1; display: flex; align-items: center; gap: 10px;
+  height: 50px; padding: 0 10px 0 18px; border-radius: 999px;
+  background: var(--trvg-beam-surface);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8);
+}
+html[data-theme="dark"] .trvg-beam-in { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08); }
+.trvg-beam-in > svg { width: 19px; height: 19px; flex: none; color: var(--trvc-muted); margin: 0; }
+.trvg-beam-in input {
+  width: 100%; border: 0; outline: 0; background: none; padding: 0;
+  font: 500 15.5px/1.2 'Segoe UI', system-ui, sans-serif; color: var(--trvc-ink);
+}
+html[data-theme="dark"] .trvg-beam-in input { color: var(--trvc-ink); }
+.trvg-beam-in input::placeholder { color: var(--trvc-muted); opacity: .8; font-weight: 400; }
+/* the site-wide .sh-lg focus ring must never draw inside beam fields */
+.sh-lg .trvg-beam-in input:focus-visible, .trvg-beam-in input:focus-visible { outline: none !important; box-shadow: none; }
+
+/* --- premium locate button --- */
+.trvg-locate {
+  position: relative; display: inline-flex; align-items: center; gap: 9px; flex: none;
+  height: 38px; padding: 0 15px 0 8px; border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .3);
+  background: linear-gradient(180deg, #22706F 0%, #1F5F63 100%);
+  color: var(--trvc-on-accent); font: 600 13px/1 'Segoe UI', system-ui, sans-serif; letter-spacing: .01em;
+  cursor: pointer; white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32), 0 8px 18px -8px rgba(31, 95, 99, .6);
+  transition: transform .16s var(--trvg-ease), box-shadow .18s, filter .18s;
+}
+.trvg-locate:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32), 0 10px 22px -8px rgba(31, 95, 99, .7); filter: saturate(1.1); }
+.trvg-locate:active { transform: translateY(0); }
+.trvg-locate:focus-visible { outline: 2px solid var(--trvc-accent); outline-offset: 2px; }
+.trvg-locate-ic {
+  position: relative; display: grid; place-items: center;
+  width: 23px; height: 23px; border-radius: 50%;
+  background: rgba(255, 255, 255, .2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35);
+}
+.trvg-locate-ic svg { width: 14px; height: 14px; }
+.trvg-locate-ic::before, .trvg-locate-ic::after {
+  content: ''; position: absolute; inset: -2px; border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, .6);
+  opacity: 0; animation: trvgPing 2.6s cubic-bezier(.2, .6, .4, 1) infinite;
+}
+.trvg-locate-ic::after { animation-delay: 1.3s; }
+@keyframes trvgPing { 0% { transform: scale(.65); opacity: .85; } 75%, 100% { transform: scale(1.6); opacity: 0; } }
+html[data-theme="dark"] .trvg-locate {
+  background: linear-gradient(180deg, #8FC2C5 0%, #7FB8BB 100%);
+  color: #07121e; border-color: rgba(255, 255, 255, .3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 8px 18px -8px rgba(0, 0, 0, .55);
+}
+html[data-theme="dark"] .trvg-locate-ic { background: rgba(7, 18, 30, .16); }
+html[data-theme="dark"] .trvg-locate-ic::before, html[data-theme="dark"] .trvg-locate-ic::after { border-color: rgba(7, 18, 30, .5); }
+
+/* --- geolocation note chip --- */
+.trvg-geo-note {
+  display: inline-flex; align-items: center; min-height: 26px; padding: 3px 11px;
+  border-radius: 999px; font: 500 12.5px/1.35 'Segoe UI', system-ui, sans-serif;
+  color: var(--trvc-ink); background: var(--trvg-glass, rgba(255, 255, 255, .55));
+  border: 1px solid rgba(255, 255, 255, .7);
+  -webkit-backdrop-filter: blur(12px) saturate(160%); backdrop-filter: blur(12px) saturate(160%);
+  box-shadow: 0 6px 14px -10px rgba(10, 31, 51, .3), inset 0 1px 0 rgba(255, 255, 255, .8);
+  animation: trvgNoteIn .22s var(--trvg-ease);
+  max-width: 100%;
+}
+.trvg-geo-note[hidden] { display: none; }
+html[data-theme="dark"] .trvg-geo-note { background: rgba(20, 36, 58, .6); border-color: rgba(255, 255, 255, .16); color: var(--trvc-ink); box-shadow: 0 6px 14px -10px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .1); }
+@keyframes trvgNoteIn { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: translateY(0); } }
+.trvg-tl-title-group { flex: 1 1 auto; min-width: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .trvg-form[data-tool="live"] .trvg-input-wrap::before,
+  .trvg-form[data-tool="pnr"] .trvg-input-wrap::before,
+  .trvg-locate-ic::before, .trvg-locate-ic::after { animation: none; display: none; }
+  .trvg-form[data-tool="live"] .trvg-input-wrap:focus-within,
+  .trvg-form[data-tool="pnr"] .trvg-input-wrap:focus-within { transform: none; }
+  .trvg-geo-note { animation: none; }
+}
+
+
+/* v19: beam inner capsule must fill the outer wrap (flex child defaults to content width,
+   which let the conic aurora show through the middle of the field) */
+.trvg-beam-in { width: 100%; }

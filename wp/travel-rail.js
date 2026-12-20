@@ -501,10 +501,15 @@
     filter.appendChild(bUp);
     filter.appendChild(bAll);
     ctr.appendChild(filter);
-    var locate = el('button', 'trvg-locate', 'Locate train');
+    var locate = el('button', 'trvg-locate', '');
     locate.type = 'button';
-    locate.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"></circle><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2"></path></svg>Locate train';
+    locate.setAttribute('aria-label', 'Locate train near you');
+    locate.innerHTML = '<span class="trvg-locate-ic" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="3.1"></circle><circle cx="10" cy="10" r="6.9"></circle><path d="M10 .6v2.6M10 16.8v2.6M.6 10h2.6M16.8 10h2.6"></path></svg></span><span class="trvg-locate-lb">Locate train</span>';
     ctr.appendChild(locate);
+    var geoNote = el('span', 'trvg-geo-note', '');
+    geoNote.setAttribute('data-trv-geo', '');
+    geoNote.hidden = true;
+    ctr.appendChild(geoNote);
     bar.appendChild(ctr);
     tlCard.appendChild(bar);
     var vp = el('div', 'trvg-tl-viewport');
@@ -606,12 +611,51 @@
     }
     bUp.addEventListener('click', function () { setFilter(false); });
     bAll.addEventListener('click', function () { setFilter(true); });
+    var geoAsked = false;
     locate.addEventListener('click', function () {
-      var beacon = vp.querySelector('[data-trv-beacon]');
-      if (!beacon) return;
-      beacon.scrollIntoView({ behavior: reduce() ? 'auto' : 'smooth', block: 'center' });
-      beacon.classList.add('is-highlighted');
-      setTimeout(function () { beacon.classList.remove('is-highlighted'); }, 1200);
+      var highlight = function (node) {
+        if (!node) return;
+        node.scrollIntoView({ behavior: reduce() ? 'auto' : 'smooth', block: 'center' });
+        node.classList.add('is-highlighted');
+        setTimeout(function () { node.classList.remove('is-highlighted'); }, 1400);
+      };
+      highlight(vp.querySelector('[data-trv-beacon]') || vp.querySelector('.trvg-tl-row'));
+      var say = function (msg) {
+        geoNote.textContent = msg;
+        geoNote.hidden = !msg;
+        announce(msg);
+      };
+      if (!('geolocation' in navigator)) { say('Location is not supported in this browser.'); return; }
+      if (geoAsked) return;
+      geoAsked = true;
+      say('Asking for your location\u2026');
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=12&lat=' + pos.coords.latitude + '&lon=' + pos.coords.longitude, { headers: { Accept: 'application/json' } })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (g) {
+            var a = (g && g.address) || {};
+            var city = String(a.city || a.town || a.village || a.county || a.state_district || a.state || '').toUpperCase().trim();
+            if (!city) { say('Could not read your location \u2014 showing the train\u2019s live position.'); return; }
+            var hit = null;
+            route.forEach(function (s) {
+              var n = String(s.name || '').toUpperCase().replace(/\s*JN\.?$/, '');
+              if (!hit && n && (n.indexOf(city) > -1 || city.indexOf(n) === 0)) hit = s;
+            });
+            if (!hit) { say('No stop on this route is near ' + city + '.'); return; }
+            if (!liveState.showAll && hit.done) setFilter(true);
+            setTimeout(function () {
+              var row = null;
+              Array.prototype.forEach.call(vp.querySelectorAll('.trvg-tl-row'), function (r) {
+                if (!row && r.textContent.toUpperCase().indexOf(String(hit.name || '').toUpperCase()) > -1) row = r;
+              });
+              highlight(row);
+            }, 80);
+            say('You are near ' + hit.name + (hit.arr ? ' \u00b7 scheduled ' + hit.arr : ''));
+          })
+          .catch(function () { say('Could not read your location \u2014 showing the train\u2019s live position.'); });
+      }, function () {
+        say('Location access denied \u2014 showing the train\u2019s live position.');
+      }, { timeout: 8000 });
     });
   }
 

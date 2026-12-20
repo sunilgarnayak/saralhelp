@@ -7,11 +7,11 @@
      RailMitra (between) / erail.in (live, PNR) - zero backend, zero AI credits. Menu chips all anchor #train.
      Static content only: no fares/timings/distances/estimates until real sourced Travel data exists. -->
 <link rel="stylesheet" href="https://saralhelp.com/media/site/news-masthead.v12.css">
-<link rel="stylesheet" href="https://saralhelp.com/media/site/travel-masthead.v17.css">
+<link rel="stylesheet" href="https://saralhelp.com/media/site/travel-masthead.v19.css">
 <link rel="stylesheet" href="https://saralhelp.com/media/site/travel-helpline.v1.css">
 <script src="https://saralhelp.com/media/site/travel-masthead.v2.js" defer></script>
 <script src="https://saralhelp.com/media/site/travel-helpline.v1.js" defer></script>
-<script src="https://saralhelp.com/media/site/travel-rail.v17.js" defer></script>
+<script src="https://saralhelp.com/media/site/travel-rail.v18.js" defer></script>
 <section class="sh-masthead sh-travel-masthead alignfull" aria-label="SaralHelp Travel masthead">
   <!-- guard: masthead-widgets.js bails when a .shw-row already exists - keeps the old weather/fuel widgets off /travel/ -->
   <div class="shw-row" style="display:none" aria-hidden="true"></div>
@@ -240,9 +240,9 @@
           <span class="trv-src">Between stations &amp; live status show results here · PNR opens in a popup · Data: erail.in / RailMitra · Indian Railways enquiry</span>
         </div>
         <div class="trv-tabs" role="tablist" aria-label="Train tools">
-          <button type="button" class="trv-tab is-on" id="trvTabBet" role="tab" aria-selected="true" aria-controls="trvPanBet">Between stations</button>
-          <button type="button" class="trv-tab" id="trvTabLive" role="tab" aria-selected="false" aria-controls="trvPanLive">Live status</button>
-          <button type="button" class="trv-tab" id="trvTabPnr" role="tab" aria-selected="false" aria-controls="trvPanPnr">PNR status</button>
+          <button type="button" class="trv-tab is-on" id="trvTabBet" role="tab" aria-selected="true" aria-controls="trvPanBet">Between Stations</button>
+          <button type="button" class="trv-tab" id="trvTabLive" role="tab" aria-selected="false" aria-controls="trvPanLive">Live Status</button>
+          <button type="button" class="trv-tab" id="trvTabPnr" role="tab" aria-selected="false" aria-controls="trvPanPnr">PNR Status</button>
           <span class="trv-pill" aria-hidden="true"></span>
         </div>
         <div class="trv-pan is-on" id="trvPanBet" role="tabpanel" aria-labelledby="trvTabBet">
@@ -274,9 +274,11 @@
         </div>
         <div class="trv-pan" id="trvPanLive" role="tabpanel" aria-labelledby="trvTabLive">
           <form class="trvg-form" data-tool="live" novalidate>
-            <div class="trvg-input-wrap">
-              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="6"></circle><path d="m14 14 3.5 3.5"></path></svg>
-              <input id="trvTrain" name="train" type="text" inputmode="numeric" maxlength="5" aria-label="Train number" placeholder="Enter 5-digit train number — e.g. 12841" autocomplete="off" spellcheck="false">
+            <div class="trvg-input-wrap trvg-beam">
+              <span class="trvg-beam-in">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="6"></circle><path d="m14 14 3.5 3.5"></path></svg>
+                <input id="trvTrain" name="train" type="text" inputmode="numeric" maxlength="5" aria-label="Train number" placeholder="Enter 5-digit train number — e.g. 12841" autocomplete="off" spellcheck="false">
+              </span>
             </div>
             <button type="submit" class="trvg-btn-primary">Track train<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"></path></svg></button>
             <p class="trv-hint" hidden data-trv-hint></p>
@@ -297,9 +299,11 @@
         </div>
         <div class="trv-pan" id="trvPanPnr" role="tabpanel" aria-labelledby="trvTabPnr">
           <form class="trvg-form" data-tool="pnr" novalidate>
-            <div class="trvg-input-wrap">
-              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5A1.5 1.5 0 0 1 5 5h10a1.5 1.5 0 0 1 1.5 1.5v2a1.5 1.5 0 0 0 0 3v2A1.5 1.5 0 0 1 15 15H5a1.5 1.5 0 0 1-1.5-1.5v-2a1.5 1.5 0 0 0 0-3v-2Z"></path><path d="M10 5v10" stroke-dasharray="2 2"></path></svg>
-              <input id="trvPnr" name="pnr" type="text" inputmode="numeric" maxlength="10" aria-label="PNR number" placeholder="Enter 10-digit PNR" autocomplete="off" spellcheck="false">
+            <div class="trvg-input-wrap trvg-beam">
+              <span class="trvg-beam-in">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5A1.5 1.5 0 0 1 5 5h10a1.5 1.5 0 0 1 1.5 1.5v2a1.5 1.5 0 0 0 0 3v2A1.5 1.5 0 0 1 15 15H5a1.5 1.5 0 0 1-1.5-1.5v-2a1.5 1.5 0 0 0 0-3v-2Z"></path><path d="M10 5v10" stroke-dasharray="2 2"></path></svg>
+                <input id="trvPnr" name="pnr" type="text" inputmode="numeric" maxlength="10" aria-label="PNR number" placeholder="Enter 10-digit PNR" autocomplete="off" spellcheck="false">
+              </span>
             </div>
             <button type="submit" class="trvg-btn-primary">Check PNR<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"></path></svg></button>
             <p class="trv-hint" hidden data-trv-hint></p>
