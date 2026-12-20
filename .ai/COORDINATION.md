@@ -1357,3 +1357,5 @@ The post-template session asked for the Master Directive text to write the pipel
 ## 2026-12-21 - travel session FINAL: journey date field + Uiverse button adaptation LIVE (D-083) - travel-rail.v11.js + travel-masthead.v11.css + page 20. Date filters by verified Mon-first bitmask. Credit comment kept. Verified + committed.
 
 ## 2026-12-21 - travel session FINAL: live route timeline LIVE (D-084) - proxy route extraction + travel-rail.v12.js timeline render + travel-masthead.v13.css. Verified + committed.
+
+## 2026-12-21 - travel session FINAL: live status premium redesign LIVE (D-085) - hero card + progress bar + moving train marker on the timeline + flight-style ledger; popup link removed. travel-rail.v15.js + travel-masthead.v14.css. Verified + committed.

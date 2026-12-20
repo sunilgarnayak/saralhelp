@@ -1,4 +1,4 @@
-/* SaralHelp Travel rail tools console (travel-rail.v9.js) — page /travel/ Train section.
+/* SaralHelp Travel rail tools console (travel-rail.v13.js) — page /travel/ Train section.
    v9: results render in their own surface sheet below the form (outside the form element);
    re-clicking the active tab resets the panel to a fresh search. Between stations + live status
    render in-page from the same-origin proxy (mu-plugin saralhelp-rail.php, cached, erail.in /
@@ -295,10 +295,11 @@
       main.appendChild(el('span', 'trv-row-name', t.name));
       if (String(t.days) === '1111111') main.appendChild(el('span', 'trv-row-days', 'Runs daily'));
       row.appendChild(main);
-      var times = el('div', 'trv-times');
-      times.appendChild(el('span', 'trv-row-times', timeFmt(t.dep) + ' \u2192 ' + timeFmt(t.arr)));
-      times.appendChild(el('span', 'trv-row-dur', durFmt(t.dur)));
-      row.appendChild(times);
+      row.appendChild(el('span', 'trv-row-dep', timeFmt(t.dep)));
+      var mid = el('span', 'trv-row-mid');
+      mid.appendChild(el('span', 'trv-row-dur', durFmt(t.dur)));
+      row.appendChild(mid);
+      row.appendChild(el('span', 'trv-row-arr', timeFmt(t.arr)));
       res.appendChild(row);
     });
     res.hidden = false;
@@ -311,12 +312,33 @@
     head.appendChild(title);
     if (d.updated) head.appendChild(el('span', 'trv-res-note', d.updated));
     res.appendChild(head);
-    if (d.state && d.state.text) {
-      var st = el('div', 'trv-state');
-      st.appendChild(el('span', 'trv-chip ' + (d.state.kind === 'late' ? 'late' : 'ok'), d.state.text));
-      if (d.next && d.next.name) st.appendChild(el('span', 'trv-chip trv-chip-next', 'Next: ' + d.next.name + (d.next.km ? ' \u00b7 ' + d.next.km : '')));
-      res.appendChild(st);
+
+    /* status hero: where the train is, what's next, journey progress */
+    var hero = el('div', 'trv-live-hero');
+    var st = el('div', 'trv-state');
+    if (d.state && d.state.text) st.appendChild(el('span', 'trv-chip ' + (d.state.kind === 'late' ? 'late' : 'ok'), d.state.text));
+    if (d.next && d.next.name) st.appendChild(el('span', 'trv-chip trv-chip-next', 'Next: ' + d.next.name + (d.next.km ? ' \u00b7 ' + d.next.km : '')));
+    hero.appendChild(st);
+    if (d.progress && d.progress.total) {
+      var prog = el('div', 'trv-progress');
+      var bar = el('div', 'trv-progress-bar');
+      var fill = el('i', 'trv-progress-fill');
+      bar.appendChild(fill);
+      prog.appendChild(bar);
+      prog.appendChild(el('span', 'trv-progress-note', d.progress.done + ' of ' + d.progress.total + ' stops completed'));
+      hero.appendChild(prog);
+      var pct = Math.round(100 * d.progress.done / d.progress.total);
+      if (reduce()) fill.style.width = pct + '%';
+      else setTimeout(function () { fill.style.width = pct + '%'; }, 60);
     }
+    if (d.departed && d.departed.station) {
+      hero.appendChild(el('p', 'trv-departed', 'Departed ' + d.departed.station + ' \u00b7 ' + d.departed.time));
+    } else if (d.position) {
+      hero.appendChild(el('p', 'trv-departed', d.position));
+    }
+    res.appendChild(hero);
+
+    /* route timeline with the train marker after the last completed stop */
     if (d.route && d.route.length) {
       var tl = el('div', 'trv-tl');
       var hd = el('div', 'trv-tl-head');
@@ -324,9 +346,11 @@
       hd.appendChild(el('span', 'trv-tl-h', 'Station'));
       hd.appendChild(el('span', 'trv-tl-h', 'Departure'));
       tl.appendChild(hd);
-      d.route.forEach(function (s) {
-        var row = el('div', 'trv-tl-row' + (s.done ? ' is-done' : '') + (s.target ? ' is-target' : ''));
-        row.appendChild(el('span', 'trv-tl-t', s.arr || s.dep || '\u2014'));
+      var lastDone = -1;
+      d.route.forEach(function (s, i) { if (s.done) lastDone = i; });
+      d.route.forEach(function (s, i) {
+        var row = el('div', 'trv-tl-row' + (s.done ? ' is-done' : ''));
+        row.appendChild(el('span', 'trv-tl-t', s.arr || '\u2014'));
         var dotcol = el('span', 'trv-tl-dotcol');
         dotcol.appendChild(el('i', 'trv-tl-dot'));
         row.appendChild(dotcol);
@@ -337,19 +361,16 @@
         row.appendChild(stn);
         row.appendChild(el('span', 'trv-tl-d', s.dep || '\u2014'));
         tl.appendChild(row);
+        if (i === lastDone && lastDone < d.route.length - 1) {
+          var marker = el('div', 'trv-tl-trainrow');
+          var mark = el('span', 'trv-tl-train');
+          mark.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2C8.7 2 5 4.3 5 8v7c0 1.9 1.6 3.5 3.5 3.5h7c1.9 0 3.5-1.6 3.5-3.5V8c0-3.7-3.7-6-7-6zM8.5 10.5c0-.8.7-1.5 1.5-1.5h4c.8 0 1.5.7 1.5 1.5S14.8 12 14 12h-4c-.8 0-1.5-.7-1.5-1.5zM9.2 17a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2zm5.6 0a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2z"/></svg>';
+          marker.appendChild(mark);
+          tl.appendChild(marker);
+        }
       });
       res.appendChild(tl);
     }
-    if (d.position) res.appendChild(el('p', 'trv-pos', d.position));
-    var foot = el('div', 'trv-state');
-    var more = el('button', 'trv-link', 'Full route in a popup window');
-    more.type = 'button';
-    more.addEventListener('click', function () {
-      openResults('https://erail.in/train-running-status/' + d.train + '/', 'erail.in');
-    });
-    foot.appendChild(more);
-    foot.appendChild(el('span', 'trv-res-note', 'Data: ' + d.source));
-    res.appendChild(foot);
     res.hidden = false;
   }
 

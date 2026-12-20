@@ -253,3 +253,6 @@ Between stations: journey date field (default today, min today) filters results 
 
 ## 2026-12-21 - live route timeline (D-084)
 Live status renders a vertical rail timeline (Arrival|Station|Departure, dots + rail line, done/target states, delay+PF chips) from the proxy's ordered route extraction (erail ls-route lis). mu-plugin + travel-rail.v12.js + travel-masthead.v13.css live. Commit: see git log D-084.
+
+## 2026-12-21 - live status premium redesign (D-085)
+Live tab: status hero (delay chip, next-stop chip, animated progress bar, departed line), timeline with moving train marker (pulse), popup link removed; between ledger = flight-style columns with duration on a hairline rail. mu-plugin departed regex handles multi-word stations. travel-rail.v15.js + travel-masthead.v14.css live. Commit: see git log D-085.

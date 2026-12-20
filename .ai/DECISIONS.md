@@ -1140,3 +1140,12 @@ Decision: owner-approved token created via dashboard (browser automation): Accou
 - **travel-masthead.v13.css:** timeline styles - fixed grid (58px | 18px | 1fr | 58px), rail line via per-row dotcol ::before segments (scroll-safe), sticky sheet header, reduced-motion safe, mobile narrower columns.
 - **Verified:** endpoint route 16 stops (SANTRAGACHI arr 15:51 dep 15:52); rendered timeline 16 rows/4 done/head single-line; 0 console errors; 0 overflow; screenshot shots/rail-v13-live.png. NOTE: endpoint sends Cache-Control max-age=300 (by design) - a browser revisiting within 5 min reuses the cached response; new visitors always get fresh parse. Test artifacts showed stale "—" departures from that cache; fresh-URL fetch verified dep present.
 - Rollback: page 20 refs -> travel-rail.v11.js + travel-masthead.v11.css.
+
+## D-085 - 2026-12-21 - live status premium redesign (owner: "ugly AI slop, think like Google/Apple designers")
+- **Owner critique of the v13 timeline:** no clear "where is the train", raw position sentence, popup link clutter. Also: between ledger to be equally premium.
+- **Live status redesign (travel-rail.v13.js render + masthead css v14):**
+  1. Status hero card (sheet surface): delay chip (red tint) + Next-stop chip (accent tint), animated journey progress bar ("4 of 16 stops completed", teal fill, 600ms ease-out width animation - setTimeout applied, rAF unreliable in headless/throttled pages), departed line (structured "Departed <station> - <time>" when erail state is departed-type; multi-word stations fixed with lazy regex; falls back to the position sentence otherwise).
+  2. Timeline: rail line via per-row dot segments (scroll-safe), done stations dimmed small dots, upcoming accent dots, and a MOVING TRAIN MARKER - 34px accent circle with a train-front glyph + infinite soft pulse (2.4s) - inserted on the rail after the last completed stop. Popup link REMOVED (owner). trv-pos paragraph replaced by the hero card.
+  3. Between stations ledger: flight-search style columns - code chip | name + Runs daily | dep time | duration ON a hairline rail (line through the sheet-masked label) | arr time; mobile stacks (dep/mid/arr under the name like a mini timeline).
+- **Verified:** progress fill 25% (4/16), hero chips, train marker present, popup link gone, 16 timeline rows, 0 console errors, 0 overflow. Screenshots shots/rail-v15-final.png + rail-v14-live.png. mu-plugin departed regex fixed for multi-word stations ("Ranital Link Jn Cabin").
+- Rollback: page 20 refs -> travel-rail.v12.js + travel-masthead.v12.css.

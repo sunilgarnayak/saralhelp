@@ -188,6 +188,12 @@ function sh_rail_live($request) {
       );
     }
   }
+  $departed = array('station' => '', 'time' => '');
+  if (preg_match("~Departed from (.+?) at [^ ]+ (\d{2}:\d{2})~", $pos, $dm)) {
+    $departed = array('station' => $dm[1], 'time' => $dm[2]);
+  }
+  $doneCount = 0;
+  foreach ($route as $r) { if ($r['done']) $doneCount++; }
   if (!$pos && !$name) {
     return sh_rail_headers(new WP_REST_Response(array('ok' => false, 'error' => 'parse-failed'), 200));
   }
@@ -198,6 +204,8 @@ function sh_rail_live($request) {
     'next' => array('name' => isset($nx[1]) ? $nx[1] : '', 'km' => isset($nx[2]) ? $nx[2] : ''),
     'passing' => isset($ps[1]) ? $ps[1] : '',
     'route' => $route,
+    'departed' => $departed,
+    'progress' => array('done' => $doneCount, 'total' => count($route)),
     'source' => 'erail.in / Indian Railways',
   );
   set_transient($ck, $out, 60);
