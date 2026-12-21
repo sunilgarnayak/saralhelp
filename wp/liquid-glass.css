@@ -1,5 +1,5 @@
 /* SaralHelp Liquid Glass header + footer styles (source: Liquid Glass Headers/Footers HTMLs).
-   Served from R2 at https://saralhelp.com/media/site/liquid-glass.v52.css (immutable; bump the version on every change). */
+   Served from R2 at https://saralhelp.com/media/site/liquid-glass.v53.css (immutable; bump the version on every change). */
 /* Theme tokens: keep quiet-newsroom (--sh-*) and liquid glass (data-theme) in step. */
 
 /* ===== Site-wide layout column (binding: .ai/DESIGN_SPEC.md) =====
@@ -1531,4 +1531,26 @@ html[data-theme="dark"] .sh-lg-header .v1-capsule {
   .sh-lg .v1-left,
   .sh-lg .v1-actions { flex: 1 1 0; }
   .sh-lg .v1-actions { justify-content: flex-end; }
+}
+
+/* ===== v53: news-page + article canvas = MSN white (owner request 2026-12-22) =====
+   Owner picked MSN's article background for the news pages and the post template; measured live
+   on msn.com (en-in news consumption feed): pure white rgb(255,255,255) across top/side/mid.
+   Pages 15-19 = the news-layout pages (/news/ + the four D-051 replicas); body.sh-art-v2 = the
+   article template body class (saralhelp-article-skin.php). Light theme only - dark keeps
+   #07121E. Overrides the v51 #FCFCFF site canvas on exactly these pages; specificity (0,2,2)
+   wins over the (0,1,2) v51 rule among !important declarations. */
+html[data-theme="light"] body.page-id-15,
+html[data-theme="light"] body.page-id-16,
+html[data-theme="light"] body.page-id-17,
+html[data-theme="light"] body.page-id-18,
+html[data-theme="light"] body.page-id-19,
+html[data-theme="light"] body.sh-art-v2,
+html:not([data-theme]) body.page-id-15,
+html:not([data-theme]) body.page-id-16,
+html:not([data-theme]) body.page-id-17,
+html:not([data-theme]) body.page-id-18,
+html:not([data-theme]) body.page-id-19,
+html:not([data-theme]) body.sh-art-v2 {
+  background-color: #FFFFFF !important;
 }
