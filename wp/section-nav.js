@@ -25,7 +25,8 @@
    mark that category active; other pages default Top Stories active. news-feed still only
    mounts where .sh-masthead exists.
    v23: Flight chip now anchors the real flight desk (#flight) instead of #train.
-   v24: Bus chip anchors the real bus desk (#bus) instead of #train. */
+   v24: Bus chip anchors the real bus desk (#bus) instead of #train.
+   v25: Find Routes chip anchors the real route planner (#find-routes) instead of #train. */
 (function () {
   var C = function (t, h) { return { t: t, h: h }; };
   var TOP = C('Top Stories', '/category/top-stories/');
@@ -55,7 +56,7 @@
     '/schemes/': { regions: NEWS_REGIONS },
     '/education/': { regions: NEWS_REGIONS },
     '/travel/': { items: [C('Train', '#train'), C('Flight', '#flight'), C('Bus', '#bus'),
-      C('Find Routes', '#train'), C('Destinations', '#train')] }
+      C('Find Routes', '#find-routes'), C('Destinations', '#train')] }
   };
 
   var path = location.pathname.replace(/index\.php$/, '');

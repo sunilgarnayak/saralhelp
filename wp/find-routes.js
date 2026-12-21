@@ -1,0 +1,1236 @@
+/* SaralHelp Find Routes - find-routes.v1.js (page-level asset for /travel/ #find-routes).
+   Deterministic journey planner: real rail trains + real OSRM road route, ranked Fastest /
+   Most economical / Balanced; flight is an outbound Skyscanner deep link (no flight API).
+   Data sources carry checked dates; nothing is invented. See
+   docs/superpowers/specs/2026-12-22-find-routes-design.md. */
+(function () {
+  'use strict';
+
+  var PLACES_URL = 'https://saralhelp.com/media/site/routes-places.v1.json';
+  var LEAFLET_CSS = 'https://saralhelp.com/media/site/leaflet.v1.css';
+  var LEAFLET_JS = 'https://saralhelp.com/media/site/leaflet.v1.js';
+  var RAIL_BETWEEN = '/wp-json/saralhelp/v1/rail/between';
+  var ROAD_URL = '/wp-json/saralhelp/v1/routes/road';
+  var FARE_URL = '/wp-json/saralhelp/v1/routes/fare';
+  var PRICES_URL = '/wp-json/shw/v1/prices';
+  var IRCTC_URL = 'https://www.irctc.co.in/nget/train-search';
+  var NHAI_URL = 'https://nhai.gov.in/';
+  var SKY_BASE = 'https://www.skyscanner.co.in/transport/flights/';
+
+  var FUEL_CITIES = {
+    Bhubaneswar: [20.2961, 85.8245],
+    Delhi: [28.6139, 77.2090],
+    Mumbai: [19.0760, 72.8777],
+    Kolkata: [22.5726, 88.3639]
+  };
+  var WEEK_MASK = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  var JS_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var BUFFERS = { train: 30, road: 0, flight: 120 };
+
+  var ICONS = {
+    swap: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h12m0 0-3-3m3 3-3 3M16 13H4m0 0 3 3m-3-3 3-3"></path></svg>',
+    train: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="10" height="12" rx="2.5"></rect><path d="M5 9.5h10M7.5 14.5 6 17.5m6.5-3 1.5 3M8 12h.01M12 12h.01"></path></svg>',
+    road: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16h14M4.5 16V9.5l2.2-4.2A1.6 1.6 0 0 1 8.1 4.5h3.8a1.6 1.6 0 0 1 1.4.8l2.2 4.2V16"></path><path d="M4.5 10h11M6.5 13h.01M13.5 13h.01"></path></svg>',
+    flight: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5 12.4 8l5.6 1.4-1 1.9-5.3-.5-2.1 4.4 1.6 1.6-.9 1-2.4-1.2-2.4 1.2-.9-1 1.6-1.6-2.1-4.4-5.3.5-1-1.9L6.6 8Z"></path></svg>',
+    arrow: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10h13m0 0-4.5-4.5M16.5 10 12 14.5"></path></svg>',
+    go: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h11m0 0-4-4m4 4-4 4"></path></svg>',
+    ext: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"></path></svg>',
+    swap_small: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h10M3 10h10"></path></svg>'
+  };
+
+  /* ---------- small helpers ---------- */
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = text;
+    return n;
+  }
+  function clear(n) { while (n && n.firstChild) n.removeChild(n.firstChild); }
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+  function isoToday() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function fmtDur(min) {
+    min = Math.max(0, Math.round(Number(min) || 0));
+    var h = Math.floor(min / 60), m = min % 60;
+    if (h && m) return h + 'h ' + pad2(m) + 'm';
+    if (h) return h + 'h';
+    return m + 'm';
+  }
+  function parseDur(s) {
+    var p = String(s || '0').split('.');
+    return (parseInt(p[0], 10) || 0) * 60 + (parseInt(p[1], 10) || 0);
+  }
+  function fmtTime(s) { return String(s || '').replace('.', ':'); }
+  function money(n) { return '\u20B9' + Math.round(Number(n) || 0).toLocaleString('en-IN'); }
+  function fmtDateLong(iso) {
+    var d = new Date(iso + 'T12:00:00');
+    if (isNaN(d.getTime())) return iso;
+    try { return d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }); }
+    catch (e) { return iso; }
+  }
+  function fmtDateShort(iso) {
+    var d = new Date(iso + 'T12:00:00');
+    if (isNaN(d.getTime())) return iso;
+    try { return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); }
+    catch (e) { return iso; }
+  }
+  function haversine(a, b) {
+    var R = 6371, r = Math.PI / 180;
+    var dLat = (b[0] - a[0]) * r, dLon = (b[1] - a[1]) * r;
+    var x = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 2 * R * Math.asin(Math.sqrt(x));
+  }
+  function dayIndexForDate(iso) { return (new Date(iso + 'T12:00:00').getDay() + 6) % 7; }
+  function runsOn(mask, iso) { return String(mask || '').charAt(dayIndexForDate(iso)) === '1'; }
+  function nextRunDay(mask, iso) {
+    var m = String(mask || '');
+    for (var add = 0; add < 7; add++) {
+      var d = new Date(iso + 'T12:00:00');
+      d.setDate(d.getDate() + add);
+      var idx = (d.getDay() + 6) % 7;
+      if (m.charAt(idx) === '1') return { add: add, name: JS_DAYS[d.getDay()] };
+    }
+    return null;
+  }
+  function daysLabel(mask) {
+    var m = String(mask || '');
+    if (m === '1111111') return 'Runs daily';
+    var on = [];
+    for (var i = 0; i < 7; i++) if (m.charAt(i) === '1') on.push(WEEK_MASK[i]);
+    if (!on.length) return 'Running days not listed';
+    return 'Runs ' + on.join(', ');
+  }
+  function costsKnown(c) { return !!(c && c.cost && c.cost.known); }
+  function cmpTime(a, b) {
+    if (a.totalTime !== b.totalTime) return a.totalTime - b.totalTime;
+    var ca = costsKnown(a) ? a.cost.perPerson : Infinity, cb = costsKnown(b) ? b.cost.perPerson : Infinity;
+    if (ca !== cb) return ca - cb;
+    return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+  }
+  function skyscannerUrl(from, to, dateISO, travellers) {
+    if (!from || !to || !from.iata || !to.iata || !dateISO) return '';
+    var d = String(dateISO).replace(/-/g, '').slice(2);
+    if (d.length !== 6) return '';
+    return SKY_BASE + String(from.iata).toLowerCase() + '/' + String(to.iata).toLowerCase() + '/' + d +
+      '/?adultsv2=' + encodeURIComponent(travellers) + '&cabinclass=economy&childrenv2=&ref=home&rtn=0&outboundaltsenabled=false&inboundaltsenabled=false';
+  }
+
+  /* ---------- ranking (pure) ---------- */
+  function rankCandidates(cands) {
+    var list = cands || [];
+    var byTime = list.slice().sort(cmpTime);
+    var fastest = byTime.length ? byTime[0].id : null;
+    var byCost = list.filter(costsKnown).slice().sort(function (a, b) {
+      if (a.cost.perPerson !== b.cost.perPerson) return a.cost.perPerson - b.cost.perPerson;
+      return cmpTime(a, b);
+    });
+    var eco = byCost.length ? byCost[0].id : null;
+    var balanced = null;
+    if (byCost.length) {
+      var ts = byCost.map(function (c) { return c.totalTime; });
+      var cs = byCost.map(function (c) { return c.cost.perPerson; });
+      var minT = Math.min.apply(null, ts), maxT = Math.max.apply(null, ts);
+      var minC = Math.min.apply(null, cs), maxC = Math.max.apply(null, cs);
+      var scored = byCost.map(function (c) {
+        var nt = maxT === minT ? 0 : (c.totalTime - minT) / (maxT - minT);
+        var nc = maxC === minC ? 0 : (c.cost.perPerson - minC) / (maxC - minC);
+        return { c: c, s: 0.5 * nt + 0.5 * nc };
+      }).sort(function (a, b) {
+        if (a.s !== b.s) return a.s - b.s;
+        var t = cmpTime(a.c, b.c);
+        return t;
+      });
+      balanced = scored[0].c.id;
+    }
+    var badges = {};
+    function add(id, badge) {
+      if (!id) return;
+      if (!badges[id]) badges[id] = [];
+      badges[id].push(badge);
+    }
+    add(fastest, { key: 'fast', label: 'Fastest' });
+    add(eco, { key: 'eco', label: 'Most economical' });
+    add(balanced, { key: 'bal', label: 'Balanced' });
+    var order = [];
+    [fastest, eco, balanced].forEach(function (id) { if (id && order.indexOf(id) < 0) order.push(id); });
+    while (order.length < 3) {
+      var rest = list.filter(function (c) { return order.indexOf(c.id) < 0; }).sort(cmpTime);
+      if (!rest.length) break;
+      if (!badges[rest[0].id]) badges[rest[0].id] = [];
+      if (!badges[rest[0].id].some(function (b) { return b.key === 'runner'; })) {
+        badges[rest[0].id].push({ key: 'runner', label: 'Runner-up' });
+      }
+      order.push(rest[0].id);
+    }
+    return {
+      fastest: fastest, eco: eco, balanced: balanced,
+      badges: badges,
+      cards: order.slice(0, 3)
+    };
+  }
+
+  function buildRoadCandidate(roadRes, search, fuel) {
+    if (!roadRes || !roadRes.ok) return null;
+    var travellers = Math.max(1, parseInt(search.travellers, 10) || 1);
+    var fuelPrice = Number(fuel.fuel) > 0 ? Number(fuel.fuel) : 0;
+    var mileage = Number(fuel.mileage) > 0 ? Number(fuel.mileage) : 0;
+    var known = fuelPrice > 0 && mileage > 0;
+    var litres = known ? roadRes.km / mileage : 0;
+    var total = known ? litres * fuelPrice : 0;
+    var perPerson = known ? total / travellers : 0;
+    return {
+      id: 'road:1', kind: 'road', mode: 'Road', modeIcon: 'road', short: 'road',
+      totalTime: roadRes.minutes + BUFFERS.road,
+      driveMin: roadRes.minutes,
+      km: roadRes.km,
+      cost: {
+        known: known,
+        total: total,
+        perPerson: perPerson,
+        litres: litres,
+        fuelPrice: fuelPrice,
+        mileage: mileage,
+        travellers: travellers
+      },
+      road: roadRes,
+      source: roadRes.source
+    };
+  }
+
+  function trainCandidates(trains, faresMap, dateISO, board, alight, source) {
+    var valid = (trains || []).filter(function (t) { return t && t.n && t.dur; });
+    if (!valid.length) return { candidates: [], note: 'no-direct', fastestInfo: null };
+    var onDate = valid.filter(function (t) { return runsOn(t.days, dateISO); });
+    var note = '';
+    var pool = onDate.length ? onDate : valid;
+    if (!onDate.length) {
+      var soon = valid.slice().sort(function (a, b) { return parseDur(a.dur) - parseDur(b.dur); })[0];
+      var nr = nextRunDay(soon.days, dateISO);
+      note = 'No direct train runs on ' + JS_DAYS[new Date(dateISO + 'T12:00:00').getDay()] +
+        (nr ? '; next running train ' + soon.n + ' runs on ' + nr.name : '') + '.';
+    }
+    function mk(t, role) {
+      var n = String(t.n);
+      var fare = faresMap ? faresMap[n] : null;
+      var durMin = parseDur(t.dur);
+      var known = !!(fare && fare.minFare > 0);
+      return {
+        id: 'train:' + n + ':' + role, kind: 'train', mode: 'Train', modeIcon: 'train',
+        short: 'train ' + n,
+        totalTime: durMin + BUFFERS.train,
+        durMin: durMin,
+        cost: known ? {
+          known: true, perPerson: fare.minFare, minFare: fare.minFare,
+          classCode: fare.minClass, classLabel: fare.minLabel, classes: fare.classes || []
+        } : { known: false },
+        train: {
+          n: n, name: t.name || ('Train ' + n), dep: t.dep, arr: t.arr, dur: t.dur,
+          days: t.days, fromCode: t.fromCode, toCode: t.toCode
+        },
+        board: board, alight: alight,
+        fareSource: source || null,
+        fareKnown: known,
+        dr: null
+      };
+    }
+    var sorted = pool.slice().sort(function (a, b) {
+      var d = parseDur(a.dur) - parseDur(b.dur);
+      if (d) return d;
+      return String(a.n).localeCompare(String(b.n));
+    });
+    var fastT = sorted[0];
+    var fast = mk(fastT, 'fast');
+    // fastest train that has no fare still competes for Fastest; note its missing fare honestly
+    // cheapest = lowest known fare across pool (fall back to all valid if date pool has no fares)
+    function cheapestFrom(arr) {
+      var bestT = null, bestF = null;
+      arr.forEach(function (t) {
+        var f = faresMap ? faresMap[String(t.n)] : null;
+        if (!f || !(f.minFare > 0)) return;
+        if (!bestF || f.minFare < bestF.minFare || (f.minFare === bestF.minFare && parseDur(t.dur) < parseDur(bestT.dur))) {
+          bestT = t; bestF = f;
+        }
+      });
+      return bestT;
+    }
+    var cheapT = cheapestFrom(pool) || cheapestFrom(valid);
+    var cheapest = null;
+    if (cheapT) {
+      var cheapN = String(cheapT.n);
+      var fastFare = faresMap ? faresMap[String(fastT.n)] : null;
+      var isSameAsFast = cheapN === String(fastT.n);
+      if (!isSameAsFast) {
+        cheapest = mk(cheapT, 'cheap');
+      } else if (!fastFare) {
+        // shouldn't happen: cheapestFrom only returns trains with fares
+      }
+    }
+    var cands = [fast];
+    if (cheapest) cands.push(cheapest);
+    return { candidates: cands, note: note, fastestInfo: fast, cheapestInfo: cheapest };
+  }
+
+  /* ---------- Node self-check hook (pure helpers only) ---------- */
+  if (typeof document === 'undefined') {
+    globalThis.ShFindRoutes = {
+      rankCandidates: rankCandidates, parseDur: parseDur, fmtDur: fmtDur, runsOn: runsOn,
+      nextRunDay: nextRunDay, skyscannerUrl: skyscannerUrl, stationPairs: stationPairs,
+      trainCandidates: trainCandidates, buildRoadCandidate: buildRoadCandidate, arcPoints: arcPoints,
+      daysLabel: daysLabel, money: money
+    };
+    return;
+  }
+
+  /* ---------- DOM references / state ---------- */
+  var doc = document;
+  var section = doc.getElementById('find-routes');
+  if (!section) return;
+  var form = $('#frForm', section);
+  var fromInput = $('#frFrom', section);
+  var toInput = $('#frTo', section);
+  var fromList = $('#frFromList', section);
+  var toList = $('#frToList', section);
+  var swapBtn = $('#frSwap', section);
+  var dateInput = $('#frDate', section);
+  var travellersSel = $('#frTravellers', section);
+  var fuelInput = $('#frFuel', section);
+  var mileageInput = $('#frMileage', section);
+  var fuelHint = $('#frFuelHint', section);
+  var statusEl = $('#frStatus', section);
+  var errorEl = $('#frError', section);
+  var errMsgEl = $('#frErrorMsg', section);
+  var retryBtn = $('#frRetry', section);
+  var goBtn = $('#frGo', section);
+  var resultsEl = $('#frResults', section);
+  var resFromEl = $('#frResFrom', section);
+  var resToEl = $('#frResTo', section);
+  var resMetaEl = $('#frResMeta', section);
+  var resTitle = $('#frResTitle', section);
+  var cardsEl = $('#frCards', section);
+  var allModesEl = $('#frAllModes', section);
+  var emptyEl = $('#frEmpty', section);
+  var planEl = $('#frPlan', section);
+  var planModeEl = $('#frPlanMode', section);
+  var planMapTagEl = $('#frPlanMapTag', section);
+  var planTitleEl = $('#frPlanTitle', section);
+  var planSubEl = $('#frPlanSub', section);
+  var timelineEl = $('#frTimeline', section);
+  var beforeEl = $('#frBefore', section);
+  var mapWrap = $('#frMapWrap', section);
+  var mapEl = $('#frMap', section);
+  var mapFallback = $('#frMapFallback', section);
+
+  var state = {
+    places: null, placesPromise: null,
+    prices: null, pricesPromise: null, fuelTouched: false,
+    from: null, to: null,
+    search: null, searchToken: 0,
+    roadData: null, modelInfo: null,
+    candidates: [], rank: null, selectedId: null,
+    map: null, mapLayer: null, leafletPromise: null,
+    planToken: 0
+  };
+  var memo = {};
+
+  /* ---------- comboboxes ---------- */
+  function loadPlaces() {
+    if (state.places) return Promise.resolve(state.places);
+    if (state.placesPromise) return state.placesPromise;
+    state.placesPromise = fetch(PLACES_URL, { headers: { Accept: 'application/json' } })
+      .then(function (r) { if (!r.ok) throw new Error('places'); return r.json(); })
+      .then(function (d) { state.places = (d && d.places) || []; return state.places; })
+      .catch(function () { state.placesPromise = null; state.places = []; return []; });
+    return state.placesPromise;
+  }
+  function scorePlace(p, q) {
+    if (!q) return 0;
+    var label = p.label.toLowerCase(), region = (p.region || '').toLowerCase();
+    var code = (p.code || '').toLowerCase(), iata = (p.iata || '').toLowerCase();
+    if (code && q === code) return 140;
+    if (iata && q === iata) return 130;
+    if (label === q) return 120;
+    if (label.indexOf(q) === 0) return 100;
+    if (region.indexOf(q) === 0) return 60;
+    if (label.indexOf(' ' + q) >= 0) return 70;
+    if (label.indexOf(q) >= 0) return 50;
+    if (region.indexOf(q) >= 0) return 30;
+    return 0;
+  }
+  function filterPlaces(query) {
+    var q = String(query || '').trim().toLowerCase();
+    var list = state.places || [];
+    if (!list.length) return [];
+    if (!q) {
+      return list.slice().sort(function (a, b) {
+        var sa = (b.pop || 0) + (a.kind === 'city' ? 500000 : 0);
+        var sb = (a.pop || 0) + (b.kind === 'city' ? 500000 : 0);
+        return sb - sa;
+      }).slice(0, 8);
+    }
+    var scored = [];
+    for (var i = 0; i < list.length; i++) {
+      var s = scorePlace(list[i], q);
+      if (s > 0) scored.push({ p: list[i], s: s });
+    }
+    scored.sort(function (a, b) {
+      if (b.s !== a.s) return b.s - a.s;
+      var pa = (a.p.pop || 0) + (a.p.kind === 'city' && a.p.stationCodes && a.p.stationCodes.length ? 250000 : 0);
+      var pb = (b.p.pop || 0) + (b.p.kind === 'city' && b.p.stationCodes && b.p.stationCodes.length ? 250000 : 0);
+      if (pb !== pa) return pb - pa;
+      return a.p.label.localeCompare(b.p.label);
+    });
+    return scored.slice(0, 8).map(function (x) { return x.p; });
+  }
+  var combo = {};
+  function displayPlace(p) {
+    if (!p) return '';
+    if (p.kind === 'station' && p.code) return p.label + ' (' + p.code + ')';
+    return p.label;
+  }
+  function closeCombo(which) {
+    var c = combo[which]; if (!c) return;
+    c.list.hidden = true;
+    c.input.setAttribute('aria-expanded', 'false');
+    c.input.removeAttribute('aria-activedescendant');
+    c.active = -1;
+  }
+  function selectPlace(which, place) {
+    var c = combo[which]; if (!c) return;
+    if (which === 'from') state.from = place; else state.to = place;
+    c.input.value = displayPlace(place);
+    c.input.removeAttribute('aria-invalid');
+    closeCombo(which);
+    if (which === 'from') {
+      if (!state.fuelTouched) applyPriceForOrigin();
+    }
+  }
+  function paintCombo(which, items) {
+    var c = combo[which]; if (!c) return;
+    c.items = items;
+    clear(c.list);
+    c.active = -1;
+    c.input.removeAttribute('aria-activedescendant');
+    if (!items.length) {
+      if (state.places && state.places.length) {
+        var none = el('li', 'shfr-opt shfr-opt-none', 'No matching place');
+        none.setAttribute('role', 'option');
+        none.setAttribute('aria-disabled', 'true');
+        c.list.appendChild(none);
+        c.list.hidden = false;
+        c.input.setAttribute('aria-expanded', 'true');
+      } else {
+        c.list.hidden = true;
+        c.input.setAttribute('aria-expanded', 'false');
+      }
+      return;
+    }
+    items.forEach(function (p, i) {
+      var li = el('li', 'shfr-opt');
+      li.id = c.list.id + '-opt-' + i;
+      li.setAttribute('role', 'option');
+      li.setAttribute('aria-selected', 'false');
+      li.dataset.idx = String(i);
+      var main = el('span', 'shfr-opt-main');
+      main.appendChild(el('span', 'shfr-opt-label', displayPlace(p)));
+      var metaBits = [];
+      if (p.region) metaBits.push(p.region);
+      if (p.kind === 'city') metaBits.push((p.stationCodes && p.stationCodes.length) ? 'Rail: ' + p.stationCodes.slice(0, 2).join(', ') : 'City');
+      else metaBits.push('Station');
+      if (p.iata) metaBits.push('Airport ' + p.iata);
+      main.appendChild(el('span', 'shfr-opt-meta', metaBits.join(' \u00B7 ')));
+      li.appendChild(main);
+      li.appendChild(el('span', 'shfr-opt-kind', p.kind === 'station' ? 'Station' : (p.iata ? 'City + airport' : 'City')));
+      li.addEventListener('mousedown', function (ev) { ev.preventDefault(); selectPlace(which, p); });
+      c.list.appendChild(li);
+    });
+    c.list.hidden = false;
+    c.input.setAttribute('aria-expanded', 'true');
+  }
+  function setActive(which, idx) {
+    var c = combo[which]; if (!c || !c.items || !c.items.length) return;
+    var opts = c.list.querySelectorAll('.shfr-opt[role="option"]');
+    if (!opts.length) return;
+    if (idx < 0) idx = opts.length - 1;
+    if (idx >= opts.length) idx = 0;
+    for (var i = 0; i < opts.length; i++) opts[i].setAttribute('aria-selected', i === idx ? 'true' : 'false');
+    c.active = idx;
+    c.input.setAttribute('aria-activedescendant', opts[idx].id);
+    if (opts[idx].scrollIntoView) opts[idx].scrollIntoView({ block: 'nearest' });
+  }
+  function refreshCombo(which) {
+    var c = combo[which]; if (!c) return;
+    paintCombo(which, filterPlaces(c.input.value));
+  }
+  function initCombo(which) {
+    var input = which === 'from' ? fromInput : toInput;
+    var list = which === 'from' ? fromList : toList;
+    if (!input || !list) return;
+    var c = combo[which] = { input: input, list: list, items: [], active: -1 };
+    function open() {
+      loadPlaces().then(function () { refreshCombo(which); });
+    }
+    input.addEventListener('focus', open);
+    input.addEventListener('click', open);
+    input.addEventListener('input', function () {
+      if (which === 'from') state.from = null; else state.to = null;
+      open();
+    });
+    input.addEventListener('keydown', function (ev) {
+      var openNow = !list.hidden;
+      if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+        ev.preventDefault();
+        if (!openNow) { open(); return; }
+        setActive(which, ev.key === 'ArrowDown' ? c.active + 1 : c.active - 1);
+      } else if (ev.key === 'Enter') {
+        if (openNow && c.active >= 0 && c.items[c.active]) {
+          ev.preventDefault();
+          selectPlace(which, c.items[c.active]);
+        }
+      } else if (ev.key === 'Escape') {
+        if (openNow) { ev.preventDefault(); closeCombo(which); }
+      } else if (ev.key === 'Tab') {
+        closeCombo(which);
+      }
+    });
+    input.addEventListener('blur', function () { setTimeout(function () { closeCombo(which); }, 120); });
+  }
+  initCombo('from');
+  initCombo('to');
+
+  /* ---------- fuel price defaults ---------- */
+  function readFuel() {
+    var f = parseFloat(fuelInput && fuelInput.value);
+    var m = parseFloat(mileageInput && mileageInput.value);
+    return { fuel: isFinite(f) && f > 0 ? f : 0, mileage: isFinite(m) && m > 0 ? m : 0 };
+  }
+  function nearestFuelCity(place) {
+    var coord = place && typeof place.lat === 'number' ? [place.lat, place.lon] : FUEL_CITIES.Delhi;
+    var best = null, bd = Infinity;
+    Object.keys(FUEL_CITIES).forEach(function (city) {
+      var d = haversine(coord, FUEL_CITIES[city]);
+      if (d < bd) { bd = d; best = city; }
+    });
+    return best || 'Delhi';
+  }
+  function loadPrices() {
+    if (state.prices || state.pricesPromise) return state.pricesPromise || Promise.resolve(state.prices);
+    state.pricesPromise = fetch(PRICES_URL, { headers: { Accept: 'application/json' } })
+      .then(function (r) { if (!r.ok) throw new Error('prices'); return r.json(); })
+      .then(function (d) {
+        if (!d || !d.data) throw new Error('prices');
+        state.prices = d;
+        if (!state.fuelTouched) applyPriceForOrigin();
+        return d;
+      })
+      .catch(function () {
+        state.pricesPromise = null;
+        if (fuelHint) fuelHint.textContent = 'Fuel price unavailable - enter today\u2019s local price to include road cost.';
+        return null;
+      });
+    return state.pricesPromise;
+  }
+  function applyPriceForOrigin() {
+    if (!fuelInput) return;
+    if (state.fuelTouched) return;
+    if (!state.prices || !state.prices.data) {
+      fuelHint.textContent = 'Fuel price unavailable - enter today\u2019s local price to include road cost.';
+      return;
+    }
+    var city = nearestFuelCity(state.from);
+    var row = state.prices.data[city] || state.prices.data.Delhi;
+    if (!row || !(row.petrol > 0)) return;
+    fuelInput.value = String(row.petrol);
+    var day = state.prices.day || String(state.prices.updated_at || '').slice(0, 10);
+    fuelHint.textContent = city + ' petrol ' + money(row.petrol) + '/L on ' + fmtDateShort(day) +
+      ' (goodreturns.in via SaralHelp' + (state.from ? '; nearest covered city' : '; default') + '). Editable.';
+  }
+
+  /* ---------- fetch helpers ---------- */
+  function memoJSON(key, url) {
+    if (Object.prototype.hasOwnProperty.call(memo, key)) return Promise.resolve(memo[key]);
+    return fetch(url, { headers: { Accept: 'application/json' } })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (d) { memo[key] = d; return d; });
+  }
+  function stationPairs(from, to) {
+    var a = (from && from.stationCodes) || [], b = (to && to.stationCodes) || [];
+    if (!a.length || !b.length) return [];
+    var combos = [[0, 0], [0, 1], [1, 0], [0, 2], [2, 0]];
+    var seen = {}, out = [];
+    combos.forEach(function (c) {
+      if (c[0] < a.length && c[1] < b.length) {
+        var k = a[c[0]] + ':' + b[c[1]];
+        if (!seen[k]) { seen[k] = 1; out.push([a[c[0]], b[c[1]]]); }
+      }
+    });
+    return out.slice(0, 5);
+  }
+  function railLookup(from, to) {
+    var pairs = stationPairs(from, to);
+    if (!pairs.length) return Promise.resolve({ ok: true, trains: [], none: 'no-station', pair: null, meta: null });
+    var lastErr = null;
+    function tryNext(i) {
+      if (i >= pairs.length) {
+        if (lastErr) return { ok: false, error: lastErr, trains: [], pair: null, meta: null };
+        return { ok: true, trains: [], none: 'no-direct', pair: pairs[0], meta: null };
+      }
+      var p = pairs[i];
+      return memoJSON('between:' + p[0] + ':' + p[1], RAIL_BETWEEN + '?from=' + encodeURIComponent(p[0]) + '&to=' + encodeURIComponent(p[1]))
+        .then(function (d) {
+          if (d && d.ok && Array.isArray(d.trains)) {
+            if (d.trains.length) {
+              return { ok: true, trains: d.trains, none: '', pair: p, meta: { from: d.from, to: d.to, count: d.count } };
+            }
+            lastErr = null;
+            return tryNext(i + 1);
+          }
+          lastErr = (d && d.error) || 'source-failed';
+          return tryNext(i + 1);
+        })
+        .catch(function () { lastErr = 'network'; return tryNext(i + 1); });
+    }
+    return Promise.resolve(tryNext(0));
+  }
+  function fareLookup(pair) {
+    if (!pair) return Promise.resolve({ ok: false, map: {}, source: null });
+    return memoJSON('fare:' + pair[0] + ':' + pair[1], FARE_URL + '?from=' + encodeURIComponent(pair[0]) + '&to=' + encodeURIComponent(pair[1]))
+      .then(function (d) {
+        if (!d || !d.ok || !Array.isArray(d.trains)) return { ok: false, map: {}, source: d && d.source ? d.source : null };
+        var map = {};
+        d.trains.forEach(function (t) { if (t && t.n) map[String(t.n)] = t; });
+        return { ok: true, map: map, source: d.source || null };
+      })
+      .catch(function () { return { ok: false, map: {}, source: null }; });
+  }
+  function roadLookup(search) {
+    var qs = 'fl=' + encodeURIComponent(search.from.lat) + '&fo=' + encodeURIComponent(search.from.lon) +
+      '&tl=' + encodeURIComponent(search.to.lat) + '&to=' + encodeURIComponent(search.to.lon);
+    var key = 'road:' + [search.from.lat, search.from.lon, search.to.lat, search.to.lon].map(function (n) { return Number(n).toFixed(3); }).join(',');
+    return memoJSON(key, ROAD_URL + '?' + qs).catch(function () { return { ok: false, error: 'network' }; });
+  }
+
+  /* ---------- rendering ---------- */
+  function setStatus(text) { if (statusEl) statusEl.textContent = text || ''; }
+  function setBusy(busy) {
+    if (goBtn) {
+      goBtn.disabled = !!busy;
+      goBtn.classList.toggle('is-busy', !!busy);
+      var lbl = goBtn.querySelector('.shfr-submit-lbl');
+      if (lbl) lbl.textContent = busy ? 'Finding routes\u2026' : 'Find routes';
+    }
+    section.setAttribute('aria-busy', busy ? 'true' : 'false');
+  }
+  function showError(msg) {
+    if (!errorEl) return;
+    errorEl.hidden = false;
+    if (errMsgEl) errMsgEl.textContent = msg;
+    if (resultsEl) resultsEl.hidden = true;
+  }
+  function hideError() { if (errorEl) errorEl.hidden = true; }
+
+  function iconSpan(name) {
+    var s = el('span', 'shfr-ico');
+    s.innerHTML = ICONS[name] || ICONS.arrow;
+    return s;
+  }
+  function badgeClass(b) {
+    return b.key === 'fast' ? 'is-fast' : b.key === 'eco' ? 'is-eco' : b.key === 'bal' ? 'is-bal' : 'is-runner';
+  }
+  function reasonFor(c, badges, cands) {
+    var has = function (k) { return badges.some(function (b) { return b.key === k; }); };
+    var parts = [];
+    if (has('fast')) {
+      var others = cands.filter(function (x) { return x.id !== c.id; }).sort(cmpTime);
+      if (others.length && others[0].totalTime > c.totalTime) parts.push('Quickest by ' + fmtDur(others[0].totalTime - c.totalTime) + ' over ' + others[0].short);
+      else parts.push('Quickest option found');
+    }
+    if (has('eco')) {
+      var oc = cands.filter(function (x) { return x.id !== c.id && costsKnown(x); }).sort(function (a, b) { return a.cost.perPerson - b.cost.perPerson; });
+      if (oc.length && oc[0].cost.perPerson > c.cost.perPerson) parts.push('Cheapest by ' + money(oc[0].cost.perPerson - c.cost.perPerson) + ' per person');
+      else parts.push('Lowest known cost');
+    }
+    if (has('bal')) parts.push('Best mix of time and cost');
+    if (!parts.length) parts.push('Next best option by time');
+    return parts.join(' \u00B7 ');
+  }
+  function cardTitle(c) {
+    if (c.kind === 'train') return c.train.n + ' ' + c.train.name;
+    if (c.kind === 'road') return c.km.toLocaleString('en-IN') + ' km drive';
+    return c.mode;
+  }
+  function costMain(c) {
+    if (c.kind === 'road') {
+      return c.cost.known ? money(c.cost.perPerson) : 'Fuel cost not set';
+    }
+    return c.cost.known ? money(c.cost.perPerson) : 'See IRCTC';
+  }
+  function costSub(c) {
+    if (c.kind === 'road') {
+      if (!c.cost.known) return 'Enter fuel price and mileage above';
+      return money(c.cost.total) + ' fuel total \u00B7 tolls excluded';
+    }
+    if (c.cost.known) return 'per person \u00B7 ' + c.cost.classLabel + ' (' + c.cost.classCode + ')';
+    return 'per person \u00B7 fare not returned';
+  }
+  function timeSub(c) {
+    if (c.kind === 'train') return 'train ' + fmtDur(c.durMin) + ' + 30m station buffer';
+    if (c.kind === 'road') return 'drive ' + fmtDur(c.driveMin) + ' \u00B7 no buffer';
+    return '';
+  }
+  function renderCards() {
+    if (!cardsEl) return;
+    clear(cardsEl);
+    var cards = (state.rank && state.rank.cards) || [];
+    if (!cards.length) return;
+    cards.forEach(function (card) {
+      var c = state.candidates.find(function (x) { return x.id === card.id; });
+      if (!c) return;
+      var btn = el('button', 'shfr-card shfr-card--' + c.kind);
+      btn.type = 'button';
+      btn.dataset.cand = c.id;
+      btn.setAttribute('aria-pressed', c.id === state.selectedId ? 'true' : 'false');
+      var top = el('span', 'shfr-card-top');
+      var badges = el('span', 'shfr-badges');
+      card.badges.forEach(function (b) { badges.appendChild(el('span', 'shfr-badge ' + badgeClass(b), b.label)); });
+      top.appendChild(badges);
+      top.appendChild(el('span', 'shfr-card-sel', 'Showing'));
+      btn.appendChild(top);
+      var mode = el('span', 'shfr-card-mode');
+      mode.appendChild(iconSpan(c.modeIcon));
+      mode.appendChild(el('span', 'shfr-card-mode-name', c.mode));
+      mode.appendChild(el('span', 'shfr-card-mode-detail', cardTitle(c)));
+      btn.appendChild(mode);
+      var time = el('span', 'shfr-card-time', fmtDur(c.totalTime));
+      time.appendChild(el('span', 'shfr-card-time-sub', timeSub(c)));
+      btn.appendChild(time);
+      var cost = el('span', 'shfr-card-cost', costMain(c));
+      cost.appendChild(el('span', 'shfr-card-cost-sub', costSub(c)));
+      btn.appendChild(cost);
+      btn.appendChild(el('span', 'shfr-card-reason', reasonFor(c, card.badges, state.candidates)));
+      btn.addEventListener('click', function () { selectCandidate(c.id, true); });
+      cardsEl.appendChild(btn);
+    });
+  }
+  function selectCandidate(id, announce) {
+    if (!state.candidates.some(function (c) { return c.id === id; })) return;
+    state.selectedId = id;
+    if (cardsEl) {
+      Array.prototype.forEach.call(cardsEl.querySelectorAll('.shfr-card'), function (b) {
+        b.setAttribute('aria-pressed', b.dataset.cand === id ? 'true' : 'false');
+      });
+    }
+    var c = state.candidates.find(function (x) { return x.id === id; });
+    if (c) renderPlan(c);
+    if (announce) {
+      var badges = (state.rank && state.rank.badges[id] || []).map(function (b) { return b.label; }).join(', ');
+      setStatus('Showing ' + (badges || 'selected') + ' plan: ' + c.mode + ', ' + fmtDur(c.totalTime) + ', ' + costMain(c) + ' ' + costSub(c) + '.');
+    }
+  }
+
+  function modeTile(kind, icon, title, sub, extra) {
+    var tile = el('div', 'shfr-mode shfr-mode--' + kind);
+    var ic = el('span', 'shfr-mode-ico');
+    ic.innerHTML = ICONS[icon] || '';
+    tile.appendChild(ic);
+    var body = el('div', 'shfr-mode-body');
+    body.appendChild(el('p', 'shfr-mode-name', title));
+    if (sub) body.appendChild(el('p', 'shfr-mode-sub', sub));
+    if (extra) body.appendChild(extra);
+    tile.appendChild(body);
+    return tile;
+  }
+  function extLink(href, label) {
+    var a = el('a', 'shfr-link');
+    a.href = href;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.appendChild(doc.createTextNode(label));
+    var ic = el('span', 'shfr-ico shfr-ico-ext');
+    ic.innerHTML = ICONS.ext;
+    a.appendChild(ic);
+    return a;
+  }
+  function renderAllModes() {
+    if (!allModesEl) return;
+    clear(allModesEl);
+    allModesEl.appendChild(el('h4', 'shfr-all-head', 'All modes'));
+    var grid = el('div', 'shfr-all-grid');
+    var info = state.modelInfo || {};
+    var search = state.search || {};
+    var srcChecked = info.checked || '';
+
+    /* Train */
+    var trainCands = state.candidates.filter(function (c) { return c.kind === 'train'; });
+    var fastInfo = info.fastestInfo || null;
+    if (trainCands.length && fastInfo) {
+      var tr = fastInfo.train;
+      var boardCode = (fastInfo.board && fastInfo.board.code) || tr.fromCode || '';
+      var alightCode = (fastInfo.alight && fastInfo.alight.code) || tr.toCode || '';
+      var sub = fmtDur(fastInfo.durMin) + ' \u00B7 dep ' + fmtTime(tr.dep) + ' ' + boardCode + ' \u2192 arr ' + fmtTime(tr.arr) + ' ' + alightCode + ' \u00B7 ' + daysLabel(tr.days);
+      var fares = info.fareMap || {};
+      var fareBits = trainCands.map(function (c) {
+        return c.cost.known ? money(c.cost.perPerson) + ' (' + c.cost.classCode + ')' : null;
+      }).filter(Boolean);
+      if (fareBits.length) sub += ' \u00B7 from ' + fareBits.join(' / ') + ' per person';
+      else sub += ' \u00B7 fare not returned, check IRCTC';
+      if (info.trainNote) sub += ' \u00B7 ' + info.trainNote;
+      var extraT = null;
+      if (info.fareSource && info.fareSource.checked) extraT = el('p', 'shfr-mode-note', 'Source: ' + info.fareSource.name + ', checked ' + info.fareSource.checked + '.');
+      grid.appendChild(modeTile('train', 'train', 'Train \u00B7 ' + tr.n + ' ' + tr.name, sub, extraT));
+    } else if (info.railOk === false) {
+      grid.appendChild(modeTile('train', 'train', 'Train', 'Train data unavailable right now.'));
+    } else if (info.railOk) {
+      grid.appendChild(modeTile('train', 'train', 'Train', info.railNone === 'no-station' ? 'No railway station matched one of these places.' : 'No direct train found between these stations.'));
+    }
+
+    /* Road */
+    if (state.roadData) {
+      var rc = state.candidates.find(function (c) { return c.kind === 'road'; });
+      var rsub = state.roadData.km.toLocaleString('en-IN') + ' km \u00B7 ' + fmtDur(state.roadData.minutes) + ' drive';
+      if (rc && rc.cost.known) rsub += ' \u00B7 ' + money(rc.cost.total) + ' fuel total \u00B7 ' + money(rc.cost.perPerson) + ' per person';
+      else rsub += ' \u00B7 enter fuel price and mileage for a fuel estimate';
+      var rex = el('p', 'shfr-mode-note', 'Source: ' + (state.roadData.source ? state.roadData.source.name : 'OSRM') + ', checked ' + ((state.roadData.source && state.roadData.source.checked) || srcChecked) + ' \u00B7 tolls excluded.');
+      grid.appendChild(modeTile('road', 'road', 'Road \u00B7 self-drive', rsub, rex));
+    } else {
+      grid.appendChild(modeTile('road', 'road', 'Road', 'Road route unavailable right now.'));
+    }
+
+    /* Flight - outbound link only */
+    var sky = skyscannerUrl(search.from, search.to, search.date, search.travellers);
+    var flySub;
+    if (sky) {
+      flySub = 'Airports ' + search.from.iata + ' \u2192 ' + search.to.iata + ' (nearest in dataset: ' + search.from.iataKm + ' km / ' + search.to.iataKm + ' km from these places) \u00B7 ' + fmtDateLong(search.date) + ' \u00B7 ' + search.travellers + ' traveller' + (search.travellers > 1 ? 's' : '') + '. Live flight fares and times are not fetched here; compare on Skyscanner in a new tab.';
+      grid.appendChild(modeTile('flight', 'flight', 'Flight \u00B7 compare on Skyscanner', flySub, extLink(sky, 'Search flights on Skyscanner')));
+    } else {
+      var missing = [];
+      if (!search.from || !search.from.iata) missing.push(search.from ? search.from.label : 'origin');
+      if (!search.to || !search.to.iata) missing.push(search.to ? search.to.label : 'destination');
+      grid.appendChild(modeTile('flight', 'flight', 'Flight', 'No airport in the dataset for ' + missing.join(' or ') + ' - no flight link generated.'));
+    }
+    allModesEl.appendChild(grid);
+  }
+
+  /* ---------- plan timeline ---------- */
+  function addStep(ol, n, title, detailParts) {
+    var li = el('li', 'shfr-step');
+    li.appendChild(el('span', 'shfr-step-n', String(n)));
+    var body = el('div', 'shfr-step-body');
+    body.appendChild(el('h5', 'shfr-step-title', title));
+    (detailParts || []).forEach(function (part) {
+      if (part === null || part === undefined || part === '') return;
+      if (typeof part === 'string') body.appendChild(el('p', 'shfr-step-text', part));
+      else body.appendChild(part);
+    });
+    li.appendChild(body);
+    ol.appendChild(li);
+  }
+  function linkLine(prefix, url, label, suffix) {
+    var p = el('p', 'shfr-step-text');
+    if (prefix) p.appendChild(doc.createTextNode(prefix + ' '));
+    p.appendChild(extLink(url, label));
+    if (suffix) p.appendChild(doc.createTextNode(' ' + suffix));
+    return p;
+  }
+  function beforeList(items) {
+    var wrap = el('div', 'shfr-before');
+    wrap.appendChild(el('h5', 'shfr-before-title', 'Before you go'));
+    var ul = el('ul', 'shfr-before-list');
+    items.forEach(function (it) {
+      var li = el('li');
+      if (typeof it === 'string') li.textContent = it;
+      else li.appendChild(it);
+      ul.appendChild(li);
+    });
+    wrap.appendChild(ul);
+    return wrap;
+  }
+  function renderPlan(cand) {
+    if (!cand || !planEl) return;
+    planEl.hidden = false;
+    var token = ++state.planToken;
+    planEl.dataset.kind = cand.kind;
+    planModeEl.textContent = cand.mode === 'Train' ? 'Train plan' : cand.mode === 'Road' ? 'Road plan' : cand.mode + ' plan';
+    planMapTagEl.textContent = cand.kind === 'road' ? 'Live road route \u00B7 OSRM / OpenStreetMap' : 'Schematic arc \u00B7 not the actual track';
+    planTitleEl.textContent = cand.kind === 'train' ? cand.train.n + ' ' + cand.train.name : cardTitle(cand);
+    var search = state.search;
+    planSubEl.textContent = (search ? search.from.label + ' \u2192 ' + search.to.label + ' \u00B7 ' + fmtDateLong(search.date) + ' \u00B7 ' + search.travellers + ' traveller' + (search.travellers > 1 ? 's' : '') : '');
+    clear(timelineEl);
+    clear(beforeEl);
+    var step = 0;
+
+    if (cand.kind === 'road') {
+      var road = state.roadData || cand.road;
+      var c = cand.cost;
+      addStep(timelineEl, ++step, 'Drive ' + road.km.toLocaleString('en-IN') + ' km from ' + search.from.label + ' to ' + search.to.label, [
+        'Driving route: ' + road.km.toLocaleString('en-IN') + ' km, about ' + fmtDur(road.minutes) + ' at the reported OSRM pace. Source: ' + (road.source ? road.source.name : 'OSRM') + ', checked ' + ((road.source && road.source.checked) || '') + '.',
+        'Route time is the live OSRM estimate with no buffer. Actual traffic, stops and breaks will change it.'
+      ]);
+      if (c.known) {
+        addStep(timelineEl, ++step, 'Fuel for the drive', [
+          road.km.toLocaleString('en-IN') + ' km \u00F7 ' + c.mileage + ' km/L = ' + c.litres.toFixed(1) + ' L \u00D7 ' + money(c.fuelPrice) + '/L = ' + money(c.total) + ' total fuel.',
+          'Split across ' + c.travellers + ' traveller' + (c.travellers > 1 ? 's' : '') + ': ' + money(c.perPerson) + ' per person. Fuel price and mileage are editable assumptions above - change them to match your car and city.'
+        ]);
+      } else {
+        addStep(timelineEl, ++step, 'Fuel for the drive', [
+          'Enter a fuel price and mileage above to estimate fuel. Until then the road option is ranked on time only and excluded from cost ranking.'
+        ]);
+      }
+      addStep(timelineEl, ++step, 'Tolls, parking and permits', [
+        'Not included in this estimate. Check official NHAI toll information before you drive.',
+        linkLine('', NHAI_URL, 'NHAI official website')
+      ]);
+      addStep(timelineEl, ++step, 'What to carry', [
+        'Carry your driving licence, vehicle RC, insurance and PUC. Keep a FASTag for national highway toll plazas.'
+      ]);
+      beforeEl.appendChild(beforeList([
+        'This is a self-drive estimate - no booking is needed.',
+        'Fuel price is pre-filled from the nearest covered city in SaralHelp\u2019s price data; edit it if your city differs.',
+        'Tolls, parking, state permits, food and stays are not included.',
+        'Check your route and road conditions before leaving.'
+      ]));
+    } else if (cand.kind === 'train') {
+      var tr = cand.train;
+      var board = cand.board || { name: search.from.label, code: '' };
+      var alight = cand.alight || { name: search.to.label, code: '' };
+      var fsrc = cand.fareSource || {};
+      addStep(timelineEl, ++step, 'Reach ' + (board.name || search.from.label) + (board.code ? ' (' + board.code + ')' : '') + ' 30 minutes before departure', [
+        'Boarding station: ' + (board.name || search.from.label) + (board.code ? ' (' + board.code + ')' : '') + '. A 30-minute station buffer is added to the train time when ranking.'
+      ]);
+      var scheduleText = 'Departs ' + fmtTime(tr.dep) + ' \u2192 arrives ' + fmtTime(tr.arr) + ' \u00B7 ' + fmtDur(cand.durMin) + ' \u00B7 ' + daysLabel(tr.days) + '.';
+      var detailParts = [scheduleText];
+      if (state.modelInfo && state.modelInfo.trainNote) detailParts.push(state.modelInfo.trainNote);
+      detailParts.push('Alight at ' + (alight.name || search.to.label) + (alight.code ? ' (' + alight.code + ')' : '') + '. Source: ' + ((state.modelInfo && state.modelInfo.railSource) || 'Indian Railways (erail.in)') + ', checked ' + ((state.modelInfo && state.modelInfo.checked) || '') + '.');
+      addStep(timelineEl, ++step, 'Take train ' + tr.n + ' ' + tr.name, detailParts);
+      if (cand.cost.known) {
+        var parts = ['Cheapest class on this train: ' + cand.cost.classLabel + ' (' + cand.cost.classCode + ') at ' + money(cand.cost.perPerson) + ' per person.'];
+        if (cand.cost.classes && cand.cost.classes.length > 1) {
+          parts.push('Other classes on this train: ' + cand.cost.classes.slice(1).map(function (cl) { return cl.label + ' (' + cl.code + ') ' + money(cl.fare); }).join(' \u00B7 ') + '.');
+        }
+        if (fsrc.name) parts.push('Fare source: ' + fsrc.name + ', checked ' + (fsrc.checked || '') + '.');
+        parts.push(linkLine('Book on the official Indian Railways channel:', IRCTC_URL, 'IRCTC train search'));
+        addStep(timelineEl, ++step, 'Fare and booking', parts);
+      } else {
+        addStep(timelineEl, ++step, 'Fare and booking', [
+          'A fare for this train was not returned by the data source, so it is excluded from cost ranking. The train still competes on time.',
+          linkLine('Check the fare on the official Indian Railways channel:', IRCTC_URL, 'IRCTC train search')
+        ]);
+      }
+      addStep(timelineEl, ++step, 'After booking', [
+        'Carry an original photo ID accepted by Indian Railways. Check your coach and seat after the chart is prepared, and reach the station at least 30 minutes before departure.'
+      ]);
+      beforeEl.appendChild(beforeList([
+        'Book only through IRCTC, the official Indian Railways booking channel.',
+        'Fares are per person and exclude catering and other optional charges.',
+        'Seat availability changes - check IRCTC before booking.',
+        'Trains were filtered by the running days for ' + fmtDateLong(search.date) + '; verify the departure date and time on IRCTC.'
+      ]));
+    }
+
+    drawMap(cand, token);
+  }
+
+  /* ---------- Leaflet map (lazy) ---------- */
+  function isDark() { return doc.documentElement.getAttribute('data-theme') === 'dark'; }
+  function mapFallbackOn() {
+    if (mapEl) mapEl.hidden = true;
+    if (mapFallback) mapFallback.hidden = false;
+  }
+  function loadLeaflet() {
+    if (window.L && window.L.map) return Promise.resolve(window.L);
+    if (state.leafletPromise) return state.leafletPromise;
+    state.leafletPromise = new Promise(function (resolve, reject) {
+      var link = doc.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = LEAFLET_CSS;
+      doc.head.appendChild(link);
+      var s = doc.createElement('script');
+      s.src = LEAFLET_JS;
+      s.async = true;
+      s.onload = function () { if (window.L && window.L.map) resolve(window.L); else reject(new Error('leaflet')); };
+      s.onerror = function () { state.leafletPromise = null; reject(new Error('leaflet')); };
+      doc.head.appendChild(s);
+    });
+    return state.leafletPromise;
+  }
+  function ensureMap() {
+    if (state.map) return Promise.resolve(state.map);
+    return loadLeaflet().then(function (L) {
+      if (state.map) return state.map;
+      var map = L.map(mapEl, { zoomControl: true, attributionControl: true, scrollWheelZoom: false, boxZoom: false });
+      map.setView([22, 79], 4);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      }).addTo(map);
+      state.map = map;
+      state.mapLayer = L.layerGroup().addTo(map);
+      return map;
+    });
+  }
+  function arcPoints(a, b) {
+    var lat1 = a[0], lon1 = a[1], lat2 = b[0], lon2 = b[1];
+    var mx = (lat1 + lat2) / 2, my = (lon1 + lon2) / 2;
+    var dx = lon2 - lon1, dy = lat2 - lat1;
+    var len = Math.sqrt(dx * dx + dy * dy) || 1;
+    var nx = -dy / len, ny = dx / len;
+    var bend = Math.min(2.4, Math.max(0.25, len * 0.17));
+    var cx = mx + nx * bend, cy = my + ny * bend;
+    var pts = [];
+    for (var i = 0; i <= 40; i++) {
+      var t = i / 40, u = 1 - t;
+      pts.push([u * u * lat1 + 2 * u * t * cx + t * t * lat2, u * u * lon1 + 2 * u * t * cy + t * t * lon2]);
+    }
+    return pts;
+  }
+  function animateRoutePath(path, dashed) {
+    if (!path) return;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (dashed) path.style.strokeDasharray = '8 8';
+    if (reduce || !path.getTotalLength) return;
+    var len = path.getTotalLength();
+    if (!len) return;
+    path.style.strokeDasharray = len + ' ' + len;
+    path.style.strokeDashoffset = String(len);
+    // force layout, then draw
+    path.getBoundingClientRect();
+    path.style.transition = 'stroke-dashoffset 2.4s cubic-bezier(.2,0,0,1)';
+    requestAnimationFrame(function () {
+      path.style.strokeDashoffset = '0';
+      setTimeout(function () {
+        if (!path.isConnected) return;
+        path.style.transition = '';
+        if (dashed) path.style.strokeDasharray = '8 8';
+        else path.style.strokeDasharray = 'none';
+      }, 2500);
+    });
+  }
+  function drawMap(cand, token) {
+    if (!mapWrap || !mapEl) return;
+    mapEl.hidden = false;
+    if (mapFallback) mapFallback.hidden = true;
+    ensureMap().then(function (map) {
+      if (token !== state.planToken || !state.search) return;
+      var L = window.L;
+      var layer = state.mapLayer;
+      layer.clearLayers();
+      var from = state.search.from, to = state.search.to;
+      var dark = isDark();
+      var originColor = dark ? '#5B9BFF' : '#0A4FD6';
+      var destColor = dark ? '#FFC53D' : '#B45309';
+      function marker(p, color) {
+        return L.circleMarker([p.lat, p.lon], { radius: 7, color: dark ? '#0E1D2E' : '#ffffff', weight: 3, fillColor: color, fillOpacity: 1 }).bindTooltip(p.label);
+      }
+      layer.addLayer(marker(from, originColor));
+      layer.addLayer(marker(to, destColor));
+      map.invalidateSize();
+      var pathLayer;
+      if (cand.kind === 'road' && cand.road && cand.road.geometry && cand.road.geometry.length > 1) {
+        var line = L.polyline(cand.road.geometry, { color: originColor, weight: 5, opacity: 0.95, className: 'shfr-route-line' });
+        layer.addLayer(line);
+        map.fitBounds(line.getBounds(), { padding: [28, 28], animate: false });
+        pathLayer = line;
+        var label = 'Map showing the OSRM driving route from ' + from.label + ' to ' + to.label + ', ' + cand.road.km.toLocaleString('en-IN') + ' km, about ' + fmtDur(cand.road.minutes) + '.';
+        mapEl.setAttribute('aria-label', label);
+        pathLayer._shfrDashed = false;
+      } else {
+        var pts = arcPoints([from.lat, from.lon], [to.lat, to.lon]);
+        var arc = L.polyline(pts, { color: dark ? '#5FD8E0' : '#0F766E', weight: 4, opacity: 0.95, className: 'shfr-route-arc' });
+        layer.addLayer(arc);
+        map.fitBounds(arc.getBounds(), { padding: [28, 28], animate: false });
+        pathLayer = arc;
+        mapEl.setAttribute('aria-label', 'Schematic map arc, not the actual rail alignment, from ' + from.label + ' to ' + to.label + '.');
+        pathLayer._shfrDashed = true;
+      }
+      if (token !== state.planToken) return;
+      var path = pathLayer._path || (pathLayer.getElement && pathLayer.getElement());
+      animateRoutePath(path, !!pathLayer._shfrDashed);
+    }).catch(function () { mapFallbackOn(); });
+  }
+
+  /* ---------- model assembly ---------- */
+  function applyModel(modelInfo, roadRes, railRes, fareRes) {
+    state.modelInfo = modelInfo;
+    var search = state.search;
+    var fuel = readFuel();
+    var cands = [];
+    var tc = trainCandidates(railRes && railRes.trains, fareRes && fareRes.map, search.date, modelInfo.board, modelInfo.alight, fareRes && fareRes.source);
+    modelInfo.trainNote = tc.note || '';
+    modelInfo.fastestInfo = tc.fastestInfo;
+    tc.candidates.forEach(function (c) { cands.push(c); });
+    var roadCand = buildRoadCandidate(state.roadData, search, fuel);
+    if (roadCand) cands.push(roadCand);
+    state.candidates = cands;
+    state.rank = rankCandidates(cands);
+    if (!state.selectedId || !cands.some(function (c) { return c.id === state.selectedId; })) {
+      state.selectedId = state.rank.cards.length ? state.rank.cards[0] : null;
+    }
+    renderCards();
+    renderAllModes();
+    if (emptyEl) emptyEl.hidden = !!cands.length;
+    var sel = cands.find(function (c) { return c.id === state.selectedId; });
+    if (sel) renderPlan(sel);
+    else if (planEl) { planEl.hidden = true; state.planToken++; }
+  }
+  function refreshRoad() {
+    if (!state.search || !state.modelInfo) return;
+    var prev = state.selectedId;
+    var ids = state.candidates.map(function (c) { return c.id; });
+    state.selectedId = ids.indexOf(prev) >= 0 ? prev : state.selectedId;
+    applyModel(state.modelInfo, state.roadData, { trains: state.modelInfo.railTrains || [], ok: state.modelInfo.railOk }, { map: state.modelInfo.fareMap || {}, ok: state.modelInfo.fareOk, source: state.modelInfo.fareSource });
+  }
+
+  function updateBoardHead(search) {
+    if (resFromEl) resFromEl.textContent = search.from.label;
+    if (resToEl) resToEl.textContent = search.to.label;
+    if (resMetaEl) resMetaEl.textContent = fmtDateLong(search.date) + ' \u00B7 ' + search.travellers + ' traveller' + (search.travellers > 1 ? 's' : '') + ' \u00B7 ranked from live road + rail data';
+  }
+
+  /* ---------- search flow ---------- */
+  function validate() {
+    var bad = null;
+    [fromInput, toInput].forEach(function (inp) { inp.removeAttribute('aria-invalid'); });
+    if (!state.from) { fromInput.setAttribute('aria-invalid', 'true'); bad = bad || fromInput; }
+    if (!state.to) { toInput.setAttribute('aria-invalid', 'true'); bad = bad || toInput; }
+    if (bad) {
+      setStatus('Choose both a From and a To place from the suggestions.');
+      bad.focus();
+      return false;
+    }
+    if (state.from.id === state.to.id) {
+      toInput.setAttribute('aria-invalid', 'true');
+      setStatus('From and To must be different places.');
+      toInput.focus();
+      return false;
+    }
+    var d = dateInput && dateInput.value ? dateInput.value : '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) {
+      if (dateInput) { dateInput.value = isoToday(); dateInput.removeAttribute('aria-invalid'); }
+      d = dateInput ? dateInput.value : isoToday();
+    }
+    return true;
+  }
+
+  function runSearch() {
+    if (!validate()) return;
+    var dateISO = dateInput.value || isoToday();
+    var travellers = Math.min(9, Math.max(1, parseInt(travellersSel.value, 10) || 1));
+    travellersSel.value = String(travellers);
+    var token = ++state.searchToken;
+    state.selectedId = null;
+    state.roadData = null;
+    setStatus('Checking trains and the road route\u2026');
+    hideError();
+    setBusy(true);
+    resultsEl.hidden = true;
+    planEl.hidden = true;
+
+    Promise.all([loadPrices(), loadPlaces()]).then(function () {
+      if (!state.fuelTouched) applyPriceForOrigin();
+      var search = { from: state.from, to: state.to, date: dateISO, travellers: travellers };
+      state.search = search;
+      var roadP = roadLookup(search);
+      var railP = railLookup(search.from, search.to).then(function (rr) {
+        if (!rr.ok || !rr.trains.length) return { rail: rr, fare: { ok: false, map: {}, source: null } };
+        return fareLookup(rr.pair).then(function (fr) { return { rail: rr, fare: fr }; });
+      }).catch(function () { return { rail: { ok: false, error: 'network', trains: [] }, fare: { ok: false, map: {}, source: null } }; });
+      return Promise.all([roadP, railP]).then(function (arr) {
+        if (token !== state.searchToken) return;
+        var roadRes = arr[0], railRes = arr[1].rail, fareRes = arr[1].fare;
+        var roadOk = !!(roadRes && roadRes.ok);
+        var railOk = !!(railRes && railRes.ok);
+        if (!roadOk && !railOk) {
+          setBusy(false);
+          setStatus('');
+          showError('We could not reach the train and road data right now. Check your connection and try again.');
+          return;
+        }
+        state.roadData = roadOk ? roadRes : null;
+        var meta = (railRes && railRes.meta) || null;
+        var board = (meta && meta.from) ? meta.from : { name: search.from.label, code: railRes && railRes.pair ? railRes.pair[0] : '' };
+        var alight = (meta && meta.to) ? meta.to : { name: search.to.label, code: railRes && railRes.pair ? railRes.pair[1] : '' };
+        var checked = (roadRes && roadRes.source && roadRes.source.checked) || (railRes && railRes.meta && '') || '';
+        var modelInfo = {
+          railOk: railOk,
+          railError: railRes ? railRes.error || '' : '',
+          railNone: railRes ? railRes.none || '' : '',
+          railSource: (railRes && railRes.source && railRes.source.name) || 'Indian Railways timetable data via erail.in',
+          railTrains: (railRes && railRes.trains) || [],
+          fareOk: !!(fareRes && fareRes.ok),
+          fareMap: (fareRes && fareRes.map) || {},
+          fareSource: (fareRes && fareRes.source) || null,
+          board: board,
+          alight: alight,
+          checked: checked || isoToday()
+        };
+        state.selectedId = null;
+        updateBoardHead(search);
+        resultsEl.hidden = false;
+        applyModel(modelInfo, roadRes, railRes, fareRes);
+        setBusy(false);
+        setStatus(state.candidates.length ? 'Found ' + state.candidates.length + ' ranked options across train and road.' : 'No direct train or road option was found for this pair.');
+        if (resTitle && resTitle.focus) {
+          try { resTitle.focus({ preventScroll: false }); } catch (e) { resTitle.focus(); }
+        }
+      });
+    }).catch(function () {
+      if (token !== state.searchToken) return;
+      setBusy(false);
+      setStatus('');
+      showError('Something went wrong while finding routes. Please try again.');
+    });
+  }
+
+  /* ---------- events ---------- */
+  if (form) form.addEventListener('submit', function (ev) { ev.preventDefault(); runSearch(); });
+  if (retryBtn) retryBtn.addEventListener('click', function () { hideError(); runSearch(); });
+  if (swapBtn) swapBtn.addEventListener('click', function () {
+    var f = state.from, t = state.to;
+    state.from = t; state.to = f;
+    if (fromInput) fromInput.value = displayPlace(state.from);
+    if (toInput) toInput.value = displayPlace(state.to);
+    [fromInput, toInput].forEach(function (i) { if (i) i.removeAttribute('aria-invalid'); });
+    if (!state.fuelTouched) applyPriceForOrigin();
+    setStatus(state.from && state.to ? 'Swapped origin and destination.' : 'Swap needs both places chosen.');
+  });
+  if (dateInput) { dateInput.value = isoToday(); dateInput.min = isoToday(); }
+  if (fuelInput) fuelInput.addEventListener('input', function () {
+    state.fuelTouched = true;
+    if (fuelHint) fuelHint.textContent = 'Using your figure. Clear the field to drop the fuel estimate.';
+    if (state.search && state.modelInfo) refreshRoad();
+  });
+  if (mileageInput) mileageInput.addEventListener('input', function () {
+    if (state.search && state.modelInfo) refreshRoad();
+  });
+  if (travellersSel) {
+    clear(travellersSel);
+    for (var i = 1; i <= 9; i++) {
+      var o = doc.createElement('option');
+      o.value = String(i); o.textContent = i === 1 ? '1 traveller' : i + ' travellers';
+      travellersSel.appendChild(o);
+    }
+    travellersSel.value = '1';
+  }
+  // paint icons that are server-rendered placeholders if any
+  Array.prototype.forEach.call(section.querySelectorAll('[data-shfr-icon]'), function (n) {
+    var k = n.getAttribute('data-shfr-icon');
+    if (ICONS[k]) n.innerHTML = ICONS[k];
+  });
+
+  // first focus warms the places dataset so the first suggestion paint is instant
+  [fromInput, toInput].forEach(function (inp) {
+    if (!inp) return;
+    inp.addEventListener('focus', function once() { loadPlaces(); inp.removeEventListener('focus', once); }, { once: true });
+  });
+  loadPrices();
+
+  /* test hook for the pure helpers (node) */
+  globalThis.ShFindRoutes = {
+    rankCandidates: rankCandidates, parseDur: parseDur, fmtDur: fmtDur, runsOn: runsOn,
+    nextRunDay: nextRunDay, skyscannerUrl: skyscannerUrl, stationPairs: stationPairs,
+    trainCandidates: trainCandidates, buildRoadCandidate: buildRoadCandidate, arcPoints: arcPoints,
+    daysLabel: daysLabel, money: money
+  };
+})();

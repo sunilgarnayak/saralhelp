@@ -1,0 +1,146 @@
+<section id="find-routes" class="shfr" tabindex="-1" aria-labelledby="find-routes-h">
+  <header class="shfr-head">
+    <p class="shfr-eyebrow">Route Board &middot; India</p>
+    <h2 id="find-routes-h">Find Routes</h2>
+    <p class="shfr-dek">Enter two places to compare real train and road options &mdash; ranked Fastest, Most economical and Balanced from live data. Flights open as a pre-filled Skyscanner link. No AI, no invented fares or tolls.</p>
+  </header>
+
+  <form id="frForm" class="shfr-form" novalidate autocomplete="off">
+    <div class="shfr-fields">
+      <div class="shfr-field shfr-field--from">
+        <label for="frFrom">From</label>
+        <div class="shfr-input-wrap">
+          <div class="shfr-input-box">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17s5.5-4.8 5.5-9.2a5.5 5.5 0 1 0-11 0C4.5 12.2 10 17 10 17Z"></path><circle cx="10" cy="7.8" r="2"></circle></svg>
+            <input id="frFrom" name="from" type="text" role="combobox" aria-expanded="false" aria-controls="frFromList" aria-autocomplete="list" aria-describedby="frFormNote" placeholder="City or station" maxlength="80">
+          </div>
+          <ul id="frFromList" class="shfr-opts" role="listbox" aria-label="From suggestions" hidden></ul>
+        </div>
+      </div>
+
+      <button type="button" id="frSwap" class="shfr-swap" aria-label="Swap origin and destination" title="Swap origin and destination">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h12m0 0-3-3m3 3-3 3M16 13H4m0 0 3 3m-3-3 3-3"></path></svg>
+      </button>
+
+      <div class="shfr-field shfr-field--to">
+        <label for="frTo">To</label>
+        <div class="shfr-input-wrap">
+          <div class="shfr-input-box">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17s5.5-4.8 5.5-9.2a5.5 5.5 0 1 0-11 0C4.5 12.2 10 17 10 17Z"></path><circle cx="10" cy="7.8" r="2"></circle></svg>
+            <input id="frTo" name="to" type="text" role="combobox" aria-expanded="false" aria-controls="frToList" aria-autocomplete="list" aria-describedby="frFormNote" placeholder="City or station" maxlength="80">
+          </div>
+          <ul id="frToList" class="shfr-opts" role="listbox" aria-label="To suggestions" hidden></ul>
+        </div>
+      </div>
+
+      <div class="shfr-field shfr-field--date">
+        <label for="frDate">Journey date</label>
+        <div class="shfr-input-box shfr-input--plain">
+          <input id="frDate" name="date" type="date">
+        </div>
+      </div>
+
+      <div class="shfr-field shfr-field--pax">
+        <label for="frTravellers">Travellers</label>
+        <div class="shfr-input-box shfr-input--plain">
+          <select id="frTravellers" name="travellers">
+            <option value="1" selected>1 traveller</option>
+            <option value="2">2 travellers</option>
+            <option value="3">3 travellers</option>
+            <option value="4">4 travellers</option>
+            <option value="5">5 travellers</option>
+            <option value="6">6 travellers</option>
+            <option value="7">7 travellers</option>
+            <option value="8">8 travellers</option>
+            <option value="9">9 travellers</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <details class="shfr-assume">
+      <summary>Road assumptions &mdash; fuel price &amp; mileage (editable)</summary>
+      <div class="shfr-assume-grid">
+        <div class="shfr-field">
+          <label for="frFuel">Petrol price (&#8377;/L)</label>
+          <div class="shfr-input-box shfr-input--plain">
+            <input id="frFuel" name="fuel" type="number" inputmode="decimal" min="1" max="300" step="0.01" placeholder="e.g. 105">
+          </div>
+        </div>
+        <div class="shfr-field">
+          <label for="frMileage">Mileage (km/L) &mdash; example 15</label>
+          <div class="shfr-input-box shfr-input--plain">
+            <input id="frMileage" name="mileage" type="number" inputmode="decimal" min="1" max="80" step="0.1" value="15" placeholder="15">
+          </div>
+        </div>
+        <p class="shfr-hint" id="frFuelHint">Fuel price loads from SaralHelp&rsquo;s price data (goodreturns.in) for the covered city nearest your origin, with its date. Enter your own figure any time.</p>
+      </div>
+    </details>
+
+    <div class="shfr-actions">
+      <button type="submit" id="frGo" class="shfr-submit">
+        <span class="shfr-submit-lbl">Find routes</span>
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h11m0 0-4-4m4 4-4 4"></path></svg>
+      </button>
+      <p class="shfr-form-note" id="frFormNote">Sources: Indian Railways timetable &amp; fares via erail.in &middot; road routing by OSRM (OpenStreetMap) &middot; fuel price from goodreturns.in via SaralHelp.</p>
+    </div>
+  </form>
+
+  <p id="frStatus" class="shfr-status" role="status" aria-live="polite"></p>
+
+  <div id="frError" class="shfr-error" role="alert" hidden>
+    <p id="frErrorMsg">Something went wrong while finding routes. Please try again.</p>
+    <button type="button" id="frRetry">Try again</button>
+  </div>
+
+  <div id="frResults" hidden>
+    <div class="shfr-board">
+      <div class="shfr-board-route">
+        <span id="frResFrom">From</span>
+        <span class="shfr-board-arrow" aria-hidden="true">&rarr;</span>
+        <span id="frResTo">To</span>
+      </div>
+      <span id="frResMeta"></span>
+    </div>
+
+    <h3 id="frResTitle" class="shfr-options-label" tabindex="-1">Ranked options</h3>
+    <div id="frCards" class="shfr-cards"></div>
+    <p id="frEmpty" class="shfr-empty" hidden>No direct train and no road route was found for this pair. Try nearby cities or a different station.</p>
+
+    <section id="frPlan" class="shfr-plan" hidden aria-labelledby="frPlanTitle">
+      <div class="shfr-plan-head">
+        <div class="shfr-plan-id">
+          <span id="frPlanMode" class="shfr-plan-mode">Plan</span>
+          <h4 id="frPlanTitle" class="shfr-plan-title">Plan</h4>
+        </div>
+        <span id="frPlanMapTag" class="shfr-plan-tag"></span>
+        <p id="frPlanSub" class="shfr-plan-sub"></p>
+      </div>
+      <div class="shfr-plan-grid">
+        <div id="frMapWrap" class="shfr-map-wrap">
+          <div id="frMap" class="shfr-map" role="img" aria-label="Map of the selected route"></div>
+          <p id="frMapFallback" class="shfr-map-fallback" hidden>The map preview could not load right now. Every step of the plan is listed next to it.</p>
+        </div>
+        <div class="shfr-itin">
+          <ol id="frTimeline" class="shfr-timeline"></ol>
+          <div id="frBefore"></div>
+        </div>
+      </div>
+    </section>
+
+    <div id="frAllModes" class="shfr-all"></div>
+
+    <details class="shfr-how">
+      <summary>How we rank these options</summary>
+      <div class="shfr-how-body">
+        <p>Every option is computed from the data sources named on this page &mdash; no AI and no guessed figures. Candidates are the direct trains found for your date plus one self-drive road route. Flights are not ranked because live flight fares and times are not fetched here; the flight row links out to Skyscanner with your airports, date and travellers pre-filled.</p>
+        <ul>
+          <li><strong>Fastest</strong> &mdash; lowest total time: train time + 30 minutes station buffer; road drive time from OSRM with no buffer.</li>
+          <li><strong>Most economical</strong> &mdash; lowest known cost per person: the cheapest fare class the train carries (from erail.in), or road fuel cost (km &divide; mileage &times; fuel price) split between travellers. Tolls, parking, food and stays are excluded; trains without a returned fare stay eligible for Fastest but are left out of cost ranking.</li>
+          <li><strong>Balanced</strong> &mdash; lowest <code>0.5 &times; normalised time + 0.5 &times; normalised cost</code> across options that have both values; ties go to the fastest.</li>
+        </ul>
+        <p>Cards are recomputed when you change travellers, fuel price or mileage. An option that wins several badges appears once with all its badges; when fewer than three candidates exist, remaining slots show the next-best option as Runner-up. Trains are filtered by the running days for the chosen date; if none run that day, the fastest listed train is shown with its next running day.</p>
+      </div>
+    </details>
+  </div>
+</section>
