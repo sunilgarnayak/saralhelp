@@ -1012,7 +1012,7 @@
       var text = turnInstruction(s);
       if (s && s.distance) text += ' \u00B7 ' + fmtDistance(s.distance / 1000);
       li.appendChild(el('span', 'shfr-turn-text', text));
-      if (s && s.name && s.name !== text) li.appendChild(el('span', 'shfr-turn-name', s.name));
+      if (s && s.name && text.indexOf(s.name) === -1) li.appendChild(el('span', 'shfr-turn-name', s.name));
       ol.appendChild(li);
     });
     wrap.appendChild(ol);
