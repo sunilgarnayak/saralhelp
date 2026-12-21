@@ -1593,3 +1593,9 @@ Owner follow-up applied: sand -> site teal #5FD8E0 (line 2, hairline), search re
 - **v4 fixes vs first deploy:** cards read badges from `rank.badges[id]` (not `card.badges`), exact station/IATA match outranks city in suggestions, badge contrast light tokens darkened (`--shfr-road` #92400E, `--shfr-accent` #0A4FD6), Leaflet map `role="group"` + `keyboard:false` (fixes axe nested-interactive, removes container tabindex), explicit `color-scheme` light/dark.
 - **Proxy checks:** road invalid coords 400 `bad-coords`; short route ok (63.5 km / 52 min) cache max-age=3600; fare ok cache max-age=300; bad fare pair ok:false `source-failed` (soft-fails from erail); rail/between invalid pair returns ok:false `no-trains`.
 - **Rollback:** remove the `find-routes.v4.css`/`.js` refs and delete the `#find-routes` section from page 20. Local page-20 backups: `%TEMP%\opencode\findroutes\page20-backup-*.html` (not in repo). Do not roll section-nav below v27 without checking the other sessions' chips.
+## 2026-12-22 ~01:4x - bus-desk: /travel/ is now TABBED. LIVE: media/site/travel-tabs.v5.js (page 20 refs it, not snippet #29).
+
+Owner rule, binding for every session: **one chip = one desk.** Train shows only #train (+#rail-tools); Flight only #flight; Bus only #bus; Find Routes only #find-routes; Destinations only #destinations (does not exist yet, so travel-tabs hides that chip). Never point a chip at another desk's id - the old Destinations->#train chip was why Bus looked like part of Train.
+
+If you add or change a /travel/ section: give it a top-level `<section id="x">` matching the chip hash, and keep it out of another section. travel-tabs hides non-active panels, so a section without its own chip is invisible on /travel/. Claim wp/travel-tabs.js, wp/travel-bus.html and section-nav.js '/travel/' before editing. Next free: travel-tabs.v6.js, section-nav.js v28.
+

@@ -48,3 +48,21 @@ Use global subagents selectively: `principal-architect` for stack/architecture; 
 ## 7. Reporting
 
 Report only verified facts: what was built, files changed, commands run/results, viewports/pages inspected, and known gaps. Build success ≠ done; unverified checks must be listed as unverified.
+
+## Travel desks: one chip = one desk (hard rule, set by the owner 2026-12-22)
+
+The /travel/ chip bar is a tab bar, not a table of contents. Each chip shows **only its own desk** and nothing else:
+
+| Chip | Shows | Never shows |
+|---|---|---|
+| Train | `#train` + its own tools (`#rail-tools`) | flight, bus, find routes, destinations |
+| Flight | `#flight` | train, bus, find routes, destinations |
+| Bus | `#bus` | train, flight, find routes, destinations |
+| Find Routes | `#find-routes` | anything else |
+| Destinations | `#destinations` (not built yet - chip stays hidden until it exists) | anything else |
+
+Scrolling inside a desk must never reveal another desk. A section reaches readers only through its own chip or its own URL (`/travel/#bus`).
+
+**Owner:** `wp/travel-tabs.js` (live: `media/site/travel-tabs.v5.js`, ref on page 20, not in snippet #29). It hides every panel that is not the active desk, and hides any chip whose section does not exist or whose href another chip already owns. Consequence for sessions: a new travel section must be a top-level `<section id="...">` whose id matches a chip's hash, and its chip must point at that id - **never** at another desk's id. A section without a chip of its own will not be shown on /travel/.
+
+Before touching /travel/ markup, chip config (`section-nav.js` `'/travel/'`) or `travel-tabs.js`, read `.ai/COORDINATION.md` and claim the file.
