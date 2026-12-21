@@ -133,7 +133,7 @@
   /* ---------- combobox ---------- */
   function combobox(inputId, listId, onPick) {
     var inp = $(inputId), ul = $(listId);
-    if (!inp || !ul) return { get: function () { return null; } };
+    if (!inp || !ul) return { get: function () { return null; }, set: function () {} };
     var picked = null, active = -1, items = [];
 
     function current() { return picked || findAirport((inp.value.split('·')[0] || '').trim()); }
@@ -188,7 +188,14 @@
       if (li) { e.preventDefault(); pick(items.filter(function (a) { return a.code === li.getAttribute('data-code'); })[0]); }
     });
     inp.addEventListener('blur', function () { setTimeout(close, 160); });
-    return { get: current };
+    /* set by code, for the quick-route chips — keeps `picked` in step with the value */
+    function setAirport(code) {
+      var a = findAirport(String(code || '').trim());
+      picked = a || null;
+      inp.value = a ? a.code + ' · ' + (a.city || a.name) : String(code || '');
+      onPick(a || null);
+    }
+    return { get: current, set: setAirport };
   }
 
   /* ---------- cards ---------- */
@@ -588,10 +595,12 @@
     });
     renderStatus();
 
-    cb.airport = combobox('fltAirport', 'fltAirportList', function (a) {
+    function showAirport(a) {
       $('fltAirportResult').innerHTML = a ? airportCard(a) : '';
-      $('fltAirportScope').hidden = true;
-    });
+      $('fltAirportScope').hidden = !!a;
+    }
+
+    cb.airport = combobox('fltAirport', 'fltAirportList', showAirport);
 
     cb.from = combobox('fltFrom', 'fltFromList', renderRoute);
     cb.to = combobox('fltTo', 'fltToList', renderRoute);
@@ -602,6 +611,30 @@
       renderRoute();
     });
     $('fltDepAt').addEventListener('input', renderRoute);
+
+    /* the row's primary button re-runs the panel's own compute step (every panel also
+       updates as you type; the button is how the Train row works, so Bus and Flight match) */
+    function onFly(sel, fn) {
+      var f = desk.querySelector(sel);
+      if (f) f.addEventListener('submit', function (e) { e.preventDefault(); fn(); });
+    }
+    onFly('[data-flt-status]', function () { renderStatus(); $('fltStatusResult').scrollIntoView({ block: 'nearest' }); });
+    onFly('[data-flt-airport]', function () {
+      var a = cb.airport.get();
+      showAirport(a);
+      if (!a) $('fltAirport').focus();
+    });
+    onFly('[data-flt-route]', function () { renderRoute(); $('fltRouteResult').scrollIntoView({ block: 'nearest' }); });
+
+    Array.prototype.forEach.call(desk.querySelectorAll('.trvg-chip[data-flt-from]'), function (chip) {
+      chip.addEventListener('click', function () {
+        ensureIndia().then(function () {
+          cb.from.set(chip.getAttribute('data-flt-from'));
+          cb.to.set(chip.getAttribute('data-flt-to'));
+          renderRoute();
+        });
+      });
+    });
 
     cb.lagFrom = combobox('fltLagFrom', 'fltLagFromList', computeLag);
     cb.lagTo = combobox('fltLagTo', 'fltLagToList', computeLag);

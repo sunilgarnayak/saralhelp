@@ -17,13 +17,16 @@
     </div>
 
     <div class="flt-pan is-on" id="fltPanStatus" role="tabpanel" aria-labelledby="fltTabStatus">
-      <div class="flt-grid">
-        <div class="flt-field flt-search" style="flex:1 1 260px;max-width:340px">
-          <label for="fltNo">Flight number</label>
-          <input id="fltNo" type="text" placeholder="e.g. 6E 2345 or AI 101" autocomplete="off" spellcheck="false" maxlength="10" role="combobox" aria-expanded="false" aria-controls="fltAirlineList" aria-autocomplete="list" enterkeyhint="go">
+      <form class="trvg-form flt-row" data-flt-status novalidate>
+        <div class="trvg-input-wrap trvg-ac-field flt-search">
+          <div class="trvg-beam-in">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5 12.4 8l5.6 1.4-1 1.9-5.3-.5-2.1 4.4 1.6 1.6-.9 1-2.4-1.2-2.4 1.2-.9-1 1.6-1.6-2.1-4.4-5.3.5-1-1.9L6.6 8Z"></path></svg>
+            <input id="fltNo" type="text" aria-label="Flight number" placeholder="Flight number — e.g. 6E 2345 or AI 101" autocomplete="off" spellcheck="false" maxlength="10" role="combobox" aria-expanded="false" aria-controls="fltAirlineList" aria-autocomplete="list" enterkeyhint="go">
+          </div>
           <ul class="flt-ac" id="fltAirlineList" role="listbox" aria-label="Airline suggestions" hidden></ul>
         </div>
-      </div>
+        <button type="submit" class="trvg-btn-primary">Track flight<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"></path></svg></button>
+      </form>
       <div class="flt-stage">
         <div id="fltStatusResult" role="status" aria-live="polite"></div>
         <details class="flt-more">
@@ -38,13 +41,16 @@
     </div>
 
     <div class="flt-pan" id="fltPanAirport" role="tabpanel" aria-labelledby="fltTabAirport" hidden>
-      <div class="flt-grid">
-        <div class="flt-field flt-search" style="flex:1 1 280px;max-width:420px">
-          <label for="fltAirport">Airport code, city or name</label>
-          <input id="fltAirport" type="text" placeholder="e.g. BBI, Bhubaneswar, Dubai" autocomplete="off" spellcheck="false" maxlength="48" role="combobox" aria-expanded="false" aria-controls="fltAirportList" aria-autocomplete="list">
+      <form class="trvg-form flt-row" data-flt-airport novalidate>
+        <div class="trvg-input-wrap trvg-ac-field flt-search">
+          <div class="trvg-beam-in">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17s5.5-4.8 5.5-9.2a5.5 5.5 0 1 0-11 0C4.5 12.2 10 17 10 17Z"></path><circle cx="10" cy="7.8" r="2"></circle></svg>
+            <input id="fltAirport" type="text" aria-label="Airport code, city or name" placeholder="Airport — e.g. BBI, Bhubaneswar, Dubai" autocomplete="off" spellcheck="false" maxlength="48" role="combobox" aria-expanded="false" aria-controls="fltAirportList" aria-autocomplete="list">
+          </div>
           <ul class="flt-ac" id="fltAirportList" role="listbox" aria-label="Airport suggestions" hidden></ul>
         </div>
-      </div>
+        <button type="submit" class="trvg-btn-primary">Look up<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"></path></svg></button>
+      </form>
       <div class="flt-stage">
         <div id="fltAirportResult" role="status" aria-live="polite"></div>
         <p class="flt-note" id="fltAirportScope">Searching Indian airports. Type three letters of any world code (LHR, DXB, SIN) to load the world list.</p>
@@ -56,22 +62,34 @@
     </div>
 
     <div class="flt-pan" id="fltPanRoute" role="tabpanel" aria-labelledby="fltTabRoute" hidden>
-      <div class="flt-grid">
-        <div class="flt-field flt-search">
-          <label for="fltFrom">From</label>
-          <input id="fltFrom" type="text" placeholder="Origin — e.g. DEL" autocomplete="off" spellcheck="false" maxlength="48" role="combobox" aria-expanded="false" aria-controls="fltFromList" aria-autocomplete="list">
+      <form class="trvg-form flt-row" data-flt-route novalidate>
+        <div class="trvg-input-wrap trvg-ac-field flt-search">
+          <div class="trvg-beam-in">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7"></circle><path d="M3.2 10h13.6M10 3c2.2 2.2 2.2 11.8 0 14M10 3c-2.2 2.2-2.2 11.8 0 14"></path></svg>
+            <input id="fltFrom" type="text" aria-label="Origin airport" placeholder="From — e.g. DEL" autocomplete="off" spellcheck="false" maxlength="48" role="combobox" aria-expanded="false" aria-controls="fltFromList" aria-autocomplete="list">
+          </div>
           <ul class="flt-ac" id="fltFromList" role="listbox" aria-label="Origin airport suggestions" hidden></ul>
         </div>
-        <button type="button" class="flt-swap" id="fltSwap" aria-label="Swap origin and destination"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h12m0 0-3-3m3 3-3 3M16 13H4m0 0 3-3m-3 3 3 3"></path></svg></button>
-        <div class="flt-field flt-search">
-          <label for="fltTo">To</label>
-          <input id="fltTo" type="text" placeholder="Destination — e.g. BOM" autocomplete="off" spellcheck="false" maxlength="48" role="combobox" aria-expanded="false" aria-controls="fltToList" aria-autocomplete="list">
+        <button type="button" class="trv-swap" id="fltSwap" aria-label="Swap origin and destination"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h12m0 0-3-3m3 3-3 3M16 13H4m0 0 3-3m-3 3 3 3"></path></svg></button>
+        <div class="trvg-input-wrap trvg-ac-field flt-search">
+          <div class="trvg-beam-in">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17s5.5-4.8 5.5-9.2a5.5 5.5 0 1 0-11 0C4.5 12.2 10 17 10 17Z"></path><circle cx="10" cy="7.8" r="2"></circle></svg>
+            <input id="fltTo" type="text" aria-label="Destination airport" placeholder="To — e.g. BOM" autocomplete="off" spellcheck="false" maxlength="48" role="combobox" aria-expanded="false" aria-controls="fltToList" aria-autocomplete="list">
+          </div>
           <ul class="flt-ac" id="fltToList" role="listbox" aria-label="Destination airport suggestions" hidden></ul>
         </div>
-        <div class="flt-field">
-          <label for="fltDepAt">Scheduled departure (optional)</label>
-          <input id="fltDepAt" type="datetime-local" autocomplete="off">
+        <div class="trvg-input-wrap trvg-input-wrap--date">
+          <div class="trvg-beam-in">
+            <input id="fltDepAt" type="datetime-local" aria-label="Scheduled departure, optional" autocomplete="off">
+          </div>
         </div>
+        <button type="submit" class="trvg-btn-primary">Plan route<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"></path></svg></button>
+      </form>
+      <div class="trvg-chip-bar">
+        <span class="trvg-micro">Quick routes</span>
+        <button type="button" class="trvg-chip" data-flt-from="DEL" data-flt-to="BOM">DEL &rarr; BOM</button>
+        <button type="button" class="trvg-chip" data-flt-from="BLR" data-flt-to="DEL">BLR &rarr; DEL</button>
+        <button type="button" class="trvg-chip" data-flt-from="CCU" data-flt-to="BOM">CCU &rarr; BOM</button>
       </div>
       <div class="flt-stage">
         <div id="fltRouteResult" role="status" aria-live="polite"></div>

@@ -1,0 +1,235 @@
+/* SaralHelp /travel/ — desk search rows for #bus and #flight (travel-desk-row.v1.css)
+   Same anatomy as the Train desk's "Between Stations" row: aurora-ring fields, one row,
+   the primary action inside the row, quick-route chips underneath. Colours come from each
+   desk's own token set (--shb-* / --flt-*) so light and dark both follow the section.
+   Reuses the train's global .trvg-form / .trvg-beam-in / .trvg-btn-primary / .trvg-chip
+   classes and its @property --trvg-ang + trvgAuroraAngle keyframes. */
+
+/* the train's .trvg-* pieces read these --trvg-* / --trvc-* variables from .trv-console;
+   outside it they are undefined, so the shared chips render unstyled. Map them per desk. */
+#bus {
+  --trvr-ink: var(--shb-ink);
+  --trvr-field: var(--shb-surface);
+  --trvr-muted: var(--shb-muted);
+  --trvr-line: var(--shb-line);
+  --trvr-font: var(--shb-font);
+  --trvg-ink2: var(--shb-ink2);
+  --trvc-muted: var(--shb-muted);
+  --trvg-glass-stroke: var(--shb-line);
+  --trvg-bg-subtle: var(--shb-glass);
+  --trvg-brand: var(--shb-accent);
+  --trvg-brand-tint: var(--shb-tone);
+  --trvg-brand-border: color-mix(in srgb, var(--shb-accent) 38%, transparent);
+}
+
+#flight .flt-console {
+  --trvr-ink: var(--flt-ink);
+  --trvr-field: var(--flt-surface);
+  --trvr-muted: var(--flt-muted);
+  --trvr-line: var(--flt-line);
+  --trvr-font: var(--flt-font);
+  --trvg-ink2: var(--flt-ink2);
+  --trvc-muted: var(--flt-muted);
+  --trvg-glass-stroke: var(--flt-line);
+  --trvg-bg-subtle: var(--flt-glass);
+  --trvg-brand: var(--flt-accent);
+  --trvg-brand-tint: var(--flt-tone);
+  --trvg-brand-border: color-mix(in srgb, var(--flt-accent) 38%, transparent);
+}
+
+/* single-field panels keep the field short, like the train desk's Live Status / PNR rows */
+#flight .trvg-form[data-flt-status] .trvg-input-wrap,
+#flight .trvg-form[data-flt-airport] .trvg-input-wrap { flex: 0 1 520px; }
+
+/* ---- the row ---- */
+#bus .trvg-form,
+#flight .trvg-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+}
+
+#bus .trvg-form .trvg-input-wrap,
+#flight .trvg-form .trvg-input-wrap {
+  position: relative;
+  flex: 1 1 200px;
+  min-width: 0;
+  height: auto;
+  padding: 2.5px;
+  border: 0;
+  border-radius: 999px;
+  overflow: visible;
+  background: conic-gradient(from var(--trvg-ang, 0deg), #0B5FFF, #00808F, #0B8F3E, #FFB000, #FF7A00, #0B5FFF);
+  box-shadow: 0 10px 26px -14px rgba(10, 31, 51, .28), 0 2px 6px -2px rgba(10, 31, 51, .08);
+  transition: box-shadow 220ms cubic-bezier(.32, .72, 0, 1);
+  animation: trvgAuroraAngle 6s linear infinite;
+}
+
+html[data-theme="dark"] #bus .trvg-form .trvg-input-wrap,
+html[data-theme="dark"] #flight .trvg-form .trvg-input-wrap {
+  background: conic-gradient(from var(--trvg-ang, 0deg), #5B9BFF, #2FD0DE, #35C46B, #FFC53D, #FF9A3D, #5B9BFF);
+}
+
+#bus .trvg-form .trvg-input-wrap::before,
+#bus .trvg-form .trvg-input-wrap::after,
+#flight .trvg-form .trvg-input-wrap::before,
+#flight .trvg-form .trvg-input-wrap::after { content: none; }
+
+#bus .trvg-form .trvg-input-wrap:focus-within,
+#flight .trvg-form .trvg-input-wrap:focus-within {
+  box-shadow: 0 14px 30px -14px rgba(10, 31, 51, .35), 0 2px 8px -2px rgba(10, 31, 51, .1);
+}
+
+#bus .trvg-form .trvg-input-wrap--date,
+#bus .trvg-form .trvg-input-wrap--select { flex: 0 1 168px; }
+
+/* inner capsule */
+#bus .trvg-form .trvg-beam-in,
+#flight .trvg-form .trvg-beam-in {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 46px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--trvr-field);
+}
+
+#bus .trvg-form .trvg-beam-in > svg,
+#flight .trvg-form .trvg-beam-in > svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  margin: 0;
+  color: var(--trvr-muted);
+}
+
+#bus .trvg-form .trvg-beam-in input,
+#bus .trvg-form .trvg-beam-in select,
+#flight .trvg-form .trvg-beam-in input,
+#flight .trvg-form .trvg-beam-in select {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--trvr-ink);
+  font: 500 15px/1.1 var(--trvr-font);
+  appearance: none;
+}
+
+#bus .trvg-form .trvg-beam-in select,
+#flight .trvg-form .trvg-beam-in select { cursor: pointer; }
+
+#bus .trvg-form .trvg-beam-in input::placeholder,
+#flight .trvg-form .trvg-beam-in input::placeholder {
+  color: var(--trvr-muted);
+  opacity: .85;
+  font-weight: 400;
+}
+
+#bus .trvg-form .trvg-beam-in input:focus,
+#bus .trvg-form .trvg-beam-in input:focus-visible,
+#bus .trvg-form .trvg-beam-in select:focus,
+#bus .trvg-form .trvg-beam-in select:focus-visible,
+#flight .trvg-form .trvg-beam-in input:focus,
+#flight .trvg-form .trvg-beam-in input:focus-visible,
+#flight .trvg-form .trvg-beam-in select:focus,
+#flight .trvg-form .trvg-beam-in select:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* a date control needs the desk's scheme so the picker glyph stays visible */
+#bus .trvg-form .trvg-beam-in input[type="date"],
+#flight .trvg-form .trvg-beam-in input[type="date"],
+#flight .trvg-form .trvg-beam-in input[type="datetime-local"] { color-scheme: light; }
+
+html[data-theme="dark"] #bus .trvg-form .trvg-beam-in input[type="date"],
+html[data-theme="dark"] #flight .trvg-form .trvg-beam-in input[type="date"],
+html[data-theme="dark"] #flight .trvg-form .trvg-beam-in input[type="datetime-local"] { color-scheme: dark; }
+
+/* swap sits between the two cities, like the train row */
+#bus .trvg-form .trv-swap,
+#flight .trvg-form .trv-swap {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--trvr-muted);
+}
+
+#bus .trvg-form .trv-swap svg,
+#flight .trvg-form .trv-swap svg { width: 18px; height: 18px; fill: none; stroke: currentColor; }
+
+#bus .trvg-form .trvg-btn-primary,
+#flight .trvg-form .trvg-btn-primary { flex: 0 0 auto; }
+
+/* autocomplete dropdown has to sit above the chips line */
+#bus .trvg-form .trvg-input-wrap .flt-ac,
+#bus .trvg-form .trvg-input-wrap .trv-ac,
+#flight .trvg-form .trvg-input-wrap .flt-ac,
+#flight .trvg-form .trvg-input-wrap .trv-ac { z-index: 30; }
+
+/* ---- quick routes ---- */
+#bus .trvg-chip-bar,
+#flight .trvg-chip-bar { justify-content: center; margin-top: 14px; }
+
+/* ---- bus-only refinements (AC / seating) ---- */
+#bus .shb-refine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+#bus .shb-refine select {
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--trvr-line);
+  border-radius: 999px;
+  background: var(--trvr-field);
+  color: var(--trvr-ink);
+  font: 500 13px/1 var(--trvr-font);
+  cursor: pointer;
+}
+
+#bus .shb-refine select:focus-visible { outline: 2px solid var(--shb-accent); outline-offset: 2px; }
+
+/* ---- narrow screens: the row becomes a stack, button last and full width ---- */
+@media (max-width: 720px) {
+  #bus .trvg-form,
+  #flight .trvg-form { flex-direction: column; align-items: stretch; gap: 10px; }
+
+  #bus .trvg-form .trvg-input-wrap,
+  #flight .trvg-form .trvg-input-wrap,
+  #bus .trvg-form .trvg-input-wrap--date,
+  #bus .trvg-form .trvg-input-wrap--select { flex: 1 1 auto; }
+
+  #bus .trvg-form .trv-swap,
+  #flight .trvg-form .trv-swap {
+    align-self: center;
+    transform: rotate(90deg);
+  }
+
+  #bus .trvg-form .trv-swap:hover,
+  #flight .trvg-form .trv-swap:hover { transform: rotate(90deg); }
+
+  #bus .trvg-form .trvg-btn-primary,
+  #flight .trvg-form .trvg-btn-primary { width: 100%; justify-content: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #bus .trvg-form .trvg-input-wrap,
+  #flight .trvg-form .trvg-input-wrap { animation: none; }
+}

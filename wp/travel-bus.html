@@ -1,4 +1,5 @@
 ﻿<link rel="stylesheet" href="https://saralhelp.com/media/site/travel-bus.v1.css">
+<link rel="stylesheet" href="https://saralhelp.com/media/site/travel-desk-row.v2.css">
 <script src="https://saralhelp.com/media/site/travel-bus.v4.js" defer></script>
 <script src="https://saralhelp.com/media/site/travel-tabs.v5.js" defer></script>
 <section id="bus" class="trv-stub shb" tabindex="-1" aria-labelledby="bus-h">
@@ -16,37 +17,47 @@
     </div>
 
     <div class="shb-pan is-on" id="shbPanFind" role="tabpanel" aria-labelledby="shbTabFind" tabindex="0">
-      <form class="shb-form" data-shb-find novalidate>
-        <div class="shb-field">
-          <label for="shbFrom">From</label>
-          <input id="shbFrom" name="from" type="text" list="shbCities" autocomplete="off" spellcheck="false" placeholder="e.g. Hyderabad">
+      <form class="trvg-form shb-row" data-shb-find novalidate>
+        <div class="trvg-input-wrap trvg-ac-field">
+          <div class="trvg-beam-in">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17s5.5-4.8 5.5-9.2a5.5 5.5 0 1 0-11 0C4.5 12.2 10 17 10 17Z"></path><circle cx="10" cy="7.8" r="2"></circle></svg>
+            <input id="shbFrom" name="from" type="text" list="shbCities" autocomplete="off" spellcheck="false" maxlength="64" aria-label="From city" placeholder="From — e.g. Hyderabad">
+          </div>
         </div>
-        <div class="shb-field">
-          <label for="shbTo">To</label>
-          <input id="shbTo" name="to" type="text" list="shbCities" autocomplete="off" spellcheck="false" placeholder="e.g. Vijayawada">
+        <button type="button" class="trv-swap" data-shb-swap aria-label="Swap from and to cities"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h12m0 0-3-3m3 3-3 3M16 13H4m0 0 3-3m-3 3 3 3"></path></svg></button>
+        <div class="trvg-input-wrap trvg-ac-field">
+          <div class="trvg-beam-in">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17s5.5-4.8 5.5-9.2a5.5 5.5 0 1 0-11 0C4.5 12.2 10 17 10 17Z"></path><circle cx="10" cy="7.8" r="2"></circle></svg>
+            <input id="shbTo" name="to" type="text" list="shbCities" autocomplete="off" spellcheck="false" maxlength="64" aria-label="To city" placeholder="To — e.g. Vijayawada">
+          </div>
         </div>
-        <div class="shb-field">
-          <label for="shbDate">Travel date</label>
-          <input id="shbDate" name="date" type="date" autocomplete="off">
+        <div class="trvg-input-wrap trvg-input-wrap--date">
+          <div class="trvg-beam-in">
+            <input id="shbDate" name="date" type="date" aria-label="Travel date" autocomplete="off">
+          </div>
         </div>
-        <div class="shb-field">
-          <label for="shbAc">Air-conditioning</label>
-          <select id="shbAc" name="ac">
-            <option value="">Any bus</option>
-            <option value="ac">AC only</option>
-            <option value="nonac">Non-AC only</option>
-          </select>
-        </div>
-        <div class="shb-field">
-          <label for="shbSeating">Seating</label>
-          <select id="shbSeating" name="seating">
-            <option value="">Seater or sleeper</option>
-            <option value="sleeper">Sleeper</option>
-            <option value="seater">Seater</option>
-          </select>
-        </div>
-        <button type="submit" class="shb-go">Find buses<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8h9M8.5 4l4 4-4 4"></path></svg></button>
+        <button type="submit" class="trvg-btn-primary">Find buses<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"></path></svg></button>
       </form>
+      <div class="trvg-chip-bar">
+        <span class="trvg-micro">Quick routes</span>
+        <button type="button" class="trvg-chip" data-from="Hyderabad" data-to="Vijayawada">Hyderabad &rarr; Vijayawada</button>
+        <button type="button" class="trvg-chip" data-from="Bengaluru" data-to="Chennai">Bengaluru &rarr; Chennai</button>
+        <button type="button" class="trvg-chip" data-from="Delhi" data-to="Jaipur">Delhi &rarr; Jaipur</button>
+      </div>
+      <div class="shb-refine">
+        <span class="trvg-micro">Bus type</span>
+        <select id="shbAc" name="ac" aria-label="Air-conditioning">
+          <option value="">Any bus</option>
+          <option value="ac">AC only</option>
+          <option value="nonac">Non-AC only</option>
+        </select>
+        <span class="trvg-micro">Seating</span>
+        <select id="shbSeating" name="seating" aria-label="Seating">
+          <option value="">Seater or sleeper</option>
+          <option value="sleeper">Sleeper</option>
+          <option value="seater">Seater</option>
+        </select>
+      </div>
       <div class="shb-stage" data-shb-find-stage>
         <div class="shb-ledger" data-shb-ledger hidden>
           <div class="shb-key">

@@ -1599,3 +1599,7 @@ Owner rule, binding for every session: **one chip = one desk.** Train shows only
 
 If you add or change a /travel/ section: give it a top-level `<section id="x">` matching the chip hash, and keep it out of another section. travel-tabs hides non-active panels, so a section without its own chip is invisible on /travel/. Claim wp/travel-tabs.js, wp/travel-bus.html and section-nav.js '/travel/' before editing. Next free: travel-tabs.v6.js, section-nav.js v28.
 
+
+## 2026-12-22 ~11:0x - bus-desk: Bus + Flight search rows rebuilt to match the Train console (owner: "SETUP SOMETHING LIKE THIS ... LIKE IN TRAIN FOR BOTH BUS AND FLIGHT")
+- **Claims:** NEW `wp/travel-desk-row.v1.css` (live key `media/site/travel-desk-row.v4.css`; v1-v3 were pre-deploy iterations on the same key family, v1-v3 orphaned), `wp/travel-bus.js` -> `travel-bus.v5.js`, `wp/travel-flights.js` -> `travel-flights.v2.js`, and page-20 content: bus Find-buses form + the three flight panels + one new `<link>` in the content head. Nothing else edits: section-nav.js, travel-tabs.js, travel-bus.css, travel-flights.css, travel-masthead.* are untouched. Radios unchanged (Phase-1 "remove rainbow aurora" applies to the rail desks only; the owner asked Bus/Flight to copy the Train row as it looks now).
+- **Rollback:** page-20 backup `%TEMP%\opencode\page20-backup-deskrow.html`; point the bus/flight script refs back to `travel-bus.v4.js` / `travel-flights.v1.js` and drop the `travel-desk-row` link.

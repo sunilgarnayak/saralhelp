@@ -514,6 +514,23 @@
   }
 
   if (findForm) {
+    var fromEl = document.getElementById('shbFrom');
+    var toEl = document.getElementById('shbTo');
+    var swapBtn = root.querySelector('[data-shb-swap]');
+    if (swapBtn) {
+      swapBtn.addEventListener('click', function () {
+        var a = fromEl.value; fromEl.value = toEl.value; toEl.value = a;
+        fromEl.focus();
+      });
+    }
+    [].forEach.call(root.querySelectorAll('.trvg-chip-bar .trvg-chip'), function (chip) {
+      chip.addEventListener('click', function () {
+        fromEl.value = chip.getAttribute('data-from');
+        toEl.value = chip.getAttribute('data-to');
+        var go = findForm.querySelector('.trvg-btn-primary');
+        if (go) go.focus();
+      });
+    });
     findForm.addEventListener('submit', function (e) {
       e.preventDefault();
       var source = document.getElementById('shbFrom').value.trim();
