@@ -234,8 +234,18 @@ html[data-theme="dark"] #flight {
 }
 #flight .sfl-dep-id { min-width: 0; }
 #flight .sfl-dep-air {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px;
   margin: 0; color: var(--sfl-ink);
   font: 500 14.5px/1.3 var(--sfl-font); letter-spacing: -.005em; overflow-wrap: anywhere;
+}
+#flight .sfl-dep-air > span { min-width: 0; }
+/* IATA designator tile: typographic, not a reproduction of the airline's logo */
+#flight .sfl-mark {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 26px; height: 18px; padding: 0 4px;
+  border: 1px solid var(--sfl-line); border-radius: 4px; background: var(--sfl-s2);
+  color: var(--sfl-ink2); font: 600 10px/1 var(--sfl-font); font-style: normal;
+  letter-spacing: .02em; font-variant-numeric: tabular-nums;
 }
 #flight .sfl-dep-sub {
   display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 3px 0 0;

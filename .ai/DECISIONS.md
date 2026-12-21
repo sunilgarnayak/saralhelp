@@ -1434,3 +1434,9 @@ Consequences: one extra 48 KB woff2 on R2, loaded only with this desk's CSS; U+2
 
 ### D-112 (2026-12-22): small corrections to another session's component ship as a later, scoped stylesheet
 The train board's row styling lives in `travel-masthead.css`, which the travel-design session owns and which carries an undeployed reserved revision. When only one small cluster is wrong, the fix ships as its own file (`travel-board.v1.css`, linked after that stylesheet) scoped to the offending selectors, instead of editing the shared file: no collision, byte-level rollback is one link, and the owner's file stays theirs. The cluster reads `DEP` over its time, one shared baseline across `time | duration | time`, and a hairline rail each side of the duration.
+
+### D-113 (2026-12-22): airline identity is a designator tile, not a copied logo
+
+Decision: a flight row identifies its carrier with the airline's IATA designator (6E, AI, IX, QP, SG, UK, 9I, I5) in a 26x18 typographic tile, and multi-carrier codeshares get one tile each. Airline logo artwork is not self-hosted.
+Why: checked on 2026-12-22 against the Wikimedia APIs - IndiGo (File:IndiGo.svg) and SpiceJet (File:SpiceJet logo.svg) are hosted on en.wikipedia under "fair use" only, Air India's current mark has no Commons file at all, and only Akasa Air and Air India Express are public domain (PD-textlogo + trademarked). Indian copyright has fair dealing, not fair use, so shipping the non-free files on a commercial page is a rights risk we will not take silently. A designator is a fact and needs no licence.
+Consequences: rows read as a board, not as a logo wall. If the owner supplies official brand assets (press kit / written permission), drop them into the same CODES map as { code, logo } and the CSS tile becomes the fallback - no markup change is needed. Never scrape a logo from an airline site or an OTA.

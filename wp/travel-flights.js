@@ -255,12 +255,29 @@
 
   var ARROW = '<span class="sfl-dep-arrow" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10h13m0 0-5-5m5 5-5 5"></path></svg></span>';
 
+  /* IATA designator per airline - a published fact, unlike the airline's artwork.
+     Indian carrier logos (IndiGo, Air India, SpiceJet, Alliance) are non-free: Wikipedia holds them
+     as fair use only, so they are not self-hosted here. An airline not listed gets no mark, not a guess. */
+  var CODES = {
+    'IndiGo': '6E', 'Air India': 'AI', 'Air India Express': 'IX', 'AIX Connect': 'IX',
+    'Akasa Air': 'QP', 'SpiceJet': 'SG', 'Vistara': 'UK', 'Alliance Air': '9I', 'AirAsia India': 'I5'
+  };
+
+  /* Google Flights joins codeshares as "Air India Express and Air India" - one mark per carrier */
+  function marks(name) {
+    return String(name).split(/\s+and\s+/).map(function (n) {
+      var code = CODES[n.trim()];
+      return code ? '<i class="sfl-mark" aria-hidden="true">' + code + '</i>' : '';
+    }).join('');
+  }
+
   function flightRow(f, isCheapest) {
+    var name = f.airline || 'Airline not named';
     return '<li class="sfl-dep">' +
       '<p class="sfl-dep-time"><b>' + esc(f.dep) + '</b>' + ARROW +
         '<span class="trv-sr">to</span><b>' + esc(f.arr) + '</b>' + (f.nextDay ? '<em>+1</em>' : '') + '</p>' +
       '<div class="sfl-dep-id">' +
-        '<p class="sfl-dep-air">' + esc(f.airline || 'Airline not named') + '</p>' +
+        '<p class="sfl-dep-air">' + marks(name) + '<span>' + esc(name) + '</span></p>' +
         '<p class="sfl-dep-sub">' + (f.stops ? f.stops + (f.stops > 1 ? ' stops' : ' stop') : 'nonstop') +
           (f.durMin ? ' \u00B7 ' + hm(f.durMin) : '') +
           (isCheapest ? '<span class="sfl-chip">Cheapest</span>' : '') + '</p>' +
@@ -473,6 +490,8 @@
     eq('empty date', dateError('', '2026-12-22') !== null, true);
     eq('cheapest chip', flightRow({ dep: '7:05 AM', arr: '9:35 AM', airline: 'IndiGo', stops: 0, durMin: 150, price: 13625 }, true).indexOf('sfl-chip') > -1, true);
     eq('no chip, no fare', flightRow({ dep: '7:05 AM', arr: '9:35 AM', price: null }, false).replace(/\n/g, ' ').indexOf('sfl-chip') > -1, false);
+    eq('one mark per carrier', (flightRow({ airline: 'Air India Express and Air India' }).match(/sfl-mark/g) || []).length, 2);
+    eq('unknown carrier gets none', flightRow({ airline: 'Some Charter' }).indexOf('sfl-mark'), -1);
     eq('offset label', utcOffsetLabel(330 * 60000), 'UTC+05:30');
     eq('shift label', shiftLabel(-90), '1h 30m');
     if (fails.length) console.error('[fltTest] FAIL', fails); else console.log('[fltTest] all checks passed');
