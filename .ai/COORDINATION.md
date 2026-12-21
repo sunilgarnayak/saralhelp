@@ -1530,3 +1530,5 @@ NOTE: repo wp/saralhelp-travel-masthead.html already drifted from page 20 (it st
 - PROTOCOL SLIP (owned): I re-uploaded travel-tools.v3.js at the same URL with changed bytes (sameBytes:false caught it) - corrected to v4 immediately; v3 on R2 is an ORPHAN, do not reference it.
 - Verified live (Playwright, cache-busted, 1440+375, light+dark): 0 console errors, 0 overflow, seeded refund figure on load, berth bay cross-section + WL ladder interactive, mobile taps work. Travel-masthead lane untouched (their v36 css ref left as-is).
 - Repo: wp/travel-tools.css (new), wp/travel-tools.js, wp/saralhelp-travel-masthead.html committed. Old trvt block in travel-masthead.css may be dropped at the travel-hero session's next bump (travel-tools.v1.css supersedes it).
+
+## 2026-12-22 ~05:1x - travel-hero session (glm): claiming wp/travel-rail.js -> travel-rail.v24.js + wp/travel-masthead.css -> travel-masthead.v38.css: live/pnr submit button docked INSIDE the centred beam pill (JS moves it at init; CSS static inside), input padding trimmed. Follows the v33-v37 console refinement pass already uploaded. Full protocol.

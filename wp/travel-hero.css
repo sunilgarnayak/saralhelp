@@ -1,0 +1,309 @@
+/* =====================================================================
+   SaralHelp Travel hero — "Aerial Atlas" (D-102).
+   Served from R2 at media/site/travel-hero.vN.css and loaded on page 20 as
+   its own <link> AFTER travel-helpline.v1.css, so this lane never has to bump
+   the shared travel-masthead sheet (other sessions edit it continuously).
+   Scoped to .sh-masthead.sh-travel-masthead; nothing outside /travel/ moves.
+   ===================================================================== */
+/* =====================================================================
+   v1 (D-102) — "Aerial Atlas" hero, owner ask: photo stays clean, every
+   word readable, phone layout as composed as desktop.
+   The plate is the owner's aerial photo; the copy is a left-set editorial
+   caption (cream serif + italic second line + sand rule) sitting on a deep
+   sea-ink wash that fades out before the island; the helpline widget is ONE
+   glass rail with hairline-divided sections instead of three floating cards.
+   Chrome CSS scopes masthead rules with `body:has(.sh-masthead)` / `html body`,
+   so every rule here carries `html body .sh-masthead.sh-travel-masthead`.
+   Phones: the photo becomes a clean band at the top of the plate and all copy
+   sits below it on solid ink — no type over the picture, no peek carousel.
+   ===================================================================== */
+html body .sh-masthead.sh-travel-masthead {
+  --atlas-ink: 3, 16, 26;
+  --atlas-head: #FCFDFC;
+  --atlas-cream: #F2E2C6;
+  --atlas-sub: rgba(244, 249, 251, 0.95);
+  --atlas-line: rgba(242, 226, 198, 0.45);
+}
+
+/* --- wash: ink only under the copy column, photo clean from ~60% right --- */
+html body .sh-masthead.sh-travel-masthead .plate-veil {
+  background-image:
+    linear-gradient(180deg, rgba(var(--atlas-ink), 0.20) 0%, rgba(var(--atlas-ink), 0.04) 30%, rgba(var(--atlas-ink), 0.10) 62%, rgba(var(--atlas-ink), 0.32) 88%, rgba(var(--atlas-ink), 0.55) 100%),
+    linear-gradient(98deg, rgba(var(--atlas-ink), 0.90) 0%, rgba(var(--atlas-ink), 0.78) 24%, rgba(var(--atlas-ink), 0.55) 44%, rgba(var(--atlas-ink), 0.22) 60%, rgba(var(--atlas-ink), 0.06) 74%, rgba(var(--atlas-ink), 0) 84%);
+  background-size: cover, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
+}
+html[data-theme="dark"] body .sh-masthead.sh-travel-masthead .plate-veil {
+  background-image:
+    linear-gradient(180deg, rgba(var(--atlas-ink), 0.28) 0%, rgba(var(--atlas-ink), 0.08) 30%, rgba(var(--atlas-ink), 0.16) 62%, rgba(var(--atlas-ink), 0.38) 88%, rgba(var(--atlas-ink), 0.60) 100%),
+    linear-gradient(98deg, rgba(var(--atlas-ink), 0.93) 0%, rgba(var(--atlas-ink), 0.82) 24%, rgba(var(--atlas-ink), 0.60) 44%, rgba(var(--atlas-ink), 0.26) 60%, rgba(var(--atlas-ink), 0.07) 74%, rgba(var(--atlas-ink), 0) 84%);
+}
+
+/* --- copy column --- */
+html body .sh-masthead.sh-travel-masthead .unified-plate { padding: 52px 64px 22px; }
+html body .sh-masthead.sh-travel-masthead .v2-top {
+  align-items: flex-start;
+  text-align: left;
+  max-width: 640px;
+  height: auto; /* plate-match.css pins a 228px hero band for cross-section parity; travel runs to content */
+  min-height: 0;
+  margin: 0 0 30px;
+}
+html body .sh-masthead.sh-travel-masthead .v2-top > h1.hero-h1 {
+  margin: 0;
+  max-width: 9.2em;
+  font: 800 clamp(2.1rem, 3.35vw, 3.55rem)/1.02 var(--serif);
+  letter-spacing: -0.032em;
+  color: var(--atlas-head);
+  text-align: left;
+  text-wrap: balance;
+  text-shadow: none;
+}
+html body .sh-masthead.sh-travel-masthead .h1-line-1 { display: block; }
+/* line 2 was a clipped gradient with no shadow (it cannot take one) — a solid italic in sand reads on any pixel */
+html body .sh-masthead.sh-travel-masthead .h1-line-2 {
+  display: block;
+  margin-top: 0.22em;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 0.53em;
+  letter-spacing: -0.008em;
+  line-height: 1.15;
+  background-image: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: currentColor;
+  color: var(--atlas-cream);
+  animation: none;
+  filter: none;
+  text-shadow: none;
+}
+html body .sh-masthead.sh-travel-masthead .v2-top > .hero-line-3 {
+  margin: 1.05em 0 0;
+  max-width: 48ch;
+  text-align: left;
+  font: 400 clamp(15px, 1.1vw, 16.5px)/1.6 var(--ui);
+  color: var(--atlas-sub);
+  text-wrap: balance;
+  text-shadow: none;
+}
+html body .sh-masthead.sh-travel-masthead .v2-top > .hero-line-3::before {
+  content: "";
+  display: block;
+  width: 54px;
+  height: 1px;
+  margin-bottom: 17px;
+  background: var(--atlas-line);
+}
+
+/* --- search: one crisp field, squared off to the editorial block.
+   :not(.sh-search-lift) — on focus the site moves the field into its own fixed host; the lift's
+   own geometry must win there (my width/margin pushed it off the left edge). --- */
+html body .sh-masthead.sh-travel-masthead:not(.sh-search-lift) .v2-top > .search-wrap {
+  margin: 26px 0 0;
+  max-width: 520px;
+  width: 100%;
+  text-align: left;
+}
+html body .sh-masthead.sh-travel-masthead .sr-beam {
+  border-radius: 14px;
+  padding: 1px;
+  background: rgba(255, 255, 255, 0.38);
+  box-shadow: 0 14px 34px -16px rgba(2, 12, 20, 0.75);
+}
+html body .sh-masthead.sh-travel-masthead .sr-beam::before {
+  animation: none;
+  background: linear-gradient(120deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+}
+html body .sh-masthead.sh-travel-masthead .sr-beam-inner { height: 52px; border-radius: 13px; padding: 0 6px 0 18px; }
+html body .sh-masthead.sh-travel-masthead .sr-beam input { font-size: 15.5px; }
+html[data-theme="dark"] body .sh-masthead.sh-travel-masthead .sr-beam { background: rgba(255, 255, 255, 0.22); }
+
+/* =====================================================================
+   Helpline widget (owner-supplied build) -> one glass rail, hairline sections.
+   Structure, tel: links, IVRS keys, copy toast and the dark theme stay as built.
+   ===================================================================== */
+.sh-travel-masthead .rail-masthead-widget {
+  --rmw-ink-primary: #0C1A26;
+  --rmw-ink-secondary: #3C4F61;
+  --rmw-ink-muted: #57697A;
+  --rmw-divider: rgba(12, 26, 38, 0.10);
+  --rmw-pill-gradient: linear-gradient(180deg, #CE3A2C 0%, #B72518 100%);
+  --rmw-pill-gradient-hover: linear-gradient(180deg, #DB4434 0%, #C22A1C 100%);
+  --rmw-pill-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 1px 2px rgba(70, 10, 5, 0.30);
+  --rmw-pill-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 2px 6px rgba(70, 10, 5, 0.34);
+  max-width: 1120px;
+  padding: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  background: rgba(252, 253, 253, 0.86);
+  -webkit-backdrop-filter: blur(24px) saturate(175%);
+  backdrop-filter: blur(24px) saturate(175%);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 20px 44px -24px rgba(2, 12, 20, 0.70), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+html[data-theme="dark"] .sh-travel-masthead .rail-masthead-widget {
+  --rmw-ink-primary: #ECF3F8;
+  --rmw-ink-secondary: #BECDD9;
+  --rmw-ink-muted: #98AABA;
+  --rmw-divider: rgba(255, 255, 255, 0.12);
+  background: rgba(9, 22, 34, 0.72);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 20px 44px -24px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.sh-travel-masthead .rail-masthead-widget .rmw-grid { grid-template-columns: 1.5fr 1fr 1fr; gap: 0; }
+.sh-travel-masthead .rail-masthead-widget .rmw-card {
+  min-height: 0;
+  padding: 18px 22px 16px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition: background 180ms ease;
+}
+.sh-travel-masthead .rail-masthead-widget .rmw-card:hover { transform: none; box-shadow: none; background: rgba(12, 26, 38, 0.025); }
+html[data-theme="dark"] .sh-travel-masthead .rail-masthead-widget .rmw-card:hover { background: rgba(255, 255, 255, 0.035); }
+.sh-travel-masthead .rail-masthead-widget .rmw-card + .rmw-card { border-left: 1px solid var(--rmw-divider); }
+.sh-travel-masthead .rail-masthead-widget .rmw-card--hero::before { display: none; }
+
+/* headings: serif nameplate, quiet metadata */
+.sh-travel-masthead .rail-masthead-widget .rmw-hero-title { font: 700 18.5px/1.15 var(--serif); letter-spacing: -0.012em; }
+.sh-travel-masthead .rail-masthead-widget .rmw-hero-titles { gap: 2px; }
+.sh-travel-masthead .rail-masthead-widget .rmw-hero-sub { font: 500 12.5px/1.35 var(--ui); color: var(--rmw-ink-secondary); }
+.sh-travel-masthead .rail-masthead-widget .rmw-hero-meta { font: 400 11.5px/1.35 var(--ui); color: var(--rmw-ink-muted); }
+/* card head: icon in its own column, title and caption share the second column (no 1-line clipping) */
+.sh-travel-masthead .rail-masthead-widget .rmw-card-head {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 11px;
+  row-gap: 2px;
+  align-items: center;
+}
+.sh-travel-masthead .rail-masthead-widget .rmw-head-left { display: contents; }
+.sh-travel-masthead .rail-masthead-widget .rmw-card-head .rmw-icon-sq { grid-row: 1 / span 2; }
+.sh-travel-masthead .rail-masthead-widget .rmw-card-title { grid-column: 2; white-space: normal; font: 700 16.5px/1.2 var(--serif); letter-spacing: -0.01em; }
+.sh-travel-masthead .rail-masthead-widget .rmw-head-caption { grid-column: 2; white-space: normal; font: 500 11.5px/1.25 var(--ui); color: var(--rmw-ink-secondary); }
+
+/* icons: one hairline family, no coloured tiles or glass orbs */
+.sh-travel-masthead .rail-masthead-widget .rmw-hero-orb,
+.sh-travel-masthead .rail-masthead-widget .rmw-icon-sq {
+  border-radius: 50%;
+  background: none;
+  border: 1px solid rgba(12, 26, 38, 0.20);
+  color: var(--rmw-ink-secondary);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.sh-travel-masthead .rail-masthead-widget .rmw-hero-orb { width: 38px; height: 38px; }
+.sh-travel-masthead .rail-masthead-widget .rmw-hero-orb svg { width: 19px; height: 19px; filter: none; }
+.sh-travel-masthead .rail-masthead-widget .rmw-icon-sq { width: 30px; height: 30px; }
+.sh-travel-masthead .rail-masthead-widget .rmw-icon-sq svg { width: 16px; height: 16px; }
+html[data-theme="dark"] .sh-travel-masthead .rail-masthead-widget .rmw-hero-orb,
+html[data-theme="dark"] .sh-travel-masthead .rail-masthead-widget .rmw-icon-sq { border-color: rgba(255, 255, 255, 0.24); color: #CBD9E4; }
+
+/* numbers: flat crimson, tabular, no glow */
+.sh-travel-masthead .rail-masthead-widget .rmw-red-pill { border-radius: 10px; font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+.sh-travel-masthead .rail-masthead-widget .rmw-red-pill--hero { min-width: 92px; height: 40px; font-size: 21px; padding: 0 15px; }
+.sh-travel-masthead .rail-masthead-widget .rmw-red-pill--row { min-width: 80px; height: 31px; font-size: 15px; padding: 0 12px; }
+.sh-travel-masthead .rail-masthead-widget .rmw-red-pill:focus-visible { outline: 2px solid var(--rmw-ink-primary); outline-offset: 2px; }
+
+/* IVRS keys: readable, aligned */
+.sh-travel-masthead .rail-masthead-widget .rmw-ivrs-strip { margin: 0 -2px; }
+.sh-travel-masthead .rail-masthead-widget .rmw-ivrs-btn { gap: 5px; padding: 7px 3px 6px; border-radius: 8px; }
+.sh-travel-masthead .rail-masthead-widget .rmw-ivrs-key { font: 500 10.5px/1.1 var(--ui); letter-spacing: 0.02em; color: var(--rmw-ink-muted); }
+.sh-travel-masthead .rail-masthead-widget .rmw-ivrs-icon { width: 16px; height: 16px; color: var(--rmw-ink-secondary); }
+.sh-travel-masthead .rail-masthead-widget .rmw-ivrs-label { font: 600 11.5px/1.2 var(--ui); color: var(--rmw-ink-primary); }
+.sh-travel-masthead .rail-masthead-widget .rmw-ivrs-btn:focus-visible { outline: 2px solid var(--rmw-ink-primary); outline-offset: -2px; }
+
+/* hero footer row */
+.sh-travel-masthead .rail-masthead-widget .rmw-hero-footer { margin-top: 10px; }
+.sh-travel-masthead .rail-masthead-widget .rmw-util-circle { width: 30px; height: 30px; background: none; border-color: rgba(12, 26, 38, 0.18); color: var(--rmw-ink-secondary); }
+.sh-travel-masthead .rail-masthead-widget .rmw-util-circle:hover { background: rgba(12, 26, 38, 0.05); color: var(--rmw-ink-primary); border-color: rgba(12, 26, 38, 0.30); }
+.sh-travel-masthead .rail-masthead-widget .rmw-portal-pill { height: 30px; padding: 0 13px; font: 600 12.5px/1 var(--ui); color: var(--rmw-ink-primary); background: none; border-color: rgba(12, 26, 38, 0.18); }
+.sh-travel-masthead .rail-masthead-widget .rmw-portal-pill:hover { background: rgba(12, 26, 38, 0.05); border-color: rgba(12, 26, 38, 0.30); }
+html[data-theme="dark"] .sh-travel-masthead .rail-masthead-widget .rmw-util-circle,
+html[data-theme="dark"] .sh-travel-masthead .rail-masthead-widget .rmw-portal-pill { background: none; border-color: rgba(255, 255, 255, 0.20); color: var(--rmw-ink-secondary); }
+html[data-theme="dark"] .sh-travel-masthead .rail-masthead-widget .rmw-util-circle:hover,
+html[data-theme="dark"] .sh-travel-masthead .rail-masthead-widget .rmw-portal-pill:hover { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.34); color: var(--rmw-ink-primary); }
+
+/* rows */
+.sh-travel-masthead .rail-masthead-widget .rmw-row { padding: 7px 0; }
+.sh-travel-masthead .rail-masthead-widget .rmw-row-title { font: 600 14.5px/1.25 var(--ui); }
+.sh-travel-masthead .rail-masthead-widget .rmw-row-sub { font: 400 12px/1.35 var(--ui); color: var(--rmw-ink-secondary); }
+.sh-travel-masthead .rail-masthead-widget .rmw-pill-caption { font: 400 11px/1.2 var(--ui); color: var(--rmw-ink-muted); padding-right: 4px; }
+.sh-travel-masthead .rail-masthead-widget .rmw-divider { margin: 12px 0 10px; }
+
+/* --- <961px: the owner's peek carousel becomes a rail you can read in full.
+   Tablets: hero card across the top, the two services side by side. --- */
+@media (max-width: 960px) {
+  .sh-travel-masthead .rail-masthead-widget .rmw-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    overflow: visible;
+    gap: 0;
+    padding: 0;
+  }
+  .sh-travel-masthead .rail-masthead-widget .rmw-card { flex: none; max-width: none; scroll-snap-align: none; padding: 16px 18px 14px; }
+  .sh-travel-masthead .rail-masthead-widget .rmw-card + .rmw-card { border-left: 0; }
+  .sh-travel-masthead .rail-masthead-widget .rmw-card--hero { grid-column: 1 / -1; border-bottom: 1px solid var(--rmw-divider); }
+  .sh-travel-masthead .rail-masthead-widget .rmw-card:nth-child(3) { border-left: 1px solid var(--rmw-divider); }
+  .sh-travel-masthead .rail-masthead-widget .rmw-grid { scroll-snap-type: none; }
+  .sh-travel-masthead .rail-masthead-widget .rmw-dots { display: none; }
+}
+
+/* --- tablets: copy column keeps its air, plate slimmer --- */
+@media (max-width: 1023px) and (min-width: 721px) {
+  html body .sh-masthead.sh-travel-masthead .unified-plate { padding: 40px 36px 18px; }
+  html body .sh-masthead.sh-travel-masthead .v2-top { max-width: 560px; margin-bottom: 24px; }
+  html body .sh-masthead.sh-travel-masthead .v2-top > h1.hero-h1 { font-size: clamp(2rem, 4.6vw, 2.8rem); }
+  html body .sh-masthead.sh-travel-masthead .v2-top > .search-wrap { max-width: 440px; }
+}
+
+/* --- phones: photo band, then every word on ink. Nothing overlaps anything. --- */
+@media (max-width: 720px) {
+  html body .sh-masthead.sh-travel-masthead .unified-plate {
+    padding: 232px 16px 18px;
+    border-radius: 20px;
+    background-color: #06161F;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-color: rgba(255, 255, 255, 0.10);
+  }
+  html body .sh-masthead.sh-travel-masthead .plate-art {
+    inset: 0 0 auto 0;
+    height: 232px;
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 66%, rgba(0, 0, 0, 0.35) 88%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 0%, #000 66%, rgba(0, 0, 0, 0.35) 88%, transparent 100%);
+  }
+  html body .sh-masthead.sh-travel-masthead .plate-shot { background-position: 54% 38%; }
+  html body .sh-masthead.sh-travel-masthead .plate-veil {
+    background-image:
+      linear-gradient(180deg, rgba(var(--atlas-ink), 0.42) 0%, rgba(var(--atlas-ink), 0.10) 40%, rgba(var(--atlas-ink), 0.34) 100%),
+      linear-gradient(96deg, rgba(var(--atlas-ink), 0.55) 0%, rgba(var(--atlas-ink), 0.16) 55%, rgba(var(--atlas-ink), 0.02) 100%);
+  }
+  html body .sh-masthead.sh-travel-masthead .v2-top { max-width: none; margin-bottom: 20px; }
+  html body .sh-masthead.sh-travel-masthead .v2-top > h1.hero-h1 { font-size: clamp(1.85rem, 7.4vw, 2.4rem); max-width: 10em; }
+  html body .sh-masthead.sh-travel-masthead .v2-top > .hero-line-3 { font-size: 15px; max-width: 40ch; }
+  html body .sh-masthead.sh-travel-masthead .v2-top > .search-wrap { margin-top: 22px; max-width: none; }
+  .sh-travel-masthead .rail-masthead-widget { border-radius: 18px; }
+  .sh-travel-masthead .rail-masthead-widget .rmw-grid { display: flex; flex-direction: column; }
+  .sh-travel-masthead .rail-masthead-widget .rmw-card { padding: 15px 18px 13px; }
+  .sh-travel-masthead .rail-masthead-widget .rmw-card--hero { border-bottom: 0; }
+  .sh-travel-masthead .rail-masthead-widget .rmw-card + .rmw-card { border-top: 1px solid var(--rmw-divider); }
+  .sh-travel-masthead .rail-masthead-widget .rmw-card:nth-child(3) { border-left: 0; }
+  .sh-travel-masthead .rail-masthead-widget .rmw-red-pill--hero { min-width: 86px; height: 38px; font-size: 20px; }
+  .sh-travel-masthead .rail-masthead-widget .rmw-ivrs-label { font-size: 11px; }
+  .sh-travel-masthead .rail-masthead-widget .rmw-ivrs-key { font-size: 10px; }
+}
+/* --- smallest phones: the hero nameplate gets the full width, the number steps down --- */
+@media (max-width: 360px) {
+  .sh-travel-masthead .rail-masthead-widget .rmw-hero-top { flex-wrap: wrap; row-gap: 10px; }
+  .sh-travel-masthead .rail-masthead-widget .rmw-hero-left { flex: 1 1 100%; }
+  .sh-travel-masthead .rail-masthead-widget .rmw-red-pill--hero { margin-left: auto; }
+  .sh-travel-masthead .rail-masthead-widget .rmw-ivrs-strip { gap: 4px; }
+  .sh-travel-masthead .rail-masthead-widget .rmw-ivrs-label { font-size: 10px; letter-spacing: -0.01em; }
+}

@@ -1,0 +1,522 @@
+<!-- wp:html -->
+<!-- SaralHelp Travel masthead + page shell v4 (page content of /travel/, WordPress Custom HTML block).
+     Reuses the News plate CSS (news-masthead.v12) + travel overrides on R2; bump versions on every change.
+     v2: Fluent search experience. v3: guide cards + stubs follow the chip menu.
+     v4: owner asked for ONE premium rail dashboard - Flight/Bus/Find Routes/Destinations stubs and their
+     guide texts removed; #train carries the glass rail tools console (travel-rail.v4.js + travel-masthead.v7.css)
+     with station-name autocomplete (stations.v1.json on R2). Results open in a popup window on
+     RailMitra (between) / erail.in (live, PNR) - zero backend, zero AI credits. Menu chips all anchor #train.
+     Static content only: no fares/timings/distances/estimates until real sourced Travel data exists. -->
+<link rel="stylesheet" href="https://saralhelp.com/media/site/news-masthead.v12.css">
+<link rel="stylesheet" href="https://saralhelp.com/media/site/travel-masthead.v36.css"><link rel="stylesheet" href="https://saralhelp.com/media/site/travel-tools.v1.css">
+<link rel="stylesheet" href="https://saralhelp.com/media/site/travel-helpline.v1.css">
+<script src="https://saralhelp.com/media/site/travel-masthead.v2.js" defer></script>
+<script src="https://saralhelp.com/media/site/travel-helpline.v1.js" defer></script>
+<script src="https://saralhelp.com/media/site/travel-rail.v23.js" defer></script>
+<script src="https://saralhelp.com/media/site/travel-tools.v3.js" defer></script>
+<section class="sh-masthead sh-travel-masthead alignfull" aria-label="SaralHelp Travel masthead">
+  <!-- guard: masthead-widgets.js bails when a .shw-row already exists - keeps the old weather/fuel widgets off /travel/ -->
+  <div class="shw-row" style="display:none" aria-hidden="true"></div>
+  <div class="trv-scrim" aria-hidden="true"></div>
+  <div class="unified-plate">
+    <div class="plate-art" aria-hidden="true">
+      <span class="plate-shot a is-on"></span>
+      <span class="plate-shot b"></span>
+      <span class="plate-veil"></span>
+    </div>
+    <div class="local-aurora" aria-hidden="true">
+      <div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div><div class="orb orb-4"></div>
+    </div>
+    <div class="trv-plate-scrim" aria-hidden="true"></div>
+
+    <div class="v2-top">
+      <h1 class="hero-h1">
+        <span class="h1-line-1">India Travel, Explained Simply</span>
+        <span class="h1-line-2" id="heroLead">Trips, in plain words.</span>
+      </h1>
+      <p class="hero-line-3" id="heroDek">Rail guides, road costs and trip checklists — with sources and dates.</p>
+
+      <div class="search-wrap" id="srWrap">
+        <form class="sr-beam" action="/" method="get" role="search">
+          <div class="sr-beam-inner">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+            <label class="sh-sr-only" for="trvSrInput">Search travel</label>
+            <input id="trvSrInput" name="s" type="search" role="combobox" aria-expanded="false" aria-controls="srDropdown" aria-autocomplete="list" placeholder="Search travel..." autocomplete="off" enterkeyhint="search">
+            <button class="sr-clear" type="submit" aria-label="Search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg></button>
+          </div>
+        </form>
+        <div class="sr-dropdown" id="srDropdown" role="listbox" aria-label="Search suggestions"></div>
+      </div>
+      <p class="trv-disclaimer">Fares, timings and rules change often. When figures are shown, they carry their official source and date — always confirm with the operator before you book.</p>
+    </div>
+
+    <!-- Indian Railways Helpline Masthead Widget — owner-supplied build, adapted to the dark theme -->
+    <section class="rail-masthead-widget" aria-label="Indian Railways Helpline Masthead">
+      <div class="rmw-grid" id="rmwCarousel">
+
+        <article class="rmw-card rmw-card--hero">
+          <div class="rmw-hero-top">
+            <div class="rmw-hero-left">
+              <div class="rmw-hero-orb" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="5" y="3.5" width="14" height="12.5" rx="3"></rect>
+                  <path d="M5 10.5h14M9 13.5h.01M15 13.5h.01M8 16l-2 3.5M16 16l2 3.5M7.5 18.5h9"></path>
+                </svg>
+              </div>
+              <div class="rmw-hero-titles">
+                <h2 class="rmw-hero-title">Rail Madad</h2>
+                <span class="rmw-hero-sub">Integrated Helpline</span>
+                <span class="rmw-hero-meta">24&times;7 &middot; 12 Languages &middot; IVRS &amp; SMS</span>
+              </div>
+            </div>
+
+            <a href="tel:139" class="rmw-red-pill rmw-red-pill--hero" data-copy-num="139" data-copy-label="Rail Madad Helpline" title="Click to dial or copy" aria-label="Call Rail Madad 139">
+              <span class="rmw-pill-dot" aria-hidden="true"></span>
+              <span class="rmw-reel">
+                <span class="rmw-reel-track" style="--rmw-delay: 0s;">
+                  <span class="rmw-reel-num">139</span>
+                  <span class="rmw-reel-num" aria-hidden="true">139</span>
+                </span>
+              </span>
+            </a>
+          </div>
+
+          <hr class="rmw-divider" />
+
+          <div class="rmw-ivrs-strip" aria-label="139 IVRS Quick Keys">
+            <button type="button" class="rmw-ivrs-btn" data-ivrs-msg="Dial 139, Press 1 — Urgent Security &amp; Medical Assistance">
+              <span class="rmw-ivrs-key">Key 1</span>
+              <svg class="rmw-ivrs-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5 4.5 4.8v4.7c0 3.6 2.3 6.6 5.5 7.7 3.2-1.1 5.5-4.1 5.5-7.7V4.8L10 2.5Z"></path><path d="M10 7.2v4.6M7.7 9.5h4.6"></path></svg>
+              <span class="rmw-ivrs-label">Security</span>
+            </button>
+            <button type="button" class="rmw-ivrs-btn" data-ivrs-msg="Dial 139, Press 2 — PNR, Fare &amp; Live Train Enquiry">
+              <span class="rmw-ivrs-key">Key 2</span>
+              <svg class="rmw-ivrs-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6.5"></circle><path d="M10 6.5V10l2.4 1.6"></path></svg>
+              <span class="rmw-ivrs-label">Enquiry</span>
+            </button>
+            <button type="button" class="rmw-ivrs-btn" data-ivrs-msg="Dial 139, Press 3 — Catering &amp; Onboard Meal Complaints">
+              <span class="rmw-ivrs-key">Key 3</span>
+              <svg class="rmw-ivrs-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 13h13M5 13a5 5 0 0 1 10 0M10 6.5v1.5M4.5 15.5h11"></path></svg>
+              <span class="rmw-ivrs-label">Catering</span>
+            </button>
+            <button type="button" class="rmw-ivrs-btn" data-ivrs-msg="Dial 139, Press 4 — General Coach &amp; Station Complaints">
+              <span class="rmw-ivrs-key">Key 4</span>
+              <svg class="rmw-ivrs-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16.5V4m0 0h9.5l-2 3.5 2 3.5H5"></path></svg>
+              <span class="rmw-ivrs-label">General</span>
+            </button>
+            <button type="button" class="rmw-ivrs-btn" data-ivrs-msg="Dial 139, Press * — Speak Directly to a Call-Centre Agent">
+              <span class="rmw-ivrs-key">Key *</span>
+              <svg class="rmw-ivrs-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10.5a5.5 5.5 0 0 1 11 0"></path><rect x="3" y="10" width="2.8" height="4.5" rx="1.2"></rect><rect x="14.2" y="10" width="2.8" height="4.5" rx="1.2"></rect><path d="M14.2 14.5a2.5 2.5 0 0 1-2.5 2.5H10"></path></svg>
+              <span class="rmw-ivrs-label">Agent</span>
+            </button>
+          </div>
+
+          <div class="rmw-hero-footer">
+            <button type="button" class="rmw-util-circle" data-copy-num="139" data-copy-label="Rail Madad Helpline" title="Copy 139" aria-label="Copy 139">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"></rect><path d="M10.5 5.5V4a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"></path></svg>
+            </button>
+            <a href="https://railmadad.indianrailways.gov.in" target="_blank" rel="noopener" class="rmw-portal-pill">
+              Rail Madad Portal
+              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"></path></svg>
+            </a>
+          </div>
+        </article>
+
+        <article class="rmw-card">
+          <div class="rmw-card-head">
+            <div class="rmw-head-left">
+              <div class="rmw-icon-sq rmw-icon-sq--coral" aria-hidden="true">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5A1.5 1.5 0 0 1 5 5h10a1.5 1.5 0 0 1 1.5 1.5v2a1.5 1.5 0 0 0 0 3v2A1.5 1.5 0 0 1 15 15H5a1.5 1.5 0 0 1-1.5-1.5v-2a1.5 1.5 0 0 0 0-3v-2Z"></path><path d="M10 5v10" stroke-dasharray="2 2"></path></svg>
+              </div>
+              <h2 class="rmw-card-title">IRCTC &amp; Catering</h2>
+            </div>
+            <span class="rmw-head-caption">All India</span>
+          </div>
+
+          <hr class="rmw-divider" />
+
+          <div class="rmw-rows">
+            <div class="rmw-row">
+              <div class="rmw-row-info">
+                <span class="rmw-row-title">Customer Care</span>
+                <span class="rmw-row-sub">Tickets, Refund, TDR</span>
+              </div>
+              <div class="rmw-row-action">
+                <a href="tel:14646" class="rmw-red-pill rmw-red-pill--row" data-copy-num="14646" data-copy-label="IRCTC Customer Care" title="Click to dial or copy" aria-label="Call IRCTC Customer Care 14646">
+                  <span class="rmw-reel"><span class="rmw-reel-track" style="--rmw-delay: 0.5s;"><span class="rmw-reel-num">14646</span><span class="rmw-reel-num" aria-hidden="true">14646</span></span></span>
+                </a>
+                <span class="rmw-pill-caption">12 languages</span>
+              </div>
+            </div>
+
+            <hr class="rmw-divider" style="margin: 6px 0;" />
+
+            <div class="rmw-row">
+              <div class="rmw-row-info">
+                <span class="rmw-row-title">E-Catering</span>
+                <span class="rmw-row-sub">Meals on trains</span>
+              </div>
+              <div class="rmw-row-action">
+                <a href="tel:1323" class="rmw-red-pill rmw-red-pill--row" data-copy-num="1323" data-copy-label="IRCTC E-Catering" title="Click to dial or copy" aria-label="Call IRCTC E-Catering 1323">
+                  <span class="rmw-reel"><span class="rmw-reel-track" style="--rmw-delay: 1.0s;"><span class="rmw-reel-num">1323</span><span class="rmw-reel-num" aria-hidden="true">1323</span></span></span>
+                </a>
+                <span class="rmw-pill-caption">Book meals</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="rmw-card">
+          <div class="rmw-card-head">
+            <div class="rmw-head-left">
+              <div class="rmw-icon-sq rmw-icon-sq--mint" aria-hidden="true">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5 4.2 4.8v4.8c0 3.7 2.5 6.8 5.8 7.9 3.3-1.1 5.8-4.2 5.8-7.9V4.8L10 2.5Z"></path><path d="m7.6 10.1 1.6 1.6 3.3-3.4"></path></svg>
+              </div>
+              <h2 class="rmw-card-title">Safety &amp; Police</h2>
+            </div>
+            <span class="rmw-head-caption">24&times;7 Emergency</span>
+          </div>
+
+          <hr class="rmw-divider" />
+
+          <div class="rmw-rows">
+            <div class="rmw-row">
+              <div class="rmw-row-info">
+                <span class="rmw-row-title">Railway Police (GRP)</span>
+                <span class="rmw-row-sub">All-India rail security</span>
+              </div>
+              <div class="rmw-row-action">
+                <a href="tel:1512" class="rmw-red-pill rmw-red-pill--row" data-copy-num="1512" data-copy-label="Railway Police (GRP)" title="Click to dial or copy" aria-label="Call Railway Police GRP 1512">
+                  <span class="rmw-reel"><span class="rmw-reel-track" style="--rmw-delay: 1.5s;"><span class="rmw-reel-num">1512</span><span class="rmw-reel-num" aria-hidden="true">1512</span></span></span>
+                </a>
+                <span class="rmw-pill-caption">24&times;7 helpline</span>
+              </div>
+            </div>
+
+            <hr class="rmw-divider" style="margin: 6px 0;" />
+
+            <div class="rmw-row">
+              <div class="rmw-row-info">
+                <span class="rmw-row-title">Childline India</span>
+                <span class="rmw-row-sub">Lost or missing children</span>
+              </div>
+              <div class="rmw-row-action">
+                <a href="tel:1098" class="rmw-red-pill rmw-red-pill--row" data-copy-num="1098" data-copy-label="Childline India" title="Click to dial or copy" aria-label="Call Childline India 1098">
+                  <span class="rmw-reel"><span class="rmw-reel-track" style="--rmw-delay: 2.0s;"><span class="rmw-reel-num">1098</span><span class="rmw-reel-num" aria-hidden="true">1098</span></span></span>
+                </a>
+                <span class="rmw-pill-caption">Stations &amp; trains</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+      </div>
+
+      <div class="rmw-dots" id="rmwDots" role="tablist" aria-label="Helpline cards">
+        <button type="button" class="rmw-dot is-active" data-slide="0" aria-label="Rail Madad"></button>
+        <button type="button" class="rmw-dot" data-slide="1" aria-label="IRCTC and Catering"></button>
+        <button type="button" class="rmw-dot" data-slide="2" aria-label="Safety and Police"></button>
+      </div>
+
+      <div class="rmw-toast" id="rmwToast" role="status" aria-live="polite">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"></path></svg>
+        <span id="rmwToastText">Copied to clipboard</span>
+      </div>
+    </section>
+
+    <nav class="trv-topics" aria-label="Travel topics">
+      <a href="/category/travel-weather/">Travel &amp; Weather News</a>
+      <a href="/local/">Weather for Your District</a>
+      <a href="/news/">Latest News</a>
+    </nav>
+  </div>
+</section>
+
+<div class="sh-page-shell">
+  <div class="sh-page-container">
+    <section id="train" class="trv-stub" tabindex="-1" aria-labelledby="train-h">
+      <h2 id="train-h">Train</h2>
+      <div class="trv-console" data-trv-console>
+        <div class="trv-head">
+          <span class="trv-title">Rail tools</span>
+        </div>
+        <div class="trv-tabs" role="tablist" aria-label="Train tools">
+          <button type="button" class="trv-tab is-on" id="trvTabBet" role="tab" aria-selected="true" aria-controls="trvPanBet">Between Stations</button>
+          <button type="button" class="trv-tab" id="trvTabLive" role="tab" aria-selected="false" aria-controls="trvPanLive">Live Status</button>
+          <button type="button" class="trv-tab" id="trvTabPnr" role="tab" aria-selected="false" aria-controls="trvPanPnr">PNR Status</button>
+          <span class="trv-pill" aria-hidden="true"></span>
+        </div>
+        <div class="trv-pan is-on" id="trvPanBet" role="tabpanel" aria-labelledby="trvTabBet">
+          <form class="trvg-form" data-tool="between" novalidate>
+            <div class="trvg-input-wrap trvg-ac-field">
+              <span class="trvg-beam-in">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17s5.5-4.8 5.5-9.2a5.5 5.5 0 1 0-11 0C4.5 12.2 10 17 10 17Z"></path><circle cx="10" cy="7.8" r="2"></circle></svg>
+                <input id="trvFrom" name="from" type="text" role="combobox" aria-expanded="false" aria-controls="trvListFrom" aria-autocomplete="list" aria-label="From station name or code" placeholder="Origin station — e.g. Bhubaneswar, BBS" autocomplete="off" spellcheck="false" maxlength="64">
+              </span>
+              <div class="trv-ac" id="trvListFrom" role="listbox" aria-label="From station suggestions" hidden></div>
+            </div>
+            <button type="button" class="trv-swap" aria-label="Swap from and to stations"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h12m0 0-3-3m3 3-3 3M16 13H4m0 0 3-3m-3 3 3 3"></path></svg></button>
+            <div class="trvg-input-wrap trvg-ac-field">
+              <span class="trvg-beam-in">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17s5.5-4.8 5.5-9.2a5.5 5.5 0 1 0-11 0C4.5 12.2 10 17 10 17Z"></path><circle cx="10" cy="7.8" r="2"></circle></svg>
+                <input id="trvTo" name="to" type="text" role="combobox" aria-expanded="false" aria-controls="trvListTo" aria-autocomplete="list" aria-label="To station name or code" placeholder="Destination station — e.g. New Delhi, NDLS" autocomplete="off" spellcheck="false" maxlength="64">
+              </span>
+              <div class="trv-ac" id="trvListTo" role="listbox" aria-label="To station suggestions" hidden></div>
+            </div>
+            <div class="trvg-input-wrap trvg-input-wrap--date">
+              <span class="trvg-beam-in">
+                <input id="trvDate" name="date" type="date" aria-label="Journey date" autocomplete="off">
+              </span>
+            </div>
+            <button type="submit" class="trvg-btn-primary">Find trains<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"></path></svg></button>
+            <p class="trv-hint" hidden data-trv-hint></p>
+          </form>
+          <div class="trvg-chip-bar" aria-label="Quick routes">
+            <span class="trvg-micro">Quick routes</span>
+            <button type="button" class="trvg-chip" data-from="BBS" data-to="MAS">BBS &rarr; MAS</button>
+            <button type="button" class="trvg-chip" data-from="BBS" data-to="NDLS">BBS &rarr; NDLS</button>
+            <button type="button" class="trvg-chip" data-from="HWH" data-to="BBS">HWH &rarr; BBS</button>
+          </div>
+          <div class="trv-results" data-trv-results hidden></div>
+        </div>
+        <div class="trv-pan" id="trvPanLive" role="tabpanel" aria-labelledby="trvTabLive">
+          <form class="trvg-form" data-tool="live" novalidate>
+            <div class="trvg-input-wrap trvg-beam">
+              <span class="trvg-beam-in">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="6"></circle><path d="m14 14 3.5 3.5"></path></svg>
+                <input id="trvTrain" name="train" type="text" inputmode="numeric" maxlength="5" aria-label="Train number" placeholder="Enter 5-digit train number — e.g. 12841" autocomplete="off" spellcheck="false">
+              </span>
+            </div>
+            <button type="submit" class="trvg-btn-primary">Track train<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"></path></svg></button>
+            <p class="trv-hint" hidden data-trv-hint></p>
+          </form>
+          <div class="trvg-chip-bar" aria-label="Quick select trains">
+            <span class="trvg-micro">Quick select</span>
+            <button type="button" class="trvg-chip" data-train="12841"><span class="trvg-tabular">12841</span> Coromandal Exp</button>
+            <button type="button" class="trvg-chip" data-train="12801"><span class="trvg-tabular">12801</span> Purushottam Exp</button>
+            <button type="button" class="trvg-chip" data-train="18477"><span class="trvg-tabular">18477</span> Utkal Express</button>
+          </div>
+          <div class="trvg-skel-card" data-trv-skel hidden aria-hidden="true">
+            <div class="trvg-skel" style="height:26px; width:46%;"></div>
+            <div class="trvg-skel" style="height:44px; width:100%;"></div>
+            <div class="trvg-skel" style="height:64px; width:100%;"></div>
+            <div class="trvg-skel" style="height:210px; width:100%;"></div>
+          </div>
+          <div class="trv-results" data-trv-results hidden></div>
+        </div>
+        <div class="trv-pan" id="trvPanPnr" role="tabpanel" aria-labelledby="trvTabPnr">
+          <form class="trvg-form" data-tool="pnr" novalidate>
+            <div class="trvg-input-wrap trvg-beam">
+              <span class="trvg-beam-in">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5A1.5 1.5 0 0 1 5 5h10a1.5 1.5 0 0 1 1.5 1.5v2a1.5 1.5 0 0 0 0 3v2A1.5 1.5 0 0 1 15 15H5a1.5 1.5 0 0 1-1.5-1.5v-2a1.5 1.5 0 0 0 0-3v-2Z"></path><path d="M10 5v10" stroke-dasharray="2 2"></path></svg>
+                <input id="trvPnr" name="pnr" type="text" inputmode="numeric" maxlength="10" aria-label="PNR number" placeholder="Enter 10-digit PNR" autocomplete="off" spellcheck="false">
+              </span>
+            </div>
+            <button type="submit" class="trvg-btn-primary">Check PNR<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"></path></svg></button>
+            <p class="trv-hint" hidden data-trv-hint></p>
+          </form>
+          <div class="trv-results" data-trv-results hidden></div>
+        </div>
+        <p class="trv-sr" role="status" aria-live="polite" data-trv-sr></p>
+      </div>
+    </section>
+    <section id="rail-tools" class="trv-stub" tabindex="-1" aria-labelledby="rail-tools-h">
+      <h2 id="rail-tools-h">Passenger tools</h2>
+      <p>Instant rail answers — computed in your browser, nothing sent anywhere.</p>
+      <div class="trv-console trvt-console">
+        <div class="trvt-tabs" role="tablist" aria-label="Rail tools">
+          <button type="button" class="trvt-tab is-on" id="trvtTabRefund" role="tab" aria-selected="true" aria-controls="trvtPanRefund" tabindex="0"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6M16.5 3.5V7H13"></path></svg><span>Refund</span></button>
+          <button type="button" class="trvt-tab" id="trvtTabDates" role="tab" aria-selected="false" aria-controls="trvtPanDates" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12.5" rx="2.5"></rect><path d="M3 8.5h14M7 3v3M13 3v3"></path></svg><span>Tatkal dates</span></button>
+          <button type="button" class="trvt-tab" id="trvtTabBerth" role="tab" aria-selected="false" aria-controls="trvtPanBerth" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 15.5v-6a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v6M2.5 12h15M5 7.5V5.75A1.75 1.75 0 0 1 6.75 4h6.5A1.75 1.75 0 0 1 15 5.75V7.5"></path></svg><span>Berth</span></button>
+          <button type="button" class="trvt-tab" id="trvtTabChart" role="tab" aria-selected="false" aria-controls="trvtPanChart" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"></circle><path d="M10 5.5V10l3 2"></path></svg><span>Chart time</span></button>
+          <button type="button" class="trvt-tab" id="trvtTabSms" role="tab" aria-selected="false" aria-controls="trvtPanSms" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 9.5a7 7 0 1 0-13.6 2.3L2.5 16l4.3-1a7 7 0 0 0 2.7.5"></path><path d="M8 8.5h.01M11 8.5h.01M14 8.5h.01"></path></svg><span>139 SMS</span></button>
+          <button type="button" class="trvt-tab" id="trvtTabWl" role="tab" aria-selected="false" aria-controls="trvtPanWl" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h8"></path></svg><span>WL codes</span></button>
+          <button type="button" class="trvt-tab" id="trvtTabTdr" role="tab" aria-selected="false" aria-controls="trvtPanTdr" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5 15.5 5v4.5c0 3.5-2.3 6.2-5.5 8-3.2-1.8-5.5-4.5-5.5-8V5L10 2.5Z"></path><path d="m7.5 9.8 1.8 1.8 3.2-3.4"></path></svg><span>TDR</span></button>
+        </div>
+        <div class="trvt-pan is-on" id="trvtPanRefund" role="tabpanel" aria-labelledby="trvtTabRefund">
+          <div class="trvt-grid">
+            <div class="trv-field trvt-field">
+              <label for="trvtRefundClass">Class</label>
+              <select id="trvtRefundClass">
+                <option value="1A">1A / EA</option>
+                <option value="2A">2A</option>
+                <option value="3A" selected>3A</option>
+                <option value="3E">3E</option>
+                <option value="SL">SL</option>
+              </select>
+            </div>
+            <div class="trv-field trvt-field">
+              <label for="trvtRefundStatus">Status</label>
+              <select id="trvtRefundStatus">
+                <option value="confirmed" selected>Confirmed</option>
+                <option value="rac">RAC</option>
+                <option value="waitlisted">Waitlisted</option>
+                <option value="tatkal-confirmed">Tatkal confirmed</option>
+                <option value="tatkal-waitlisted">Tatkal waitlisted</option>
+              </select>
+            </div>
+            <div class="trv-field trvt-field">
+              <label for="trvtRefundFare">Fare paid (₹)</label>
+              <input id="trvtRefundFare" type="number" min="0" inputmode="numeric" placeholder="e.g. 1800" autocomplete="off">
+            </div>
+            <div class="trv-field trvt-field">
+              <label for="trvtRefundHrs">Hours before departure</label>
+              <input id="trvtRefundHrs" type="number" min="0" step="0.5" inputmode="decimal" placeholder="e.g. 30" autocomplete="off">
+            </div>
+          </div>
+          <div class="trvt-stage">
+            <p class="trvt-result trvt-fig" id="trvtRefundResult" role="status" hidden></p>
+            <details class="trvt-more">
+              <summary>Details &amp; sources</summary>
+              <p>A 72/24/8-hour cancellation revision was announced 24 Mar 2026 — no start date published; check the cancellation screen. Vande Bharat Sleeper and Amrit Bharat II trains have special slabs. Source: Ministry of Railways parliament answer AU750 (24 Jul 2026) and IRCTC e-ticket cancellation rules.</p>
+            </details>
+          </div>
+        </div>
+        <div class="trvt-pan" id="trvtPanDates" role="tabpanel" aria-labelledby="trvtTabDates">
+          <div class="trvt-grid">
+            <div class="trv-field trvt-field">
+              <label for="trvtJourneyDate">Journey date</label>
+              <input id="trvtJourneyDate" type="date" autocomplete="off">
+            </div>
+            <button type="button" class="trv-go trvt-go--ghost" id="trvtDatesIcs">Add to Calendar</button>
+          </div>
+          <div class="trvt-stage">
+            <p class="trvt-result trvt-tiles" id="trvtDatesResult" role="status" hidden></p>
+            <details class="trvt-more">
+              <summary>Details &amp; sources</summary>
+              <p>General-quota ARP opens 60 days before the journey at 08:00 IST. Tatkal opens one day before: AC classes 10:00, non-AC (SL/2S) 11:00. Calendar file carries 15-minute reminders. Source: IRCTC ARP &amp; Tatkal rules.</p>
+            </details>
+          </div>
+        </div>
+        <div class="trvt-pan" id="trvtPanBerth" role="tabpanel" aria-labelledby="trvtTabBerth">
+          <div class="trvt-grid">
+            <div class="trv-field trvt-field">
+              <label for="trvtBerthNo">Berth number</label>
+              <input id="trvtBerthNo" type="number" min="1" inputmode="numeric" placeholder="e.g. 47" autocomplete="off">
+            </div>
+            <div class="trv-field trvt-field">
+              <label for="trvtBerthClass">Class</label>
+              <select id="trvtBerthClass">
+                <option value="SL" selected>SL</option>
+                <option value="3A">3A</option>
+                <option value="3E">3E</option>
+                <option value="2A">2A</option>
+              </select>
+            </div>
+          </div>
+          <div class="trvt-stage">
+            <p class="trvt-result trvt-berth" id="trvtBerthResult" role="status" hidden></p>
+            <div class="trvt-bay" id="trvtBerthBay" aria-hidden="true"></div>
+            <details class="trvt-more">
+              <summary>Details &amp; sources</summary>
+              <p>Bay layout is indicative — the final allocation is printed on your ticket and PNR status. 3E coach layouts vary; SL coaches carry berths 1–80 (older ICF rakes 1–72), 3A 1–72, 2A 1–54.</p>
+            </details>
+          </div>
+        </div>
+        <div class="trvt-pan" id="trvtPanChart" role="tabpanel" aria-labelledby="trvtTabChart">
+          <div class="trvt-grid">
+            <div class="trv-field trvt-field">
+              <label for="trvtDepTime">Scheduled departure</label>
+              <input id="trvtDepTime" type="time" autocomplete="off">
+            </div>
+          </div>
+          <div class="trvt-stage">
+            <p class="trvt-result trvt-timeline" id="trvtChartResult" role="status" hidden></p>
+            <details class="trvt-more">
+              <summary>Details &amp; sources</summary>
+              <p>Railway Board circular (16 Dec 2025, in force): the first chart is issued “preferably” by these times — timings can shift a little either way. The old “4 hours before” rule is retired. Charting runs from the train's originating (charting) station.</p>
+            </details>
+          </div>
+        </div>
+        <div class="trvt-pan" id="trvtPanSms" role="tabpanel" aria-labelledby="trvtTabSms">
+          <div class="trvt-grid">
+            <fieldset class="trvt-fieldset">
+              <legend>Ask 139</legend>
+              <div class="trvt-seg" id="trvtSmsMode">
+                <label class="trvt-seg-opt"><input type="radio" name="trvtSmsMode" value="PNR" checked><span>PNR status</span></label>
+                <label class="trvt-seg-opt"><input type="radio" name="trvtSmsMode" value="SPOT"><span>Train SPOT</span></label>
+              </div>
+            </fieldset>
+            <div class="trv-field trvt-field">
+              <label for="trvtSmsNo" id="trvtSmsNoLbl">PNR number</label>
+              <input id="trvtSmsNo" type="text" inputmode="numeric" maxlength="10" placeholder="10-digit PNR" autocomplete="off" spellcheck="false">
+            </div>
+            <a class="trv-go trvt-sms-send" id="trvtSmsSend" href="#" aria-disabled="true">Send SMS</a>
+            <button type="button" class="trv-go trvt-go--ghost" id="trvtSmsCopy">Copy</button>
+          </div>
+          <div class="trvt-stage">
+            <p class="trvt-result trvt-sms" id="trvtSmsResult" role="status" hidden></p>
+            <details class="trvt-more">
+              <summary>Details &amp; sources</summary>
+              <p>The button opens your phone's SMS app with the message pre-filled to 139 (works best on Android). iPhone may ignore the pre-filled text — use Copy and paste it. Works with no mobile data.</p>
+            </details>
+          </div>
+        </div>
+        <div class="trvt-pan" id="trvtPanWl" role="tabpanel" aria-labelledby="trvtTabWl">
+          <div class="trvt-chips trvt-wl-chips" id="trvtWlChips" role="group" aria-label="Waitlist codes"></div>
+          <div class="trvt-stage">
+            <div class="trvt-result trvt-wl" id="trvtWlResult"></div>
+            <div class="trvt-wl-static">
+              <table class="trvt-table">
+                <caption class="trvt-note">Waitlist codes on an IRCTC ticket, in plain English.</caption>
+                <thead><tr><th scope="col">Code</th><th scope="col">What it means</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row"><code>GNWL</code></th><td>General waitlist — clears first.</td></tr>
+                  <tr><th scope="row"><code>RLWL</code></th><td>Remote location waitlist — clears after GNWL.</td></tr>
+                  <tr><th scope="row"><code>PQWL</code></th><td>Pooled quota waitlist — clears after GNWL.</td></tr>
+                  <tr><th scope="row"><code>TQWL</code></th><td>Tatkal waitlist — premium quota, differs from general tickets.</td></tr>
+                  <tr><th scope="row"><code>RAC</code></th><td>Reservation Against Cancellation — shared side-lower berth, can become a full berth.</td></tr>
+                  <tr><th scope="row"><code>NOSB</code></th><td>No Side Berth — two passengers share one berth.</td></tr>
+                  <tr><th scope="row"><code>REGRET / WL</code></th><td>Booking closed — waitlist full.</td></tr>
+                  <tr><th scope="row"><code>CAN</code></th><td>Cancelled — ticket no longer valid for travel.</td></tr>
+                </tbody>
+              </table>
+              <p class="trvt-note"><strong>Reading the code:</strong> in <code>GNWL/42</code>, 42 is your position — it moves up as earlier tickets confirm.</p>
+            </div>
+            <details class="trvt-more">
+              <summary>Details &amp; sources</summary>
+              <p>Typical confirmation order, best chance first: RAC, GNWL, RLWL, PQWL, TQWL. Each quota runs its own queue — a low RLWL number is not a low GNWL number. Source: indianrail.gov.in PNR legend.</p>
+            </details>
+          </div>
+        </div>
+        <div class="trvt-pan" id="trvtPanTdr" role="tabpanel" aria-labelledby="trvtTabTdr">
+          <fieldset class="trvt-fieldset">
+            <legend>What happened?</legend>
+            <div class="trvt-chips" id="trvtTdrReason">
+              <button type="button" class="trvt-chip" aria-pressed="false" data-reason="late">Train late &gt; 3 hours</button>
+              <button type="button" class="trvt-chip" aria-pressed="false" data-reason="ac">AC failed</button>
+              <button type="button" class="trvt-chip" aria-pressed="false" data-reason="diverted">Train diverted</button>
+              <button type="button" class="trvt-chip" aria-pressed="false" data-reason="short">Short-terminated</button>
+              <button type="button" class="trvt-chip" aria-pressed="false" data-reason="class">Lower class given</button>
+            </div>
+          </fieldset>
+          <fieldset class="trvt-fieldset">
+            <legend>Did you travel?</legend>
+            <div class="trvt-seg" id="trvtTdrTravelled">
+              <label class="trvt-seg-opt"><input type="radio" name="trvtTdrTravelled" value="yes" checked><span>Travelled</span></label>
+              <label class="trvt-seg-opt"><input type="radio" name="trvtTdrTravelled" value="no"><span>Did not travel</span></label>
+            </div>
+          </fieldset>
+          <div class="trvt-stage">
+            <p class="trvt-result trvt-verdict" id="trvtTdrResult" role="status" hidden></p>
+            <details class="trvt-more">
+              <summary>Details &amp; sources</summary>
+              <p>File online via IRCTC (My account → My transactions → File TDR) from the account that booked, or surrender a counter ticket. Source: IRCTC refund &amp; TDR filing rules.</p>
+            </details>
+          </div>
+        </div>
+        <div class="trvt-dock">
+          <span class="trvt-dock-label">Official services</span>
+          <div class="trvt-dock-row">
+            <a class="trvt-dock-pill" href="https://www.operations.irctc.co.in/syscan" target="_blank" rel="noopener">Counter cancellation &amp; boarding point<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"></path></svg></a>
+            <a class="trvt-dock-pill" href="https://railmadad.indianrailways.gov.in" target="_blank" rel="noopener">RailMadad<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"></path></svg></a>
+            <a class="trvt-dock-pill" href="https://www.ecatering.irctc.co.in" target="_blank" rel="noopener">IRCTC eCatering<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"></path></svg></a>
+            <a class="trvt-dock-pill" href="https://rr.irctc.co.in/#/home" target="_blank" rel="noopener">Retiring Room<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"></path></svg></a>
+          </div>
+          <p class="trvt-note trvt-note--rules">Rules checked 21 Dec 2026 — indicative; verify with IRCTC / your ticket.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+<!-- /wp:html -->
