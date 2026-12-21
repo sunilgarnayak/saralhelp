@@ -1,7 +1,7 @@
-/* SaralHelp passenger rail tools (travel-tools.v5.js) — page /travel/ #rail-tools section.
-   v5: D-107 enquiry-desk redesign — refund stage gains a refund/deduction split bar, the 139
-   SMS preview renders inside a phone frame; tool rail + instrument-stage layout live in CSS.
-   Logic identical to v4 (pure functions untouched). Zero API, zero keys. Rule values per
+/* SaralHelp passenger rail tools (travel-tools.v7.js) — page /travel/ #rail-tools section.
+   v7: D-109 timetable-desk rebuild — the layout (tool strip, input row, full-width answer
+   board) lives entirely in travel-tools.v12.css; this file only paints answers into it.
+   Logic identical to v6/v5 (pure functions untouched). Zero API, zero keys. Rule values per
    docs/superpowers/specs/2026-12-21-rail-tools-design.md (checked 21 Dec 2026). */
 (function () {
   'use strict';
