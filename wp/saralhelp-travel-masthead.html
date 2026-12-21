@@ -5,13 +5,17 @@
      guide texts removed; #train carries the glass rail tools console (travel-rail.v4.js + travel-masthead.v7.css)
      with station-name autocomplete (stations.v1.json on R2). Results open in a popup window on
      RailMitra (between) / erail.in (live, PNR) - zero backend, zero AI credits. Menu chips all anchor #train.
-     Static content only: no fares/timings/distances/estimates until real sourced Travel data exists. -->
+     Static content only: no fares/timings/distances/estimates until real sourced Travel data exists.
+     v5: #rail-tools passenger tools console below the Train dashboard (7 zero-API tools + official
+     services dock; travel-tools.v1.js + travel-masthead.v24.css trvt- block; rules text per
+     docs/superpowers/specs/2026-12-21-rail-tools-design.md, checked 2026-12-21). -->
 <link rel="stylesheet" href="https://saralhelp.com/media/site/news-masthead.v12.css">
 <link rel="stylesheet" href="https://saralhelp.com/media/site/travel-masthead.v23.css">
 <link rel="stylesheet" href="https://saralhelp.com/media/site/travel-helpline.v1.css">
 <script src="https://saralhelp.com/media/site/travel-masthead.v2.js" defer></script>
 <script src="https://saralhelp.com/media/site/travel-helpline.v1.js" defer></script>
 <script src="https://saralhelp.com/media/site/travel-rail.v18.js" defer></script>
+<script src="https://saralhelp.com/media/site/travel-tools.v1.js" defer></script>
 <section class="sh-masthead sh-travel-masthead alignfull" aria-label="SaralHelp Travel masthead">
   <!-- guard: masthead-widgets.js bails when a .shw-row already exists - keeps the old weather/fuel widgets off /travel/ -->
   <div class="shw-row" style="display:none" aria-hidden="true"></div>
@@ -317,6 +321,175 @@
           <p class="trv-hint">PNR results open in a popup window on erail.in — Indian Railways enquiry data.</p>
         </div>
         <p class="trv-sr" role="status" aria-live="polite" data-trv-sr></p>
+      </div>
+    </section>
+
+    <section id="rail-tools" class="trv-stub" tabindex="-1" aria-labelledby="rail-tools-h">
+      <h2 id="rail-tools-h">Passenger tools</h2>
+      <p>Instant rail answers, in your browser — nothing is sent anywhere.</p>
+      <div class="trv-console trvt-console">
+        <div class="trv-head">
+          <span class="trv-title">Rail tools console</span>
+          <span class="trv-src">Refund · Tatkal dates · berth type · chart time · 139 SMS · waitlist codes · TDR — all computed on this page</span>
+        </div>
+        <div class="trvt-tabs" role="tablist" aria-label="Rail tools">
+          <button type="button" class="trvt-tab is-on" id="trvtTabRefund" role="tab" aria-selected="true" aria-controls="trvtPanRefund" tabindex="0">Refund &amp; cancellation</button>
+          <button type="button" class="trvt-tab" id="trvtTabDates" role="tab" aria-selected="false" aria-controls="trvtPanDates" tabindex="-1">Booking &amp; Tatkal dates</button>
+          <button type="button" class="trvt-tab" id="trvtTabBerth" role="tab" aria-selected="false" aria-controls="trvtPanBerth" tabindex="-1">Berth finder</button>
+          <button type="button" class="trvt-tab" id="trvtTabChart" role="tab" aria-selected="false" aria-controls="trvtPanChart" tabindex="-1">Chart time</button>
+          <button type="button" class="trvt-tab" id="trvtTabSms" role="tab" aria-selected="false" aria-controls="trvtPanSms" tabindex="-1">139 SMS</button>
+          <button type="button" class="trvt-tab" id="trvtTabWl" role="tab" aria-selected="false" aria-controls="trvtPanWl" tabindex="-1">Waitlist codes</button>
+          <button type="button" class="trvt-tab" id="trvtTabTdr" role="tab" aria-selected="false" aria-controls="trvtPanTdr" tabindex="-1">TDR eligibility</button>
+        </div>
+        <div class="trvt-pan is-on" id="trvtPanRefund" role="tabpanel" aria-labelledby="trvtTabRefund">
+          <div class="trvt-grid">
+            <div class="trv-field trvt-field">
+              <label for="trvtRefundClass">Class</label>
+              <select id="trvtRefundClass">
+                <option value="1A">1A / EA (First AC)</option>
+                <option value="2A">2A (AC 2-tier)</option>
+                <option value="3A">3A (AC 3-tier)</option>
+                <option value="3E">3E (AC 3-economy)</option>
+                <option value="SL">SL (Sleeper)</option>
+              </select>
+            </div>
+            <div class="trv-field trvt-field">
+              <label for="trvtRefundStatus">Ticket status</label>
+              <select id="trvtRefundStatus">
+                <option value="confirmed">Confirmed</option>
+                <option value="rac">RAC</option>
+                <option value="waitlisted">Waitlisted</option>
+                <option value="tatkal-confirmed">Tatkal confirmed</option>
+                <option value="tatkal-waitlisted">Tatkal waitlisted</option>
+              </select>
+            </div>
+            <div class="trv-field trvt-field">
+              <label for="trvtRefundFare">Fare paid per passenger (₹)</label>
+              <input id="trvtRefundFare" type="number" min="0" inputmode="numeric" placeholder="e.g. 850" autocomplete="off">
+            </div>
+            <div class="trv-field trvt-field">
+              <label for="trvtRefundHrs">Hours before scheduled departure</label>
+              <input id="trvtRefundHrs" type="number" min="0" step="0.5" inputmode="decimal" placeholder="e.g. 30" autocomplete="off">
+            </div>
+          </div>
+          <p class="trvt-result" id="trvtRefundResult" role="status" hidden></p>
+        </div>
+        <div class="trvt-pan" id="trvtPanDates" role="tabpanel" aria-labelledby="trvtTabDates">
+          <div class="trvt-grid">
+            <div class="trv-field trvt-field">
+              <label for="trvtJourneyDate">Journey date</label>
+              <input id="trvtJourneyDate" type="date" autocomplete="off">
+            </div>
+            <button type="button" class="trv-go" id="trvtDatesCalc">Show booking dates</button>
+            <button type="button" class="trv-go trvt-go--ghost" id="trvtDatesIcs">Add to Calendar</button>
+          </div>
+          <p class="trvt-result" id="trvtDatesResult" role="status" hidden></p>
+        </div>
+        <div class="trvt-pan" id="trvtPanBerth" role="tabpanel" aria-labelledby="trvtTabBerth">
+          <div class="trvt-grid">
+            <div class="trv-field trvt-field">
+              <label for="trvtBerthNo">Berth / seat number</label>
+              <input id="trvtBerthNo" type="number" min="1" inputmode="numeric" placeholder="e.g. 72" autocomplete="off">
+            </div>
+            <div class="trv-field trvt-field">
+              <label for="trvtBerthClass">Class</label>
+              <select id="trvtBerthClass">
+                <option value="SL">SL (Sleeper)</option>
+                <option value="3A">3A (AC 3-tier)</option>
+                <option value="3E">3E (AC 3-economy)</option>
+                <option value="2A">2A (AC 2-tier)</option>
+              </select>
+            </div>
+            <button type="button" class="trv-go" id="trvtBerthGo">Show berth type</button>
+          </div>
+          <p class="trvt-result" id="trvtBerthResult" role="status" hidden></p>
+          <div class="trvt-bay" id="trvtBerthBay"></div>
+        </div>
+        <div class="trvt-pan" id="trvtPanChart" role="tabpanel" aria-labelledby="trvtTabChart">
+          <div class="trvt-grid">
+            <div class="trv-field trvt-field">
+              <label for="trvtDepTime">Scheduled departure time</label>
+              <input id="trvtDepTime" type="time" autocomplete="off">
+            </div>
+            <button type="button" class="trv-go" id="trvtChartGo">Estimate chart time</button>
+          </div>
+          <p class="trvt-result" id="trvtChartResult" role="status" hidden></p>
+        </div>
+        <div class="trvt-pan" id="trvtPanSms" role="tabpanel" aria-labelledby="trvtTabSms">
+          <div class="trvt-grid">
+            <fieldset class="trvt-fieldset">
+              <legend>What do you want to ask 139?</legend>
+              <div class="trvt-seg" id="trvtSmsMode">
+                <label class="trvt-seg-opt"><input type="radio" name="trvtSmsMode" value="PNR" checked><span>PNR status</span></label>
+                <label class="trvt-seg-opt"><input type="radio" name="trvtSmsMode" value="SPOT"><span>Train SPOT</span></label>
+              </div>
+            </fieldset>
+            <div class="trv-field trvt-field">
+              <label for="trvtSmsNo" id="trvtSmsNoLbl">PNR number</label>
+              <input id="trvtSmsNo" type="text" inputmode="numeric" maxlength="10" placeholder="10-digit PNR or 5-digit train no." autocomplete="off" spellcheck="false">
+            </div>
+            <a class="trv-go trvt-sms-send" id="trvtSmsSend" href="#" aria-disabled="true">Open SMS to 139</a>
+            <button type="button" class="trv-go trvt-go--ghost" id="trvtSmsCopy">Copy message</button>
+          </div>
+          <p class="trvt-result" id="trvtSmsResult" role="status" hidden></p>
+        </div>
+        <div class="trvt-pan" id="trvtPanWl" role="tabpanel" aria-labelledby="trvtTabWl">
+          <div id="trvtWlResult">
+          <table class="trvt-table">
+            <caption class="trvt-note">Waitlist codes on an IRCTC ticket, in plain English.</caption>
+            <thead><tr><th scope="col">Code</th><th scope="col">What it means</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>GNWL</code></th><td>General waitlist — the ordinary waiting list for your class and route. It clears first.</td></tr>
+              <tr><th scope="row"><code>RLWL</code></th><td>Remote location waitlist — quota for an intermediate station pair on the route; clears after GNWL.</td></tr>
+              <tr><th scope="row"><code>PQWL</code></th><td>Pooled quota waitlist — for a stretch of stations partway along the route; clears after GNWL.</td></tr>
+              <tr><th scope="row"><code>TQWL</code></th><td>Tatkal waitlist — you paid the Tatkal premium; confirmation chances and refund rules differ from general tickets.</td></tr>
+              <tr><th scope="row"><code>RAC</code></th><td>Reservation Against Cancellation — you board with a shared side-lower berth; a full berth can open up from cancellations.</td></tr>
+              <tr><th scope="row"><code>NOSB</code></th><td>No Side Berth — like RAC but no side berth is allotted; two passengers share one berth.</td></tr>
+              <tr><th scope="row"><code>REGRET / WL</code></th><td>Booking closed — the waitlist is full and no more tickets are being sold for that train and class.</td></tr>
+              <tr><th scope="row"><code>CAN</code></th><td>Cancelled — the ticket is no longer valid for travel.</td></tr>
+            </tbody>
+          </table>
+          <p class="trvt-note"><strong>Reading the code:</strong> in <code>GNWL/42</code>, 42 is your position in the general waitlist — it moves up as earlier tickets are confirmed. A second number after the slash is your current position.</p>
+          <h3 class="trvt-sub">Typical confirmation order (best chance first)</h3>
+          <ol class="trvt-priority">
+            <li><code>RAC</code> — already a (shared) berth; most likely to become a full berth.</li>
+            <li><code>GNWL</code> — general waitlist.</li>
+            <li><code>RLWL</code> — remote location waitlist.</li>
+            <li><code>PQWL</code> — pooled quota waitlist.</li>
+            <li><code>TQWL</code> — Tatkal waitlist.</li>
+          </ol>
+          </div>
+        </div>
+        <div class="trvt-pan" id="trvtPanTdr" role="tabpanel" aria-labelledby="trvtTabTdr">
+          <fieldset class="trvt-fieldset">
+            <legend>What happened?</legend>
+            <div class="trvt-chips" id="trvtTdrReason">
+              <button type="button" class="trvt-chip" aria-pressed="false" data-reason="late">Train late more than 3 hours</button>
+              <button type="button" class="trvt-chip" aria-pressed="false" data-reason="ac">AC failed</button>
+              <button type="button" class="trvt-chip" aria-pressed="false" data-reason="diverted">Train diverted</button>
+              <button type="button" class="trvt-chip" aria-pressed="false" data-reason="short">Train short-terminated</button>
+              <button type="button" class="trvt-chip" aria-pressed="false" data-reason="class">Lower class given</button>
+            </div>
+          </fieldset>
+          <fieldset class="trvt-fieldset">
+            <legend>Did you travel?</legend>
+            <div class="trvt-seg" id="trvtTdrTravelled">
+              <label class="trvt-seg-opt"><input type="radio" name="trvtTdrTravelled" value="yes" checked><span>Travelled</span></label>
+              <label class="trvt-seg-opt"><input type="radio" name="trvtTdrTravelled" value="no"><span>Did not travel</span></label>
+            </div>
+          </fieldset>
+          <p class="trvt-result" id="trvtTdrResult" role="status" hidden></p>
+        </div>
+        <div class="trvt-dock">
+          <span class="trvt-dock-label">Official passenger services</span>
+          <div class="trvt-dock-row">
+            <a class="trvt-dock-pill" href="https://www.operations.irctc.co.in/syscan" target="_blank" rel="noopener">Counter ticket cancellation &amp; boarding point change</a>
+            <a class="trvt-dock-pill" href="https://railmadad.indianrailways.gov.in" target="_blank" rel="noopener">RailMadad</a>
+            <a class="trvt-dock-pill" href="https://www.ecatering.irctc.co.in" target="_blank" rel="noopener">IRCTC eCatering</a>
+            <a class="trvt-dock-pill" href="https://rr.irctc.co.in/#/home" target="_blank" rel="noopener">Retiring Room</a>
+          </div>
+          <p class="trvt-note trvt-note--rules">Rules checked 21 Dec 2026 — indicative; verify with IRCTC / your ticket.</p>
+        </div>
       </div>
     </section>
   </div>

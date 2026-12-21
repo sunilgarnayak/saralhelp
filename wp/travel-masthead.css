@@ -278,6 +278,17 @@ html.sh-no-gpu[data-theme="dark"] .trv-ac { background: rgba(11, 26, 45, .99); }
   .trv-tl-head, .trv-tl-row { grid-template-columns: 48px 16px minmax(0, 1fr) 48px; gap: 8px; }
   .trv-tl-dotcol::before { left: 50%; }
 }
+/* ===== v24: seat-availability chips on between cards (proxy availability matrix) ===== */
+.trvg-seats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.trvg-seat-chip {
+  font: 600 12px/1 'Segoe UI', system-ui, sans-serif; letter-spacing: .01em;
+  color: #0B6E4F; background: rgba(52, 168, 112, .14); border: 1px solid rgba(52, 168, 112, .35);
+  border-radius: 999px; padding: 4px 9px; white-space: nowrap;
+}
+html[data-theme="dark"] .trvg-seat-chip { color: #7BE0AE; background: rgba(52, 168, 112, .18); border-color: rgba(123, 224, 174, .3); }
+.trvg-seat-chip.trvg-seat-full { color: #A1262C; background: rgba(161, 38, 44, .12); border-color: rgba(161, 38, 44, .35); }
+html[data-theme="dark"] .trvg-seat-chip.trvg-seat-full { color: #FF8A8A; background: rgba(161, 38, 44, .2); border-color: rgba(255, 138, 138, .3); }
+
 /* ===== v14: live hero card + train marker + flight-style ledger (premium pass) ===== */
 .trv-console { --trvc-pulse: rgba(31, 95, 99, .35); }
 html[data-theme="dark"] .trv-console { --trvc-pulse: rgba(127, 184, 187, .3); }
@@ -967,5 +978,155 @@ html[data-theme="dark"] .trvg-form[data-tool="between"] .trvg-input-wrap:focus-w
 
 @media (prefers-reduced-motion: reduce) {
   .trvg-form[data-tool="between"] .trvg-input-wrap { animation: none; }
+}
+
+/* ===== trvt- rail tools (v24) — #rail-tools passenger tools console (page 20, below the Train dashboard).
+   Reuses the .trv-console glass card + .trv-field input styles and the --trvc-* tokens (which flip
+   light/dark via html[data-theme]); new hooks are trvt- prefixed only. No existing rule is modified. ===== */
+#rail-tools { scroll-margin-top: var(--sh-cat-offset); }
+
+/* picker tiles (7 tabs; no sliding pill — is-on fills the tile) */
+.trvt-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 0; }
+.trvt-tab {
+  height: 40px; padding: 0 15px; border: 1px solid var(--trvc-line); border-radius: 999px;
+  background: var(--trvc-field); color: var(--trvc-ink); cursor: pointer;
+  font: 600 13.5px/1 'Segoe UI', system-ui, sans-serif;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+.trvt-tab:hover { color: var(--trvc-accent-ink); border-color: var(--trvc-accent); }
+.trvt-tab:focus-visible { outline: 2px solid var(--trvc-accent); outline-offset: 2px; }
+.trvt-tab.is-on {
+  background: var(--trvc-accent); border-color: transparent; color: var(--trvc-on-accent);
+  box-shadow: 0 8px 18px -10px rgba(31, 95, 99, .6);
+}
+
+/* panels + shared form grid */
+.trvt-pan { padding: 16px 2px 2px; border-top: 1px dashed var(--trvc-line); }
+.trvt-pan[hidden] { display: none; }
+.trvt-grid { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; }
+.trvt-grid .trv-field { flex: 1 1 200px; max-width: 300px; min-width: 0; }
+.trvt-grid .trv-go { flex: 0 0 auto; }
+.trvt-field select, .trvt-field input[type="time"] {
+  box-sizing: border-box; width: 100%; height: 50px; padding: 0 12px;
+  border: 1px solid var(--trvc-line); border-radius: 12px; background: var(--trvc-field);
+  color: var(--trvc-ink); font: 500 15px/1.1 'Segoe UI', system-ui, sans-serif;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.trvt-field select:focus-visible, .trvt-field input[type="time"]:focus-visible {
+  outline: none; border-color: var(--trvc-accent); box-shadow: 0 0 0 3px var(--trvc-accent-soft);
+}
+.trvt-console { color-scheme: light; }
+html[data-theme="dark"] .trvt-console { color-scheme: dark; }
+
+/* secondary (ghost) action beside the sweep-fill .trv-go */
+.trvt-go--ghost { background: transparent; }
+
+/* result sheet — shows only when the JS writes into it */
+.trvt-result {
+  margin: 12px 0 0; padding: 12px 14px; border: 1px solid var(--trvc-line);
+  border-radius: 14px; background: var(--trvc-field); color: var(--trvc-ink);
+  font: 400 14.5px/1.55 'Segoe UI', system-ui, sans-serif;
+}
+.trvt-result:empty, .trvt-result[hidden] { display: none; }
+.trvt-result strong, .trvt-result b { font-weight: 600; }
+
+/* berth bay drawing grid (cells are painted by travel-tools.js) */
+.trvt-bay { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+.trvt-bay .trvt-cell {
+  min-width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center;
+  padding: 0 6px; border: 1px solid var(--trvc-line); border-radius: 8px;
+  background: var(--trvc-field); color: var(--trvc-muted);
+  font: 600 12px/1 'Segoe UI', system-ui, sans-serif; font-variant-numeric: tabular-nums;
+}
+.trvt-bay .trvt-cell.is-hit {
+  background: var(--trvc-accent); border-color: transparent; color: var(--trvc-on-accent);
+  box-shadow: 0 6px 14px -8px rgba(31, 95, 99, .6);
+}
+
+/* segmented radio choice (139 SMS mode, TDR travelled) */
+.trvt-fieldset { border: 0; margin: 0; padding: 0; min-width: 0; flex: 1 1 100%; }
+.trvt-fieldset legend {
+  display: block; margin-bottom: 7px; padding: 0;
+  font: 600 13px/1.2 'Segoe UI', system-ui, sans-serif; color: var(--trvc-muted);
+}
+.trvt-seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.trvt-seg-opt { position: relative; display: inline-flex; }
+.trvt-seg-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.trvt-seg-opt span {
+  display: inline-flex; align-items: center; height: 40px; padding: 0 15px; cursor: pointer;
+  border: 1px solid var(--trvc-line); border-radius: 999px; background: var(--trvc-field);
+  color: var(--trvc-ink); font: 600 13.5px/1 'Segoe UI', system-ui, sans-serif;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+.trvt-seg-opt:hover span { color: var(--trvc-accent-ink); border-color: var(--trvc-accent); }
+.trvt-seg-opt input:checked + span {
+  background: var(--trvc-accent); border-color: transparent; color: var(--trvc-on-accent);
+  box-shadow: 0 8px 18px -10px rgba(31, 95, 99, .6);
+}
+.trvt-seg-opt input:focus-visible + span { outline: 2px solid var(--trvc-accent); outline-offset: 2px; }
+
+/* TDR reason chips */
+.trvt-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.trvt-chip {
+  height: 38px; padding: 0 14px; border: 1px solid var(--trvc-line); border-radius: 999px;
+  background: var(--trvc-field); color: var(--trvc-ink); cursor: pointer;
+  font: 600 13px/1 'Segoe UI', system-ui, sans-serif;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+.trvt-chip:hover { color: var(--trvc-accent-ink); border-color: var(--trvc-accent); }
+.trvt-chip:focus-visible { outline: 2px solid var(--trvc-accent); outline-offset: 2px; }
+.trvt-chip[aria-pressed="true"] {
+  background: var(--trvc-accent-soft); border-color: var(--trvc-accent); color: var(--trvc-accent-ink);
+}
+
+/* waitlist decoder table + priority list */
+.trvt-table { width: 100%; max-width: 680px; border-collapse: collapse; color: var(--trvc-ink); }
+.trvt-table th, .trvt-table td {
+  padding: 9px 10px; border-bottom: 1px solid var(--trvc-line);
+  font: 400 14px/1.5 'Segoe UI', system-ui, sans-serif; text-align: left; vertical-align: top;
+}
+.trvt-table thead th { font-weight: 600; color: var(--trvc-muted); font-size: 13px; }
+.trvt-table th[scope="row"] { white-space: nowrap; }
+.trvt-table code, .trvt-priority code, .trvt-note code {
+  font: 600 12.5px/1.2 Consolas, Menlo, monospace; font-variant-numeric: tabular-nums;
+  padding: 2px 6px; border-radius: 6px; background: var(--trvc-accent-soft); color: var(--trvc-accent-ink);
+  white-space: nowrap;
+}
+.trvt-sub { margin: 16px 0 0; font: 600 15px/1.3 'Source Serif 4', Georgia, serif; color: var(--trvc-ink); }
+.trvt-priority { margin: 8px 0 0; padding-left: 22px; color: var(--trvc-ink); }
+.trvt-priority li { margin: 4px 0; font: 400 14px/1.55 'Segoe UI', system-ui, sans-serif; }
+
+/* honesty + explanatory notes */
+.trvt-note { margin: 12px 0 0; max-width: 70ch; font: 400 12.5px/1.55 'Segoe UI', system-ui, sans-serif; color: var(--trvc-muted); }
+.trvt-note strong { color: var(--trvc-ink); font-weight: 600; }
+
+/* official services dock */
+.trvt-dock {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+  margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--trvc-line);
+}
+.trvt-dock-label { font: 600 13px/1.3 'Segoe UI', system-ui, sans-serif; color: var(--trvc-muted); }
+.trvt-dock-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.trvt-dock-pill {
+  display: inline-flex; align-items: center; height: 38px; padding: 0 15px;
+  border: 1px solid var(--trvc-line); border-radius: 999px; background: var(--trvc-field);
+  color: var(--trvc-accent-ink); text-decoration: none;
+  font: 600 13.5px/1 'Segoe UI', system-ui, sans-serif;
+  transition: background-color .18s ease, border-color .18s ease;
+}
+.trvt-dock-pill::after { content: "↗"; margin-left: 7px; opacity: .7; }
+.trvt-dock-pill:hover { background: var(--trvc-accent-soft); border-color: var(--trvc-accent); }
+.trvt-dock-pill:focus-visible { outline: 2px solid var(--trvc-accent); outline-offset: 2px; }
+.trvt-sms-send { text-decoration: none; }
+.trvt-note--rules { flex-basis: 100%; margin-top: 2px; }
+
+/* small screens */
+@media (max-width: 640px) {
+  .trvt-tab { height: 36px; padding: 0 12px; font-size: 13px; }
+  .trvt-grid { gap: 10px 12px; }
+  .trvt-grid .trv-field { flex: 1 1 100%; max-width: none; }
+  .trvt-grid .trv-go, .trvt-sms-send { width: 100%; justify-content: center; }
+  .trvt-table th[scope="row"] { white-space: normal; }
+  .trvt-table th, .trvt-table td { padding: 8px 6px; }
 }
 
