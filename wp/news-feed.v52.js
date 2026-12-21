@@ -659,10 +659,10 @@
   window.addEventListener('resize', function () {
     clearTimeout(resizeT);
     resizeT = setTimeout(function () {
+      if (curCat === 'top-stories') { renderLanding(); return; }   // desk cards + hero split rebuild for the new track count
       if (!colEls.length) { lastCols = 0; return; }
       var n = colCount();
       if (n === lastCols) return;
-      if (curCat === 'top-stories') { renderLanding(); return; }   // desk cards + hero split rebuild for the new track count
       var cards = Array.prototype.slice.call(sec.querySelectorAll('.shf-card:not(.shf-reel-card):not(.shf-horo):not(.shf-rail)'));
       masonryReset();
       placeAll(cards);
@@ -1031,7 +1031,7 @@
 
   // ---------- pagination: numbered circles + auto-append next page near the bottom ----------
   var PAGE = 9;
-  var curPage = 1, totalPages = 1, viewStart = 1;   // viewStart = first page currently shown (deep links show one page only)
+  var curPage = 1, totalPages = 1, viewStart = 1, nextSlice = null;   // viewStart = first page currently shown (deep links show one page only)
 
   function filtered(slug) {
     var reel = slug === 'top-stories' ? reelAllIds() : null;   // carousel stories never repeat as Top Stories cards
@@ -1074,58 +1074,60 @@
     }
     return out;
   }
-  function renderPages() {
-    var hadFocus = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('shf-pg') ? document.activeElement.textContent.trim() : '';
-    pages.innerHTML = '';
-    if (totalPages <= 1) { pages.hidden = true; return; }
-    pages.hidden = false;
-    var pv = el('button', 'shf-pnav'); pv.type = 'button'; pv.innerHTML = CHEV_L;
-    pv.setAttribute('aria-label', 'Previous page'); pv.disabled = curPage <= 1;
-    pv.addEventListener('click', function () { goPage(curPage - 1); });
-    pages.appendChild(pv);
-    pageList(curPage, totalPages).forEach(function (n) {
-      if (n === 'dots') { var d = el('span', 'shf-pdots'); d.textContent = '\u2026'; pages.appendChild(d); return; }
-      var b = el('button', 'shf-pg'); b.type = 'button'; b.textContent = n;
-      b.setAttribute('aria-label', 'Page ' + n);
-      if (n === curPage) b.setAttribute('aria-current', 'page');
-      b.addEventListener('click', function () { goPage(n); });
-      pages.appendChild(b);
-    });
-    var nx = el('button', 'shf-pnav'); nx.type = 'button'; nx.innerHTML = CHEV_R;
-    nx.setAttribute('aria-label', 'Next page'); nx.disabled = curPage >= totalPages;
-    nx.addEventListener('click', function () { goPage(curPage + 1); });
-    pages.appendChild(nx);
-    if (hadFocus) {   // keep keyboard focus on the pager across repaints
-      var again = Array.prototype.filter.call(pages.querySelectorAll('.shf-pg'), function (x) { return x.textContent.trim() === hadFocus; })[0] || pages.querySelector('.shf-pg');
-      if (again) again.focus();
-    }
-  }
-  function feedTop() {   // grid top just under the sticky header + category bar
+function renderPages() {
+ var hadFocus = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('shf-pg') ? document.activeElement.textContent.trim() : '';
+ pages.innerHTML = '';
+ if (curCat === 'top-stories' || totalPages <= 1) { pages.hidden = true; return; }
+ pages.hidden = false;
+ var pv = el('button', 'shf-pnav'); pv.type = 'button'; pv.innerHTML = CHEV_L;
+ pv.setAttribute('aria-label', 'Previous page'); pv.disabled = curPage <= 1;
+ pv.addEventListener('click', function () { goPage(curPage - 1); });
+ pages.appendChild(pv);
+ pageList(curPage, totalPages).forEach(function (n) {
+ if (n === 'dots') { var d = el('span', 'shf-pdots'); d.textContent = '\u2026'; pages.appendChild(d); return; }
+ var b = el('button', 'shf-pg'); b.type = 'button'; b.textContent = n;
+ b.setAttribute('aria-label', 'Page ' + n);
+ if (n === curPage) b.setAttribute('aria-current', 'page');
+ b.addEventListener('click', function () { goPage(n); });
+ pages.appendChild(b);
+ });
+  var nx = el('button', 'shf-pnav'); nx.type = 'button'; nx.innerHTML = CHEV_R;
+ nx.setAttribute('aria-label', 'Next page'); nx.disabled = curPage >= totalPages;
+ nx.addEventListener('click', function () { goPage(curPage + 1); });
+ pages.appendChild(nx);
+ if (hadFocus) { // keep keyboard focus on the pager across repaints
+ var again = Array.prototype.filter.call(pages.querySelectorAll('.shf-pg'), function (x) { return x.textContent.trim() === hadFocus; })[0] || pages.querySelector('.shf-pg');
+ if (again) again.focus();
+ }
+}
+function feedTop() {   // grid top just under the sticky header + category bar
     var nav = document.querySelector('.sh-catnav');
     var hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sh-header-h')) || 82;
     var off = hdr + (nav ? nav.offsetHeight + 12 : 56);
     return Math.max(0, sec.getBoundingClientRect().top + window.scrollY - off);
   }
   var lastJump = 0;
-  function goPage(n) {
-    if (n < 1 || n > totalPages || n === curPage) return;
-    viewStart = curPage = n;   // a page click shows that page; scrolling down then appends the next ones
-    paint(false);
-    lastJump = Date.now();
-    navMode = 'push'; syncHash();
-    sr.textContent = 'Page ' + curPage + ' of ' + totalPages + ': ' + (catByName[curCat] || curCat) + '.';
-    window.scrollTo({ top: feedTop(), behavior: 'smooth' });
-  }
-  function checkSentinel() {
-    if (curPage >= totalPages) return;
-    if (sent.getBoundingClientRect().top > window.innerHeight + 800) return;   // same preload distance as rootMargin
-    if (Date.now() - lastJump <= 1500) return;   // just jumped: the next scroll/observer event retries
-    curPage++;
-    paint(true);
-    syncHash();
-    clearTimeout(sentTimer);
-    sentTimer = setTimeout(checkSentinel, 400);   // tall viewports: keep loading while the sentinel stays in view
-  }
+function goPage(n, fromMore) {
+ if (n < 1 || n > totalPages || n === curPage) return;
+ viewStart = curPage = n; // a page click shows that page; scrolling down then appends the next ones
+ if (curCat === 'top-stories' && nextSlice) paintLandingAppend();
+ else paint(false);
+ lastJump = Date.now();
+ navMode = 'push'; syncHash();
+ sr.textContent = 'Page ' + curPage + ' of ' + totalPages + ': ' + (catByName[curCat] || curCat) + '.';
+ if (!fromMore) window.scrollTo({ top: feedTop(), behavior: 'smooth' });
+}
+function checkSentinel() {
+ if (curCat === 'top-stories') return; // landing appends its next slice through "View more"
+ if (curPage >= totalPages) return;
+ if (sent.getBoundingClientRect().top > window.innerHeight + 800) return; // same preload distance as rootMargin
+ if (Date.now() - lastJump <= 1500) return; // just jumped: the next scroll/observer event retries
+ curPage++;
+ paint(true);
+ syncHash();
+ clearTimeout(sentTimer);
+ sentTimer = setTimeout(checkSentinel, 400); // tall viewports: keep loading while the sentinel stays in view
+}
   if (window.IntersectionObserver) {
     new IntersectionObserver(function (es) {
       if (es.some(function (e) { return e.isIntersecting; })) checkSentinel();
@@ -1138,22 +1140,22 @@
     sentRaf = requestAnimationFrame(function () { sentRaf = 0; checkSentinel(); });
   }, { passive: true });
 
-  function render() {
-    lastJump = Date.now();   // stop the observer instantly re-appending after a category switch / popstate
-    clearTimeout(sentTimer);   // and drop any queued re-check from the previous view
-    if (!sportBox && sportsStories().length) buildSports();   // the feed can land after boot(): build it then
-    if (location.pathname === '/news/' && !horoCard) buildHoro();   // the card always shows, story or not
-    if (reelTop) reelTop.hidden = curCat !== 'top-stories';   // celeb & film reel belongs to the landing view
-    if (sportBox) sportBox.hidden = curCat !== 'top-stories';   // sports band belongs to the landing view too
-    if (horoCard && horoCard.parentNode && curCat !== 'top-stories') horoCard.parentNode.removeChild(horoCard);
-    if (curCat === 'top-stories') { curPage = viewStart = 1; renderLanding(); paintSports(); syncHash(); return; }
-    var f = filtered(curCat);
-    totalPages = Math.max(1, Math.ceil(f.length / PAGE));
-    if (curPage > totalPages) curPage = totalPages;
-    viewStart = curPage;
-    paint(false);
-    syncHash();
-  }
+function render() {
+ lastJump = Date.now(); // stop the observer instantly re-appending after a category switch / popstate
+ clearTimeout(sentTimer); // and drop any queued re-check from the previous view
+ if (!sportBox && sportsStories().length) buildSports(); // the feed can land after boot(): build it then
+ if (location.pathname === '/news/' && !horoCard) buildHoro(); // the card always shows, story or not
+ if (reelTop) reelTop.hidden = curCat !== 'top-stories'; // celeb & film reel belongs to the landing view
+ if (sportBox) sportBox.hidden = curCat !== 'top-stories'; // sports band belongs to the landing view too
+ if (horoCard && horoCard.parentNode && curCat !== 'top-stories') horoCard.parentNode.removeChild(horoCard);
+ if (curCat === 'top-stories') { renderLanding(); paintSports(); syncHash(); return; }
+ var f = filtered(curCat);
+ totalPages = Math.max(1, Math.ceil(f.length / PAGE));
+ if (curPage > totalPages) curPage = totalPages;
+ viewStart = curPage;
+ paint(false);
+ syncHash();
+}
 
   // ---------- sports band: newest sports story over the photo of the sport its text names ----------
   // The photos are section art, not reportage: the image is chosen from the story's own words, so a new
@@ -1855,70 +1857,100 @@
     var reel = reelAllIds();
     return items.filter(function (st) { return st.cats.indexOf(slug) > -1 && !reel[st.id]; });
   }
-  function renderLanding() {
-    if (celebBand || gridMore) celebTeardown();   // arriving from an entertainment/culture chip view
-    masonryReset();
-    var lead = leadCol();
-    if (lead) lead.innerHTML = '';
-    var cards = [];
-    chips.forEach(function (c) {
-      if (LANDING_SKIP[c.slug] || /sport/.test(c.slug) || REEL_INDIA[c.slug] || REEL_INTL[c.slug]) return;
-      var list = deskList(c.slug);
-      if (list.length) cards.push(railCard(c, list));
-    });
-    if (lead && cards.length) lead.appendChild(cards.shift());   // hero desk card beside the reel
-    if (horoCard) cards.splice(Math.min(2, cards.length), 0, horoCard);   // 3rd pinboard drop: top of column three
-    if (!cards.length && !(lead && lead.firstChild)) {
-      var e = el('div', 'shf-empty');
-      var b = el('b'); b.textContent = 'Top Stories \u2014 no stories filed here yet.';
-      var s = el('span'); s.textContent = 'Pick another category above; new stories publish through the day.';
-      e.appendChild(b); e.appendChild(s); grid.appendChild(e);
-    }
-    placeAll(cards);
-    totalPages = 1;
-    renderPages();   // hides the numbered pager: the landing pages per card, not per page
-    if (reelBox) { reelMetrics(); reelFrame(reelRendered); }   // stage width depends on the split above
-    ensureNote();
-    grid.setAttribute('aria-busy', 'false');
-  }
-  function railCard(c, list) {
-    var art = el('article', 'shf-card shf-rail');
-    var name = catByName[c.slug] || c.slug;
-    var body = el('div', 'shf-rail-body');
-    var n = list.length, idx = 0;
-    var fill = function () {
-      body.innerHTML = '';
-      var st = Object.assign({}, list[idx]); st.catName = name;   // pill says the desk, not "Top Stories"
-      storyBody(body, st, 'shf-r-short');   // fixed media ratio keeps the card steady while paging
-      art.setAttribute('data-shf-id', st.id);
-      count.textContent = (idx + 1) + ' / ' + n;
-      count.hidden = idx === 0;   // at rest: one frosted arrow only; the count joins once you step
-      newer.hidden = idx === 0;
-      queueRailBuild();
-    };
-    function step(d) {   // d = +1 older story, -1 newer story; wraps back to the latest after the oldest
-      if (n < 2) return;
-      idx = (idx + d + n) % n;
-      fill();
-      art.classList.remove('shf-swap', 'is-back'); void art.offsetWidth;
-      art.classList.add('shf-swap');
-      if (d < 0) art.classList.add('is-back');
-      sr.textContent = name + ': ' + list[idx].title + ' (' + (idx + 1) + ' of ' + n + ')';
-    }
-    var count = el('span', 'shf-rail-count'); count.setAttribute('aria-hidden', 'true');
-    var newer = el('button', 'shf-gbtn'); newer.type = 'button'; newer.innerHTML = CHEV_L; newer.setAttribute('aria-label', 'Newer story in ' + name); newer.hidden = true;
-    var older = el('button', 'shf-gbtn'); older.type = 'button'; older.innerHTML = CHEV_R; older.setAttribute('aria-label', 'Older story in ' + name);
-    newer.addEventListener('click', function () { step(-1); });
-    older.addEventListener('click', function () { step(1); });
-    var pg = el('div', 'shf-rail-nav');   // one frosted arrow at rest; the way back and the count join after stepping
-    pg.appendChild(count); pg.appendChild(newer); pg.appendChild(older);
-    art.appendChild(body);
-    if (n > 1) art.appendChild(pg);   // one story in the desk: nothing to page
-    fill();
-    art.__railRefresh = fill;   // featured images arrive late: applyImages re-fills from the live story
-    return art;
-  }
-  function syncChips() {
+function landingMoreCheck() {
+ var more = document.getElementById('shfLandingMore');
+ if (!more) return;
+ var on = !!(nextSlice && curPage < totalPages);
+ more.hidden = !on;
+ if (!on) return;
+ var left = 0;
+ nextSlice.forEach(function (d) { if (d.list.length > curPage) left += d.list.length - curPage; });
+ var lbl = more.querySelector('.shf-more-lbl');
+ if (lbl) lbl.textContent = 'View more stories \u2014 ' + left + ' more';
+}
+function paintLandingAppend() {
+ var more = document.getElementById('shfLandingMore');
+ var firstNew = null;
+ nextSlice.forEach(function (d) { // one more story per desk, keyed by slug, for every page up to curPage
+ var have = d.list.length;
+ var upto = Math.min(curPage, have);
+ for (var i = curPage - 1; i < upto; i++) {
+ var cardEl = deskCard(d.list[i], d.slug);
+ cardEl.setAttribute('data-desk-key', d.slug);
+ if (!firstNew) firstNew = cardEl;
+ if (more) grid.insertBefore(cardEl, more); else grid.appendChild(cardEl);
+ }
+ });
+ var hadMoreFocus = document.activeElement === more;
+ landingMoreCheck();
+ if (hadMoreFocus && more && more.hidden && firstNew) { // last slice hides the button: hand focus to the new cards
+ var link = firstNew.querySelector('a'); if (link) link.focus();
+ }
+ grid.setAttribute('aria-busy', 'false');
+ renderPages();
+ queueRailBuild();
+}
+function renderLanding() {
+ if (celebBand || gridMore) celebTeardown(); // arriving from an entertainment/culture chip view
+ grid.innerHTML = ''; // continuous card grid: no masonry columns, no leftover pager nodes
+ grid.className = 'shf-masonry';
+ colEls = [];
+ lastCols = colCount();
+ var lead = leadCol();
+ if (lead) lead.innerHTML = '';
+ var reelIds = reelAllIds();
+ var seen = {}, desks = [], leadInfo = null;
+ chips.forEach(function (c) {
+ if (LANDING_SKIP[c.slug] || /sport/.test(c.slug) || REEL_INDIA[c.slug] || REEL_INTL[c.slug]) return;
+ var list = deskList(c.slug).filter(function (st) { return !reelIds[st.id] && !seen[st.id]; });
+ if (!list.length) return;
+ if (lead && !leadInfo) { leadInfo = { slug: c.slug, st: list.shift() }; seen[leadInfo.st.id] = 1; } // hero desk card beside the reel (split layout only)
+ if (list.length) { list.forEach(function (st) { seen[st.id] = 1; }); desks.push({ slug: c.slug, list: list }); }
+ });
+ nextSlice = desks;
+ totalPages = Math.max(1, desks.reduce(function (m, d) { return Math.max(m, d.list.length); }, 0));
+ if (curPage < 1 || curPage > totalPages) curPage = totalPages;
+ if (leadInfo) { var lc = deskCard(leadInfo.st, leadInfo.slug); lc.setAttribute('data-desk-key', leadInfo.slug); lead.appendChild(lc); }
+ // page 1 of every desk; horoscope sits at the top of column three
+ for (var p = 0; p < curPage; p++) {
+ desks.forEach(function (d, di) {
+ if (p >= d.list.length) return;
+ var cardEl = deskCard(d.list[p], d.slug);
+ cardEl.setAttribute('data-desk-key', d.slug);
+ grid.appendChild(cardEl);
+ if (p === 0 && di === 1 && horoCard) grid.appendChild(horoCard);
+ });
+ }
+ if (horoCard && !horoCard.parentNode) grid.appendChild(horoCard);
+ if (!desks.length && !leadInfo) {
+ var e = el('div', 'shf-empty');
+ var b = el('b'); b.textContent = 'Top Stories \u2014 no stories filed here yet.';
+ var s = el('span'); s.textContent = 'Pick another category above; new stories publish through the day.';
+ e.appendChild(b); e.appendChild(s); grid.appendChild(e);
+ }
+ if (totalPages > 1) {
+ var more = el('button', 'shf-more'); more.type = 'button'; more.id = 'shfLandingMore';
+ var lbl = el('span', 'shf-more-lbl'); more.appendChild(lbl);
+ more.addEventListener('click', function () { if (curPage < totalPages) goPage(curPage + 1, true); });
+ grid.appendChild(more);
+ }
+ landingMoreCheck();
+ if (reelBox) { reelMetrics(); reelFrame(reelRendered); } // stage width depends on the split above
+ ensureNote();
+ grid.setAttribute('aria-busy', 'false');
+ renderPages(); // hides the numbered pager on the landing
+ queueRailBuild();
+}
+function deskCard(st, slug) {
+ var art = el('article', 'shf-card shf-deskcard');
+ var name = catByName[slug] || slug;
+ var s2 = Object.assign({}, st); s2.catName = name; // pill says the desk, not "Top Stories"
+ storyBody(art, s2, 'shf-r-short'); // fixed media ratio keeps every slice steady
+ art.setAttribute('data-shf-id', st.id);
+ art.setAttribute('data-desk', slug);
+ return art;
+}
+function syncChips() {
     chips.forEach(function (c) {
       var on = c.slug === curCat;
       c.el.classList.toggle('is-active', on);
@@ -1950,7 +1982,7 @@
   }
   window.addEventListener('popstate', function () {
     if (hashRoute()) { syncChips(); render(); return; }
-    curCat = chips[0].slug; curPage = 1; syncChips(); render();   // back to a plain /news/ URL: reset the feed too
+    curCat = chips[0].slug; curPage = 1; nextSlice = null; syncChips(); render();   // back to a plain /news/ URL: reset the feed too
   });
 
   // ---------- bookmarks + share ----------
