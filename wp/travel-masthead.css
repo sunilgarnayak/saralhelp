@@ -289,27 +289,53 @@ html[data-theme="dark"] .trvg-seat-chip { color: #7BE0AE; background: rgba(52, 1
 .trvg-seat-chip.trvg-seat-full { color: #A1262C; background: rgba(161, 38, 44, .12); border-color: rgba(161, 38, 44, .35); }
 html[data-theme="dark"] .trvg-seat-chip.trvg-seat-full { color: #FF8A8A; background: rgba(161, 38, 44, .2); border-color: rgba(255, 138, 138, .3); }
 
-/* ===== v29: coach position visualizer (owner's LHB visualizer, adapted horizontal) ===== */
-/* The train spans the full column: a dark track-bed bar with type-coloured coach boxes, engine first.
-   Tap a coach for its details; your coach (PNR) pulses with a teal ring. */
+/* ===== v31: coach position visualizer - real train shapes + entrance animation ===== */
+/* Owner's LHB visualizer, horizontal: sculpted engine nose, windowed coaches on bogies,
+   rails + sleepers under the train, slide-in arrival. Tap a coach for details;
+   your coach (PNR) pulses with a teal ring. Honours prefers-reduced-motion via JS. */
 .trvg-rakebar-card { overflow: hidden; }
-.trvg-rakebar-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 18px 8px; }
+.trvg-rakebar-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 18px 8px; }
+.trvg-rakebar-replay { border: none; cursor: pointer; font: 600 11.5px/1 'Segoe UI', system-ui, sans-serif; padding: 6px 11px; border-radius: 999px; background: #0b101b; color: #e2e8f0; border: 1px solid #334155; transition: filter .18s; }
+.trvg-rakebar-replay:hover { filter: brightness(1.25); }
 .trvg-rakebar {
-  display: flex; align-items: stretch; gap: 0; overflow-x: auto; padding: 10px 14px 12px;
-  background: #0b101b; border-top: 1px solid rgba(255, 255, 255, .08); scrollbar-width: thin;
+  position: relative; display: flex; align-items: flex-end; overflow-x: auto; padding: 12px 18px 20px;
+  scrollbar-width: thin; background-color: #0b101b;
+  background-image: repeating-linear-gradient(90deg, rgba(51, 65, 85, .38) 0 7px, transparent 7px 26px);
+  border-top: 1px solid rgba(255, 255, 255, .08);
 }
 .trvg-rakebar::-webkit-scrollbar { height: 6px; }
 .trvg-rakebar::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, .35); border-radius: 999px; }
-.trvg-rakebar-unit { flex: 0 0 auto; display: flex; align-items: center; }
-.trvg-rakebar-coupler { width: 14px; height: 6px; border-radius: 2px; background: #334155; margin: 0 3px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12); }
+/* twin rails under the bogies */
+.trvg-rakebar::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 9px; height: 4px; pointer-events: none;
+  background: linear-gradient(90deg, #475569, #cbd5e1 12%, #f1f5f9 30%, #94a3b8 55%, #e2e8f0 80%, #475569);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, .5);
+}
+.trvg-rakebar-train { display: flex; align-items: flex-end; will-change: transform; }
+.trvg-rakebar-play .trvg-rakebar-train { animation: rakeArrive 3s cubic-bezier(.16, 1, .3, 1) both; }
+@keyframes rakeArrive { 0% { transform: translateX(min(70vw, 900px)); } 88% { transform: translateX(6px); } 100% { transform: translateX(0); } }
+.trvg-rakebar-unit { flex: 0 0 auto; display: flex; align-items: flex-end; }
+.trvg-rakebar-coupler { width: 13px; height: 5px; border-radius: 2px; background: #334155; margin: 0 3px 34px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12); }
 .trvg-rakebox {
-  position: relative; width: 46px; height: 74px; border-radius: 9px; cursor: pointer;
-  background: linear-gradient(180deg, #94a3b8 0%, #cbd5e1 14%, #f8fafc 30%, #cbd5e1 55%, #94a3b8 100%);
+  position: relative; width: 46px; height: 60px; border-radius: 9px 9px 4px 4px; cursor: pointer; margin-bottom: 6px;
+  background: linear-gradient(180deg, #64748b 0%, #94a3b8 10%, #cbd5e1 22%, #f1f5f9 34%, #cbd5e1 52%, #94a3b8 78%, #64748b 100%);
   border: 1px solid #475569; box-shadow: 3px 4px 8px rgba(0, 0, 0, .45);
   display: flex; align-items: center; justify-content: center; transition: filter .18s ease, transform .18s ease;
 }
-.trvg-rakebox::before, .trvg-rakebox::after { content: ''; position: absolute; top: 8px; bottom: 8px; width: 4px; border-radius: 2px; background: var(--rake-c, #64748b); }
+/* class-coloured shoulder strips */
+.trvg-rakebox::before, .trvg-rakebox::after { content: ''; position: absolute; top: 6px; bottom: 6px; width: 3.5px; border-radius: 2px; background: var(--rake-c, #64748b); }
 .trvg-rakebox::before { left: 3px; } .trvg-rakebox::after { right: 3px; }
+/* window row + door seams */
+.trvg-rakebar-win {
+  position: absolute; left: 9px; right: 9px; top: 9px; height: 15px; border-radius: 3px;
+  background: repeating-linear-gradient(90deg, #0b1320 0 7px, transparent 7px 13px);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .55), 0 0 6px rgba(56, 189, 248, .18);
+}
+.trvg-rakebar-door { position: absolute; top: 8px; bottom: 8px; width: 3px; background: #1e293b; }
+.trvg-rakebar-door.dl { left: 1px; border-radius: 2px 0 0 2px; } .trvg-rakebar-door.dr { right: 1px; border-radius: 0 2px 2px 0; }
+/* bogies below the body */
+.trvg-rakebar-bogies { position: absolute; left: 3px; right: 3px; bottom: -8px; display: flex; justify-content: space-between; }
+.trvg-rakebar-bogies i { width: 15px; height: 10px; border-radius: 3px 3px 6px 6px; background: #1e293b; border: 1px solid #475569; box-shadow: inset 0 -3px 0 #0b1120, 0 2px 3px rgba(0, 0, 0, .5); }
 .trvg-rakebox:hover { filter: brightness(1.08); transform: translateY(-2px); }
 .trvg-rakebar .trvg-rakebox.is-you { box-shadow: 0 0 0 2.5px #38bdf8, 0 0 14px rgba(56, 189, 248, .65), 3px 4px 8px rgba(0, 0, 0, .45); animation: rakeYou 1.8s ease-in-out infinite; }
 @keyframes rakeYou { 0%, 100% { box-shadow: 0 0 0 2.5px #38bdf8, 0 0 14px rgba(56, 189, 248, .65), 3px 4px 8px rgba(0, 0, 0, .45); } 50% { box-shadow: 0 0 0 4px rgba(56, 189, 248, .55), 0 0 22px rgba(56, 189, 248, .8), 3px 4px 8px rgba(0, 0, 0, .45); } }
@@ -319,16 +345,27 @@ html[data-theme="dark"] .trvg-seat-chip.trvg-seat-full { color: #FF8A8A; backgro
 }
 .trvg-rakebar-badge b { display: block; font: 800 11px/1 'JetBrains Mono', 'Consolas', monospace; color: #fff; letter-spacing: .01em; }
 .trvg-rakebar-badge i { display: block; font: 700 7.5px/1 'Segoe UI', system-ui, sans-serif; font-style: normal; color: rgba(255, 255, 255, .85); margin-top: 3px; }
-.trvg-rakebox--engine { width: 54px; height: 82px; border-radius: 12px 12px 10px 10px; background: linear-gradient(180deg, #94a3b8 0%, #e2e8f0 16%, #ffffff 34%, #e2e8f0 58%, #94a3b8 100%); }
+/* WAP-7: sloped aerodynamic nose, crimson band, split windshield, roof deck */
+.trvg-rakebox--engine {
+  width: 62px; height: 60px; border-radius: 18px 9px 4px 4px; margin-bottom: 6px;
+  clip-path: polygon(0 22%, 12% 4%, 34% 0, 100% 0, 100% 100%, 0 100%);
+  background: linear-gradient(180deg, #94a3b8 0%, #e2e8f0 14%, #ffffff 32%, #e2e8f0 55%, #94a3b8 100%);
+}
 .trvg-rakebox--engine::before { background: #dc2626; } .trvg-rakebox--engine::after { background: #dc2626; }
-.trvg-rakebox--engine .trvg-rakebar-badge { background: #dc2626; }
-.trvg-rakebar-beam { position: absolute; left: 6px; top: 7px; display: flex; gap: 4px; }
-.trvg-rakebar-beam i { width: 5px; height: 3px; border-radius: 2px; background: #fef08a; box-shadow: 0 0 6px #fde047; animation: rakeBeam 2.6s ease-in-out infinite; }
+.trvg-rakebox--engine .trvg-rakebar-win { display: none; }
+.trvg-rakebar-cab {
+  position: absolute; left: 3px; top: 8px; width: 20px; height: 14px; background: #090d16;
+  clip-path: polygon(0 42%, 100% 0, 100% 100%, 0 100%);
+  box-shadow: inset 0 0 4px rgba(56, 189, 248, .35);
+}
+.trvg-rakebar-band { position: absolute; left: 3px; right: 3px; top: 30px; height: 5px; background: #dc2626; border-radius: 2px; opacity: .95; }
+.trvg-rakebox--engine .trvg-rakebar-badge { background: #dc2626; position: absolute; left: 12px; right: 8px; bottom: 8px; top: auto; min-width: 0; }
+.trvg-rakebar-beam { position: absolute; left: 2px; top: 44%; display: flex; gap: 4px; }
+.trvg-rakebar-beam i { width: 5px; height: 3px; border-radius: 2px; background: #fef08a; box-shadow: 0 0 7px #fde047, 0 0 14px rgba(253, 224, 71, .5); animation: rakeBeam 2.6s ease-in-out infinite; }
 @keyframes rakeBeam { 0%, 100% { opacity: .82; } 50% { opacity: 1; } }
 .trvg-rakebar-info { margin: 0 18px 12px; padding: 9px 12px; border-radius: 10px; background: rgba(240, 246, 251, .55); border: 1px solid var(--trvc-line, rgba(10, 31, 51, .14)); font: 500 12px/1.45 'Segoe UI', system-ui, sans-serif; color: var(--trvc-ink, #14212e); }
 html[data-theme="dark"] .trvg-rakebar-info { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .12); color: #D7E2EA; }
 html[data-theme="dark"] .trvg-rakebar-card .trvg-tl-sub { color: #93A1AD; }
-/* PNR card: passenger rows */
 .trvg-pnr-table { display: flex; flex-direction: column; gap: 6px; margin: 14px 0 4px; }
 .trvg-pnr-row {
   display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px;

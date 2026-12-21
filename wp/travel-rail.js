@@ -1,8 +1,9 @@
-/* SaralHelp Travel rail tools console (travel-rail.v21.js) — page /travel/ Train section.
+/* SaralHelp Travel rail tools console (travel-rail.v22.js) — page /travel/ Train section.
    v16: owner's "Live Train Status" Fluent 2 + liquid-glass design. v19: seat-availability
    chips on the between cards. v20: PNR in-page (WS proxy) + coach position. v21: horizontal
-   coach-position visualizer (owner's LHB visualizer adapted: type-coloured boxes, tap to
-   inspect, full-width strip between the plates) + capped schedule plate.
+   coach-position visualizer (owner's LHB visualizer adapted). v22: real train shapes —
+   sculpted WAP-7 nose, windowed coaches on bogies, rails/sleepers, slide-in arrival with
+   replay (reduced-motion safe) + capped schedule plate.
    Data = same-origin proxy (mu-plugin saralhelp-rail.php, erail.in / Indian Railways);
    popup fallbacks kept. Zero AI, zero keys. */
 (function () {
@@ -693,6 +694,7 @@
     if (!rake || rake.length < 2) return null;
     var you = (highlight || []).map(function (h) { return String(h).toUpperCase().replace(/[^A-Z0-9]/g, ''); });
     var bar = el('div', 'trvg-rakebar');
+    var train = el('div', 'trvg-rakebar-train');
     var info = el('p', 'trvg-rakebar-info', 'Tap a coach for its details.');
     info.hidden = true;
     var choose = function (box, coach, idx) {
@@ -712,31 +714,55 @@
       box.setAttribute('role', 'button');
       box.setAttribute('tabindex', '0');
       box.setAttribute('aria-label', String(c.n || '').toUpperCase() + ' \u00b7 ' + t.name + ' \u00b7 position ' + (idx + 1));
-      var badge = el('span', 'trvg-rakebar-badge');
-      badge.appendChild(el('b', '', c.n));
-      badge.appendChild(el('i', '', '#' + (idx + 1)));
-      box.appendChild(badge);
       if (t.engine) {
+        var cab = el('span', 'trvg-rakebar-cab'); cab.setAttribute('aria-hidden', 'true'); box.appendChild(cab);
+        var band = el('span', 'trvg-rakebar-band'); band.setAttribute('aria-hidden', 'true'); box.appendChild(band);
         var beam = el('span', 'trvg-rakebar-beam');
         beam.appendChild(el('i', ''));
         beam.appendChild(el('i', ''));
         beam.setAttribute('aria-hidden', 'true');
         box.appendChild(beam);
+      } else if (t.tag !== '\u2014') {
+        var win = el('span', 'trvg-rakebar-win'); win.setAttribute('aria-hidden', 'true'); box.appendChild(win);
+        var dl = el('span', 'trvg-rakebar-door dl'); dl.setAttribute('aria-hidden', 'true'); box.appendChild(dl);
+        var dr = el('span', 'trvg-rakebar-door dr'); dr.setAttribute('aria-hidden', 'true'); box.appendChild(dr);
       }
+      var badge = el('span', 'trvg-rakebar-badge');
+      badge.appendChild(el('b', '', c.n));
+      badge.appendChild(el('i', '', '#' + (idx + 1)));
+      box.appendChild(badge);
+      var bogies = el('span', 'trvg-rakebar-bogies');
+      bogies.appendChild(el('i', ''));
+      bogies.appendChild(el('i', ''));
+      bogies.setAttribute('aria-hidden', 'true');
+      box.appendChild(bogies);
       var act = function () { choose(box, c, idx); };
       box.addEventListener('click', act);
       box.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } });
       if (you.indexOf(String(c.n || '').toUpperCase().replace(/[^A-Z0-9]/g, '')) > -1) box.classList.add('is-you');
       unit.appendChild(box);
-      bar.appendChild(unit);
-      if (idx < rake.length - 1) bar.appendChild(el('span', 'trvg-rakebar-coupler'));
+      train.appendChild(unit);
+      if (idx < rake.length - 1) train.appendChild(el('span', 'trvg-rakebar-coupler'));
     });
+    bar.appendChild(train);
     var host = el('div', 'trvg-rakebar-card trvg-glass-card trvg-tl-card trvg-reveal');
     var head = el('div', 'trvg-rakebar-head');
     var hg = el('div', 'trvg-tl-title-group');
     hg.appendChild(el('h3', 'trvg-tl-title', 'Coach position'));
     hg.appendChild(el('span', 'trvg-tl-sub', 'From the engine \u00b7 tap a coach to inspect'));
     head.appendChild(hg);
+    if (!reduce()) {
+      var replay = el('button', 'trvg-rakebar-replay', 'Replay arrival');
+      replay.type = 'button';
+      replay.addEventListener('click', function () {
+        bar.classList.remove('trvg-rakebar-play');
+        void bar.getBoundingClientRect();
+        bar.classList.add('trvg-rakebar-play');
+        announce('Replaying the train arrival.');
+      });
+      head.appendChild(replay);
+      bar.classList.add('trvg-rakebar-play');
+    }
     host.appendChild(head);
     host.appendChild(bar);
     host.appendChild(info);
