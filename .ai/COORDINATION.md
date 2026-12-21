@@ -1753,3 +1753,10 @@ Owner: "looks pathetic, it need complete overhaul" + "integrate image-2 (the coa
 - **Verified live:** all 7 panels at 1440 light + 1440 dark, 768, 375, 320 - 0 console errors, 0 horizontal overflow; the 139 builder types to a live message (`sms:139?body=PNR%202413845672`) and enables Send; keyboard: ArrowRight moves tab + panel, Tab lands inside the visible panel only; axe-core 4.10.2 (wcag2a/2aa/21a/21aa/22aa/best-practice) scoped to `#rail-tools` = **0 violations** across 7 tabs x light+dark.
 - **Not verified:** Firefox/Safari rendering, screen-reader walk, a real valid-PNR success path (the desk is an estimate/rule tool, no API).
 - **Rollback:** page-20 refs -> `travel-tools.v11.css` + `travel-tools.v6.js` (both still on R2) and restore `#rail-tools` from `%TEMP%\opencode\page20-backup-railtools-v11.html`; CSS now lives at `wp/travel-tools.css`.
+
+### Round 2 (owner): centred capsule tabs like the Between Stations bar + services folded into the desk
+Live `travel-tools.v24.css` (31,212 B) - page-20 ref only, markup and JS unchanged.
+- Tool strip: underline tabs replaced by the station bar's anatomy - one centred capsule track (fit-content, radius 999, 4px padding, hairline border) with a single filled active pill in the site teal (`#1F5F63` on white light / `#7FB8BB` on `#07121E` dark, copied from `--trvc-accent`/`--trvc-on-accent`). Inactive = plain muted labels on the track, hover = faint wash.
+- Wrapping: `<=860px` the track becomes an 18px rounded box (two rows at 768); `<=560px` icons are dropped so the seven labels sit in three short rows at 375/320 instead of four tall ones. 0 overflow at 1440/768/375/320.
+- Official services: the kicker row lost its full-width rule and is now a centred line directly under the answer board inside the same card (label + chips in one centred flow), so the desk ends in its own footer instead of a separate band.
+- Verified live: axe-clean again (7 tabs x light+dark), pill focus ring teal 2px, 0 console errors. Rollback: ref -> `travel-tools.v23.css` ... `v20.css` (any earlier key), markup untouched.
