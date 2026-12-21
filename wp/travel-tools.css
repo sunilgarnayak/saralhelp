@@ -1,0 +1,329 @@
+/* SaralHelp rail tools — travel-tools.v1.css (page-level asset for /travel/ #rail-tools).
+   Premium pass: Fluent 2 + liquid glass, visual-first panels (figure stage, date tiles,
+   bay hero, rail timeline, priority ladder, verdict cards). Loads AFTER travel-masthead.css
+   and supersedes the trvt block embedded there; reuses its --trvc-* tokens (fallback-safe).
+   Rule values + sources: docs/superpowers/specs/2026-12-21-rail-tools-design.md. */
+
+.trvt-console {
+  --trvt-accent: var(--trvc-accent, #0E7490);
+  --trvt-accent-ink: var(--trvc-accent-ink, #144B4F);
+  --trvt-on-accent: var(--trvc-on-accent, #ffffff);
+  --trvt-soft: var(--trvc-accent-soft, rgba(14, 116, 144, .10));
+  --trvt-line: var(--trvc-line, rgba(10, 31, 51, .14));
+  --trvt-glass-line: var(--trvc-glass-line, rgba(255, 255, 255, .55));
+  --trvt-field: var(--trvc-field, #ffffff);
+  --trvt-ink: var(--trvc-ink, #12283A);
+  --trvt-muted: var(--trvc-muted, #5B6670);
+  --trvt-neg: var(--trvc-neg, #A1262C);
+  --trvt-pos: var(--trvc-pos, #1B7A46);
+  --trvt-card: rgba(255, 255, 255, .50);
+}
+html[data-theme="dark"] .trvt-console { --trvt-card: rgba(255, 255, 255, .055); --trvt-muted: #A9B4BF; }
+
+#rail-tools { scroll-margin-top: var(--sh-cat-offset); }
+#rail-tools > p { max-width: 62ch; }
+
+/* ===== tool picker: glass icon tiles ===== */
+.trvt-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+.trvt-tab {
+  display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px 0 13px;
+  border: 1px solid var(--trvt-line); border-radius: 14px; cursor: pointer;
+  background: var(--trvt-card); color: var(--trvt-ink);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5);
+  font: 600 13.5px/1 'Segoe UI', system-ui, sans-serif;
+  transition: transform .18s cubic-bezier(.16, 1, .3, 1), border-color .18s ease, background-color .18s ease, color .18s ease, box-shadow .18s ease;
+}
+.trvt-tab svg { width: 19px; height: 19px; color: var(--trvt-accent-ink); flex: 0 0 auto; transition: color .18s ease; }
+.trvt-tab:hover { transform: translateY(-1px); border-color: var(--trvt-accent); color: var(--trvt-accent-ink); box-shadow: 0 10px 22px -14px rgba(11, 63, 94, .55); }
+.trvt-tab:focus-visible { outline: 2px solid var(--trvt-accent); outline-offset: 2px; }
+.trvt-tab.is-on {
+  background: var(--trvt-soft); border-color: var(--trvt-accent); color: var(--trvt-accent-ink);
+  box-shadow: inset 0 1px 0 var(--trvt-glass-line), 0 10px 24px -16px rgba(11, 63, 94, .6);
+}
+.trvt-tab.is-on svg { color: var(--trvt-accent); }
+
+/* ===== panels ===== */
+.trvt-pan { padding: 16px 2px 2px; border-top: 1px dashed var(--trvt-line); }
+.trvt-pan[hidden] { display: none; }
+.trvt-pan.is-on { animation: trvtIn .3s cubic-bezier(.16, 1, .3, 1) both; }
+@keyframes trvtIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.trvt-grid { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; }
+.trvt-grid .trv-field { flex: 1 1 190px; max-width: 260px; min-width: 0; }
+.trvt-grid .trv-go { flex: 0 0 auto; }
+.trvt-field select, .trvt-field input[type="time"], .trvt-field input[type="date"], .trvt-field input[type="number"], .trvt-field input[type="text"] {
+  box-sizing: border-box; width: 100%; height: 48px; padding: 0 12px;
+  border: 1px solid var(--trvt-line); border-radius: 12px; background: var(--trvt-field);
+  color: var(--trvt-ink); font: 500 15px/1.1 'Segoe UI', system-ui, sans-serif;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.trvt-field select:focus-visible, .trvt-field input:focus-visible {
+  outline: none; border-color: var(--trvt-accent); box-shadow: 0 0 0 3px var(--trvt-soft);
+}
+.trvt-field input::-webkit-outer-spin-button, .trvt-field input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.trvt-field input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+
+.trvt-console { color-scheme: light; }
+html[data-theme="dark"] .trvt-console { color-scheme: dark; }
+.trvt-go--ghost { background: transparent; }
+
+/* ===== stage: the visual half of every panel ===== */
+.trvt-stage { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--trvt-line); }
+
+/* base result node: plain; variants style it */
+#rail-tools .trvt-result {
+  margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent;
+  max-width: none; /* legacy .trv-stub p caps every <p> at 65ch — the stage must span the panel */
+  color: var(--trvt-ink); font: 400 14.5px/1.55 'Segoe UI', system-ui, sans-serif;
+}
+.trvt-result:empty, .trvt-result[hidden] { display: none; }
+.trvt-result strong, .trvt-result b { font-weight: 600; }
+
+/* refund: the figure IS the panel */
+#rail-tools .trvt-fig { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 18px; }
+.trvt-fig-main {
+  font: 600 clamp(34px, 4.2vw, 46px)/1 'Segoe UI', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums; color: var(--trvt-ink); letter-spacing: -.01em;
+  animation: trvtPop .26s cubic-bezier(.16, 1, .3, 1) both;
+}
+.trvt-fig-sub { font: 400 14.5px/1.4 'Segoe UI', system-ui, sans-serif; color: var(--trvt-muted); }
+.trvt-fig-rule { flex-basis: 100%; display: block; max-width: 62ch; font: 400 13px/1.5 'Segoe UI', system-ui, sans-serif; color: var(--trvt-muted); }
+#rail-tools .trvt-fig.is-err { font: 400 14px/1.55 'Segoe UI', system-ui, sans-serif; color: var(--trvt-neg); }
+.trvt-fig.is-err .trvt-fig-main { animation: none; }
+@keyframes trvtPop { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+
+/* booking dates: three glass tiles */
+#rail-tools .trvt-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.trvt-tile {
+  display: flex; flex-direction: column; gap: 5px; min-width: 172px; padding: 13px 16px;
+  border: 1px solid var(--trvt-line); border-radius: 16px; background: var(--trvt-card);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5);
+  box-shadow: inset 0 1px 0 var(--trvt-glass-line);
+  animation: trvtPop .26s cubic-bezier(.16, 1, .3, 1) both;
+}
+.trvt-tile:nth-child(2) { animation-delay: .04s; }
+.trvt-tile:nth-child(3) { animation-delay: .08s; }
+.trvt-tile b { font: 600 12.5px/1.2 'Segoe UI', system-ui, sans-serif; color: var(--trvt-muted); }
+.trvt-tile span { font: 600 15.5px/1.25 'Segoe UI', system-ui, sans-serif; color: var(--trvt-ink); }
+.trvt-tile i {
+  font: 600 13px/1 'Segoe UI', system-ui, sans-serif; font-style: normal; font-variant-numeric: tabular-nums;
+  color: var(--trvt-accent-ink); background: var(--trvt-soft); border-radius: 999px;
+  padding: 4px 10px; width: fit-content;
+}
+
+/* berth: one-line result + the bay drawing as the hero */
+#rail-tools .trvt-berth { font: 400 14.5px/1.55 'Segoe UI', system-ui, sans-serif; }
+.trvt-berth b { font: 600 17px/1.2 'Segoe UI', system-ui, sans-serif; color: var(--trvt-accent-ink); }
+#rail-tools .trvt-berth.is-err { color: var(--trvt-neg); }
+.trvt-bay { display: flex; align-items: stretch; gap: 14px; margin: 14px 0 0; padding: 16px 18px; border: 1px solid var(--trvt-line); border-radius: 16px; background: var(--trvt-card); -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); box-shadow: inset 0 1px 0 var(--trvt-glass-line); width: fit-content; }
+.trvt-baycol { display: flex; flex-direction: column; gap: 6px; }
+.trvt-aisle { display: flex; flex-direction: column; justify-content: center; gap: 26px; padding: 0 12px; border-left: 1px dashed var(--trvt-line); border-right: 1px dashed var(--trvt-line); }
+.trvt-cell {
+  min-width: 64px; height: 52px; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  padding: 0 10px; border: 1px solid var(--trvt-line); border-radius: 10px;
+  background: var(--trvt-field); color: var(--trvt-muted);
+  font: 600 15px/1 'Segoe UI', system-ui, sans-serif; font-variant-numeric: tabular-nums;
+  transition: transform .18s cubic-bezier(.16, 1, .3, 1), box-shadow .18s ease;
+}
+.trvt-cell i { font: 600 10.5px/1 'Segoe UI', system-ui, sans-serif; font-style: normal; opacity: .85; }
+.trvt-cell.is-hit {
+  background: var(--trvt-accent); border-color: transparent; color: var(--trvt-on-accent);
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 10px 22px -10px rgba(11, 63, 94, .65), inset 0 1px 0 rgba(255, 255, 255, .25);
+}
+.trvt-bayfoot { align-self: flex-end; font: 600 11.5px/1 'Segoe UI', system-ui, sans-serif; color: var(--trvt-muted); }
+
+/* chart time: departure → first chart → final chart on one rail */
+#rail-tools .trvt-timeline { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); padding: 0 6px; margin-top: 4px; }
+#rail-tools .trvt-timeline::before {
+  content: ""; position: absolute; left: 16.5%; right: 16.5%; top: 5px; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--trvt-accent) 0%, var(--trvt-line) 60%);
+}
+.trvt-node { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
+.trvt-node::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--trvt-accent); box-shadow: 0 0 0 3px var(--trvt-soft), 0 0 10px rgba(14, 116, 144, .45); }
+#rail-tools .trvt-timeline .trvt-honesty { grid-column: 1 / -1; }
+.trvt-node i { font: 600 12px/1.3 'Segoe UI', system-ui, sans-serif; font-style: normal; color: var(--trvt-muted); margin-top: 2px; }
+.trvt-node b { font: 600 19px/1.2 'Segoe UI', system-ui, sans-serif; font-variant-numeric: tabular-nums; color: var(--trvt-ink); }
+.trvt-node span { font: 400 12px/1.35 'Segoe UI', system-ui, sans-serif; color: var(--trvt-muted); }
+.trvt-node.is-dep b { color: var(--trvt-accent-ink); }
+
+/* 139 SMS: message bubble */
+#rail-tools .trvt-sms { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.trvt-sms-bubble {
+  position: relative; display: inline-flex; flex-direction: column; gap: 4px; padding: 14px 20px;
+  border: 1px solid var(--trvt-line); border-radius: 18px 18px 18px 6px; background: var(--trvt-card);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5);
+  box-shadow: inset 0 1px 0 var(--trvt-glass-line), 0 10px 24px -16px rgba(11, 63, 94, .5);
+  animation: trvtPop .26s cubic-bezier(.16, 1, .3, 1) both;
+}
+.trvt-sms-bubble b { font: 600 19px/1.1 'Segoe UI', system-ui, sans-serif; font-variant-numeric: tabular-nums; color: var(--trvt-ink); letter-spacing: .03em; }
+.trvt-sms-bubble span { font: 600 12.5px/1 'Segoe UI', system-ui, sans-serif; color: var(--trvt-accent-ink); }
+#rail-tools .trvt-sms.is-err { color: var(--trvt-neg); }
+
+/* waitlist decoder: chips + detail card + confirmation ladder */
+#rail-tools .trvt-wl { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: flex-start; }
+.trvt-wl-code { flex: 1 1 240px; min-width: 0; }
+.trvt-wl-code b { display: block; font: 700 24px/1.1 'Segoe UI', system-ui, sans-serif; color: var(--trvt-accent-ink); letter-spacing: .01em; }
+.trvt-wl-code span { display: block; margin-top: 5px; max-width: 34ch; font: 400 14px/1.5 'Segoe UI', system-ui, sans-serif; color: var(--trvt-ink); }
+.trvt-wl-code em { display: block; margin-top: 4px; font: 400 12.5px/1.45 'Segoe UI', system-ui, sans-serif; font-style: normal; color: var(--trvt-muted); }
+#rail-tools .trvt-wl-code code { font: 600 12px/1.2 Consolas, Menlo, monospace; padding: 1px 5px; border-radius: 5px; background: var(--trvt-soft); color: var(--trvt-accent-ink); }
+.trvt-ladder { flex: 1 1 250px; min-width: 230px; display: flex; flex-direction: column; gap: 6px; }
+.trvt-ladder i { font: 600 12px/1.2 'Segoe UI', system-ui, sans-serif; font-style: normal; color: var(--trvt-muted); }
+.trvt-rung {
+  display: flex; align-items: center; gap: 10px; padding: 7px 12px;
+  border: 1px solid var(--trvt-line); border-radius: 10px; background: var(--trvt-field);
+}
+.trvt-rung i { font: 600 11px/1 'Segoe UI', system-ui, sans-serif; font-style: normal; font-variant-numeric: tabular-nums; color: var(--trvt-muted); min-width: 12px; }
+.trvt-rung code { font: 600 12.5px/1.2 Consolas, Menlo, monospace; color: var(--trvt-ink); white-space: nowrap; }
+.trvt-rung .bar { flex: 1 1 auto; height: 6px; border-radius: 999px; background: var(--trvt-soft); position: relative; }
+.trvt-rung .bar::after { content: ""; position: absolute; top: -3px; left: var(--x, 0%); width: 12px; height: 12px; border-radius: 50%; background: var(--trvt-accent); box-shadow: 0 0 0 3px var(--trvt-soft); transform: translateX(-6px); }
+.trvt-rung.is-on { border-color: var(--trvt-accent); background: var(--trvt-soft); }
+.trvt-rung.is-on code { color: var(--trvt-accent-ink); }
+#rail-tools .trvt-wl.is-empty { color: var(--trvt-muted); }
+
+/* TDR: verdict card */
+#rail-tools .trvt-verdict b {
+  display: block; font: 700 18.5px/1.3 'Segoe UI', system-ui, sans-serif; color: var(--trvt-pos);
+  animation: trvtPop .26s cubic-bezier(.16, 1, .3, 1) both;
+}
+#rail-tools .trvt-verdict.is-bad b { color: var(--trvt-neg); }
+.trvt-verdict span { display: block; margin-top: 4px; font: 400 14px/1.5 'Segoe UI', system-ui, sans-serif; color: var(--trvt-ink); }
+.trvt-verdict em { display: block; margin-top: 3px; font: 400 12.5px/1.5 'Segoe UI', system-ui, sans-serif; font-style: normal; color: var(--trvt-muted); }
+
+/* honesty line + gentle empty-state hints */
+#rail-tools .trvt-honesty { display: block; width: 100%; margin-top: 9px; font: 400 12px/1.5 'Segoe UI', system-ui, sans-serif; color: var(--trvt-muted); }
+#rail-tools .trvt-hint { display: block; font: 400 14.5px/1.5 'Segoe UI', system-ui, sans-serif; color: var(--trvt-muted); }
+
+/* details / fine print (collapsed by default) */
+.trvt-more { margin-top: 12px; }
+.trvt-more summary {
+  display: inline-flex; align-items: center; gap: 5px; cursor: pointer; padding: 3px 0;
+  font: 600 12.5px/1.3 'Segoe UI', system-ui, sans-serif; color: var(--trvt-accent-ink);
+  border-radius: 6px; list-style: none;
+}
+.trvt-more summary::-webkit-details-marker { display: none; }
+.trvt-more summary::before { content: ""; width: 7px; height: 7px; margin-right: 5px; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: rotate(-45deg); transition: transform .18s ease; }
+.trvt-more[open] summary::before { transform: rotate(45deg); }
+.trvt-more summary:hover { color: var(--trvt-accent); }
+.trvt-more summary:focus-visible { outline: 2px solid var(--trvt-accent); outline-offset: 2px; }
+#rail-tools .trvt-more p { margin: 6px 0 0; max-width: 66ch; font: 400 12.5px/1.55 'Segoe UI', system-ui, sans-serif; color: var(--trvt-muted); }
+
+/* segmented choices + chips */
+.trvt-fieldset { border: 0; margin: 0; padding: 0; min-width: 0; flex: 1 1 100%; }
+.trvt-fieldset legend {
+  display: block; margin-bottom: 7px; padding: 0;
+  font: 600 13px/1.2 'Segoe UI', system-ui, sans-serif; color: var(--trvt-muted);
+}
+.trvt-seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.trvt-seg-opt { position: relative; display: inline-flex; }
+.trvt-seg-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.trvt-seg-opt span {
+  display: inline-flex; align-items: center; height: 42px; padding: 0 16px; cursor: pointer;
+  border: 1px solid var(--trvt-line); border-radius: 12px; background: var(--trvt-card);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5);
+  color: var(--trvt-ink); font: 600 13.5px/1 'Segoe UI', system-ui, sans-serif;
+  transition: transform .18s cubic-bezier(.16, 1, .3, 1), border-color .18s ease, background-color .18s ease, color .18s ease;
+}
+.trvt-seg-opt:hover span { transform: translateY(-1px); color: var(--trvt-accent-ink); border-color: var(--trvt-accent); }
+.trvt-seg-opt input:checked + span {
+  background: var(--trvt-soft); border-color: var(--trvt-accent); color: var(--trvt-accent-ink);
+  box-shadow: inset 0 1px 0 var(--trvt-glass-line);
+}
+.trvt-seg-opt input:focus-visible + span { outline: 2px solid var(--trvt-accent); outline-offset: 2px; }
+
+.trvt-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.trvt-chip {
+  display: inline-flex; align-items: center; height: 40px; padding: 0 15px;
+  border: 1px solid var(--trvt-line); border-radius: 12px; background: var(--trvt-card);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5);
+  color: var(--trvt-ink); cursor: pointer;
+  font: 600 13px/1 'Segoe UI', system-ui, sans-serif;
+  transition: transform .18s cubic-bezier(.16, 1, .3, 1), border-color .18s ease, background-color .18s ease, color .18s ease;
+}
+.trvt-chip:hover { transform: translateY(-1px); color: var(--trvt-accent-ink); border-color: var(--trvt-accent); }
+.trvt-chip:focus-visible { outline: 2px solid var(--trvt-accent); outline-offset: 2px; }
+.trvt-chip[aria-pressed="true"] { background: var(--trvt-soft); border-color: var(--trvt-accent); color: var(--trvt-accent-ink); }
+#rail-tools .trvt-wl-chips { margin-top: 14px; }
+.trvt-wl-static { display: none; }
+#rail-tools.trvt-js .trvt-wl-static { display: none; }
+#rail-tools:not(.trvt-js) .trvt-wl-static { display: block; }
+#rail-tools:not(.trvt-js) .trvt-wl-chips { display: none; }
+#rail-tools:not(.trvt-js) #trvtWlResult { display: none; }
+
+/* static no-JS table (fallback only) */
+.trvt-table { width: 100%; max-width: 680px; border-collapse: collapse; color: var(--trvt-ink); }
+.trvt-table th, .trvt-table td {
+  padding: 9px 10px; border-bottom: 1px solid var(--trvt-line);
+  font: 400 14px/1.5 'Segoe UI', system-ui, sans-serif; text-align: left; vertical-align: top;
+}
+.trvt-table thead th { font-weight: 600; color: var(--trvt-muted); font-size: 13px; }
+.trvt-table th[scope="row"] { white-space: nowrap; }
+.trvt-table code, #rail-tools .trvt-note code {
+  font: 600 12.5px/1.2 Consolas, Menlo, monospace; font-variant-numeric: tabular-nums;
+  padding: 2px 6px; border-radius: 6px; background: var(--trvt-soft); color: var(--trvt-accent-ink);
+  white-space: nowrap;
+}
+
+/* honesty + notes */
+#rail-tools .trvt-note { margin: 12px 0 0; max-width: 62ch; font: 400 12.5px/1.55 'Segoe UI', system-ui, sans-serif; color: var(--trvt-muted); }
+#rail-tools .trvt-note strong { color: var(--trvt-ink); font-weight: 600; }
+
+/* official services dock */
+.trvt-dock {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+  margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--trvt-line);
+}
+.trvt-dock-label { font: 600 13px/1.3 'Segoe UI', system-ui, sans-serif; color: var(--trvt-muted); }
+.trvt-dock-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.trvt-dock-pill {
+  display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 16px;
+  border: 1px solid var(--trvt-line); border-radius: 12px; background: var(--trvt-card);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5);
+  color: var(--trvt-accent-ink); text-decoration: none;
+  font: 600 13.5px/1 'Segoe UI', system-ui, sans-serif;
+  transition: transform .18s cubic-bezier(.16, 1, .3, 1), border-color .18s ease, background-color .18s ease;
+}
+.trvt-dock-pill svg { width: 15px; height: 15px; opacity: .75; }
+.trvt-dock-pill:hover { transform: translateY(-1px); background: var(--trvt-soft); border-color: var(--trvt-accent); }
+.trvt-dock-pill:focus-visible { outline: 2px solid var(--trvt-accent); outline-offset: 2px; }
+.trvt-dock-pill::after { display: none; } /* the embedded v2x trvt block also draws an ::after arrow — this sheet owns the pills */
+.trvt-sms-send {
+  text-decoration: none; background: var(--trvt-accent); border-color: transparent; color: var(--trvt-on-accent);
+}
+.trvt-sms-send::before { display: none; } /* solid primary — no sweep under a filled pill */
+.trvt-sms-send:hover { background: var(--trvt-accent); color: var(--trvt-on-accent); filter: brightness(.94); }
+html[data-theme="dark"] .trvt-sms-send { color: #06222B; }
+.trvt-note--rules { flex-basis: 100%; margin-top: 4px; }
+
+/* no-GPU fallback (site pattern): opaque surfaces, no blur */
+html.sh-no-gpu .trvt-tab, html.sh-no-gpu .trvt-tile, html.sh-no-gpu .trvt-seg-opt span,
+html.sh-no-gpu .trvt-chip, html.sh-no-gpu .trvt-dock-pill, html.sh-no-gpu .trvt-sms-bubble, html.sh-no-gpu .trvt-bay {
+  -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--trvt-field);
+}
+
+/* reduced motion: everything snaps */
+@media (prefers-reduced-motion: reduce) {
+  .trvt-pan.is-on, .trvt-fig-main, .trvt-tile, .trvt-sms-bubble, #rail-tools .trvt-verdict b { animation: none; }
+  .trvt-tab, .trvt-seg-opt span, .trvt-chip, .trvt-dock-pill, .trvt-cell { transition: none; }
+}
+
+/* small screens */
+@media (max-width: 640px) {
+  .trvt-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .trvt-tabs::-webkit-scrollbar { display: none; }
+  .trvt-tab { height: 42px; padding: 0 13px 0 11px; font-size: 13px; flex: 0 0 auto; }
+  .trvt-grid { gap: 10px 12px; }
+  .trvt-grid .trv-field { flex: 1 1 100%; max-width: none; }
+  .trvt-grid .trv-go, .trvt-sms-send { width: 100%; justify-content: center; }
+  #rail-tools .trvt-tiles { grid-template-columns: minmax(0, 1fr); }
+  .trvt-node b { font-size: 16px; }
+  #rail-tools .trvt-timeline::before { left: 17%; right: 17%; }
+  .trvt-bay { width: 100%; justify-content: center; }
+  .trvt-baycol { gap: 5px; }
+  .trvt-aisle { gap: 18px; padding: 0 8px; }
+  .trvt-cell { min-width: 52px; height: 46px; }
+  .trvt-sms-bubble { width: 100%; }
+  .trvt-table th[scope="row"] { white-space: normal; }
+  .trvt-table th, .trvt-table td { padding: 8px 6px; }
+  .trvt-ladder { flex-basis: 100%; }
+}

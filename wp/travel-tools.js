@@ -1,11 +1,12 @@
-/* SaralHelp passenger rail tools (travel-tools.v2.js) — page /travel/ #rail-tools section.
-   v2: pure tool logic (refund / booking+Tatkal dates / berth / chart time / 139 SMS / TDR
-   / .ics builder) + DOM wiring; zero API, zero keys. Rule values per
+/* SaralHelp passenger rail tools (travel-tools.v3.js) — page /travel/ #rail-tools section.
+   v3: premium restyle renderers (figure stage, date tiles, bay hero, rail timeline,
+   SMS preview, WL chip decoder + priority ladder, verdict cards) + DOM wiring; pure logic
+   unchanged from v2. Zero API, zero keys. Rule values per
    docs/superpowers/specs/2026-12-21-rail-tools-design.md (checked 21 Dec 2026). */
 (function () {
   'use strict';
 
-  var HONESTY = 'Rules checked 21 Dec 2026 — indicative; verify with IRCTC / your ticket.';
+  var HONESTY = '<span class="trvt-honesty">Rules checked 21 Dec 2026 — indicative; verify with IRCTC / your ticket.</span>';
 
   /* ============ pure functions (also run under node via module.exports) ============ */
 
@@ -264,25 +265,32 @@
   /* ---- 1. refund calculator (live on input) ---- */
   var rClass = byId('trvtRefundClass'), rStatus = byId('trvtRefundStatus'),
       rFare = byId('trvtRefundFare'), rHrs = byId('trvtRefundHrs'), rOut = byId('trvtRefundResult');
-  var REFUND_SRC = 'Source: MoR parliament answer AU750 (24 Jul 2026) &amp; IRCTC e-ticket cancellation rules.';
-  var REFUND_FOOTNOTE = 'Note: a 72/24/8-hour cancellation revision was announced 24 Mar 2026 — no start date published; VB Sleeper and Amrit Bharat II trains have special slabs.';
   function refundCalc() {
     var fare = rFare.value.trim() === '' ? NaN : Number(rFare.value);
     var hrs = rHrs.value.trim() === '' ? NaN : Number(rHrs.value);
     var res = refund(rClass.value, rStatus.value, fare, hrs);
-    if (res.error) { setResult(rOut, esc(res.error) + '<br>' + HONESTY); return; }
+    if (res.error) {
+      rOut.classList.add('is-err');
+      setResult(rOut, esc(res.error) + '<br>' + HONESTY);
+      return;
+    }
+    rOut.classList.remove('is-err');
     setResult(rOut,
-      '<strong>Refund: ₹' + inr(res.net) + '</strong> of ₹' + inr(fare) + ' — deduction ₹' + inr(res.deduction) + ' per passenger.<br>' +
-      esc(res.ruleLine) + '<br>' +
-      esc(REFUND_FOOTNOTE) + '<br>' + REFUND_SRC + '<br>' + HONESTY);
+      '<span class="trvt-fig-main">₹' + inr(res.net) + '</span>' +
+      '<span class="trvt-fig-sub">back of ₹' + inr(fare) + ' · deduction ₹' + inr(res.deduction) + ' per passenger</span>' +
+      '<span class="trvt-fig-rule">' + esc(res.ruleLine) + '</span>');
   }
   [rClass, rStatus, rFare, rHrs].forEach(function (el) {
     if (el) el.addEventListener('input', refundCalc);
   });
 
-  /* ---- 2. booking & Tatkal dates (live on date input + button) ---- */
+  /* ---- 2. booking & Tatkal dates (live on date input) ---- */
   var jDate = byId('trvtJourneyDate'), datesOut = byId('trvtDatesResult');
-  var DATES_SRC = 'Source: IRCTC ARP (60-day general booking) &amp; Tatkal rules.';
+  function fmtD(d) {
+    var days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return days[d.getDay()] + ', ' + d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+  }
   function dateRangeError(iso) {
     /* boundary check: journey date must be today..+365 days (pure fn only validates format) */
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
@@ -299,19 +307,30 @@
     var rangeErr = dateRangeError(iso);
     var res = booking(iso);
     var err = rangeErr || res.error;
-    if (err) { setResult(datesOut, esc(err) + '<br>' + HONESTY); return null; }
+    if (err) {
+      datesOut.classList.add('is-err');
+      setResult(datesOut, esc(err) + '<br>' + HONESTY);
+      return null;
+    }
+    datesOut.classList.remove('is-err');
+    var tile = function (label, d, time) {
+      return '<span class="trvt-tile"><b>' + label + '</b><span>' + esc(fmtD(d)) + '</span><i>' + time + '</i></span>';
+    };
     setResult(datesOut,
-      '<strong>General booking opens ' + esc(fmtDT(res.general)) + ' IST</strong> (60 days before).<br>' +
-      'Tatkal opens ' + esc(fmtDT(res.tatkalAC).replace(', ' + res.tatkalAC.getFullYear(), '')) + ' for AC classes (1A/2A/3A/3E/CC), ' +
-      esc(fmtDT(res.tatkalNonAC).replace(', ' + res.tatkalNonAC.getFullYear(), '')) + ' for non-AC (SL/2S).<br>' +
-      DATES_SRC + '<br>' + HONESTY);
+      tile('General booking opens', res.general, '08:00') +
+      tile('Tatkal opens — AC', res.tatkalAC, '10:00') +
+      tile('Tatkal opens — non-AC', res.tatkalNonAC, '11:00'));
     return res;
   }
   function downloadIcs() {
     var iso = jDate.value;
     var text = ics(iso);
     var rangeErr = dateRangeError(iso);
-    if ((text && text.error) || rangeErr) { setResult(datesOut, esc(rangeErr || text.error) + '<br>' + HONESTY); return; }
+    if ((text && text.error) || rangeErr) {
+      datesOut.classList.add('is-err');
+      setResult(datesOut, esc(rangeErr || text.error) + '<br>' + HONESTY);
+      return;
+    }
     try {
       var blob = new Blob([text], { type: 'text/calendar;charset=utf-8' });
       var url = URL.createObjectURL(blob);
@@ -322,25 +341,40 @@
       a.click();
       document.body.removeChild(a);
       setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-      setResult(datesOut, 'Calendar file downloaded — 3 reminders: general booking (08:00), Tatkal AC (10:00), Tatkal non-AC (11:00).<br>' + DATES_SRC + '<br>' + HONESTY);
+      datesOut.classList.remove('is-err');
+      setResult(datesOut, 'Calendar saved — 3 reminders: general 08:00, Tatkal AC 10:00, Tatkal non-AC 11:00.');
     } catch (e) {
-      setResult(datesOut, 'Could not build the calendar file in this browser — copy the booking times above instead.<br>' + HONESTY);
+      setResult(datesOut, 'Could not build the calendar file in this browser — use the times above.<br>' + HONESTY);
     }
   }
   if (jDate) jDate.addEventListener('input', datesCalc);
-  byId('trvtDatesCalc').addEventListener('click', datesCalc);
   byId('trvtDatesIcs').addEventListener('click', downloadIcs);
 
-  /* ---- 3. berth finder (live on input + button) ---- */
+  /* ---- 3. berth finder (live on input) ---- */
   var bNo = byId('trvtBerthNo'), bClass = byId('trvtBerthClass'),
       bOut = byId('trvtBerthResult'), bBay = byId('trvtBerthBay');
   function drawBay(cls, bay, inBay) {
+    /* coach cross-section: left stack (top→bottom), side berths across the aisle, right stack */
     var mod = cls === '2A' ? 6 : 8;
     var labels = mod === 8 ? ['LB', 'MB', 'UB', 'LB', 'MB', 'UB', 'SL', 'SU'] : ['LB', 'UB', 'LB', 'UB', 'SL', 'SU'];
-    var html = '';
-    for (var i = 1; i <= mod; i++) {
+    var nOf = function (i) { return (bay - 1) * mod + i; };
+    var cell = function (i) {
       var hit = i === inBay;
-      html += '<span class="trvt-cell' + (hit ? ' is-hit' : '') + '">' + ((bay - 1) * mod + i) + ' ' + labels[i - 1] + '</span>';
+      return '<span class="trvt-cell' + (hit ? ' is-hit' : '') + '"><b>' + nOf(i) + '</b><i>' + labels[i - 1] + '</i></span>';
+    };
+    var html;
+    if (mod === 8) {
+      html =
+        '<div class="trvt-baycol">' + cell(3) + cell(2) + cell(1) + '</div>' +
+        '<div class="trvt-aisle">' + cell(8) + cell(7) + '</div>' +
+        '<div class="trvt-baycol">' + cell(6) + cell(5) + cell(4) + '</div>' +
+        '<span class="trvt-bayfoot">bay ' + bay + ' · aisle →</span>';
+    } else {
+      html =
+        '<div class="trvt-baycol">' + cell(2) + cell(1) + '</div>' +
+        '<div class="trvt-aisle">' + cell(6) + cell(5) + '</div>' +
+        '<div class="trvt-baycol">' + cell(4) + cell(3) + '</div>' +
+        '<span class="trvt-bayfoot">bay ' + bay + ' · aisle →</span>';
     }
     bBay.innerHTML = html;
   }
@@ -348,32 +382,41 @@
     var res = berth(bNo.value === '' ? NaN : Number(bNo.value), bClass.value);
     if (res.error) {
       bBay.innerHTML = '';
+      bOut.classList.add('is-err');
       setResult(bOut, esc(res.error) + '<br>' + HONESTY);
       return;
     }
+    bOut.classList.remove('is-err');
     drawBay(bClass.value, res.bay, res.inBay);
-    var html = 'Berth <strong>' + esc(bNo.value) + '</strong> in ' + esc(bClass.value) + ': <strong>' + esc(res.type) + '</strong> — berth ' + res.inBay + ' of bay ' + res.bay + '.';
+    var html = 'Berth <b>' + esc(bNo.value) + '</b> is a <b>' + esc(res.type) + '</b> <span class="trvt-fig-sub">— bay ' + res.bay + ', position ' + res.inBay + '</span>';
     if (res.note) html += '<br><em>' + esc(res.note) + '</em>';
-    html += '<br>Bay layout is indicative — the final allocation is on your ticket.<br>' + HONESTY;
     setResult(bOut, html);
   }
   [bNo, bClass].forEach(function (el) {
     if (el) el.addEventListener('input', berthCalc);
   });
-  byId('trvtBerthGo').addEventListener('click', berthCalc);
 
-  /* ---- 4. chart time estimator (live on time input + button) ---- */
+  /* ---- 4. chart time estimator (live on time input) ---- */
   var depTime = byId('trvtDepTime'), chartOut = byId('trvtChartResult');
   function chartCalc() {
     var res = chart(depTime.value);
-    if (res.error) { setResult(chartOut, esc(res.error) + '<br>' + HONESTY); return; }
+    if (res.error) {
+      chartOut.classList.add('is-err');
+      setResult(chartOut, esc(res.error) + '<br>' + HONESTY);
+      return;
+    }
+    chartOut.classList.remove('is-err');
+    var node = function (cls, label, time, when) {
+      return '<span class="trvt-node ' + cls + '"><i>' + label + '</i><b>' + esc(time) + '</b><span>' + when + '</span></span>';
+    };
     setResult(chartOut,
-      '<strong>' + esc(res.firstLabel) + '</strong><br>' +
-      'Second chart: by <strong>' + esc(res.second) + '</strong> ' + (res.secondWhen === 'previous day' ? 'the previous day' : '(same day)') + ' — 30 minutes before departure.<br>' +
-      esc(res.note) + '<br>' + HONESTY);
+      '<span class="trvt-timeline">' +
+      node('is-dep', 'Departure', depTime.value, 'scheduled') +
+      node('', 'First chart', res.first, res.firstWhen === 'previous day' ? 'previous day' : 'same day') +
+      node('', 'Final chart', res.second, res.secondWhen === 'previous day' ? 'previous day' : 'same day') +
+      '</span>');
   }
   if (depTime) depTime.addEventListener('input', chartCalc);
-  byId('trvtChartGo').addEventListener('click', chartCalc);
 
   /* ---- 5. 139 SMS builder ---- */
   var smsModeRadios = Array.prototype.slice.call(root.querySelectorAll('input[name="trvtSmsMode"]')),
@@ -396,7 +439,8 @@
       smsMsg = mode + ' ' + v;
       smsSend.setAttribute('href', 'sms:139?body=' + encodeURIComponent(smsMsg));
       smsSend.removeAttribute('aria-disabled');
-      setResult(smsOut, 'Opens your SMS app with <strong>' + esc(smsMsg) + '</strong> to 139.<br>' + HONESTY);
+      smsOut.classList.remove('is-err');
+      setResult(smsOut, '<span class="trvt-sms-bubble"><b>' + esc(smsMsg) + '</b><span>send to 139</span></span>');
     } else {
       smsMsg = '';
       smsSend.setAttribute('href', '#');
@@ -429,38 +473,43 @@
   if (smsCopy) {
     smsCopy.addEventListener('click', function () {
       if (!smsMsg) {
+        smsOut.classList.add('is-err');
         setResult(smsOut, 'Enter a valid ' + (smsLen() === 10 ? '10-digit PNR' : '5-digit train number') + ' first.<br>' + HONESTY);
         return;
       }
-      var done = function () { setResult(smsOut, 'Copied <strong>' + esc(smsMsg) + '</strong> to the clipboard — paste it into a message to 139.<br>' + HONESTY); };
+      var copied = '<span class="trvt-sms-bubble"><b>' + esc(smsMsg) + '</b><span>copied</span></span>';
+      var fail = function () { setResult(smsOut, 'Copy failed — long-press “' + esc(smsMsg) + '” to copy it manually.<br>' + HONESTY); };
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(smsMsg).then(done, function () {
-          setResult(smsOut, (legacyCopy(smsMsg) ? 'Copied <strong>' + esc(smsMsg) + '</strong> to the clipboard.' : 'Copy failed — long-press the code “' + esc(smsMsg) + '” above to copy it manually.') + '<br>' + HONESTY);
+        navigator.clipboard.writeText(smsMsg).then(function () { setResult(smsOut, copied); }, function () {
+          setResult(smsOut, legacyCopy(smsMsg) ? copied : fail());
         });
       } else {
-        setResult(smsOut, (legacyCopy(smsMsg) ? 'Copied <strong>' + esc(smsMsg) + '</strong> to the clipboard.' : 'Copy failed — long-press the code “' + esc(smsMsg) + '” above to copy it manually.') + '<br>' + HONESTY);
+        setResult(smsOut, legacyCopy(smsMsg) ? copied : fail());
       }
     });
   }
 
-  /* ---- 7. TDR eligibility checker (chips + travelled radios) ---- */
+  /* ---- 6. TDR eligibility checker (chips + travelled radios) ---- */
   var chips = Array.prototype.slice.call(root.querySelectorAll('#trvtTdrReason .trvt-chip')),
       travelledRadios = Array.prototype.slice.call(root.querySelectorAll('input[name="trvtTdrTravelled"]')),
       tdrOut = byId('trvtTdrResult');
-  var TDR_SRC = 'File online via IRCTC (TDR filing) or at a reservation counter.';
   var tdrReason = null;
   function travelled() {
     var sel = travelledRadios.filter(function (r) { return r.checked; })[0];
     return sel ? sel.value === 'yes' : null;
   }
   function tdrCalc() {
-    if (!tdrReason) { clearResult(tdrOut); return; }
+    if (!tdrReason) { clearResult(tdrOut); tdrOut.classList.remove('is-bad'); return; }
     var res = tdr(tdrReason, travelled());
-    if (res.error) { setResult(tdrOut, esc(res.error) + '<br>' + HONESTY); return; }
+    if (res.error) {
+      setResult(tdrOut, esc(res.error) + '<br>' + HONESTY);
+      return;
+    }
+    tdrOut.classList.toggle('is-bad', res.verdict.indexOf('Not eligible') === 0);
     setResult(tdrOut,
-      '<strong>' + esc(res.verdict) + '</strong><br>' +
-      'Deadline: ' + esc(res.deadline) + '<br>' +
-      esc(res.note) + '<br>' + TDR_SRC + '<br>' + HONESTY);
+      '<b>' + esc(res.verdict) + '</b>' +
+      '<span>Deadline: ' + esc(res.deadline) + '</span>' +
+      '<em>' + esc(res.note.replace(/\s*\(You marked:[^)]*\)\s*$/, '')) + '</em>');
   }
   chips.forEach(function (chip) {
     chip.addEventListener('click', function () {
@@ -472,4 +521,77 @@
     });
   });
   travelledRadios.forEach(function (r) { r.addEventListener('change', tdrCalc); });
+
+  /* ---- 5. waitlist code decoder (chips + detail card + priority ladder) ---- */
+  /* Meanings from the indianrail.gov.in PNR legend (checked 21 Dec 2026); ladder order is
+     the typical confirmation order, drawn as relative position marks — not a measured chance. */
+  var WL = [
+    { code: 'RAC', meaning: 'Reservation Against Cancellation — you board with a shared side-lower berth; a full berth can open up from cancellations.', rank: 1 },
+    { code: 'GNWL', meaning: 'General waitlist — the ordinary waiting list for your class and route; clears first.', rank: 2 },
+    { code: 'RLWL', meaning: 'Remote location waitlist — quota for an intermediate station pair on the route.', rank: 3 },
+    { code: 'PQWL', meaning: 'Pooled quota waitlist — for a stretch of stations partway along the route.', rank: 4 },
+    { code: 'TQWL', meaning: 'Tatkal waitlist — you paid the Tatkal premium; confirmation and refund rules differ from general tickets.', rank: 5 },
+    { code: 'NOSB', meaning: 'No Side Berth — two passengers share one berth (like RAC, but no side berth is allotted).', rank: 0 },
+    { code: 'REGRET / WL', meaning: 'Booking closed — the waitlist is full and no more tickets are being sold for that train and class.', rank: 0 },
+    { code: 'CAN', meaning: 'Cancelled — the ticket is no longer valid for travel.', rank: 0 }
+  ];
+  var wlChips = byId('trvtWlChips'), wlOut = byId('trvtWlResult');
+  function wlRender(code) {
+    var d = WL.filter(function (x) { return x.code === code; })[0];
+    if (!d) return;
+    var ladder = '';
+    if (d.rank) {
+      ladder = '<div class="trvt-ladder"><i>Typical confirmation order</i>';
+      WL.filter(function (x) { return x.rank; }).forEach(function (x) {
+        ladder += '<span class="trvt-rung' + (x.code === d.code ? ' is-on' : '') + '"><i>' + x.rank + '</i><code>' + x.code + '</code><span class="bar" style="--x:' + ((x.rank - 1) * 25) + '%"></span></span>';
+      });
+      ladder += '<i>best chance at the left</i></div>';
+    }
+    wlOut.innerHTML =
+      '<div class="trvt-wl-code"><b>' + d.code + '</b><span>' + d.meaning + '</span>' +
+      (d.rank ? '' : '<em>Not a confirmation queue.</em>') +
+      '<em>On the ticket: <code>' + (d.code === 'REGRET / WL' ? 'REGRET/WL' : d.code) + '/42</code> — 42 is your position; it moves up as earlier tickets confirm.</em></div>' +
+      ladder;
+    wlOut.classList.remove('is-empty');
+  }
+  if (wlChips && wlOut) {
+    WL.forEach(function (d, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'trvt-chip';
+      b.setAttribute('aria-pressed', i === 1 ? 'true' : 'false');
+      b.textContent = d.code;
+      b.addEventListener('click', function () {
+        var chipsAll = Array.prototype.slice.call(wlChips.children);
+        chipsAll.forEach(function (c) { c.setAttribute('aria-pressed', 'false'); });
+        b.setAttribute('aria-pressed', 'true');
+        wlRender(d.code);
+      });
+      wlChips.appendChild(b);
+    });
+    wlRender('GNWL');
+  }
+
+  /* ---- empty-stage hints → seeded examples (the stage IS the visual) ---- */
+  var hint = function (el, text) { if (el) { el.hidden = false; el.innerHTML = '<span class="trvt-hint">' + text + '</span>'; } };
+  if (rFare && !rFare.value) { rFare.value = '1800'; rHrs.value = '30'; refundCalc(); }
+  else hint(rOut, 'Enter a fare and the hours left — the refund figure updates as you type.');
+  hint(datesOut, 'Pick a journey date — the three booking windows appear here.');
+  if (bNo && !bNo.value) { bNo.value = '47'; berthCalc(); }
+  else hint(bOut, 'Enter a berth number — its place in the bay lights up.');
+  if (depTime && !depTime.value) { depTime.value = '21:30'; chartCalc(); }
+  else hint(chartOut, 'Pick a departure time — the two chart windows land on the rail.');
+  hint(byId('trvtSmsResult'), 'Type a PNR or train number — the message preview builds as you type.');
+  hint(tdrOut, 'Pick what happened — the verdict appears here.');
+
+  /* keep the FOCUSED tab visible in the scrollable picker row — keyboard focus only:
+     scrolling on pointer focus would move the tab out from under the mouse mid-click */
+  tabs.forEach(function (t) {
+    t.addEventListener('focus', function () {
+      var kb = true;
+      try { kb = t.matches(':focus-visible'); } catch (e) { kb = true; }
+      if (!kb) return;
+      try { t.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) { /* old engines */ }
+    });
+  });
 })();
