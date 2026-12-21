@@ -1408,3 +1408,16 @@ Owner: the six tools belong *below* the "Find your bus" section, the corporation
 
 ### D-110 (2026-12-22): a government bus is labelled from the feed, never guessed
 The corporation sites cannot be proxied: only KSRTC exposes an API surface (undocumented, inside a minified bundle) and the other 13 are server-rendered booking forms, so scraping them would mean 14 unstable adapters and a fight with their terms. Instead a result row is marked **State-run** only when the operator string itself carries an SRTC code (APSRTC, TGSRTC, KSRTC, MSRTC, UPSRTC, OSRTC, GSRTC, RSRTC, TNSTC, SETC, HRTC, BSRTC, PRTC, WBTC, NBSTC, SBSTC, Kerala RTC) or the words road transport corporation / state road transport. No inference from city, state or fare; a private-operator result is never badged.
+
+## 2026-12-22 - D-xxx: upstream calls identify themselves; no borrowed UA/Referer/Origin
+Decision: every server-side fetch to a third party sends SaralHelpBot/1.0 (+https://saralhelp.com/about)
+as the User-Agent and, where an Origin is required, https://saralhelp.com. We never copy another site's
+Referer, X-Requested-With or Origin, and we never keep a cookie jar borrowed from the upstream's homepage.
+Why: erail.in's robots.txt allows /rail/ and /train-running-status/ to all agents, and an identified plain
+GET was verified to return the full payload (HTTP 200, 29,866 B, 2026-12-22) - the impersonation bought
+nothing and was the only part a lawyer could call unauthorised access (IT Act 2000 s43) or misrepresentation.
+Consequence: outside a stated robots prohibition, honest identity, same features (before/after snapshots of
+between / live / pnr / fare / coach-composition are byte-identical apart from timing).
+Exception on record: Google Flights (/flights, /flights/lookup tier 1) still sends a browser UA, because an
+identified client gets a 1.48 MB page with 0 parsable rows (tested 2026-12-22). Remove tier 1 once
+TRAVELPAYOUTS_API_TOKEN exists.

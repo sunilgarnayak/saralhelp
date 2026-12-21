@@ -28,7 +28,9 @@ add_action('rest_api_init', function () {
 });
 
 function sh_routes_client() {
-  return 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36';
+  /* own identity everywhere: erail.in (robots.txt allows these paths), OSRM, Photon, Overpass
+     all accept an identified client, and OSM's services ask for one */
+  return 'SaralHelpBot/1.0 (+https://saralhelp.com/about)';
 }
 
 function sh_routes_today() {
@@ -335,7 +337,7 @@ function sh_routes_fare($request) {
     array(
       'timeout' => 14,
       'user-agent' => sh_routes_client(),
-      'headers' => array('Referer' => 'https://erail.in/', 'Accept' => '*/*', 'X-Requested-With' => 'XMLHttpRequest'),
+      'headers' => array('Accept' => '*/*'),
     )
   );
   if (is_wp_error($res) || (int) wp_remote_retrieve_response_code($res) !== 200) {

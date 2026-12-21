@@ -8,6 +8,12 @@
  *              polite to the upstream (unofficial source).
  *              Owner plan D-077/D-079/D-080/D-098. Cache: between 2h (includes the per-class
  *              seat-availability matrix; availability is a snapshot the frontend labels), live 60s.
+ *
+ *              Identification (2026-12-22): every request says who it is - own UA, own Origin,
+ *              no borrowed Referer, no X-Requested-With. erail.in's robots.txt allows /rail/ and
+ *              /train-running-status/ to all agents (only /Rail/getAvailability.aspx is denied,
+ *              which we never call); plain identification was verified to work on 2026-12-22, so
+ *              impersonating a browser was never needed. Do not add borrowed headers back.
  */
 if (!defined('ABSPATH')) exit;
 
@@ -33,12 +39,13 @@ add_action('rest_api_init', function () {
 });
 
 /* =====================================================================
-   PNR status — erail relays IR queries through its SignalR peer-scraping
-   hub (wss://signalr2.eall.in/hubs/scraping, role=requester). The browser
-   path needs websockets; we replicate it here with a minimal PHP WS client
+   PNR status — erail relays IR queries through its public scraping hub
+   (wss://signalr2.eall.in/hubs/scraping, role=requester). The browser path
+   needs websockets; we replicate it here with a minimal PHP WS client
    (ext-sockets + ext-openssl, both present on this host). Protocol verified
    2026-12-22: negotiate -> wss -> handshake -> invoke("RequestData",
    ["PNR", {pnr}]) -> ReceiveData{success, payload} in ~1-2s.
+   The hub is told our own Origin (sh_rail_origin()), never erail's.
    ===================================================================== */
 function sh_ws_pnr($pnr, &$err) {
   $err = '';
@@ -46,7 +53,7 @@ function sh_ws_pnr($pnr, &$err) {
   $ch = curl_init('https://signalr2.eall.in/hubs/scraping/negotiate?negotiateVersion=1&role=requester&version=14');
   curl_setopt_array($ch, array(
     CURLOPT_POST => 1, CURLOPT_POSTFIELDS => '', CURLOPT_RETURNTRANSFER => 1, CURLOPT_TIMEOUT => 12,
-    CURLOPT_HTTPHEADER => array('User-Agent: ' . sh_rail_client(), 'Origin: https://erail.in', 'Referer: https://erail.in/'),
+    CURLOPT_HTTPHEADER => array('User-Agent: ' . sh_rail_client(), 'Origin: ' . sh_rail_origin()),
   ));
   $neg = json_decode(curl_exec($ch), true);
   curl_close($ch);
@@ -60,7 +67,7 @@ function sh_ws_pnr($pnr, &$err) {
   $key = base64_encode(substr(str_shuffle('abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'), 0, 16));
   $path = '/hubs/scraping?id=' . rawurlencode($neg['connectionToken']) . '&role=requester&version=14';
   $up = "GET $path HTTP/1.1\r\nHost: signalr2.eall.in\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
-      . "Sec-WebSocket-Key: $key\r\nSec-WebSocket-Version: 13\r\nOrigin: https://erail.in\r\n"
+      . "Sec-WebSocket-Key: $key\r\nSec-WebSocket-Version: 13\r\nOrigin: " . sh_rail_origin() . "\r\n"
       . 'User-Agent: ' . sh_rail_client() . "\r\n\r\n";
   fwrite($fp, $up);
   $resp = '';
@@ -142,7 +149,7 @@ function sh_rail_coach_comp($train) {
   $ck = 'shrail_cc_' . $train;
   $hit = get_transient($ck);
   if ($hit) return $hit;
-  $res = sh_rail_get('https://erail.in/data2.aspx?action=GetTrain&Data1=' . $train, 'https://erail.in/');
+  $res = sh_rail_get('https://erail.in/data2.aspx?action=GetTrain&Data1=' . $train);
   if (is_wp_error($res) || empty($res['body'])) return array();
   $body = trim($res['body']);
   $rake = array();
@@ -223,34 +230,19 @@ function sh_rail_pnr($request) {
   return sh_rail_headers(new WP_REST_Response($out, 200));
 }
 
-function sh_rail_client() {  return 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36';
+function sh_rail_client() {  return 'SaralHelpBot/1.0 (+https://saralhelp.com/about)';
 }
 
-/* erail wants a homepage cookie + referer; cache the cookie jar for 2h. */
-function sh_rail_cookies() {
-  $jar = get_transient('shrail_jar');
-  if ($jar) return $jar;
-  $res = wp_remote_get('https://erail.in/', array(
-    'timeout' => 12, 'user-agent' => sh_rail_client(),
-    'headers' => array('Accept' => 'text/html'),
-  ));
-  if (is_wp_error($res) || empty($res['cookies'])) return null;
-  $jar = array();
-  foreach ((array) $res['cookies'] as $c) {
-    $jar[] = array('name' => $c->name, 'value' => $c->value);
-  }
-  set_transient('shrail_jar', $jar, 2 * HOUR_IN_SECONDS);
-  return $jar;
+/* the Origin we send is our own site, not the upstream's */
+function sh_rail_origin() {  return 'https://saralhelp.com';
 }
 
-function sh_rail_get($url, $referer) {
-  $cookies = sh_rail_cookies();
-  $args = array(
+/* no borrowed Referer, no XHR header, no cookie jar: the public endpoint answers an identified client */
+function sh_rail_get($url) {
+  return wp_remote_get($url, array(
     'timeout' => 14, 'user-agent' => sh_rail_client(),
-    'headers' => array('Referer' => $referer, 'Accept' => '*/*', 'X-Requested-With' => 'XMLHttpRequest'),
-  );
-  if ($cookies) $args['cookies'] = $cookies;
-  return wp_remote_get($url, $args);
+    'headers' => array('Accept' => '*/*'),
+  ));
 }
 
 /* light per-IP throttle: 30/min, polite for an unofficial source */
@@ -289,8 +281,7 @@ function sh_rail_between($request) {
   if ($hit) return sh_rail_headers(new WP_REST_Response($hit, 200));
 
   $res = sh_rail_get(
-    'https://erail.in/rail/getTrains.aspx?Station_From=' . rawurlencode($from) . '&Station_To=' . rawurlencode($to) . '&TrainType=ALL&RailwayDir=',
-    'https://erail.in/'
+    'https://erail.in/rail/getTrains.aspx?Station_From=' . rawurlencode($from) . '&Station_To=' . rawurlencode($to) . '&TrainType=ALL&RailwayDir='
   );
   if (is_wp_error($res) || empty($res['body'])) {
     return sh_rail_headers(new WP_REST_Response(array('ok' => false, 'error' => 'source-failed'), 200));
@@ -356,7 +347,7 @@ function sh_rail_live($request) {
   $hit = get_transient($ck);
   if ($hit) return sh_rail_headers(new WP_REST_Response($hit, 200));
 
-  $res = sh_rail_get('https://erail.in/train-running-status/' . $train . '/', 'https://erail.in/');
+  $res = sh_rail_get('https://erail.in/train-running-status/' . $train . '/');
   if (is_wp_error($res) || empty($res['body'])) {
     return sh_rail_headers(new WP_REST_Response(array('ok' => false, 'error' => 'source-failed'), 200));
   }
