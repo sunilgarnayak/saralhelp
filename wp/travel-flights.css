@@ -215,6 +215,44 @@ html[data-theme="dark"] #flight {
 html[data-theme="dark"] #flight .sfl-book:hover { color: #06203F; }
 #flight .sfl-book:focus-visible { outline: 2px solid var(--sfl-ring); outline-offset: 2px; }
 
+/* ---------- live board: real flights for the searched date ---------- */
+#flight .sfl-board-head {
+  margin: 0; padding: 10px 19px 11px;
+  border-top: 1px solid var(--sfl-line);
+  color: var(--sfl-muted); font: 500 12px/1.45 var(--sfl-font);
+}
+#flight .sfl-board-head[hidden], #flight .sfl-board[hidden] { display: none; }
+#flight .sfl-board { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--sfl-line); }
+#flight .sfl-dep {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center; gap: 4px 18px;
+  padding: 12px 19px; border-bottom: 1px solid var(--sfl-line);
+  transition: background-color 140ms var(--sfl-e1);
+}
+#flight .sfl-dep:hover { background: color-mix(in srgb, var(--sfl-accent) 5%, transparent); }
+#flight .sfl-dep-time {
+  display: flex; align-items: baseline; gap: 7px; margin: 0;
+  color: var(--sfl-ink); font: 700 15px/1.2 var(--sfl-mono); font-variant-numeric: tabular-nums;
+}
+#flight .sfl-dep-arrow { color: var(--sfl-muted); font-size: 13px; }
+#flight .sfl-dep-time em { color: var(--sfl-accent); font: 700 10.5px/1 var(--sfl-font); font-style: normal; }
+#flight .sfl-dep-id { min-width: 0; }
+#flight .sfl-dep-air { margin: 0; color: var(--sfl-ink); font: 600 14px/1.3 var(--sfl-font); overflow-wrap: anywhere; }
+#flight .sfl-dep-sub { margin: 2px 0 0; color: var(--sfl-muted); font: 400 12px/1.4 var(--sfl-font); }
+#flight .sfl-dep-fare {
+  margin: 0; text-align: right; color: var(--sfl-ink);
+  font: 700 15px/1.2 var(--sfl-font); font-variant-numeric: tabular-nums;
+}
+#flight .sfl-dep-fare small {
+  display: block; margin-top: 2px; color: var(--sfl-muted);
+  font: 500 10px/1 var(--sfl-font); letter-spacing: .06em; text-transform: uppercase;
+}
+#flight .sfl-dep-np { color: var(--sfl-muted); font: 500 12px/1.3 var(--sfl-font); }
+@media (max-width: 640px) {
+  #flight .sfl-dep { grid-template-columns: minmax(0, 1fr) auto; }
+  #flight .sfl-dep-id { grid-column: 1 / -1; }
+}
+
 #flight .sfl-fine {
   margin: 0; padding: 12px 19px 14px; color: var(--sfl-muted);
   font: 400 12.5px/1.55 var(--sfl-font);

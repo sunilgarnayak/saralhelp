@@ -232,6 +232,10 @@
     }
   ];
 
+  /* ---------- live board: the same server route the Find Routes flight leg uses ---------- */
+  var BOARD_URL = '/wp-json/saralhelp/v1/flights';
+  var boardMemo = {};
+
   /* ---------- dates ---------- */
   function todayISO(d) {
     d = d || new Date();
@@ -264,6 +268,7 @@
 
   /* ---------- render ---------- */
   var cb = {};
+  var state = { token: 0 };
 
   function clockNote(a, b, iso) {
     var p = iso.split('-');
@@ -288,6 +293,79 @@
       '</li>';
   }
 
+  function rupees(n) { return '\u20B9' + Number(n).toLocaleString('en-IN'); }
+  function hm(mins) { return Math.floor(mins / 60) + 'h ' + pad(mins % 60) + 'm'; }
+
+  function flightRow(f) {
+    return '<li class="sfl-dep">' +
+      '<p class="sfl-dep-time"><b>' + esc(f.dep) + '</b><span class="sfl-dep-arrow" aria-hidden="true">\u2192</span>' +
+        '<span class="trv-sr">to</span><b>' + esc(f.arr) + '</b>' + (f.nextDay ? '<em>+1</em>' : '') + '</p>' +
+      '<div class="sfl-dep-id">' +
+        '<p class="sfl-dep-air">' + esc(f.airline || 'Airline not named') + '</p>' +
+        '<p class="sfl-dep-sub">' + (f.stops ? f.stops + (f.stops > 1 ? ' stops' : ' stop') : 'nonstop') +
+          (f.durMin ? ' \u00B7 ' + hm(f.durMin) : '') + '</p>' +
+      '</div>' +
+      '<p class="sfl-dep-fare">' + (f.price ? rupees(f.price) + '<small>per adult</small>'
+        : '<span class="sfl-dep-np">fare not shown</span>') + '</p>' +
+      '</li>';
+  }
+
+  /* Google Flights prices one adult; rows keep its own order (departure time) and its own words */
+  function renderBoard(d, o) {
+    var panel = $('shfPanFind');
+    var list = panel.querySelector('[data-shf-board]');
+    var head = panel.querySelector('[data-shf-board-head]');
+    var flights = (d && d.ok && d.flights) || [];
+    var priced = flights.filter(function (f) { return f.price; });
+    if (!priced.length) {
+      list.hidden = true;
+      list.innerHTML = '';
+      head.hidden = false;
+      head.textContent = 'Google Flights returned no fares for this date, so none is quoted. The estimate and the booking links stand.';
+      return;
+    }
+    var cheapest = priced.reduce(function (m, f) { return f.price < m.price ? f : m; }, priced[0]);
+    list.innerHTML = flights.map(flightRow).join('');
+    list.hidden = false;
+    head.hidden = false;
+    head.textContent = flights.length + ' flight' + (flights.length > 1 ? 's' : '') + ' \u00B7 ' +
+      (d.source || 'Google Flights') + ', checked ' + (d.checked || '') + ' IST \u00B7 fares per adult';
+    panel.querySelector('[data-shf-time]').textContent = rupees(cheapest.price);
+    panel.querySelector('[data-shf-time-note]').textContent = 'cheapest, per adult';
+    panel.querySelector('[data-shf-sr]').textContent = flights.length + ' flights on ' + fmtDate(o.iso) +
+      ', cheapest ' + rupees(cheapest.price) + ' per adult.';
+  }
+
+  function loadBoard(o) {
+    var panel = $('shfPanFind');
+    var list = panel.querySelector('[data-shf-board]');
+    list.hidden = true;
+    list.innerHTML = '';
+    panel.querySelector('[data-shf-board-head]').hidden = false;
+    panel.querySelector('[data-shf-board-head]').textContent = 'Checking Google Flights for this date\u2026';
+    panel.querySelector('[data-shf-time]').textContent = '\u2248 ' + hm(estMinutes(Math.round(distanceKm(o.a, o.b))));
+    panel.querySelector('[data-shf-time-note]').textContent = 'nonstop, estimated';
+
+    var key = o.a.code + '-' + o.b.code + '-' + o.iso;
+    if (!boardMemo[key]) {
+      boardMemo[key] = fetch(BOARD_URL + '?from=' + encodeURIComponent(o.a.code) + '&to=' + encodeURIComponent(o.b.code) +
+        '&date=' + encodeURIComponent(o.iso), { credentials: 'omit', headers: { Accept: 'application/json' } })
+        .then(function (r) { if (!r.ok) throw new Error('board ' + r.status); return r.json(); })
+        .catch(function () { delete boardMemo[key]; return null; });
+    }
+    var token = state.token;
+    boardMemo[key].then(function (d) {
+      if (token !== state.token) return; /* a newer search owns the panel */
+      if (!d) {
+        var h = panel.querySelector('[data-shf-board-head]');
+        h.hidden = false;
+        h.textContent = 'The flight board could not be read just now, so no fare is quoted. The estimate and the booking links stand.';
+        return;
+      }
+      renderBoard(d, o);
+    });
+  }
+
   function show(o) {
     var km = Math.round(distanceKm(o.a, o.b));
     var mins = estMinutes(km);
@@ -306,6 +384,9 @@
       '\u2248 ' + Math.floor(mins / 60) + 'h ' + pad(mins % 60) + 'm';
     $('shfPanFind').querySelector('[data-shf-rows]').innerHTML =
       SITES.map(function (s) { return siteRow(o, s); }).join('');
+
+    state.token++;
+    loadBoard(o);
 
     notice.hidden = true;
     ledger.hidden = false;

@@ -356,3 +356,6 @@ Owner: "here it should show the available flights with time and data, make prope
 
 ## 2026-12-22 - /travel/ official services proxied via /go/ (gateway)
 Owner asked for the four service links to be "proxied and used here". Live: new mu-plugin saralhelp-go.php -> /go/syscan|railmadad|ecatering|retiring-room return 302 to the official IRCTC/Indian Railways URLs (noindex, no-store, allowlist only, 404 otherwise; robots.txt Disallow /go/). Page-20 hrefs (dock + masthead RailMadad icon) now use /go/. Verified: curl 302s with correct Location, unknown slug 404, real click through to both RailMadad and eCatering, 0 direct external hrefs left on the page. A true content proxy was ruled out with the owner (IRCTC login walls + X-Frame-Options + impersonation risk).
+
+## 2026-12-22 - /travel/ #flight desk shows the live board (v6 css + v8 js)
+The desk no longer stops at three booking links: it fetches /wp-json/saralhelp/v1/flights for the route+date and lists every flight Google Flights returns (dep -> arr, +1, airline, stops, duration, fare per adult, "fare not shown" where none was quoted), with the cheapest in the summary band. Errors degrade to the estimate + links. Verified 1440/375 with 9 rows for BBI->BOM 23 Dec. Rollback: page-20 refs -> travel-flights.v5.css + v7.js (markup keeps the two extra hooks harmlessly).
