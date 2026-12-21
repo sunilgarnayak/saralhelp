@@ -985,11 +985,11 @@
       case 'fork': return 'Keep ' + (mod || 'ahead') + onto;
       case 'on ramp': return 'Take the ramp' + (mod ? ' ' + mod : '') + onto;
       case 'off ramp': return 'Take the exit' + (mod ? ' ' + mod : '') + onto;
-      case 'end of road': return 'At the end of the road, turn ' + (mod || 'ahead') + onto;
+      case 'end of road': return 'At the end of the road, ' + (mod ? 'turn ' + mod : 'continue') + onto;
       case 'continue': return 'Continue' + (mod ? ' ' + mod : '') + onto;
       case 'roundabout':
       case 'rotary':
-      case 'roundabout turn': return 'At the roundabout, take exit ' + (m.exit || '') + onto;
+      case 'roundabout turn': return 'At the roundabout' + (m.exit ? ', take exit ' + m.exit : '') + onto;
       case 'exit roundabout':
       case 'exit rotary': return 'Leave the roundabout' + (mod ? ' ' + mod : '') + onto;
       case 'notification': return 'Continue on ' + (name || 'the same road');
