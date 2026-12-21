@@ -390,6 +390,23 @@ html[data-theme="dark"] #bus .shb-item:hover .shb-book, html[data-theme="dark"] 
 
 /* ===== the desk's own text blocks fill the same measure as the ledger ===== */
 #bus .shb-sum-route, #bus .shb-sum-meta, #bus .shb-op, #bus .shb-tags { max-width: none; }
+
+/* ===== state road transport corporations: one honest list, their sites, their fares ===== */
+.shb-rtc { margin: 22px 0 4px; padding-top: 16px; border-top: 1px solid var(--shb-line); }
+.shb-rtc-head { margin: 0 0 4px; font: 600 15px/1.3 var(--shb-font); color: var(--shb-ink); }
+.shb-rtc-note { margin: 0 0 12px; max-width: 62ch; font: 400 13px/1.55 var(--shb-font); color: var(--shb-muted); }
+.shb-rtc-list {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0 28px;
+}
+#bus .shb-rtc-list a {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  min-height: 40px; padding: 9px 0; border-bottom: 1px solid var(--shb-line);
+  font: 600 14px/1.3 var(--shb-font); color: var(--shb-ink); text-decoration: none;
+}
+#bus .shb-rtc-list a span { font-weight: 400; font-size: 12.5px; color: var(--shb-muted); text-align: right; }
+#bus .shb-rtc-list a:hover { color: var(--shb-accent); }
+#bus .shb-rtc-list a:focus-visible { outline: 2px solid var(--shb-accent); outline-offset: 2px; border-radius: 6px; }
 /* the Train console carries no slab border - the card itself is the edge */
 #bus.trv-stub { border: 0; }
 
