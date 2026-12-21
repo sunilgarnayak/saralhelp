@@ -1760,3 +1760,12 @@ Live `travel-tools.v24.css` (31,212 B) - page-20 ref only, markup and JS unchang
 - Wrapping: `<=860px` the track becomes an 18px rounded box (two rows at 768); `<=560px` icons are dropped so the seven labels sit in three short rows at 375/320 instead of four tall ones. 0 overflow at 1440/768/375/320.
 - Official services: the kicker row lost its full-width rule and is now a centred line directly under the answer board inside the same card (label + chips in one centred flow), so the desk ends in its own footer instead of a separate band.
 - Verified live: axe-clean again (7 tabs x light+dark), pill focus ring teal 2px, 0 console errors. Rollback: ref -> `travel-tools.v23.css` ... `v20.css` (any earlier key), markup untouched.
+
+## 2026-12-22 - findroutes-flights session: claiming wp/find-routes.js -> find-routes.v17.js + wp/find-routes.css -> find-routes.v14.css (flight leg with live/indicative/estimate chain) + wp/travel-flights.js -> travel-flights.v7.js (prefill only) + mu-plugins/saralhelp-flights.php (new /flights/lookup route).
+
+## 2026-12-22 - findroutes-flights session FINAL: #find-routes flight leg + /flights/lookup live
+- Server: `mu-plugins/saralhelp-flights.php` - new `GET /saralhelp/v1/flights/lookup?from&to&date&pax&km`: Google Flights (live) -> Travelpayouts `aviasales/v3/prices_for_dates` (indicative) -> great-circle estimate. 20-min transient keyed md5(from-to-date-pax), 2 min if only an estimate came back. Token via `TRAVELPAYOUTS_API_TOKEN` constant or env, server-side only; `TRAVELPAYOUTS_MARKER` optional; Aviasales links accepted only when they start `/`. km < 400 -> no source called.
+- Client: `find-routes.v19.js` (flight branch of renderAllModes + flightLookup fired in parallel in runSearch) + `find-routes.v14.css` (.shfr-mode-extra / .shfr-badge.is-ind). `travel-flights.v7.js` reads fltFrom/fltTo/fltDate/fltPax so View Flights lands on a pre-filled desk.
+- Copy on page 20 no longer says flights are only a Skyscanner link.
+- .env.example gained TRAVELPAYOUTS_API_TOKEN / TRAVELPAYOUTS_MARKER (names only, empty).
+- Unverified: Tier 2 against a real Travelpayouts account (none provisioned yet).

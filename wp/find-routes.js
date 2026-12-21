@@ -1,6 +1,7 @@
 /* SaralHelp Find Routes - find-routes.v1.js (page-level asset for /travel/ #find-routes).
    Deterministic journey planner: real rail trains + real OSRM road route, ranked Fastest /
-   Most economical / Balanced; flight is an outbound Skyscanner deep link (no flight API).
+   Most economical / Balanced; the flight leg asks the server (Google Flights live -> Travelpayouts
+   indicative -> great-circle estimate) and falls back to a Skyscanner deep link when no airport matches.
    Data sources carry checked dates; nothing is invented. See
    docs/superpowers/specs/2026-12-22-find-routes-design.md. */
 (function () {
@@ -17,6 +18,8 @@
   var RAIL_BETWEEN = '/wp-json/saralhelp/v1/rail/between';
   var ROAD_URL = '/wp-json/saralhelp/v1/routes/road';
   var FARE_URL = '/wp-json/saralhelp/v1/routes/fare';
+  var FLIGHT_URL = '/wp-json/saralhelp/v1/flights/lookup';
+  var FLIGHT_MIN_KM = 400; /* below this a flight is not a sensible leg: no source is called */
   var PRICES_URL = '/wp-json/shw/v1/prices';
   var IRCTC_URL = 'https://www.irctc.co.in/nget/train-search';
   var NHAI_URL = 'https://nhai.gov.in/';
@@ -136,6 +139,28 @@
     if (d.length !== 6) return '';
     return SKY_BASE + String(from.iata).toLowerCase() + '/' + String(to.iata).toLowerCase() + '/' + d +
       '/?adultsv2=' + encodeURIComponent(travellers) + '&cabinclass=economy&childrenv2=&ref=home&rtn=0&outboundaltsenabled=false&inboundaltsenabled=false';
+  }
+  /* great-circle km between the nearest airports of the two places */
+  function flightKm(search) {
+    var a = search && search.from, b = search && search.to;
+    if (!a || !b || !a.iataLat || !b.iataLat) return 0;
+    return Math.round(haversine([a.iataLat, a.iataLon], [b.iataLat, b.iataLon]));
+  }
+  function flightEstimateMin(km) { return Math.round(km / 750 * 60) + 25; }
+  function flightViewUrl(search) {
+    return '/travel/?fltFrom=' + encodeURIComponent(search.from.iata) + '&fltTo=' + encodeURIComponent(search.to.iata) +
+      '&fltDate=' + encodeURIComponent(search.date) + '&fltPax=' + search.travellers + '#flight';
+  }
+  /* the server runs live -> indicative -> estimate; nothing is asked for a short hop */
+  function flightLookup(search) {
+    var km = flightKm(search);
+    if (!km || km < FLIGHT_MIN_KM) return Promise.resolve(null);
+    var qs = '?from=' + encodeURIComponent(search.from.iata) + '&to=' + encodeURIComponent(search.to.iata) +
+      '&date=' + encodeURIComponent(search.date) + '&pax=' + search.travellers + '&km=' + km;
+    return fetch(FLIGHT_URL + qs, { headers: { Accept: 'application/json' } })
+      .then(function (r) { if (!r.ok) throw new Error('flight ' + r.status); return r.json(); })
+      .then(function (d) { return d && d.ok ? d : null; })
+      .catch(function () { return null; });
   }
 
   /* ---------- ranking (pure) ---------- */
@@ -362,7 +387,7 @@
     prices: null, pricesPromise: null, fuelTouched: false,
     from: null, to: null,
     search: null, searchToken: 0,
-    roadData: null, modelInfo: null,
+    roadData: null, modelInfo: null, flightData: null,
     candidates: [], rank: null, selectedId: null,
     map: null, mapReady: false, mapRoute: null,
     markers: [], maplibrePromise: null,
@@ -1423,17 +1448,52 @@
       grid.appendChild(modeTile('road', 'road', 'Road', 'Road route unavailable right now.'));
     }
 
-    /* Flight - outbound link only */
-    var sky = skyscannerUrl(search.from, search.to, search.date, search.travellers);
-    var flySub;
-    if (sky) {
-      flySub = 'Airports ' + search.from.iata + ' \u2192 ' + search.to.iata + ' (nearest in dataset: ' + search.from.iataKm + ' km / ' + search.to.iataKm + ' km from these places) \u00B7 ' + fmtDateLong(search.date) + ' \u00B7 ' + search.travellers + ' traveller' + (search.travellers > 1 ? 's' : '') + '. Live flight fares and times are not fetched here; compare on Skyscanner in a new tab.';
-      grid.appendChild(modeTile('flight', 'flight', 'Flight \u00B7 compare on Skyscanner', flySub, extLink(sky, 'Search flights on Skyscanner')));
-    } else {
+    /* Flight - live or indicative fare from the server, else a duration estimate + View Flights */
+    var flyKm = flightKm(search);
+    var hasAirports = !!(search.from && search.from.iata && search.to && search.to.iata);
+    if (!hasAirports) {
       var missing = [];
       if (!search.from || !search.from.iata) missing.push(search.from ? search.from.label : 'origin');
       if (!search.to || !search.to.iata) missing.push(search.to ? search.to.label : 'destination');
       grid.appendChild(modeTile('flight', 'flight', 'Flight', 'No airport in the dataset for ' + missing.join(' or ') + ' - no flight link generated.'));
+    } else if (!flyKm) {
+      var skyOnly = skyscannerUrl(search.from, search.to, search.date, search.travellers);
+      grid.appendChild(modeTile('flight', 'flight', 'Flight \u00B7 compare on Skyscanner',
+        'Airports ' + search.from.iata + ' \u2192 ' + search.to.iata + ' \u00B7 ' + fmtDateLong(search.date) + ' \u00B7 ' +
+        search.travellers + ' traveller' + (search.travellers > 1 ? 's' : '') + '. No coordinates for these airports, so no fare can be quoted.',
+        skyOnly ? extLink(skyOnly, 'Search flights on Skyscanner') : null));
+    } else {
+      var paxLabel = search.travellers + ' traveller' + (search.travellers > 1 ? 's' : '');
+      var airports = search.from.iata + ' \u2192 ' + search.to.iata;
+      var fd = state.flightData, fl = fd && fd.flight;
+      if (fl) {
+        var bits = [];
+        if (fl.dep) bits.push('dep ' + fl.dep + (fl.arr ? ' \u2192 arr ' + fl.arr + (fl.nextDay ? ' +1' : '') : ''));
+        if (fl.durationMin) bits.push(fmtDur(fl.durationMin));
+        bits.push(fl.stops ? fl.stops + ' stop' + (fl.stops > 1 ? 's' : '') : 'nonstop');
+        if (fl.priceTotal) {
+          bits.push(search.travellers > 1
+            ? money(fl.priceTotal) + ' for ' + paxLabel + ' \u00B7 ' + money(fl.price) + ' each'
+            : money(fl.price) + ' from');
+        }
+        var flyExtra = el('div', 'shfr-mode-extra');
+        if (fl.source === 'indicative') flyExtra.appendChild(el('span', 'shfr-badge is-ind', 'Indicative fare'));
+        flyExtra.appendChild(el('p', 'shfr-mode-note',
+          'Source: ' + (fl.source === 'indicative' ? 'Travelpayouts Data API' : 'Google Flights') + ', checked ' + (fd.checked || isoToday()) +
+          '. One-way ' + fmtDateLong(search.date) + ' \u00B7 ' + paxLabel + ' \u00B7 ' + flyKm.toLocaleString('en-IN') + ' km great-circle. Fares change; the booking site is the final word.'));
+        if (fl.link) flyExtra.appendChild(extLink(fl.link, fl.source === 'indicative' ? 'See this fare on Aviasales' : 'Compare on Google Flights'));
+        grid.appendChild(modeTile('flight', 'flight', 'Flight \u00B7 ' + airports + (fl.airline ? ' \u00B7 ' + fl.airline : ''), bits.join(' \u00B7 '), flyExtra));
+      } else {
+        var estMin = flightEstimateMin(flyKm); /* same formula server-side, but the client's km is the one on screen */
+        var viewLink = el('a', 'shfr-link', 'View Flights');
+        viewLink.href = flightViewUrl(search);
+        grid.appendChild(modeTile('flight', 'flight', 'Flight \u00B7 ' + airports,
+          'Airports ' + search.from.iata + ' \u2192 ' + search.to.iata + ': ' + flyKm.toLocaleString('en-IN') + ' km great-circle \u00B7 about ' + fmtDur(estMin) +
+          ' in the air (estimate, not a schedule) \u00B7 ' + fmtDateLong(search.date) + ' \u00B7 ' + paxLabel +
+          '. ' + (flyKm < FLIGHT_MIN_KM
+            ? 'Under ' + FLIGHT_MIN_KM + ' km, so no fare is looked up - the Flight desk has the booking links.'
+            : 'No live fare came back for this route, so none is quoted.'), viewLink));
+      }
     }
     allModesEl.appendChild(grid);
   }
@@ -1916,6 +1976,12 @@
       if (!state.fuelTouched) applyPriceForOrigin();
       var search = { from: state.from, to: state.to, date: dateISO, travellers: travellers };
       state.search = search;
+      state.flightData = null;
+      flightLookup(search).then(function (fd) {
+        if (token !== state.searchToken) return;
+        state.flightData = fd;
+        if (resultsEl && !resultsEl.hidden) renderAllModes();
+      });
       /* multi-stop + profile: call OSRM directly */
       var hasStops = state.stops.some(function (s) { return s.place; });
       var isDriving = state.profile === 'driving';

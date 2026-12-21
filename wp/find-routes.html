@@ -2,7 +2,7 @@
   <header class="shfr-head">
     <p class="shfr-eyebrow">Route Board &middot; India</p>
     <h2 id="find-routes-h">Find Routes</h2>
-    <p class="shfr-dek">Enter two places to compare real train and road options &mdash; ranked Fastest, Most economical and Balanced from live data. Flights open as a pre-filled Skyscanner link. No AI, no invented fares or tolls.</p>
+    <p class="shfr-dek">Enter two places to compare real train and road options &mdash; ranked Fastest, Most economical and Balanced from live data. Fares come from Google Flights, with an indicative Travelpayouts fare and a plain duration estimate as fallbacks. No AI, no invented fares or tolls.</p>
   </header>
 
   <form id="frForm" class="shfr-form" novalidate autocomplete="off">
@@ -199,7 +199,7 @@
     <details class="shfr-how">
       <summary>How we rank these options</summary>
       <div class="shfr-how-body">
-        <p>Every option is computed from the data sources named on this page &mdash; no AI and no guessed figures. Candidates are the direct trains found for your date plus one self-drive road route. Flights are not ranked because live flight fares and times are not fetched here; the flight row links out to Skyscanner with your airports, date and travellers pre-filled.</p>
+        <p>Every option is computed from the data sources named on this page &mdash; no AI and no guessed figures. Candidates are the direct trains found for your date plus one self-drive road route. Flights are not ranked because a one-way fare is not comparable with a train fare; the flight row quotes the cheapest fare the server can prove &mdash; Google Flights first, a Travelpayouts indicative fare second, and a great-circle duration estimate when neither answers &mdash; and links to the booking site that quoted it. Under 400 km no fare is looked up.</p>
         <ul>
           <li><strong>Fastest</strong> &mdash; lowest total time: train time + 30 minutes station buffer; road drive time from OSRM with no buffer.</li>
           <li><strong>Most economical</strong> &mdash; lowest known cost per person: the cheapest fare class the train carries (from erail.in), or road fuel cost (km &divide; mileage &times; fuel price) split between travellers. Tolls, parking, food and stays are excluded; trains without a returned fare stay eligible for Fastest but are left out of cost ranking.</li>

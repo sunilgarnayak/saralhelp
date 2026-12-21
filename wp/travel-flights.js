@@ -382,6 +382,20 @@
     });
 
     ensureIndia().then(ensureWorld);
+
+    /* prefill from Find Routes: /travel/?fltFrom=DEL&fltTo=BOM&fltDate=2026-12-23&fltPax=2#flight */
+    var q = new URLSearchParams(location.search);
+    var qFrom = (q.get('fltFrom') || '').toUpperCase(), qTo = (q.get('fltTo') || '').toUpperCase();
+    if (/^[A-Z]{3}$/.test(qFrom) && /^[A-Z]{3}$/.test(qTo)) {
+      ensureIndia().then(ensureWorld).then(function () {
+        var d = q.get('fltDate'), p = parseInt(q.get('fltPax'), 10);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(d || '')) $('shfDate').value = d;
+        if (p >= 1 && p <= 9) $('shfPax').value = String(p);
+        cb.from.set(qFrom);
+        cb.to.set(qTo);
+        run(true);
+      });
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
