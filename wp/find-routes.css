@@ -28,6 +28,8 @@
   --shfr-road-soft: rgba(146, 64, 14, .12);
   --shfr-air: #0A4FD6;
   --shfr-air-soft: rgba(10, 79, 214, .1);
+  --shfr-bus: #476F0B;
+  --shfr-bus-soft: rgba(77, 124, 15, .12);
   --shfr-pos: #0B6B31;
   --shfr-pos-soft: rgba(11, 143, 62, .13);
   --shfr-neg: #B42318;
@@ -66,6 +68,8 @@ html[data-theme="dark"] .shfr {
   --shfr-road-soft: rgba(255, 197, 61, .14);
   --shfr-air: #8CC4FF;
   --shfr-air-soft: rgba(140, 196, 255, .14);
+  --shfr-bus: #C2D96B;
+  --shfr-bus-soft: rgba(194, 217, 107, .14);
   --shfr-pos: #7EE2A8;
   --shfr-pos-soft: rgba(53, 196, 107, .16);
   --shfr-neg: #FF8B80;
@@ -402,7 +406,8 @@ html[data-theme="dark"] .shfr-opts { box-shadow: 0 18px 36px -14px rgba(0, 0, 0,
 }
 .shfr-card--train { --shfr-mode: var(--shfr-rail); --shfr-mode-soft: var(--shfr-rail-soft); }
 .shfr-card--road { --shfr-mode: var(--shfr-road); --shfr-mode-soft: var(--shfr-road-soft); }
-.shfr-card--flight { --shfr-mode: var(--shfr-air); --shfr-mode-soft: var(--shfr-air-soft); }
+.shfr-card--flight, .shfr-card--multi { --shfr-mode: var(--shfr-air); --shfr-mode-soft: var(--shfr-air-soft); }
+.shfr-card--bus { --shfr-mode: var(--shfr-bus); --shfr-mode-soft: var(--shfr-bus-soft); }
 .shfr-card:hover { border-color: var(--shfr-mode); box-shadow: 0 12px 26px -20px rgba(10, 31, 51, .5); }
 .shfr-card[aria-pressed="true"] {
   border-color: var(--shfr-mode);
@@ -425,6 +430,9 @@ html[data-theme="dark"] .shfr-opts { box-shadow: 0 18px 36px -14px rgba(0, 0, 0,
 .shfr-badge.is-eco { background: var(--shfr-pos-soft); color: var(--shfr-pos); }
 .shfr-badge.is-bal { background: var(--shfr-road-soft); color: var(--shfr-road); }
 .shfr-badge.is-runner { border: 1px solid var(--shfr-line); color: var(--shfr-ink2); }
+.shfr-badge.is-rec { background: var(--shfr-pos-soft); color: var(--shfr-pos); }
+.shfr-badge.is-warn { background: color-mix(in srgb, var(--shfr-neg) 12%, transparent); color: var(--shfr-neg); }
+.shfr-badge.is-saves { background: var(--shfr-bus-soft); color: var(--shfr-bus); }
 .shfr-card-sel {
   display: none;
   align-items: center;
@@ -662,6 +670,18 @@ html[data-theme="dark"] .shfr-pin--stop .shfr-pin-dot { background: #C4B5FD; }
   overflow-wrap: anywhere;
 }
 .shfr-link:hover { text-decoration-thickness: 2px; }
+.shfr-viewall {
+  border: 1px solid color-mix(in srgb, var(--shfr-accent) 45%, transparent);
+  border-radius: 999px;
+  padding: 5px 12px;
+  background: var(--shfr-surface);
+  font: 700 13px/1.2 var(--shfr-font);
+  text-decoration: none;
+  cursor: pointer;
+  min-height: 32px;
+}
+.shfr-viewall:hover { background: var(--shfr-tone); }
+.shfr-viewall:focus-visible { outline: 2px solid var(--shfr-ring); outline-offset: 2px; }
 .shfr-ico-ext svg { width: 12px; height: 12px; }
 .shfr-before {
   margin-top: 10px;
@@ -718,7 +738,8 @@ html[data-theme="dark"] .shfr-pin--stop .shfr-pin-dot { background: #C4B5FD; }
 }
 .shfr-mode--train { --shfr-mode: var(--shfr-rail); --shfr-mode-soft: var(--shfr-rail-soft); }
 .shfr-mode--road { --shfr-mode: var(--shfr-road); --shfr-mode-soft: var(--shfr-road-soft); }
-.shfr-mode--flight { --shfr-mode: var(--shfr-air); --shfr-mode-soft: var(--shfr-air-soft); }
+.shfr-mode--flight, .shfr-mode--multi { --shfr-mode: var(--shfr-air); --shfr-mode-soft: var(--shfr-air-soft); }
+.shfr-mode--bus { --shfr-mode: var(--shfr-bus); --shfr-mode-soft: var(--shfr-bus-soft); }
 .shfr-mode-ico {
   flex: 0 0 auto;
   display: grid;
@@ -995,7 +1016,17 @@ html[data-theme="dark"] .shfr-pin--stop .shfr-pin-dot { background: #C4B5FD; }
   .shfr-layer-btn { padding: 4px 8px; font-size: 11.5px; min-height: 30px; }
   .shfr-action-btn { padding: 4px 7px; font-size: 11px; min-height: 30px; }
   .shfr-action-btn span { display: none; }
-  .shfr-nearby-chips { left: 6px; bottom: 6px; max-width: calc(100% - 12px); }
+  /* one scrollable row above the OSM attribution, which wraps to three lines on a phone */
+  .shfr-nearby-chips {
+    left: 6px;
+    bottom: 54px;
+    max-width: calc(100% - 12px);
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .shfr-nearby-chips::-webkit-scrollbar { display: none; }
+  .shfr-nearby-chip { flex: 0 0 auto; }
   .shfr-nearby-chip { padding: 3px 7px; font-size: 10.5px; min-height: 26px; }
   .shfr-profile-chips { gap: 4px; }
   .shfr-profile-chip { padding: 3px 9px; min-height: 30px; font-size: 11.5px; }

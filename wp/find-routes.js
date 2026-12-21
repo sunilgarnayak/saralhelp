@@ -54,6 +54,7 @@
     swap: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h12m0 0-3-3m3 3-3 3M16 13H4m0 0 3 3m-3-3 3-3"></path></svg>',
     train: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="10" height="12" rx="2.5"></rect><path d="M5 9.5h10M7.5 14.5 6 17.5m6.5-3 1.5 3M8 12h.01M12 12h.01"></path></svg>',
     road: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16h14M4.5 16V9.5l2.2-4.2A1.6 1.6 0 0 1 8.1 4.5h3.8a1.6 1.6 0 0 1 1.4.8l2.2 4.2V16"></path><path d="M4.5 10h11M6.5 13h.01M13.5 13h.01"></path></svg>',
+    bus: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="12" height="12" rx="2"></rect><path d="M4 9.5h12M6.5 15v2m7-2v2M7 12.5h.01M13 12.5h.01"></path></svg>',
     flight: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5 12.4 8l5.6 1.4-1 1.9-5.3-.5-2.1 4.4 1.6 1.6-.9 1-2.4-1.2-2.4 1.2-.9-1 1.6-1.6-2.1-4.4-5.3.5-1-1.9L6.6 8Z"></path></svg>',
     arrow: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10h13m0 0-4.5-4.5M16.5 10 12 14.5"></path></svg>',
     go: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h11m0 0-4-4m4 4-4 4"></path></svg>',
@@ -324,7 +325,9 @@
       rankCandidates: rankCandidates, parseDur: parseDur, fmtDur: fmtDur, runsOn: runsOn,
       nextRunDay: nextRunDay, skyscannerUrl: skyscannerUrl, stationPairs: stationPairs,
       trainCandidates: trainCandidates, buildRoadCandidate: buildRoadCandidate, arcPoints: arcPoints,
-      daysLabel: daysLabel, money: money
+      daysLabel: daysLabel, money: money,
+      parseBusText: parseBusText, railSeats: railSeats, rankRoutes: rankRoutes,
+      clockMin: clockMin, nightHaltPoint: nightHaltPoint, segmentsFor: segmentsFor
     };
     return;
   }
@@ -387,7 +390,7 @@
     prices: null, pricesPromise: null, fuelTouched: false,
     from: null, to: null,
     search: null, searchToken: 0,
-    roadData: null, modelInfo: null, flightData: null,
+    roadData: null, modelInfo: null, flightData: null, busData: null, legs: null,
     candidates: [], rank: null, selectedId: null,
     map: null, mapReady: false, mapRoute: null,
     markers: [], maplibrePromise: null,
@@ -487,15 +490,34 @@
   function attachLocal(place) {
     if (!place || !place.lat || !place.lon || !state.places || !state.places.length) return;
     var stationCity = null, stationD = Infinity, airportCity = null, airportD = Infinity;
+    var busCity = null, busD = Infinity, majorCity = null, majorD = Infinity;
     for (var i = 0; i < state.places.length; i++) {
       var p = state.places[i];
       if (p.kind !== 'city') continue;
       var d = haversine([place.lat, place.lon], [p.lat, p.lon]);
       if (p.stationCodes && p.stationCodes.length && d < stationD) { stationD = d; stationCity = p; }
       if (p.iata && d < airportD) { airportD = d; airportCity = p; }
+      if (p.bus && d < busD) { busD = d; busCity = p; }
+      if (p.iata && (p.pop || 0) >= MAJOR_AIRPORT_POP && d < majorD) { majorD = d; majorCity = p; }
     }
-    if (stationCity && stationD <= 250 && !(place.stationCodes && place.stationCodes.length)) place.stationCodes = stationCity.stationCodes.slice(0);
-    if (airportCity && airportD <= 250 && !place.iata) { place.iata = airportCity.iata; place.iataKm = Math.round(airportD); }
+    if (stationCity && stationD <= 250) {
+      place.railLabel = stationCity.label;
+      place.railLat = stationCity.lat; place.railLon = stationCity.lon;
+      place.railKm = Math.round(stationD);
+      if (!(place.stationCodes && place.stationCodes.length)) place.stationCodes = stationCity.stationCodes.slice(0);
+    }
+    if (airportCity && airportD <= 250) {
+      place.airLabel = airportCity.label;
+      place.airLat = airportCity.iataLat; place.airLon = airportCity.iataLon;
+      if (!place.iata) { place.iata = airportCity.iata; place.iataKm = Math.round(airportD); }
+      if (typeof place.iataLat !== 'number') { place.iataLat = airportCity.iataLat; place.iataLon = airportCity.iataLon; }
+    }
+    if (busCity && busD <= 250) {
+      place.busLabel = busCity.label;
+      place.busLat = busCity.lat; place.busLon = busCity.lon;
+      if (!place.bus) place.bus = busCity.bus || busCity.label;
+    }
+    if (majorCity && !place.majorIata) { place.majorIata = majorCity.iata; place.majorIataKm = Math.round(majorD); }
   }
   function mergeSuggestions(local, remote) {
     var out = (local || []).slice();
@@ -541,7 +563,7 @@
   }
   function selectPlace(which, place) {
     var c = combo[which]; if (!c || !place) return;
-    if (!place.stationCodes || !place.stationCodes.length) attachLocal(place);
+    attachLocal(place);
     if (place.photon) place.photon = true;
     if (which === 'from') state.from = place; else state.to = place;
     c.input.value = displayPlace(place);
@@ -818,6 +840,7 @@
 
   /* ---------- layer switcher ---------- */
   var OFM_LIBERTY = 'https://tiles.openfreemap.org/styles/liberty';
+  function roadStyle() { return isDark() ? OFM_DARK : OFM_LIBERTY; }
   var ESRI_TILE = CONFIG.esriTile;
   var TERRARIUM_DEM = CONFIG.terrariumDem;
   function setLayerMode(mode) {
@@ -835,7 +858,7 @@
       };
       map.setStyle(style, { diff: false });
     } else {
-      map.setStyle(OFM_LIBERTY, { diff: false });
+      map.setStyle(roadStyle(), { diff: false });
     }
   }
   function toggleTerrain(on) {
@@ -1089,7 +1112,8 @@
   }
   function exportGPX() {
     if (!state.search) { showToast('Search a route first.', 'error'); return; }
-    var coords = (state.mapRoute && state.mapRoute.coords) || [];
+    var mr = state.mapRoute;
+    var coords = mr ? (mr.solid || []).concat(mr.dashed || []) : [];
     if (!coords.length) { showToast('No road route to export.', 'error'); return; }
     var wpts = [];
     if (state.search.from) wpts.push('<wpt lat="' + state.search.from.lat + '" lon="' + state.search.from.lon + '"><name>' + escXml(state.search.from.label) + '</name></wpt>');
@@ -1194,7 +1218,7 @@
         .then(function (d) {
           if (d && d.ok && Array.isArray(d.trains)) {
             if (d.trains.length) {
-              return { ok: true, trains: d.trains, none: '', pair: p, meta: { from: d.from, to: d.to, count: d.count } };
+              return { ok: true, trains: d.trains, none: '', pair: p, meta: { from: d.from, to: d.to, count: d.count, anchor: d.anchor || '', source: d.source || '' } };
             }
             lastErr = null;
             return tryNext(i + 1);
@@ -1261,6 +1285,288 @@
       .catch(function () { return { ok: false, error: 'network' }; });
   }
 
+  /* ---------- orchestrator: bus, hubs, legs, route plans ---------- */
+  /* The Bus desk's own endpoint (abhibus MCP, tools/call search_buses). No new third party. */
+  var ABHI_BUS_URL = 'https://www.abhibus.com/mcp';
+  var MAJOR_AIRPORT_POP = 2000000;   /* "major/capital airport" = nearest airport whose city has this many people */
+  var NIGHT_HALT_MIN = 600;          /* > 10 h of driving needs an overnight stop */
+
+  /* AbhiBus answers a markdown table inside an SSE frame; read the four facts we can trust. */
+  function parseBusText(txt) {
+    var text = String(txt || '');
+    var countM = text.match(/(\d[\d,]*)\s*buses?\b/);
+    var fromM = text.match(/from\s*\*\*\u20B9\s*([\d,]+)\*\*/);
+    var rows = [];
+    text.split('\n').forEach(function (line) {
+      if (!/^\|\s*\d+\s*\|/.test(line)) return;
+      var cells = line.split('|');
+      if (cells.length < 5) return;
+      var time = cells[2] || '', bus = cells[3] || '', fare = cells[4] || '';
+      var tm = time.match(/(\d{1,2}:\d{2}\s*[AP]M)\s*\**\s*\u2192\s*\**\s*(\d{1,2}:\d{2}\s*[AP]M)/i);
+      var fm = fare.match(/\u20B9\s*([\d,]+)/);
+      var opM = bus.match(/\*\*(.+?)\*\*/);
+      var ratingM = bus.match(/\u2605\s*([\d.]+)/);
+      var type = bus.replace(/\*\*.+?\*\*/, '').replace(/\u2605\s*[\d.]+/, '').replace(/\u00B7/g, ' ').replace(/\s+/g, ' ').trim();
+      if (!fm) return;
+      rows.push({
+        dep: tm ? tm[1].toUpperCase() : '',
+        arr: tm ? tm[2].toUpperCase() : '',
+        overnight: /\uD83C\uDF03/.test(time),
+        operator: opM ? opM[1].trim() : '',
+        type: type,
+        rating: ratingM ? ratingM[1] : '',
+        fare: parseInt(fm[1].replace(/,/g, ''), 10) || 0
+      });
+    });
+    return {
+      ok: true,
+      count: countM ? parseInt(countM[1].replace(/,/g, ''), 10) : rows.length,
+      fromPrice: fromM ? parseInt(fromM[1].replace(/,/g, ''), 10) : (rows[0] ? rows[0].fare : 0),
+      empty: !rows.length && /no buses/i.test(text),
+      rows: rows.slice(0, 40)
+    };
+  }
+  function busLookup(fromCity, toCity, dateISO) {
+    if (!fromCity || !toCity) return Promise.resolve({ ok: false, error: 'no-hub' });
+    var key = 'bus:' + fromCity + ':' + toCity + ':' + dateISO;
+    if (memo[key]) return Promise.resolve(memo[key]);
+    var body = {
+      jsonrpc: '2.0', id: 1, method: 'tools/call',
+      params: { name: 'search_buses', arguments: { source: fromCity, destination: toCity, jdate: dateISO } }
+    };
+    return fetch(ABHI_BUS_URL, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+      body: JSON.stringify(body)
+    }).then(function (r) {
+      if (!r.ok) throw new Error('bus ' + r.status);
+      return r.text();
+    }).then(function (txt) {
+      var line = String(txt).split('\n').filter(function (l) { return l.indexOf('data: ') === 0; })[0];
+      if (!line) throw new Error('bus-format');
+      var j = JSON.parse(line.slice(6));
+      var payload = j && j.result && j.result.content && j.result.content[0] && j.result.content[0].text;
+      if (!payload) throw new Error('bus-empty');
+      var parsed = parseBusText(payload);
+      if (!parsed.rows.length && !parsed.empty) parsed.ok = false;
+      memo[key] = parsed;
+      return parsed;
+    }).catch(function (e) { return { ok: false, error: (e && e.message) || 'network' }; });
+  }
+
+  /* A single road leg between two points: the cab/auto first and last mile. */
+  function legRoad(a, b) {
+    if (!a || !b || typeof a.lat !== 'number' || typeof b.lat !== 'number') return Promise.resolve(null);
+    return fetchOSRMRoute([a, b], 'driving').then(function (d) {
+      if (!d || !d.ok) return null;
+      var r = d.routes[0];
+      if (!r || r.km < 1.5) return null;   /* same town: no cab leg worth showing */
+      return { ok: true, km: r.km, minutes: r.minutes, geometry: r.geometry, steps: r.steps };
+    }).catch(function () { return null; });
+  }
+
+  /* Seat status for one class on one date, read from the /rail/between availability matrix. */
+  function railSeats(train, classCode, dateISO, anchor) {
+    if (!train || !train.avl || !classCode) return { state: 'unknown', n: null };
+    var arr = train.avl[classCode];
+    if (!Array.isArray(arr) || !arr.length) return { state: 'unknown', n: null };
+    var base = anchor ? new Date(anchor + 'T12:00:00') : null;
+    if (!base || isNaN(base.getTime())) return { state: 'unknown', n: null };
+    var diff = Math.round((new Date(dateISO + 'T12:00:00') - base) / 86400000);
+    if (diff < 0 || diff >= arr.length) return { state: 'unknown', n: null };
+    var v = arr[diff];
+    if (v === '' || v === null || v === undefined) return { state: 'unknown', n: null };
+    var n = parseInt(v, 10);
+    if (!isFinite(n)) return { state: 'unknown', n: null };
+    return n > 0 ? { state: 'confirmed', n: n } : { state: 'none', n: 0 };
+  }
+
+  /* ---------- the four route plans ---------- */
+  function clockMin(s) {
+    var m = String(s || '').match(/(\d{1,2}):(\d{2})\s*([AP]M)?/i);
+    if (!m) return null;
+    var h = parseInt(m[1], 10), mi = parseInt(m[2], 10), ap = (m[3] || '').toUpperCase();
+    if (ap === 'PM' && h < 12) h += 12;
+    if (ap === 'AM' && h === 12) h = 0;
+    return h * 60 + mi;
+  }
+  function cabLeg(res, fromLabel, toLabel, title) {
+    if (!res) return null;
+    return { mode: 'cab', title: title, fromLabel: fromLabel || '', toLabel: toLabel || '', km: res.km, minutes: res.minutes, geometry: res.geometry };
+  }
+  function planRail(ctx) {
+    var search = ctx.search, pax = ctx.pax;
+    var trains = (ctx.railRes && ctx.railRes.trains) || [];
+    if (!trains.length) return null;
+    var onDate = trains.filter(function (t) { return runsOn(t.days, search.date); });
+    var pool = onDate.length ? onDate : trains;
+    var pick = pool.slice().sort(function (a, b) { return (parseDur(a.dur) || 0) - (parseDur(b.dur) || 0); })[0];
+    if (!pick) return null;
+    var f = (ctx.fareMap && ctx.fareMap[String(pick.n)]) || null;
+    /* Seats come from the class the timetable actually carries for this date, not just the cheapest fare class. */
+    var seats = { state: 'unknown', n: null, code: (f && f.minClass) || '' };
+    if (f && f.classes && f.classes.length) {
+      for (var ci = 0; ci < f.classes.length; ci++) {
+        var st = railSeats(pick, f.classes[ci].code, search.date, ctx.anchor);
+        if (st.state !== 'unknown') { seats = { state: st.state, n: st.n, code: f.classes[ci].code }; break; }
+      }
+    }
+    var durMin = parseDur(pick.dur);
+    var meta = (ctx.railRes && ctx.railRes.meta) || {};
+    var pair = (ctx.railRes && ctx.railRes.pair) || [];
+    var board = meta.from || { code: pair[0] || '', name: search.from.label };
+    var alight = meta.to || { code: pair[1] || '', name: search.to.label };
+    var cab1 = cabLeg(ctx.legs.fromRail, search.from.label, board.name || search.from.label, 'Cab to ' + (board.name || 'the station'));
+    var cab2 = cabLeg(ctx.legs.toRail, alight.name || search.to.label, search.to.label, 'Cab from ' + (alight.name || 'the station'));
+    var known = !!(f && f.minFare > 0);
+    return {
+      id: 'rail:1', kind: 'train', mode: 'Rail + first/last mile', modeIcon: 'train', short: 'rail',
+      totalTime: (cab1 ? cab1.minutes : 0) + durMin + BUFFERS.train + (cab2 ? cab2.minutes : 0),
+      durMin: durMin,
+      cost: known
+        ? { known: true, perPerson: f.minFare, total: f.minFare * pax, classCode: f.minClass, classLabel: f.minLabel, classes: f.classes || [] }
+        : { known: false },
+      legs: [cab1, { mode: 'rail', title: 'Train ' + pick.n + ' ' + (pick.name || ''), fromLabel: board.name || board.code, toLabel: alight.name || alight.code, minutes: durMin, geometry: null, train: pick, boardCode: board.code, alightCode: alight.code }].concat(cab2 ? [cab2] : []).filter(Boolean),
+      train: { n: String(pick.n), name: pick.name, dep: pick.dep, arr: pick.arr, dur: pick.dur, days: pick.days, fromCode: pick.fromCode, toCode: pick.toCode },
+      board: board, alight: alight, seats: seats, onDate: onDate.length > 0,
+      fareSource: ctx.fareSource || null
+    };
+  }
+  function planBus(ctx) {
+    var search = ctx.search, pax = ctx.pax, bd = ctx.busData;
+    if (!bd || !bd.ok || !bd.rows.length) return null;
+    var row = bd.rows[0];
+    var d1 = clockMin(row.dep), d2 = clockMin(row.arr);
+    var durMin = (d1 !== null && d2 !== null) ? (d2 > d1 ? d2 - d1 : d2 + 1440 - d1) : null;
+    var hubA = search.from.busLabel || search.from.label;
+    var hubB = search.to.busLabel || search.to.label;
+    var cab1 = cabLeg(ctx.legs.fromBus, search.from.label, hubA, 'Cab to the bus stand');
+    var cab2 = cabLeg(ctx.legs.toBus, hubB, search.to.label, 'Cab from the bus stand');
+    var fare = bd.fromPrice || row.fare || 0;
+    return {
+      id: 'bus:1', kind: 'bus', mode: 'Bus + first/last mile', modeIcon: 'bus', short: 'bus',
+      totalTime: (cab1 ? cab1.minutes : 0) + (durMin || 0) + (cab2 ? cab2.minutes : 0),
+      durMin: durMin,
+      cost: fare > 0 ? { known: true, perPerson: fare, total: fare * pax } : { known: false },
+      legs: [cab1, {
+        mode: 'bus', title: (row.operator || 'Bus') + (row.type ? ' \u00B7 ' + row.type : ''),
+        fromLabel: hubA, toLabel: hubB, minutes: durMin, geometry: null,
+        dep: row.dep, arr: row.arr, overnight: row.overnight, fare: row.fare
+      }].concat(cab2 ? [cab2] : []).filter(Boolean),
+      bus: { count: bd.count, fromPrice: fare, operator: row.operator, type: row.type, dep: row.dep, arr: row.arr, rating: row.rating, hubFrom: hubA, hubTo: hubB }
+    };
+  }
+  function planAir(ctx) {
+    var search = ctx.search, pax = ctx.pax;
+    var fd = ctx.flightData;
+    if (!fd || !fd.flight || !search.from.iata || !search.to.iata) return null;
+    var fl = fd.flight;
+    var cab1 = cabLeg(ctx.legs.fromAir, search.from.label, search.from.iata, 'Cab to ' + search.from.iata);
+    var cab2 = cabLeg(ctx.legs.toAir, search.to.iata, search.to.label, 'Cab from ' + search.to.iata);
+    var airMin = fl.durationMin || 0;
+    var price = fl.price || 0;
+    return {
+      id: 'multi:1', kind: 'multi', mode: 'Cab \u2192 Flight \u2192 Cab', modeIcon: 'flight', short: 'flight',
+      totalTime: (cab1 ? cab1.minutes : 0) + airMin + BUFFERS.flight + (cab2 ? cab2.minutes : 0),
+      durMin: airMin,
+      cost: price > 0 ? { known: true, perPerson: price, total: fl.priceTotal || price * pax } : { known: false },
+      legs: [cab1, {
+        mode: 'air', title: 'Flight ' + search.from.iata + ' \u2192 ' + search.to.iata + (fl.airline ? ' \u00B7 ' + fl.airline : ''),
+        fromLabel: search.from.iata, toLabel: search.to.iata, minutes: airMin, geometry: null,
+        dep: fl.dep, arr: fl.arr, stops: fl.stops || 0, link: fl.link || ''
+      }].concat(cab2 ? [cab2] : []).filter(Boolean),
+      flight: fl, fareIndicative: fl.source === 'indicative', flightChecked: fd.checked || ''
+    };
+  }
+  function planCar(ctx) {
+    var c = buildRoadCandidate(ctx.roadData, ctx.search, ctx.fuel);
+    if (!c) return null;
+    c.mode = 'Wholly by car';
+    c.legs = [{ mode: 'cab', title: 'Drive door to door', fromLabel: ctx.search.from.label, toLabel: ctx.search.to.label, minutes: c.driveMin, km: c.km, geometry: (c.road && c.road.geometry) || null }];
+    if (c.driveMin > NIGHT_HALT_MIN) {
+      c.halt = nightHaltPoint(c.road, NIGHT_HALT_MIN);
+      c.haltMin = NIGHT_HALT_MIN;
+    }
+    return c;
+  }
+  /* Where the driver would stop after NIGHT_HALT_MIN of the drive: read off the OSRM step clock. */
+  function nightHaltPoint(road, haltMin) {
+    if (!road || !Array.isArray(road.steps) || !road.steps.length) return null;
+    var acc = 0, at = null;
+    for (var i = 0; i < road.steps.length; i++) {
+      var s = road.steps[i];
+      acc += (s.duration || 0) / 60;
+      if (acc >= haltMin && s.location) {
+        at = [s.location[1], s.location[0]];
+        break;
+      }
+    }
+    return at;
+  }
+  function buildPlans(ctx) {
+    var out = [];
+    var rail = planRail(ctx);
+    var bus = planBus(ctx);
+    var air = planAir(ctx);
+    var car = planCar(ctx);
+    [rail, bus, air, car].forEach(function (p) { if (p) out.push(p); });
+    return out;
+  }
+  /* Ranking for the orchestrator: rank by what the traveller can actually book. */
+  function rankRoutes(cands) {
+    var list = (cands || []).slice();
+    var byId = {};
+    list.forEach(function (c) { byId[c.id] = c; });
+    var rail = byId['rail:1'] || null;
+    var bus = byId['bus:1'] || null;
+    var air = byId['multi:1'] || null;
+    var car = byId['road:1'] || null;
+    var badges = {};
+    function add(id, key, label) {
+      if (!id) return;
+      if (!badges[id]) badges[id] = [];
+      if (!badges[id].some(function (b) { return b.key === key; })) badges[id].push({ key: key, label: label });
+    }
+    var rec = null;
+    if (rail && rail.seats.state === 'confirmed') {
+      rec = rail.id;
+      add(rail.id, 'rec', 'Best value \u00B7 confirmed seats');
+    } else if (rail && rail.seats.state === 'unknown') {
+      rec = rail.id;
+      add(rail.id, 'rec', 'Best value \u00B7 check seats');
+    } else if (air && air.cost.known) {
+      rec = air.id;
+      add(air.id, 'rec', 'Recommended');
+      if (rail) add(rail.id, 'warn', 'No seats on this date');
+    } else if (bus && bus.cost.known) {
+      rec = bus.id;
+      add(bus.id, 'rec', 'Recommended');
+      if (rail) add(rail.id, 'warn', 'No seats on this date');
+    } else if (car) {
+      rec = car.id;
+      add(car.id, 'rec', 'Recommended');
+    }
+    /* the car only earns a callout when it is actually cheaper for this many people */
+    if (car && car.cost.known) {
+      var dearest = null;
+      list.forEach(function (c) {
+        if (c.id === car.id || !c.cost.known) return;
+        if (!dearest || c.cost.total > dearest.cost.total) dearest = c;
+      });
+      if (dearest && dearest.cost.total > car.cost.total) {
+        var saves = Math.round(dearest.cost.total - car.cost.total);
+        var pax = Math.max(1, parseInt((car.cost.travellers || 1), 10));
+        add(car.id, 'saves', 'Saves ' + money(saves) + ' for ' + pax + ' traveller' + (pax > 1 ? 's' : '') + ' vs ' + dearest.short);
+      }
+    }
+    var order = [];
+    function push(id) { if (id && byId[id] && order.indexOf(id) < 0) order.push(id); }
+    push(rec);
+    [rail, bus, air, car].forEach(function (c) { if (c) push(c.id); });
+    list.forEach(function (c) { push(c.id); });
+    return { cards: order.slice(0, 4), badges: badges, recommended: rec };
+  }
+
   /* ---------- rendering ---------- */
   function setStatus(text) { if (statusEl) statusEl.textContent = text || ''; }
   function setBusy(busy) {
@@ -1286,28 +1592,37 @@
     return s;
   }
   function badgeClass(b) {
+    if (b.key === 'rec') return 'is-rec';
+    if (b.key === 'warn') return 'is-warn';
+    if (b.key === 'saves') return 'is-saves';
     return b.key === 'fast' ? 'is-fast' : b.key === 'eco' ? 'is-eco' : b.key === 'bal' ? 'is-bal' : 'is-runner';
   }
   function reasonFor(c, badges, cands) {
     var has = function (k) { return badges.some(function (b) { return b.key === k; }); };
+    var rank = state.rank || {};
+    var rec = cands.find(function (x) { return x.id === rank.recommended; });
     var parts = [];
-    if (has('fast')) {
-      var others = cands.filter(function (x) { return x.id !== c.id; }).sort(cmpTime);
-      if (others.length && others[0].totalTime > c.totalTime) parts.push('Quickest by ' + fmtDur(others[0].totalTime - c.totalTime) + ' over ' + others[0].short);
-      else parts.push('Quickest option found');
+    if (has('rec')) {
+      parts.push(c.seats && c.seats.state === 'confirmed' && c.seats.code
+        ? c.seats.n + ' seats free in ' + c.seats.code + ' on this date'
+        : 'The cheapest plan you can actually book on this date');
+    } else if (rec && c.totalTime < rec.totalTime) {
+      parts.push('Arrives ' + fmtDur(rec.totalTime - c.totalTime) + ' sooner than the recommended plan');
+    } else if (rec && rec.cost.known && c.cost.known && c.cost.total < rec.cost.total) {
+      parts.push(money(rec.cost.total - c.cost.total) + ' cheaper in total than the recommended plan');
+    } else if (rec && c.totalTime > rec.totalTime) {
+      parts.push(fmtDur(c.totalTime - rec.totalTime) + ' slower than the recommended plan');
+    } else {
+      parts.push('Held as a fallback if the better plans fail');
     }
-    if (has('eco')) {
-      var oc = cands.filter(function (x) { return x.id !== c.id && costsKnown(x); }).sort(function (a, b) { return a.cost.perPerson - b.cost.perPerson; });
-      if (oc.length && oc[0].cost.perPerson > c.cost.perPerson) parts.push('Cheapest by ' + money(oc[0].cost.perPerson - c.cost.perPerson) + ' per person');
-      else parts.push('Lowest known cost');
-    }
-    if (has('bal')) parts.push('Best mix of time and cost');
-    if (!parts.length) parts.push('Next best option by time');
+    if (has('warn')) parts.push('seats not confirmed on this date');
     return parts.join(' \u00B7 ');
   }
   function cardTitle(c) {
     if (c.kind === 'train') return c.train.n + ' ' + c.train.name;
     if (c.kind === 'road') return c.km.toLocaleString('en-IN') + ' km drive';
+    if (c.kind === 'bus' && c.bus) return (c.bus.operator || 'Bus') + (c.bus.count ? ' \u00B7 ' + c.bus.count + ' buses' : '');
+    if (c.kind === 'multi' && c.flight) return c.flight.airline || (c.short === 'flight' ? 'Flight' : c.mode);
     return c.mode;
   }
   function costMain(c) {
@@ -1321,12 +1636,16 @@
       if (!c.cost.known) return 'Enter fuel price and mileage above';
       return money(c.cost.total) + ' fuel total \u00B7 tolls excluded';
     }
+    if (c.kind === 'bus') return 'per person \u00B7 starting fare on AbhiBus';
+    if (c.kind === 'multi') return c.fareIndicative ? 'per person \u00B7 indicative fare' : 'per person \u00B7 live flight fare';
     if (c.cost.known) return 'per person \u00B7 ' + c.cost.classLabel + ' (' + c.cost.classCode + ')';
     return 'per person \u00B7 fare not returned';
   }
   function timeSub(c) {
     if (c.kind === 'train') return 'train ' + fmtDur(c.durMin) + ' + 30m station buffer';
     if (c.kind === 'road') return 'drive ' + fmtDur(c.driveMin) + ' \u00B7 no buffer';
+    if (c.kind === 'bus') return 'bus ' + fmtDur(c.durMin) + ' + first/last mile';
+    if (c.kind === 'multi') return 'flight ' + fmtDur(c.durMin) + ' + 2h airport time';
     return '';
   }
   function renderCards() {
@@ -1446,6 +1765,24 @@
       grid.appendChild(modeTile('road', 'road', 'Road \u00B7 self-drive', rsub, rex));
     } else {
       grid.appendChild(modeTile('road', 'road', 'Road', 'Road route unavailable right now.'));
+    }
+
+    /* Bus - AbhiBus, the same source the Bus desk uses */
+    var busCand = state.candidates.find(function (c) { return c.kind === 'bus'; });
+    var bd = state.busData;
+    if (busCand && bd && bd.ok) {
+      var bsub = (busCand.bus.count || 0) + ' buses on ' + fmtDateLong(search.date) + ' \u00B7 from ' + money(busCand.bus.fromPrice) + ' per person';
+      if (busCand.durMin) bsub += ' \u00B7 about ' + fmtDur(busCand.durMin);
+      var bex = el('div', 'shfr-mode-extra');
+      bex.appendChild(el('p', 'shfr-mode-note', 'Source: AbhiBus, live for the chosen date. Seat counts are not shown - open a bus in AbhiBus to pick a seat.'));
+      bex.appendChild(viewAllBtn('bus', busCand, 'View all buses'));
+      grid.appendChild(modeTile('bus', 'road', 'Bus \u00B7 ' + (busCand.bus.hubFrom || '') + ' \u2192 ' + (busCand.bus.hubTo || ''), bsub, bex));
+    } else if (bd && !bd.ok) {
+      grid.appendChild(modeTile('bus', 'road', 'Bus', 'AbhiBus did not answer for this pair, so no bus prices are shown. Open the Bus desk to retry.'));
+    } else if (bd && bd.empty) {
+      grid.appendChild(modeTile('bus', 'road', 'Bus', 'No buses run between ' + (search.from.bus || search.from.label) + ' and ' + (search.to.bus || search.to.label) + ' on ' + fmtDateLong(search.date) + ' according to AbhiBus. Try another date in the Bus desk.'));
+    } else {
+      grid.appendChild(modeTile('bus', 'road', 'Bus', 'No bus hub matched one of these places.'));
     }
 
     /* Flight - live or indicative fare from the server, else a duration estimate + View Flights */
@@ -1588,6 +1925,42 @@
     wrap.appendChild(el('p', 'shfr-turn-note', 'Turns are the reported OSRM road sequence (OpenStreetMap data); traffic is not included.'));
     return wrap;
   }
+  /* ---------- hand off to a desk on this page (or the Flight desk's own ?flt… deep link) ---------- */
+  function goDesk(desk, cand) {
+    var search = state.search;
+    if (!search) return;
+    if (desk === 'flight') {
+      if (!search.from.iata || !search.to.iata) return;
+      location.href = location.pathname + '?fltFrom=' + encodeURIComponent(search.from.iata) +
+        '&fltTo=' + encodeURIComponent(search.to.iata) + '&fltDate=' + encodeURIComponent(search.date) +
+        '&fltPax=' + search.travellers + '#flight';
+      return;
+    }
+    var ids = desk === 'train'
+      ? { from: 'trvFrom', to: 'trvTo', date: 'trvDate', form: '#trvPanBet [data-tool="between"]' }
+      : { from: 'shbFrom', to: 'shbTo', date: 'shbDate', form: '[data-shb-find]' };
+    var fromCode = desk === 'train' ? ((cand.board && cand.board.code) || (search.from.stationCodes || [])[0] || '') : (cand.bus && cand.bus.hubFrom) || search.from.bus || search.from.label;
+    var toCode = desk === 'train' ? ((cand.alight && cand.alight.code) || (search.to.stationCodes || [])[0] || '') : (cand.bus && cand.bus.hubTo) || search.to.bus || search.to.label;
+    if (!fromCode || !toCode) return;
+    var f = doc.getElementById(ids.from), t = doc.getElementById(ids.to), d = doc.getElementById(ids.date);
+    if (f) { f.value = fromCode; f.dispatchEvent(new Event('input', { bubbles: true })); }
+    if (t) { t.value = toCode; t.dispatchEvent(new Event('input', { bubbles: true })); }
+    if (d) d.value = search.date;
+    location.hash = '#' + desk;
+    var formEl = doc.querySelector(ids.form);
+    if (formEl) formEl.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+  }
+  function viewAllBtn(desk, cand, label) {
+    var b = el('button', 'shfr-link shfr-viewall', label);
+    b.type = 'button';
+    b.addEventListener('click', function () { goDesk(desk, cand); });
+    return b;
+  }
+  function legLine(leg) {
+    return leg.title + ': ' + (leg.km ? leg.km.toLocaleString('en-IN') + ' km, ' : '') +
+      (leg.minutes ? 'about ' + fmtDur(leg.minutes) : 'time not returned') + ' on the OSRM road route. No waiting time is added.';
+  }
+
   function renderPlan(cand) {
     if (!cand || !planEl) return;
     planEl.hidden = false;
@@ -1597,7 +1970,8 @@
     if (routeInfoEl && state.search) {
       var sub = (state.search.from.label + ' \u2192 ' + state.search.to.label);
       if (cand.kind === 'road' && cand.road) sub += ' \u00B7 ' + cand.road.km.toLocaleString('en-IN') + ' km \u00B7 ' + fmtDur(cand.road.minutes);
-      else if (cand.kind === 'train' && cand.durMin) sub += ' \u00B7 ' + fmtDur(cand.durMin);
+      else if (cand.durMin) sub += ' \u00B7 ' + fmtDur(cand.durMin);
+      if (cand.legs && cand.legs.length > 1) sub += ' \u00B7 ' + cand.legs.length + ' legs';
       routeInfoEl.textContent = sub;
     }
     var search = state.search;
@@ -1627,6 +2001,13 @@
         'Not included in this estimate. Check official NHAI toll information before you drive.',
         linkLine('', NHAI_URL, 'NHAI official website')
       ]);
+      if (cand.halt) {
+        addStep(timelineEl, ++step, 'Overnight stop', [
+          'This drive is over ' + Math.round(NIGHT_HALT_MIN / 60) + ' hours, so plan a night halt. On the returned OSRM route that point is around ' +
+            cand.halt[0].toFixed(3) + ', ' + cand.halt[1].toFixed(3) + ' \u2014 about ' + Math.round(NIGHT_HALT_MIN / 60) + ' hours of driving from the start.',
+          'Stop at a town with a hotel you have checked yourself; this is a point on the route, not a booking.'
+        ]);
+      }
       addStep(timelineEl, ++step, 'What to carry', [
         'Carry your driving licence, vehicle RC, insurance and PUC. Keep a FASTag for national highway toll plazas.'
       ]);
@@ -1641,6 +2022,8 @@
       var board = cand.board || { name: search.from.label, code: '' };
       var alight = cand.alight || { name: search.to.label, code: '' };
       var fsrc = cand.fareSource || {};
+      var rlegs = cand.legs || [];
+      if (rlegs[0] && rlegs[0].mode === 'cab') addStep(timelineEl, ++step, 'First mile to the station', [legLine(rlegs[0])]);
       addStep(timelineEl, ++step, 'Reach ' + (board.name || search.from.label) + (board.code ? ' (' + board.code + ')' : '') + ' 30 minutes before departure', [
         'Boarding station: ' + (board.name || search.from.label) + (board.code ? ' (' + board.code + ')' : '') + '. A 30-minute station buffer is added to the train time when ranking.'
       ]);
@@ -1666,11 +2049,72 @@
       addStep(timelineEl, ++step, 'After booking', [
         'Carry an original photo ID accepted by Indian Railways. Check your coach and seat after the chart is prepared, and reach the station at least 30 minutes before departure.'
       ]);
+      if (cand.seats) {
+        var seatClass = cand.seats.code || 'the class you book';
+        addStep(timelineEl, ++step, 'Seats on ' + fmtDateLong(search.date), [
+          cand.seats.state === 'confirmed'
+            ? cand.seats.n + ' seats show free in ' + seatClass + ' for this date. Availability moves fast; IRCTC is the final word.'
+            : cand.seats.state === 'none'
+              ? 'No seats are left in ' + seatClass + ' on this date, so this plan shows a warning. Try another class, the next day, or another mode below.'
+              : 'The timetable source did not return seat counts for this date, so check availability on IRCTC before you rely on this plan.'
+        ]);
+      }
+      if (rlegs.length > 1 && rlegs[rlegs.length - 1].mode === 'cab') {
+        addStep(timelineEl, ++step, 'Last mile from the station', [legLine(rlegs[rlegs.length - 1])]);
+      }
+      addStep(timelineEl, ++step, 'See every train on this pair', [
+        'This plan picks one train. The Train desk lists all direct trains with per-class seats for the same date.',
+        viewAllBtn('train', cand, 'View all trains')
+      ]);
       beforeEl.appendChild(beforeList([
         'Book only through IRCTC, the official Indian Railways booking channel.',
         'Fares are per person and exclude catering and other optional charges.',
         'Seat availability changes - check IRCTC before booking.',
         'Trains were filtered by the running days for ' + fmtDateLong(search.date) + '; verify the departure date and time on IRCTC.'
+      ]));
+    } else if (cand.kind === 'bus') {
+      var b = cand.bus || {};
+      var blegs = cand.legs || [];
+      if (blegs[0] && blegs[0].mode === 'cab') addStep(timelineEl, ++step, 'First mile to the bus stand', [legLine(blegs[0])]);
+      var busParts = [];
+      if (b.operator) busParts.push('Operator: ' + b.operator + (b.type ? ' \u00B7 ' + b.type : '') + (b.rating ? ' \u00B7 rated ' + b.rating + ' on AbhiBus' : '') + '.');
+      busParts.push('Departs ' + (b.dep || 'see AbhiBus') + (b.arr ? ' \u2192 arrives ' + b.arr : '') + (cand.durMin ? ' \u00B7 ' + fmtDur(cand.durMin) : '') + '.');
+      busParts.push((b.count || 0) + ' buses run this route on ' + fmtDateLong(search.date) + ', from ' + money(b.fromPrice) + ' per person. The cost shown uses that starting fare; your operator and seat class set the final price.');
+      busParts.push('Source: AbhiBus, checked ' + fmtDateLong(search.date) + '.');
+      addStep(timelineEl, ++step, 'Bus ' + (b.hubFrom || search.from.label) + ' \u2192 ' + (b.hubTo || search.to.label), busParts);
+      if (blegs.length > 1 && blegs[blegs.length - 1].mode === 'cab') {
+        addStep(timelineEl, ++step, 'Last mile from the bus stand', [legLine(blegs[blegs.length - 1])]);
+      }
+      addStep(timelineEl, ++step, 'Booking', [
+        linkLine('Book the bus on AbhiBus:', 'https://www.abhibus.com/', 'AbhiBus bus search'),
+        viewAllBtn('bus', cand, 'View all buses')
+      ]);
+      beforeEl.appendChild(beforeList([
+        'Bus fares and timings are live from AbhiBus for the chosen date and can sell out; AbhiBus is the final word.',
+        'Seat counts are not shown here - open the bus in AbhiBus to pick a seat.',
+        'First and last mile are road estimates from OSRM, not a booked cab.'
+      ]));
+    } else if (cand.kind === 'multi') {
+      var fl = cand.flight || {};
+      var ailegs = cand.legs || [];
+      if (ailegs[0] && ailegs[0].mode === 'cab') addStep(timelineEl, ++step, 'First mile to the airport', [legLine(ailegs[0])]);
+      var airParts = [];
+      if (fl.airline) airParts.push(fl.airline + '.');
+      if (fl.dep) airParts.push('Departs ' + fl.dep + (fl.arr ? ' \u2192 arrives ' + fl.arr + (fl.nextDay ? ' the next day' : '') : '') + ' \u00B7 ' + fmtDur(cand.durMin) + ' \u00B7 ' + (fl.stops ? fl.stops + ' stop' + (fl.stops > 1 ? 's' : '') : 'nonstop') + '.');
+      airParts.push('Airports ' + search.from.iata + ' \u2192 ' + search.to.iata + '. A 2-hour airport buffer is added to the flight time when ranking. Reach the airport early enough to clear security.');
+      if (cand.fareIndicative) airParts.push('This fare is indicative (Travelpayouts), checked ' + (cand.flightChecked || fmtDateLong(search.date)) + '. Fares change; the booking site is the final word.');
+      else if (cand.flightChecked) airParts.push('Fare source: Google Flights, checked ' + cand.flightChecked + '. Fares change; the booking site is the final word.');
+      addStep(timelineEl, ++step, 'Fly ' + search.from.label + ' \u2192 ' + search.to.label, airParts);
+      if (ailegs.length > 1 && ailegs[ailegs.length - 1].mode === 'cab') {
+        addStep(timelineEl, ++step, 'Last mile from the airport', [legLine(ailegs[ailegs.length - 1])]);
+      }
+      var airLinks = [viewAllBtn('flight', cand, 'View flights')];
+      if (fl.link) airLinks.push(extLink(fl.link, cand.fareIndicative ? 'See this fare on Aviasales' : 'Compare on Google Flights'));
+      addStep(timelineEl, ++step, 'Booking', airLinks);
+      beforeEl.appendChild(beforeList([
+        'Flight times are the marketed schedule from the fare source; check the airline for the final schedule.',
+        'Baggage, seat selection and changes are set by the airline fare rules.',
+        'First and last mile are road estimates from OSRM, not a booked cab.'
       ]));
     }
 
@@ -1720,84 +2164,98 @@
       state.markers.push(new gl.Marker({ element: node, anchor: 'center' }).setLngLat([p.lon, p.lat]).addTo(map));
     });
   }
-  function routeCoords(cand) {
-    var from = state.search.from, to = state.search.to;
-    var pts = (cand.kind === 'road' && cand.road && Array.isArray(cand.road.geometry) && cand.road.geometry.length > 1)
-      ? cand.road.geometry
-      : arcPoints([from.lat, from.lon], [to.lat, to.lon]);
-    return pts.map(function (p) { return [p[1], p[0]]; });
-  }
-  function setRouteData(map, coords) {
-    if (!map || !map.getSource('fr-route')) return;
-    map.getSource('fr-route').setData({
-      type: 'Feature',
-      properties: {},
-      geometry: { type: 'LineString', coordinates: coords }
+  /* Two layers per plan: solid = OSRM cab/drive geometry, dashed = rail/bus chord or flight arc.
+     Each leg becomes its own line, otherwise the jump between two cabs would be drawn as a road. */
+  function segmentsFor(legs, from, to) {
+    var origin = [from.lon, from.lat], dest = [to.lon, to.lat];
+    var list = legs || [];
+    var solid = [], dashed = [];
+    function geomOf(leg) {
+      return (leg && leg.mode === 'cab' && Array.isArray(leg.geometry) && leg.geometry.length > 1)
+        ? leg.geometry.map(function (p) { return [p[1], p[0]]; }) : null;
+    }
+    list.forEach(function (leg, i) {
+      if (!leg) return;
+      if (leg.mode === 'cab') {
+        var g = geomOf(leg);
+        if (g) solid.push(g);
+        return;
+      }
+      var prev = geomOf(list[i - 1]), next = geomOf(list[i + 1]);
+      var a = prev ? prev[prev.length - 1] : origin;
+      var b = next ? next[0] : dest;
+      if (leg.mode === 'air') {
+        dashed.push(arcPoints([a[1], a[0]], [b[1], b[0]]).map(function (p) { return [p[1], p[0]]; }));
+      } else {
+        dashed.push([a, b]);
+      }
     });
+    if (!solid.length && !dashed.length) dashed.push(arcPoints([from.lat, from.lon], [to.lat, to.lon]).map(function (p) { return [p[1], p[0]]; }));
+    return { solid: solid, dashed: dashed };
+  }
+  function routeSegments(cand) {
+    return segmentsFor(cand.legs, state.search.from, state.search.to);
+  }
+  function routeFeature(coords, kind) {
+    return { type: 'Feature', properties: { kind: kind }, geometry: { type: 'LineString', coordinates: coords } };
+  }
+  function setRouteData(map, segs) {
+    if (!map || !map.getSource('fr-route')) return;
+    var feats = [];
+    if (segs.solid.length) feats.push(segs.solid.map(function (c) { return routeFeature(c, 'solid'); }));
+    if (segs.dashed.length) feats.push(segs.dashed.map(function (c) { return routeFeature(c, 'dashed'); }));
+    map.getSource('fr-route').setData({ type: 'FeatureCollection', features: [].concat.apply([], feats) });
   }
   function paintRouteLayers(map) {
     if (!map || !state.mapRoute) return;
     var colors = routeColors();
     if (!map.getSource('fr-route')) {
-      map.addSource('fr-route', {
-        type: 'geojson',
-        data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: state.mapRoute.coords } }
-      });
-    } else {
-      setRouteData(map, state.mapRoute.coords);
+      map.addSource('fr-route', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
     }
-    if (!map.getLayer('fr-route-casing')) {
-      map.addLayer({
-        id: 'fr-route-casing', type: 'line', source: 'fr-route',
-        layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-color': colors.casing, 'line-width': 7, 'line-opacity': 0.75 }
-      });
-    } else {
-      map.setPaintProperty('fr-route-casing', 'line-color', colors.casing);
-    }
-    if (!map.getLayer('fr-route')) {
-      map.addLayer({
-        id: 'fr-route', type: 'line', source: 'fr-route',
-        layout: { 'line-cap': 'round', 'line-join': 'round', visibility: state.mapRoute.dashed ? 'none' : 'visible' },
-        paint: { 'line-color': colors.road, 'line-width': 4, 'line-opacity': 0.96 }
-      });
-    } else {
-      map.setPaintProperty('fr-route', 'line-color', colors.road);
-      map.setLayoutProperty('fr-route', 'visibility', state.mapRoute.dashed ? 'none' : 'visible');
-    }
-    if (!map.getLayer('fr-route-dashed')) {
-      map.addLayer({
-        id: 'fr-route-dashed', type: 'line', source: 'fr-route',
-        layout: { 'line-cap': 'round', 'line-join': 'round', visibility: state.mapRoute.dashed ? 'visible' : 'none' },
-        paint: { 'line-color': colors.rail, 'line-width': 3.4, 'line-opacity': 0.96, 'line-dasharray': [1.4, 1.6] }
-      });
-    } else {
-      map.setPaintProperty('fr-route-dashed', 'line-color', colors.rail);
-      map.setLayoutProperty('fr-route-dashed', 'visibility', state.mapRoute.dashed ? 'visible' : 'none');
-    }
-  }
-  function animateRoute(map, coords, dashed) {
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce || !map || !map.getSource('fr-route')) { setRouteData(map, coords); return; }
-    var i = 1, last = coords.length;
-    var step = Math.max(1, Math.ceil(last / 70));
-    function tick() {
-      if (i >= last) { setRouteData(map, coords); return; }
-      setRouteData(map, coords.slice(0, i));
-      i += step;
-      requestAnimationFrame(tick);
-    }
-    requestAnimationFrame(tick);
-  }
-  function fitRouteBounds(map, coords) {
-    if (!coords || coords.length < 2) return;
-    var minLon = Infinity, minLat = Infinity, maxLon = -Infinity, maxLat = -Infinity;
-    coords.forEach(function (c) {
-      if (c[0] < minLon) minLon = c[0];
-      if (c[0] > maxLon) maxLon = c[0];
-      if (c[1] < minLat) minLat = c[1];
-      if (c[1] > maxLat) maxLat = c[1];
+    setRouteData(map, state.mapRoute);
+    var groups = [
+      { id: 'fr-route', kind: 'solid', color: colors.road, width: 4, dash: null },
+      { id: 'fr-route-dashed', kind: 'dashed', color: colors.rail, width: 3.4, dash: [1.4, 1.6] }
+    ];
+    groups.forEach(function (grp) {
+      var paint = { 'line-color': grp.color, 'line-width': grp.width, 'line-opacity': 0.96 };
+      if (grp.dash) paint['line-dasharray'] = grp.dash;
+      if (!map.getLayer(grp.id + '-casing')) {
+        var casePaint = { 'line-color': colors.casing, 'line-width': grp.width + 3, 'line-opacity': 0.75 };
+        /* the casing must break with the line, or the dashes disappear inside a solid band */
+        if (grp.dash) casePaint['line-dasharray'] = grp.dash;
+        map.addLayer({
+          id: grp.id + '-casing', type: 'line', source: 'fr-route',
+          filter: ['==', ['get', 'kind'], grp.kind],
+          layout: { 'line-cap': 'round', 'line-join': 'round' },
+          paint: casePaint
+        });
+      } else {
+        map.setPaintProperty(grp.id + '-casing', 'line-color', colors.casing);
+      }
+      if (!map.getLayer(grp.id)) {
+        map.addLayer({
+          id: grp.id, type: 'line', source: 'fr-route',
+          filter: ['==', ['get', 'kind'], grp.kind],
+          layout: { 'line-cap': 'round', 'line-join': 'round' },
+          paint: paint
+        });
+      } else {
+        map.setPaintProperty(grp.id, 'line-color', grp.color);
+      }
     });
+  }
+  function fitRouteBounds(map, lines) {
+    var minLon = Infinity, minLat = Infinity, maxLon = -Infinity, maxLat = -Infinity;
+    (lines || []).forEach(function (line) {
+      (line || []).forEach(function (c) {
+        if (c[0] < minLon) minLon = c[0];
+        if (c[0] > maxLon) maxLon = c[0];
+        if (c[1] < minLat) minLat = c[1];
+        if (c[1] > maxLat) maxLat = c[1];
+      });
+    });
+    if (!isFinite(minLon) || !isFinite(minLat)) return;
     map.fitBounds([[minLon, minLat], [maxLon, maxLat]], {
       padding: { top: 66, bottom: 66, left: 42, right: 42 },
       maxZoom: 14,
@@ -1813,7 +2271,7 @@
         try {
           var map = new gl.Map({
             container: mapEl,
-            style: OFM_LIBERTY,
+            style: roadStyle(),
             center: [79, 22],
             zoom: 3.7,
             attributionControl: true,
@@ -1826,10 +2284,11 @@
             pitchWithRotate: true
           });
           state.map = map;
-          map.on('load', function () { state.mapReady = true; resolve(map); });
+          /* 'load' waits for the first full render, which can be many seconds on a slow tile server: style.load is enough to draw */
           map.on('style.load', function () {
+            if (!state.mapReady) { state.mapReady = true; resolve(map); }
             paintRouteLayers(map);
-            if (state.mapRoute) fitRouteBounds(map, state.mapRoute.coords);
+            if (state.mapRoute) fitRouteBounds(map, (state.mapRoute.solid || []).concat(state.mapRoute.dashed || []));
             if (state.search && state.search.from && state.search.to) setMarkers(map, state.search.from, state.search.to);
             if (state.terrainOn) toggleTerrain(true);
           });
@@ -1838,7 +2297,7 @@
           map.addControl(new gl.ScaleControl({ unit: 'metric' }), 'bottom-left');
           if (typeof MutationObserver !== 'undefined') {
             new MutationObserver(function () {
-              if (state.map && state.layerMode !== 'satellite') map.setStyle(OFM_LIBERTY, { diff: false });
+              if (state.map && state.layerMode !== 'satellite') map.setStyle(roadStyle(), { diff: false });
             }).observe(doc.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
           }
         } catch (err) {
@@ -1871,16 +2330,22 @@
       if (token !== state.planToken || !state.search) return;
       var from = state.search.from, to = state.search.to;
       setMarkers(map, from, to);
-      var coords = routeCoords(cand);
-      state.mapRoute = { coords: coords, dashed: cand.kind !== 'road' };
-      mapEl.setAttribute('aria-label', cand.kind === 'road'
-        ? 'Map showing the OSRM driving route from ' + from.label + ' to ' + to.label + ', ' + cand.road.km.toLocaleString('en-IN') + ' km, about ' + fmtDur(cand.road.minutes) + '.'
-        : 'Schematic map arc, not the actual rail alignment, from ' + from.label + ' to ' + to.label + '.');
+      var segs = routeSegments(cand);
+      state.mapRoute = { solid: segs.solid, dashed: segs.dashed };
+      var all = segs.solid.concat(segs.dashed);
+      var modes = (cand.legs || []).map(function (l) { return l.mode; }).filter(function (m, i, a) { return a.indexOf(m) === i; }).join(' + ');
+      mapEl.setAttribute('aria-label', 'Map of the selected plan from ' + from.label + ' to ' + to.label +
+        (modes ? ', ' + modes : '') + '. Solid lines are road, dashed lines are rail, bus or air.');
       paintRouteLayers(map);
       if (token !== state.planToken) return;
-      animateRoute(map, coords, state.mapRoute.dashed);
-      fitRouteBounds(map, coords);
+      fitRouteBounds(map, all);
     }).catch(function () { mapFallbackOn(); });
+  }
+
+  function statusLine() {
+    if (!state.candidates.length) return 'No train, bus, flight or road option was found for this pair.';
+    var kinds = state.candidates.map(function (c) { return c.short || c.kind; }).filter(function (k, i, a) { return a.indexOf(k) === i; });
+    return 'Found ' + state.candidates.length + ' ranked plans: ' + kinds.join(', ') + '.';
   }
 
   /* ---------- model assembly ---------- */
@@ -1892,11 +2357,31 @@
     var tc = trainCandidates(railRes && railRes.trains, fareRes && fareRes.map, search.date, modelInfo.board, modelInfo.alight, fareRes && fareRes.source);
     modelInfo.trainNote = tc.note || '';
     modelInfo.fastestInfo = tc.fastestInfo;
-    tc.candidates.forEach(function (c) { cands.push(c); });
-    var roadCand = buildRoadCandidate(state.roadData, search, fuel);
-    if (roadCand) cands.push(roadCand);
+    var ctx = {
+      search: search,
+      pax: Math.max(1, parseInt(search.travellers, 10) || 1),
+      roadData: state.roadData,
+      railRes: railRes,
+      fareMap: (fareRes && fareRes.map) || {},
+      fareSource: (fareRes && fareRes.source) || null,
+      anchor: (railRes && railRes.meta && railRes.meta.anchor) || '',
+      busData: state.busData,
+      flightData: state.flightData,
+      legs: state.legs || {},
+      fuel: fuel
+    };
+    buildPlans(ctx).forEach(function (c) { cands.push(c); });
+    if (!cands.length) {
+      /* nothing bookable came back: keep the old single-mode cards so the page still explains itself */
+      tc.candidates.forEach(function (c) { cands.push(c); });
+      var roadOnly = buildRoadCandidate(state.roadData, search, fuel);
+      if (roadOnly) cands.push(roadOnly);
+    }
+    modelInfo.railOk = !!(railRes && railRes.ok);
+    modelInfo.railCand = cands.filter(function (c) { return c.id === 'rail:1'; })[0] || null;
     state.candidates = cands;
-    state.rank = rankCandidates(cands);
+    state.rank = rankRoutes(cands);
+    modelInfo.rank = state.rank;
     if (!state.selectedId || !cands.some(function (c) { return c.id === state.selectedId; })) {
       state.selectedId = state.rank.cards.length ? state.rank.cards[0] : null;
     }
@@ -1980,7 +2465,12 @@
       flightLookup(search).then(function (fd) {
         if (token !== state.searchToken) return;
         state.flightData = fd;
-        if (resultsEl && !resultsEl.hidden) renderAllModes();
+        /* the flight answer can land after the first paint: re-rank with it, keeping the selected plan */
+        if (resultsEl && !resultsEl.hidden && state.modelInfo) {
+          applyModel(state.modelInfo, state.roadData, { trains: state.modelInfo.railTrains || [], ok: state.modelInfo.railOk },
+            { map: state.modelInfo.fareMap || {}, ok: state.modelInfo.fareOk, source: state.modelInfo.fareSource });
+          if (!goBtn || !goBtn.disabled) setStatus(statusLine());
+        }
       });
       /* multi-stop + profile: call OSRM directly */
       var hasStops = state.stops.some(function (s) { return s.place; });
@@ -2000,15 +2490,40 @@
         if (!rr.ok || !rr.trains.length) return { rail: rr, fare: { ok: false, map: {}, source: null } };
         return fareLookup(rr.pair).then(function (fr) { return { rail: rr, fare: fr }; });
       }).catch(function () { return { rail: { ok: false, error: 'network', trains: [] }, fare: { ok: false, map: {}, source: null } }; });
-      return Promise.all([roadP, railP]).then(function (arr) {
+
+      /* Bus desk endpoint + the first/last-mile road legs, all in flight at once */
+      setStatus('Checking trains, buses, flights and the first and last mile\u2026');
+      var busP = busLookup(search.from.bus || search.from.label, search.to.bus || search.to.label, dateISO)
+        .catch(function () { return { ok: false, error: 'network' }; });
+      function hubPoint(p, kind) {
+        if (!p) return null;
+        var lat = p[kind + 'Lat'], lon = p[kind + 'Lon'];
+        if (typeof lat !== 'number' || typeof lon !== 'number') return null;
+        return { lat: lat, lon: lon, label: p[kind + 'Label'] || p.label };
+      }
+      var legsP = Promise.all([
+        legRoad(search.from, hubPoint(search.from, 'rail')),
+        legRoad(hubPoint(search.to, 'rail'), search.to),
+        legRoad(search.from, hubPoint(search.from, 'bus')),
+        legRoad(hubPoint(search.to, 'bus'), search.to),
+        legRoad(search.from, hubPoint(search.from, 'air')),
+        legRoad(hubPoint(search.to, 'air'), search.to)
+      ]).then(function (r) {
+        return { fromRail: r[0], toRail: r[1], fromBus: r[2], toBus: r[3], fromAir: r[4], toAir: r[5] };
+      }).catch(function () { return {}; });
+
+      return Promise.all([roadP, railP, busP, legsP]).then(function (arr) {
         if (token !== state.searchToken) return;
         var roadRes = arr[0], railRes = arr[1].rail, fareRes = arr[1].fare;
+        state.busData = arr[2];
+        state.legs = arr[3] || {};
         var roadOk = !!(roadRes && roadRes.ok);
         var railOk = !!(railRes && railRes.ok);
-        if (!roadOk && !railOk) {
+        var busOk = !!(state.busData && state.busData.ok);
+        if (!roadOk && !railOk && !busOk) {
           setBusy(false);
           setStatus('');
-          showError('We could not reach the train and road data right now. Check your connection and try again.');
+          showError('We could not reach the train, bus and road data right now. Check your connection and try again.');
           return;
         }
         state.roadData = roadOk ? roadRes : null;
@@ -2039,7 +2554,7 @@
           if (first) renderPlan(first);
         }
         setBusy(false);
-        setStatus(state.candidates.length ? 'Found ' + state.candidates.length + ' ranked options across train and road.' : 'No direct train or road option was found for this pair.');
+        setStatus(statusLine());
         if (resTitle && resTitle.focus) {
           try { resTitle.focus({ preventScroll: false }); } catch (e) { resTitle.focus(); }
         }

@@ -1835,3 +1835,4 @@ Shipped instead: an IATA designator tile (6E / AI / IX / QP / SG / UK / 9I / I5)
 Live: travel-flights.v14.css (14,088 B) + travel-flights.v10.js (23,998 B), R2 sha256 parity, page-20 refs swapped; nothing else touched.
 Verified live (BBI->BOM 23 Dec): 9 rows, 10 tiles (the 12:25 PM codeshare carries IX + AI), 26x18 tile, 0 overflow at 1440/375/320, dark parity, tile contrast 9.52:1 light / 10.33:1 dark; screenshots .ai/qa/flight-marks-*.png. Self-check gained two assertions (one tile per carrier, none for an unknown carrier).
 Rollback: page-20 refs -> travel-flights.v13.css + v9.js.
+## 2026-12-22 - find-routes orchestrator: claiming wp/find-routes.js -> live find-routes.v20.js, wp/find-routes.css -> live find-routes.v15.css, page-20 find-routes refs only. No shared desk file (travel-bus.*, travel-rail.js, travel-flights.*, snippet #29) touched.
