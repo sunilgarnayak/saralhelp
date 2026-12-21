@@ -35,11 +35,11 @@
     } else if (st === 'tatkalconfirmed') {
       r = { deduction: f, ruleLine: 'No refund on a confirmed Tatkal ticket.' };
     } else if (st === 'rac' || st === 'waitlisted' || st === 'tatkalwaitlisted') {
-      if (hrsN > 0.5) {
+      if (hrsN >= 0.5) {
         var gst = (cls === '1A' || cls === '2A' || cls === '3A' || cls === '3E' || cls === 'CC');
-        r = { deduction: 60, ruleLine: '₹60 clerkage per passenger' + (gst ? ' (+GST applies on AC classes)' : '') + ' — RAC/waitlisted cancellations more than 30 minutes before departure.' };
+        r = { deduction: 60, ruleLine: '₹60 clerkage per passenger' + (gst ? ' (+GST applies on AC classes)' : '') + ' — RAC/waitlisted cancellations up to 30 minutes before scheduled departure.' };
       } else {
-        r = { deduction: f, ruleLine: 'No refund — RAC/waitlisted tickets cancelled within 30 minutes of departure.' };
+        r = { deduction: f, ruleLine: 'No refund — RAC/waitlisted tickets cancelled less than 30 minutes before departure.' };
       }
     } else {
       return { error: 'Pick a ticket status from the list.' };
