@@ -251,7 +251,7 @@
     var m = /^(\d+)\.(\d+)$/.exec(String(d || ''));
     return m ? m[1] + 'h ' + m[2] + 'm' : String(d || '');
   }
-  function resultsOf(tool) { return root.querySelector('#trvPan' + (tool === 'between' ? 'Bet' : 'Live') + ' [data-trv-results]'); }
+  function resultsOf(tool) { return root.querySelector('#trvPan' + (tool === 'between' ? 'Bet' : tool === 'live' ? 'Live' : 'Pnr') + ' [data-trv-results]'); }
   function showHint(form, msg) {
     var hint = form.querySelector('[data-trv-hint]');
     if (hint) { hint.hidden = false; hint.classList.add('is-err'); hint.textContent = msg; }
@@ -505,6 +505,13 @@
     t4.appendChild(el('span', 'trvg-bento-sub', nextStop ? 'To ' + nextStop.name : '\u2014'));
     bento.appendChild(t4);
     tel.appendChild(bento);
+    /* coach position: vertical rake on the right side of the telemetry card (owner request) */
+    var rakeStripLive = rakeStrip(d.rake, []);
+    if (rakeStripLive) {
+      tel.classList.add('trvg-telemetry--with-rake');
+      rakeStripLive.setAttribute('aria-label', 'Coach position, engine first');
+      tel.appendChild(rakeStripLive);
+    }
     stack.appendChild(tel);
 
     /* --- timeline card --- */
@@ -684,6 +691,89 @@
     });
   }
 
+  /* ======================================================================
+     PNR STATUS — in-page glass card + coach position (owner's design)
+     ====================================================================== */
+  function rakeStrip(rake, highlight) {
+    if (!rake || !rake.length) return null;
+    var box = el('div', 'trvg-rake');
+    rake.forEach(function (c) {
+      var name = String(c.n || '').toUpperCase();
+      var chip = el('span', 'trvg-rake-coach trvg-rake-' + String(c.c || '').toLowerCase(), c.n);
+      if (highlight) {
+        highlight.forEach(function (h) {
+          var hn = String(h).toUpperCase().replace(/[^A-Z0-9]/g, '');
+          if (hn && hn === name.replace(/[^A-Z0-9]/g, '')) chip.classList.add('is-you');
+        });
+      }
+      box.appendChild(chip);
+    });
+    return box;
+  }
+
+  function renderPnr(res, d) {
+    res.innerHTML = '';
+    var stack = el('div', 'trvg-liveview');
+
+    var card = el('article', 'trvg-glass-card trvg-reveal trvg-telemetry trvg-pnr');
+    var hd = el('div', 'trvg-tel-header');
+    var gid = el('div', 'trvg-train-id');
+    gid.appendChild(el('span', 'trvg-num-pill', d.train && d.train.no ? d.train.no : 'PNR'));
+    gid.appendChild(el('h3', 'trvg-train-heading', (d.train && d.train.name) || 'PNR ' + d.pnr));
+    var jline = [d.journey && d.journey.from ? d.journey.from.name || d.journey.from.code : '', d.journey && d.journey.to ? d.journey.to.name || d.journey.to.code : ''].filter(Boolean).join(' \u2192 ');
+    if (jline) gid.appendChild(el('span', 'trvg-route-pill', jline));
+    hd.appendChild(gid);
+    var meta = [d.journey && d.journey.date ? datePnrFmt(d.journey.date) : '', d.class, d.quota ? d.quota + ' quota' : ''].filter(Boolean).join(' \u00b7 ');
+    if (meta) hd.appendChild(el('span', 'trv-res-note', meta));
+    card.appendChild(hd);
+
+    var banner = el('div', 'trvg-status-banner');
+    var chart = String(d.chart || '');
+    if (chart) {
+      var chartDone = /CHART.*PREPARED|CHARTING DONE/i.test(chart) && !/NOT/i.test(chart);
+      var pill = el('span', 'trvg-status-pill ' + (chartDone ? 'trvg-status-pill--success' : 'trvg-status-pill--info'), 'Chart: ' + chart);
+      banner.appendChild(pill);
+    }
+    card.appendChild(banner);
+
+    var table = el('div', 'trvg-pnr-table');
+    d.passengers.forEach(function (p) {
+      var row = el('div', 'trvg-pnr-row');
+      row.appendChild(el('span', 'trvg-pnr-no', 'P' + p.no));
+      var bs = String(p.current || p.booking || '').toUpperCase();
+      var cnf = bs.indexOf('CNF') === 0 || bs.indexOf('CAN') === 0;
+      var rac = bs.indexOf('RAC') === 0;
+      row.appendChild(el('span', 'trvg-pnr-status ' + (cnf ? 'trvg-pnr-ok' : rac ? 'trvg-pnr-rac' : 'trvg-pnr-wl'), p.current || p.booking || '\u2014'));
+      if (p.coach) row.appendChild(el('span', 'trvg-pnr-coach trvg-tabular', p.coach + ' / ' + (p.berth || '\u2014')));
+      table.appendChild(row);
+    });
+    card.appendChild(table);
+    if (d.updated) card.appendChild(el('span', 'trv-res-note', 'Checked ' + d.updated + ' \u00b7 ' + d.source));
+    stack.appendChild(card);
+
+    /* coach position below the result, passenger coaches highlighted */
+    var you = [];
+    d.passengers.forEach(function (p) { if (p.coach) you.push(p.coach); });
+    var strip = rakeStrip(d.rake, you);
+    if (strip) {
+      var rakeCard = el('article', 'trvg-glass-card trvg-reveal trvg-tl-card');
+      var rb = el('div', 'trvg-tl-title-group');
+      rb.appendChild(el('h3', 'trvg-tl-title', 'Coach position'));
+      rb.appendChild(el('span', 'trvg-tl-sub', 'From the engine \u00b7 highlighted = your coach'));
+      rakeCard.appendChild(rb);
+      rakeCard.appendChild(strip);
+      stack.appendChild(rakeCard);
+    }
+    res.appendChild(stack);
+    res.hidden = false;
+  }
+  function datePnrFmt(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s));
+    if (!m) return String(s || '');
+    var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return parseInt(m[3], 10) + ' ' + months[parseInt(m[2], 10) - 1] + ' ' + m[1];
+  }
+
   /* switch to the Live tab and track a train number (Track Live + quick chips) */
   function trackLive(n) {
     var liveTab = document.getElementById('trvTabLive');
@@ -774,7 +864,36 @@
       } else if (tool === 'pnr') {
         var p = document.getElementById('trvPnr').value.replace(/\D/g, '');
         if (p.length !== 10) return fail(document.getElementById('trvPnr'), 'A PNR has exactly 10 digits \u2014 check your ticket and try again.');
-        openResults('https://erail.in/pnr-status/' + p + '/', 'erail.in');
+        var resP = resultsOf('pnr');
+        var skelP = root.querySelector('#trvPanPnr [data-trv-skel]');
+        var startedP = Date.now();
+        resP.hidden = true;
+        resP.innerHTML = '<div class="trv-ac-status">Checking the PNR with Indian Railways\u2026</div>';
+        resP.hidden = false;
+        announce('Checking PNR ' + p + '.');
+        fetch(API_BASE + '/pnr?pnr=' + encodeURIComponent(p))
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            var waitP = Math.max(0, 320 - (Date.now() - startedP));
+            setTimeout(function () {
+              if (skelP) skelP.hidden = true;
+              if (d && d.ok && d.passengers) {
+                renderPnr(resP, d);
+                announce('PNR status loaded.');
+              } else {
+                var msg = d && d.error ? d.error : '';
+                showHint(form, (msg ? msg + ' \u2014 ' : 'The source did not answer \u2014 ') + 'opened erail.in in a popup instead.');
+                openResults('https://erail.in/pnr-status/' + p + '/', 'erail.in');
+                resP.hidden = true;
+              }
+            }, reduce() ? 0 : waitP);
+          })
+          .catch(function () {
+            if (skelP) skelP.hidden = true;
+            showHint(form, 'The data source did not answer \u2014 opened erail.in in a popup instead.');
+            resP.hidden = true;
+            openResults('https://erail.in/pnr-status/' + p + '/', 'erail.in');
+          });
       }
     });
   });

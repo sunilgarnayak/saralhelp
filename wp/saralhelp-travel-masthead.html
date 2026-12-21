@@ -10,7 +10,7 @@
      services dock; travel-tools.v1.js + travel-masthead.v24.css trvt- block; rules text per
      docs/superpowers/specs/2026-12-21-rail-tools-design.md, checked 2026-12-21). -->
 <link rel="stylesheet" href="https://saralhelp.com/media/site/news-masthead.v12.css">
-<link rel="stylesheet" href="https://saralhelp.com/media/site/travel-masthead.v23.css">
+<link rel="stylesheet" href="https://saralhelp.com/media/site/travel-masthead.v25.css">
 <link rel="stylesheet" href="https://saralhelp.com/media/site/travel-helpline.v1.css">
 <script src="https://saralhelp.com/media/site/travel-masthead.v2.js" defer></script>
 <script src="https://saralhelp.com/media/site/travel-helpline.v1.js" defer></script>
@@ -318,7 +318,8 @@
             <button type="submit" class="trvg-btn-primary">Check PNR<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"></path></svg></button>
             <p class="trv-hint" hidden data-trv-hint></p>
           </form>
-          <p class="trv-hint">PNR results open in a popup window on erail.in — Indian Railways enquiry data.</p>
+          <div class="trv-results" data-trv-results hidden></div>
+          <p class="trv-hint">PNR is checked with Indian Railways through the same-origin proxy — results appear here; a popup fallback opens if the source is unreachable.</p>
         </div>
         <p class="trv-sr" role="status" aria-live="polite" data-trv-sr></p>
       </div>

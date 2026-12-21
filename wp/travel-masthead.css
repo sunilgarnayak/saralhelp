@@ -289,6 +289,46 @@ html[data-theme="dark"] .trvg-seat-chip { color: #7BE0AE; background: rgba(52, 1
 .trvg-seat-chip.trvg-seat-full { color: #A1262C; background: rgba(161, 38, 44, .12); border-color: rgba(161, 38, 44, .35); }
 html[data-theme="dark"] .trvg-seat-chip.trvg-seat-full { color: #FF8A8A; background: rgba(161, 38, 44, .2); border-color: rgba(255, 138, 138, .3); }
 
+/* ===== v26: coach position strip + in-page PNR card (overrides the flex telemetry base below) ===== */
+/* Live status: the rake sits on the right side of the telemetry card (engine first, wraps to 2 columns). */
+.trvg-telemetry.trvg-telemetry--with-rake { display: grid; grid-template-columns: minmax(0, 1fr) minmax(64px, 150px); align-items: start; }
+.trvg-telemetry--with-rake > * { grid-column: 1; min-width: 0; }
+.trvg-telemetry--with-rake > .trvg-rake { grid-column: 2; grid-row: 1 / span 4; align-self: stretch; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(12, min-content); grid-auto-flow: column; gap: 3px; align-content: start; overflow-y: auto; max-height: 460px; padding-left: 10px; border-left: 1px solid var(--trvc-line, rgba(10, 31, 51, .14)); }
+@media (max-width: 760px) {
+  .trvg-telemetry.trvg-telemetry--with-rake { grid-template-columns: minmax(0, 1fr); }
+  .trvg-telemetry--with-rake > .trvg-rake { grid-column: 1; grid-row: auto; display: flex; flex-wrap: wrap; max-height: none; overflow: visible; padding-left: 0; border-left: 0; border-top: 1px solid var(--trvc-line, rgba(10, 31, 51, .14)); padding-top: 10px; margin-top: 10px; }
+}
+.trvg-rake-coach {
+  font: 600 10.5px/1 'Segoe UI', system-ui, sans-serif; letter-spacing: .02em; text-align: center;
+  padding: 4px 5px; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  color: var(--trvc-ink, #14212e); background: rgba(240, 246, 251, .6); border: 1px solid var(--trvc-line, rgba(10, 31, 51, .14));
+}
+html[data-theme="dark"] .trvg-rake-coach { color: #D7E2EA; background: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .14); }
+.trvg-rake-engine { color: #fff; background: #0B0F14; border-color: #0B0F14; }
+html[data-theme="dark"] .trvg-rake-engine { background: #F2F6FA; color: #0B0F14; border-color: #F2F6FA; }
+.trvg-rake-coach.is-you {
+  color: #fff; background: var(--trvc-ac-bg, linear-gradient(180deg, #22706F 0%, #1F5F63 100%)); border-color: transparent;
+  box-shadow: 0 0 0 2px rgba(31, 95, 99, .25); font-weight: 700;
+}
+/* PNR card: passenger rows */
+.trvg-pnr-table { display: flex; flex-direction: column; gap: 6px; margin: 14px 0 4px; }
+.trvg-pnr-row {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px;
+  background: var(--trvc-sheet, rgba(240, 246, 251, .55)); border: 1px solid var(--trvc-line, rgba(10, 31, 51, .14));
+}
+html[data-theme="dark"] .trvg-pnr-row { background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .12); }
+.trvg-pnr-no { font: 700 12px/1 'Segoe UI', system-ui, sans-serif; color: var(--trvc-muted, #5b6670); min-width: 24px; }
+html[data-theme="dark"] .trvg-pnr-no { color: #93A1AD; }
+.trvg-pnr-status { font: 600 13px/1 'Segoe UI', system-ui, sans-serif; }
+.trvg-pnr-ok { color: #0B6E4F; } .trvg-pnr-rac { color: #A16207; } .trvg-pnr-wl { color: #A1262C; }
+html[data-theme="dark"] .trvg-pnr-ok { color: #7BE0AE; }
+html[data-theme="dark"] .trvg-pnr-rac { color: #FBBF24; }
+html[data-theme="dark"] .trvg-pnr-wl { color: #FF8A8A; }
+.trvg-pnr-coach { margin-left: auto; font: 600 12.5px/1 'Segoe UI', system-ui, sans-serif; color: var(--trvc-ink, #14212e); }
+html[data-theme="dark"] .trvg-pnr-coach { color: #D7E2EA; }
+/* PNR coach strip card follows the result card */
+.trvg-pnr .trvg-rake { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 14px; }
+
 /* ===== v14: live hero card + train marker + flight-style ledger (premium pass) ===== */
 .trv-console { --trvc-pulse: rgba(31, 95, 99, .35); }
 html[data-theme="dark"] .trv-console { --trvc-pulse: rgba(127, 184, 187, .3); }
