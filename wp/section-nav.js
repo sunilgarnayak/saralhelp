@@ -26,7 +26,9 @@
    mounts where .sh-masthead exists.
    v23: Flight chip now anchors the real flight desk (#flight) instead of #train.
    v24: Bus chip anchors the real bus desk (#bus) instead of #train.
-   v25: Find Routes chip anchors the real route planner (#find-routes) instead of #train. */
+   v25: Find Routes chip anchors the real route planner (#find-routes) instead of #train.
+   v26: travel chips follow the desk in view (Train above, Flight at the flight desk, Bus
+        at the bus desk) instead of staying on whichever chip was first. */
 (function () {
   var C = function (t, h) { return { t: t, h: h }; };
   var TOP = C('Top Stories', '/category/top-stories/');
@@ -156,6 +158,33 @@
     track.style.webkitMaskImage = g;
   }
 
+  /* Anchor chips (travel): the pill follows the desk actually in view. Measured against a
+     reading line, not the very top of the section: scroll-margin-top is captured when a
+     jump starts and the header shrinks afterwards, so the section lands a little below it. */
+  var SPY = [['#train', 'train'], ['#train', 'rail-tools'], ['#flight', 'flight'], ['#bus', 'bus'], ['#find-routes', 'find-routes']];
+
+  function setActive(chip) {
+    if (!chip || chip.classList.contains('is-active')) return;
+    track.querySelectorAll('.sh-cat.is-active').forEach(function (el) { el.classList.remove('is-active'); el.removeAttribute('aria-current'); });
+    chip.classList.add('is-active');
+    chip.setAttribute('aria-current', 'true');
+  }
+
+  function spyTick() {
+    if (cfg.regions) return;
+    var base = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sh-cat-offset')) || 96;
+    var line = base + Math.min(180, innerHeight * 0.25);
+    var best = null, bestTop = -Infinity, i, el, top;
+    /* the section nearest above the reading line wins; DOM order does not matter */
+    for (i = 0; i < SPY.length; i++) {
+      el = document.getElementById(SPY[i][1]);
+      if (!el) continue;
+      top = el.getBoundingClientRect().top;
+      if (top <= line && top > bestTop) { best = SPY[i][0]; bestTop = top; }
+    }
+    setActive(track.querySelector('.sh-cat[href="' + (best || '#train') + '"]'));
+  }
+
   function render() {
     track.querySelectorAll('.sh-cat').forEach(function (el) { el.remove(); });
     (cfg.regions ? cfg.regions[current] : cfg.items).forEach(function (a) {
@@ -218,7 +247,7 @@
   var raf = 0;
   addEventListener('scroll', function () {
     if (raf) return;
-    raf = requestAnimationFrame(function () { raf = 0; measureHeader(); });
+    raf = requestAnimationFrame(function () { raf = 0; measureHeader(); spyTick(); });
   }, { passive: true });
 
   track.addEventListener('scroll', function () { edgeFade(); });
@@ -230,4 +259,7 @@
   document.documentElement.classList.add('sh-catnav-on');
   render();
   measureHeader();
+  spyTick();
+  addEventListener('hashchange', spyTick);
+  addEventListener('load', spyTick);
 })();

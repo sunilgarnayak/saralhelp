@@ -1,8 +1,8 @@
-<link rel="stylesheet" href="https://saralhelp.com/media/site/travel-bus.v1.css">
-<script src="https://saralhelp.com/media/site/travel-bus.v1.js" defer></script>
+﻿<link rel="stylesheet" href="https://saralhelp.com/media/site/travel-bus.v1.css">
+<script src="https://saralhelp.com/media/site/travel-bus.v4.js" defer></script>
 <section id="bus" class="trv-stub shb" tabindex="-1" aria-labelledby="bus-h">
   <h2 id="bus-h">Bus</h2>
-  <p class="shb-lede">Live intercity bus departures and the arithmetic around them — fares come from AbhiBus when you search, and every calculator runs in your browser.</p>
+  <p class="shb-lede">Live intercity bus departures and the arithmetic around them â€” fares come from AbhiBus when you search, and every calculator runs in your browser.</p>
   <div class="shb-console" data-shb>
     <div class="shb-tabs" role="tablist" aria-label="Bus tools">
       <button type="button" class="shb-tab is-on" id="shbTabFind" role="tab" aria-selected="true" aria-controls="shbPanFind" tabindex="0"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12.5h15M4 12.5V8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4.5M5.5 15.5v-1.5M14.5 15.5v-1.5"></path><circle cx="6.5" cy="10" r=".7"></circle><circle cx="13.5" cy="10" r=".7"></circle></svg><span>Find buses</span></button>
@@ -73,7 +73,7 @@
           <input id="shbRefTime" type="time" autocomplete="off">
         </div>
         <div class="shb-field">
-          <label for="shbRefFare">Fare paid (₹)</label>
+          <label for="shbRefFare">Fare paid (â‚¹)</label>
           <input id="shbRefFare" type="number" min="0" step="1" inputmode="numeric" placeholder="e.g. 900" autocomplete="off">
         </div>
         <div class="shb-field">
@@ -145,7 +145,7 @@
         <div class="shb-deck" data-shb-deck role="group" aria-label="Seats"></div>
       </div>
       <p class="shb-seat-read" data-shb-seat-read>Pick a seat to see where it sits in a typical coach.</p>
-      <p class="shb-notice">Layouts are the common Indian patterns — your operator's coach may differ. The seat map on your booking screen is the authority.</p>
+      <p class="shb-notice">Layouts are the common Indian patterns â€” your operator's coach may differ. The seat map on your booking screen is the authority.</p>
     </div>
 
     <div class="shb-pan" id="shbPanSun" role="tabpanel" aria-labelledby="shbTabSun" tabindex="0" hidden>
@@ -178,7 +178,7 @@
     <div class="shb-pan" id="shbPanCost" role="tabpanel" aria-labelledby="shbTabCost" tabindex="0" hidden>
       <form class="shb-form" data-shb-cost novalidate>
         <div class="shb-field">
-          <label for="shbCostFare">Fare per seat (₹)</label>
+          <label for="shbCostFare">Fare per seat (â‚¹)</label>
           <input id="shbCostFare" type="number" min="0" step="1" inputmode="numeric" placeholder="e.g. 1200" autocomplete="off">
         </div>
         <div class="shb-field">
@@ -193,7 +193,7 @@
           </select>
         </div>
         <div class="shb-field">
-          <label for="shbCostFee">Booking fee (₹)</label>
+          <label for="shbCostFee">Booking fee (â‚¹)</label>
           <input id="shbCostFee" type="number" min="0" step="1" inputmode="numeric" placeholder="0" autocomplete="off">
         </div>
         <div class="shb-field">
@@ -212,17 +212,17 @@
     </div>
 
     <div class="shb-pan" id="shbPanCoach" role="tabpanel" aria-labelledby="shbTabCoach" tabindex="0" hidden>
-      <p class="shb-notice">What the words on a bus ticket actually mean. Descriptions are generic to Indian operators — a specific coach may differ.</p>
+      <p class="shb-notice">What the words on a bus ticket actually mean. Descriptions are generic to Indian operators â€” a specific coach may differ.</p>
       <dl class="shb-terms">
         <div><dt>AC / Non-AC</dt><dd>Air-conditioned coaches charge more and close the windows; non-AC coaches run open windows or fans. A "Deluxe AC" tag on a government bus is an AC coach with a higher fare class.</dd></div>
-        <div><dt>Sleeper</dt><dd>Berths you lie on, usually for overnight runs. They come in two decks — lower near the floor, upper reached by a ladder. A "semi-sleeper" is a reclining seat, not a berth.</dd></div>
+        <div><dt>Sleeper</dt><dd>Berths you lie on, usually for overnight runs. They come in two decks â€” lower near the floor, upper reached by a ladder. A "semi-sleeper" is a reclining seat, not a berth.</dd></div>
         <div><dt>Seater / Pushback</dt><dd>Individual seats with a recline. Pushback means the backrest angles further than an ordinary seat. Seaters usually run by day, sleepers by night.</dd></div>
         <div><dt>2+2, 2+1, 1+1</dt><dd>Seats per row either side of the aisle. 2+2 gives two seats each side; 2+1 has a pair on one side and a single on the other; 1+1 means single seats or berths both sides, so nobody sits next to you.</dd></div>
         <div><dt>Upper vs lower berth</dt><dd>Lower berths are easier to reach and let you sit upright; upper berths are quieter but need a climb and have less headroom. Window light reaches the upper deck first.</dd></div>
         <div><dt>Multi-axle</dt><dd>A coach with more than two axles, which usually rides steadier on long highway runs and turns with less sway than a two-axle bus.</dd></div>
         <div><dt>Volvo, Bharat Benz, Scania</dt><dd>Chassis and engine makers. The badge tells you which builder the coach uses, not how comfortable the seats or how new the bus is.</dd></div>
-        <div><dt>Electric</dt><dd>Battery coaches, common on 200–350 km highway routes. Quieter and smoother, but they charge at fixed stops, so scheduled halts can run longer.</dd></div>
-        <div><dt>Boarding vs dropping point</dt><dd>Boarding points are where you get on — often a roadside stop, not a bus stand. Dropping points decide where you get off; the last one is usually the city's main stand.</dd></div>
+        <div><dt>Electric</dt><dd>Battery coaches, common on 200â€“350 km highway routes. Quieter and smoother, but they charge at fixed stops, so scheduled halts can run longer.</dd></div>
+        <div><dt>Boarding vs dropping point</dt><dd>Boarding points are where you get on â€” often a roadside stop, not a bus stand. Dropping points decide where you get off; the last one is usually the city's main stand.</dd></div>
         <div><dt>Live tracking</dt><dd>The operator shares the bus's GPS position with the booking platform. Useful when a boarding point is a highway shoulder and the bus is running late.</dd></div>
       </dl>
     </div>
@@ -230,7 +230,7 @@
 
   <div class="shb-dock">
     <h3>Official booking desks</h3>
-    <p>State road transport corporations sell their own tickets — usually the cheapest fare for the same road, without a platform fee.</p>
+    <p>State road transport corporations sell their own tickets â€” usually the cheapest fare for the same road, without a platform fee.</p>
     <ul class="shb-dock-links">
       <li><a href="https://msrtc.maharashtra.gov.in/" target="_blank" rel="noopener">MSRTC<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"></path></svg></a></li>
       <li><a href="https://www.ksrtc.in/" target="_blank" rel="noopener">KSRTC Karnataka<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"></path></svg></a></li>
@@ -248,7 +248,7 @@
       <li><a href="https://wbtconline.in/home" target="_blank" rel="noopener">WBTC<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"></path></svg></a></li>
     </ul>
     <h3>On the road</h3>
-    <p>Highway trouble — breakdown, accident, ambulance, crane — is NHAI's 1033 line, free and staffed round the clock.</p>
+    <p>Highway trouble â€” breakdown, accident, ambulance, crane â€” is NHAI's 1033 line, free and staffed round the clock.</p>
     <ul class="shb-dock-links">
       <li><a href="tel:1033">NHAI highway helpline 1033<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"></path></svg></a></li>
       <li><a href="tel:112">Emergency 112<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"></path></svg></a></li>
