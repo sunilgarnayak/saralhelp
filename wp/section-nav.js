@@ -23,7 +23,8 @@
    v22: the menu now mounts on every frontend page, not only the six pillar pages: theme
    pages without .sh-masthead get the nav inserted before main; /category/<slug>/ archives
    mark that category active; other pages default Top Stories active. news-feed still only
-   mounts where .sh-masthead exists. */
+   mounts where .sh-masthead exists.
+   v23: Flight chip now anchors the real flight desk (#flight) instead of #train. */
 (function () {
   var C = function (t, h) { return { t: t, h: h }; };
   var TOP = C('Top Stories', '/category/top-stories/');
@@ -52,7 +53,7 @@
     '/local/': { regions: NEWS_REGIONS },
     '/schemes/': { regions: NEWS_REGIONS },
     '/education/': { regions: NEWS_REGIONS },
-    '/travel/': { items: [C('Train', '#train'), C('Flight', '#train'), C('Bus', '#train'),
+    '/travel/': { items: [C('Train', '#train'), C('Flight', '#flight'), C('Bus', '#train'),
       C('Find Routes', '#train'), C('Destinations', '#train')] }
   };
 
