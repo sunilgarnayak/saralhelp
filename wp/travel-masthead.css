@@ -1274,3 +1274,35 @@ html[data-theme="dark"] .trvg-notice svg { color: #93A1AD; }
   .trvg-form[data-tool="live"] .trvg-input-wrap, .trvg-form[data-theme="dark"] .trvg-form[data-tool="live"] .trvg-input-wrap,
   .trvg-form[data-tool="pnr"] .trvg-input-wrap, .trvg-form[data-theme="dark"] .trvg-form[data-tool="pnr"] .trvg-input-wrap { flex: 1 1 100%; }
 }
+
+/* ===== v39: mobile-first console pass (owner review) ===== */
+/* breathing room between the search beam and the quick chips (all sizes) */
+.trvg-chip-bar { margin-top: 18px; }
+.trvg-form[data-tool] { margin-bottom: 4px; }
+/* mobile: centred controls, comfortable touch, richer cards */
+@media (max-width: 760px) {
+  .trv-console { padding: 16px 14px; }
+  .trvg-beam-in { height: 54px; }
+  /* centred controls: date field, results head, tab toolbar */
+  .trvg-input-wrap--date { margin-inline: auto; }
+  .trv-res-head { justify-content: center; text-align: center; flex-direction: column; gap: 2px; }
+  .trvg-tl-toolbar { justify-content: center; }
+  .trvg-tl-title-group { align-items: center; text-align: center; }
+  .trvg-rakebar-head { justify-content: center; text-align: center; }
+  .trvg-rakebar-head .trvg-tl-title-group { align-items: center; }
+  /* between cards: cleaner stack, full-width quiet action (44px touch) */
+  .trvg-between-card { padding: 16px; gap: 12px; }
+  .trvg-between-act { width: 100%; margin-left: 0; }
+  .trvg-track-live { width: 100%; height: 44px; justify-content: center; font-size: 13px; }
+  .trvg-between-times { width: 100%; max-width: 260px; margin-inline: auto; }
+  .trvg-between-left { align-items: center; text-align: center; width: 100%; }
+  .trvg-between-line { justify-content: center; }
+  /* chips: comfortable touch */
+  .trvg-chip { min-height: 36px; padding: 8px 12px; }
+  .trvg-seat-chip { min-height: 30px; }
+  /* section rhythm between the console and the passenger tools below */
+  .trv-stub { margin-top: 28px; }
+  /* rail-tools console header row centred */
+  .trvt-console .trv-head, .trvt-console [class*="trvt-head"] { justify-content: center; text-align: center; }
+  .trvt-note { text-align: center; }
+}

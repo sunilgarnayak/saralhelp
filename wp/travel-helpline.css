@@ -634,10 +634,11 @@
         display: flex;
         overflow-x: auto;
         scroll-snap-type: x mandatory;
+        scroll-padding-inline: 16px;
         -webkit-overflow-scrolling: touch;
         scrollbar-width: none;
         gap: 12px;
-        padding: 4px 2px 8px;
+        padding: 6px 16px 12px;
       }
 
       .rail-masthead-widget .rmw-grid::-webkit-scrollbar {
@@ -645,9 +646,10 @@
       }
 
       .rail-masthead-widget .rmw-card {
-        flex: 0 0 88%;
-        max-width: 440px;
+        flex: 0 0 min(320px, calc(100vw - 72px));
         scroll-snap-align: center;
+        scroll-snap-stop: always;
+        border-radius: 22px;
       }
 
       .rail-masthead-widget .rmw-dots {
