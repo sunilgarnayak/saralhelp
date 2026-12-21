@@ -2,12 +2,20 @@
 <link rel="stylesheet" href="https://saralhelp.com/media/site/travel-desk-row.v5.css">
 <script src="https://saralhelp.com/media/site/travel-bus.v7.js" defer></script>
 <script src="https://saralhelp.com/media/site/travel-tabs.v5.js" defer></script>
-<section id="bus" class="trv-stub shb" tabindex="-1" aria-labelledby="bus-h">
-  <h2 id="bus-h">Bus</h2>
-  <p class="shb-lede">Live intercity bus departures and the arithmetic around them — fares come from AbhiBus when you search, and every calculator runs in your browser.</p>
+<section id="bus" class="trv-stub shb" tabindex="-1" aria-label="Bus tools">
   <div class="shb-console" data-shb>
-    <div class="shb-find-pan" id="shbPanFind">
-            <form class="trvg-form shb-row" data-shb-find novalidate>
+    <div class="shb-tabs" role="tablist" aria-label="Bus tools">
+      <button type="button" class="shb-tab is-on" id="shbTabFind" role="tab" aria-selected="true" aria-controls="shbPanFind" tabindex="0"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12.5h15M4 12.5V8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4.5M5.5 15.5v-1.5M14.5 15.5v-1.5"></path><circle cx="6.5" cy="10" r=".7"></circle><circle cx="13.5" cy="10" r=".7"></circle></svg><span>Between cities</span></button>
+      <button type="button" class="shb-tab" id="shbTabRefund" role="tab" aria-selected="false" aria-controls="shbPanRefund" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6M16.5 3.5V7H13"></path></svg><span>Refund</span></button>
+      <button type="button" class="shb-tab" id="shbTabBoard" role="tab" aria-selected="false" aria-controls="shbPanBoard" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7"></circle><path d="M10 6v4.2l2.8 1.8"></path></svg><span>Boarding</span></button>
+      <button type="button" class="shb-tab" id="shbTabSeat" role="tab" aria-selected="false" aria-controls="shbPanSeat" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="6" height="5" rx="1.5"></rect><rect x="11" y="3.5" width="6" height="5" rx="1.5"></rect><rect x="3" y="11.5" width="6" height="5" rx="1.5"></rect><rect x="11" y="11.5" width="6" height="5" rx="1.5"></rect></svg><span>Seat map</span></button>
+      <button type="button" class="shb-tab" id="shbTabSun" role="tab" aria-selected="false" aria-controls="shbPanSun" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="3.4"></circle><path d="M10 2.6v2M10 15.4v2M2.6 10h2M15.4 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4"></path></svg><span>Sun side</span></button>
+      <button type="button" class="shb-tab" id="shbTabCost" role="tab" aria-selected="false" aria-controls="shbPanCost" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2.5h10v15l-2.5-1.6-2.5 1.6-2.5-1.6L5 17.5z"></path><path d="M7.5 6.5h5M7.5 10h5"></path></svg><span>Trip cost</span></button>
+      <button type="button" class="shb-tab" id="shbTabCoach" role="tab" aria-selected="false" aria-controls="shbPanCoach" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 4.5h9l4 4v7h-13z"></path><path d="M12.5 4.5v4h4"></path></svg><span>Coach terms</span></button>
+      <span class="shb-pill" aria-hidden="true"></span>
+    </div>
+    <div class="shb-pan is-on" id="shbPanFind" role="tabpanel" aria-labelledby="shbTabFind" tabindex="0">
+            <form class="trvg-form" data-shb-find novalidate>
         <div class="trvg-input-wrap trvg-ac-field">
           <div class="trvg-beam-in">
             <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17s5.5-4.8 5.5-9.2a5.5 5.5 0 1 0-11 0C4.5 12.2 10 17 10 17Z"></path><circle cx="10" cy="7.8" r="2"></circle></svg>
@@ -53,37 +61,24 @@
 
       <div class="shb-stage" data-shb-find-stage>
         <div class="shb-ledger" data-shb-ledger hidden>
-          <div class="shb-key">
-            <p class="shb-key-route" data-shb-route></p>
-            <p class="shb-key-meta" data-shb-meta></p>
-            <p class="shb-also" data-shb-also hidden></p>
+          <div class="shb-sum">
+            <div class="shb-sum-id">
+              <p class="shb-sum-route" data-shb-route></p>
+              <p class="shb-sum-meta" data-shb-meta></p>
+            </div>
+            <p class="shb-sum-price" data-shb-from hidden><small>from</small><b data-shb-fromval></b><small>per seat</small></p>
           </div>
           <div class="shb-chips" data-shb-chips role="group" aria-label="Narrow these results"></div>
           <ol class="shb-rows" data-shb-rows></ol>
           <button type="button" class="shb-go shb-go--ghost shb-more" data-shb-more hidden>Show more buses</button>
+          <p class="shb-corp" data-shb-also hidden></p>
         </div>
         <p class="shb-notice" data-shb-notice hidden></p>
         <p class="trv-sr" data-shb-sr role="status" aria-live="polite"></p>
       </div>
     </div>
 
-    <div class="shb-tools-deck" data-shb-tools aria-labelledby="shbToolsH">
-      <div class="shb-deck-head">
-        <h3 id="shbToolsH">Bus tools</h3>
-        <p>Six small answers worked out on this page: your ticket, your clock, your money. Nothing you type here is sent anywhere.</p>
-      </div>
-      <div class="shb-deck-body">
-        <div class="shb-tools" role="tablist" aria-label="Bus tools">
-          <button type="button" class="shb-tab is-on" id="shbTabRefund" role="tab" aria-selected="true" aria-controls="shbPanRefund" tabindex="0"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6M16.5 3.5V7H13"></path></svg><span>Refund</span></button>
-          <button type="button" class="shb-tab" id="shbTabBoard" role="tab" aria-selected="false" aria-controls="shbPanBoard" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7"></circle><path d="M10 6v4.2l2.8 1.8"></path></svg><span>Boarding</span></button>
-          <button type="button" class="shb-tab" id="shbTabSeat" role="tab" aria-selected="false" aria-controls="shbPanSeat" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="6" height="5" rx="1.5"></rect><rect x="11" y="3.5" width="6" height="5" rx="1.5"></rect><rect x="3" y="11.5" width="6" height="5" rx="1.5"></rect><rect x="11" y="11.5" width="6" height="5" rx="1.5"></rect></svg><span>Seat map</span></button>
-          <button type="button" class="shb-tab" id="shbTabSun" role="tab" aria-selected="false" aria-controls="shbPanSun" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="3.4"></circle><path d="M10 2.6v2M10 15.4v2M2.6 10h2M15.4 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4"></path></svg><span>Sun side</span></button>
-          <button type="button" class="shb-tab" id="shbTabCost" role="tab" aria-selected="false" aria-controls="shbPanCost" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2.5h10v15l-2.5-1.6-2.5 1.6-2.5-1.6L5 17.5z"></path><path d="M7.5 6.5h5M7.5 10h5"></path></svg><span>Trip cost</span></button>
-          <button type="button" class="shb-tab" id="shbTabCoach" role="tab" aria-selected="false" aria-controls="shbPanCoach" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 4.5h9l4 4v7h-13z"></path><path d="M12.5 4.5v4h4"></path></svg><span>Coach terms</span></button>
-        </div>
-        <div class="shb-deck-pans">
-
-    <div class="shb-pan" id="shbPanRefund" role="tabpanel" aria-labelledby="shbTabRefund" tabindex="0">
+    <div class="shb-pan" id="shbPanRefund" role="tabpanel" aria-labelledby="shbTabRefund" tabindex="0" hidden>
       <form class="shb-form" data-shb-refund novalidate>
         <div class="shb-field">
           <label for="shbRefDep">Departure date</label>
@@ -250,9 +245,6 @@
         <div><dt>Boarding vs dropping point</dt><dd>Boarding points are where you get on — often a roadside stop, not a bus stand. Dropping points decide where you get off; the last one is usually the city's main stand.</dd></div>
         <div><dt>Live tracking</dt><dd>The operator shares the bus's GPS position with the booking platform. Useful when a boarding point is a highway shoulder and the bus is running late.</dd></div>
       </dl>
-    </div>
-        </div>
-      </div>
     </div>
   </div>
 </section>

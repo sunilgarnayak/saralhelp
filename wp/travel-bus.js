@@ -85,6 +85,38 @@
     return out;
   }
 
+  /* "5:00 PM" -> { h: '5:00', ap: 'PM' } (null when the reply has something else) */
+  function clockParts(t) {
+    var m = /^(\d{1,2}:\d{2})\s*([AP]M)$/i.exec(String(t || '').replace(/\s+/g, ' ').trim());
+    return m ? { h: m[1], ap: m[2].toUpperCase() } : null;
+  }
+  function minutesOf(t) {
+    var p = clockParts(t);
+    if (!p) return null;
+    var hm = p.h.split(':');
+    return (Number(hm[0]) % 12 + (p.ap === 'PM' ? 12 : 0)) * 60 + Number(hm[1]);
+  }
+  /* Clock difference between the two times on the ticket. A bus that lands at an earlier
+     clock time than it left has crossed midnight: that is a day, not a guess. */
+  function trip(dep, arr) {
+    var a = minutesOf(dep), b = minutesOf(arr);
+    if (a === null || b === null) return null;
+    var d = b - a;
+    if (d < 0) d += 1440;
+    return { day: b < a ? 1 : 0, text: Math.floor(d / 60) + 'h' + (d % 60 ? ' ' + (d % 60) + 'm' : '') };
+  }
+  /* AbhiBus's own words: "Bharat Benz AC Sleeper (2 + 1)". The coach make stays one
+     chip ("Bharat Benz"); amenities and layout follow it. */
+  var TAG_CUE = /^(non-?ac|ac|sleeper|seater|semi-?sleeper|recliner|pushback)$/i;
+  function tagsOf(type) {
+    var make = [], cues = [], layout = [];
+    String(type || '')
+      .replace(/\(([^)]*)\)/g, function (m, inner) { layout.push(inner.replace(/\s*\+\s*/g, '+')); return ' '; })
+      .split(/\s+/).filter(Boolean)
+      .forEach(function (w) { (TAG_CUE.test(w) ? cues : make).push(w); });
+    return (make.length ? [make.join(' ')] : []).concat(cues, layout).slice(0, 4);
+  }
+
   /* busRef "srcId/Src City/dstId/Dst City/YYYY-MM-DD/serviceId" -> AbhiBus search URL */
   function bookHref(ref) {
     var p = String(ref || '').split('/');
@@ -320,6 +352,16 @@
 
   /* ---- tabs (APG: arrow keys, Home/End) ---- */
   var tabs = [].slice.call(root.querySelectorAll('.shb-tab'));
+  var pill = root.querySelector('.shb-pill');
+  function movePill() {
+    if (!pill) return;
+    var on = root.querySelector('.shb-tab.is-on');
+    if (!on || !on.offsetWidth) { pill.style.opacity = '0'; return; }
+    pill.style.opacity = '';
+    pill.style.width = on.offsetWidth + 'px';
+    pill.style.transform = 'translateX(' + on.offsetLeft + 'px)';
+  }
+  root.classList.add('shb-js');
   function selectTab(tab, focus) {
     tabs.forEach(function (t) {
       var on = t === tab;
@@ -329,8 +371,12 @@
       var pan = document.getElementById(t.getAttribute('aria-controls'));
       if (pan) { pan.hidden = !on; pan.classList.toggle('is-on', on); }
     });
+    movePill();
     if (focus) tab.focus();
   }
+  movePill();
+  window.addEventListener('resize', movePill);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(movePill);
   tabs.forEach(function (t, idx) {
     t.addEventListener('click', function () { selectTab(t); });
     t.addEventListener('keydown', function (e) {
@@ -532,6 +578,8 @@
   var moreBtn = root.querySelector('[data-shb-more]');
   var routeEl = root.querySelector('[data-shb-route]');
   var metaEl = root.querySelector('[data-shb-meta]');
+  var fromPriceEl = root.querySelector('[data-shb-from]');
+  var fromValEl = root.querySelector('[data-shb-fromval]');
   var alsoEl = root.querySelector('[data-shb-also]');
   var findState = { args: null, page: 1, rows: 0, busy: false };
 
@@ -558,17 +606,16 @@
 
   function drawAlso() {
     if (!alsoEl) return;
-    var seen = {}, links = [];
+    var seen = {}, items = [];
     [document.getElementById('shbFrom'), document.getElementById('shbTo')].forEach(function (el) {
       var rtc = el && RTC[el.dataset.region];
       if (!rtc || seen[rtc[0]]) return;
       seen[rtc[0]] = 1;
-      links.push('<a href="' + rtc[1] + '" target="_blank" rel="noopener">' + esc(rtc[0]) + '</a> (' + esc(el.dataset.region) + ')');
+      items.push('<a href="' + rtc[1] + '" target="_blank" rel="noopener">' + esc(rtc[0]) +
+        '<span class="shb-corp-state">' + esc(el.dataset.region) + '</span></a>');
     });
-    alsoEl.innerHTML = links.length
-      ? 'State corporation covering ' + (links.length > 1 ? 'these places' : 'this state') + ': ' + links.join(', ') + '. They sell their own tickets.'
-      : '';
-    alsoEl.hidden = !links.length;
+    alsoEl.innerHTML = items.length ? '<span class="shb-corp-label">Book direct</span>' + items.join('') : '';
+    alsoEl.hidden = !items.length;
   }
 
   /* a typed place has no state yet: ask the same geocoder once, quietly */
@@ -578,8 +625,16 @@
     fetch(PLACE_API + encodeURIComponent(name), { headers: { accept: 'application/json' } })
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        var p = (d && d.places || []).filter(function (x) { return x && x.kind === 'Place' && x.region; })[0];
-        if (p && el.value.trim() === name) { el.dataset.region = p.region; drawAlso(); }
+        /* Only a name that means one state is safe: "Goa" also matches two villages in
+           Himachal and Arunachal, so a guess there would name the wrong corporation. */
+        var want = plain(name).toLowerCase(), regions = {};
+        (d && d.places || []).forEach(function (x) {
+          if (!x || x.kind !== 'Place' || !x.region) return;
+          if (plain(x.label).toLowerCase() !== want) return;
+          regions[x.region] = 1;
+        });
+        var found = Object.keys(regions);
+        if (found.length === 1 && el.value.trim() === name) { el.dataset.region = found[0]; drawAlso(); }
       })
       .catch(function () {});
   }
@@ -594,16 +649,28 @@
 
   function rowNode(row) {
     var li = document.createElement('li');
-    li.className = 'shb-row';
+    li.className = 'shb-item';
     var book = row.href
       ? '<a class="shb-book" href="' + esc(row.href) + '" target="_blank" rel="noopener">Seats<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"></path></svg><span class="trv-sr"> on AbhiBus</span></a>'
       : '';
+    var span = trip(row.dep, row.arr);
+    var dep = clockParts(row.dep);
+    var arr = clockParts(row.arr);
+    var times = dep && arr
+      ? '<span class="trv-sr">Departs ' + esc(dep.h + ' ' + dep.ap) + ', arrives ' + esc(arr.h + ' ' + arr.ap) +
+        (span && span.day ? ' the next day' : '') + (span ? ', ' + esc(span.text) : '') + '.</span>' +
+        '<span class="shb-time" aria-hidden="true"><b>' + esc(dep.h) + '</b><em>' + esc(dep.ap) + '</em></span>' +
+        '<span class="shb-mid" aria-hidden="true">' + (span ? '<span class="shb-dur">' + esc(span.text) + '</span>' : '') + '<span class="shb-bar"></span></span>' +
+        '<span class="shb-time" aria-hidden="true"><b>' + esc(arr.h) + '</b><em>' + esc(arr.ap) + '</em>' +
+        (span && span.day ? '<sup title="arrives the next day">+1</sup>' : '') + '</span>'
+      : '<span class="shb-time"><b>' + esc(row.dep || '—') + '</b><em>' + esc(row.arr || '') + '</em></span>';
+    var tags = tagsOf(row.type).map(function (t) { return '<span class="shb-tag">' + esc(t) + '</span>'; }).join('');
     li.innerHTML =
-      '<div class="shb-times-col"><div class="shb-times"><span class="shb-dep">' + esc(row.dep) + '</span>' +
-      '<span class="shb-arrow" aria-hidden="true">&#8594;</span><span class="shb-arr">' + esc(row.arr) + '</span></div></div>' +
-      '<div><p class="shb-op">' + esc(row.operator) + '</p><p class="shb-opmeta">' +
-      (row.type ? '<span>' + esc(row.type) + '</span>' : '') +
-      (row.rating ? '<span>' + esc(row.rating) + ' of 5</span>' : '') + '</p></div>' +
+      '<div class="shb-times">' + times + '</div>' +
+      '<div class="shb-id"><p class="shb-op">' + esc(row.operator) + '</p>' +
+      (tags || row.rating ? '<p class="shb-tags">' + tags +
+        (row.rating ? '<span class="shb-rating"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.6l1.9 4.2 4.6.5-3.4 3.1.9 4.6L8 11.7l-4 2.3.9-4.6L1.5 6.3l4.6-.5z"></path></svg>' + esc(row.rating) + '<span class="trv-sr"> out of 5</span></span>' : '') + '</p>' : '') +
+      '</div>' +
       '<div class="shb-fare"><span class="shb-price">' + (row.fare ? esc(inr(row.fare)) : '—') + '</span>' + book + '</div>';
     return li;
   }
@@ -614,15 +681,17 @@
     if (!append) {
       rowsEl.textContent = '';
       findState.rows = 0;
-      if (routeEl) routeEl.textContent = parsed.route || '';
+      if (routeEl) routeEl.innerHTML = esc(parsed.route || '').replace(/ ?\u2192 ?/, '<span class="shb-arrow" aria-hidden="true">\u2192</span>');
       drawAlso();
       if (metaEl) {
         var bits = [];
         if (parsed.date) bits.push(esc(parsed.date));
         if (parsed.count !== null) bits.push('<b>' + parsed.count + '</b> buses');
-        if (parsed.fromPrice !== null) bits.push('from <b>' + esc(inr(parsed.fromPrice)) + '</b>');
-        bits.push('fares from AbhiBus');
-        metaEl.innerHTML = bits.join(' · ');
+        metaEl.innerHTML = bits.join(' \u00b7 ');
+      }
+      if (fromPriceEl && fromValEl) {
+        fromPriceEl.hidden = parsed.fromPrice === null;
+        fromValEl.textContent = parsed.fromPrice === null ? '' : inr(parsed.fromPrice);
       }
       if (chipsEl) {
         chipsEl.textContent = '';
@@ -648,6 +717,7 @@
       findState.rows += 1;
       rowsEl.appendChild(rowNode(row));
     });
+    rowsEl.hidden = !parsed.rows.length;
     if (moreBtn) moreBtn.hidden = !parsed.hasMore;
     if (parsed.ok) {
       notice('');
@@ -655,9 +725,14 @@
     } else {
       var a = findState.args || {};
       var links = ' Search the same route on <a href="' + esc(deepLink(a)) + '" target="_blank" rel="noopener">AbhiBus</a>.';
-      var miss = (parsed.note.match(/["“]([^"”]+)["”]/) || [])[1];
+      /* which of the two names AbhiBus did not recognise: the one its reply actually says */
+      var named = [a.source, a.destination].filter(function (v) {
+        return v && parsed.note.toLowerCase().indexOf(String(v).toLowerCase()) >= 0;
+      })[0] || (parsed.note.match(/["“]([^"”]+)["”]/) || [])[1];
       notice(parsed.unknown
-        ? '<strong>No place called “' + esc(miss || a.source || '') + '”.</strong> AbhiBus matches places by its own city names, so check the spelling or pick one from the list.' + links
+        ? (named
+          ? '<strong>No place called “' + esc(named) + '”.</strong> AbhiBus matches places by its own city names, so check the spelling or pick one from the list.' + links
+          : '<strong>AbhiBus doesn’t know one of those two places.</strong> Check the spelling of both, or pick each from the list.' + links)
         : '<strong>No buses from ' + esc(a.source) + ' to ' + esc(a.destination) + ' on that date.</strong> Another date, or the nearest big town, may have them.' + links, false);
       say(parsed.unknown ? 'That place name was not found.' : 'No buses on that date.');
     }
@@ -671,10 +746,13 @@
 
   function skeleton() {
     rowsEl.textContent = '';
-    var ul = document.createElement('ul');
-    ul.className = 'shb-sk';
-    ul.innerHTML = '<li><i></i><i></i><i></i></li><li><i></i><i></i><i></i></li><li><i></i><i></i><i></i></li>';
-    rowsEl.appendChild(ul);
+    for (var s = 0; s < 3; s++) {
+      var li = document.createElement('li');
+      li.className = 'shb-sk';
+      li.innerHTML = '<i></i><i></i><i></i>';
+      rowsEl.appendChild(li);
+    }
+    rowsEl.hidden = false;
     ledger.hidden = false;
   }
 
@@ -689,8 +767,9 @@
       if (chipsEl) { [].slice.call(chipsEl.children).forEach(function (c) { c.classList.remove('is-on'); }); }
       if (chipBtn) chipBtn.classList.add('is-on');
       if (rowsEl) skeleton();
-      if (routeEl) routeEl.textContent = args.source + ' → ' + args.destination;
-      if (metaEl) metaEl.textContent = 'Searching AbhiBus…';
+      if (routeEl) routeEl.innerHTML = esc(args.source) + '<span class="shb-arrow" aria-hidden="true">\u2192</span>' + esc(args.destination);
+      if (metaEl) metaEl.textContent = 'Searching AbhiBus\u2026';
+      if (fromPriceEl) fromPriceEl.hidden = true;
       notice('');
     }
     var payload = Object.assign({}, args);
