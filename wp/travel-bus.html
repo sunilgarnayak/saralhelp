@@ -1,20 +1,12 @@
-<link rel="stylesheet" href="https://saralhelp.com/media/site/travel-bus.v6.css">
+<link rel="stylesheet" href="https://saralhelp.com/media/site/travel-bus.v7.css">
 <link rel="stylesheet" href="https://saralhelp.com/media/site/travel-desk-row.v5.css">
 <script src="https://saralhelp.com/media/site/travel-bus.v10.js" defer></script>
 <script src="https://saralhelp.com/media/site/travel-tabs.v5.js" defer></script>
 <section id="bus" class="trv-stub shb" tabindex="-1" aria-label="Bus tools">
   <div class="shb-console" data-shb>
-    <div class="shb-tabs" role="tablist" aria-label="Bus tools">
+    <div class="shb-tabs" role="tablist" aria-label="Bus desk">
       <button type="button" class="shb-tab is-on" id="shbTabFind" role="tab" aria-selected="true" aria-controls="shbPanFind" tabindex="0"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12.5h15M4 12.5V8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4.5M5.5 15.5v-1.5M14.5 15.5v-1.5"></path><circle cx="6.5" cy="10" r=".7"></circle><circle cx="13.5" cy="10" r=".7"></circle></svg><span>Find your bus</span></button>
       <span class="shb-pill" aria-hidden="true"></span>
-    </div>
-    <div class="shb-toolrow" role="tablist" aria-label="Bus tools">
-        <button type="button" class="shb-tab" id="shbTabRefund" role="tab" aria-selected="false" aria-controls="shbPanRefund" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6M16.5 3.5V7H13"></path></svg><span>Refund</span></button>
-        <button type="button" class="shb-tab" id="shbTabBoard" role="tab" aria-selected="false" aria-controls="shbPanBoard" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7"></circle><path d="M10 6v4.2l2.8 1.8"></path></svg><span>Boarding</span></button>
-        <button type="button" class="shb-tab" id="shbTabSeat" role="tab" aria-selected="false" aria-controls="shbPanSeat" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="6" height="5" rx="1.5"></rect><rect x="11" y="3.5" width="6" height="5" rx="1.5"></rect><rect x="3" y="11.5" width="6" height="5" rx="1.5"></rect><rect x="11" y="11.5" width="6" height="5" rx="1.5"></rect></svg><span>Seat map</span></button>
-        <button type="button" class="shb-tab" id="shbTabSun" role="tab" aria-selected="false" aria-controls="shbPanSun" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="3.4"></circle><path d="M10 2.6v2M10 15.4v2M2.6 10h2M15.4 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4"></path></svg><span>Sun side</span></button>
-        <button type="button" class="shb-tab" id="shbTabCost" role="tab" aria-selected="false" aria-controls="shbPanCost" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2.5h10v15l-2.5-1.6-2.5 1.6-2.5-1.6L5 17.5z"></path><path d="M7.5 6.5h5M7.5 10h5"></path></svg><span>Trip cost</span></button>
-        <button type="button" class="shb-tab" id="shbTabCoach" role="tab" aria-selected="false" aria-controls="shbPanCoach" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 4.5h9l4 4v7h-13z"></path><path d="M12.5 4.5v4h4"></path></svg><span>Coach terms</span></button>
     </div>
     <div class="shb-pan is-on" id="shbPanFind" role="tabpanel" aria-labelledby="shbTabFind" tabindex="0">
             <form class="trvg-form" data-shb-find novalidate>
@@ -81,20 +73,20 @@
         <h3 class="shb-rtc-head">State bus corporations</h3>
         <p class="shb-rtc-note">Every state runs its own buses and sells its own tickets; these open their booking sites.</p>
         <ul class="shb-rtc-list">
-          <li><a href="https://www.apsrtconline.in/" target="_blank" rel="noopener">APSRTC<span>Andhra Pradesh</span></a></li>
-          <li><a href="https://astc.assam.gov.in/" target="_blank" rel="noopener">ASTC<span>Assam</span></a></li>
-          <li><a href="https://bsrtc.bihar.gov.in/" target="_blank" rel="noopener">BSRTC<span>Bihar</span></a></li>
-          <li><a href="https://www.gsrtc.in/" target="_blank" rel="noopener">GSRTC<span>Gujarat</span></a></li>
-          <li><a href="https://hrtchp.com/" target="_blank" rel="noopener">HRTC<span>Himachal Pradesh</span></a></li>
-          <li><a href="https://www.ksrtc.in/" target="_blank" rel="noopener">KSRTC<span>Karnataka</span></a></li>
-          <li><a href="https://www.keralartc.com/" target="_blank" rel="noopener">Kerala RTC<span>Kerala</span></a></li>
-          <li><a href="https://msrtc.maharashtra.gov.in/" target="_blank" rel="noopener">MSRTC<span>Maharashtra</span></a></li>
-          <li><a href="https://punjabroadways.punjab.gov.in/" target="_blank" rel="noopener">Punjab Roadways<span>Punjab</span></a></li>
-          <li><a href="https://rsrtconline.rajasthan.gov.in/" target="_blank" rel="noopener">RSRTC<span>Rajasthan</span></a></li>
-          <li><a href="https://www.tnstc.in/OTRSOnline/" target="_blank" rel="noopener">TNSTC<span>Tamil Nadu</span></a></li>
-          <li><a href="https://www.tgsrtc.telangana.gov.in/" target="_blank" rel="noopener">TGSRTC<span>Telangana</span></a></li>
-          <li><a href="https://upsrtc.up.gov.in/" target="_blank" rel="noopener">UPSRTC<span>Uttar Pradesh</span></a></li>
-          <li><a href="https://wbtconline.in/home" target="_blank" rel="noopener">WBTC<span>West Bengal</span></a></li>
+          <li><a href="https://www.apsrtconline.in/" target="_blank" rel="noopener noreferrer"><b>APSRTC</b><span>Andhra Pradesh</span></a></li>
+          <li><a href="https://astc.assam.gov.in/" target="_blank" rel="noopener noreferrer"><b>ASTC</b><span>Assam</span></a></li>
+          <li><a href="https://bsrtc.bihar.gov.in/" target="_blank" rel="noopener noreferrer"><b>BSRTC</b><span>Bihar</span></a></li>
+          <li><a href="https://www.gsrtc.in/" target="_blank" rel="noopener noreferrer"><b>GSRTC</b><span>Gujarat</span></a></li>
+          <li><a href="https://hrtchp.com/" target="_blank" rel="noopener noreferrer"><b>HRTC</b><span>Himachal Pradesh</span></a></li>
+          <li><a href="https://www.ksrtc.in/" target="_blank" rel="noopener noreferrer"><b>KSRTC</b><span>Karnataka</span></a></li>
+          <li><a href="https://www.keralartc.com/" target="_blank" rel="noopener noreferrer"><b>Kerala RTC</b><span>Kerala</span></a></li>
+          <li><a href="https://msrtc.maharashtra.gov.in/" target="_blank" rel="noopener noreferrer"><b>MSRTC</b><span>Maharashtra</span></a></li>
+          <li><a href="https://punjabroadways.punjab.gov.in/" target="_blank" rel="noopener noreferrer"><b>Punjab Roadways</b><span>Punjab</span></a></li>
+          <li><a href="https://rsrtconline.rajasthan.gov.in/" target="_blank" rel="noopener noreferrer"><b>RSRTC</b><span>Rajasthan</span></a></li>
+          <li><a href="https://www.tnstc.in/OTRSOnline/" target="_blank" rel="noopener noreferrer"><b>TNSTC</b><span>Tamil Nadu</span></a></li>
+          <li><a href="https://www.tgsrtc.telangana.gov.in/" target="_blank" rel="noopener noreferrer"><b>TGSRTC</b><span>Telangana</span></a></li>
+          <li><a href="https://upsrtc.up.gov.in/" target="_blank" rel="noopener noreferrer"><b>UPSRTC</b><span>Uttar Pradesh</span></a></li>
+          <li><a href="https://wbtconline.in/home" target="_blank" rel="noopener noreferrer"><b>WBTC</b><span>West Bengal</span></a></li>
         </ul>
       </div>
     </div>
@@ -266,6 +258,14 @@
         <div><dt>Boarding vs dropping point</dt><dd>Boarding points are where you get on — often a roadside stop, not a bus stand. Dropping points decide where you get off; the last one is usually the city's main stand.</dd></div>
         <div><dt>Live tracking</dt><dd>The operator shares the bus's GPS position with the booking platform. Useful when a boarding point is a highway shoulder and the bus is running late.</dd></div>
       </dl>
+    </div>
+    <div class="shb-toolrow" role="tablist" aria-label="Bus tools">
+        <button type="button" class="shb-tab" id="shbTabRefund" role="tab" aria-selected="false" aria-controls="shbPanRefund" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6M16.5 3.5V7H13"></path></svg><span>Refund</span></button>
+        <button type="button" class="shb-tab" id="shbTabBoard" role="tab" aria-selected="false" aria-controls="shbPanBoard" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7"></circle><path d="M10 6v4.2l2.8 1.8"></path></svg><span>Boarding</span></button>
+        <button type="button" class="shb-tab" id="shbTabSeat" role="tab" aria-selected="false" aria-controls="shbPanSeat" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="6" height="5" rx="1.5"></rect><rect x="11" y="3.5" width="6" height="5" rx="1.5"></rect><rect x="3" y="11.5" width="6" height="5" rx="1.5"></rect><rect x="11" y="11.5" width="6" height="5" rx="1.5"></rect></svg><span>Seat map</span></button>
+        <button type="button" class="shb-tab" id="shbTabSun" role="tab" aria-selected="false" aria-controls="shbPanSun" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="3.4"></circle><path d="M10 2.6v2M10 15.4v2M2.6 10h2M15.4 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4"></path></svg><span>Sun side</span></button>
+        <button type="button" class="shb-tab" id="shbTabCost" role="tab" aria-selected="false" aria-controls="shbPanCost" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2.5h10v15l-2.5-1.6-2.5 1.6-2.5-1.6L5 17.5z"></path><path d="M7.5 6.5h5M7.5 10h5"></path></svg><span>Trip cost</span></button>
+        <button type="button" class="shb-tab" id="shbTabCoach" role="tab" aria-selected="false" aria-controls="shbPanCoach" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 4.5h9l4 4v7h-13z"></path><path d="M12.5 4.5v4h4"></path></svg><span>Coach terms</span></button>
     </div>
   </div>
 </section>
