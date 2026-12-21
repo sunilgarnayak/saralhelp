@@ -6,7 +6,8 @@
  *              cached and served as JSON. PNR has no free server source - the frontend keeps the
  *              popup deep-link for it. Zero AI, zero external keys. Cache-first + per-IP throttle:
  *              polite to the upstream (unofficial source).
- *              Owner plan D-077/D-079/D-080. Cache: between 6h (schedules), live 60s.
+ *              Owner plan D-077/D-079/D-080/D-098. Cache: between 2h (includes the per-class
+ *              seat-availability matrix; availability is a snapshot the frontend labels), live 60s.
  */
 if (!defined('ABSPATH')) exit;
 
@@ -103,17 +104,32 @@ function sh_rail_between($request) {
   $trains = array();
   $fromName = '';
   $toName = '';
+  $anchor = '';
   foreach ($rows as $row) {
     $t = explode('~', $row);
     if (count($t) < 14 || !ctype_digit(substr($t[0], 0, 1))) {
-      // meta row: ~BBS~Bhubaneswar~NDLS~New Delhi~~ts~~~
-      if (count($t) > 4 && $fromName === '') { $fromName = $t[2]; $toName = $t[4]; }
+      // meta row: ~BBS~Bhubaneswar~NDLS~New Delhi~~2026-12-21-9-1-14~~~
+      if (count($t) > 4 && $fromName === '') {
+        $fromName = $t[2]; $toName = $t[4];
+        if (isset($t[6]) && preg_match('/^\d{4}-\d{2}-\d{2}/', $t[6], $am)) $anchor = $am[0];
+      }
       continue;
+    }
+    $avl = array();
+    foreach ($t as $f) {
+      if (strlen($f) > 6 && $f[0] !== '|' && strpos($f, '|') !== false && preg_match('/^[A-Z0-9]{1,3}:/', $f)) {
+        // per-class availability matrix: 2A:32:16:8:8:::16::::|3A:...|  (11 day slots from the anchor date)
+        foreach (explode('|', trim($f, '|')) as $seg) {
+          $kv = explode(':', $seg);
+          if (count($kv) > 1 && preg_match('/^[A-Z0-9]{1,3}$/', $kv[0])) $avl[$kv[0]] = array_slice($kv, 1, 11);
+        }
+      }
     }
     $trains[] = array(
       'n' => $t[0], 'name' => $t[1],
       'from' => $t[2], 'fromCode' => $t[3], 'to' => $t[4], 'toCode' => $t[5],
       'dep' => $t[10], 'arr' => $t[11], 'dur' => $t[12], 'days' => $t[13],
+      'avl' => $avl,
     );
   }
   if (!$trains) {
@@ -124,10 +140,10 @@ function sh_rail_between($request) {
   $out = array(
     'ok' => true, 'from' => array('code' => $from, 'name' => $fromName),
     'to' => array('code' => $to, 'name' => $toName),
-    'count' => count($trains), 'trains' => $trains,
+    'count' => count($trains), 'trains' => $trains, 'anchor' => $anchor,
     'source' => 'erail.in / Indian Railways',
   );
-  set_transient($ck, $out, 6 * HOUR_IN_SECONDS);
+  set_transient($ck, $out, 2 * HOUR_IN_SECONDS);
   return sh_rail_headers(new WP_REST_Response($out, 200));
 }
 
