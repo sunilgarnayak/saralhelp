@@ -313,6 +313,8 @@ html[data-theme="dark"] #bus .shb-item:hover .shb-book, html[data-theme="dark"] 
   border: 1px solid var(--shb-line); background: var(--shb-surface); color: var(--shb-ink2);
   font: 400 14.5px/1.5 var(--shb-font);
 }
+/* #bus out-weighs the page's `.trv-stub p` measure (65ch / 15.5px) */
+#bus .shb-notice { max-width: none; }
 .shb-notice strong { color: var(--shb-ink); }
 #bus .shb-notice a { color: var(--shb-accent); }
 .shb-notice--err { color: var(--shb-neg); border-color: color-mix(in srgb, var(--shb-neg) 35%, var(--shb-line)); }
@@ -417,26 +419,60 @@ html[data-theme="dark"] #bus .shb-item:hover .shb-book, html[data-theme="dark"] 
 /* ===== the desk's own text blocks fill the same measure as the ledger ===== */
 #bus .shb-sum-route, #bus .shb-sum-meta, #bus .shb-op, #bus .shb-tags { max-width: none; }
 
-/* ===== the state corporations: their own booking sites, at the foot of the desk ===== */
-.shb-rtc { margin: 28px 0 2px; padding-top: 20px; border-top: 1px solid var(--shb-line); }
-.shb-rtc-head { margin: 0 0 4px; font: 600 15px/1.3 var(--shb-font); color: var(--shb-ink); }
-.shb-rtc-note { margin: 0 0 14px; max-width: 68ch; font: 400 13px/1.55 var(--shb-font); color: var(--shb-muted); }
+/* ===== the state corporations: their own booking sites, at the foot of the desk =====
+   One bordered index the width of the desk, in the same language as the tool toolbar:
+   header band, then a hairline grid of two-line entries. 7 columns is exactly two
+   rows of the fourteen live corporations. */
+.shb-rtc {
+  margin: 24px 0 0; overflow: hidden;
+  border: 1px solid var(--shb-line); border-radius: 12px; background: var(--shb-surface);
+}
+/* #bus scoping is load-bearing: the page's `.trv-stub p` rule out-weighs a lone class
+   and would force 65ch / 15.5px on these paragraphs. */
+#bus .shb-rtc-head {
+  margin: 0; padding: 15px 18px 0;
+  font: 600 15px/1.35 var(--shb-font); color: var(--shb-ink); letter-spacing: -.004em;
+}
+#bus .shb-rtc-note {
+  margin: 0; padding: 3px 18px 14px; max-width: none;
+  font: 400 13px/1.55 var(--shb-font); color: var(--shb-ink2); text-wrap: pretty;
+}
+#bus .shb-rtc-note b { font-weight: 600; color: var(--shb-ink); }
 .shb-rtc-list {
-  list-style: none; margin: 0; padding: 0;
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px;
+  list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--shb-line);
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
 }
+.shb-rtc-list li:nth-child(n+8) { border-top: 1px solid var(--shb-line); }
+.shb-rtc-list li:not(:nth-child(7n+1)) { border-left: 1px solid var(--shb-line); }
 #bus .shb-rtc-list a {
-  display: grid; gap: 1px; min-height: 52px; padding: 10px 2px 9px;
-  border-bottom: 1px solid var(--shb-line); text-decoration: none;
-  transition: color 140ms var(--shb-e1), border-color 140ms var(--shb-e1);
+  display: grid; align-content: center; gap: 2px;
+  min-height: 56px; padding: 10px 12px 9px; height: 100%;
+  text-decoration: none;
+  transition: background-color 140ms var(--shb-e1);
 }
-#bus .shb-rtc-list b { font: 600 13.5px/1.25 var(--shb-font); color: var(--shb-ink); }
+#bus .shb-rtc-list b {
+  font: 600 13.5px/1.25 var(--shb-font); color: var(--shb-ink);
+  overflow-wrap: anywhere;
+}
 #bus .shb-rtc-list span { font: 400 12px/1.35 var(--shb-font); color: var(--shb-muted); }
-#bus .shb-rtc-list a:hover b, #bus .shb-rtc-list a:hover span { color: var(--shb-accent); }
-#bus .shb-rtc-list a:hover { border-bottom-color: currentColor; }
-#bus .shb-rtc-list a:focus-visible { outline: 2px solid var(--shb-accent); outline-offset: 3px; border-radius: 4px; }
-@media (max-width: 640px) {
-  .shb-rtc-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; }
+#bus .shb-rtc-list a:hover { background: var(--shb-tone); }
+#bus .shb-rtc-list a:focus-visible { outline: 2px solid var(--shb-accent); outline-offset: -2px; }
+@media (max-width: 1080px) {
+  .shb-rtc-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .shb-rtc-list li:nth-child(n+8) { border-top: 0; }
+  .shb-rtc-list li:nth-child(n+5) { border-top: 1px solid var(--shb-line); }
+  .shb-rtc-list li:not(:nth-child(7n+1)) { border-left: 0; }
+  .shb-rtc-list li:not(:nth-child(4n+1)) { border-left: 1px solid var(--shb-line); }
+}
+@media (max-width: 720px) {
+  #bus .shb-rtc-head { padding: 14px 14px 0; }
+  #bus .shb-rtc-note { padding: 3px 14px 12px; }
+  .shb-rtc-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shb-rtc-list li:nth-child(n+5) { border-top: 0; }
+  .shb-rtc-list li:nth-child(n+3) { border-top: 1px solid var(--shb-line); }
+  .shb-rtc-list li:not(:nth-child(4n+1)) { border-left: 0; }
+  .shb-rtc-list li:not(:nth-child(2n+1)) { border-left: 1px solid var(--shb-line); }
+  #bus .shb-rtc-list a { min-height: 52px; padding: 9px 12px 8px; }
 }
 /* the Train console carries no slab border - the card itself is the edge */
 #bus.trv-stub { border: 0; }

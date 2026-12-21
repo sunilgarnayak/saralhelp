@@ -1421,3 +1421,6 @@ between / live / pnr / fare / coach-composition are byte-identical apart from ti
 Exception on record: Google Flights (/flights, /flights/lookup tier 1) still sends a browser UA, because an
 identified client gets a 1.48 MB page with 0 parsable rows (tested 2026-12-22). Remove tier 1 once
 TRAVELPAYOUTS_API_TOKEN exists.
+
+### D-111 (2026-12-22): a directory of links is an index, not a text column
+The state corporations are presented as one bounded index the width of the desk (header band + hairline cell grid, 7/4/2 columns), never as bare three-column text: a link list with no frame and no cells reads as an unfinished table. Cells carry the code and the state on two lines, the whole cell is the target, and the measure inside `#bus` is set with `#bus`-scoped rules because the page's `.trv-stub p` rule out-weighs a plain class.
