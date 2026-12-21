@@ -1022,7 +1022,8 @@ html[data-theme="dark"] .trvt-console { color-scheme: dark; }
 .trvt-go--ghost { background: transparent; }
 
 /* result sheet — shows only when the JS writes into it */
-.trvt-result {
+/* #rail-tools prefix: the legacy .trv-stub p rule (0,1,1) outranks bare .trvt-result/.trvt-note (0,1,0) and would hijack their colour+font — keep the section id on both. */
+#rail-tools .trvt-result {
   margin: 12px 0 0; padding: 12px 14px; border: 1px solid var(--trvc-line);
   border-radius: 14px; background: var(--trvc-field); color: var(--trvc-ink);
   font: 400 14.5px/1.55 'Segoe UI', system-ui, sans-serif;
@@ -1097,7 +1098,7 @@ html[data-theme="dark"] .trvt-console { color-scheme: dark; }
 .trvt-priority li { margin: 4px 0; font: 400 14px/1.55 'Segoe UI', system-ui, sans-serif; }
 
 /* honesty + explanatory notes */
-.trvt-note { margin: 12px 0 0; max-width: 70ch; font: 400 12.5px/1.55 'Segoe UI', system-ui, sans-serif; color: var(--trvc-muted); }
+#rail-tools .trvt-note { margin: 12px 0 0; max-width: 70ch; font: 400 12.5px/1.55 'Segoe UI', system-ui, sans-serif; color: var(--trvc-muted); }
 .trvt-note strong { color: var(--trvc-ink); font-weight: 600; }
 
 /* official services dock */
