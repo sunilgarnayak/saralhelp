@@ -1,366 +1,86 @@
-<!-- SaralHelp travel — #flight section fragment (v1). Inserted into page 20 by
-     %TEMP%\opencode\deploy_flights.mjs; assets: travel-flights.v1.css + travel-flights.v1.js,
-     data: airports-in.v1.json, airports-world.v1.json, airlines.v1.json.
-     No live flight data is invented anywhere: status is a hand-off to the airline's own screen.
-     Rule values: DGCA CAR Section 3 Series M Part IV Rev.4 (25 Jan 2023, effective 15 Feb 2023),
-     DGCA CAR Section 3 Series M Part II Rev.3 (24 Feb 2026, effective 26 Mar 2026),
-     Baggage Rules 2026 (Notif. 14/2026-Customs (N.T.), in force 2 Feb 2026). Checked 21 Dec 2026. -->
-<section id="flight" class="trv-stub" tabindex="-1" aria-labelledby="flight-h">
-  <h2 id="flight-h">Flights</h2>
-  <p>Decode a flight number, look up any airport, plan the trip and know your rights — all computed in your browser, nothing sent anywhere. Live status opens the airline's own screen, because that is the only place it is real.</p>
+<!-- Saral-help /travel/ — the #flight desk markup (mirror of travel-bus.html in the DOM).
+     Search row uses the shared .trvg-form (travel-desk-row.v5.css styles #flight and #bus alike),
+     desk shell + ledger use .sfl-* from travel-flights.v3.css. JS hooks are data-shf-* only. -->
+<section id="flight" class="trv-stub sfl" tabindex="-1" aria-labelledby="flight-h">
+  <h2 class="trv-sr" id="flight-h">Flights</h2>
 
-  <div class="trv-console flt-console" id="fltDesk">
-    <div class="flt-tabs" role="tablist" aria-label="Flight desk">
-      <button type="button" class="flt-tab is-on" id="fltTabStatus" role="tab" aria-selected="true" aria-controls="fltPanStatus" tabindex="0"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5 12.4 8l5.6 1.4-1 1.9-5.3-.5-2.1 4.4 1.6 1.6-.9 1-2.4-1.2-2.4 1.2-.9-1 1.6-1.6-2.1-4.4-5.3.5-1-1.9L6.6 8Z"></path></svg><span>Flight status</span></button>
-      <button type="button" class="flt-tab" id="fltTabAirport" role="tab" aria-selected="false" aria-controls="fltPanAirport" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16h12M5.5 16V9.5M14.5 16V9.5M2.5 9.5h15L16 6.8a1.5 1.5 0 0 0-1.2-.8H5.2a1.5 1.5 0 0 0-1.2.8Z"></path><path d="M8 9.5v-1M12 9.5v-1"></path></svg><span>Airports</span></button>
-      <button type="button" class="flt-tab" id="fltTabRoute" role="tab" aria-selected="false" aria-controls="fltPanRoute" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="4.5" cy="15.5" r="2"></circle><circle cx="15.5" cy="4.5" r="2"></circle><path d="M6 14 14 6"></path></svg><span>Route</span></button>
+  <div class="sfl-console" data-shf>
+    <div class="sfl-tabs">
+      <p class="sfl-tab is-on" id="shfTabFind"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5 12.4 8l5.6 1.4-1 1.9-5.3-.5-2.1 4.4 1.6 1.6-.9 1-2.4-1.2-2.4 1.2-.9-1 1.6-1.6-2.1-4.4-5.3.5-1-1.9L6.6 8Z"></path></svg><span>Find your flight</span></p>
     </div>
 
-    <div class="flt-pan is-on" id="fltPanStatus" role="tabpanel" aria-labelledby="fltTabStatus">
-      <form class="trvg-form flt-row" data-flt-status novalidate>
-        <div class="trvg-input-wrap trvg-ac-field flt-search">
-          <div class="trvg-beam-in">
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5 12.4 8l5.6 1.4-1 1.9-5.3-.5-2.1 4.4 1.6 1.6-.9 1-2.4-1.2-2.4 1.2-.9-1 1.6-1.6-2.1-4.4-5.3.5-1-1.9L6.6 8Z"></path></svg>
-            <input id="fltNo" type="text" aria-label="Flight number" placeholder="Flight number — e.g. 6E 2345 or AI 101" autocomplete="off" spellcheck="false" maxlength="10" role="combobox" aria-expanded="false" aria-controls="fltAirlineList" aria-autocomplete="list" enterkeyhint="go">
-          </div>
-          <ul class="flt-ac" id="fltAirlineList" role="listbox" aria-label="Airline suggestions" hidden></ul>
-        </div>
-        <button type="submit" class="trvg-btn-primary">Track flight<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"></path></svg></button>
-      </form>
-      <div class="flt-stage">
-        <div id="fltStatusResult" role="status" aria-live="polite"></div>
-        <details class="flt-more">
-          <summary>Why this hands you off</summary>
-          <ul>
-            <li>Gate, delay and baggage-belt data belong to the airline and the airport. No free feed exists for Indian domestic flights, and we will not print a made-up status.</li>
-            <li>The flight number is decoded offline from IATA airline codes — <code>6E</code> IndiGo, <code>AI</code> Air India, <code>IX</code> Air India Express, <code>QP</code> Akasa Air, <code>SG</code> SpiceJet, <code>9I</code> Alliance Air.</li>
-            <li>Booking reference (PNR) status lives in the airline's “manage booking” screen — the same login that holds your ticket.</li>
-          </ul>
-        </details>
-      </div>
-    </div>
-
-    <div class="flt-pan" id="fltPanAirport" role="tabpanel" aria-labelledby="fltTabAirport" hidden>
-      <form class="trvg-form flt-row" data-flt-airport novalidate>
-        <div class="trvg-input-wrap trvg-ac-field flt-search">
+    <div class="sfl-pan is-on" id="shfPanFind" role="region" aria-labelledby="shfTabFind" tabindex="0">
+      <form class="trvg-form" data-shf-find novalidate>
+        <div class="trvg-input-wrap trvg-ac-field">
           <div class="trvg-beam-in">
             <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17s5.5-4.8 5.5-9.2a5.5 5.5 0 1 0-11 0C4.5 12.2 10 17 10 17Z"></path><circle cx="10" cy="7.8" r="2"></circle></svg>
-            <input id="fltAirport" type="text" aria-label="Airport code, city or name" placeholder="Airport — e.g. BBI, Bhubaneswar, Dubai" autocomplete="off" spellcheck="false" maxlength="48" role="combobox" aria-expanded="false" aria-controls="fltAirportList" aria-autocomplete="list">
+            <input id="shfFrom" name="from" type="text" autocomplete="off" spellcheck="false" maxlength="64" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="shfListFrom" aria-label="From airport" placeholder="From — Delhi">
           </div>
-          <ul class="flt-ac" id="fltAirportList" role="listbox" aria-label="Airport suggestions" hidden></ul>
+          <ul class="sfl-ac" id="shfListFrom" role="listbox" aria-label="From airport suggestions" hidden></ul>
         </div>
-        <button type="submit" class="trvg-btn-primary">Look up<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"></path></svg></button>
-      </form>
-      <div class="flt-stage">
-        <div id="fltAirportResult" role="status" aria-live="polite"></div>
-        <p class="flt-note" id="fltAirportScope">Searching Indian airports. Type three letters of any world code (LHR, DXB, SIN) to load the world list.</p>
-        <details class="flt-more">
-          <summary>Details &amp; sources</summary>
-          <p>Codes, cities and coordinates from the OpenFlights airports database (ODbL, 109 Indian airports with an IATA code, 5,515 worldwide). Local time is computed in your browser from the airport's IANA time zone. Terminal and gate details are the airport's own — check the departure board.</p>
-        </details>
-      </div>
-    </div>
-
-    <div class="flt-pan" id="fltPanRoute" role="tabpanel" aria-labelledby="fltTabRoute" hidden>
-      <form class="trvg-form flt-row" data-flt-route novalidate>
-        <div class="trvg-input-wrap trvg-ac-field flt-search">
-          <div class="trvg-beam-in">
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7"></circle><path d="M3.2 10h13.6M10 3c2.2 2.2 2.2 11.8 0 14M10 3c-2.2 2.2-2.2 11.8 0 14"></path></svg>
-            <input id="fltFrom" type="text" aria-label="Origin airport" placeholder="From — e.g. DEL" autocomplete="off" spellcheck="false" maxlength="48" role="combobox" aria-expanded="false" aria-controls="fltFromList" aria-autocomplete="list">
-          </div>
-          <ul class="flt-ac" id="fltFromList" role="listbox" aria-label="Origin airport suggestions" hidden></ul>
-        </div>
-        <button type="button" class="trv-swap" id="fltSwap" aria-label="Swap origin and destination"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h12m0 0-3-3m3 3-3 3M16 13H4m0 0 3-3m-3 3 3 3"></path></svg></button>
-        <div class="trvg-input-wrap trvg-ac-field flt-search">
+        <button type="button" class="trv-swap" data-shf-swap aria-label="Swap departure and arrival airports"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h12m0 0-3-3m3 3-3 3M16 13H4m0 0 3-3m-3 3 3 3"></path></svg></button>
+        <div class="trvg-input-wrap trvg-ac-field">
           <div class="trvg-beam-in">
             <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17s5.5-4.8 5.5-9.2a5.5 5.5 0 1 0-11 0C4.5 12.2 10 17 10 17Z"></path><circle cx="10" cy="7.8" r="2"></circle></svg>
-            <input id="fltTo" type="text" aria-label="Destination airport" placeholder="To — e.g. BOM" autocomplete="off" spellcheck="false" maxlength="48" role="combobox" aria-expanded="false" aria-controls="fltToList" aria-autocomplete="list">
+            <input id="shfTo" name="to" type="text" autocomplete="off" spellcheck="false" maxlength="64" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="shfListTo" aria-label="To airport" placeholder="To — Mumbai">
           </div>
-          <ul class="flt-ac" id="fltToList" role="listbox" aria-label="Destination airport suggestions" hidden></ul>
+          <ul class="sfl-ac" id="shfListTo" role="listbox" aria-label="To airport suggestions" hidden></ul>
         </div>
         <div class="trvg-input-wrap trvg-input-wrap--date">
           <div class="trvg-beam-in">
-            <input id="fltDepAt" type="datetime-local" aria-label="Scheduled departure, optional" autocomplete="off">
+            <input id="shfDate" name="date" type="date" aria-label="Departure date" autocomplete="off">
           </div>
         </div>
-        <button type="submit" class="trvg-btn-primary">Plan route<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"></path></svg></button>
+        <button type="submit" class="trvg-btn-primary">Find flights<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"></path></svg></button>
       </form>
+
       <div class="trvg-chip-bar">
         <span class="trvg-micro">Quick routes</span>
-        <button type="button" class="trvg-chip" data-flt-from="DEL" data-flt-to="BOM">DEL &rarr; BOM</button>
-        <button type="button" class="trvg-chip" data-flt-from="BLR" data-flt-to="DEL">BLR &rarr; DEL</button>
-        <button type="button" class="trvg-chip" data-flt-from="CCU" data-flt-to="BOM">CCU &rarr; BOM</button>
+        <button type="button" class="trvg-chip" data-shf-from="DEL" data-shf-to="BOM">Delhi &rarr; Mumbai</button>
+        <button type="button" class="trvg-chip" data-shf-from="BLR" data-shf-to="DEL">Bengaluru &rarr; Delhi</button>
+        <button type="button" class="trvg-chip" data-shf-from="BOM" data-shf-to="GOI">Mumbai &rarr; Goa</button>
+        <button type="button" class="trvg-chip" data-shf-from="MAA" data-shf-to="DXB">Chennai &rarr; Dubai</button>
       </div>
-      <div class="flt-stage">
-        <div id="fltRouteResult" role="status" aria-live="polite"></div>
-        <details class="flt-more">
-          <summary>How these numbers are made</summary>
-          <p>Distance is the great-circle (straight-line) distance between the two airports' coordinates. Air time is an estimate: distance ÷ 780 km/h plus 35 minutes for taxi, climb and descent, rounded to 5 minutes — a real schedule also carries wind and routing, so treat it as a planning figure, never a timetable. <strong>Check with the airline before you book.</strong> Carbon uses 0.155 kg CO₂ per passenger-kilometre (short-haul factor) — an estimate, not a ticket claim.</p>
-        </details>
-      </div>
-    </div>
-  </div>
 
-  <div class="trv-console flt-console" id="fltTools" style="margin-top:22px">
-    <div class="flt-tabs" role="tablist" aria-label="Flight passenger tools">
-      <button type="button" class="flt-tab is-on" id="fltTabRights" role="tab" aria-selected="true" aria-controls="fltPanRights" tabindex="0"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5 15.5 5v4.5c0 3.5-2.3 6.2-5.5 8-3.2-1.8-5.5-4.5-5.5-8V5L10 2.5Z"></path><path d="m7.5 9.8 1.8 1.8 3.2-3.4"></path></svg><span>Your rights</span></button>
-      <button type="button" class="flt-tab" id="fltTabTimeline" role="tab" aria-selected="false" aria-controls="fltPanTimeline" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"></circle><path d="M10 5.5V10l3 2"></path></svg><span>Airport timeline</span></button>
-      <button type="button" class="flt-tab" id="fltTabLayover" role="tab" aria-selected="false" aria-controls="fltPanLayover" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 13.5h15M2.5 7.5h15"></path><circle cx="6" cy="7.5" r="1.6"></circle><circle cx="14" cy="13.5" r="1.6"></circle></svg><span>Layover</span></button>
-      <button type="button" class="flt-tab" id="fltTabBag" role="tab" aria-selected="false" aria-controls="fltPanBag" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="6.5" width="13" height="10" rx="2"></rect><path d="M7.5 6.5V4.8A1.3 1.3 0 0 1 8.8 3.5h2.4a1.3 1.3 0 0 1 1.3 1.3v1.7M3.5 10.5h13"></path></svg><span>Baggage</span></button>
-      <button type="button" class="flt-tab" id="fltTabDuty" role="tab" aria-selected="false" aria-controls="fltPanDuty" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 3.5h11l1.5 4h-14l1.5-4Z"></path><path d="M4 7.5v8a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-8"></path><path d="M8.5 16v-4h3v4"></path></svg><span>Duty-free</span></button>
-      <button type="button" class="flt-tab" id="fltTabLag" role="tab" aria-selected="false" aria-controls="fltPanLag" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 9.5A5.5 5.5 0 1 0 10 15.5 4.4 4.4 0 0 1 15.5 9.5Z"></path><path d="M13 4.5h.01M16.5 6h.01M11.5 2.5h.01"></path></svg><span>Jet lag</span></button>
-    </div>
-
-    <div class="flt-pan is-on" id="fltPanRights" role="tabpanel" aria-labelledby="fltTabRights">
-      <fieldset class="flt-fieldset">
-        <legend>What happened?</legend>
-        <div class="flt-chips" id="fltRightsEvent">
-          <button type="button" class="flt-chip" aria-pressed="true" data-event="delayed">Delayed</button>
-          <button type="button" class="flt-chip" aria-pressed="false" data-event="cancelled">Cancelled</button>
-          <button type="button" class="flt-chip" aria-pressed="false" data-event="denied">Denied boarding</button>
-          <button type="button" class="flt-chip" aria-pressed="false" data-event="downgrade">Moved to a lower class</button>
-        </div>
-      </fieldset>
-      <div class="flt-grid" style="margin-top:14px">
-        <div class="flt-field">
-          <label for="fltBlock">Scheduled flight time</label>
-          <select id="fltBlock">
-            <option value="1">Up to 1 hour</option>
-            <option value="2" selected>1 – 2 hours</option>
-            <option value="3">2 – 5 hours</option>
-            <option value="4">Over 5 hours</option>
+      <div class="sfl-refine">
+        <label class="sfl-fld"><span class="trvg-micro">Passengers</span>
+          <select id="shfPax">
+            <option value="1">1 adult</option>
+            <option value="2">2 adults</option>
+            <option value="3">3 adults</option>
+            <option value="4">4 adults</option>
+            <option value="5">5 adults</option>
+            <option value="6">6 adults</option>
+            <option value="7">7 adults</option>
+            <option value="8">8 adults</option>
+            <option value="9">9 adults</option>
           </select>
-        </div>
-        <div class="flt-field" id="fltDelayWrap">
-          <label for="fltDelay">Delay at the airport</label>
-          <select id="fltDelay">
-            <option value="1">Under 2 hours</option>
-            <option value="2.5">2 – 3 hours</option>
-            <option value="3.5">3 – 4 hours</option>
-            <option value="5">4 – 6 hours</option>
-            <option value="8" selected>Over 6 hours</option>
+        </label>
+        <label class="sfl-fld"><span class="trvg-micro">Cabin</span>
+          <select id="shfCabin">
+            <option value="Economy">Economy</option>
+            <option value="Business">Business</option>
+            <option value="First">First</option>
           </select>
-        </div>
-        <div class="flt-field" id="fltFareWrap">
-          <label for="fltFare" id="fltFareLabel">One-way basic fare + fuel charge (₹)</label>
-          <input id="fltFare" type="number" min="0" inputmode="numeric" placeholder="e.g. 4500" autocomplete="off">
-        </div>
+        </label>
       </div>
-      <fieldset class="flt-fieldset" id="fltNightWrap" style="margin-top:12px">
-        <legend>Was the flight scheduled between 20:00 and 03:00?</legend>
-        <div class="flt-chips" id="fltNight">
-          <button type="button" class="flt-chip" aria-pressed="true" data-night="no">No, daytime</button>
-          <button type="button" class="flt-chip" aria-pressed="false" data-night="yes">Yes, night flight</button>
-        </div>
-      </fieldset>
-      <fieldset class="flt-fieldset" id="fltNoticeWrap" style="margin-top:12px" hidden>
-        <legend>When were you told about the cancellation?</legend>
-        <div class="flt-chips" id="fltNotice">
-          <button type="button" class="flt-chip" aria-pressed="false" data-notice="early">Two weeks or more before</button>
-          <button type="button" class="flt-chip" aria-pressed="true" data-notice="late">Later, or not at all</button>
-        </div>
-      </fieldset>
-      <div class="flt-grid" style="margin-top:12px">
-        <fieldset class="flt-fieldset" id="fltAlternateWrap">
-          <legend>The airline offered an alternate flight</legend>
-          <div class="flt-chips" id="fltAlternate">
-            <button type="button" class="flt-chip" aria-pressed="false" data-alt="none">No alternate</button>
-            <button type="button" class="flt-chip" aria-pressed="true" data-alt="1">Within 1 hour</button>
-            <button type="button" class="flt-chip" aria-pressed="false" data-alt="24">Within 24 hours</button>
-            <button type="button" class="flt-chip" aria-pressed="false" data-alt="48">Later than 24 hours</button>
+
+      <div class="sfl-stage" data-shf-stage>
+        <div class="sfl-ledger" data-shf-ledger hidden>
+          <div class="sfl-sum">
+            <div class="sfl-sum-id">
+              <p class="sfl-sum-route" data-shf-route></p>
+              <p class="sfl-sum-meta" data-shf-meta></p>
+              <p class="sfl-sum-note" data-shf-note></p>
+            </div>
+            <p class="sfl-sum-facts"><b data-shf-time></b><small>nonstop, estimated</small></p>
           </div>
-        </fieldset>
-        <fieldset class="flt-fieldset">
-          <legend>Was it an extraordinary circumstance?</legend>
-          <div class="flt-chips" id="fltForce">
-            <button type="button" class="flt-chip" aria-pressed="true" data-force="no">No</button>
-            <button type="button" class="flt-chip" aria-pressed="false" data-force="yes">Weather, ATC, security, disaster</button>
-          </div>
-        </fieldset>
+          <ol class="sfl-rows" data-shf-rows aria-label="Booking sites for this route"></ol>
+          <p class="sfl-fine">SaralHelp sells nothing here: each site shows its own live flights and fares for this route. Passengers and cabin travel to Cleartrip; Google Flights and Kayak open on their own defaults.</p>
+        </div>
+        <p class="sfl-notice" data-shf-notice hidden></p>
+        <p class="trv-sr" data-shf-sr role="status" aria-live="polite"></p>
       </div>
-      <div class="flt-stage">
-        <div id="fltRightsResult" role="status" aria-live="polite"></div>
-        <details class="flt-more">
-          <summary>Details &amp; sources</summary>
-          <p>Values from DGCA CAR Section 3, Series M, Part IV, Rev. 4 (25 Jan 2023, effective 15 Feb 2023): meals at 2 h (flight ≤2 h 30 m), 3 h (≤5 h) or 4 h (over 5 h) of delay; alternate flight or full refund beyond 6 h; hotel plus transfers beyond 24 h, or beyond 6 h for flights scheduled 20:00–03:00; cancellation compensation ₹5,000 / ₹7,500 / ₹10,000 by flight time, or basic fare plus fuel charge, whichever is less; denied boarding 200% capped at ₹10,000 (alternate within 24 h) or 400% capped at ₹20,000; downgrade 75% of the ticket cost. Force-majeure events are exempt. Refund timelines (credit card 7 days, agent 14 working days, cash on the spot) and the free 48-hour look-in come from CAR Part II Rev. 3 (24 Feb 2026, effective 26 Mar 2026). The CAR sets no rupee value for meals or hotel.</p>
-          <p>Complain first to the airline in writing; if it is not settled, escalate to <a href="https://airsewa.gov.in/" target="_blank" rel="noopener">AirSewa</a> (the Government of India portal for aviation grievances).</p>
-        </details>
-      </div>
-    </div>
-
-    <div class="flt-pan" id="fltPanTimeline" role="tabpanel" aria-labelledby="fltTabTimeline" hidden>
-      <div class="flt-grid">
-        <div class="flt-field">
-          <label for="fltDepTime">Scheduled departure</label>
-          <input id="fltDepTime" type="datetime-local" autocomplete="off">
-        </div>
-        <div class="flt-field">
-          <label for="fltTrip">Flight type</label>
-          <select id="fltTrip">
-            <option value="dom" selected>Domestic</option>
-            <option value="intl">International</option>
-          </select>
-        </div>
-        <div class="flt-field">
-          <label for="fltToAirport">Travel time to the airport (min)</label>
-          <input id="fltToAirport" type="number" min="0" step="5" inputmode="numeric" placeholder="e.g. 45" autocomplete="off">
-        </div>
-      </div>
-      <div class="flt-stage">
-        <div id="fltTimelineResult" role="status" aria-live="polite"></div>
-        <details class="flt-more">
-          <summary>What the numbers assume — and how to change them</summary>
-          <p>Planning defaults: reach the terminal 2 hours before a domestic departure and 3 hours before an international one, boarding starts 40 minutes before, and the gate closes 20 minutes before (domestic) or 30 minutes (international). These are common industry windows, <strong>not a legal rule</strong> — your airline's ticket and check-in screen set the binding times, and low-cost carriers often close earlier. Add your own travel time to get the leave-home hour.</p>
-        </details>
-      </div>
-    </div>
-
-    <div class="flt-pan" id="fltPanLayover" role="tabpanel" aria-labelledby="fltTabLayover" hidden>
-      <div class="flt-grid">
-        <div class="flt-field">
-          <label for="fltArrAt">You land</label>
-          <input id="fltArrAt" type="time" autocomplete="off">
-        </div>
-        <div class="flt-field">
-          <label for="fltDepNext">Your connection leaves</label>
-          <input id="fltDepNext" type="time" autocomplete="off">
-        </div>
-        <div class="flt-field">
-          <label for="fltTerminalChange">Terminal change?</label>
-          <select id="fltTerminalChange">
-            <option value="0" selected>No</option>
-            <option value="45">Yes, change terminal</option>
-          </select>
-        </div>
-        <div class="flt-field">
-          <label for="fltNextDay">Overnight connection</label>
-          <select id="fltNextDay">
-            <option value="0" selected>Same day</option>
-            <option value="1">Connection next day</option>
-          </select>
-        </div>
-      </div>
-      <div class="flt-stage">
-        <div id="fltLayoverResult" role="status" aria-live="polite"></div>
-        <details class="flt-more">
-          <summary>How the line is drawn</summary>
-          <p>Usable time = gap between landing and departure, minus 25 minutes to leave the aircraft, minus the boarding close (20 minutes), minus any terminal-change transfer you selected. Below 45 minutes of usable time a separate-ticket connection is a gamble; under 30 minutes it usually fails. On one ticket the airline must re-book you if the connection is missed — on two tickets nobody does, so leave a wide margin.</p>
-        </details>
-      </div>
-    </div>
-
-    <div class="flt-pan" id="fltPanBag" role="tabpanel" aria-labelledby="fltTabBag" hidden>
-      <div class="flt-grid">
-        <div class="flt-field">
-          <label for="fltBagKg">Weight</label>
-          <input id="fltBagKg" type="number" min="0" step="0.1" inputmode="decimal" placeholder="e.g. 15" autocomplete="off">
-        </div>
-        <div class="flt-field">
-          <label for="fltBagUnit">Unit</label>
-          <select id="fltBagUnit">
-            <option value="kg" selected>kilograms</option>
-            <option value="lb">pounds</option>
-          </select>
-        </div>
-        <div class="flt-field">
-          <label for="fltBagLimit">Your allowance</label>
-          <input id="fltBagLimit" type="number" min="0" step="0.1" inputmode="decimal" placeholder="from your ticket" autocomplete="off">
-        </div>
-        <div class="flt-field">
-          <label for="fltBagPieces">Bags</label>
-          <input id="fltBagPieces" type="number" min="1" step="1" inputmode="numeric" value="1" autocomplete="off">
-        </div>
-      </div>
-      <div class="flt-stage">
-        <div id="fltBagResult" role="status" aria-live="polite"></div>
-        <details class="flt-more">
-          <summary>Cabin size, power banks and the ID you need</summary>
-          <p><strong>Cabin bag:</strong> the common measure is 55 × 40 × 20 cm (115 cm linear), one bag — but the weight limit and the allowance itself come from your airline's tariff, and low-cost carriers sell the cabin bag separately.</p>
-          <p><strong>Power banks (DGCA circular 01/2025, 11 Nov 2025):</strong> cabin baggage only, never checked; no charging or use in flight; up to 100 Wh is free, 100–160 Wh only with the airline's approval, anything above 160 Wh is forbidden. Carry at most two.</p>
-          <p><strong>Liquids, gels, aerosols:</strong> containers of 100 ml or less, together in one transparent resealable bag of about 1 litre. Prescription medicine, baby food and inhalers are allowed — declare them at security.</p>
-          <p><strong>Domestic photo ID (BCAS):</strong> passport, Voter ID, Aadhaar or m-Aadhaar, PAN, driving licence, a government or PSU service ID, a government student ID, a bank passbook with an attested photo, a pension card with photo, or a disability ID. DigiLocker “Issued Documents” are accepted; a screenshot of a self-uploaded document is not.</p>
-        </details>
-      </div>
-    </div>
-
-    <div class="flt-pan" id="fltPanDuty" role="tabpanel" aria-labelledby="fltTabDuty" hidden>
-      <div class="flt-grid">
-        <div class="flt-field">
-          <label for="fltWho">Arriving as</label>
-          <select id="fltWho">
-            <option value="75000" selected>Resident / Indian origin / foreigner on a non-tourist visa</option>
-            <option value="25000">Foreign tourist</option>
-            <option value="2500">Crew member</option>
-            <option value="0">Arriving by land</option>
-          </select>
-        </div>
-        <div class="flt-field">
-          <label for="fltGoods">Value of other goods (₹)</label>
-          <input id="fltGoods" type="number" min="0" inputmode="numeric" placeholder="e.g. 60000" autocomplete="off">
-        </div>
-        <div class="flt-field">
-          <label for="fltBooze">Liquor or wine (litres)</label>
-          <input id="fltBooze" type="number" min="0" step="0.25" inputmode="decimal" placeholder="max 2" autocomplete="off">
-        </div>
-        <div class="flt-field">
-          <label for="fltCigs">Cigarettes (sticks)</label>
-          <input id="fltCigs" type="number" min="0" step="1" inputmode="numeric" placeholder="max 100" autocomplete="off">
-        </div>
-        <div class="flt-field">
-          <label for="fltLaptops">New laptops</label>
-          <input id="fltLaptops" type="number" min="0" step="1" inputmode="numeric" placeholder="max 1" autocomplete="off">
-        </div>
-      </div>
-      <div class="flt-stage">
-        <div id="fltDutyResult" role="status" aria-live="polite"></div>
-        <details class="flt-more">
-          <summary>Details &amp; sources</summary>
-          <p>Baggage Rules, 2026 (Notification 14/2026-Customs (N.T.), in force 2 Feb 2026): free allowance ₹75,000 for a resident, a tourist of Indian origin or a foreigner on a non-tourist visa; ₹25,000 for a foreign tourist; ₹2,500 for crew; nil on land arrival; allowances are per passenger and cannot be pooled. Alcohol: 2 litres of liquor or wine. Tobacco: 100 cigarettes, or 25 cigars, or 125 g. One new laptop, passengers aged 18 and over. Jewellery: 40 g for a woman, 20 g for others, after a year abroad — the old value cap is gone. Gold and silver bullion are outside the free allowance. Duty on excess baggage is 35% basic customs duty (plus 1% AIDC on gold and silver).</p>
-          <p>This is a planner, not a customs ruling: valuable items, medicines and anything restricted may need a declaration.</p>
-        </details>
-      </div>
-    </div>
-
-    <div class="flt-pan" id="fltPanLag" role="tabpanel" aria-labelledby="fltTabLag" hidden>
-      <div class="flt-grid">
-        <div class="flt-field flt-search">
-          <label for="fltLagFrom">Flying from</label>
-          <input id="fltLagFrom" type="text" placeholder="Origin airport code" autocomplete="off" spellcheck="false" maxlength="48" role="combobox" aria-expanded="false" aria-controls="fltLagFromList" aria-autocomplete="list">
-          <ul class="flt-ac" id="fltLagFromList" role="listbox" aria-label="Origin airport suggestions" hidden></ul>
-        </div>
-        <div class="flt-field flt-search">
-          <label for="fltLagTo">Flying to</label>
-          <input id="fltLagTo" type="text" placeholder="Destination airport code" autocomplete="off" spellcheck="false" maxlength="48" role="combobox" aria-expanded="false" aria-controls="fltLagToList" aria-autocomplete="list">
-          <ul class="flt-ac" id="fltLagToList" role="listbox" aria-label="Destination airport suggestions" hidden></ul>
-        </div>
-        <div class="flt-field">
-          <label for="fltLagDep">Departure (local time)</label>
-          <input id="fltLagDep" type="datetime-local" autocomplete="off">
-        </div>
-        <div class="flt-field">
-          <label for="fltLagHours">Flying time (hours)</label>
-          <input id="fltLagHours" type="number" min="0" step="0.5" inputmode="decimal" placeholder="e.g. 9" autocomplete="off">
-        </div>
-      </div>
-      <div class="flt-stage">
-        <div id="fltLagResult" role="status" aria-live="polite"></div>
-        <details class="flt-more">
-          <summary>What jet lag actually is</summary>
-          <p>Your body clock barely moves while you fly, so the gap between the hour it feels and the hour on the wall is the lag. Rule of thumb: roughly one day to settle for each time zone crossed eastward, a little less westward. Daylight is the strongest signal — get bright morning light at your destination if you flew east, and late-afternoon light if you flew west, and keep meals on local time. General guidance only, not medical advice; if you take medication on a schedule, ask your doctor.</p>
-        </details>
-      </div>
-    </div>
-
-    <div class="flt-dock">
-      <span class="flt-dock-label">Official services</span>
-      <div class="flt-dock-row">
-        <a class="flt-dock-pill" href="https://airsewa.gov.in/" target="_blank" rel="noopener">AirSewa grievance portal<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"></path></svg></a>
-        <a class="flt-dock-pill" href="https://www.dgca.gov.in/digigov-portal/" target="_blank" rel="noopener">DGCA civil aviation requirements<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"></path></svg></a>
-        <a class="flt-dock-pill" href="https://www.cbic.gov.in/" target="_blank" rel="noopener">Indian Customs (CBIC)<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"></path></svg></a>
-        <a class="flt-dock-pill" href="https://www.newdelhiairport.in/flight-information" target="_blank" rel="noopener">Delhi airport boards<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"></path></svg></a>
-        <a class="flt-dock-pill" href="https://www.bengaluruairport.com/flight-status" target="_blank" rel="noopener">Bengaluru airport boards<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"></path></svg></a>
-      </div>
-      <p class="flt-note flt-disclaimer">Rules checked 21 Dec 2026 — planner only, verify with your airline and the DGCA before you act.</p>
     </div>
   </div>
 </section>
