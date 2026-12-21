@@ -1666,3 +1666,9 @@ Claiming `wp/travel-bus.js` -> live `travel-bus.v7.js`, `wp/travel-bus.css` -> l
 - The /travel/ v42 page-id-20 override is now redundant (same value) - left in place deliberately; keep it if you rebump travel-masthead.
 - Repo note: wp/saralhelp-liquid-glass-styles.html is a STALE v12 mirror and was NOT updated; live snippet #29 is the source of truth.
 - Rollback: swap snippet #29 css ref back to liquid-glass.v50.css (still on R2) + rebuild_cache + purges.
+
+## 2026-12-22 - page-bg FINAL 3: liquid-glass.v52.css LIVE - header nav centred (owner request)
+- Owner: the main menu in the header sits slightly left - centre it. Measured at 1936px: capsule centre x=961, nav centre x=858 (103px left) because .v1-capsule is flex space-between with unequal side columns (brand 122px vs actions 334px).
+- Fix (appended v52 block, scoped @media (min-width: 1151px)): .v1-left/.v1-actions get lex: 1 1 0 + .v1-actions right-aligns - equal sides put the nav on the true centreline. Below 1151px the capsule gets tight (nav padding shrinks <=1150, more-wrap hides <=1000, nav hides <=900) and the old packed layout stays; at 1151-1200px the right column's min-content can leave <=4px offset, converging to 0 above ~1200px.
+- Deployed: R2 media/site/liquid-glass.v52.css (sha256-verified) + snippet #29 v51->v52 (\ + rebuild_cache, js ref v22 untouched) + LiteSpeed + CF purged. Verified rendered /news/ 1936px: nav centre 964 vs capsule 961 (3px = the capsule's original asymmetric 16/10px padding, invisible); side columns 463/463 equal; dark canvas/body unchanged; 0 console errors; screenshot taken on /news/ light. is-scrolled compact state unaffected (same structure).
+- Rollback: snippet #29 css ref back to liquid-glass.v51.css (on R2) + rebuild_cache + purge.

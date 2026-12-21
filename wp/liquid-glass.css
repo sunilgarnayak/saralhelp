@@ -1,5 +1,5 @@
 /* SaralHelp Liquid Glass header + footer styles (source: Liquid Glass Headers/Footers HTMLs).
-   Served from R2 at https://saralhelp.com/media/site/liquid-glass.v51.css (immutable; bump the version on every change). */
+   Served from R2 at https://saralhelp.com/media/site/liquid-glass.v52.css (immutable; bump the version on every change). */
 /* Theme tokens: keep quiet-newsroom (--sh-*) and liquid glass (data-theme) in step. */
 
 /* ===== Site-wide layout column (binding: .ai/DESIGN_SPEC.md) =====
@@ -1518,3 +1518,17 @@ html[data-theme="dark"] .sh-lg-header .v1-capsule {
   border-color: rgba(255, 255, 255, 0.13);
 }
 
+
+/* ===== v52: centre the header nav (owner 2026-12-22: main menu sits a bit towards the left) =====
+   Measured at 1936px: capsule centre x=961, nav centre x=858 - 103px left. Cause: the capsule is
+   flex space-between over three children and the side columns are unequal (brand ~122px vs
+   actions ~334px), so the middle nav centres between the sides, not in the capsule. Fix: equal
+   side columns (flex 1 1 0) put the nav on the true centreline; the actions cluster right-aligns
+   inside its widened column. Scoped >=1151px: below that the capsule gets tight (nav link
+   padding shrinks <=1150, more-wrap hides <=1000, nav hides <=900) and the packed layout stays
+   the safe behaviour; at 1151-1200px the right column's min-content can leave <=4px of offset. */
+@media (min-width: 1151px) {
+  .sh-lg .v1-left,
+  .sh-lg .v1-actions { flex: 1 1 0; }
+  .sh-lg .v1-actions { justify-content: flex-end; }
+}
