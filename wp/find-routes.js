@@ -345,13 +345,14 @@
       .catch(function () { state.placesPromise = null; state.places = []; return []; });
     return state.placesPromise;
   }
-  function scorePlace(p, q) {
+  function scorePlace(p, q, raw) {
     if (!q) return 0;
     var label = p.label.toLowerCase(), region = (p.region || '').toLowerCase();
     var code = (p.code || '').toLowerCase(), iata = (p.iata || '').toLowerCase();
-    if (code && q === code) return 140;
-    if (iata && q === iata) return 130;
-    if (label === q) return 120;
+    var upper = !!raw && raw === raw.toUpperCase();
+    if (code && q === code) return upper ? 170 : 80;
+    if (iata && q === iata) return upper ? 165 : 75;
+    if (label === q) return 150;
     if (label.indexOf(q) === 0) return 100;
     if (region.indexOf(q) === 0) return 60;
     if (label.indexOf(' ' + q) >= 0) return 70;
@@ -360,7 +361,8 @@
     return 0;
   }
   function filterPlaces(query) {
-    var q = String(query || '').trim().toLowerCase();
+    var raw = String(query || '').trim();
+    var q = raw.toLowerCase();
     var list = state.places || [];
     if (!list.length) return [];
     if (!q) {
@@ -372,7 +374,7 @@
     }
     var scored = [];
     for (var i = 0; i < list.length; i++) {
-      var s = scorePlace(list[i], q);
+      var s = scorePlace(list[i], q, raw);
       if (s > 0) scored.push({ p: list[i], s: s });
     }
     scored.sort(function (a, b) {
@@ -683,18 +685,19 @@
   function renderCards() {
     if (!cardsEl) return;
     clear(cardsEl);
-    var cards = (state.rank && state.rank.cards) || [];
-    if (!cards.length) return;
-    cards.forEach(function (card) {
-      var c = state.candidates.find(function (x) { return x.id === card.id; });
+    var ids = (state.rank && state.rank.cards) || [];
+    if (!ids.length) return;
+    ids.forEach(function (id) {
+      var c = state.candidates.find(function (x) { return x.id === id; });
       if (!c) return;
+      var cardBadges = (state.rank.badges && state.rank.badges[id]) || [];
       var btn = el('button', 'shfr-card shfr-card--' + c.kind);
       btn.type = 'button';
       btn.dataset.cand = c.id;
       btn.setAttribute('aria-pressed', c.id === state.selectedId ? 'true' : 'false');
       var top = el('span', 'shfr-card-top');
       var badges = el('span', 'shfr-badges');
-      card.badges.forEach(function (b) { badges.appendChild(el('span', 'shfr-badge ' + badgeClass(b), b.label)); });
+      cardBadges.forEach(function (b) { badges.appendChild(el('span', 'shfr-badge ' + badgeClass(b), b.label)); });
       top.appendChild(badges);
       top.appendChild(el('span', 'shfr-card-sel', 'Showing'));
       btn.appendChild(top);
@@ -709,7 +712,7 @@
       var cost = el('span', 'shfr-card-cost', costMain(c));
       cost.appendChild(el('span', 'shfr-card-cost-sub', costSub(c)));
       btn.appendChild(cost);
-      btn.appendChild(el('span', 'shfr-card-reason', reasonFor(c, card.badges, state.candidates)));
+      btn.appendChild(el('span', 'shfr-card-reason', reasonFor(c, cardBadges, state.candidates)));
       btn.addEventListener('click', function () { selectCandidate(c.id, true); });
       cardsEl.appendChild(btn);
     });
@@ -959,7 +962,8 @@
     if (state.map) return Promise.resolve(state.map);
     return loadLeaflet().then(function (L) {
       if (state.map) return state.map;
-      var map = L.map(mapEl, { zoomControl: true, attributionControl: true, scrollWheelZoom: false, boxZoom: false });
+      // Map sits next to the full text plan; keyboard:false stops Leaflet adding tabindex on the container.
+      var map = L.map(mapEl, { zoomControl: true, attributionControl: true, scrollWheelZoom: false, boxZoom: false, keyboard: false });
       map.setView([22, 79], 4);
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
