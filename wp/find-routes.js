@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  var PLACES_URL = 'https://saralhelp.com/media/site/routes-places.v1.json';
+  var PLACES_URL = 'https://saralhelp.com/media/site/routes-places.v3.json';
   var MAPLIBRE_CSS = 'https://saralhelp.com/media/site/maplibre.v1.css';
   var MAPLIBRE_JS = 'https://saralhelp.com/media/site/maplibre.v1.js';
   var OFM_LIGHT = 'https://tiles.openfreemap.org/styles/positron';
@@ -349,7 +349,27 @@
     if (state.placesPromise) return state.placesPromise;
     state.placesPromise = fetch(PLACES_URL, { headers: { Accept: 'application/json' } })
       .then(function (r) { if (!r.ok) throw new Error('places'); return r.json(); })
-      .then(function (d) { state.places = (d && d.places) || []; return state.places; })
+      .then(function (d) {
+        var base = (d && d.places) || [];
+        var pins = (d && d.pins) || {};
+        var postal = (d && d.postal) || [];
+        var offices = postal.map(function (row) {
+          var label = row[0], pin = row[1], lat = row[2], lon = row[3];
+          var meta = pins[pin] || {};
+          return {
+            id: 'p' + pin + '|' + label,
+            kind: 'office',
+            label: label,
+            region: meta.state || '',
+            detail: (meta.district ? meta.district + ' · ' : '') + (pin ? 'PIN ' + pin : ''),
+            lat: lat,
+            lon: lon,
+            pincode: pin
+          };
+        });
+        state.places = base.concat(offices);
+        return state.places;
+      })
       .catch(function () { state.placesPromise = null; state.places = []; return []; });
     return state.placesPromise;
   }
@@ -358,14 +378,15 @@
     var label = p.label.toLowerCase(), region = (p.region || '').toLowerCase();
     var code = (p.code || '').toLowerCase(), iata = (p.iata || '').toLowerCase();
     var upper = !!raw && raw === raw.toUpperCase();
+    var kindPenalty = p.kind === 'office' ? 4 : 0;
     if (code && q === code) return upper ? 170 : 80;
     if (iata && q === iata) return upper ? 165 : 75;
-    if (label === q) return 150;
-    if (label.indexOf(q) === 0) return 100;
-    if (region.indexOf(q) === 0) return 60;
-    if (label.indexOf(' ' + q) >= 0) return 70;
-    if (label.indexOf(q) >= 0) return 50;
-    if (region.indexOf(q) >= 0) return 30;
+    if (label === q) return 150 - kindPenalty;
+    if (label.indexOf(q) === 0) return 100 - kindPenalty;
+    if (region.indexOf(q) === 0) return 60 - kindPenalty;
+    if (label.indexOf(' ' + q) >= 0) return 70 - kindPenalty;
+    if (label.indexOf(q) >= 0) return 50 - kindPenalty;
+    if (region.indexOf(q) >= 0) return 30 - kindPenalty;
     return 0;
   }
   function filterPlaces(query) {
@@ -410,8 +431,8 @@
       if (p.stationCodes && p.stationCodes.length && d < stationD) { stationD = d; stationCity = p; }
       if (p.iata && d < airportD) { airportD = d; airportCity = p; }
     }
-    if (stationCity && stationD <= 250) place.stationCodes = stationCity.stationCodes.slice(0);
-    if (airportCity && airportD <= 250) { place.iata = airportCity.iata; place.iataKm = Math.round(airportD); }
+    if (stationCity && stationD <= 250 && !(place.stationCodes && place.stationCodes.length)) place.stationCodes = stationCity.stationCodes.slice(0);
+    if (airportCity && airportD <= 250 && !place.iata) { place.iata = airportCity.iata; place.iataKm = Math.round(airportD); }
   }
   function mergeSuggestions(local, remote) {
     var out = (local || []).slice();
@@ -457,7 +478,8 @@
   }
   function selectPlace(which, place) {
     var c = combo[which]; if (!c || !place) return;
-    if (place.photon) attachLocal(place);
+    if (!place.stationCodes || !place.stationCodes.length) attachLocal(place);
+    if (place.photon) place.photon = true;
     if (which === 'from') state.from = place; else state.to = place;
     c.input.value = displayPlace(place);
     c.input.removeAttribute('aria-invalid');

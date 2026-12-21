@@ -90,3 +90,8 @@ Same family as the live `/travel/` page - ink + teal accents, Fluent glass panel
 - **Directions:** OSRM `steps=true` returns the turn sequence (`name`, maneuver `type`/`modifier`/`exit`, distance, duration) inside `/routes/road`; the road plan renders it as a collapsible turn-by-turn list (max 120 steps, `stepsTruncated` flag).
 - **Retired:** Leaflet 1.9.4 is no longer referenced by `#find-routes`; assets remain on R2 but are unused by this section.
 - **Contract unchanged:** same Fastest / Most economical / Balanced ranking, same "How we rank" copy, same flight Skyscanner link, same per-person cost maths.
+
+## 2026-12-22 owner follow-up: all India Post offices (D-107)
+- **Why:** the previous place set was cities + stations, so villages appeared only when OSM/Photon had them. The owner asked for "even a small village".
+- **Now:** `routes-places.v3.json` adds **153,609 India Post offices** (Department of Posts / data.gov.in, GODL-India, fetched 2026-12-22). Postal rows are compact `[officeName, pincode, lat, lon]` plus a `pins` map for district/state.
+- **UI:** post offices surface as "office" suggestions after cities/stations, with district + PIN. Selecting one auto-attaches the nearest railway station codes and nearest airport, so train/flight options still work.

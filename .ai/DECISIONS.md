@@ -1336,3 +1336,12 @@ Assets: R2 article.v14.css + article.v7.js; mu-plugin refs v14/v7. Rollback: mu-
 - **Why keep free text:** AbhiBus resolves a city by name, so typing a village the geocoder does not know still searches; the panel says so instead of blocking the search.
 - **Cost:** one extra request per typing pause (220 ms debounce) to a proxy we already run, cached by the browser 300 s; failures degrade to "type the city name and search".
 - **Chip/desk:** the scroll spy now ignores `display:none` desks - a hidden section reports `top:0` and used to outrank the visible desk, which is what made the bar read "Train" while the Bus desk was on screen.
+
+## D-107 - 2026-12-22 - Find Routes place coverage now includes every India Post office (villages included)
+- **Owner ask:** "why is it showing only drive", "why is it not showing all places", "should we integrate all postal places", "I want even a small village".
+- **Why it was happening:** the local dataset only had cities/stations, so a village only surfaced if OpenStreetMap/Photon happened to have it. The route planner did not have a guaranteed village-level dataset.
+- **Change:** `routes-places.v3.json` now adds **153,609 India Post offices** (Department of Posts / data.gov.in, GODL-India, fetched 2026-12-22) on top of the 5,015 cities + 8,697 stations. Each post office entry carries its own coordinates, so even a small village with a branch office is searchable and routable. Rows without usable coordinates are omitted.
+- **How it is stored:** postal offices are stored as compact `[officeName, pincode, lat, lon]` rows plus a `pins` map (`pincode -> { district, state }`), so the JSON stays ~9.3 MB raw / 2.7 MB gzip instead of much larger object-per-row.
+- **UI:** post offices show as "office" suggestions with district + PIN. They are ranked after cities/stations so common place names still surface the city first. Selecting a post office automatically attaches the nearest railway station codes and nearest airport so train/flight options still work.
+- **Verified live:** `Kukuda B.O` (Sundargarh, Odisha) → Bhubaneswar returns road + train options and a real route map; `Kothimir B.O` (Kumuram Bheem Asifabad, Telangana) appears as the top suggestion with district + PIN.
+- **Rollback:** page 20 ref `find-routes.v11.js` -> `find-routes.v10.js`; R2 `routes-places.v3.json` can stay but is unused; revert `wp/find-routes.js` `PLACES_URL` and the postal merge block.
