@@ -297,8 +297,9 @@ html[data-theme="dark"] .sh-travel-masthead .rail-masthead-widget .rmw-portal-pi
   .sh-travel-masthead .rail-masthead-widget .rmw-ivrs-label { font-size: 11px; }
   .sh-travel-masthead .rail-masthead-widget .rmw-ivrs-key { font-size: 10px; }
 }
-/* --- smallest phones: the number becomes a full-width call row under the nameplate --- */
-@media (max-width: 360px) {
+/* --- the slide row's dots are 7px bars: keep the bar, give the button a 24px thumb target --- */
+.sh-travel-masthead .rail-masthead-widget .rmw-dot { box-sizing: content-box; height: 7px; padding: 8.5px; background-clip: content-box; }
+/* --- smallest phones: the number becomes a full-width call row under the nameplate --- */@media (max-width: 360px) {
   .sh-travel-masthead .rail-masthead-widget .rmw-hero-top { flex-wrap: wrap; row-gap: 8px; }
   .sh-travel-masthead .rail-masthead-widget .rmw-hero-left { flex: 1 1 100%; }
   .sh-travel-masthead .rail-masthead-widget .rmw-red-pill--hero { margin-left: 0; width: 100%; justify-content: center; }
