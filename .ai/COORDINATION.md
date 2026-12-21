@@ -1769,3 +1769,11 @@ Live `travel-tools.v24.css` (31,212 B) - page-20 ref only, markup and JS unchang
 - Copy on page 20 no longer says flights are only a Skyscanner link.
 - .env.example gained TRAVELPAYOUTS_API_TOKEN / TRAVELPAYOUTS_MARKER (names only, empty).
 - Unverified: Tier 2 against a real Travelpayouts account (none provisioned yet).
+
+### Round 3 (owner): the four official-service links are proxied through our own domain
+Live `mu-plugins/saralhelp-go.php` (scp'd to the server, php -l clean) + page-20 hrefs swapped.
+- `/go/syscan` `/go/railmadad` `/go/ecatering` `/go/retiring-room` answer **302** to the official URL (`Location` verified) with `X-Robots-Tag: noindex, nofollow`, `Cache-Control: no-store`; an unknown slug is a **404, never a redirect** (allowlist, so no open redirect). `robots.txt` now carries `Disallow: /go/`.
+- Page 20: every outbound IRCTC / Indian Railways href in the dock (and the RailMadad icon link in the masthead) now points at `/go/...`; 0 direct `operations.irctc|railmadad|ecatering|rr.` hrefs remain in the served HTML. Backup: `%TEMP%\opencode\page20-backup-dock-links.html`.
+- Verified live: four 302s + one 404 via curl; a real click on RailMadad lands on railmadad.indianrailways.gov.in and `/go/ecatering` lands on www.ecatering.irctc.co.in (Playwright); page served with the new refs after LiteSpeed + CF purge.
+- Why not a content proxy: IRCTC answers `X-Frame-Options` and needs a login; re-serving its pages under saralhelp.com is both broken and impersonation. Owner picked the gateway.
+- Rollback: revert the five hrefs from the backup file (the plugin can stay, it only answers `/go/*`).
