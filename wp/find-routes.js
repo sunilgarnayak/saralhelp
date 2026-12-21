@@ -7,8 +7,13 @@
   'use strict';
 
   var PLACES_URL = 'https://saralhelp.com/media/site/routes-places.v1.json';
-  var LEAFLET_CSS = 'https://saralhelp.com/media/site/leaflet.v1.css';
-  var LEAFLET_JS = 'https://saralhelp.com/media/site/leaflet.v1.js';
+  var MAPLIBRE_CSS = 'https://saralhelp.com/media/site/maplibre.v1.css';
+  var MAPLIBRE_JS = 'https://saralhelp.com/media/site/maplibre.v1.js';
+  var OFM_LIGHT = 'https://tiles.openfreemap.org/styles/positron';
+  var OFM_DARK = 'https://tiles.openfreemap.org/styles/dark';
+  var INDIA_BOUNDS = [[68, 6], [98, 38]];
+  var PLACE_URL = '/wp-json/saralhelp/v1/routes/place';
+  var REVERSE_URL = '/wp-json/saralhelp/v1/routes/reverse';
   var RAIL_BETWEEN = '/wp-json/saralhelp/v1/rail/between';
   var ROAD_URL = '/wp-json/saralhelp/v1/routes/road';
   var FARE_URL = '/wp-json/saralhelp/v1/routes/fare';
@@ -322,6 +327,7 @@
   var mapWrap = $('#frMapWrap', section);
   var mapEl = $('#frMap', section);
   var mapFallback = $('#frMapFallback', section);
+  var geoBtn = $('#frGeo', section);
 
   var state = {
     places: null, placesPromise: null,
@@ -330,7 +336,9 @@
     search: null, searchToken: 0,
     roadData: null, modelInfo: null,
     candidates: [], rank: null, selectedId: null,
-    map: null, mapLayer: null, leafletPromise: null,
+    map: null, mapReady: false, mapRoute: null,
+    markers: [], maplibrePromise: null,
+    remoteToken: { from: 0, to: 0 },
     planToken: 0
   };
   var memo = {};
@@ -392,6 +400,54 @@
     if (p.kind === 'station' && p.code) return p.label + ' (' + p.code + ')';
     return p.label;
   }
+  function attachLocal(place) {
+    if (!place || !place.lat || !place.lon || !state.places || !state.places.length) return;
+    var stationCity = null, stationD = Infinity, airportCity = null, airportD = Infinity;
+    for (var i = 0; i < state.places.length; i++) {
+      var p = state.places[i];
+      if (p.kind !== 'city') continue;
+      var d = haversine([place.lat, place.lon], [p.lat, p.lon]);
+      if (p.stationCodes && p.stationCodes.length && d < stationD) { stationD = d; stationCity = p; }
+      if (p.iata && d < airportD) { airportD = d; airportCity = p; }
+    }
+    if (stationCity && stationD <= 250) place.stationCodes = stationCity.stationCodes.slice(0);
+    if (airportCity && airportD <= 250) { place.iata = airportCity.iata; place.iataKm = Math.round(airportD); }
+  }
+  function mergeSuggestions(local, remote) {
+    var out = (local || []).slice();
+    (remote || []).forEach(function (p) {
+      if (out.some(function (x) {
+        return (x.label && p.label && x.label.toLowerCase() === p.label.toLowerCase()) ||
+          (Math.abs((x.lat || 0) - p.lat) < 0.004 && Math.abs((x.lon || 0) - p.lon) < 0.004);
+      })) return;
+      out.push(p);
+    });
+    return out.slice(0, 14);
+  }
+  function remoteCenter(which) {
+    var other = which === 'from' ? state.to : state.from;
+    return other && typeof other.lat === 'number' ? [other.lat, other.lon] : [22, 79];
+  }
+  function photonLookup(q, center) {
+    var query = String(q || '').trim();
+    if (query.length < 3) return Promise.resolve([]);
+    var url = PLACE_URL + '?q=' + encodeURIComponent(query) +
+      '&lat=' + encodeURIComponent(center[0]) + '&lon=' + encodeURIComponent(center[1]);
+    return memoJSON('place:' + query.toLowerCase() + ':' + center[0].toFixed(2) + ':' + center[1].toFixed(2), url)
+      .then(function (d) { return (d && d.ok && Array.isArray(d.places)) ? d.places : []; })
+      .catch(function () { return []; });
+  }
+  function scheduleRemote(which) {
+    var c = combo[which]; if (!c) return;
+    var token = ++state.remoteToken[which];
+    if (c.remoteTimer) clearTimeout(c.remoteTimer);
+    c.remoteTimer = setTimeout(function () {
+      photonLookup(c.input.value, remoteCenter(which)).then(function (list) {
+        if (token !== state.remoteToken[which]) return;
+        refreshCombo(which, list);
+      });
+    }, 280);
+  }
   function closeCombo(which) {
     var c = combo[which]; if (!c) return;
     c.list.hidden = true;
@@ -400,11 +456,14 @@
     c.active = -1;
   }
   function selectPlace(which, place) {
-    var c = combo[which]; if (!c) return;
+    var c = combo[which]; if (!c || !place) return;
+    if (place.photon) attachLocal(place);
     if (which === 'from') state.from = place; else state.to = place;
     c.input.value = displayPlace(place);
     c.input.removeAttribute('aria-invalid');
     closeCombo(which);
+    state.remoteToken[which]++;
+    if (c.remoteTimer) clearTimeout(c.remoteTimer);
     if (which === 'from') {
       if (!state.fuelTouched) applyPriceForOrigin();
     }
@@ -439,12 +498,16 @@
       main.appendChild(el('span', 'shfr-opt-label', displayPlace(p)));
       var metaBits = [];
       if (p.region) metaBits.push(p.region);
+      if (p.detail) metaBits.push(p.detail);
       if (p.kind === 'city') metaBits.push((p.stationCodes && p.stationCodes.length) ? 'Rail: ' + p.stationCodes.slice(0, 2).join(', ') : 'City');
-      else metaBits.push('Station');
+      else if (p.kind !== 'station') metaBits.push(p.kind);
       if (p.iata) metaBits.push('Airport ' + p.iata);
       main.appendChild(el('span', 'shfr-opt-meta', metaBits.join(' \u00B7 ')));
       li.appendChild(main);
-      li.appendChild(el('span', 'shfr-opt-kind', p.kind === 'station' ? 'Station' : (p.iata ? 'City + airport' : 'City')));
+      var kind = p.kind === 'station' ? 'Station'
+        : p.kind === 'city' ? (p.iata ? 'City + airport' : 'City')
+        : p.kind;
+      li.appendChild(el('span', 'shfr-opt-kind', kind));
       li.addEventListener('mousedown', function (ev) { ev.preventDefault(); selectPlace(which, p); });
       c.list.appendChild(li);
     });
@@ -462,23 +525,26 @@
     c.input.setAttribute('aria-activedescendant', opts[idx].id);
     if (opts[idx].scrollIntoView) opts[idx].scrollIntoView({ block: 'nearest' });
   }
-  function refreshCombo(which) {
+  function refreshCombo(which, remote) {
     var c = combo[which]; if (!c) return;
-    paintCombo(which, filterPlaces(c.input.value));
+    paintCombo(which, mergeSuggestions(filterPlaces(c.input.value), remote));
   }
   function initCombo(which) {
     var input = which === 'from' ? fromInput : toInput;
     var list = which === 'from' ? fromList : toList;
     if (!input || !list) return;
     var c = combo[which] = { input: input, list: list, items: [], active: -1 };
-    function open() {
-      loadPlaces().then(function () { refreshCombo(which); });
+    function open(remote) {
+      loadPlaces().then(function () {
+        if (remote) scheduleRemote(which);
+        else refreshCombo(which);
+      });
     }
-    input.addEventListener('focus', open);
-    input.addEventListener('click', open);
+    input.addEventListener('focus', function () { open(false); });
+    input.addEventListener('click', function () { open(false); });
     input.addEventListener('input', function () {
       if (which === 'from') state.from = null; else state.to = null;
-      open();
+      open(true);
     });
     input.addEventListener('keydown', function (ev) {
       var openNow = !list.hidden;
@@ -501,6 +567,56 @@
   }
   initCombo('from');
   initCombo('to');
+
+  /* ---------- use my location ---------- */
+  function initGeo() {
+    if (!geoBtn || !fromInput) return;
+    geoBtn.addEventListener('click', function () {
+      if (!('geolocation' in navigator)) {
+        setStatus('Location is not available in this browser. Enter a place manually.');
+        return;
+      }
+      geoBtn.disabled = true;
+      setStatus('Finding your location\u2026');
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        var lat = Number(pos && pos.coords && pos.coords.latitude);
+        var lon = Number(pos && pos.coords && pos.coords.longitude);
+        if (!isFinite(lat) || !isFinite(lon) || lat < 6 || lat > 38 || lon < 68 || lon > 98) {
+          geoBtn.disabled = false;
+          setStatus('Your location is outside SaralHelp\u2019s India coverage. Enter a place manually.');
+          return;
+        }
+        memoJSON('reverse:' + lat.toFixed(4) + ':' + lon.toFixed(4), REVERSE_URL + '?lat=' + lat + '&lon=' + lon)
+          .then(function (d) {
+            if (!d || !d.ok || !d.place) throw new Error('reverse');
+            var place = d.place;
+            place.id = 'geo:' + lat.toFixed(5) + ',' + lon.toFixed(5);
+            place.kind = place.kind || 'Address';
+            place.photon = true;
+            attachLocal(place);
+            state.from = place;
+            fromInput.value = displayPlace(place);
+            fromInput.removeAttribute('aria-invalid');
+            closeCombo('from');
+            state.remoteToken.from++;
+            if (combo.from && combo.from.remoteTimer) clearTimeout(combo.from.remoteTimer);
+            if (!state.fuelTouched) applyPriceForOrigin();
+            geoBtn.disabled = false;
+            setStatus('Using ' + place.label + ' as the starting point.');
+          })
+          .catch(function () {
+            geoBtn.disabled = false;
+            setStatus('Could not name your location. Enter a place manually.');
+          });
+      }, function (err) {
+        geoBtn.disabled = false;
+        setStatus(err && err.code === 1
+          ? 'Location permission was denied. Enter a place manually.'
+          : 'Could not get your location. Enter a place manually.');
+      }, { timeout: 10000, maximumAge: 300000 });
+    });
+  }
+  initGeo();
 
   /* ---------- fuel price defaults ---------- */
   function readFuel() {
@@ -850,6 +966,62 @@
     wrap.appendChild(ul);
     return wrap;
   }
+  var MODIFIERS = {
+    left: 'left', right: 'right', 'sharp left': 'sharp left', 'sharp right': 'sharp right',
+    'slight left': 'slightly left', 'slight right': 'slightly right',
+    straight: 'straight ahead', uturn: 'around'
+  };
+  function turnInstruction(step) {
+    var m = (step && step.maneuver) || {};
+    var name = String(step && step.name || '').trim();
+    var mod = MODIFIERS[m.modifier] || m.modifier || '';
+    var onto = name ? ' onto ' + name : '';
+    switch (m.type) {
+      case 'depart': return 'Start' + (name ? ' on ' + name : ' the route');
+      case 'arrive': return 'Arrive' + (name ? ' at ' + name : ' at the destination');
+      case 'turn': return 'Turn ' + mod + onto;
+      case 'new name': return 'Continue on ' + (name || 'the same road');
+      case 'merge': return 'Merge ' + (mod ? mod + ' ' : '') + 'into ' + (name || 'the road');
+      case 'fork': return 'Keep ' + (mod || 'ahead') + onto;
+      case 'on ramp': return 'Take the ramp' + (mod ? ' ' + mod : '') + onto;
+      case 'off ramp': return 'Take the exit' + (mod ? ' ' + mod : '') + onto;
+      case 'end of road': return 'At the end of the road, turn ' + (mod || 'ahead') + onto;
+      case 'continue': return 'Continue' + (mod ? ' ' + mod : '') + onto;
+      case 'roundabout':
+      case 'rotary':
+      case 'roundabout turn': return 'At the roundabout, take exit ' + (m.exit || '') + onto;
+      case 'exit roundabout':
+      case 'exit rotary': return 'Leave the roundabout' + (mod ? ' ' + mod : '') + onto;
+      case 'notification': return 'Continue on ' + (name || 'the same road');
+      default: return name ? 'Follow ' + name : 'Continue on the road';
+    }
+  }
+  function fmtDistance(km) {
+    var m = Math.max(0, Math.round((Number(km) || 0) * 1000));
+    if (m < 1000) return m + ' m';
+    return (m / 1000).toFixed(m % 1000 === 0 ? 0 : 1) + ' km';
+  }
+  function turnList(steps, truncated) {
+    if (!Array.isArray(steps) || !steps.length) return null;
+    var wrap = el('details', 'shfr-turns');
+    var summary = el('summary', null, 'Show turn-by-turn directions (' + steps.length + ')');
+    wrap.appendChild(summary);
+    var ol = el('ol', 'shfr-turns-list');
+    steps.forEach(function (s) {
+      var li = el('li', 'shfr-turn');
+      var text = turnInstruction(s);
+      if (s && s.distance) text += ' \u00B7 ' + fmtDistance(s.distance / 1000);
+      li.appendChild(el('span', 'shfr-turn-text', text));
+      if (s && s.name && s.name !== text) li.appendChild(el('span', 'shfr-turn-name', s.name));
+      ol.appendChild(li);
+    });
+    wrap.appendChild(ol);
+    if (truncated) {
+      wrap.appendChild(el('p', 'shfr-turn-note', 'Showing the first ' + steps.length + ' turns. The full road list is in OSRM.'));
+    }
+    wrap.appendChild(el('p', 'shfr-turn-note', 'Turns are the reported OSRM road sequence (OpenStreetMap data); traffic is not included.'));
+    return wrap;
+  }
   function renderPlan(cand) {
     if (!cand || !planEl) return;
     planEl.hidden = false;
@@ -869,7 +1041,8 @@
       var c = cand.cost;
       addStep(timelineEl, ++step, 'Drive ' + road.km.toLocaleString('en-IN') + ' km from ' + search.from.label + ' to ' + search.to.label, [
         'Driving route: ' + road.km.toLocaleString('en-IN') + ' km, about ' + fmtDur(road.minutes) + ' at the reported OSRM pace. Source: ' + (road.source ? road.source.name : 'OSRM') + ', checked ' + ((road.source && road.source.checked) || '') + '.',
-        'Route time is the live OSRM estimate with no buffer. Actual traffic, stops and breaks will change it.'
+        'Route time is the live OSRM estimate with no buffer. Actual traffic, stops and breaks will change it.',
+        turnList(road.steps, road.stepsTruncated)
       ]);
       if (c.known) {
         addStep(timelineEl, ++step, 'Fuel for the drive', [
@@ -935,43 +1108,172 @@
     drawMap(cand, token);
   }
 
-  /* ---------- Leaflet map (lazy) ---------- */
+  /* ---------- MapLibre map (lazy) ---------- */
   function isDark() { return doc.documentElement.getAttribute('data-theme') === 'dark'; }
   function mapFallbackOn() {
     if (mapEl) mapEl.hidden = true;
     if (mapFallback) mapFallback.hidden = false;
   }
-  function loadLeaflet() {
-    if (window.L && window.L.map) return Promise.resolve(window.L);
-    if (state.leafletPromise) return state.leafletPromise;
-    state.leafletPromise = new Promise(function (resolve, reject) {
+  function routeColors() {
+    return isDark()
+      ? { casing: '#F2F7FC', road: '#5B9BFF', rail: '#5FD8E0' }
+      : { casing: '#0A1F33', road: '#0A4FD6', rail: '#0F766E' };
+  }
+  function loadMaplibre() {
+    if (window.maplibregl && window.maplibregl.Map) return Promise.resolve(window.maplibregl);
+    if (state.maplibrePromise) return state.maplibrePromise;
+    state.maplibrePromise = new Promise(function (resolve, reject) {
       var link = doc.createElement('link');
       link.rel = 'stylesheet';
-      link.href = LEAFLET_CSS;
+      link.href = MAPLIBRE_CSS;
       doc.head.appendChild(link);
       var s = doc.createElement('script');
-      s.src = LEAFLET_JS;
+      s.src = MAPLIBRE_JS;
       s.async = true;
-      s.onload = function () { if (window.L && window.L.map) resolve(window.L); else reject(new Error('leaflet')); };
-      s.onerror = function () { state.leafletPromise = null; reject(new Error('leaflet')); };
+      s.onload = function () { if (window.maplibregl && window.maplibregl.Map) resolve(window.maplibregl); else reject(new Error('maplibre')); };
+      s.onerror = function () { state.maplibrePromise = null; reject(new Error('maplibre')); };
       doc.head.appendChild(s);
     });
-    return state.leafletPromise;
+    return state.maplibrePromise;
+  }
+  function setMarkers(map, from, to) {
+    state.markers.forEach(function (m) { m.remove(); });
+    state.markers = [];
+    var gl = window.maplibregl;
+    [['from', from], ['to', to]].forEach(function (pair) {
+      var kind = pair[0], p = pair[1];
+      if (!p || typeof p.lat !== 'number' || typeof p.lon !== 'number') return;
+      var node = doc.createElement('div');
+      node.className = 'shfr-pin shfr-pin--' + kind;
+      node.setAttribute('role', 'img');
+      node.setAttribute('aria-label', (kind === 'from' ? 'From: ' : 'To: ') + p.label);
+      node.appendChild(el('span', 'shfr-pin-dot'));
+      state.markers.push(new gl.Marker({ element: node, anchor: 'center' }).setLngLat([p.lon, p.lat]).addTo(map));
+    });
+  }
+  function routeCoords(cand) {
+    var from = state.search.from, to = state.search.to;
+    var pts = (cand.kind === 'road' && cand.road && Array.isArray(cand.road.geometry) && cand.road.geometry.length > 1)
+      ? cand.road.geometry
+      : arcPoints([from.lat, from.lon], [to.lat, to.lon]);
+    return pts.map(function (p) { return [p[1], p[0]]; });
+  }
+  function setRouteData(map, coords) {
+    if (!map || !map.getSource('fr-route')) return;
+    map.getSource('fr-route').setData({
+      type: 'Feature',
+      properties: {},
+      geometry: { type: 'LineString', coordinates: coords }
+    });
+  }
+  function paintRouteLayers(map) {
+    if (!map || !state.mapRoute) return;
+    var colors = routeColors();
+    if (!map.getSource('fr-route')) {
+      map.addSource('fr-route', {
+        type: 'geojson',
+        data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: state.mapRoute.coords } }
+      });
+    } else {
+      setRouteData(map, state.mapRoute.coords);
+    }
+    if (!map.getLayer('fr-route-casing')) {
+      map.addLayer({
+        id: 'fr-route-casing', type: 'line', source: 'fr-route',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': colors.casing, 'line-width': 7, 'line-opacity': 0.75 }
+      });
+    } else {
+      map.setPaintProperty('fr-route-casing', 'line-color', colors.casing);
+    }
+    if (!map.getLayer('fr-route')) {
+      map.addLayer({
+        id: 'fr-route', type: 'line', source: 'fr-route',
+        layout: { 'line-cap': 'round', 'line-join': 'round', visibility: state.mapRoute.dashed ? 'none' : 'visible' },
+        paint: { 'line-color': colors.road, 'line-width': 4, 'line-opacity': 0.96 }
+      });
+    } else {
+      map.setPaintProperty('fr-route', 'line-color', colors.road);
+      map.setLayoutProperty('fr-route', 'visibility', state.mapRoute.dashed ? 'none' : 'visible');
+    }
+    if (!map.getLayer('fr-route-dashed')) {
+      map.addLayer({
+        id: 'fr-route-dashed', type: 'line', source: 'fr-route',
+        layout: { 'line-cap': 'round', 'line-join': 'round', visibility: state.mapRoute.dashed ? 'visible' : 'none' },
+        paint: { 'line-color': colors.rail, 'line-width': 3.4, 'line-opacity': 0.96, 'line-dasharray': [1.4, 1.6] }
+      });
+    } else {
+      map.setPaintProperty('fr-route-dashed', 'line-color', colors.rail);
+      map.setLayoutProperty('fr-route-dashed', 'visibility', state.mapRoute.dashed ? 'visible' : 'none');
+    }
+  }
+  function animateRoute(map, coords, dashed) {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !map || !map.getSource('fr-route')) { setRouteData(map, coords); return; }
+    var i = 1, last = coords.length;
+    var step = Math.max(1, Math.ceil(last / 70));
+    function tick() {
+      if (i >= last) { setRouteData(map, coords); return; }
+      setRouteData(map, coords.slice(0, i));
+      i += step;
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+  function fitRouteBounds(map, coords) {
+    if (!coords || coords.length < 2) return;
+    var minLon = Infinity, minLat = Infinity, maxLon = -Infinity, maxLat = -Infinity;
+    coords.forEach(function (c) {
+      if (c[0] < minLon) minLon = c[0];
+      if (c[0] > maxLon) maxLon = c[0];
+      if (c[1] < minLat) minLat = c[1];
+      if (c[1] > maxLat) maxLat = c[1];
+    });
+    map.fitBounds([[minLon, minLat], [maxLon, maxLat]], {
+      padding: { top: 66, bottom: 66, left: 42, right: 42 },
+      maxZoom: 14,
+      duration: 0,
+      animate: false
+    });
   }
   function ensureMap() {
     if (state.map) return Promise.resolve(state.map);
-    return loadLeaflet().then(function (L) {
+    return loadMaplibre().then(function (gl) {
       if (state.map) return state.map;
-      // Map sits next to the full text plan; keyboard:false stops Leaflet adding tabindex on the container.
-      var map = L.map(mapEl, { zoomControl: true, attributionControl: true, scrollWheelZoom: false, boxZoom: false, keyboard: false });
-      map.setView([22, 79], 4);
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-      }).addTo(map);
-      state.map = map;
-      state.mapLayer = L.layerGroup().addTo(map);
-      return map;
+      return new Promise(function (resolve, reject) {
+        try {
+          var map = new gl.Map({
+            container: mapEl,
+            style: isDark() ? OFM_DARK : OFM_LIGHT,
+            center: [79, 22],
+            zoom: 3.7,
+            attributionControl: true,
+            interactive: true,
+            scrollZoom: false,
+            boxZoom: true,
+            maxBounds: INDIA_BOUNDS,
+            minZoom: 2.5,
+            maxZoom: 16,
+            pitchWithRotate: true
+          });
+          state.map = map;
+          map.on('load', function () { state.mapReady = true; resolve(map); });
+          map.on('style.load', function () {
+            paintRouteLayers(map);
+            if (state.mapRoute) fitRouteBounds(map, state.mapRoute.coords);
+          });
+          map.addControl(new gl.NavigationControl({ showCompass: true, showZoom: true, visualizePitch: true }), 'top-right');
+          map.addControl(new gl.ScaleControl({ unit: 'metric' }), 'bottom-left');
+          if (typeof MutationObserver !== 'undefined') {
+            new MutationObserver(function () {
+              if (state.map) map.setStyle(isDark() ? OFM_DARK : OFM_LIGHT, { diff: false });
+            }).observe(doc.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+          }
+        } catch (err) {
+          state.map = null;
+          reject(err);
+        }
+      });
     });
   }
   function arcPoints(a, b) {
@@ -989,68 +1291,23 @@
     }
     return pts;
   }
-  function animateRoutePath(path, dashed) {
-    if (!path) return;
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (dashed) path.style.strokeDasharray = '8 8';
-    if (reduce || !path.getTotalLength) return;
-    var len = path.getTotalLength();
-    if (!len) return;
-    path.style.strokeDasharray = len + ' ' + len;
-    path.style.strokeDashoffset = String(len);
-    // force layout, then draw
-    path.getBoundingClientRect();
-    path.style.transition = 'stroke-dashoffset 2.4s cubic-bezier(.2,0,0,1)';
-    requestAnimationFrame(function () {
-      path.style.strokeDashoffset = '0';
-      setTimeout(function () {
-        if (!path.isConnected) return;
-        path.style.transition = '';
-        if (dashed) path.style.strokeDasharray = '8 8';
-        else path.style.strokeDasharray = 'none';
-      }, 2500);
-    });
-  }
   function drawMap(cand, token) {
     if (!mapWrap || !mapEl) return;
     mapEl.hidden = false;
     if (mapFallback) mapFallback.hidden = true;
     ensureMap().then(function (map) {
       if (token !== state.planToken || !state.search) return;
-      var L = window.L;
-      var layer = state.mapLayer;
-      layer.clearLayers();
       var from = state.search.from, to = state.search.to;
-      var dark = isDark();
-      var originColor = dark ? '#5B9BFF' : '#0A4FD6';
-      var destColor = dark ? '#FFC53D' : '#B45309';
-      function marker(p, color) {
-        return L.circleMarker([p.lat, p.lon], { radius: 7, color: dark ? '#0E1D2E' : '#ffffff', weight: 3, fillColor: color, fillOpacity: 1 }).bindTooltip(p.label);
-      }
-      layer.addLayer(marker(from, originColor));
-      layer.addLayer(marker(to, destColor));
-      map.invalidateSize();
-      var pathLayer;
-      if (cand.kind === 'road' && cand.road && cand.road.geometry && cand.road.geometry.length > 1) {
-        var line = L.polyline(cand.road.geometry, { color: originColor, weight: 5, opacity: 0.95, className: 'shfr-route-line' });
-        layer.addLayer(line);
-        map.fitBounds(line.getBounds(), { padding: [28, 28], animate: false });
-        pathLayer = line;
-        var label = 'Map showing the OSRM driving route from ' + from.label + ' to ' + to.label + ', ' + cand.road.km.toLocaleString('en-IN') + ' km, about ' + fmtDur(cand.road.minutes) + '.';
-        mapEl.setAttribute('aria-label', label);
-        pathLayer._shfrDashed = false;
-      } else {
-        var pts = arcPoints([from.lat, from.lon], [to.lat, to.lon]);
-        var arc = L.polyline(pts, { color: dark ? '#5FD8E0' : '#0F766E', weight: 4, opacity: 0.95, className: 'shfr-route-arc' });
-        layer.addLayer(arc);
-        map.fitBounds(arc.getBounds(), { padding: [28, 28], animate: false });
-        pathLayer = arc;
-        mapEl.setAttribute('aria-label', 'Schematic map arc, not the actual rail alignment, from ' + from.label + ' to ' + to.label + '.');
-        pathLayer._shfrDashed = true;
-      }
+      setMarkers(map, from, to);
+      var coords = routeCoords(cand);
+      state.mapRoute = { coords: coords, dashed: cand.kind !== 'road' };
+      mapEl.setAttribute('aria-label', cand.kind === 'road'
+        ? 'Map showing the OSRM driving route from ' + from.label + ' to ' + to.label + ', ' + cand.road.km.toLocaleString('en-IN') + ' km, about ' + fmtDur(cand.road.minutes) + '.'
+        : 'Schematic map arc, not the actual rail alignment, from ' + from.label + ' to ' + to.label + '.');
+      paintRouteLayers(map);
       if (token !== state.planToken) return;
-      var path = pathLayer._path || (pathLayer.getElement && pathLayer.getElement());
-      animateRoutePath(path, !!pathLayer._shfrDashed);
+      animateRoute(map, coords, state.mapRoute.dashed);
+      fitRouteBounds(map, coords);
     }).catch(function () { mapFallbackOn(); });
   }
 

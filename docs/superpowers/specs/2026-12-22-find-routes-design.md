@@ -83,3 +83,10 @@ Same family as the live `/travel/` page - ink + teal accents, Fluent glass panel
 
 1. **Flight data:** outbound Skyscanner deep link, no flight API/key. (Supersedes earlier SerpApi/Amadeus notes.)
 2. **Map provider:** Leaflet 1.9.4 self-hosted + OpenStreetMap raster tiles (no key). (Supersedes earlier Mapbox/MapTiler open question.)
+
+## 2026-12-22 owner follow-up: the free four-piece map stack (D-106)
+- **Map:** MapLibre GL JS 5.9.0 (BSD-3) self-hosted on R2 as `media/site/maplibre.v1.js` + `.css`, loading OpenFreeMap `positron` (light) / `dark` (dark) vector styles. Route line = a GeoJSON `LineString` layer with a casing + main line; train plans keep a dashed schematic arc.
+- **Address search:** Photon (OpenStreetMap) through the same-origin proxy `/wp-json/saralhelp/v1/routes/place` (`q`, optional bias lat/lon, India bbox, cached 12 h, 30/min per IP). Local dataset results stay first; Photon adds addresses, POIs, streets and villages. "Use my location" uses `navigator.geolocation` + `/wp-json/saralhelp/v1/routes/reverse` (cached 6 h, 20/min).
+- **Directions:** OSRM `steps=true` returns the turn sequence (`name`, maneuver `type`/`modifier`/`exit`, distance, duration) inside `/routes/road`; the road plan renders it as a collapsible turn-by-turn list (max 120 steps, `stepsTruncated` flag).
+- **Retired:** Leaflet 1.9.4 is no longer referenced by `#find-routes`; assets remain on R2 but are unused by this section.
+- **Contract unchanged:** same Fastest / Most economical / Balanced ranking, same "How we rank" copy, same flight Skyscanner link, same per-person cost maths.

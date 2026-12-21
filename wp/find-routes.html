@@ -13,6 +13,9 @@
           <div class="shfr-input-box">
             <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17s5.5-4.8 5.5-9.2a5.5 5.5 0 1 0-11 0C4.5 12.2 10 17 10 17Z"></path><circle cx="10" cy="7.8" r="2"></circle></svg>
             <input id="frFrom" name="from" type="text" role="combobox" aria-expanded="false" aria-controls="frFromList" aria-autocomplete="list" aria-describedby="frFormNote" placeholder="City or station" maxlength="80">
+            <button type="button" id="frGeo" class="shfr-geo" aria-label="Use my location" title="Use my location">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6"></circle><path d="M10 1.5v3M10 15.5v3M1.5 10h3M15.5 10h3"></path><circle cx="10" cy="10" r="2.2"></circle></svg>
+            </button>
           </div>
           <ul id="frFromList" class="shfr-opts" role="listbox" aria-label="From suggestions" hidden></ul>
         </div>
@@ -82,7 +85,7 @@
         <span class="shfr-submit-lbl">Find routes</span>
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h11m0 0-4-4m4 4-4 4"></path></svg>
       </button>
-      <p class="shfr-form-note" id="frFormNote">Sources: Indian Railways timetable &amp; fares via erail.in &middot; road routing by OSRM (OpenStreetMap) &middot; fuel price from goodreturns.in via SaralHelp.</p>
+      <p class="shfr-form-note" id="frFormNote">Sources: Indian Railways timetable &amp; fares via erail.in &middot; road routing &amp; turn-by-turn by OSRM (OpenStreetMap) &middot; address search by Photon (OpenStreetMap) &middot; map by MapLibre GL JS + OpenFreeMap &middot; fuel price from goodreturns.in via SaralHelp.</p>
     </div>
   </form>
 
