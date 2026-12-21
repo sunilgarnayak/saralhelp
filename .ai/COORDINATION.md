@@ -1532,3 +1532,18 @@ NOTE: repo wp/saralhelp-travel-masthead.html already drifted from page 20 (it st
 - Repo: wp/travel-tools.css (new), wp/travel-tools.js, wp/saralhelp-travel-masthead.html committed. Old trvt block in travel-masthead.css may be dropped at the travel-hero session's next bump (travel-tools.v1.css supersedes it).
 
 ## 2026-12-22 ~05:1x - travel-hero session (glm): claiming wp/travel-rail.js -> travel-rail.v24.js + wp/travel-masthead.css -> travel-masthead.v38.css: live/pnr submit button docked INSIDE the centred beam pill (JS moves it at init; CSS static inside), input padding trimmed. Follows the v33-v37 console refinement pass already uploaded. Full protocol.
+
+## 2026-12-22 ~05:3x - travel-hero session FINAL (D-102): console refinement pass (owner review)
+- **LIVE:** travel-rail.v24.js + travel-masthead.v38.css on R2 (byte-verified), page-20 refs via REST; commit 10dbb02 pushed.
+- **Owner complaints fixed:**
+  1. Raw red error dumps (e.g. "FLUSHED PNR / PNR NOT YET GENERATED - opened erail.in in a popup instead.") -> elegant glass notices with an info icon + human copy ("Indian Railways does not carry this PNR - it may have been flushed, or is too new to exist yet."). All between/live/pnr failure paths rewritten via showNotice + humanise(); popups stay as silent fallbacks.
+  2. Live + PNR search: single centred 420px beam (same stature as the between fields), submit button docked INSIDE the pill (JS moves it at init, like the site header search); mobile beams stack full-width, centred.
+  3. Quick routes + quick-select chip bars centred, quiet labels.
+  4. Between-card times aligned on a 3-column grid (dep right / duration centre / arr left, 260px, tabular) - columns line up across all cards.
+  5. Seat chips de-slopped: transparent bg, hairline border, status dot (green=available, red=0), ink text.
+  6. "Data: erail.in / Indian Railways" note removed; "erail" removed from ALL user-visible text (aria labels, notices, popup window names -> "Indian Railways"); mu-plugin source fields no longer rendered.
+- **Verified:** 360px mobile - 4 cards, times grid applied (228px), 11 quiet chips, chip bar centred, no source note; PNR error path -> elegant notice, no erail in panel text; live/pnr beams 262px full-width centred on mobile with button inside; desktop 425px beam centred, button inside; 0 console errors/warnings.
+- **Rollback:** page-20 refs -> travel-rail.v22.js + travel-masthead.v32.css (or revert 10dbb02).
+
+## 2026-12-22 - rail-tools session: rail tools re-tokenised to the DESIGN SPECIMEN (travel-tools.v2.css LIVE)
+Owner supplied "SaralHelp design specimen.html" (Downloads) as the binding type/colour protocol. The console was re-tokenised away from the rail-teal trvc-* piggyback to the specimen values, self-contained per theme: UI font var(--ui, Selawik/Segoe UI Variable/Segoe UI/system-ui/Noto Sans) everywhere (figures = UI 700 tabular, not serif), ink ramp #0A1F33/#F2F7FC, accent #0B5FFF/#5B9BFF (haldi #FFB000/#FFC53D reserved for highlights/focus fallback), pos/neg specimen pairs, glass blur 24px saturate(160%) with gb/sheen borders, hairline #D3DEEB/#223850 (dashed rules removed), neutral sh/sh8 shadows (teal-tinted glows removed), radii per specimen (cards 8, cells 6, pills), component focus = 3px accent-40% ring with forced-colors outline fallback. Old-sheet cascade overrides handled: #railTools prefix on .trvt-cell (old .trvt-bay .trvt-cell.is-hit outranked it), dock ::after + spinner neutralisers re-added. Verified 1440/768/375/320 light+dark (0 overflow, 0 errors) + live. R2: media/site/travel-tools.v2.css (v1 orphaned, do not reference); page 20 css link bumped v1->v2; JS unchanged (v4). Commit follows.
