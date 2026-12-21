@@ -49,6 +49,13 @@ html[data-theme="dark"] .trvt-console {
 
 #rail-tools { scroll-margin-top: var(--sh-cat-offset); }
 #rail-tools > p { max-width: 62ch; }
+/* owner 2026-12-22: the visible section heading is gone - keep the label for AT only */
+.trvt-sr-h {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+/* the desk card starts immediately now - legacy dashed panel divider reset */
+#rail-tools .trvt-pan { border-top: 0; padding: 0; }
 .trvt-console { color-scheme: light; }
 html[data-theme="dark"] .trvt-console { color-scheme: dark; }
 
@@ -66,13 +73,13 @@ html[data-theme="dark"] .trvt-console { color-scheme: dark; }
   color: var(--trvt-muted);
 }
 .trvt-tabs {
-  grid-row: 2; grid-column: 1; align-self: start;
+  grid-row: 1; grid-column: 1; align-self: start;
   margin: 0;
   border-right: 1px solid var(--trvt-line);
-  padding: 6px 10px 14px;
+  padding: 22px 10px 14px;
   display: flex; flex-direction: column; gap: 2px;
 }
-.trvt-bench { grid-row: 1 / span 2; grid-column: 2; min-width: 0; padding: 26px 30px 30px; }
+.trvt-bench { grid-row: 1; grid-column: 2; min-width: 0; padding: 30px 30px 30px; }
 .trvt-tab {
   position: relative;
   display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center;
@@ -133,6 +140,7 @@ html[data-theme="dark"] .trvt-stage {
   box-shadow: inset 0 0 0 1px var(--trvt-ge);
 }
 .trvt-stage-k {
+  display: block; width: 100%; margin-bottom: 2px;
   font: 600 11px/1.3 var(--trvt-font);
   letter-spacing: .08em; text-transform: uppercase;
   color: var(--trvt-muted);
@@ -402,7 +410,7 @@ html[data-theme="dark"] .trvt-sms-send:hover { color: #07121E; }
 .trvt-dock-label { font: 600 13px/1.3 var(--trvt-font); color: var(--trvt-muted); }
 .trvt-dock-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .trvt-dock-pill {
-  display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 15px;
+  display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 16px;
   border: 1px solid var(--trvt-line); border-radius: 999px; background: var(--trvt-surface);
   color: var(--trvt-accent); text-decoration: none;
   font: 600 13.5px/1 var(--trvt-font);
