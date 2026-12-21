@@ -136,6 +136,17 @@ check('a null leg is skipped, not fatal', () => {
   assert.equal(s.solid.length, 0);
 });
 
+check('night halt: step clock', () => {
+  const road = { steps: [{ duration: 30000, location: [73.5, 18.5] }, { duration: 40000, location: [75.2, 20.1] }] };
+  assert.deepEqual(Array.from(R.nightHaltPoint(road, 600, 700)), [20.1, 75.2]);
+});
+
+check('night halt: geometry fallback when no steps', () => {
+  const road = { geometry: [[18.5, 73.8], [19.0, 74.5], [20.1, 75.2], [20.8, 76.1], [21.2, 86.0]] };
+  assert.deepEqual(Array.from(R.nightHaltPoint(road, 600, 1200)), [20.1, 75.2]);
+  assert.equal(R.nightHaltPoint({}, 600, 1200), null);
+});
+
 if (fails.length) {
   console.error('FAIL\n' + fails.join('\n'));
   process.exit(1);

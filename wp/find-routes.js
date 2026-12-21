@@ -1484,22 +1484,33 @@
     c.mode = 'Wholly by car';
     c.legs = [{ mode: 'cab', title: 'Drive door to door', fromLabel: ctx.search.from.label, toLabel: ctx.search.to.label, minutes: c.driveMin, km: c.km, geometry: (c.road && c.road.geometry) || null }];
     if (c.driveMin > NIGHT_HALT_MIN) {
-      c.halt = nightHaltPoint(c.road, NIGHT_HALT_MIN);
+      c.halt = nightHaltPoint(c.road, NIGHT_HALT_MIN, c.driveMin);
       c.haltMin = NIGHT_HALT_MIN;
     }
     return c;
   }
   /* Where the driver would stop after NIGHT_HALT_MIN of the drive: read off the OSRM step clock. */
-  function nightHaltPoint(road, haltMin) {
-    if (!road || !Array.isArray(road.steps) || !road.steps.length) return null;
-    var acc = 0, at = null;
-    for (var i = 0; i < road.steps.length; i++) {
-      var s = road.steps[i];
-      acc += (s.duration || 0) / 60;
-      if (acc >= haltMin && s.location) {
-        at = [s.location[1], s.location[0]];
-        break;
+  function nightHaltPoint(road, haltMin, totalMin) {
+    if (!road) return null;
+    var at = null;
+    if (Array.isArray(road.steps) && road.steps.length) {
+      var acc = 0;
+      for (var i = 0; i < road.steps.length; i++) {
+        var s = road.steps[i];
+        acc += (s.duration || 0) / 60;
+        if (acc >= haltMin && s.location) {
+          at = [s.location[1], s.location[0]];
+          break;
+        }
       }
+    }
+    if (!at) {
+      /* some feed answers carry no per-step clock: the point at the same fraction of the geometry is close enough for a "stop around here" hint */
+      var g = road.geometry;
+      if (!g || !g.length) return null;
+      var pt = g[Math.round((g.length - 1) * (totalMin > 0 ? Math.min(0.95, haltMin / totalMin) : 0.5))];
+      if (!pt) return null;
+      at = [pt[0], pt[1]];
     }
     return at;
   }
