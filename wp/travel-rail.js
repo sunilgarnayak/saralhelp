@@ -3,9 +3,12 @@
    chips on the between cards. v20: PNR in-page (WS proxy) + coach position. v21: horizontal
    coach-position visualizer (owner's LHB visualizer adapted). v22: real train shapes â€”
    sculpted WAP-7 nose, windowed coaches on bogies, rails/sleepers, slide-in arrival with
-   replay (reduced-motion safe) + capped schedule plate.
+   replay (reduced-motion safe) + capped schedule plate. v28: coach position delegates to the
+   animated station visualizer (travel-coachviz.v1.* / window.railCoachViz) with the flat strip
+   kept only as a load fallback; no result path opens a popup any more - everything renders
+   in-page (owner directive).
    Data = same-origin proxy (mu-plugin saralhelp-rail.php, Indian Railways enquiry);
-   popup fallbacks kept. Zero AI, zero keys. */
+   Zero AI, zero keys. */
 (function () {
   'use strict';
   var root = document.querySelector('[data-trv-console]');
@@ -229,17 +232,6 @@
     if (CODE_RE.test(raw)) return raw;
     return null;
   }
-  function openResults(url, label) {
-    var w = Math.min(620, (screen && screen.availWidth) ? Math.max(320, screen.availWidth - 40) : 620);
-    var h = Math.min(780, (screen && screen.availHeight) ? Math.max(420, screen.availHeight - 90) : 780);
-    var feat = 'width=' + w + ',height=' + h + ',noopener';
-    if (screen && screen.availWidth) {
-      feat += ',left=' + Math.max(0, Math.round((screen.availWidth - w) / 2));
-      feat += ',top=' + Math.max(0, Math.round((screen.availHeight - h) / 4));
-    }
-    window.open(url, 'trvResults', feat);
-    announce('Opening ' + label + ' results in a popup window.');
-  }
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -274,6 +266,11 @@
     return p;
   }
   function timeFmt(t) { return String(t || '').replace('.', ':'); }
+  function rlineFor(route) {
+    var r = Array.prototype.slice.call(route || []);
+    var a = r[0] && r[0].name, b = r.length > 1 ? r[r.length - 1].name : '';
+    return a && b ? a + ' \u2192 ' + b : '';
+  }
   function durFmt(d) {
     var m = /^(\d+)\.(\d+)$/.exec(String(d || ''));
     return m ? m[1] + 'h ' + m[2] + 'm' : String(d || '');
@@ -284,10 +281,8 @@
     if (hint) { hint.hidden = false; hint.classList.add('is-err'); hint.textContent = msg; }
     announce(msg);
   }
-  function popupFallback(tool) {
-    if (tool === 'between') openResults('https://www.railmitra.com/', 'RailMitra');
-    else openResults('https://erail.in/', 'erail.in');
-  }
+  /* owner directive (2026-12-22): nothing on this console opens an erail/RailMitra window
+     any more - failures stay in-page as honest notices plus manual confirm links. */
 
   /* ---- journey date (between stations): defaults to today; filters by the running-days bitmask (Mon-first, verified) ---- */
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
@@ -544,9 +539,10 @@
     bento.appendChild(t4);
     tel.appendChild(bento);
     stack.appendChild(tel);
-    /* coach position: full-width horizontal train between the two plates (owner request) */
-    var rakeStripLive = rakeStrip(d.rake, []);
+    /* coach position: full-width animated station visualizer between the two plates (owner request) */
+    var rakeStripLive = rakeStrip(d.rake, [], { number: d.train, name: d.name, route: rlineFor(d.route) });
     if (rakeStripLive) stack.appendChild(rakeStripLive);
+    else stack.appendChild(el('p', 'rcv-none', 'Coach composition for this train is not in the live feed right now.'));
 
     /* --- timeline card --- */
     var tlCard = el('article', 'trvg-glass-card trvg-tl-card');
@@ -732,8 +728,22 @@
   /* ======================================================================
      PNR STATUS â€” in-page glass card + coach position (owner's design)
      ====================================================================== */
-  function rakeStrip(rake, highlight) {
+  function rakeStrip(rake, highlight, ctx) {
     if (!rake || rake.length < 2) return null;
+    /* the animated station visualizer owns coach position when it is loaded;
+       the flat strip below stays only as a load fallback. */
+    if (window.railCoachViz && typeof window.railCoachViz.render === 'function') {
+      var rviz = el('div', 'trvg-rviz');
+      try {
+        if (window.railCoachViz.render(rviz, {
+          number: (ctx && ctx.number) || '',
+          name: (ctx && ctx.name) || '',
+          route: (ctx && ctx.route) || '',
+          coaches: rake,
+          highlight: highlight || []
+        }) && rviz.firstChild) return rviz;
+      } catch (e) { /* fall through to the flat strip */ }
+    }
     var you = (highlight || []).map(function (h) { return String(h).toUpperCase().replace(/[^A-Z0-9]/g, ''); });
     var bar = el('div', 'trvg-rakebar');
     var train = el('div', 'trvg-rakebar-train');
@@ -887,8 +897,13 @@
     /* coach position below the result, passenger coaches highlighted */
     var you = [];
     d.passengers.forEach(function (p) { if (p.coach) you.push(p.coach); });
-    var strip = rakeStrip(d.rake, you);
+    var strip = rakeStrip(d.rake, you, {
+      number: d.train && d.train.no ? d.train.no : '',
+      name: d.train && d.train.name ? d.train.name : '',
+      route: jline
+    });
     if (strip) stack.appendChild(strip);
+    else stack.appendChild(el('p', 'rcv-none', 'Coach composition for this train is not available right now.'));
     stack.appendChild(linkRow('Checked ' + (d.updated || 'just now') + ' \u00b7 confirm on', [
       { href: LINKS.pnr, label: 'indianrail.gov.in (official, captcha)' },
       { href: LINKS.erailPnr(d.pnr), label: 'erail.in' }
@@ -950,15 +965,18 @@
                 { href: LINKS.erailBetween(from, to), label: 'check this route on erail.in' },
                 { href: LINKS.railmitra(from, to), label: 'RailMitra' }
               ]);
-              openResults(LINKS.railmitra(from, to), 'RailMitra');
             } else {
               showNotice('between', humanise(d && d.error));
-              popupFallback('between');
+              noticeLinks('between', [
+                { href: LINKS.railmitra(from, to), label: 'RailMitra' }
+              ]);
             }
           })
           .catch(function () {
             showNotice('between', humanise('source-failed'));
-            popupFallback('between');
+            noticeLinks('between', [
+              { href: LINKS.erailBetween(from, to), label: 'check this route on erail.in' }
+            ]);
           });
       } else if (tool === 'live') {
         var t = document.getElementById('trvTrain').value.replace(/\D/g, '');
@@ -981,23 +999,21 @@
                 renderLive(resL, d, form);
                 announce('Live status loaded for train ' + t + '.');
               } else {
-                showNotice('live', humanise(d && d.error) + ' Showing this train on erail.in instead.');
+                showNotice('live', humanise(d && d.error));
                 noticeLinks('live', [
                   { href: LINKS.ntes, label: 'NTES (official)' },
                   { href: LINKS.erailLive(t), label: 'erail.in' }
                 ]);
-                openResults(LINKS.erailLive(t), 'erail.in');
               }
             }, reduce() ? 0 : wait);
           })
           .catch(function () {
             if (skel) skel.hidden = true;
-            showNotice('live', humanise('source-failed') + ' Showing this train on erail.in instead.');
+            showNotice('live', humanise('source-failed'));
             noticeLinks('live', [
               { href: LINKS.ntes, label: 'NTES (official)' },
               { href: LINKS.erailLive(t), label: 'erail.in' }
             ]);
-            openResults(LINKS.erailLive(t), 'erail.in');
           });
       } else if (tool === 'pnr') {
         var p = document.getElementById('trvPnr').value.replace(/\D/g, '');
@@ -1024,7 +1040,6 @@
                   { href: LINKS.pnr, label: 'indianrail.gov.in (official, captcha)' },
                   { href: LINKS.erailPnr(p), label: 'erail.in' }
                 ]);
-                openResults(LINKS.erailPnr(p), 'erail.in');
               }
             }, reduce() ? 0 : waitP);
           })
@@ -1035,7 +1050,6 @@
               { href: LINKS.pnr, label: 'indianrail.gov.in (official, captcha)' },
               { href: LINKS.erailPnr(p), label: 'erail.in' }
             ]);
-            openResults(LINKS.erailPnr(p), 'erail.in');
           });
       }
     });

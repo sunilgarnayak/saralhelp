@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coach visualizer harness</title>
+<link rel="stylesheet" href="travel-coachviz.css">
+<style>
+  body { margin: 0; padding: 24px; background: #f8f8ff; font-family: 'Segoe UI', system-ui, sans-serif; }
+  html[data-theme="dark"] body { background: #07121e; }
+  .bar { display: flex; gap: 8px; margin-bottom: 16px; }
+  button { padding: 8px 14px; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <button id="bDark">toggle theme</button>
+  <button id="bPnr">render as PNR (S4 yours)</button>
+  <button id="bLive">render as live (no selection)</button>
+  <button id="bVb">render Vande Bharat</button>
+  <button id="bEmpty">render empty</button>
+</div>
+<div id="host"></div>
+<script src="travel-coachviz.js"></script>
+<script>
+  /* real erail rake for 12615 (reversed to engine-first, as the proxy does) */
+  var RAKE = [
+    { c: 'Empty', n: 'En' },
+    { c: 'SLRD', n: 'SLRD' }, { c: 'GN', n: 'GN' }, { c: 'GN', n: 'GN' },
+    { c: 'S', n: 'S6' }, { c: 'S', n: 'S5' }, { c: 'S', n: 'S4' }, { c: 'S', n: 'S3' },
+    { c: 'PC', n: 'PC' }, { c: 'S', n: 'S2' }, { c: 'S', n: 'S1' },
+    { c: 'B', n: 'B6' }, { c: 'B', n: 'B5' }, { c: 'B', n: 'B4' }, { c: 'B', n: 'B3' },
+    { c: 'B', n: 'B2' }, { c: 'B', n: 'B1' }, { c: 'A', n: 'A2' }, { c: 'A', n: 'A1' },
+    { c: 'H', n: 'H1' }, { c: 'GN', n: 'GN' }, { c: 'GN', n: 'GN' }, { c: 'LPR', n: 'LPR' }
+  ];
+  var VB = [
+    { c: 'Empty', n: 'En' }, { c: 'CC', n: 'C1' }, { c: 'CC', n: 'C2' }, { c: 'CC', n: 'C3' },
+    { c: 'CC', n: 'C4' }, { c: 'CC', n: 'C5' }, { c: 'CC', n: 'C6' }, { c: 'CC', n: 'C7' },
+    { c: 'EC', n: 'E1' }, { c: 'EC', n: 'E2' }, { c: 'CC', n: 'C8' }, { c: 'CC', n: 'C9' }
+  ];
+  var host = document.getElementById('host');
+  function run(coaches, cfg) {
+    host.innerHTML = '';
+    var ok = window.railCoachViz.render(host, Object.assign({ coaches: coaches }, cfg));
+    document.title = 'render=' + ok;
+  }
+  run(RAKE, { number: '12615', name: 'GRAND TRUNK EXPRESS', route: 'New Delhi \u2192 Chennai Central' });
+  document.getElementById('bDark').onclick = function () {
+    var h = document.documentElement;
+    h.setAttribute('data-theme', h.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  };
+  document.getElementById('bPnr').onclick = function () {
+    run(RAKE, { number: '12615', name: 'GRAND TRUNK EXPRESS', route: 'New Delhi \u2192 Chennai Central', highlight: ['S4'] });
+  };
+  document.getElementById('bLive').onclick = function () {
+    run(RAKE, { number: '12615', name: 'GRAND TRUNK EXPRESS', route: 'New Delhi \u2192 Chennai Central' });
+  };
+  document.getElementById('bVb').onclick = function () {
+    run(VB, { number: '20901', name: 'Vande Bharat Express', route: 'Mumbai \u2192 Gandhinagar', highlight: ['E1'] });
+  };
+  document.getElementById('bEmpty').onclick = function () {
+    host.innerHTML = '';
+    var ok = window.railCoachViz.render(host, { coaches: [] });
+    host.textContent = 'empty render returned ' + ok;
+  };
+</script>
+</body>
+</html>

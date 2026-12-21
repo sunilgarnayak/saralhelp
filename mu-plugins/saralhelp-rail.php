@@ -410,7 +410,9 @@ function sh_rail_live($request) {
      tail-first, so reverse to engine-first for display. */
   $rake = array();
   if (preg_match("~ls-rakerow'>(.*?)</div>\s*</section>~s", $html, $rk)) {
-    if (preg_match_all("~<div class='([A-Za-z]+)'>([^<]+)</div>~", $rk[1], $rv, PREG_SET_ORDER)) {
+    /* 2026-12-22: erail now writes <div id='LPR' class='LPR'> (id before class) - the old
+       <div class='…'>-only pattern matched 0 rows and every rake came back empty. */
+    if (preg_match_all("~<div\b[^>]*class='([A-Za-z]+)'[^>]*>([^<]+)</div>~", $rk[1], $rv, PREG_SET_ORDER)) {
       foreach (array_reverse($rv) as $c) {
         $rake[] = array('c' => $c[1], 'n' => trim($c[2]));
       }
