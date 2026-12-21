@@ -268,3 +268,13 @@ R2 article.v15.css + mu-plugin cssV 15 (JS article.v7.js unchanged). Cards/toc/t
 
 ## 2026-12-21 - rail console premium glass pass (D-094)
 travel-masthead.v17.css = v16 glass pass (capsule tabs, glass pills/dropdown/cards, red/green glowing nodes, Apple bento) + focus-ring fix (.sh-lg input:focus-visible outranked the console reset; killed with !important reset, focus shown by wrapper underline). Page 20 ref v17, js still travel-rail.v17.js.
+++ b/.ai/PROJECT_STATE.md
+
+## 2026-12-22 - /travel/ hero photo live (D-097)
+/travel/ plate art = owner-supplied aerial island + aircraft photo (R2 media/site/travel-art.v2.webp, Gemini sparkle watermark removed + ghost-patched). Travel-only light veils replace the news plate's heavy gradients (owner: "gradient is destroying the image"); dark-theme halo via drop-shadow (text-shadow bleeds through background-clip:text). Live: travel-masthead.v23.css, page-20 link v23, commit aad0e56. Verified 1440/375 light+dark, 0 console errors, 0 overflow. Details in .ai/handoffs + COORDINATION.
+
+## 2026-12-22 - Between Stations seat availability chips live (D-098)
+/travel/ rail console Between Stations cards now show per-class seat-availability chips (green "3A 122" pills, 0 = red, classes with no data stay silent). Source: erail getTrains.aspx already carries a per-class 11-day availability matrix per train - proxy parses it (mu-plugin saralhelp-rail.php, between cache 2h), frontend maps the picked journey date onto the matrix (travel-rail.v19.js + travel-masthead.v24.css, page-20 links). Verified live BBS->NDLS: 12801 "1A 14 | 2A 32 | 3A 122 | 3E 34", date offset exact, 0 console errors. Commit 78714d5.
+
+## 2026-12-22 - /travel/ Rail Tools console live (D-098)
+Live on /travel/ below the train dashboard: 7 zero-API rail tools (refund calculator, booking+Tatkal dates with .ics, berth finder with bay drawing, chart time, 139 SMS builder, WL/quota decoder, TDR eligibility) + official services dock. R2 travel-tools.v1.js + travel-masthead.v25.css (v25 = live v24 bytes + trvt block + QA fix); page 20 carries #rail-tools. All rule values source-verified 2026-12-21 (chart rule corrected to 20:00-prev-day/10h; refund 48/12/4h in force). 37/37 node tests; rendered QA 1440-320 light+dark, axe 0; live verified. Commits c03196b..076dbde. Rollback: page-20 revert + drop 2 R2 refs. Details: D-098 in DECISIONS.md, task reports in .superpowers/sdd/2026-12-21-rail-tools/.
