@@ -1,0 +1,57 @@
+/* SaralHelp train departures board — travel-board.v1.css.
+   Owns ONE thing: the dep / duration / arr cluster of the board rows built by
+   travel-rail.js. The base rules live in travel-masthead.css (.trvg-board-*),
+   which the travel-design session maintains; this file only corrects that
+   cluster and loads after it, so nothing else on the board is restyled.
+   Before: the three cells were baseline-aligned as blocks, so the duration sat
+   level with the DEP/ARR labels instead of with the times. Now the labels float
+   above the times and the times share one baseline. */
+
+.trvg-board-times {
+  flex: none; position: relative;
+  display: flex; align-items: baseline; gap: 0 6px;
+  padding-top: 13px;                 /* the band the DEP / ARR labels sit in */
+  text-align: center;
+}
+
+.trvg-board-time {
+  position: relative;
+  font: 800 15px/1 'JetBrains Mono', 'Consolas', monospace;
+  font-variant-numeric: tabular-nums;
+  color: #fbbf24;
+  text-shadow: 0 0 8px rgba(251, 191, 36, .3);
+}
+/* the DEP / ARR labels ride centred over their own time */
+.trvg-board-time small {
+  position: absolute; bottom: 100%; left: 0; right: 0; margin-bottom: 4px;
+  text-align: center;
+  font: 500 8.5px/1 'Segoe UI', system-ui, sans-serif; letter-spacing: .12em;
+  color: #8fa2b5; text-shadow: none;
+}
+
+/* duration between the two times, on the same baseline, with a quiet rail each side */
+.trvg-board-dur {
+  position: relative;
+  padding: 0 20px;
+  font: 600 11px/1 'JetBrains Mono', 'Consolas', monospace;
+  font-variant-numeric: tabular-nums;
+  color: #9fb0c3; text-align: center; white-space: nowrap;
+}
+.trvg-board-dur::before,
+.trvg-board-dur::after {
+  content: ''; position: absolute; top: 50%; width: 12px; height: 1px;
+  background: rgba(251, 191, 36, .24);
+}
+.trvg-board-dur::before { left: 2px; }
+.trvg-board-dur::after { right: 2px; }
+
+/* phones: the row stacks under the number, so the cluster lines up with the
+   train name and the seat chips instead of floating to the right edge */
+@media (max-width: 640px) {
+  .trvg-board-times { margin-left: 0; padding-top: 12px; gap: 0 2px; }
+  .trvg-board-dur { padding: 0 14px; }
+  .trvg-board-dur::before, .trvg-board-dur::after { width: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trvg-board-time { text-shadow: none; }
+}

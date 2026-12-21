@@ -1423,4 +1423,14 @@ identified client gets a 1.48 MB page with 0 parsable rows (tested 2026-12-22). 
 TRAVELPAYOUTS_API_TOKEN exists.
 
 ### D-111 (2026-12-22): a directory of links is an index, not a text column
+
 The state corporations are presented as one bounded index the width of the desk (header band + hairline cell grid, 7/4/2 columns), never as bare three-column text: a link list with no frame and no cells reads as an unfinished table. Cells carry the code and the state on two lines, the whole cell is the target, and the measure inside `#bus` is set with `#bus`-scoped rules because the page's `.trv-stub p` rule out-weighs a plain class.
+
+### D-112 (2026-12-22): a fare board is a board, and it owns its typography
+
+Decision: the `#flight` desk presents fares as a departure board - one opaque surface, a hairline-divided row per flight (dep - arr | airline, stops, duration | fare), a 10px column legend, and one accent chip on the cheapest row - and it sets its own type in a self-hosted Inter variable latin subset (400-700, tabular figures) rather than inheriting the site's Segoe stack.
+Why: fares are compared by eye down a column, so the numbers must line up (tabular figures) and the surface must stay flat; the glass console, the lone centred tab pill and the mono times read as a demo, not a travel product.
+Consequences: one extra 48 KB woff2 on R2, loaded only with this desk's CSS; U+20B9 is outside the subset and falls back to Segoe UI for the rupee sign (digits stay Inter - verified by width), so any future currency glyph needs a subset check before it is trusted. The three booking-site deep links are gone at the owner's request, so the desk no longer sends a reader anywhere to book - re-add a row-level action only if the owner asks.
+
+### D-112 (2026-12-22): small corrections to another session's component ship as a later, scoped stylesheet
+The train board's row styling lives in `travel-masthead.css`, which the travel-design session owns and which carries an undeployed reserved revision. When only one small cluster is wrong, the fix ships as its own file (`travel-board.v1.css`, linked after that stylesheet) scoped to the offending selectors, instead of editing the shared file: no collision, byte-level rollback is one link, and the owner's file stays theirs. The cluster reads `DEP` over its time, one shared baseline across `time | duration | time`, and a hairline rail each side of the duration.
