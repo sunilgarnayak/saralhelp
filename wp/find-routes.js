@@ -318,16 +318,29 @@
   var allModesEl = $('#frAllModes', section);
   var emptyEl = $('#frEmpty', section);
   var planEl = $('#frPlan', section);
-  var planModeEl = $('#frPlanMode', section);
-  var planMapTagEl = $('#frPlanMapTag', section);
-  var planTitleEl = $('#frPlanTitle', section);
-  var planSubEl = $('#frPlanSub', section);
   var timelineEl = $('#frTimeline', section);
   var beforeEl = $('#frBefore', section);
   var mapWrap = $('#frMapWrap', section);
   var mapEl = $('#frMap', section);
   var mapFallback = $('#frMapFallback', section);
   var geoBtn = $('#frGeo', section);
+  var profileBar = $('#frProfileBar', section);
+  var stopsEl = $('#frStops', section);
+  var addStopBtn = $('#frAddStop', section);
+  var layerBar = $('#frLayerBar', section);
+  var routeInfoEl = $('#frRouteInfo', section);
+  var streetToggle = $('#frStreetToggle', section);
+  var shareBtn = $('#frShare', section);
+  var saveBtn = $('#frSave', section);
+  var exportBtn = $('#frExport', section);
+  var nearbyChips = $('#frNearbyChips', section);
+  var nearbyDetails = $('#frNearbyDetails', section);
+  var nearbyList = $('#frNearbyList', section);
+  var stepsDetails = $('#frStepsDetails', section);
+  var streetPanel = $('#frStreetPanel', section);
+  var streetViewer = $('#frStreetViewer', section);
+  var streetFallback = $('#frStreetFallback', section);
+  var toastEl = $('#frToast', section);
 
   var state = {
     places: null, placesPromise: null,
@@ -339,7 +352,16 @@
     map: null, mapReady: false, mapRoute: null,
     markers: [], maplibrePromise: null,
     remoteToken: { from: 0, to: 0 },
-    planToken: 0
+    planToken: 0,
+    profile: 'driving',
+    stops: [],
+    layerMode: 'vector',
+    terrainOn: false,
+    nearbyFilter: null,
+    nearbyMarkers: [],
+    streetOpen: false,
+    streetViewer: null,
+    savedRoutes: []
   };
   var memo = {};
 
@@ -641,6 +663,380 @@
   }
   initGeo();
 
+  /* ---------- toast ---------- */
+  var toastTimer = null;
+  function showToast(msg, kind) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.className = 'shfr-toast' + (kind === 'error' ? ' is-error' : kind === 'ok' ? ' is-ok' : '');
+    toastEl.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.hidden = true; }, 4000);
+  }
+
+  /* ---------- travel profile ---------- */
+  function setProfile(profile) {
+    state.profile = profile;
+    Array.prototype.forEach.call(section.querySelectorAll('.shfr-profile-chip'), function (b) {
+      b.setAttribute('aria-pressed', b.dataset.profile === profile ? 'true' : 'false');
+    });
+    if (state.search && state.roadData) refreshRoad();
+  }
+  Array.prototype.forEach.call(section.querySelectorAll('.shfr-profile-chip'), function (b) {
+    b.addEventListener('click', function () { setProfile(b.dataset.profile); });
+  });
+
+  /* ---------- multi-stop ---------- */
+  var stopSeq = 0;
+  function addStop(place) {
+    if (state.stops.length >= 6) { showToast('Maximum 6 intermediate stops.', 'error'); return; }
+    state.stops.push({ id: 'stop-' + (++stopSeq), place: place || null });
+    renderStops();
+  }
+  function removeStop(idx) {
+    state.stops.splice(idx, 1);
+    renderStops();
+    if (state.search && state.modelInfo) refreshRoad();
+  }
+  function renderStops() {
+    if (!stopsEl) return;
+    clear(stopsEl);
+    state.stops.forEach(function (s, idx) {
+      var row = el('div', 'shfr-stop');
+      row.appendChild(el('span', 'shfr-stop-n', String(idx + 1)));
+      var wrap = el('div', 'shfr-input-wrap');
+      var box = el('div', 'shfr-input-box');
+      var input = el('input');
+      input.type = 'text';
+      input.placeholder = 'Stop ' + (idx + 1) + ' \u2014 city or PIN';
+      input.setAttribute('role', 'combobox');
+      input.setAttribute('aria-expanded', 'false');
+      input.setAttribute('aria-autocomplete', 'list');
+      input.value = s.place ? displayPlace(s.place) : '';
+      input.dataset.stopIdx = String(idx);
+      var list = el('ul', 'shfr-opts');
+      list.setAttribute('role', 'listbox');
+      list.hidden = true;
+      box.appendChild(input);
+      wrap.appendChild(box);
+      wrap.appendChild(list);
+      row.appendChild(wrap);
+      var up = el('button', 'shfr-stop-btn');
+      up.type = 'button';
+      up.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M8 12V4m0 0L4.5 7.5M8 4l3.5 3.5"></path></svg>';
+      up.setAttribute('aria-label', 'Move stop up');
+      up.disabled = idx === 0;
+      up.addEventListener('click', function () {
+        if (idx > 0) { state.stops.splice(idx - 1, 0, state.stops.splice(idx, 1)[0]); renderStops(); if (state.search) refreshRoad(); }
+      });
+      row.appendChild(up);
+      var rm = el('button', 'shfr-stop-btn shfr-stop-btn--remove');
+      rm.type = 'button';
+      rm.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg>';
+      rm.setAttribute('aria-label', 'Remove stop ' + (idx + 1));
+      rm.addEventListener('click', function () { removeStop(idx); });
+      row.appendChild(rm);
+      stopsEl.appendChild(row);
+      /* combobox for stop */
+      input.addEventListener('input', function () {
+        s.place = null;
+        refreshStopCombo(list, input.value);
+      });
+      input.addEventListener('blur', function () { setTimeout(function () { list.hidden = true; }, 120); });
+    });
+    Array.prototype.forEach.call(section.querySelectorAll('.shfr-stop-n'), function (n, i) { n.textContent = String(i + 1); });
+  }
+  function refreshStopCombo(list, query) {
+    var c = { list: list, items: filterPlaces(query), input: { value: query } };
+    paintStopCombo(list, c.items);
+  }
+  function paintStopCombo(list, items) {
+    clear(list);
+    if (!items.length) { list.hidden = true; return; }
+    items.forEach(function (p, i) {
+      var li = el('li', 'shfr-opt');
+      li.id = 'shfr-stop-opt-' + i;
+      li.setAttribute('role', 'option');
+      li.setAttribute('aria-selected', 'false');
+      li.textContent = displayPlace(p);
+      li.addEventListener('mousedown', function (ev) {
+        ev.preventDefault();
+        var input = list.parentElement.querySelector('input');
+        var idx = parseInt(input.dataset.stopIdx, 10);
+        if (!isNaN(idx) && state.stops[idx]) {
+          state.stops[idx].place = p;
+          input.value = displayPlace(p);
+          list.hidden = true;
+          if (state.search && state.modelInfo) refreshRoad();
+        }
+      });
+      list.appendChild(li);
+    });
+    list.hidden = false;
+  }
+  if (addStopBtn) addStopBtn.addEventListener('click', function () { addStop(); });
+
+  /* ---------- layer switcher ---------- */
+  var OFM_LIBERTY = 'https://tiles.openfreemap.org/styles/liberty';
+  var ESRI_TILE = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+  var TERRARIUM_DEM = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
+  function setLayerMode(mode) {
+    state.layerMode = mode;
+    Array.prototype.forEach.call(section.querySelectorAll('.shfr-layer-btn'), function (b) {
+      b.setAttribute('aria-pressed', b.dataset.layer === mode ? 'true' : 'false');
+    });
+    if (!state.map || !state.mapReady) return;
+    var map = state.map;
+    if (mode === 'satellite') {
+      var style = {
+        version: 8,
+        sources: { esri: { type: 'raster', tiles: [ESRI_TILE], tileSize: 256, attribution: '\u00A9 Esri, Maxar, Earthstar Geographics' } },
+        layers: [{ id: 'satellite-bg', type: 'background', paint: { 'background-color': '#0b0b0b' } }, { id: 'satellite', type: 'raster', source: 'esri' }]
+      };
+      map.setStyle(style, { diff: false });
+    } else {
+      map.setStyle(OFM_LIBERTY, { diff: false });
+    }
+  }
+  function toggleTerrain(on) {
+    state.terrainOn = !!on;
+    if (!state.map || !state.mapReady) return;
+    if (state.terrainOn) {
+      if (!state.map.getSource('shfr-dem')) {
+        state.map.addSource('shfr-dem', { type: 'raster-dem', encoding: 'terrarium', tiles: [TERRARIUM_DEM], tileSize: 256, maxzoom: 15 });
+      }
+      state.map.setTerrain({ source: 'shfr-dem', exaggeration: 1.4 });
+      state.map.setPitch(55);
+    } else {
+      state.map.setTerrain(null);
+      state.map.setPitch(0);
+    }
+  }
+  Array.prototype.forEach.call(section.querySelectorAll('.shfr-layer-btn'), function (b) {
+    b.addEventListener('click', function () {
+      setLayerMode(b.dataset.layer);
+      toggleTerrain(b.dataset.layer === 'terrain');
+    });
+  });
+
+  /* ---------- nearby places (Overpass) ---------- */
+  var OVERPASS_URLS = [
+    'https://overpass-api.de/api/interpreter',
+    'https://overpass.private.coffee/api/interpreter'
+  ];
+  var NEARBY_FILTERS = {
+    fuel: '["amenity"~"^(fuel|charging_station)$"]',
+    restaurant: '["amenity"="restaurant"]',
+    cafe: '["amenity"="cafe"]',
+    hospital: '["amenity"~"^(hospital|clinic)$"]',
+    atm: '["amenity"="atm"]',
+    parking: '["amenity"="parking"]'
+  };
+  function fetchNearby(filter) {
+    if (!state.map || !state.mapReady) return Promise.resolve([]);
+    var b = state.map.getBounds();
+    var bbox = '(' + b.getSouth().toFixed(4) + ',' + b.getWest().toFixed(4) + ',' + b.getNorth().toFixed(4) + ',' + b.getEast().toFixed(4) + ')';
+    var query = '[out:json][timeout:15];nwr' + bbox + NEARBY_FILTERS[filter] + ';out center 40;';
+    var idx = 0;
+    function tryNext() {
+      if (idx >= OVERPASS_URLS.length) return Promise.resolve([]);
+      return fetch(OVERPASS_URLS[idx] + '?data=' + encodeURIComponent(query), { headers: { Accept: 'application/json' } })
+        .then(function (r) { if (!r.ok) throw new Error('overpass ' + r.status); return r.json(); })
+        .then(function (d) {
+          var els = (d && d.elements) || [];
+          return els.filter(function (e) { return (e.lat || (e.center && e.center.lat)) && (e.lon || (e.center && e.center.lon)); })
+            .slice(0, 40)
+            .map(function (e) {
+              return {
+                id: e.type + '/' + e.id,
+                label: (e.tags && (e.tags.name || e.tags.operator)) || 'Unnamed',
+                lat: e.lat || e.center.lat,
+                lon: e.lon || e.center.lon,
+                tags: e.tags || {}
+              };
+            });
+        })
+        .catch(function () { idx++; return tryNext(); });
+    }
+    return tryNext();
+  }
+  function clearNearbyMarkers() {
+    state.nearbyMarkers.forEach(function (m) { m.remove(); });
+    state.nearbyMarkers = [];
+  }
+  var gl = null;
+  function getGL() { return window.maplibregl || null; }
+  function renderNearby(results) {
+    clearNearbyMarkers();
+    clear(nearbyList);
+    if (!results.length) {
+      nearbyList.appendChild(el('p', 'shfr-nearby-empty', 'No matching OpenStreetMap places visible in the current map view.'));
+      return;
+    }
+    var GL = getGL();
+    results.forEach(function (p) {
+      var li = el('div', 'shfr-nearby-item');
+      li.setAttribute('role', 'button');
+      li.setAttribute('tabindex', '0');
+      var body = el('div');
+      body.appendChild(el('span', 'shfr-nearby-item-label', p.label));
+      var meta = [];
+      if (p.tags && p.tags.amenity) meta.push(p.tags.amenity);
+      if (p.tags && p.tags['cuisine']) meta.push(p.tags.cuisine);
+      if (meta.length) body.appendChild(el('span', 'shfr-nearby-item-meta', meta.join(' \u00B7 ')));
+      li.appendChild(body);
+      var add = el('button', 'shfr-nearby-add');
+      add.type = 'button';
+      add.textContent = 'Add as stop';
+      add.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        addStop({ id: 'osm:' + p.id, kind: 'place', label: p.label, region: '', lat: p.lat, lon: p.lon });
+        showToast('Added ' + p.label + ' as a stop.', 'ok');
+      });
+      li.appendChild(add);
+      li.addEventListener('click', function () {
+        state.map.flyTo([p.lon, p.lat], Math.max(state.map.getZoom(), 15));
+      });
+      li.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); li.click(); } });
+      nearbyList.appendChild(li);
+      if (GL && state.map) {
+        var node = doc.createElement('div');
+        node.className = 'shfr-pin shfr-pin--stop';
+        node.setAttribute('role', 'img');
+        node.setAttribute('aria-label', p.label);
+        node.appendChild(el('span', 'shfr-pin-dot'));
+        state.nearbyMarkers.push(new GL.Marker({ element: node, anchor: 'center' }).setLngLat([p.lon, p.lat]).addTo(state.map));
+      }
+    });
+  }
+  Array.prototype.forEach.call(section.querySelectorAll('.shfr-nearby-chip'), function (chip) {
+    chip.addEventListener('click', function () {
+      var filter = chip.dataset.nearby;
+      var on = chip.getAttribute('aria-pressed') === 'true';
+      if (on) { chip.setAttribute('aria-pressed', 'false'); state.nearbyFilter = null; clearNearbyMarkers(); clear(nearbyList); nearbyList.appendChild(el('p', 'shfr-nearby-empty', 'Pick a filter above to see matching places.')); return; }
+      Array.prototype.forEach.call(section.querySelectorAll('.shfr-nearby-chip'), function (c) { c.setAttribute('aria-pressed', 'false'); });
+      chip.setAttribute('aria-pressed', 'true');
+      state.nearbyFilter = filter;
+      chip.disabled = true;
+      showToast('Searching OpenStreetMap\u2026');
+      fetchNearby(filter).then(function (results) {
+        chip.disabled = false;
+        showToast(results.length ? 'Found ' + results.length + ' nearby places.' : 'No matching places in view.', results.length ? 'ok' : '');
+        renderNearby(results);
+        if (nearbyDetails && !nearbyDetails.open) nearbyDetails.open = true;
+      });
+    });
+  });
+
+  /* ---------- street view (Mapillary) ---------- */
+  var MAPILLARY_TOKEN = '';
+  var MAPILLARY_JS = 'https://unpkg.com/mapillary-js@4.1.2/dist/mapillary.js';
+  var MAPILLARY_CSS = 'https://unpkg.com/mapillary-js@4.1.2/dist/mapillary.css';
+  function toggleStreetView() {
+    state.streetOpen = !state.streetOpen;
+    streetToggle.setAttribute('aria-pressed', state.streetOpen ? 'true' : 'false');
+    streetPanel.hidden = !state.streetOpen;
+    if (!state.streetOpen) return;
+    if (!MAPILLARY_TOKEN) {
+      streetFallback.textContent = 'Street view needs a free Mapillary access token. Add it in the JS config (MAPILLARY_TOKEN) to enable the 360\u00B0 viewer.';
+      streetFallback.hidden = false;
+      return;
+    }
+    loadMapillary().then(function (mly) {
+      streetFallback.hidden = true;
+      if (!state.streetViewer) {
+        state.streetViewer = new mly.Viewer({
+          container: 'frStreetViewer',
+          accessToken: MAPILLARY_TOKEN,
+          component: { cover: false, stats: false }
+        });
+      }
+      if (state.search && state.search.from && typeof state.search.from.lon === 'number') {
+        state.streetViewer.moveTo(state.search.from.lon, state.search.from.lat).catch(function () {});
+      }
+    }).catch(function () {
+      streetFallback.textContent = 'Mapillary viewer could not load. Check your connection and try again.';
+      streetFallback.hidden = false;
+    });
+  }
+  var mapillaryPromise = null;
+  function loadMapillary() {
+    if (window.mapillary && window.mapillary.Viewer) return Promise.resolve(window.mapillary);
+    if (mapillaryPromise) return mapillaryPromise;
+    mapillaryPromise = new Promise(function (resolve, reject) {
+      var link = doc.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = MAPILLARY_CSS;
+      doc.head.appendChild(link);
+      var s = doc.createElement('script');
+      s.src = MAPILLARY_JS;
+      s.async = true;
+      s.onload = function () { if (window.mapillary && window.mapillary.Viewer) resolve(window.mapillary); else reject(new Error('mapillary')); };
+      s.onerror = function () { mapillaryPromise = null; reject(new Error('mapillary')); };
+      doc.head.appendChild(s);
+    });
+    return mapillaryPromise;
+  }
+  if (streetToggle) streetToggle.addEventListener('click', toggleStreetView);
+
+  /* ---------- save / share / GPX ---------- */
+  var STORAGE_KEY = 'sh-saved-routes';
+  function loadSaved() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch (e) { return []; }
+  }
+  function saveRoute() {
+    if (!state.search) { showToast('Search a route first.', 'error'); return; }
+    var entry = {
+      label: state.search.from.label + ' \u2192 ' + state.search.to.label,
+      from: { label: state.search.from.label, lat: state.search.from.lat, lon: state.search.from.lon },
+      to: { label: state.search.to.label, lat: state.search.to.lat, lon: state.search.to.lon },
+      profile: state.profile,
+      stops: state.stops.map(function (s) { return s.place ? { label: s.place.label, lat: s.place.lat, lon: s.place.lon } : null; }).filter(Boolean),
+      saved: new Date().toISOString()
+    };
+    var saved = loadSaved();
+    saved.unshift(entry);
+    if (saved.length > 20) saved = saved.slice(0, 20);
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); showToast('Route saved locally.', 'ok'); }
+    catch (e) { showToast('Could not save route (storage full).', 'error'); }
+  }
+  function shareRoute() {
+    if (!state.search) { showToast('Search a route first.', 'error'); return; }
+    var pts = [];
+    if (state.search.from) pts.push([state.search.from.lon.toFixed(4), state.search.from.lat.toFixed(4)].join(','));
+    state.stops.forEach(function (s) { if (s.place) pts.push([s.place.lon.toFixed(4), s.place.lat.toFixed(4)].join(',')); });
+    if (state.search.to) pts.push([state.search.to.lon.toFixed(4), state.search.to.lat.toFixed(4)].join(','));
+    var url = location.origin + location.pathname + '#wp=' + encodeURIComponent(pts.join(';')) + '&p=' + state.profile;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { showToast('Share link copied.', 'ok'); })
+        .catch(function () { showToast(url); });
+    } else showToast(url);
+  }
+  function exportGPX() {
+    if (!state.search) { showToast('Search a route first.', 'error'); return; }
+    var coords = (state.mapRoute && state.mapRoute.coords) || [];
+    if (!coords.length) { showToast('No road route to export.', 'error'); return; }
+    var wpts = [];
+    if (state.search.from) wpts.push('<wpt lat="' + state.search.from.lat + '" lon="' + state.search.from.lon + '"><name>' + escXml(state.search.from.label) + '</name></wpt>');
+    state.stops.forEach(function (s) { if (s.place) wpts.push('<wpt lat="' + s.place.lat + '" lon="' + s.place.lon + '"><name>' + escXml(s.place.label) + '</name></wpt>'); });
+    if (state.search.to) wpts.push('<wpt lat="' + state.search.to.lat + '" lon="' + state.search.to.lon + '"><name>' + escXml(state.search.to.label) + '</name></wpt>');
+    var trkpts = coords.map(function (c) { return '<trkpt lat="' + c[1] + '" lon="' + c[0] + '"></trkpt>'; }).join('');
+    var gpx = '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="SaralHelp" xmlns="http://www.topografix.com/GPX/1/1">\n' + wpts.join('\n') + '\n<trk><name>' + escXml(state.search.from.label + ' to ' + state.search.to.label) + '</name><trkseg>' + trkpts + '</trkseg></trk>\n</gpx>';
+    var blob = new Blob([gpx], { type: 'application/gpx+xml' });
+    var a = doc.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'saralhelp-route.gpx';
+    doc.body.appendChild(a);
+    a.click();
+    doc.body.removeChild(a);
+    URL.revokeObjectURL(a.href);
+    showToast('GPX downloaded.', 'ok');
+  }
+  function escXml(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  if (saveBtn) saveBtn.addEventListener('click', saveRoute);
+  if (shareBtn) shareBtn.addEventListener('click', shareRoute);
+  if (exportBtn) exportBtn.addEventListener('click', exportGPX);
+
   /* ---------- fuel price defaults ---------- */
   function readFuel() {
     var f = parseFloat(fuelInput && fuelInput.value);
@@ -751,6 +1147,43 @@
       '&tl=' + encodeURIComponent(search.to.lat) + '&to=' + encodeURIComponent(search.to.lon);
     var key = 'road:' + [search.from.lat, search.from.lon, search.to.lat, search.to.lon].map(function (n) { return Number(n).toFixed(3); }).join(',');
     return memoJSON(key, ROAD_URL + '?' + qs).catch(function () { return { ok: false, error: 'network' }; });
+  }
+
+  /* OSRM direct call for multi-stop / profile support */
+  var OSRM_BASE = 'https://router.project-osrm.org/route/v1/';
+  function fetchOSRMRoute(waypoints, profile) {
+    var coords = waypoints.map(function (wp) { return [wp.lon, wp.lat]; }).join(';');
+    var url = OSRM_BASE + profile + '/' + encodeURIComponent(coords) + '?overview=full&geometries=geojson&steps=true&alternatives=true';
+    var key = 'osrm:' + profile + ':' + coords;
+    if (memo[key]) return Promise.resolve(memo[key]);
+    return fetch(url, { headers: { Accept: 'application/json' } })
+      .then(function (r) { if (!r.ok) throw new Error('osrm ' + r.status); return r.json(); })
+      .then(function (d) {
+        if (!d || d.code !== 'Ok' || !Array.isArray(d.routes) || !d.routes.length) return { ok: false, error: 'no-route' };
+        var routes = d.routes.map(function (r) {
+          return {
+            ok: true,
+            km: Math.round(r.distance / 1000 * 10) / 10,
+            minutes: Math.max(1, Math.round(r.duration / 60)),
+            geometry: r.geometry.coordinates.map(function (c) { return [c[1], c[0]]; }),
+            steps: (r.legs && r.legs[0] && r.legs[0].steps) ? r.legs[0].steps.slice(0, 120).map(function (s) {
+              return {
+                name: s.name || '',
+                type: s.maneuver && s.maneuver.type || '',
+                modifier: s.maneuver && s.maneuver.modifier || '',
+                exit: s.maneuver && s.maneuver.exit || null,
+                distance: s.distance || 0,
+                duration: s.duration || 0,
+                location: s.maneuver && s.maneuver.location ? s.maneuver.location : null
+              };
+            }) : [],
+            stepsTruncated: r.legs && r.legs[0] && r.legs[0].steps && r.legs[0].steps.length > 120
+          };
+        });
+        memo[key] = { ok: true, routes: routes, profile: profile };
+        return memo[key];
+      })
+      .catch(function () { return { ok: false, error: 'network' }; });
   }
 
   /* ---------- rendering ---------- */
@@ -1050,11 +1483,14 @@
     planEl.hidden = false;
     var token = ++state.planToken;
     planEl.dataset.kind = cand.kind;
-    planModeEl.textContent = cand.mode === 'Train' ? 'Train plan' : cand.mode === 'Road' ? 'Road plan' : cand.mode + ' plan';
-    planMapTagEl.textContent = cand.kind === 'road' ? 'Live road route \u00B7 OSRM / OpenStreetMap' : 'Schematic arc \u00B7 not the actual track';
-    planTitleEl.textContent = cand.kind === 'train' ? cand.train.n + ' ' + cand.train.name : cardTitle(cand);
+    /* update route info bar */
+    if (routeInfoEl && state.search) {
+      var sub = (state.search.from.label + ' \u2192 ' + state.search.to.label);
+      if (cand.kind === 'road' && cand.road) sub += ' \u00B7 ' + cand.road.km.toLocaleString('en-IN') + ' km \u00B7 ' + fmtDur(cand.road.minutes);
+      else if (cand.kind === 'train' && cand.durMin) sub += ' \u00B7 ' + fmtDur(cand.durMin);
+      routeInfoEl.textContent = sub;
+    }
     var search = state.search;
-    planSubEl.textContent = (search ? search.from.label + ' \u2192 ' + search.to.label + ' \u00B7 ' + fmtDateLong(search.date) + ' \u00B7 ' + search.travellers + ' traveller' + (search.travellers > 1 ? 's' : '') : '');
     clear(timelineEl);
     clear(beforeEl);
     var step = 0;
@@ -1267,7 +1703,7 @@
         try {
           var map = new gl.Map({
             container: mapEl,
-            style: isDark() ? OFM_DARK : OFM_LIGHT,
+            style: OFM_LIBERTY,
             center: [79, 22],
             zoom: 3.7,
             attributionControl: true,
@@ -1284,13 +1720,15 @@
           map.on('style.load', function () {
             paintRouteLayers(map);
             if (state.mapRoute) fitRouteBounds(map, state.mapRoute.coords);
+            if (state.search && state.search.from && state.search.to) setMarkers(map, state.search.from, state.search.to);
+            if (state.terrainOn) toggleTerrain(true);
           });
           map.addControl(new gl.NavigationControl({ showCompass: true, showZoom: true, visualizePitch: true }), 'top-right');
           map.addControl(new gl.FullscreenControl(), 'top-right');
           map.addControl(new gl.ScaleControl({ unit: 'metric' }), 'bottom-left');
           if (typeof MutationObserver !== 'undefined') {
             new MutationObserver(function () {
-              if (state.map) map.setStyle(isDark() ? OFM_DARK : OFM_LIGHT, { diff: false });
+              if (state.map && state.layerMode !== 'satellite') map.setStyle(OFM_LIBERTY, { diff: false });
             }).observe(doc.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
           }
         } catch (err) {
@@ -1364,7 +1802,19 @@
     var prev = state.selectedId;
     var ids = state.candidates.map(function (c) { return c.id; });
     state.selectedId = ids.indexOf(prev) >= 0 ? prev : state.selectedId;
-    applyModel(state.modelInfo, state.roadData, { trains: state.modelInfo.railTrains || [], ok: state.modelInfo.railOk }, { map: state.modelInfo.fareMap || {}, ok: state.modelInfo.fareOk, source: state.modelInfo.fareSource });
+    var hasStops = state.stops.some(function (s) { return s.place; });
+    var isDriving = state.profile === 'driving';
+    if (hasStops || !isDriving) {
+      var wps = [state.search.from];
+      state.stops.forEach(function (s) { if (s.place) wps.push(s.place); });
+      wps.push(state.search.to);
+      fetchOSRMRoute(wps, state.profile).then(function (d) {
+        if (d && d.ok) { state.roadData = d.routes[0]; }
+        applyModel(state.modelInfo, state.roadData, { trains: state.modelInfo.railTrains || [], ok: state.modelInfo.railOk }, { map: state.modelInfo.fareMap || {}, ok: state.modelInfo.fareOk, source: state.modelInfo.fareSource });
+      });
+    } else {
+      applyModel(state.modelInfo, state.roadData, { trains: state.modelInfo.railTrains || [], ok: state.modelInfo.railOk }, { map: state.modelInfo.fareMap || {}, ok: state.modelInfo.fareOk, source: state.modelInfo.fareSource });
+    }
   }
 
   function updateBoardHead(search) {
@@ -1416,7 +1866,20 @@
       if (!state.fuelTouched) applyPriceForOrigin();
       var search = { from: state.from, to: state.to, date: dateISO, travellers: travellers };
       state.search = search;
-      var roadP = roadLookup(search);
+      /* multi-stop + profile: call OSRM directly */
+      var hasStops = state.stops.some(function (s) { return s.place; });
+      var isDriving = state.profile === 'driving';
+      var roadP;
+      if (hasStops || !isDriving) {
+        var wps = [search.from];
+        state.stops.forEach(function (s) { if (s.place) wps.push(s.place); });
+        wps.push(search.to);
+        roadP = fetchOSRMRoute(wps, state.profile).then(function (d) {
+          return d && d.ok ? d.routes[0] : { ok: false, error: d && d.error || 'no-route' };
+        });
+      } else {
+        roadP = roadLookup(search);
+      }
       var railP = railLookup(search.from, search.to).then(function (rr) {
         if (!rr.ok || !rr.trains.length) return { rail: rr, fare: { ok: false, map: {}, source: null } };
         return fareLookup(rr.pair).then(function (fr) { return { rail: rr, fare: fr }; });
@@ -1454,6 +1917,11 @@
         updateBoardHead(search);
         resultsEl.hidden = false;
         applyModel(modelInfo, roadRes, railRes, fareRes);
+        /* show the map immediately \u2014 the user asked for it */
+        if (planEl && planEl.hidden && state.selectedId) {
+          var first = state.candidates.find(function (c) { return c.id === state.selectedId; });
+          if (first) renderPlan(first);
+        }
         setBusy(false);
         setStatus(state.candidates.length ? 'Found ' + state.candidates.length + ' ranked options across train and road.' : 'No direct train or road option was found for this pair.');
         if (resTitle && resTitle.focus) {

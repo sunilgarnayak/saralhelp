@@ -12,7 +12,7 @@
         <div class="shfr-input-wrap">
           <div class="shfr-input-box">
             <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17s5.5-4.8 5.5-9.2a5.5 5.5 0 1 0-11 0C4.5 12.2 10 17 10 17Z"></path><circle cx="10" cy="7.8" r="2"></circle></svg>
-            <input id="frFrom" name="from" type="text" role="combobox" aria-expanded="false" aria-controls="frFromList" aria-autocomplete="list" aria-describedby="frFormNote" placeholder="City or station" maxlength="80">
+            <input id="frFrom" name="from" type="text" role="combobox" aria-expanded="false" aria-controls="frFromList" aria-autocomplete="list" aria-describedby="frFormNote" placeholder="City, station or PIN" maxlength="80">
             <button type="button" id="frGeo" class="shfr-geo" aria-label="Use my location" title="Use my location">
               <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6"></circle><path d="M10 1.5v3M10 15.5v3M1.5 10h3M15.5 10h3"></path><circle cx="10" cy="10" r="2.2"></circle></svg>
             </button>
@@ -30,7 +30,7 @@
         <div class="shfr-input-wrap">
           <div class="shfr-input-box">
             <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17s5.5-4.8 5.5-9.2a5.5 5.5 0 1 0-11 0C4.5 12.2 10 17 10 17Z"></path><circle cx="10" cy="7.8" r="2"></circle></svg>
-            <input id="frTo" name="to" type="text" role="combobox" aria-expanded="false" aria-controls="frToList" aria-autocomplete="list" aria-describedby="frFormNote" placeholder="City or station" maxlength="80">
+            <input id="frTo" name="to" type="text" role="combobox" aria-expanded="false" aria-controls="frToList" aria-autocomplete="list" aria-describedby="frFormNote" placeholder="City, station or PIN" maxlength="80">
           </div>
           <ul id="frToList" class="shfr-opts" role="listbox" aria-label="To suggestions" hidden></ul>
         </div>
@@ -61,6 +61,32 @@
       </div>
     </div>
 
+    <!-- Travel profile -->
+    <div class="shfr-profile" id="frProfileBar" role="group" aria-label="Travel profile">
+      <span class="shfr-profile-lbl" id="frProfileLbl">Travel by</span>
+      <div class="shfr-profile-chips" role="group" aria-labelledby="frProfileLbl">
+        <button type="button" class="shfr-profile-chip" data-profile="driving" aria-pressed="true">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h14M4.5 14V9.5l2-4.5h7l2 4.5V14M4.5 10h11"></path><circle cx="7" cy="14" r="1.3"></circle><circle cx="13" cy="14" r="1.3"></circle></svg>
+          <span>Car</span>
+        </button>
+        <button type="button" class="shfr-profile-chip" data-profile="bike" aria-pressed="false">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="15" r="2.5"></circle><circle cx="15" cy="15" r="2.5"></circle><path d="M5 15l4-8h4l2 8M9 7l3 4M12 7h4"></path></svg>
+          <span>Cycle</span>
+        </button>
+        <button type="button" class="shfr-profile-chip" data-profile="foot" aria-pressed="false">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="4" r="1.8"></circle><path d="M10 6v5l-3 7M10 11l3 7M7 9l3-3 3 3"></path></svg>
+          <span>Walk</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Multi-stop stops -->
+    <div class="shfr-stops" id="frStops" aria-label="Intermediate stops"></div>
+    <button type="button" id="frAddStop" class="shfr-add-stop">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"></path></svg>
+      <span>Add stop</span>
+    </button>
+
     <details class="shfr-assume">
       <summary>Road assumptions &mdash; fuel price &amp; mileage (editable)</summary>
       <div class="shfr-assume-grid">
@@ -85,7 +111,7 @@
         <span class="shfr-submit-lbl">Find routes</span>
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h11m0 0-4-4m4 4-4 4"></path></svg>
       </button>
-      <p class="shfr-form-note" id="frFormNote">Sources: Indian Railways timetable &amp; fares via erail.in &middot; road routing &amp; turn-by-turn by OSRM (OpenStreetMap) &middot; address search by Photon (OpenStreetMap) &middot; post offices &amp; PIN codes from the Department of Posts (data.gov.in) &middot; map by MapLibre GL JS + OpenFreeMap &middot; fuel price from goodreturns.in via SaralHelp.</p>
+      <p class="shfr-form-note" id="frFormNote">Sources: Indian Railways timetable &amp; fares via erail.in &middot; road routing &amp; turn-by-turn by OSRM (OpenStreetMap) &middot; address search by Photon (OpenStreetMap) &middot; post offices &amp; PIN codes from the Department of Posts (data.gov.in) &middot; nearby places from Overpass (OpenStreetMap) &middot; map by MapLibre GL JS + OpenFreeMap &middot; fuel price from goodreturns.in via SaralHelp.</p>
     </div>
   </form>
 
@@ -110,24 +136,61 @@
     <div id="frCards" class="shfr-cards"></div>
     <p id="frEmpty" class="shfr-empty" hidden>No direct train and no road route was found for this pair. Try nearby cities or a different station.</p>
 
+    <!-- Prominent map: shows as soon as search returns -->
     <section id="frPlan" class="shfr-plan" hidden aria-labelledby="frPlanTitle">
-      <div class="shfr-plan-head">
-        <div class="shfr-plan-id">
-          <span id="frPlanMode" class="shfr-plan-mode">Plan</span>
-          <h4 id="frPlanTitle" class="shfr-plan-title">Plan</h4>
+      <div class="shfr-plan-toolbar">
+        <div class="shfr-layers" id="frLayerBar" role="group" aria-label="Map layers">
+          <button type="button" class="shfr-layer-btn" data-layer="vector" aria-pressed="true">Map</button>
+          <button type="button" class="shfr-layer-btn" data-layer="satellite" aria-pressed="false">Satellite</button>
+          <button type="button" class="shfr-layer-btn" data-layer="terrain" aria-pressed="false">3D</button>
         </div>
-        <span id="frPlanMapTag" class="shfr-plan-tag"></span>
-        <p id="frPlanSub" class="shfr-plan-sub"></p>
+        <span id="frRouteInfo" class="shfr-route-info"></span>
+        <div class="shfr-map-actions">
+          <button type="button" id="frStreetToggle" class="shfr-action-btn" aria-pressed="false" title="Street view">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="3"></circle><path d="M3 17c1.5-3 4-4 7-4s5.5 1 7 4"></path></svg>
+            <span>Street</span>
+          </button>
+          <button type="button" id="frShare" class="shfr-action-btn" title="Copy share link">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12l4-4M10 6l4-4c1-1 2.5-1 3.5 0s1 2.5 0 3.5l-4 4M10 14l-4 4c-1 1-2.5 1-3.5 0s-1-2.5 0-3.5l4-4"></path></svg>
+            <span>Share</span>
+          </button>
+          <button type="button" id="frSave" class="shfr-action-btn" title="Save route">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10v14l-5-4-5 4V3z"></path></svg>
+            <span>Save</span>
+          </button>
+          <button type="button" id="frExport" class="shfr-action-btn" title="Download GPX">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10m0 0-4-4m4 4 4-4M4 17h12"></path></svg>
+            <span>GPX</span>
+          </button>
+        </div>
       </div>
-      <div class="shfr-plan-grid">
-        <div id="frMapWrap" class="shfr-map-wrap">
-          <div id="frMap" class="shfr-map" role="group" aria-label="Route map"></div>
-          <p id="frMapFallback" class="shfr-map-fallback" hidden>The map preview could not load right now. Every step of the plan is listed next to it.</p>
+      <div id="frMapWrap" class="shfr-map-wrap">
+        <div id="frMap" class="shfr-map" role="group" aria-label="Route map"></div>
+        <div id="frNearbyChips" class="shfr-nearby-chips" role="group" aria-label="Nearby places">
+          <button type="button" class="shfr-nearby-chip" data-nearby="fuel" aria-pressed="false">Fuel / EV</button>
+          <button type="button" class="shfr-nearby-chip" data-nearby="restaurant" aria-pressed="false">Food</button>
+          <button type="button" class="shfr-nearby-chip" data-nearby="cafe" aria-pressed="false">Cafés</button>
+          <button type="button" class="shfr-nearby-chip" data-nearby="hospital" aria-pressed="false">Hospitals</button>
+          <button type="button" class="shfr-nearby-chip" data-nearby="atm" aria-pressed="false">ATMs</button>
+          <button type="button" class="shfr-nearby-chip" data-nearby="parking" aria-pressed="false">Parking</button>
         </div>
-        <div class="shfr-itin">
+        <p id="frMapFallback" class="shfr-map-fallback" hidden>The map preview could not load right now. Every step of the plan is listed below.</p>
+      </div>
+      <div class="shfr-plan-side">
+        <details class="shfr-steps" id="frStepsDetails" open>
+          <summary>Turn-by-turn directions</summary>
           <ol id="frTimeline" class="shfr-timeline"></ol>
-          <div id="frBefore"></div>
+        </details>
+        <details class="shfr-nearby-panel" id="frNearbyDetails">
+          <summary>Nearby along the route</summary>
+          <p class="shfr-nearby-hint">Tap a chip above the map to see matching OpenStreetMap places along your route. Tap a result to fly there, or use &ldquo;Add as stop&rdquo; to insert it into your journey.</p>
+          <div id="frNearbyList" class="shfr-nearby-list"></div>
+        </details>
+        <div id="frStreetPanel" class="shfr-street" hidden>
+          <div id="frStreetViewer" class="shfr-street-viewer"></div>
+          <p id="frStreetFallback" class="shfr-street-fallback" hidden></p>
         </div>
+        <div id="frBefore"></div>
       </div>
     </section>
 
@@ -146,4 +209,7 @@
       </div>
     </details>
   </div>
+
+  <!-- Toast for network/loading feedback -->
+  <div id="frToast" class="shfr-toast" role="status" aria-live="polite" hidden></div>
 </section>
