@@ -203,35 +203,6 @@
     return { get: current, set: setAirport };
   }
 
-  /* ---------- booking sites: one verified deep link each, checked in a browser 22 Dec 2026.
-     Google Flights opened "New Delhi to Mumbai | Google Flights", Kayak "DEL to BOM, 23/12",
-     Cleartrip its DEL-BOM results with adults and cabin carried in the URL. ---------- */
-  var SITES = [
-    {
-      mark: 'GF', name: 'Google Flights', host: 'google.com/travel/flights',
-      tags: ['Meta-search', 'Fare calendar'],
-      url: function (o) {
-        return 'https://www.google.com/travel/flights?q=' +
-          encodeURIComponent('Flights from ' + o.a.code + ' to ' + o.b.code + ' on ' + o.iso) + '&curr=INR&hl=en&gl=IN';
-      }
-    },
-    {
-      mark: 'KA', name: 'Kayak', host: 'kayak.co.in',
-      tags: ['Meta-search', 'Whole-month fares'],
-      url: function (o) {
-        return 'https://www.kayak.co.in/flights/' + o.a.code + '-' + o.b.code + '/' + o.iso + '?sort=bestflight_a';
-      }
-    },
-    {
-      mark: 'CT', name: 'Cleartrip', host: 'cleartrip.com',
-      tags: ['Indian OTA', 'Rupee fares'],
-      url: function (o) {
-        return 'https://www.cleartrip.com/flights/results?flights_type=oneway&from=' + o.a.code + '&to=' + o.b.code +
-          '&depart_date=' + o.iso + '&adults=' + o.pax + '&class=' + o.cabin;
-      }
-    }
-  ];
-
   /* ---------- live board: the same server route the Find Routes flight leg uses ---------- */
   var BOARD_URL = '/wp-json/saralhelp/v1/flights';
   var boardMemo = {};
@@ -279,57 +250,58 @@
       ' (' + utcOffsetLabel(tzOffsetMs(at, b.tz)) + ' against ' + utcOffsetLabel(tzOffsetMs(at, a.tz)) + ')';
   }
 
-  function siteRow(o, s) {
-    return '<li class="sfl-item">' +
-      '<span class="sfl-mark" aria-hidden="true">' + esc(s.mark) + '</span>' +
-      '<div class="sfl-id">' +
-        '<p class="sfl-op">' + esc(s.name) + '</p>' +
-        '<p class="sfl-host">' + esc(s.host) + '</p>' +
-        '<p class="sfl-tags">' + s.tags.map(function (t) { return '<span class="sfl-tag">' + esc(t) + '</span>'; }).join('') + '</p>' +
-      '</div>' +
-      '<a class="sfl-book" href="' + esc(s.url(o)) + '" target="_blank" rel="noopener" aria-label="Search ' +
-        esc(o.a.code) + ' to ' + esc(o.b.code) + ' on ' + esc(s.name) + ' (opens in a new tab)">Search flights' +
-        '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"></path></svg></a>' +
-      '</li>';
-  }
-
   function rupees(n) { return '\u20B9' + Number(n).toLocaleString('en-IN'); }
   function hm(mins) { return Math.floor(mins / 60) + 'h ' + pad(mins % 60) + 'm'; }
 
-  function flightRow(f) {
+  var ARROW = '<span class="sfl-dep-arrow" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10h13m0 0-5-5m5 5-5 5"></path></svg></span>';
+
+  function flightRow(f, isCheapest) {
     return '<li class="sfl-dep">' +
-      '<p class="sfl-dep-time"><b>' + esc(f.dep) + '</b><span class="sfl-dep-arrow" aria-hidden="true">\u2192</span>' +
+      '<p class="sfl-dep-time"><b>' + esc(f.dep) + '</b>' + ARROW +
         '<span class="trv-sr">to</span><b>' + esc(f.arr) + '</b>' + (f.nextDay ? '<em>+1</em>' : '') + '</p>' +
       '<div class="sfl-dep-id">' +
         '<p class="sfl-dep-air">' + esc(f.airline || 'Airline not named') + '</p>' +
         '<p class="sfl-dep-sub">' + (f.stops ? f.stops + (f.stops > 1 ? ' stops' : ' stop') : 'nonstop') +
-          (f.durMin ? ' \u00B7 ' + hm(f.durMin) : '') + '</p>' +
+          (f.durMin ? ' \u00B7 ' + hm(f.durMin) : '') +
+          (isCheapest ? '<span class="sfl-chip">Cheapest</span>' : '') + '</p>' +
       '</div>' +
-      '<p class="sfl-dep-fare">' + (f.price ? rupees(f.price) + '<small>per adult</small>'
-        : '<span class="sfl-dep-np">fare not shown</span>') + '</p>' +
+      '<p class="sfl-dep-fare">' + (f.price ? rupees(f.price) : '<span class="sfl-dep-np">fare not shown</span>') + '</p>' +
       '</li>';
+  }
+
+  function setHead(count, src) {
+    var panel = $('shfPanFind');
+    panel.querySelector('[data-shf-board-head]').hidden = false;
+    panel.querySelector('[data-shf-board-count]').textContent = count;
+    panel.querySelector('[data-shf-board-src]').textContent = src;
+  }
+
+  function skeletonRows(n) {
+    var out = '';
+    for (var i = 0; i < n; i++) out += '<li class="sfl-skel is-in" aria-hidden="true"><i></i><i></i><i></i></li>';
+    return out;
   }
 
   /* Google Flights prices one adult; rows keep its own order (departure time) and its own words */
   function renderBoard(d, o) {
     var panel = $('shfPanFind');
     var list = panel.querySelector('[data-shf-board]');
-    var head = panel.querySelector('[data-shf-board-head]');
+    var legend = panel.querySelector('.sfl-legend');
     var flights = (d && d.ok && d.flights) || [];
     var priced = flights.filter(function (f) { return f.price; });
     if (!priced.length) {
       list.hidden = true;
       list.innerHTML = '';
-      head.hidden = false;
-      head.textContent = 'Google Flights returned no fares for this date, so none is quoted. The estimate and the booking links stand.';
+      legend.hidden = true;
+      setHead('No fares for this date', 'Google Flights listed no fare, so none is quoted. The estimate above stands.');
       return;
     }
     var cheapest = priced.reduce(function (m, f) { return f.price < m.price ? f : m; }, priced[0]);
-    list.innerHTML = flights.map(flightRow).join('');
+    list.innerHTML = flights.map(function (f) { return flightRow(f, f === cheapest); }).join('');
     list.hidden = false;
-    head.hidden = false;
-    head.textContent = flights.length + ' flight' + (flights.length > 1 ? 's' : '') + ' \u00B7 ' +
-      (d.source || 'Google Flights') + ', checked ' + (d.checked || '') + ' IST \u00B7 fares per adult';
+    legend.hidden = false;
+    setHead(flights.length + (flights.length > 1 ? ' flights' : ' flight'),
+      (d.source || 'Google Flights') + ' \u00B7 checked ' + (d.checked || '') + ' IST \u00B7 fares per adult');
     panel.querySelector('[data-shf-time]').textContent = rupees(cheapest.price);
     panel.querySelector('[data-shf-time-note]').textContent = 'cheapest, per adult';
     panel.querySelector('[data-shf-sr]').textContent = flights.length + ' flights on ' + fmtDate(o.iso) +
@@ -339,12 +311,12 @@
   function loadBoard(o) {
     var panel = $('shfPanFind');
     var list = panel.querySelector('[data-shf-board]');
-    list.hidden = true;
-    list.innerHTML = '';
-    panel.querySelector('[data-shf-board-head]').hidden = false;
-    panel.querySelector('[data-shf-board-head]').textContent = 'Checking Google Flights for this date\u2026';
+    list.innerHTML = skeletonRows(3);
+    list.hidden = false;
+    panel.querySelector('.sfl-legend').hidden = true;
     panel.querySelector('[data-shf-time]').textContent = '\u2248 ' + hm(estMinutes(Math.round(distanceKm(o.a, o.b))));
     panel.querySelector('[data-shf-time-note]').textContent = 'nonstop, estimated';
+    setHead('Checking fares for this date', 'Google Flights');
 
     var key = o.a.code + '-' + o.b.code + '-' + o.iso;
     if (!boardMemo[key]) {
@@ -356,10 +328,11 @@
     var token = state.token;
     boardMemo[key].then(function (d) {
       if (token !== state.token) return; /* a newer search owns the panel */
-      if (!d) {
-        var h = panel.querySelector('[data-shf-board-head]');
-        h.hidden = false;
-        h.textContent = 'The flight board could not be read just now, so no fare is quoted. The estimate and the booking links stand.';
+      if (!d || !d.ok) {
+        list.hidden = true;
+        list.innerHTML = '';
+        panel.querySelector('.sfl-legend').hidden = true;
+        setHead('Fare board unavailable', 'The flight board could not be read just now, so no fare is quoted. The estimate above stands.');
         return;
       }
       renderBoard(d, o);
@@ -382,8 +355,6 @@
       km.toLocaleString('en-IN') + ' km great-circle \u00B7 ' + clockNote(o.a, o.b, o.iso);
     $('shfPanFind').querySelector('[data-shf-time]').textContent =
       '\u2248 ' + Math.floor(mins / 60) + 'h ' + pad(mins % 60) + 'm';
-    $('shfPanFind').querySelector('[data-shf-rows]').innerHTML =
-      SITES.map(function (s) { return siteRow(o, s); }).join('');
 
     state.token++;
     loadBoard(o);
@@ -391,7 +362,7 @@
     notice.hidden = true;
     ledger.hidden = false;
     $('shfPanFind').querySelector('[data-shf-sr]').textContent =
-      SITES.length + ' booking sites for ' + o.a.city + ' to ' + o.b.city + ' on ' + fmtDate(o.iso) + '.';
+      'Loading times and fares for ' + o.a.city + ' to ' + o.b.city + ' on ' + fmtDate(o.iso) + '.';
     if (o.scroll) ledger.scrollIntoView({ block: 'nearest' });
   }
 
@@ -455,7 +426,7 @@
       });
     });
 
-    /* changing passengers or cabin after a search re-links the sites in place */
+    /* changing passengers or cabin after a search re-renders the summary in place */
     ['shfPax', 'shfCabin'].forEach(function (id) {
       $(id).addEventListener('change', function () {
         if (!panel.querySelector('[data-shf-ledger]').hidden) run(false);
@@ -500,9 +471,8 @@
     eq('330 ok', dateError(isoAdd('2026-12-22', MAX_AHEAD), '2026-12-22'), null);
     eq('331 refused', dateError(isoAdd('2026-12-22', MAX_AHEAD + 1), '2026-12-22') !== null, true);
     eq('empty date', dateError('', '2026-12-22') !== null, true);
-    eq('google url', SITES[0].url(o), 'https://www.google.com/travel/flights?q=Flights%20from%20DEL%20to%20BOM%20on%202026-12-23&curr=INR&hl=en&gl=IN');
-    eq('kayak url', SITES[1].url(o), 'https://www.kayak.co.in/flights/DEL-BOM/2026-12-23?sort=bestflight_a');
-    eq('cleartrip url', SITES[2].url(o), 'https://www.cleartrip.com/flights/results?flights_type=oneway&from=DEL&to=BOM&depart_date=2026-12-23&adults=2&class=Economy');
+    eq('cheapest chip', flightRow({ dep: '7:05 AM', arr: '9:35 AM', airline: 'IndiGo', stops: 0, durMin: 150, price: 13625 }, true).indexOf('sfl-chip') > -1, true);
+    eq('no chip, no fare', flightRow({ dep: '7:05 AM', arr: '9:35 AM', price: null }, false).replace(/\n/g, ' ').indexOf('sfl-chip') > -1, false);
     eq('offset label', utcOffsetLabel(330 * 60000), 'UTC+05:30');
     eq('shift label', shiftLabel(-90), '1h 30m');
     if (fails.length) console.error('[fltTest] FAIL', fails); else console.log('[fltTest] all checks passed');

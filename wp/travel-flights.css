@@ -1,28 +1,37 @@
-/* SaralHelp flight desk — travel-flights.v2.css (page-level asset for /travel/ #flight).
-   The same design system as the Train and Bus desks: Selawik / Segoe UI Variable UI stack,
-   ink #0A1F33 / #F2F7FC, accent #0B5FFF / #5B9BFF, hairline #D3DEEB / #223850, glass
-   blur 24px saturate(160%), neutral sh/sh8 shadows, radii 12 / 8 / 6 / 999.
+/* SaralHelp flight desk — travel-flights.v7.css (page-level asset for /travel/ #flight).
+   Direction (2026-12-22, owner: "make it look premium like top sites"): a departure board,
+   not a card grid. One opaque surface, hairline dividers, no glass, no pills, no shadow stack.
+   Type is Inter (self-hosted variable latin, 400-700) with tabular figures for every time and
+   fare; the rest of the site stays on the Segoe stack, which Inter sits next to cleanly.
+   Colour keeps the site's blue accent (#0B5FFF / #5B9BFF) on ink #0A1F33 / #F2F7FC.
    The search row itself is shared: travel-desk-row.v5.css styles `#flight .trvg-form` and
-   `#bus .trvg-form` alike, so the aurora field row is not repeated here.
+   `#bus .trvg-form` alike, so the aurora field row is not repeated here (it inherits --trvr-font).
    Own .sfl-* namespace (not .shf-, which the news feed owns); nothing here overrides
    travel-masthead, travel-tools, travel-desk-row, travel-bus or the article skin. */
 
+@font-face {
+  font-family: "InterVir";
+  src: url("/media/site/fonts/inter-latin-var.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 #flight {
-  --sfl-font: var(--ui, 'Selawik', 'Segoe UI Variable', 'Segoe UI', system-ui, 'Noto Sans', 'Noto Sans Devanagari', sans-serif);
-  --sfl-mono: 'Cascadia Mono', 'Consolas', ui-monospace, SFMono-Regular, monospace;
+  --sfl-font: 'InterVir', 'Segoe UI Variable', 'Segoe UI', system-ui, 'Noto Sans', 'Noto Sans Devanagari', sans-serif;
   --sfl-ink: #0A1F33;
-  --sfl-ink2: #34485C;
-  --sfl-muted: #566A7F;
+  --sfl-ink2: #2E4356;
+  --sfl-muted: #5B6E82;
   --sfl-surface: #ffffff;
-  --sfl-s2: #EEF3FA;
-  --sfl-line: #D3DEEB;
+  --sfl-s2: #F4F7FB;
+  --sfl-row: #FAFCFE;
+  --sfl-line: #E2E9F2;
   --sfl-accent: #0B5FFF;
+  --sfl-chip-ink: #0A41B8;
   --sfl-neg: #D92A1F;
-  --sfl-glass: rgba(255, 255, 255, .58);
-  --sfl-ge: rgba(10, 31, 51, .1);
-  --sfl-sh8: 0 0 2px rgba(0, 0, 0, .12), 0 4px 8px rgba(0, 0, 0, .14);
-  --sfl-tone: color-mix(in srgb, var(--sfl-accent) 13%, var(--sfl-surface));
-  --sfl-ring: color-mix(in srgb, var(--sfl-accent) 40%, transparent);
+  --sfl-sh: 0 1px 2px rgba(10, 31, 51, .05), 0 18px 40px -22px rgba(10, 31, 51, .28);
+  --sfl-tone: color-mix(in srgb, var(--sfl-accent) 8%, var(--sfl-surface));
+  --sfl-ring: color-mix(in srgb, var(--sfl-accent) 45%, transparent);
   --sfl-e1: cubic-bezier(.2, 0, 0, 1);
   --sfl-d2: 200ms;
   /* travel-desk-row.v5.css reads these on the desk host (it used to find #flight .flt-console);
@@ -38,56 +47,51 @@
 }
 html[data-theme="dark"] #flight {
   --sfl-ink: #F2F7FC;
-  --sfl-ink2: #BFD0E0;
-  --sfl-muted: #8DA3B8;
-  --sfl-surface: #0E1D2E;
-  --sfl-s2: #142638;
-  --sfl-line: #223850;
+  --sfl-ink2: #C3D2E1;
+  --sfl-muted: #93A7BC;
+  --sfl-surface: #0C1A28;
+  --sfl-s2: #122336;
+  --sfl-row: #0F2031;
+  --sfl-line: #1E3450;
   --sfl-accent: #5B9BFF;
+  --sfl-chip-ink: #A6C9FF;
   --sfl-neg: #FF6A5E;
-  --sfl-glass: rgba(14, 29, 46, .55);
-  --sfl-ge: rgba(0, 0, 0, .4);
-  --sfl-sh8: 0 0 2px rgba(0, 0, 0, .3), 0 4px 8px rgba(0, 0, 0, .3);
+  --sfl-sh: 0 1px 2px rgba(0, 0, 0, .35), 0 18px 40px -22px rgba(0, 0, 0, .6);
   color-scheme: dark;
 }
 
 /* the desk card is the only edge, exactly as #train and #bus render (no section slab) */
 #flight.trv-stub { border: 0; }
 
-/* ===== console shell — the glass card the Train and Bus desks sit in ===== */
+/* ===== console shell — one opaque surface ===== */
 #flight .sfl-console {
   font-family: var(--sfl-font);
   color: var(--sfl-ink);
   border: 1px solid var(--sfl-line);
-  border-radius: 12px;
-  background: var(--sfl-glass);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
-  backdrop-filter: blur(24px) saturate(160%);
-  box-shadow: var(--sfl-sh8);
-  padding: 14px;
+  border-radius: 14px;
+  background: var(--sfl-surface);
+  box-shadow: var(--sfl-sh);
+  padding: 20px;
 }
 #flight .sfl-console * { box-sizing: border-box; }
 
-/* ===== desk tab strip ===== */
+/* ===== desk header: the desk has one mode, so this label is not a control ===== */
 #flight .sfl-tabs {
-  position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
-  margin: -2px 0 4px;
+  display: flex; align-items: center; gap: 12px;
+  margin: 0 0 2px; padding: 0 2px;
 }
-/* the desk has one mode, so this label is not a control: no tab roles, no clickable look */
+#flight .sfl-tabs::after {
+  content: ''; flex: 1 1 auto; height: 1px; background: var(--sfl-line);
+}
 #flight .sfl-tab {
-  display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto;
-  height: 42px; margin: 0; padding: 0 17px; border: 0; border-radius: 999px;
-  background: transparent; color: var(--sfl-ink); white-space: nowrap;
-  font: 600 14.5px/1 var(--sfl-font);
+  display: inline-flex; align-items: center; gap: 9px; flex: 0 0 auto;
+  margin: 0; padding: 0; border: 0; background: none; color: var(--sfl-ink);
+  white-space: nowrap; font: 600 15px/1.2 var(--sfl-font); letter-spacing: -.005em;
 }
-#flight .sfl-tab svg { width: 17px; height: 17px; flex: 0 0 auto; opacity: .7; }
-#flight .sfl-tab.is-on {
-  background: color-mix(in srgb, var(--sfl-accent) 16%, var(--sfl-surface));
-  color: var(--sfl-ink);
-}
+#flight .sfl-tab svg { width: 18px; height: 18px; flex: 0 0 auto; color: var(--sfl-accent); }
 
 /* ===== panel ===== */
-#flight .sfl-pan { padding-top: 14px; }
+#flight .sfl-pan { padding-top: 18px; }
 #flight .sfl-pan.is-on { animation: sflIn var(--sfl-d2) var(--sfl-e1) both; }
 #flight .sfl-pan:focus-visible { outline: 2px solid var(--sfl-accent); outline-offset: 4px; }
 @keyframes sflIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
@@ -97,20 +101,20 @@ html[data-theme="dark"] #flight {
   position: absolute; z-index: 40; top: calc(100% + 6px); left: 0; right: 0;
   max-height: 300px; overflow-y: auto; margin: 0; padding: 6px; list-style: none;
   background: var(--sfl-surface); border: 1px solid var(--sfl-line); border-radius: 12px;
-  box-shadow: 0 18px 46px var(--sfl-ge), 0 2px 6px var(--sfl-ge);
+  box-shadow: 0 18px 46px rgba(10, 31, 51, .14), 0 2px 6px rgba(10, 31, 51, .06);
   overscroll-behavior: contain;
   font-family: var(--sfl-font);
 }
 #flight .sfl-ac[hidden] { display: none; }
 #flight .sfl-ac-row {
-  display: flex; align-items: baseline; gap: 10px; padding: 9px 10px; border-radius: 6px;
+  display: flex; align-items: baseline; gap: 10px; padding: 9px 10px; border-radius: 8px;
   cursor: pointer; color: var(--sfl-ink);
 }
 #flight .sfl-ac-row:hover,
 #flight .sfl-ac-row[aria-selected="true"] { background: var(--sfl-tone); }
 #flight .sfl-ac-code {
-  flex: 0 0 auto; min-width: 38px; font: 700 12.5px/1 var(--sfl-mono);
-  letter-spacing: .06em; color: var(--sfl-accent);
+  flex: 0 0 auto; min-width: 38px; font: 600 12.5px/1 var(--sfl-font);
+  letter-spacing: .06em; color: var(--sfl-accent); font-variant-numeric: tabular-nums;
 }
 #flight .sfl-ac-name {
   flex: 1 1 auto; min-width: 0; font: 600 14px/1.3 var(--sfl-font);
@@ -128,157 +132,167 @@ html[data-theme="dark"] #flight {
 #flight .sfl-refine select {
   height: 34px; padding: 0 28px 0 10px; border: 1px solid var(--sfl-line); border-radius: 8px;
   background: var(--sfl-surface); color: var(--sfl-ink);
-  font: 600 13px/1 var(--sfl-font); cursor: pointer;
+  font: 500 13px/1 var(--sfl-font); cursor: pointer;
   appearance: none; -webkit-appearance: none;
   background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
   background-position: calc(100% - 15px) 14px, calc(100% - 10px) 14px;
   background-size: 5px 5px, 5px 5px;
   background-repeat: no-repeat;
 }
+#flight .sfl-refine select:hover { border-color: color-mix(in srgb, var(--sfl-ink) 22%, var(--sfl-line)); }
 #flight .sfl-refine select:focus-visible { outline: 2px solid var(--sfl-accent); outline-offset: 2px; }
 
-/* ===== results ledger ===== */
+/* ===== results: the board ===== */
 /* the page sets a prose measure on <p>; the desk card supplies its own width */
 #flight .sfl-ledger p, #flight .sfl-notice { max-width: none; }
-#flight .sfl-stage { margin-top: 16px; }
+#flight .sfl-stage { margin-top: 18px; }
 #flight .sfl-ledger {
   border: 1px solid var(--sfl-line); border-radius: 12px; background: var(--sfl-surface);
-  box-shadow: var(--sfl-sh8); padding: 16px 0 4px;
+  overflow: hidden;
   animation: sflIn var(--sfl-d2) var(--sfl-e1) both;
 }
 #flight .sfl-ledger[hidden] { display: none; }
 
+/* summary — the ticket header */
 #flight .sfl-sum {
-  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
-  gap: 6px 20px; padding: 0 19px 14px;
+  display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
+  gap: 10px 32px; padding: 20px 22px 18px;
 }
-#flight .sfl-sum-id { min-width: 0; }
+#flight .sfl-sum-id { min-width: 0; flex: 1 1 320px; }
 #flight .sfl-sum-route {
   display: flex; align-items: center; flex-wrap: wrap; margin: 0;
   color: var(--sfl-ink);
-  font: 700 clamp(20px, 2.2vw, 25px)/1.15 var(--sfl-font); letter-spacing: -.02em;
+  font: 600 clamp(21px, 2.1vw, 26px)/1.15 var(--sfl-font); letter-spacing: -.022em;
 }
 #flight .sfl-sum-route .sfl-code {
-  margin-left: .5em; padding: 3px 6px 4px; border-radius: 5px;
+  margin-left: .5em; padding: 4px 7px 5px; border-radius: 6px;
   background: var(--sfl-s2); color: var(--sfl-ink2);
-  font: 700 12px/1 var(--sfl-mono); letter-spacing: .07em;
+  font: 600 11.5px/1 var(--sfl-font); letter-spacing: .08em;
 }
-#flight .sfl-sum-route .sfl-arrow { display: inline-flex; margin: 0 .55em; color: var(--sfl-muted); }
-#flight .sfl-sum-route .sfl-arrow svg { width: 17px; height: 17px; }
+#flight .sfl-sum-route .sfl-arrow { display: inline-flex; margin: 0 .6em; color: var(--sfl-muted); }
+#flight .sfl-sum-route .sfl-arrow svg { width: 16px; height: 16px; }
 #flight .sfl-sum-meta {
-  margin: 8px 0 0; font: 500 13.5px/1.45 var(--sfl-font); color: var(--sfl-ink2);
+  margin: 7px 0 0; color: var(--sfl-ink2);
+  font: 500 13.5px/1.4 var(--sfl-font);
 }
 #flight .sfl-sum-note { margin: 3px 0 0; font: 400 12.5px/1.45 var(--sfl-font); color: var(--sfl-muted); }
-#flight .sfl-sum-facts {
-  display: grid; justify-items: end; gap: 3px; margin: 0; padding-bottom: 2px; text-align: right;
-}
+#flight .sfl-sum-facts { margin: 0; text-align: right; flex: 0 0 auto; }
 #flight .sfl-sum-facts b {
-  font: 700 22px/1 var(--sfl-font); letter-spacing: -.02em; color: var(--sfl-ink);
+  display: block; color: var(--sfl-ink);
+  font: 600 clamp(24px, 2.6vw, 32px)/1 var(--sfl-font); letter-spacing: -.028em;
   font-variant-numeric: tabular-nums;
 }
 #flight .sfl-sum-facts small {
-  font: 500 11px/1 var(--sfl-font); letter-spacing: .07em; text-transform: uppercase; color: var(--sfl-muted);
+  display: block; margin-top: 6px; color: var(--sfl-muted);
+  font: 600 10.5px/1 var(--sfl-font); letter-spacing: .09em; text-transform: uppercase;
 }
 
-#flight .sfl-rows {
-  list-style: none; margin: 0; padding: 0; overflow: hidden;
-  border-top: 1px solid var(--sfl-line);
-}
-#flight .sfl-item {
-  display: grid; grid-template-columns: 42px minmax(0, 1fr) auto;
-  align-items: center; gap: 10px 18px;
-  padding: 14px 19px; border-bottom: 1px solid var(--sfl-line);
-  transition: background-color 140ms var(--sfl-e1);
-}
-#flight .sfl-item:hover { background: color-mix(in srgb, var(--sfl-accent) 5%, transparent); }
-#flight .sfl-mark {
-  display: grid; place-items: center; width: 42px; height: 42px;
-  border: 1px solid var(--sfl-line); border-radius: 8px; background: var(--sfl-s2);
-  color: var(--sfl-accent); font: 700 12.5px/1 var(--sfl-mono); letter-spacing: .07em;
-}
-#flight .sfl-id { min-width: 0; }
-#flight .sfl-op { margin: 0; font: 600 15.5px/1.35 var(--sfl-font); color: var(--sfl-ink); overflow-wrap: anywhere; }
-#flight .sfl-host { margin: 3px 0 0; font: 400 12px/1.3 var(--sfl-mono); color: var(--sfl-muted); }
-#flight .sfl-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 7px 0 0; }
-#flight .sfl-tag {
-  padding: 3px 7px 4px; border-radius: 5px; background: var(--sfl-s2); color: var(--sfl-ink2);
-  font: 600 11.5px/1 var(--sfl-font); letter-spacing: .01em; white-space: nowrap;
-}
-#flight .sfl-book {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 14px;
-  border: 1px solid var(--sfl-line); border-radius: 8px; background: transparent;
-  color: var(--sfl-accent); font: 600 13px/1 var(--sfl-font); text-decoration: none;
-  transition: background-color 140ms var(--sfl-e1), border-color 140ms var(--sfl-e1), color 140ms var(--sfl-e1);
-}
-#flight .sfl-book svg { width: 13px; height: 13px; }
-#flight .sfl-book:hover { background: var(--sfl-accent); border-color: var(--sfl-accent); color: #fff; }
-html[data-theme="dark"] #flight .sfl-book:hover { color: #06203F; }
-#flight .sfl-book:focus-visible { outline: 2px solid var(--sfl-ring); outline-offset: 2px; }
-
-/* ---------- live board: real flights for the searched date ---------- */
+/* board head — count on the left, source and the "per adult" condition on the right */
 #flight .sfl-board-head {
-  margin: 0; padding: 10px 19px 11px;
-  border-top: 1px solid var(--sfl-line);
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  gap: 4px 16px; margin: 0; padding: 11px 22px;
+  border-top: 1px solid var(--sfl-line); background: var(--sfl-s2);
   color: var(--sfl-muted); font: 500 12px/1.45 var(--sfl-font);
 }
 #flight .sfl-board-head[hidden], #flight .sfl-board[hidden] { display: none; }
-#flight .sfl-board { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--sfl-line); }
+#flight .sfl-board-head b { color: var(--sfl-ink2); font-weight: 600; }
+/* the page styles every <p>; the head's two cells keep the head's own small type */
+#flight .sfl-board-count, #flight .sfl-board-src { margin: 0; font: inherit; color: inherit; }
+#flight .sfl-board-count { font-weight: 600; color: var(--sfl-ink2); }
+
+/* column legend */
+#flight .sfl-legend {
+  display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content;
+  gap: 18px; margin: 0; padding: 9px 22px;
+  border-top: 1px solid var(--sfl-line); color: var(--sfl-muted);
+  font: 600 10px/1 var(--sfl-font); letter-spacing: .1em; text-transform: uppercase;
+}
+#flight .sfl-legend span:nth-child(3) { text-align: right; }
+#flight .sfl-legend[hidden] { display: none; }
+
+#flight .sfl-board { list-style: none; margin: 0; padding: 0; }
 #flight .sfl-dep {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center; gap: 4px 18px;
-  padding: 12px 19px; border-bottom: 1px solid var(--sfl-line);
+  display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content;
+  align-items: center; gap: 4px 22px;
+  padding: 14px 22px; border-top: 1px solid var(--sfl-line);
   transition: background-color 140ms var(--sfl-e1);
 }
-#flight .sfl-dep:hover { background: color-mix(in srgb, var(--sfl-accent) 5%, transparent); }
+#flight .sfl-dep:hover { background: var(--sfl-row); }
 #flight .sfl-dep-time {
-  display: flex; align-items: baseline; gap: 7px; margin: 0;
-  color: var(--sfl-ink); font: 700 15px/1.2 var(--sfl-mono); font-variant-numeric: tabular-nums;
+  display: flex; align-items: center; gap: 8px; margin: 0;
+  color: var(--sfl-ink);
+  font: 600 16.5px/1.2 var(--sfl-font); letter-spacing: -.01em;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
 }
-#flight .sfl-dep-arrow { color: var(--sfl-muted); font-size: 13px; }
-#flight .sfl-dep-time em { color: var(--sfl-accent); font: 700 10.5px/1 var(--sfl-font); font-style: normal; }
+#flight .sfl-dep-time b { font-weight: 600; }
+#flight .sfl-dep-arrow { display: inline-flex; color: var(--sfl-muted); }
+#flight .sfl-dep-arrow svg { width: 13px; height: 13px; }
+#flight .sfl-dep-time em {
+  margin-left: 1px; padding: 2px 4px 3px; border-radius: 4px;
+  background: var(--sfl-s2); color: var(--sfl-ink2);
+  font: 600 10px/1 var(--sfl-font); font-style: normal; letter-spacing: .04em;
+}
 #flight .sfl-dep-id { min-width: 0; }
-#flight .sfl-dep-air { margin: 0; color: var(--sfl-ink); font: 600 14px/1.3 var(--sfl-font); overflow-wrap: anywhere; }
-#flight .sfl-dep-sub { margin: 2px 0 0; color: var(--sfl-muted); font: 400 12px/1.4 var(--sfl-font); }
+#flight .sfl-dep-air {
+  margin: 0; color: var(--sfl-ink);
+  font: 500 14.5px/1.3 var(--sfl-font); letter-spacing: -.005em; overflow-wrap: anywhere;
+}
+#flight .sfl-dep-sub {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 3px 0 0;
+  color: var(--sfl-muted); font: 400 12.5px/1.4 var(--sfl-font);
+}
+#flight .sfl-chip {
+  padding: 2px 6px 3px; border-radius: 4px;
+  background: color-mix(in srgb, var(--sfl-accent) 12%, var(--sfl-surface));
+  color: var(--sfl-chip-ink); font: 600 10px/1 var(--sfl-font); letter-spacing: .06em; text-transform: uppercase;
+}
 #flight .sfl-dep-fare {
   margin: 0; text-align: right; color: var(--sfl-ink);
-  font: 700 15px/1.2 var(--sfl-font); font-variant-numeric: tabular-nums;
+  font: 600 16.5px/1.2 var(--sfl-font); letter-spacing: -.015em;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
 }
-#flight .sfl-dep-fare small {
-  display: block; margin-top: 2px; color: var(--sfl-muted);
-  font: 500 10px/1 var(--sfl-font); letter-spacing: .06em; text-transform: uppercase;
-}
-#flight .sfl-dep-np { color: var(--sfl-muted); font: 500 12px/1.3 var(--sfl-font); }
-@media (max-width: 640px) {
-  #flight .sfl-dep { grid-template-columns: minmax(0, 1fr) auto; }
-  #flight .sfl-dep-id { grid-column: 1 / -1; }
-}
+#flight .sfl-dep-np { color: var(--sfl-muted); font: 400 12.5px/1.3 var(--sfl-font); }
 
-#flight .sfl-fine {
-  margin: 0; padding: 12px 19px 14px; color: var(--sfl-muted);
-  font: 400 12.5px/1.55 var(--sfl-font);
-}
+/* loading: three quiet placeholder rows, no spinner */
+#flight .sfl-skel { display: grid; grid-template-columns: 130px minmax(0, 1fr) 84px; gap: 22px; align-items: center; padding: 18px 22px; border-top: 1px solid var(--sfl-line); }
+#flight .sfl-skel i { display: block; height: 10px; border-radius: 4px; background: var(--sfl-s2); }
+#flight .sfl-skel i:nth-child(2) { width: 58%; height: 12px; }
+#flight .sfl-skel i:nth-child(3) { justify-self: end; width: 64px; height: 14px; }
+#flight .sfl-skel.is-in { animation: sflPulse 1.6s ease-in-out infinite; }
+@keyframes sflPulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
 
 /* ===== notice ===== */
 #flight .sfl-notice {
-  margin: 14px 0 0; padding: 12px 14px; border: 1px solid var(--sfl-line); border-radius: 8px;
-  background: var(--sfl-surface); color: var(--sfl-ink2);
-  font: 400 14.5px/1.5 var(--sfl-font);
+  margin: 14px 0 0; padding: 12px 16px; border: 1px solid var(--sfl-line);
+  border-left: 3px solid var(--sfl-accent); border-radius: 8px;
+  background: var(--sfl-s2); color: var(--sfl-ink2);
+  font: 400 14px/1.5 var(--sfl-font);
 }
 #flight .sfl-notice[hidden] { display: none; }
-#flight .sfl-notice strong { color: var(--sfl-ink); }
+#flight .sfl-notice strong { color: var(--sfl-ink); font-weight: 600; }
 
 @media (max-width: 900px) {
-  #flight .sfl-sum-facts { justify-items: start; text-align: left; }
+  #flight .sfl-sum-facts { text-align: left; }
 }
-@media (max-width: 720px) {
-  #flight .sfl-item { grid-template-columns: 42px minmax(0, 1fr); gap: 10px 14px; padding: 14px; }
-  #flight .sfl-book { grid-column: 2; justify-self: start; }
-  #flight .sfl-sum, #flight .sfl-fine { padding-left: 14px; padding-right: 14px; }
+@media (max-width: 680px) {
+  #flight .sfl-console { padding: 14px; }
+  #flight .sfl-sum { padding: 16px 16px 14px; gap: 12px 20px; }
+  #flight .sfl-board-head { padding: 10px 16px; }
+  #flight .sfl-legend { display: none; }
+  #flight .sfl-dep {
+    grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; padding: 14px 16px;
+  }
+  #flight .sfl-dep-time { grid-area: 1 / 1 / 1 / -1; }
+  #flight .sfl-dep-id { grid-area: 2 / 1; }
+  #flight .sfl-dep-fare { grid-area: 2 / 2; align-self: center; font-size: 15.5px; }
+  #flight .sfl-skel { grid-template-columns: 1fr 64px; padding: 16px; }
+  #flight .sfl-skel i:first-child { width: 70%; }
 }
-@media (max-width: 420px) {
-  #flight .sfl-console { padding: 10px; }
-  #flight .sfl-mark { width: 38px; height: 38px; }
+/* very narrow phones: the fare gets its own line rather than squeezing the airline name */
+@media (max-width: 340px) {
+  #flight .sfl-dep-fare { grid-area: 3 / 1 / 3 / -1; justify-self: end; }
 }
 @media (prefers-reduced-motion: reduce) {
   #flight .sfl-pan.is-on, #flight .sfl-ledger { animation: none; }
+  #flight .sfl-skel.is-in { animation: none; }
 }
