@@ -22,6 +22,21 @@
   var NHAI_URL = 'https://nhai.gov.in/';
   var SKY_BASE = 'https://www.skyscanner.co.in/transport/flights/';
 
+  /* Every third-party endpoint and token lives here. Swap a value to self-host; no other edit needed. */
+  var CONFIG = {
+    mapillaryToken: 'MLY|30186022211083355|941c6b904bff71fda7210eded28fd0f2',
+    mapillaryJs: 'https://unpkg.com/mapillary-js@4.1.2/dist/mapillary.js',
+    mapillaryCss: 'https://unpkg.com/mapillary-js@4.1.2/dist/mapillary.css',
+    mapillaryGraph: 'https://graph.mapillary.com/images',
+    osrmBase: 'https://router.project-osrm.org/route/v1/',
+    esriTile: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    terrariumDem: 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png',
+    overpass: [
+      'https://overpass-api.de/api/interpreter',
+      'https://overpass.private.coffee/api/interpreter'
+    ]
+  };
+
   var FUEL_CITIES = {
     Bhubaneswar: [20.2961, 85.8245],
     Delhi: [28.6139, 77.2090],
@@ -778,8 +793,8 @@
 
   /* ---------- layer switcher ---------- */
   var OFM_LIBERTY = 'https://tiles.openfreemap.org/styles/liberty';
-  var ESRI_TILE = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
-  var TERRARIUM_DEM = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
+  var ESRI_TILE = CONFIG.esriTile;
+  var TERRARIUM_DEM = CONFIG.terrariumDem;
   function setLayerMode(mode) {
     state.layerMode = mode;
     Array.prototype.forEach.call(section.querySelectorAll('.shfr-layer-btn'), function (b) {
@@ -820,10 +835,7 @@
   });
 
   /* ---------- nearby places (Overpass) ---------- */
-  var OVERPASS_URLS = [
-    'https://overpass-api.de/api/interpreter',
-    'https://overpass.private.coffee/api/interpreter'
-  ];
+  var OVERPASS_URLS = CONFIG.overpass;
   var NEARBY_FILTERS = {
     fuel: '["amenity"~"^(fuel|charging_station)$"]',
     restaurant: '["amenity"="restaurant"]',
@@ -929,21 +941,47 @@
   });
 
   /* ---------- street view (Mapillary) ---------- */
-  var MAPILLARY_TOKEN = '';
-  var MAPILLARY_JS = 'https://unpkg.com/mapillary-js@4.1.2/dist/mapillary.js';
-  var MAPILLARY_CSS = 'https://unpkg.com/mapillary-js@4.1.2/dist/mapillary.css';
+  var MAPILLARY_TOKEN = CONFIG.mapillaryToken;
+  var MAPILLARY_JS = CONFIG.mapillaryJs;
+  var MAPILLARY_CSS = CONFIG.mapillaryCss;
+  /* moveTo() takes an image id, so find the nearest image with the Graph API first. */
+  function nearestMapillaryImage(lon, lat) {
+    var d = 0.01; /* ~1 km box; widened once if empty */
+    function query(pad) {
+      var bbox = [lon - pad, lat - pad, lon + pad, lat + pad].join(',');
+      var url = CONFIG.mapillaryGraph + '?access_token=' + encodeURIComponent(MAPILLARY_TOKEN) +
+        '&fields=id,computed_geometry&limit=100&bbox=' + bbox;
+      return fetch(url).then(function (r) { return r.ok ? r.json() : { data: [] }; });
+    }
+    function closest(j) {
+      var best = null, bestD = Infinity;
+      (j.data || []).forEach(function (img) {
+        var c = img.computed_geometry && img.computed_geometry.coordinates;
+        if (!c) return;
+        var dx = c[0] - lon, dy = c[1] - lat, dd = dx * dx + dy * dy;
+        if (dd < bestD) { bestD = dd; best = img.id; }
+      });
+      return best;
+    }
+    return query(d).then(function (j) {
+      var id = closest(j);
+      return id || query(d * 8).then(closest);
+    }).catch(function () { return null; });
+  }
   function toggleStreetView() {
     state.streetOpen = !state.streetOpen;
     streetToggle.setAttribute('aria-pressed', state.streetOpen ? 'true' : 'false');
     streetPanel.hidden = !state.streetOpen;
     if (!state.streetOpen) return;
     if (!MAPILLARY_TOKEN) {
-      streetFallback.textContent = 'Street view needs a free Mapillary access token. Add it in the JS config (MAPILLARY_TOKEN) to enable the 360\u00B0 viewer.';
+      streetFallback.textContent = 'Street view needs a free Mapillary access token. Add it in the JS config (CONFIG.mapillaryToken) to enable the 360\u00B0 viewer.';
       streetFallback.hidden = false;
       return;
     }
+    var origin = state.search && state.search.from && typeof state.search.from.lon === 'number' ? state.search.from : null;
+    streetFallback.textContent = 'Looking for street-level imagery nearby\u2026';
+    streetFallback.hidden = false;
     loadMapillary().then(function (mly) {
-      streetFallback.hidden = true;
       if (!state.streetViewer) {
         state.streetViewer = new mly.Viewer({
           container: 'frStreetViewer',
@@ -951,9 +989,21 @@
           component: { cover: false, stats: false }
         });
       }
-      if (state.search && state.search.from && typeof state.search.from.lon === 'number') {
-        state.streetViewer.moveTo(state.search.from.lon, state.search.from.lat).catch(function () {});
+      if (!origin) {
+        streetFallback.textContent = 'Search a place first, then open street view to see imagery there.';
+        return;
       }
+      return nearestMapillaryImage(origin.lon, origin.lat).then(function (id) {
+        if (!id) {
+          streetFallback.textContent = 'No street-level imagery near ' + (origin.name || 'this point') + ' yet. Mapillary is community-captured, so coverage is thin outside big cities.';
+          return;
+        }
+        streetFallback.hidden = true;
+        return state.streetViewer.moveTo(id).catch(function () {
+          streetFallback.textContent = 'That street-level image could not be loaded. Try again in a moment.';
+          streetFallback.hidden = false;
+        });
+      });
     }).catch(function () {
       streetFallback.textContent = 'Mapillary viewer could not load. Check your connection and try again.';
       streetFallback.hidden = false;
@@ -1150,7 +1200,7 @@
   }
 
   /* OSRM direct call for multi-stop / profile support */
-  var OSRM_BASE = 'https://router.project-osrm.org/route/v1/';
+  var OSRM_BASE = CONFIG.osrmBase;
   function fetchOSRMRoute(waypoints, profile) {
     var coords = waypoints.map(function (wp) { return [wp.lon, wp.lat]; }).join(';');
     var url = OSRM_BASE + profile + '/' + encodeURIComponent(coords) + '?overview=full&geometries=geojson&steps=true&alternatives=true';

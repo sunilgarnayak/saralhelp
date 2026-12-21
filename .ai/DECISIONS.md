@@ -1392,3 +1392,13 @@ Assets: R2 article.v14.css + article.v7.js; mu-plugin refs v14/v7. Rollback: mu-
 
 ### D-109 amendment (2026-12-22, later): the desk control and the tools are two rows
 Owner: the tools strip belongs on the next row under "Find your bus", and the "Searching AbhiBus..." / "Book direct ..." lines must go. So: one desk tab ("Find your bus") carrying the sliding pill, then a `.shb-toolrow` of six 34px chips (ink on tone when active) with the tool panel below, then the search. `#bus` also drops the shared `.trv-stub` 1px border because `#train` has none - the card is the edge. The state-corporation footer is deleted rather than restyled: it named one corporation for a route that crosses several, and its data came from an ambiguous place-to-state guess.
+
+## D-110 (2026-12-22) - Street view is on: Mapillary token + one CONFIG object
+
+- Free Mapillary account `saralhelp` (owner's Gmail), READ-scoped app "SaralHelp Travel Map", token lives in `CONFIG.mapillaryToken` in `wp/find-routes.js`. Mapillary client tokens are public by design (they ship in the browser), so this is not a secret; the value is never copied into `.ai/` docs.
+- All third-party endpoints now sit in one top-level `CONFIG` object (`mapillaryToken`, `mapillaryJs`, `mapillaryCss`, `mapillaryGraph`, `osrmBase`, `esriTile`, `terrariumDem`, `overpass`). The older named vars read from it, so a self-hosted swap is one line and no other code changes.
+- Fix found while wiring it: `Viewer.moveTo()` takes an **image id**, not lon/lat - the v15 call `moveTo(lon, lat)` could never have worked. Street view now queries `graph.mapillary.com/images` for the nearest capture (1 km box, widened to 8 km once), then `moveTo(id)`; no imagery nearby shows a plain explanation instead of a black viewer.
+- Live: `find-routes.v16.js` (97255 B) + unchanged `find-routes.v15.css`, page-20 ref bumped, LiteSpeed + CF purged.
+- Verified live: Pune -> Bhubaneswar, Street toggle renders a real 360 image (Mapillary attribution visible), 0 console errors, no horizontal overflow at 1440/375/320 (scrollWidth == innerWidth at each), viewer reflows 1004 / 283 / 228 px.
+- Not verified: imagery coverage outside big cities (community-captured, so gaps are expected and handled with the fallback text), and the 8 km widening path was not exercised on a real gap.
+- Rollback: page-20 script ref back to `find-routes.v15.js`.
