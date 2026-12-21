@@ -120,15 +120,16 @@ html[data-theme="dark"] .trvt-tab.is-on svg { color: #07121E; }
 @keyframes trvtIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
 .trvt-bench-grid {
   display: grid; grid-template-columns: 300px minmax(0, 1fr);
-  gap: 26px; align-items: start;
+  gap: 26px; align-items: stretch;
 }
-.trvt-form { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-/* neutralise the legacy masthead .trv-field flex-basis 170px (it becomes HEIGHT in this column) */
-#rail-tools .trvt-form .trv-field { flex: 0 0 auto; margin: 0; }
+/* form: compact 2-column field grid - no dead column, no runaway height */
+.trvt-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; min-width: 0; align-content: start; }
+.trvt-form .trvt-fieldset,
+.trvt-form .trvt-sms-actions { grid-column: 1 / -1; }
+#rail-tools .trvt-form .trv-field { flex: 0 0 auto; margin: 0; min-width: 0; }
 #rail-tools .trvt-form .trv-field > label { margin-bottom: 0; }
 .trvt-stage {
-  min-height: 252px;
-  box-sizing: border-box;
+  height: 100%; box-sizing: border-box;
   display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
   gap: 10px;
   padding: 22px 24px;
@@ -152,9 +153,9 @@ html[data-theme="dark"] .trvt-stage {
   font: 600 12.5px/1.3 var(--trvt-font); color: var(--trvt-muted);
 }
 .trvt-field select, .trvt-field input[type="time"], .trvt-field input[type="date"], .trvt-field input[type="number"], .trvt-field input[type="text"] {
-  box-sizing: border-box; width: 100%; height: 46px; padding: 0 13px;
-  border: 1px solid var(--trvt-line); border-radius: 8px; background: var(--trvt-surface);
-  color: var(--trvt-ink); font: 400 15px/1.2 var(--trvt-font);
+  box-sizing: border-box; width: 100%; height: 44px; padding: 0 12px;
+  border: 1px solid var(--trvt-line); border-radius: 10px; background: var(--trvt-surface);
+  color: var(--trvt-ink); font: 400 14.5px/1.2 var(--trvt-font);
   transition: border-color var(--trvt-d2) var(--trvt-e1), box-shadow var(--trvt-d2) var(--trvt-e1);
 }
 .trvt-field select:focus-visible, .trvt-field input:focus-visible {
@@ -164,7 +165,7 @@ html[data-theme="dark"] .trvt-stage {
 .trvt-field input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .trv-go {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  height: 46px; padding: 0 18px; cursor: pointer;
+  height: 44px; padding: 0 18px; cursor: pointer;
   border: 1px solid var(--trvt-line); border-radius: 8px;
   background: var(--trvt-surface); color: var(--trvt-ink);
   font: 600 14px/1 var(--trvt-font);
@@ -484,6 +485,7 @@ html.sh-no-gpu .trvt-chip, html.sh-no-gpu .trvt-dock-pill, html.sh-no-gpu .trvt-
 /* small screens */
 @media (max-width: 640px) {
   .trvt-bench { padding: 18px 14px 20px; }
+  .trvt-form { grid-template-columns: minmax(0, 1fr); }
   .trvt-stage { padding: 16px 14px; min-height: 180px; }
   #rail-tools .trvt-tiles { grid-template-columns: minmax(0, 1fr); }
   .trvt-node b { font-size: 18px; }
