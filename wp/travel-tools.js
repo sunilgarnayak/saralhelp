@@ -143,6 +143,15 @@
     };
     var rule = rules[reason] || (reason === 'lower' ? rules['class'] : null); /* markup chip is "class" */
     if (!rule) return { error: 'Pick what happened to check TDR eligibility.' };
+    if (reason === 'late' && travelled === true) {
+      /* IRCTC's late-train TDR requires the journey not undertaken — travelling cancels the claim. */
+      rule = {
+        verdict: 'Not eligible — the late-train refund applies only if you did not travel.',
+        deadline: 'No TDR claim for the late-train reason once you have travelled.',
+        note: 'This claim is for passengers who did not travel — file before departure, not after.'
+      };
+    }
+    if (!rule) return { error: 'Pick what happened to check TDR eligibility.' };
     return {
       verdict: rule.verdict,
       deadline: rule.deadline,
