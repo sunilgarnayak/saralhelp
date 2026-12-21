@@ -1345,3 +1345,20 @@ Assets: R2 article.v14.css + article.v7.js; mu-plugin refs v14/v7. Rollback: mu-
 - **UI:** post offices show as "office" suggestions with district + PIN. They are ranked after cities/stations so common place names still surface the city first. Selecting a post office automatically attaches the nearest railway station codes and nearest airport so train/flight options still work.
 - **Verified live:** `Kukuda B.O` (Sundargarh, Odisha) → Bhubaneswar returns road + train options and a real route map; `Kothimir B.O` (Kumuram Bheem Asifabad, Telangana) appears as the top suggestion with district + PIN.
 - **Rollback:** page 20 ref `find-routes.v11.js` -> `find-routes.v10.js`; R2 `routes-places.v3.json` can stay but is unused; revert `wp/find-routes.js` `PLACES_URL` and the postal merge block.
+
+---
+
+### D-108 - 2026-12-22 - Bus desk: live search on top, browser tools in their own deck below
+
+- **Context:** the owner said the calculators that compute in the browser were mixed into the live search area and asked for them below, "like Train ... or 10000x better looking".
+- **Decision:** `#bus` is two blocks. Top: the live AbhiBus search row + result ledger (nothing local). Below a hairline: `.shb-tools-deck` - deck head, one horizontal strip of six tools (no descriptions in the strip; they cost three wrapped lines and read as clutter), one panel underneath, laid out with the same shape as the Train console. Forms are a `epeat(auto-fit, minmax(150px, 220px))` grid so fields align in columns instead of running to the container edge; the submit button hugs its label. The seat map is a two-column block (settings/notes left, coach right, centred group, max 860px).
+- **Alternatives rejected:** vertical rail with per-tool descriptions (tall empty column beside a short form at 1440); keeping the six tools as tabs at the top of the search console (the original complaint).
+- **Consequences:** the bottom "Book direct" corporation wall is gone; state corporations reach the reader only when they matter - one line under the results naming the corporation(s) covering the two places, resolved from the Photon `state` field, with unmapped states silent instead of guessed. `#bus [hidden] { display: none !important; }` is now the rule that keeps toggles honest.
+- **Status:** Accepted (live: travel-bus.v3.css + travel-bus.v7.js, commit 80a4b52)
+
+## D-108 (2026-12-22): /travel/ light canvas = #FCFCFF (footer-island tone)
+- Owner request: use the footer box colour as the /travel/ page background. The footer glass islands are rgba(255,255,255,.54)+blur(28px) over the #F8F8FF canvas = #FCFCFF composited.
+- Implementation: one block appended in travel-masthead.v42.css (light theme only, body.page-id-20-scoped, !important with (0,2,2) specificity to outrank liquid-glass v20's (0,1,2) !important canvas rule). liquid-glass.css untouched; every other page keeps the site-wide #F8F8FF (the 2026-12-19 owner request stands everywhere else). Dark keeps #07121E.
+- Consequence: white-54% glass surfaces composite to ~canvas colour on /travel/, so card separation leans on borders + shadows; verified they still read clearly at 1440 light and dark.
+- Alternatives rejected: editing liquid-glass.v50.css (shared token file, other owner); painting the raw rgba+blur on body (pointless behind solid content, costlier).
+- Deploy: page-20 ref v40->v42 (single URL swap via REST), LiteSpeed + CF purged, byte-verified, rendered-verified.
