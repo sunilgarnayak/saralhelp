@@ -1777,3 +1777,11 @@ Live `mu-plugins/saralhelp-go.php` (scp'd to the server, php -l clean) + page-20
 - Verified live: four 302s + one 404 via curl; a real click on RailMadad lands on railmadad.indianrailways.gov.in and `/go/ecatering` lands on www.ecatering.irctc.co.in (Playwright); page served with the new refs after LiteSpeed + CF purge.
 - Why not a content proxy: IRCTC answers `X-Frame-Options` and needs a login; re-serving its pages under saralhelp.com is both broken and impersonation. Owner picked the gateway.
 - Rollback: revert the five hrefs from the backup file (the plugin can stay, it only answers `/go/*`).
+
+## 2026-12-22 ~later still - bus-desk v4: state-run buses labelled in the results
+Claiming (Bus desk only): `wp/travel-bus.css` -> live `travel-bus.v8.css`, `wp/travel-bus.js` -> live `travel-bus.v11.js`, `wp/travel-bus.html` -> page-20 `#bus` markup + both refs.
+- Owner asked to proxy the 14 corporation sites and use them. Probed every one first: only KSRTC has any API surface (ksrtcapi.iamgds.com, built inside a minified bundle, no contract); the other 13 are server-rendered forms with no fare API. Scraping 14 legacy booking forms is not a thing I will ship behind the owner's back, so the owner chose: label the government buses the feed already returns.
+- `isGovt()` marks a row when the operator string itself carries an SRTC code (APSRTC, TGSRTC, KSRTC, MSRTC, UPSRTC, OSRTC, GSRTC, RSRTC, TNSTC, SETC, HRTC, BSRTC, PRTC, WBTC, NBSTC, SBSTC, Kerala RTC) or the words road transport corporation / state road transport. Nothing else is labelled; a private-operator search (Bengaluru -> Goa) shows zero badges.
+- Row reads: operator, then "State-run" badge, then the coach line. The corporation block note now says so in one sentence.
+- **Live now:** `travel-bus.v8.css` (26,230 B) + `travel-bus.v11.js` (53,880 B), both R2 sha256 parity; page-20 markup + both refs. Verified live: Kurnool -> Warangal shows 2 rows, both TGSRTC, both badged "State-run"; Bengaluru -> Goa shows 5 rows and zero badges; 0 overflow at 1440/375; 0 page errors; axe WCAG A/AA on `#bus` 0 violations light + dark; desk isolation intact.
+- **Rollback:** page-20 refs back to `travel-bus.v7.css` / `travel-bus.v10.js` and restore `#bus` from `%TEMP%\opencode\page20-backup-bus-v13.html`.

@@ -117,6 +117,15 @@
     return (make.length ? [make.join(' ')] : []).concat(cues, layout).slice(0, 4);
   }
 
+  /* A bus run by a state road transport corporation, named by the code or the full
+     corporation name the feed itself printed. Nothing else is labelled. */
+  var GOVT_CODE = /\b(APSRTC|TGSRTC|KSRTC|MSRTC|UPSRTC|OSRTC|GSRTC|RSRTC|TNSTC|SETC|HRTC|BSRTC|PRTC|WBTC|NBSTC|SBSTC)\b|Kerala\s*RTC/i;
+  var GOVT_WORDS = /road transport corporation|state road transport|state transport corporation/i;
+  function isGovt(name) {
+    var n = String(name || '');
+    return GOVT_CODE.test(n) || GOVT_WORDS.test(n);
+  }
+
   /* busRef "srcId/Src City/dstId/Dst City/YYYY-MM-DD/serviceId" -> AbhiBus search URL */
   function bookHref(ref) {
     var p = String(ref || '').split('/');
@@ -603,7 +612,8 @@
         '<span class="shb-time" aria-hidden="true"><b>' + esc(arr.h) + '</b><em>' + esc(arr.ap) + '</em>' +
         (span && span.day ? '<sup title="arrives the next day">+1</sup>' : '') + '</span>'
       : '<span class="shb-time"><b>' + esc(row.dep || '—') + '</b><em>' + esc(row.arr || '') + '</em></span>';
-    var tags = tagsOf(row.type).map(function (t) { return '<span class="shb-tag">' + esc(t) + '</span>'; }).join('');
+    var tags = (isGovt(row.operator) ? '<span class="shb-tag shb-tag--govt">State-run</span>' : '') +
+      tagsOf(row.type).map(function (t) { return '<span class="shb-tag">' + esc(t) + '</span>'; }).join('');
     li.innerHTML =
       '<div class="shb-times">' + times + '</div>' +
       '<div class="shb-id"><p class="shb-op">' + esc(row.operator) + '</p>' +
