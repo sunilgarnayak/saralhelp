@@ -1,4 +1,4 @@
-/* SaralHelp bus section (travel-bus.v1.js) — page /travel/ #bus.
+/* SaralHelp bus section (travel-bus.v6.js) — page /travel/ #bus.
    Find buses = live AbhiBus search (public MCP endpoint, no key, no backend).
    Every other tool computes in the browser from values the traveller enters; the only
    published rules used are the free-cancellation windows on redBus, the GST treatment
@@ -278,6 +278,11 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
+  /* Photon writes some names with diacritics ("Rāe Bareli"); AbhiBus looks places up by their
+     ordinary English spelling, so fold them back before the name leaves the page. */
+  function plain(s) {
+    return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
 
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = { parseSearch: parseSearch, bookHref: bookHref, chipArgs: chipArgs, refundPlan: refundPlan, boardingPlan: boardingPlan, tripCost: tripCost, sunPos: sunPos, bearing: bearing, sunSide: sunSide, seatPlan: seatPlan, seatNotes: seatNotes, LAYOUTS: LAYOUTS };
@@ -331,9 +336,137 @@
     });
   });
 
-  /* ---- shared: datalist + sun city selects ---- */
-  var dl = document.getElementById('shbCities');
-  if (dl) dl.innerHTML = CITIES.map(function (c) { return '<option value="' + esc(c[0]) + '"></option>'; }).join('');
+  /* ---- From / To: any place in India ------------------------------------------------
+     Photon (OpenStreetMap) through our own proxy - the same open geocoder Find routes uses,
+     no key, no hard-coded city list. The panel is the same reading pattern as the masthead
+     search: a rounded sheet, one line per place, the state in small type. Free text still
+     works: AbhiBus takes a city name, so a place Photon has never heard of is not a dead end. */
+  var PLACE_API = 'https://saralhelp.com/wp-json/saralhelp/v1/routes/place?q=';
+
+  function CityCombo(input, list) {
+    if (!input || !list) return;
+    var rows = [], at = -1, seq = 0, timer = 0;
+
+    function close() {
+      seq++;                 // a pending lookup must not reopen the sheet after it was closed
+      clearTimeout(timer);
+      rows = []; at = -1;
+      list.textContent = '';
+      list.hidden = true;
+      input.setAttribute('aria-expanded', 'false');
+      input.removeAttribute('aria-activedescendant');
+    }
+    function draw(note) {
+      list.textContent = '';
+      if (note) {
+        var p = document.createElement('li');
+        p.className = 'shb-ac-note';
+        p.textContent = note;
+        list.appendChild(p);
+      }
+      rows.forEach(function (place, i) {
+        var li = document.createElement('li');
+        li.className = 'shb-ac-row';
+        li.id = list.id + '-' + i;
+        li.setAttribute('role', 'option');
+        li.setAttribute('aria-selected', i === at ? 'true' : 'false');
+        var name = document.createElement('span');
+        name.textContent = place.label;
+        li.appendChild(name);
+        var meta = place.detail || place.region;
+        if (meta) {
+          var small = document.createElement('small');
+          small.textContent = meta;
+          li.appendChild(small);
+        }
+        /* mousedown, not click: the pick has to land before the input loses focus */
+        li.addEventListener('mousedown', function (e) { e.preventDefault(); pick(i); });
+        list.appendChild(li);
+      });
+      list.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+    }
+    function highlight(i) {
+      at = i;
+      [].forEach.call(list.querySelectorAll('.shb-ac-row'), function (li, k) {
+        li.setAttribute('aria-selected', k === i ? 'true' : 'false');
+        if (k === i) {
+          li.scrollIntoView({ block: 'nearest' });
+          input.setAttribute('aria-activedescendant', li.id);
+        }
+      });
+    }
+    function pick(i) {
+      var place = rows[i];
+      if (!place) return;
+      input.value = plain(place.label);
+      close();
+      input.focus();
+    }
+    function search(q) {
+      var id = ++seq;
+      draw('Searching places…');
+      fetch(PLACE_API + encodeURIComponent(q), { headers: { accept: 'application/json' } })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (id !== seq) return;
+          var seen = {}, found = [];
+          (d && d.places || []).forEach(function (place) {
+            if (!place || !place.label || place.kind !== 'Place') return;
+            var key = plain(place.label).toLowerCase() + '|' + (place.region || '');
+            if (seen[key]) return;
+            seen[key] = 1;
+            found.push(place);
+          });
+          /* the place the reader is typing first, then the shorter, plainer names */
+          var want = plain(q).toLowerCase();
+          found.sort(function (a, b) {
+            var aq = plain(a.label).toLowerCase().indexOf(want);
+            var bq = plain(b.label).toLowerCase().indexOf(want);
+            return (aq < 0) - (bq < 0) || (aq - bq) || (a.label.length - b.label.length);
+          });
+          rows = found.slice(0, 6);
+          at = -1;
+          draw(rows.length ? '' : 'No place here is named “' + q + '”. Type the city name and search anyway — AbhiBus looks it up by name.');
+        })
+        .catch(function () {
+          if (id !== seq) return;
+          rows = []; at = -1;
+          draw('Place search is unavailable right now. Type the city name and search — AbhiBus looks it up by name.');
+        });
+    }
+
+    input.setAttribute('role', 'combobox');
+    input.setAttribute('aria-expanded', 'false');
+    input.setAttribute('aria-autocomplete', 'list');
+    input.setAttribute('aria-controls', list.id);
+    input.setAttribute('autocomplete', 'off');
+
+    input.addEventListener('input', function () {
+      clearTimeout(timer);
+      var q = input.value.trim();
+      if (q.length < 2) { close(); return; }
+      timer = setTimeout(function () { search(q); }, 220);
+    });
+    input.addEventListener('keydown', function (e) {
+      var open = !list.hidden && rows.length > 0;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        if (!open) return;
+        e.preventDefault();
+        highlight(e.key === 'ArrowDown' ? (at + 1) % rows.length : (at <= 0 ? rows.length - 1 : at - 1));
+      } else if (e.key === 'Enter') {
+        if (open && at >= 0) { e.preventDefault(); pick(at); }
+      } else if (e.key === 'Escape') {
+        if (!list.hidden) { e.preventDefault(); close(); }
+      } else if (e.key === 'Tab') {
+        close();
+      }
+    });
+    input.addEventListener('blur', function () { setTimeout(close, 120); });
+    return { close: close };
+  }
+
+  /* ---- sun-side city selects (a fixed set is what a diagonal test needs) ---- */
   var sunFrom = document.getElementById('shbSunFrom');
   var sunTo = document.getElementById('shbSunTo');
   if (sunFrom && sunTo) {
@@ -516,6 +649,10 @@
   if (findForm) {
     var fromEl = document.getElementById('shbFrom');
     var toEl = document.getElementById('shbTo');
+    var combos = [
+      CityCombo(fromEl, document.getElementById('shbListFrom')),
+      CityCombo(toEl, document.getElementById('shbListTo'))
+    ];
     var swapBtn = root.querySelector('[data-shb-swap]');
     if (swapBtn) {
       swapBtn.addEventListener('click', function () {
@@ -533,8 +670,9 @@
     });
     findForm.addEventListener('submit', function (e) {
       e.preventDefault();
-      var source = document.getElementById('shbFrom').value.trim();
-      var destination = document.getElementById('shbTo').value.trim();
+      combos.forEach(function (c) { if (c) c.close(); });
+      var source = plain(document.getElementById('shbFrom').value).trim();
+      var destination = plain(document.getElementById('shbTo').value).trim();
       var jdate = document.getElementById('shbDate').value;
       if (!source || !destination) {
         notice('<strong>Add both cities.</strong> AbhiBus needs a from and a to — try the full city name.', true);

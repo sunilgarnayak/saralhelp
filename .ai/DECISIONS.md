@@ -1329,3 +1329,10 @@ Assets: R2 article.v14.css + article.v7.js; mu-plugin refs v14/v7. Rollback: mu-
 - **Why not Nominatim:** Photon is built for type-ahead and was verified live from the browser; Nominatim is still used elsewhere on the site (rail locate) and its policy prefers low-volume use, so the new planner uses Photon for search and reverse.
 - **Why not Valhalla:** OSRM is already the same-origin proxy and the owner asked for turn-by-turn; Valhalla would duplicate the road path.
 - **Rollback:** page 20 refs -> `find-routes.v4.css`/`.js` and drop the two page-level MapLibre lines if any; delete `maplibre.v1.*` keys from R2; revert `mu-plugins/saralhelp-routes.php` to the pre-D-106 copy (OSRM `steps=false`, no place/reverse endpoints). Leaflet 1.9.4 assets remain on R2 and are unaffected.
+
+## 2026-12-22 - Bus desk: one open geocoder instead of a hand-kept city list
+- **Decision:** the Bus From/To pickers read the same-origin Photon proxy that Find routes already uses (`/wp-json/saralhelp/v1/routes/place`) instead of a hard-coded 52-city array, and the suggestions render as the masthead search sheet (grouped rows, muted meta, 0 18px 46px shadow) so the two search surfaces on /travel/ read as one product.
+- **Why not a native `<datalist>`:** it cannot show the state, cannot be keyboard-ordered, and only ever lists what we typed into it - the owner's complaint was exactly that the list was short and the dropdown looked poor.
+- **Why keep free text:** AbhiBus resolves a city by name, so typing a village the geocoder does not know still searches; the panel says so instead of blocking the search.
+- **Cost:** one extra request per typing pause (220 ms debounce) to a proxy we already run, cached by the browser 300 s; failures degrade to "type the city name and search".
+- **Chip/desk:** the scroll spy now ignores `display:none` desks - a hidden section reports `top:0` and used to outrank the visible desk, which is what made the bar read "Train" while the Bus desk was on screen.

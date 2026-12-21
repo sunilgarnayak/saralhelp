@@ -1,4 +1,4 @@
-/* SaralHelp /travel/ — desk search rows for #bus and #flight (travel-desk-row.v1.css)
+/* SaralHelp /travel/ — desk search rows for #bus and #flight (live travel-desk-row.v5.css)
    Same anatomy as the Train desk's "Between Stations" row: aurora-ring fields, one row,
    the primary action inside the row, quick-route chips underneath. Colours come from each
    desk's own token set (--shb-* / --flt-*) so light and dark both follow the section.
@@ -212,9 +212,9 @@ html[data-theme="dark"] #flight .trvg-form .trvg-beam-in input[type="datetime-lo
   #flight .trvg-form { flex-direction: column; align-items: stretch; gap: 10px; }
 
   #bus .trvg-form .trvg-input-wrap,
-  #flight .trvg-form .trvg-input-wrap,
+  #flight .trvg-form .trvg-input-wrap { flex: 1 1 auto; width: 100%; }
   #bus .trvg-form .trvg-input-wrap--date,
-  #bus .trvg-form .trvg-input-wrap--select { flex: 1 1 auto; }
+  #bus .trvg-form .trvg-input-wrap--select { flex: 1 1 auto; width: 100%; }
 
   #bus .trvg-form .trv-swap,
   #flight .trvg-form .trv-swap {

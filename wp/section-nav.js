@@ -28,7 +28,12 @@
    v24: Bus chip anchors the real bus desk (#bus) instead of #train.
    v25: Find Routes chip anchors the real route planner (#find-routes) instead of #train.
    v26: travel chips follow the desk in view (Train above, Flight at the flight desk, Bus
-        at the bus desk) instead of staying on whichever chip was first. */
+        at the bus desk) instead of staying on whichever chip was first.
+   v28: the chip stays on the desk that is actually on screen. A desk travel-tabs has
+        switched off is display:none and reports top 0, so once the open desk scrolled past
+        the reading line the hidden Train section won the tick and the bar read "Train" over
+        the Bus desk; hidden desks are skipped now, and a tick with nothing above the reading
+        line leaves the chip alone instead of snapping back to Train. */
 (function () {
   var C = function (t, h) { return { t: t, h: h }; };
   var TOP = C('Top Stories', '/category/top-stories/');
@@ -178,11 +183,14 @@
     /* the section nearest above the reading line wins; DOM order does not matter */
     for (i = 0; i < SPY.length; i++) {
       el = document.getElementById(SPY[i][1]);
-      if (!el) continue;
+      /* desks travel-tabs has switched off are display:none and report top 0 - they must not
+         outrank the desk actually on screen once that one scrolls above the line */
+      if (!el || !el.getClientRects().length) continue;
       top = el.getBoundingClientRect().top;
       if (top <= line && top > bestTop) { best = SPY[i][0]; bestTop = top; }
     }
-    setActive(track.querySelector('.sh-cat[href="' + (best || '#train') + '"]'));
+    /* nothing above the reading line yet (a jump in progress): keep the chip as it is */
+    if (best) setActive(track.querySelector('.sh-cat[href="' + best + '"]'));
   }
 
   function render() {
