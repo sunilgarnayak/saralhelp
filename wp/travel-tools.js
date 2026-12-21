@@ -1,7 +1,7 @@
-/* SaralHelp passenger rail tools (travel-tools.v3.js) — page /travel/ #rail-tools section.
-   v3: premium restyle renderers (figure stage, date tiles, bay hero, rail timeline,
-   SMS preview, WL chip decoder + priority ladder, verdict cards) + DOM wiring; pure logic
-   unchanged from v2. Zero API, zero keys. Rule values per
+/* SaralHelp passenger rail tools (travel-tools.v5.js) — page /travel/ #rail-tools section.
+   v5: D-107 enquiry-desk redesign — refund stage gains a refund/deduction split bar, the 139
+   SMS preview renders inside a phone frame; tool rail + instrument-stage layout live in CSS.
+   Logic identical to v4 (pure functions untouched). Zero API, zero keys. Rule values per
    docs/superpowers/specs/2026-12-21-rail-tools-design.md (checked 21 Dec 2026). */
 (function () {
   'use strict';
@@ -275,9 +275,13 @@
       return;
     }
     rOut.classList.remove('is-err');
+    var netPct = Math.round((res.net / fare) * 100);
+    var cutPct = 100 - netPct;
     setResult(rOut,
       '<span class="trvt-fig-main">₹' + inr(res.net) + '</span>' +
       '<span class="trvt-fig-sub">back of ₹' + inr(fare) + ' · deduction ₹' + inr(res.deduction) + ' per passenger</span>' +
+      '<span class="trvt-fig-split"><span class="trvt-fig-bar"><i style="width:' + netPct + '%"></i><i class="is-cut" style="width:' + cutPct + '%"></i></span>' +
+      '<span class="trvt-fig-key"><i>Refund ' + netPct + '%</i><i class="is-cut">Kept by railway</i></span></span>' +
       '<span class="trvt-fig-rule">' + esc(res.ruleLine) + '</span>');
   }
   [rClass, rStatus, rFare, rHrs].forEach(function (el) {
@@ -440,7 +444,7 @@
       smsSend.setAttribute('href', 'sms:139?body=' + encodeURIComponent(smsMsg));
       smsSend.removeAttribute('aria-disabled');
       smsOut.classList.remove('is-err');
-      setResult(smsOut, '<span class="trvt-sms-bubble"><b>' + esc(smsMsg) + '</b><span>send to 139</span></span>');
+      setResult(smsOut, smsPhone(smsMsg, 'Message ready — tap Send'));
     } else {
       smsMsg = '';
       smsSend.setAttribute('href', '#');
@@ -457,8 +461,11 @@
       if (!smsMsg) e.preventDefault(); /* unwired link must not jump the page */
     });
   }
-  function legacyCopy(text) {
-    var ta = document.createElement('textarea');
+  function smsPhone(msg, note) {
+    return '<span class="trvt-phone"><span class="trvt-phone-head"><b>To 139</b><span>SMS</span></span>' +
+      '<span class="trvt-sms-bubble"><b>' + esc(msg) + '</b><span>' + esc(note) + '</span></span></span>';
+  }
+  function legacyCopy(text) {    var ta = document.createElement('textarea');
     ta.value = text;
     ta.setAttribute('readonly', '');
     ta.style.position = 'fixed';
@@ -477,7 +484,7 @@
         setResult(smsOut, 'Enter a valid ' + (smsLen() === 10 ? '10-digit PNR' : '5-digit train number') + ' first.<br>' + HONESTY);
         return;
       }
-      var copied = '<span class="trvt-sms-bubble"><b>' + esc(smsMsg) + '</b><span>copied</span></span>';
+      var copied = smsPhone(smsMsg, 'Copied — paste it in any SMS app');
       var fail = function () { setResult(smsOut, 'Copy failed — long-press “' + esc(smsMsg) + '” to copy it manually.<br>' + HONESTY); };
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(smsMsg).then(function () { setResult(smsOut, copied); }, function () {
