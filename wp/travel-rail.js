@@ -1,9 +1,11 @@
-/* SaralHelp Travel rail tools console (travel-rail.v16.js) — page /travel/ Train section.
+/* SaralHelp Travel rail tools console (travel-rail.v19.js) — page /travel/ Train section.
    v16: adopts the owner's "Live Train Status" Fluent 2 + liquid-glass design (trvg- classes):
    command-deck forms, skeleton shimmer, telemetry card (status banner, animated route rail with
    radar marker, bento metrics), beacon timeline with filter + locate + per-row drawer, and
-   between-station glass cards with Track Live. Data = same-origin proxy (mu-plugin
-   saralhelp-rail.php, erail.in / Indian Railways); popup fallbacks kept. Zero AI, zero keys. */
+   between-station glass cards with Track Live. v19: per-class seat-availability chips on the
+   between cards (from the proxy's availability matrix, honest gaps only). Data = same-origin
+   proxy (mu-plugin saralhelp-rail.php, erail.in / Indian Railways); popup fallbacks kept.
+   Zero AI, zero keys. */
 (function () {
   'use strict';
   var root = document.querySelector('[data-trv-console]');
@@ -323,18 +325,25 @@
       var showAll = el('button', 'trv-link', 'Show all trains');
       showAll.type = 'button';
       showAll.addEventListener('click', function () {
-        renderCards(res, d, fromCode, toCode, d.trains);
+        renderCards(res, d, fromCode, toCode, d.trains, dateVal);
         title.textContent = d.trains.length + ' trains \u00b7 ' + fromCode + ' \u2192 ' + toCode;
       });
       res.appendChild(showAll);
       res.hidden = false;
       return;
     }
-    renderCards(res, d, fromCode, toCode, list);
+    renderCards(res, d, fromCode, toCode, list, dateVal);
     res.hidden = false;
   }
-  function renderCards(res, d, fromCode, toCode, list) {
+  function renderCards(res, d, fromCode, toCode, list, dateVal) {
     var wrap = el('div', 'trvg-between-list');
+    /* seat availability: the proxy's per-class matrix is anchored to d.anchor (search date);
+       index the picked date into it (0..10), show only classes with numeric counts (honest gaps). */
+    var avlOff = -1;
+    if (dateVal && d.anchor) {
+      avlOff = Math.round((new Date(dateVal + 'T12:00:00') - new Date(d.anchor + 'T12:00:00')) / 864e5);
+      if (!(avlOff >= 0 && avlOff <= 10)) avlOff = -1;
+    }
     list.forEach(function (t) {
       var card = el('div', 'trvg-between-card trvg-reveal');
       var left = el('div', 'trvg-between-left');
@@ -344,6 +353,22 @@
       if (String(t.days) === '1111111') line.appendChild(el('span', 'trvg-mini-tag', 'Daily'));
       left.appendChild(line);
       left.appendChild(el('span', 'trvg-tl-sub', fromCode + ' \u2192 ' + toCode + ' \u00b7 ' + t.from + ' \u2192 ' + t.to));
+      if (avlOff > -1 && t.avl) {
+        var seats = el('div', 'trvg-seats');
+        var chips = 0;
+        Object.keys(t.avl).forEach(function (cls) {
+          var v = String((t.avl[cls] || [])[avlOff] == null ? '' : t.avl[cls][avlOff]).trim();
+          if (!/^\d+$/.test(v) || chips >= 4) return;
+          chips++;
+          var chip = el('span', 'trvg-seat-chip' + (v === '0' ? ' trvg-seat-full' : ''), cls + ' ' + v);
+          chip.title = cls + ' \u00b7 ' + v + ' seat' + (v === '1' ? '' : 's') + ' available on ' + (dateVal ? dateLabel(dateVal) : 'today') + ' \u00b7 erail snapshot';
+          seats.appendChild(chip);
+        });
+        if (chips) {
+          seats.setAttribute('aria-label', 'Seats available on ' + (dateVal ? dateLabel(dateVal) : 'today') + ' per erail snapshot');
+          left.appendChild(seats);
+        }
+      }
       card.appendChild(left);
       var times = el('div', 'trvg-between-times');
       times.appendChild(el('span', '', timeFmt(t.dep)));
