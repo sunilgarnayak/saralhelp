@@ -93,3 +93,4 @@ D:\project\website\
 
 - `/travel/` Find Routes uses MapLibre GL JS 5.9.0 (self-hosted R2 `media/site/maplibre.v1.js`/`.css`) + OpenFreeMap vector styles (`positron` light / `dark` dark) + Photon (OpenStreetMap) address search / reverse geocoding through the same-origin proxies `/wp-json/saralhelp/v1/routes/place` and `/routes/reverse`, and OSRM `steps=true` road directions through `/routes/road`. The stack is lazy-loaded on first plan open; Leaflet 1.9.4 assets remain on R2 but are no longer referenced by `#find-routes`.
 - Reuse this stack for any future map surface; keep Photon behind the same-origin proxy (no third-party browser CORS) and keep OpenStreetMap/OpenFreeMap attribution visible.
+- Place coverage for `#find-routes` (D-107): `media/site/routes-places.v3.json` = cities + stations + 153,609 India Post offices (compact `[officeName, pincode, lat, lon]` rows + `pins` district/state map). Lazy-loaded on first focus; ~2.7 MB gzipped.
