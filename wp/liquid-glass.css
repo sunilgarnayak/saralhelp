@@ -1,5 +1,5 @@
 /* SaralHelp Liquid Glass header + footer styles (source: Liquid Glass Headers/Footers HTMLs).
-   Served from R2 at https://saralhelp.com/media/site/liquid-glass.v10.css (immutable; bump the version on every change). */
+   Served from R2 at https://saralhelp.com/media/site/liquid-glass.v51.css (immutable; bump the version on every change). */
 /* Theme tokens: keep quiet-newsroom (--sh-*) and liquid glass (data-theme) in step. */
 
 /* ===== Site-wide layout column (binding: .ai/DESIGN_SPEC.md) =====
@@ -1489,15 +1489,16 @@ body .sh-lg [data-sh-theme]:active > .ic {
   body .sh-lg [data-sh-theme] > .ic { transition: none; }
 }
 
-/* ===== v20 - Page canvas: flat ghost-white #F8F8FF on every page (light theme) =====
-   Requested 2026-12-19: the background colour is #F8F8FF on every page, with no gradient wash over
-   it. !important because page-bg.v1.css (another session, loaded last in snippet #29) tints this
-   same canvas; their file stays untouched. Dark theme keeps its own #07121E canvas.
+/* ===== v20 - Page canvas: flat ghost-white on every page (light theme) =====
+   Requested 2026-12-19: flat canvas, no gradient wash. Recoloured 2026-12-22 (D-108: owner asked
+   for the footer glass islands' tone): #F8F8FF -> #FCFCFF on every page. !important because
+   page-bg.v1.css (another session, loaded last in snippet #29) tints this same canvas; their file
+   stays untouched. Dark theme keeps its own #07121E canvas.
    To restore the tinted version, delete this block and bump the version. */
 html[data-theme="light"] body,
 html:not([data-theme]) body {
-  --sh-lg-canvas: #F8F8FF;
-  background-color: #F8F8FF !important;
+  --sh-lg-canvas: #FCFCFF;
+  background-color: #FCFCFF !important;
   background-image: none !important;
 }
 

@@ -1362,3 +1362,5 @@ Assets: R2 article.v14.css + article.v7.js; mu-plugin refs v14/v7. Rollback: mu-
 - Consequence: white-54% glass surfaces composite to ~canvas colour on /travel/, so card separation leans on borders + shadows; verified they still read clearly at 1440 light and dark.
 - Alternatives rejected: editing liquid-glass.v50.css (shared token file, other owner); painting the raw rgba+blur on body (pointless behind solid content, costlier).
 - Deploy: page-20 ref v40->v42 (single URL swap via REST), LiteSpeed + CF purged, byte-verified, rendered-verified.
+
+### D-108 amendment (2026-12-22, later): owner said 'MAKE IT ACROSS ALL PAGES' - the #FCFCFF light canvas is now site-wide via liquid-glass.v51.css (the v20 canvas block recoloured; snippet #29 css URL swapped + rebuild_cache). The /travel/ v42 override stays as harmless redundancy. Dark #07121E untouched. Note: wp/saralhelp-liquid-glass-styles.html in the repo is a STALE mirror (v12) - not updated; the live snippet #29 is the source of truth.
