@@ -6,17 +6,7 @@
   <h2 id="bus-h">Bus</h2>
   <p class="shb-lede">Live intercity bus departures and the arithmetic around them — fares come from AbhiBus when you search, and every calculator runs in your browser.</p>
   <div class="shb-console" data-shb>
-    <div class="shb-tabs" role="tablist" aria-label="Bus tools">
-      <button type="button" class="shb-tab is-on" id="shbTabFind" role="tab" aria-selected="true" aria-controls="shbPanFind" tabindex="0"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12.5h15M4 12.5V8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4.5M5.5 15.5v-1.5M14.5 15.5v-1.5"></path><circle cx="6.5" cy="10" r=".7"></circle><circle cx="13.5" cy="10" r=".7"></circle></svg><span>Find buses</span></button>
-      <button type="button" class="shb-tab" id="shbTabRefund" role="tab" aria-selected="false" aria-controls="shbPanRefund" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6M16.5 3.5V7H13"></path></svg><span>Refund</span></button>
-      <button type="button" class="shb-tab" id="shbTabBoard" role="tab" aria-selected="false" aria-controls="shbPanBoard" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7"></circle><path d="M10 6v4.2l2.8 1.8"></path></svg><span>Boarding</span></button>
-      <button type="button" class="shb-tab" id="shbTabSeat" role="tab" aria-selected="false" aria-controls="shbPanSeat" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="6" height="5" rx="1.5"></rect><rect x="11" y="3.5" width="6" height="5" rx="1.5"></rect><rect x="3" y="11.5" width="6" height="5" rx="1.5"></rect><rect x="11" y="11.5" width="6" height="5" rx="1.5"></rect></svg><span>Seat map</span></button>
-      <button type="button" class="shb-tab" id="shbTabSun" role="tab" aria-selected="false" aria-controls="shbPanSun" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="3.4"></circle><path d="M10 2.6v2M10 15.4v2M2.6 10h2M15.4 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4"></path></svg><span>Sun side</span></button>
-      <button type="button" class="shb-tab" id="shbTabCost" role="tab" aria-selected="false" aria-controls="shbPanCost" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2.5h10v15l-2.5-1.6-2.5 1.6-2.5-1.6L5 17.5z"></path><path d="M7.5 6.5h5M7.5 10h5"></path></svg><span>Trip cost</span></button>
-      <button type="button" class="shb-tab" id="shbTabCoach" role="tab" aria-selected="false" aria-controls="shbPanCoach" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 4.5h9l4 4v7h-13z"></path><path d="M12.5 4.5v4h4"></path></svg><span>Coach terms</span></button>
-    </div>
-
-    <div class="shb-pan is-on" id="shbPanFind" role="tabpanel" aria-labelledby="shbTabFind" tabindex="0">
+    <div class="shb-find-pan" id="shbPanFind">
             <form class="trvg-form shb-row" data-shb-find novalidate>
         <div class="trvg-input-wrap trvg-ac-field">
           <div class="trvg-beam-in">
@@ -66,6 +56,7 @@
           <div class="shb-key">
             <p class="shb-key-route" data-shb-route></p>
             <p class="shb-key-meta" data-shb-meta></p>
+            <p class="shb-also" data-shb-also hidden></p>
           </div>
           <div class="shb-chips" data-shb-chips role="group" aria-label="Narrow these results"></div>
           <ol class="shb-rows" data-shb-rows></ol>
@@ -74,9 +65,25 @@
         <p class="shb-notice" data-shb-notice hidden></p>
         <p class="trv-sr" data-shb-sr role="status" aria-live="polite"></p>
       </div>
-          </div>
+    </div>
 
-    <div class="shb-pan" id="shbPanRefund" role="tabpanel" aria-labelledby="shbTabRefund" tabindex="0" hidden>
+    <div class="shb-tools-deck" data-shb-tools aria-labelledby="shbToolsH">
+      <div class="shb-deck-head">
+        <h3 id="shbToolsH">Bus tools</h3>
+        <p>Six small answers worked out on this page: your ticket, your clock, your money. Nothing you type here is sent anywhere.</p>
+      </div>
+      <div class="shb-deck-body">
+        <div class="shb-tools" role="tablist" aria-label="Bus tools">
+          <button type="button" class="shb-tab is-on" id="shbTabRefund" role="tab" aria-selected="true" aria-controls="shbPanRefund" tabindex="0"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6M16.5 3.5V7H13"></path></svg><span>Refund</span></button>
+          <button type="button" class="shb-tab" id="shbTabBoard" role="tab" aria-selected="false" aria-controls="shbPanBoard" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7"></circle><path d="M10 6v4.2l2.8 1.8"></path></svg><span>Boarding</span></button>
+          <button type="button" class="shb-tab" id="shbTabSeat" role="tab" aria-selected="false" aria-controls="shbPanSeat" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="6" height="5" rx="1.5"></rect><rect x="11" y="3.5" width="6" height="5" rx="1.5"></rect><rect x="3" y="11.5" width="6" height="5" rx="1.5"></rect><rect x="11" y="11.5" width="6" height="5" rx="1.5"></rect></svg><span>Seat map</span></button>
+          <button type="button" class="shb-tab" id="shbTabSun" role="tab" aria-selected="false" aria-controls="shbPanSun" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="3.4"></circle><path d="M10 2.6v2M10 15.4v2M2.6 10h2M15.4 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4"></path></svg><span>Sun side</span></button>
+          <button type="button" class="shb-tab" id="shbTabCost" role="tab" aria-selected="false" aria-controls="shbPanCost" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2.5h10v15l-2.5-1.6-2.5 1.6-2.5-1.6L5 17.5z"></path><path d="M7.5 6.5h5M7.5 10h5"></path></svg><span>Trip cost</span></button>
+          <button type="button" class="shb-tab" id="shbTabCoach" role="tab" aria-selected="false" aria-controls="shbPanCoach" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 4.5h9l4 4v7h-13z"></path><path d="M12.5 4.5v4h4"></path></svg><span>Coach terms</span></button>
+        </div>
+        <div class="shb-deck-pans">
+
+    <div class="shb-pan" id="shbPanRefund" role="tabpanel" aria-labelledby="shbTabRefund" tabindex="0">
       <form class="shb-form" data-shb-refund novalidate>
         <div class="shb-field">
           <label for="shbRefDep">Departure date</label>
@@ -143,23 +150,27 @@
     </div>
 
     <div class="shb-pan" id="shbPanSeat" role="tabpanel" aria-labelledby="shbTabSeat" tabindex="0" hidden>
-      <div class="shb-form">
-        <div class="shb-field">
-          <label for="shbSeatLayout">Coach layout</label>
-          <select id="shbSeatLayout">
-            <option value="2+2">2+2 seater (typical AC seater)</option>
-            <option value="2+1">2+1 sleeper (typical AC sleeper)</option>
-            <option value="1+1">1+1 sleeper (single berths)</option>
-          </select>
+      <div class="shb-seat-body">
+        <div class="shb-seat-side">
+          <div class="shb-form">
+            <div class="shb-field">
+              <label for="shbSeatLayout">Coach layout</label>
+              <select id="shbSeatLayout">
+                <option value="2+2">2+2 seater (typical AC seater)</option>
+                <option value="2+1">2+1 sleeper (typical AC sleeper)</option>
+                <option value="1+1">1+1 sleeper (single berths)</option>
+              </select>
+            </div>
+          </div>
+          <div class="shb-decks" data-shb-decks role="group" aria-label="Deck"></div>
+          <p class="shb-seat-read" data-shb-seat-read>Pick a seat to see where it sits in a typical coach.</p>
+          <p class="shb-notice">Layouts are the common Indian patterns — your operator's coach may differ. The seat map on your booking screen is the authority.</p>
+        </div>
+        <div class="shb-coach">
+          <p class="shb-coach-front"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 5 6 10l6.5 5"></path></svg>Front of the bus</p>
+          <div class="shb-deck" data-shb-deck role="group" aria-label="Seats"></div>
         </div>
       </div>
-      <div class="shb-decks" data-shb-decks role="group" aria-label="Deck"></div>
-      <div class="shb-coach">
-        <p class="shb-coach-front"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 5 6 10l6.5 5"></path></svg>Front of the bus</p>
-        <div class="shb-deck" data-shb-deck role="group" aria-label="Seats"></div>
-      </div>
-      <p class="shb-seat-read" data-shb-seat-read>Pick a seat to see where it sits in a typical coach.</p>
-      <p class="shb-notice">Layouts are the common Indian patterns — your operator's coach may differ. The seat map on your booking screen is the authority.</p>
     </div>
 
     <div class="shb-pan" id="shbPanSun" role="tabpanel" aria-labelledby="shbTabSun" tabindex="0" hidden>
@@ -240,32 +251,8 @@
         <div><dt>Live tracking</dt><dd>The operator shares the bus's GPS position with the booking platform. Useful when a boarding point is a highway shoulder and the bus is running late.</dd></div>
       </dl>
     </div>
-  </div>
-
-  <div class="shb-dock">
-    <h3>Book direct</h3>
-    <p>State road transport corporations sell their own tickets — usually the cheapest fare for the same road, with no platform fee.</p>
-    <ul class="shb-desk-list">
-      <li><a href="https://www.apsrtconline.in/" target="_blank" rel="noopener"><span>APSRTC</span><span class="shb-desk-state">Andhra Pradesh</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"></path></svg></a></li>
-      <li><a href="https://astc.assam.gov.in/" target="_blank" rel="noopener"><span>ASTC</span><span class="shb-desk-state">Assam</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"></path></svg></a></li>
-      <li><a href="https://bsrtc.bihar.gov.in/" target="_blank" rel="noopener"><span>BSRTC</span><span class="shb-desk-state">Bihar</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"></path></svg></a></li>
-      <li><a href="https://www.gsrtc.in/" target="_blank" rel="noopener"><span>GSRTC</span><span class="shb-desk-state">Gujarat</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"></path></svg></a></li>
-      <li><a href="https://hrtchp.com/" target="_blank" rel="noopener"><span>HRTC</span><span class="shb-desk-state">Himachal Pradesh</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"></path></svg></a></li>
-      <li><a href="https://www.ksrtc.in/" target="_blank" rel="noopener"><span>KSRTC</span><span class="shb-desk-state">Karnataka</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"></path></svg></a></li>
-      <li><a href="https://www.keralartc.com/" target="_blank" rel="noopener"><span>Kerala RTC</span><span class="shb-desk-state">Kerala</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"></path></svg></a></li>
-      <li><a href="https://msrtc.maharashtra.gov.in/" target="_blank" rel="noopener"><span>MSRTC</span><span class="shb-desk-state">Maharashtra</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"></path></svg></a></li>
-      <li><a href="https://nbstc.in/" target="_blank" rel="noopener"><span>NBSTC</span><span class="shb-desk-state">North Bengal</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"></path></svg></a></li>
-      <li><a href="https://punjabroadways.punjab.gov.in/" target="_blank" rel="noopener"><span>Punjab Roadways</span><span class="shb-desk-state">Punjab</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"></path></svg></a></li>
-      <li><a href="https://rsrtconline.rajasthan.gov.in/" target="_blank" rel="noopener"><span>RSRTC</span><span class="shb-desk-state">Rajasthan</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"></path></svg></a></li>
-      <li><a href="https://www.tgsrtc.telangana.gov.in/" target="_blank" rel="noopener"><span>TGSRTC</span><span class="shb-desk-state">Telangana</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"></path></svg></a></li>
-      <li><a href="https://www.tnstc.in/OTRSOnline/" target="_blank" rel="noopener"><span>TNSTC</span><span class="shb-desk-state">Tamil Nadu</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"></path></svg></a></li>
-      <li><a href="https://upsrtc.up.gov.in/" target="_blank" rel="noopener"><span>UPSRTC</span><span class="shb-desk-state">Uttar Pradesh</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"></path></svg></a></li>
-      <li><a href="https://wbtconline.in/home" target="_blank" rel="noopener"><span>WBTC</span><span class="shb-desk-state">West Bengal</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"></path></svg></a></li>
-    </ul>
-    <div class="shb-road">
-      <p>Highway trouble — breakdown, accident, ambulance, crane — is NHAI's 1033 line, free and staffed round the clock.</p>
-      <p class="shb-road-tel"><a href="tel:1033"><span>1033</span> NHAI highway helpline</a><a href="tel:112"><span>112</span> Emergency</a></p>
+        </div>
+      </div>
     </div>
-    <p class="shb-dock-src">Corporation home pages checked 22 Dec 2026. Fares in Find buses are AbhiBus's, with the taxes they list; we take no bookings and no payments.</p>
   </div>
 </section>

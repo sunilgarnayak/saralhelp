@@ -13,7 +13,7 @@
 
   /* Normalise an MCP search_buses markdown reply into rows. Never throws. */
   function parseSearch(text) {
-    var out = { ok: false, route: '', date: '', count: null, fromPrice: null, rows: [], filters: [], hasMore: false, note: '' };
+    var out = { ok: false, route: '', date: '', count: null, fromPrice: null, rows: [], filters: [], hasMore: false, note: '', unknown: false };
     if (!text || typeof text !== 'string') return out;
     var cut = text.indexOf('[assistant notes');
     var body = cut >= 0 ? text.slice(0, cut) : text;
@@ -72,7 +72,14 @@
       });
     }
     if (!out.rows.length) {
-      out.note = body.replace(/\s+/g, ' ').trim();
+      /* AbhiBus's reply is written for an assistant ("**Shall I try another date?**", "I could not
+         find a city called ..."). Keep only its first factual sentence; we write the rest. */
+      var fact = body.replace(/\*\*|__|\*/g, '').replace(/\s+/g, ' ').trim();
+      out.unknown = /no city|find a city|could not find/i.test(fact);
+      var end = fact.indexOf('?');
+      out.note = (end > 0 ? fact.slice(0, end) : fact).replace(/[.,;\s]+$/, '');
+      out.note = out.note.replace(/^I\s+(?:could not|couldn't|cannot|can't)\s+find\s+/i,
+        'AbhiBus lists no ').replace(/^I\s+/i, '');
     }
     out.ok = out.rows.length > 0;
     return out;
@@ -328,8 +335,8 @@
     t.addEventListener('click', function () { selectTab(t); });
     t.addEventListener('keydown', function (e) {
       var go = -1;
-      if (e.key === 'ArrowRight') go = (idx + 1) % tabs.length;
-      else if (e.key === 'ArrowLeft') go = (idx - 1 + tabs.length) % tabs.length;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go = (idx + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') go = (idx - 1 + tabs.length) % tabs.length;
       else if (e.key === 'Home') go = 0;
       else if (e.key === 'End') go = tabs.length - 1;
       if (go > -1) { e.preventDefault(); selectTab(tabs[go], true); }
@@ -400,8 +407,11 @@
       var place = rows[i];
       if (!place) return;
       input.value = plain(place.label);
+      /* the state travels with the pick, so the route can point at the right corporation */
+      input.dataset.region = place.region || '';
       close();
       input.focus();
+      if (typeof drawAlso === 'function') drawAlso();
     }
     function search(q) {
       var id = ++seq;
@@ -444,6 +454,8 @@
 
     input.addEventListener('input', function () {
       clearTimeout(timer);
+      /* typing after a pick makes the state stale - the next search resolves it again */
+      input.dataset.region = '';
       var q = input.value.trim();
       if (q.length < 2) { close(); return; }
       timer = setTimeout(function () { search(q); }, 220);
@@ -520,7 +532,57 @@
   var moreBtn = root.querySelector('[data-shb-more]');
   var routeEl = root.querySelector('[data-shb-route]');
   var metaEl = root.querySelector('[data-shb-meta]');
+  var alsoEl = root.querySelector('[data-shb-also]');
   var findState = { args: null, page: 1, rows: 0, busy: false };
+
+  /* State road transport corporations, keyed by the state name Photon returns. Each sells its own
+     tickets on its own site; we point at the corporation that covers each end of the route rather
+     than dumping every corporation on the page. Home pages checked 22 Dec 2026. */
+  var RTC = {
+    'Andhra Pradesh': ['APSRTC', 'https://www.apsrtconline.in/'],
+    'Assam': ['ASTC', 'https://astc.assam.gov.in/'],
+    'Bihar': ['BSRTC', 'https://bsrtc.bihar.gov.in/'],
+    'Gujarat': ['GSRTC', 'https://www.gsrtc.in/'],
+    'Himachal Pradesh': ['HRTC', 'https://hrtchp.com/'],
+    'Karnataka': ['KSRTC', 'https://www.ksrtc.in/'],
+    'Kerala': ['Kerala RTC', 'https://www.keralartc.com/'],
+    'Maharashtra': ['MSRTC', 'https://msrtc.maharashtra.gov.in/'],
+    'Odisha': ['OSRTC', 'https://osrtc.odisha.gov.in/'],
+    'Punjab': ['Punjab Roadways', 'https://punjabroadways.punjab.gov.in/'],
+    'Rajasthan': ['RSRTC', 'https://rsrtconline.rajasthan.gov.in/'],
+    'Tamil Nadu': ['TNSTC', 'https://www.tnstc.in/OTRSOnline/'],
+    'Telangana': ['TGSRTC', 'https://www.tgsrtc.telangana.gov.in/'],
+    'Uttar Pradesh': ['UPSRTC', 'https://upsrtc.up.gov.in/'],
+    'West Bengal': ['WBTC', 'https://wbtconline.in/home']
+  };
+
+  function drawAlso() {
+    if (!alsoEl) return;
+    var seen = {}, links = [];
+    [document.getElementById('shbFrom'), document.getElementById('shbTo')].forEach(function (el) {
+      var rtc = el && RTC[el.dataset.region];
+      if (!rtc || seen[rtc[0]]) return;
+      seen[rtc[0]] = 1;
+      links.push('<a href="' + rtc[1] + '" target="_blank" rel="noopener">' + esc(rtc[0]) + '</a> (' + esc(el.dataset.region) + ')');
+    });
+    alsoEl.innerHTML = links.length
+      ? 'State corporation covering ' + (links.length > 1 ? 'these places' : 'this state') + ': ' + links.join(', ') + '. They sell their own tickets.'
+      : '';
+    alsoEl.hidden = !links.length;
+  }
+
+  /* a typed place has no state yet: ask the same geocoder once, quietly */
+  function learnRegion(el) {
+    if (!el || el.dataset.region || !el.value.trim()) return;
+    var name = el.value.trim();
+    fetch(PLACE_API + encodeURIComponent(name), { headers: { accept: 'application/json' } })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var p = (d && d.places || []).filter(function (x) { return x && x.kind === 'Place' && x.region; })[0];
+        if (p && el.value.trim() === name) { el.dataset.region = p.region; drawAlso(); }
+      })
+      .catch(function () {});
+  }
 
   function say(msg) { if (srEl) srEl.textContent = msg; }
   function notice(html, isErr) {
@@ -553,12 +615,13 @@
       rowsEl.textContent = '';
       findState.rows = 0;
       if (routeEl) routeEl.textContent = parsed.route || '';
+      drawAlso();
       if (metaEl) {
         var bits = [];
         if (parsed.date) bits.push(esc(parsed.date));
         if (parsed.count !== null) bits.push('<b>' + parsed.count + '</b> buses');
         if (parsed.fromPrice !== null) bits.push('from <b>' + esc(inr(parsed.fromPrice)) + '</b>');
-        bits.push('live from AbhiBus, ' + clock(new Date()));
+        bits.push('fares from AbhiBus');
         metaEl.innerHTML = bits.join(' · ');
       }
       if (chipsEl) {
@@ -590,9 +653,13 @@
       notice('');
       say(findState.rows + ' buses shown for ' + (parsed.route || 'your route') + '.');
     } else {
-      notice('<strong>No buses matched that search.</strong> ' + esc(parsed.note || '') +
-        ' <a href="' + esc(deepLink(findState.args)) + '" target="_blank" rel="noopener">Open the same search on AbhiBus</a>.', false);
-      say('No buses matched that search.');
+      var a = findState.args || {};
+      var links = ' Search the same route on <a href="' + esc(deepLink(a)) + '" target="_blank" rel="noopener">AbhiBus</a>.';
+      var miss = (parsed.note.match(/["“]([^"”]+)["”]/) || [])[1];
+      notice(parsed.unknown
+        ? '<strong>No place called “' + esc(miss || a.source || '') + '”.</strong> AbhiBus matches places by its own city names, so check the spelling or pick one from the list.' + links
+        : '<strong>No buses from ' + esc(a.source) + ' to ' + esc(a.destination) + ' on that date.</strong> Another date, or the nearest big town, may have them.' + links, false);
+      say(parsed.unknown ? 'That place name was not found.' : 'No buses on that date.');
     }
   }
 
@@ -657,6 +724,8 @@
     if (swapBtn) {
       swapBtn.addEventListener('click', function () {
         var a = fromEl.value; fromEl.value = toEl.value; toEl.value = a;
+        var r = fromEl.dataset.region; fromEl.dataset.region = toEl.dataset.region || ''; toEl.dataset.region = r || '';
+        drawAlso();
         fromEl.focus();
       });
     }
@@ -664,6 +733,9 @@
       chip.addEventListener('click', function () {
         fromEl.value = chip.getAttribute('data-from');
         toEl.value = chip.getAttribute('data-to');
+        fromEl.dataset.region = '';
+        toEl.dataset.region = '';
+        drawAlso();
         var go = findForm.querySelector('.trvg-btn-primary');
         if (go) go.focus();
       });
@@ -679,6 +751,8 @@
         (source ? document.getElementById('shbTo') : document.getElementById('shbFrom')).focus();
         return;
       }
+      learnRegion(fromEl);
+      learnRegion(toEl);
       var args = { source: source, destination: destination, jdate: jdate };
       var ac = document.getElementById('shbAc').value;
       var seating = document.getElementById('shbSeating').value;
