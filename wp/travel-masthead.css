@@ -1,6 +1,6 @@
-/* SaralHelp Travel masthead v7 — loaded AFTER news-masthead.css (plate system reused, DESIGN_SPEC 1200/1120).
+﻿/* SaralHelp Travel masthead v7 â€” loaded AFTER news-masthead.css (plate system reused, DESIGN_SPEC 1200/1120).
    v5: centred catbar + scroll-margin for guide ids. v6: rail tools console.
-   v7: premium dashboard — autocomplete, layered glass. v9: results sheet (own surface step,
+   v7: premium dashboard â€” autocomplete, layered glass. v9: results sheet (own surface step,
    timetable ledger rows, times right-aligned tabular); tab re-click resets to a fresh search;
    serif micro-head, popup-window results; owns every .trv-console rule (v6 console block removed).
    Static guide links only: no fares, timings, distances or estimates until real sourced Travel data/tools exist.
@@ -10,13 +10,13 @@
   --trv-accent-ink: #144B4F;
   --h1-grad: linear-gradient(90deg, #0E7490 0%, #0E7490 100%);
   --art-url: url("https://saralhelp.com/media/site/travel-art.v2.webp"); /* owner-supplied aerial island hero (Gemini mark removed) */
-  /* Owner: the news plate's heavy gradient veils were washing the photo out — much lighter veils here,
+  /* Owner: the news plate's heavy gradient veils were washing the photo out â€” much lighter veils here,
      kept only where the copy needs contrast (top-centre radial + gentle top-down tint). */
   --art-hero: radial-gradient(70% 52% at 50% 10%, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.26) 55%, rgba(255, 255, 255, 0) 100%);
   --art-overlay: linear-gradient(180deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.12) 45%, rgba(255, 255, 255, 0.05) 100%);
 }
 /* Photo hero: ink/teal copy needs a light halo over dark foliage (measured: worst 3.2:1 without).
-   NOTE: .h1-line-2 is background-clip:text with transparent fill — a text-shadow bleeds THROUGH the
+   NOTE: .h1-line-2 is background-clip:text with transparent fill â€” a text-shadow bleeds THROUGH the
    glyph and washes it out, so line-2 gets no text-shadow (light theme measured AA-large pass bare). */
 .sh-travel-masthead .h1-line-1, .sh-travel-masthead .hero-line-3 {
   text-shadow: 0 1px 2px rgba(255, 255, 255, 0.85), 0 0 8px rgba(255, 255, 255, 0.35);
@@ -29,7 +29,7 @@ html[data-theme="dark"] .sh-masthead.sh-travel-masthead {
   --art-overlay: linear-gradient(180deg, rgba(9, 21, 37, 0.58) 0%, rgba(10, 24, 41, 0.32) 50%, rgba(11, 26, 45, 0.20) 100%);
 }
 /* Photo hero: light/cyan copy needs a navy halo over sun-glint water (measured: fails without).
-   drop-shadow (not text-shadow): background-clip:text has a transparent fill — a text-shadow would
+   drop-shadow (not text-shadow): background-clip:text has a transparent fill â€” a text-shadow would
    bleed through the glyph and wash out the gradient. */
 html[data-theme="dark"] .sh-travel-masthead .h1-line-1, html[data-theme="dark"] .sh-travel-masthead .hero-line-3 {
   text-shadow: 0 2px 4px rgba(9, 21, 37, 0.85), 0 0 18px rgba(9, 21, 37, 0.75);
@@ -37,7 +37,7 @@ html[data-theme="dark"] .sh-travel-masthead .h1-line-1, html[data-theme="dark"] 
 html[data-theme="dark"] .sh-travel-masthead .h1-line-2 {
   filter: drop-shadow(0 2px 3px rgba(9, 21, 37, 0.9)) drop-shadow(0 0 10px rgba(9, 21, 37, 0.7));
 }
-/* news-masthead.css <=720px re-strengthens the veils for the tall plate — keep them light here too */
+/* news-masthead.css <=720px re-strengthens the veils for the tall plate â€” keep them light here too */
 @media (max-width: 720px) {
   .sh-masthead.sh-travel-masthead {
     --art-overlay: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.18) 45%, rgba(255, 255, 255, 0.10) 100%);
@@ -185,7 +185,7 @@ html[data-theme="dark"] .trv-swap:hover { color: var(--trvc-on-accent); }
 .trv-swap:active { transform: translateY(0); }
 .trv-swap:focus-visible { outline: 2px solid var(--trvc-accent); outline-offset: 2px; }
 /* From Uiverse.io by nathAd17 - https://uiverse.io/nathAd17/heavy-warthog-57
-   MIT License, Copyright (c) nathAd17 (nathan ady) — sweep-fill pill adapted to the
+   MIT License, Copyright (c) nathAd17 (nathan ady) â€” sweep-fill pill adapted to the
    SaralHelp glass tokens (rail-teal accent, light/dark). Converted from Tailwind utilities. */
 .trv-go {
   position: relative; z-index: 1; isolation: isolate; overflow: hidden;
@@ -219,7 +219,7 @@ html[data-theme="dark"] .trv-field input[type="date"] { color-scheme: dark; }
 .trv-hint.is-err { color: var(--trvc-neg); font-weight: 600; }
 .trv-hint[hidden] { display: none; }
 
-/* station autocomplete dropdown — glass listbox */
+/* station autocomplete dropdown â€” glass listbox */
 .trv-ac {
   position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 40; max-height: 288px; overflow: auto;
   border-radius: 14px; border: 1px solid var(--trvc-glass-line); padding: 6px;
@@ -289,27 +289,45 @@ html[data-theme="dark"] .trvg-seat-chip { color: #7BE0AE; background: rgba(52, 1
 .trvg-seat-chip.trvg-seat-full { color: #A1262C; background: rgba(161, 38, 44, .12); border-color: rgba(161, 38, 44, .35); }
 html[data-theme="dark"] .trvg-seat-chip.trvg-seat-full { color: #FF8A8A; background: rgba(161, 38, 44, .2); border-color: rgba(255, 138, 138, .3); }
 
-/* ===== v26: coach position strip + in-page PNR card (overrides the flex telemetry base below) ===== */
-/* Live status: the rake sits on the right side of the telemetry card (engine first, wraps to 2 columns). */
-.trvg-telemetry.trvg-telemetry--with-rake { display: grid; grid-template-columns: minmax(0, 1fr) minmax(64px, 150px); align-items: start; }
-.trvg-telemetry--with-rake > * { grid-column: 1; min-width: 0; }
-.trvg-telemetry--with-rake > .trvg-rake { grid-column: 2; grid-row: 1 / span 4; align-self: stretch; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(12, min-content); grid-auto-flow: column; gap: 3px; align-content: start; overflow-y: auto; max-height: 460px; padding-left: 10px; border-left: 1px solid var(--trvc-line, rgba(10, 31, 51, .14)); }
-@media (max-width: 760px) {
-  .trvg-telemetry.trvg-telemetry--with-rake { grid-template-columns: minmax(0, 1fr); }
-  .trvg-telemetry--with-rake > .trvg-rake { grid-column: 1; grid-row: auto; display: flex; flex-wrap: wrap; max-height: none; overflow: visible; padding-left: 0; border-left: 0; border-top: 1px solid var(--trvc-line, rgba(10, 31, 51, .14)); padding-top: 10px; margin-top: 10px; }
+/* ===== v29: coach position visualizer (owner's LHB visualizer, adapted horizontal) ===== */
+/* The train spans the full column: a dark track-bed bar with type-coloured coach boxes, engine first.
+   Tap a coach for its details; your coach (PNR) pulses with a teal ring. */
+.trvg-rakebar-card { overflow: hidden; }
+.trvg-rakebar-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 18px 8px; }
+.trvg-rakebar {
+  display: flex; align-items: stretch; gap: 0; overflow-x: auto; padding: 10px 14px 12px;
+  background: #0b101b; border-top: 1px solid rgba(255, 255, 255, .08); scrollbar-width: thin;
 }
-.trvg-rake-coach {
-  font: 600 10.5px/1 'Segoe UI', system-ui, sans-serif; letter-spacing: .02em; text-align: center;
-  padding: 4px 5px; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  color: var(--trvc-ink, #14212e); background: rgba(240, 246, 251, .6); border: 1px solid var(--trvc-line, rgba(10, 31, 51, .14));
+.trvg-rakebar::-webkit-scrollbar { height: 6px; }
+.trvg-rakebar::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, .35); border-radius: 999px; }
+.trvg-rakebar-unit { flex: 0 0 auto; display: flex; align-items: center; }
+.trvg-rakebar-coupler { width: 14px; height: 6px; border-radius: 2px; background: #334155; margin: 0 3px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12); }
+.trvg-rakebox {
+  position: relative; width: 46px; height: 74px; border-radius: 9px; cursor: pointer;
+  background: linear-gradient(180deg, #94a3b8 0%, #cbd5e1 14%, #f8fafc 30%, #cbd5e1 55%, #94a3b8 100%);
+  border: 1px solid #475569; box-shadow: 3px 4px 8px rgba(0, 0, 0, .45);
+  display: flex; align-items: center; justify-content: center; transition: filter .18s ease, transform .18s ease;
 }
-html[data-theme="dark"] .trvg-rake-coach { color: #D7E2EA; background: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .14); }
-.trvg-rake-engine { color: #fff; background: #0B0F14; border-color: #0B0F14; }
-html[data-theme="dark"] .trvg-rake-engine { background: #F2F6FA; color: #0B0F14; border-color: #F2F6FA; }
-.trvg-rake-coach.is-you {
-  color: #fff; background: var(--trvc-ac-bg, linear-gradient(180deg, #22706F 0%, #1F5F63 100%)); border-color: transparent;
-  box-shadow: 0 0 0 2px rgba(31, 95, 99, .25); font-weight: 700;
+.trvg-rakebox::before, .trvg-rakebox::after { content: ''; position: absolute; top: 8px; bottom: 8px; width: 4px; border-radius: 2px; background: var(--rake-c, #64748b); }
+.trvg-rakebox::before { left: 3px; } .trvg-rakebox::after { right: 3px; }
+.trvg-rakebox:hover { filter: brightness(1.08); transform: translateY(-2px); }
+.trvg-rakebar .trvg-rakebox.is-you { box-shadow: 0 0 0 2.5px #38bdf8, 0 0 14px rgba(56, 189, 248, .65), 3px 4px 8px rgba(0, 0, 0, .45); animation: rakeYou 1.8s ease-in-out infinite; }
+@keyframes rakeYou { 0%, 100% { box-shadow: 0 0 0 2.5px #38bdf8, 0 0 14px rgba(56, 189, 248, .65), 3px 4px 8px rgba(0, 0, 0, .45); } 50% { box-shadow: 0 0 0 4px rgba(56, 189, 248, .55), 0 0 22px rgba(56, 189, 248, .8), 3px 4px 8px rgba(0, 0, 0, .45); } }
+.trvg-rakebar-badge {
+  position: relative; z-index: 1; min-width: 32px; padding: 5px 3px 4px; border-radius: 6px; text-align: center;
+  background: var(--rake-c, #64748b); border: 1px solid rgba(255, 255, 255, .75); box-shadow: 0 1px 3px rgba(0, 0, 0, .35);
 }
+.trvg-rakebar-badge b { display: block; font: 800 11px/1 'JetBrains Mono', 'Consolas', monospace; color: #fff; letter-spacing: .01em; }
+.trvg-rakebar-badge i { display: block; font: 700 7.5px/1 'Segoe UI', system-ui, sans-serif; font-style: normal; color: rgba(255, 255, 255, .85); margin-top: 3px; }
+.trvg-rakebox--engine { width: 54px; height: 82px; border-radius: 12px 12px 10px 10px; background: linear-gradient(180deg, #94a3b8 0%, #e2e8f0 16%, #ffffff 34%, #e2e8f0 58%, #94a3b8 100%); }
+.trvg-rakebox--engine::before { background: #dc2626; } .trvg-rakebox--engine::after { background: #dc2626; }
+.trvg-rakebox--engine .trvg-rakebar-badge { background: #dc2626; }
+.trvg-rakebar-beam { position: absolute; left: 6px; top: 7px; display: flex; gap: 4px; }
+.trvg-rakebar-beam i { width: 5px; height: 3px; border-radius: 2px; background: #fef08a; box-shadow: 0 0 6px #fde047; animation: rakeBeam 2.6s ease-in-out infinite; }
+@keyframes rakeBeam { 0%, 100% { opacity: .82; } 50% { opacity: 1; } }
+.trvg-rakebar-info { margin: 0 18px 12px; padding: 9px 12px; border-radius: 10px; background: rgba(240, 246, 251, .55); border: 1px solid var(--trvc-line, rgba(10, 31, 51, .14)); font: 500 12px/1.45 'Segoe UI', system-ui, sans-serif; color: var(--trvc-ink, #14212e); }
+html[data-theme="dark"] .trvg-rakebar-info { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .12); color: #D7E2EA; }
+html[data-theme="dark"] .trvg-rakebar-card .trvg-tl-sub { color: #93A1AD; }
 /* PNR card: passenger rows */
 .trvg-pnr-table { display: flex; flex-direction: column; gap: 6px; margin: 14px 0 4px; }
 .trvg-pnr-row {
@@ -326,9 +344,6 @@ html[data-theme="dark"] .trvg-pnr-rac { color: #FBBF24; }
 html[data-theme="dark"] .trvg-pnr-wl { color: #FF8A8A; }
 .trvg-pnr-coach { margin-left: auto; font: 600 12.5px/1 'Segoe UI', system-ui, sans-serif; color: var(--trvc-ink, #14212e); }
 html[data-theme="dark"] .trvg-pnr-coach { color: #D7E2EA; }
-/* PNR coach strip card follows the result card */
-.trvg-pnr .trvg-rake { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 14px; }
-
 /* ===== v14: live hero card + train marker + flight-style ledger (premium pass) ===== */
 .trv-console { --trvc-pulse: rgba(31, 95, 99, .35); }
 html[data-theme="dark"] .trv-console { --trvc-pulse: rgba(127, 184, 187, .3); }
@@ -366,7 +381,7 @@ html[data-theme="dark"] .trv-tl-train { color: #07121e; }
 @media (prefers-reduced-motion: reduce) {
   .trv-console *, .trv-console *::before, .trv-console *::after { transition: none !important; animation: none !important; }
 }
-/* ===== v9: results sheet — quiet surface step, timetable ledger (unslop polish) =====
+/* ===== v9: results sheet â€” quiet surface step, timetable ledger (unslop polish) =====
    Results live OUTSIDE the form (full width below it), on their own tinted surface step.
    Times right-aligned tabular; duration under the times; hairline rows. */
 .trv-results {
@@ -410,7 +425,7 @@ html[data-theme="dark"] .trv-chip.ok { background: rgba(95, 178, 125, .16); colo
   .trv-times { grid-column: 2; text-align: left; }
 }
 
-/* ===== v15: trvg- design system â€” Fluent 2 + liquid glass (port of the owner's Live Train Status template) =====
+/* ===== v15: trvg- design system Ã¢â‚¬â€ Fluent 2 + liquid glass (port of the owner's Live Train Status template) =====
    All classes prefixed trvg- to stay collision-free. Token palette mapped to the site theme
    (html[data-theme]) with the rail-teal brand family. */
 
@@ -575,8 +590,8 @@ html[data-theme="dark"] .trvg-num-pill { color: #07121e; }
 .trvg-bento-val--success { color: var(--trvg-success); }
 .trvg-bento-sub { font: 500 12px/1.3 'Segoe UI', system-ui, sans-serif; color: var(--trvc-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* timeline card + toolbar */
-.trvg-tl-card { overflow: hidden; display: flex; flex-direction: column; }
+/* timeline card + toolbar (owner: cap the plate length — the list scrolls inside) */
+.trvg-tl-card { overflow: hidden; display: flex; flex-direction: column; max-height: min(540px, 58vh); }
 .trvg-tl-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 18px; border-bottom: 1px solid var(--trvg-glass-stroke); }
 .trvg-tl-title { font: 700 15.5px/1.3 'Segoe UI', system-ui, sans-serif; letter-spacing: -.02em; color: var(--trvc-ink); margin: 0; }
 .trvg-tl-sub { font: 400 12px/1.3 'Segoe UI', system-ui, sans-serif; color: var(--trvc-muted); }
@@ -635,7 +650,7 @@ html[data-theme="dark"] .trvg-beacon-tag { color: #07121e; }
 .trvg-beacon-text { font: 600 13px/1.4 'Segoe UI', system-ui, sans-serif; color: var(--trvg-teal-text); }
 .trvg-beacon-pass { font: 500 12px/1.4 'Segoe UI', system-ui, sans-serif; color: var(--trvg-ink2); }
 
-/* between results â€” glass cards */
+/* between results Ã¢â‚¬â€ glass cards */
 .trvg-between-list { display: flex; flex-direction: column; gap: 10px; }
 .trvg-between-card { padding: 13px 16px; border-radius: 14px; background: var(--trvg-bg-subtle); border: 1px solid var(--trvg-glass-stroke); display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; transition: border-color .18s, transform .16s var(--trvg-ease); }
 .trvg-between-card:hover { border-color: var(--trvg-brand-border); transform: translateY(-1px); }
@@ -660,7 +675,7 @@ html[data-theme="dark"] .trvg-track-live:hover { color: #07121e; }
   .trv-console *, .trv-console *::before, .trv-console *::after { transition: none !important; }
 }
 
-/* v15 bridge rules — make the ported design live inside the existing console shell */
+/* v15 bridge rules â€” make the ported design live inside the existing console shell */
 .trvg-form .trv-swap { flex: 0 0 44px; width: 44px; height: 44px; background: transparent; box-shadow: none; }
 .trvg-form .trv-swap svg { width: 18px; height: 18px; fill: none; stroke: currentColor; }
 .trvg-input-wrap.trvg-ac-field { overflow: visible; }
@@ -1020,12 +1035,12 @@ html[data-theme="dark"] .trvg-form[data-tool="between"] .trvg-input-wrap:focus-w
   .trvg-form[data-tool="between"] .trvg-input-wrap { animation: none; }
 }
 
-/* ===== trvt- rail tools (v24) — #rail-tools passenger tools console (page 20, below the Train dashboard).
+/* ===== trvt- rail tools (v24) â€” #rail-tools passenger tools console (page 20, below the Train dashboard).
    Reuses the .trv-console glass card + .trv-field input styles and the --trvc-* tokens (which flip
    light/dark via html[data-theme]); new hooks are trvt- prefixed only. No existing rule is modified. ===== */
 #rail-tools { scroll-margin-top: var(--sh-cat-offset); }
 
-/* picker tiles (7 tabs; no sliding pill — is-on fills the tile) */
+/* picker tiles (7 tabs; no sliding pill â€” is-on fills the tile) */
 .trvt-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 0; }
 .trvt-tab {
   height: 40px; padding: 0 15px; border: 1px solid var(--trvc-line); border-radius: 999px;
@@ -1061,8 +1076,8 @@ html[data-theme="dark"] .trvt-console { color-scheme: dark; }
 /* secondary (ghost) action beside the sweep-fill .trv-go */
 .trvt-go--ghost { background: transparent; }
 
-/* result sheet — shows only when the JS writes into it */
-/* #rail-tools prefix: the legacy .trv-stub p rule (0,1,1) outranks bare .trvt-result/.trvt-note (0,1,0) and would hijack their colour+font — keep the section id on both. */
+/* result sheet â€” shows only when the JS writes into it */
+/* #rail-tools prefix: the legacy .trv-stub p rule (0,1,1) outranks bare .trvt-result/.trvt-note (0,1,0) and would hijack their colour+font â€” keep the section id on both. */
 #rail-tools .trvt-result {
   margin: 12px 0 0; padding: 12px 14px; border: 1px solid var(--trvc-line);
   border-radius: 14px; background: var(--trvc-field); color: var(--trvc-ink);
@@ -1155,7 +1170,7 @@ html[data-theme="dark"] .trvt-console { color-scheme: dark; }
   font: 600 13.5px/1 'Segoe UI', system-ui, sans-serif;
   transition: background-color .18s ease, border-color .18s ease;
 }
-.trvt-dock-pill::after { content: "↗"; margin-left: 7px; opacity: .7; }
+.trvt-dock-pill::after { content: "â†—"; margin-left: 7px; opacity: .7; }
 .trvt-dock-pill:hover { background: var(--trvc-accent-soft); border-color: var(--trvc-accent); }
 .trvt-dock-pill:focus-visible { outline: 2px solid var(--trvc-accent); outline-offset: 2px; }
 .trvt-sms-send { text-decoration: none; }

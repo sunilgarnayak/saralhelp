@@ -1,11 +1,10 @@
-/* SaralHelp Travel rail tools console (travel-rail.v19.js) — page /travel/ Train section.
-   v16: adopts the owner's "Live Train Status" Fluent 2 + liquid-glass design (trvg- classes):
-   command-deck forms, skeleton shimmer, telemetry card (status banner, animated route rail with
-   radar marker, bento metrics), beacon timeline with filter + locate + per-row drawer, and
-   between-station glass cards with Track Live. v19: per-class seat-availability chips on the
-   between cards (from the proxy's availability matrix, honest gaps only). Data = same-origin
-   proxy (mu-plugin saralhelp-rail.php, erail.in / Indian Railways); popup fallbacks kept.
-   Zero AI, zero keys. */
+/* SaralHelp Travel rail tools console (travel-rail.v21.js) — page /travel/ Train section.
+   v16: owner's "Live Train Status" Fluent 2 + liquid-glass design. v19: seat-availability
+   chips on the between cards. v20: PNR in-page (WS proxy) + coach position. v21: horizontal
+   coach-position visualizer (owner's LHB visualizer adapted: type-coloured boxes, tap to
+   inspect, full-width strip between the plates) + capped schedule plate.
+   Data = same-origin proxy (mu-plugin saralhelp-rail.php, erail.in / Indian Railways);
+   popup fallbacks kept. Zero AI, zero keys. */
 (function () {
   'use strict';
   var root = document.querySelector('[data-trv-console]');
@@ -505,14 +504,10 @@
     t4.appendChild(el('span', 'trvg-bento-sub', nextStop ? 'To ' + nextStop.name : '\u2014'));
     bento.appendChild(t4);
     tel.appendChild(bento);
-    /* coach position: vertical rake on the right side of the telemetry card (owner request) */
-    var rakeStripLive = rakeStrip(d.rake, []);
-    if (rakeStripLive) {
-      tel.classList.add('trvg-telemetry--with-rake');
-      rakeStripLive.setAttribute('aria-label', 'Coach position, engine first');
-      tel.appendChild(rakeStripLive);
-    }
     stack.appendChild(tel);
+    /* coach position: full-width horizontal train between the two plates (owner request) */
+    var rakeStripLive = rakeStrip(d.rake, []);
+    if (rakeStripLive) stack.appendChild(rakeStripLive);
 
     /* --- timeline card --- */
     var tlCard = el('article', 'trvg-glass-card trvg-tl-card');
@@ -695,20 +690,90 @@
      PNR STATUS — in-page glass card + coach position (owner's design)
      ====================================================================== */
   function rakeStrip(rake, highlight) {
-    if (!rake || !rake.length) return null;
-    var box = el('div', 'trvg-rake');
-    rake.forEach(function (c) {
-      var name = String(c.n || '').toUpperCase();
-      var chip = el('span', 'trvg-rake-coach trvg-rake-' + String(c.c || '').toLowerCase(), c.n);
-      if (highlight) {
-        highlight.forEach(function (h) {
-          var hn = String(h).toUpperCase().replace(/[^A-Z0-9]/g, '');
-          if (hn && hn === name.replace(/[^A-Z0-9]/g, '')) chip.classList.add('is-you');
-        });
+    if (!rake || rake.length < 2) return null;
+    var you = (highlight || []).map(function (h) { return String(h).toUpperCase().replace(/[^A-Z0-9]/g, ''); });
+    var bar = el('div', 'trvg-rakebar');
+    var info = el('p', 'trvg-rakebar-info', 'Tap a coach for its details.');
+    info.hidden = true;
+    var choose = function (box, coach, idx) {
+      var t = rakeType(coach);
+      var pos = t.engine ? 'Lead unit (engine)' : '#' + idx + ' from the engine';
+      info.innerHTML = '<b>' + String(coach.n || '').toUpperCase() + '</b> \u00b7 ' + t.name
+        + ' \u00b7 <span class="trvg-tabular">' + pos + '</span> \u00b7 ' + t.berths;
+      info.hidden = false;
+      Array.prototype.forEach.call(bar.querySelectorAll('.is-you'), function (u) { u.classList.remove('is-you'); });
+      box.classList.add('is-you');
+    };
+    rake.forEach(function (c, idx) {
+      var t = rakeType(c);
+      var unit = el('div', 'trvg-rakebar-unit');
+      var box = el('div', 'trvg-rakebox' + (t.engine ? ' trvg-rakebox--engine' : ''));
+      box.style.setProperty('--rake-c', t.c);
+      box.setAttribute('role', 'button');
+      box.setAttribute('tabindex', '0');
+      box.setAttribute('aria-label', String(c.n || '').toUpperCase() + ' \u00b7 ' + t.name + ' \u00b7 position ' + (idx + 1));
+      var badge = el('span', 'trvg-rakebar-badge');
+      badge.appendChild(el('b', '', c.n));
+      badge.appendChild(el('i', '', '#' + (idx + 1)));
+      box.appendChild(badge);
+      if (t.engine) {
+        var beam = el('span', 'trvg-rakebar-beam');
+        beam.appendChild(el('i', ''));
+        beam.appendChild(el('i', ''));
+        beam.setAttribute('aria-hidden', 'true');
+        box.appendChild(beam);
       }
-      box.appendChild(chip);
+      var act = function () { choose(box, c, idx); };
+      box.addEventListener('click', act);
+      box.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } });
+      if (you.indexOf(String(c.n || '').toUpperCase().replace(/[^A-Z0-9]/g, '')) > -1) box.classList.add('is-you');
+      unit.appendChild(box);
+      bar.appendChild(unit);
+      if (idx < rake.length - 1) bar.appendChild(el('span', 'trvg-rakebar-coupler'));
     });
-    return box;
+    var host = el('div', 'trvg-rakebar-card trvg-glass-card trvg-tl-card trvg-reveal');
+    var head = el('div', 'trvg-rakebar-head');
+    var hg = el('div', 'trvg-tl-title-group');
+    hg.appendChild(el('h3', 'trvg-tl-title', 'Coach position'));
+    hg.appendChild(el('span', 'trvg-tl-sub', 'From the engine \u00b7 tap a coach to inspect'));
+    head.appendChild(hg);
+    host.appendChild(head);
+    host.appendChild(bar);
+    host.appendChild(info);
+    return host;
+  }
+  var RAKE_TYPES = {
+    En: { name: 'WAP-7 Electric Locomotive', tag: 'LOCO', berths: 'Crew cab', c: '#dc2626', engine: true },
+    Engine: { name: 'WAP-7 Electric Locomotive', tag: 'LOCO', berths: 'Crew cab', c: '#dc2626', engine: true },
+    S: { name: 'Sleeper Class (SL)', tag: 'SL', berths: '72\u201380 berths', c: '#d97706' },
+    B: { name: 'AC 3-Tier (3A)', tag: '3A', berths: '72 berths', c: '#0891b2' },
+    A: { name: 'AC 2-Tier (2A)', tag: '2A', berths: '52 berths', c: '#4f46e5' },
+    H: { name: 'AC First Class (1A)', tag: '1A', berths: '24 berths', c: '#b45309' },
+    M: { name: 'AC 3-Economy (3E)', tag: '3E', berths: '83 berths', c: '#0e7490' },
+    PC: { name: 'Pantry Car', tag: 'PC', berths: 'Catering unit', c: '#ea580c' },
+    GEN: { name: 'General Unreserved (GS)', tag: 'UR', berths: '~90 seats', c: '#64748b' },
+    GN: { name: 'General Unreserved (GS)', tag: 'UR', berths: '~90 seats', c: '#64748b' },
+    SLR: { name: 'Guard & Luggage Van', tag: 'SLR', berths: 'Guard + parcel', c: '#334155' },
+    LPR: { name: 'Luggage & Parcel Van', tag: 'SLR', berths: 'Guard + parcel', c: '#475569' },
+    SLRD: { name: 'Guard & Luggage Van', tag: 'SLR', berths: 'Guard + parcel', c: '#334155' },
+    EOG: { name: 'Power Car (EOG)', tag: 'PWR', berths: 'Equipment bay', c: '#475569' },
+    VP: { name: 'Vestibule / Empty coach', tag: '\u2014', berths: '\u2014', c: '#94a3b8' },
+    Empty: { name: 'Vestibule / Empty coach', tag: '\u2014', berths: '\u2014', c: '#94a3b8' },
+    '2S': { name: 'Second Sitting (2S)', tag: '2S', berths: '~108 seats', c: '#16a34a' },
+    CC: { name: 'AC Chair Car (CC)', tag: 'CC', berths: '~78 seats', c: '#0e7490' },
+    EC: { name: 'AC Executive Chair (EC)', tag: 'EC', berths: '~56 seats', c: '#7c3aed' }
+  };
+  function rakeType(coach) {
+    var key = String((coach && coach.c) || '').trim();
+    if (RAKE_TYPES[key]) return RAKE_TYPES[key];
+    var k = key.toUpperCase();
+    if (RAKE_TYPES[k]) return RAKE_TYPES[k];
+    if (/^S\d+$/.test(k)) return RAKE_TYPES.S;
+    if (/^B\d+$/.test(k)) return RAKE_TYPES.B;
+    if (/^A\d+$/.test(k)) return RAKE_TYPES.A;
+    if (/^H\d+$/.test(k)) return RAKE_TYPES.H;
+    if (/^M\d+$/.test(k)) return RAKE_TYPES.M;
+    return { name: 'Coach ' + key, tag: key, berths: '\u2014', c: '#64748b' };
   }
 
   function renderPnr(res, d) {
@@ -755,15 +820,7 @@
     var you = [];
     d.passengers.forEach(function (p) { if (p.coach) you.push(p.coach); });
     var strip = rakeStrip(d.rake, you);
-    if (strip) {
-      var rakeCard = el('article', 'trvg-glass-card trvg-reveal trvg-tl-card');
-      var rb = el('div', 'trvg-tl-title-group');
-      rb.appendChild(el('h3', 'trvg-tl-title', 'Coach position'));
-      rb.appendChild(el('span', 'trvg-tl-sub', 'From the engine \u00b7 highlighted = your coach'));
-      rakeCard.appendChild(rb);
-      rakeCard.appendChild(strip);
-      stack.appendChild(rakeCard);
-    }
+    if (strip) stack.appendChild(strip);
     res.appendChild(stack);
     res.hidden = false;
   }
