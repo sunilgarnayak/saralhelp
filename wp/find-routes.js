@@ -1263,6 +1263,7 @@
             if (state.mapRoute) fitRouteBounds(map, state.mapRoute.coords);
           });
           map.addControl(new gl.NavigationControl({ showCompass: true, showZoom: true, visualizePitch: true }), 'top-right');
+          map.addControl(new gl.FullscreenControl(), 'top-right');
           map.addControl(new gl.ScaleControl({ unit: 'metric' }), 'bottom-left');
           if (typeof MutationObserver !== 'undefined') {
             new MutationObserver(function () {
