@@ -314,3 +314,4 @@ v10 polish: turn list no longer repeats the road name already in the instruction
 
 ## 2026-12-22 - Find Routes now includes every India Post office (D-107)
 `routes-places.v3.json` adds 153,609 post offices (India Post / data.gov.in, GODL-India) on top of cities + stations, stored as compact `[officeName, pincode, lat, lon]` rows plus a `pins` map. Live assets `find-routes.v11.js` (page 20 ref bumped) + `find-routes.v7.css`. Verified live: `Kukuda B.O` (Sundargarh) -> Bhubaneswar returns road + train + real map; `Kothimir B.O` appears as the top suggestion with district + PIN. Commit b8ac550.
+v12 polish: typing a PIN code now matches post offices. Live JS `find-routes.v12.js`. Commit 1b44648.
