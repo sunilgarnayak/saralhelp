@@ -355,7 +355,7 @@
   var pill = root.querySelector('.shb-pill');
   function movePill() {
     if (!pill) return;
-    var on = root.querySelector('.shb-tab.is-on');
+    var on = root.querySelector('.shb-tabs .shb-tab.is-on');
     if (!on || !on.offsetWidth) { pill.style.opacity = '0'; return; }
     pill.style.opacity = '';
     pill.style.width = on.offsetWidth + 'px';
@@ -454,10 +454,8 @@
       if (!place) return;
       input.value = plain(place.label);
       /* the state travels with the pick, so the route can point at the right corporation */
-      input.dataset.region = place.region || '';
       close();
       input.focus();
-      if (typeof drawAlso === 'function') drawAlso();
     }
     function search(q) {
       var id = ++seq;
@@ -500,8 +498,6 @@
 
     input.addEventListener('input', function () {
       clearTimeout(timer);
-      /* typing after a pick makes the state stale - the next search resolves it again */
-      input.dataset.region = '';
       var q = input.value.trim();
       if (q.length < 2) { close(); return; }
       timer = setTimeout(function () { search(q); }, 220);
@@ -580,64 +576,7 @@
   var metaEl = root.querySelector('[data-shb-meta]');
   var fromPriceEl = root.querySelector('[data-shb-from]');
   var fromValEl = root.querySelector('[data-shb-fromval]');
-  var alsoEl = root.querySelector('[data-shb-also]');
   var findState = { args: null, page: 1, rows: 0, busy: false };
-
-  /* State road transport corporations, keyed by the state name Photon returns. Each sells its own
-     tickets on its own site; we point at the corporation that covers each end of the route rather
-     than dumping every corporation on the page. Home pages checked 22 Dec 2026. */
-  var RTC = {
-    'Andhra Pradesh': ['APSRTC', 'https://www.apsrtconline.in/'],
-    'Assam': ['ASTC', 'https://astc.assam.gov.in/'],
-    'Bihar': ['BSRTC', 'https://bsrtc.bihar.gov.in/'],
-    'Gujarat': ['GSRTC', 'https://www.gsrtc.in/'],
-    'Himachal Pradesh': ['HRTC', 'https://hrtchp.com/'],
-    'Karnataka': ['KSRTC', 'https://www.ksrtc.in/'],
-    'Kerala': ['Kerala RTC', 'https://www.keralartc.com/'],
-    'Maharashtra': ['MSRTC', 'https://msrtc.maharashtra.gov.in/'],
-    'Odisha': ['OSRTC', 'https://osrtc.odisha.gov.in/'],
-    'Punjab': ['Punjab Roadways', 'https://punjabroadways.punjab.gov.in/'],
-    'Rajasthan': ['RSRTC', 'https://rsrtconline.rajasthan.gov.in/'],
-    'Tamil Nadu': ['TNSTC', 'https://www.tnstc.in/OTRSOnline/'],
-    'Telangana': ['TGSRTC', 'https://www.tgsrtc.telangana.gov.in/'],
-    'Uttar Pradesh': ['UPSRTC', 'https://upsrtc.up.gov.in/'],
-    'West Bengal': ['WBTC', 'https://wbtconline.in/home']
-  };
-
-  function drawAlso() {
-    if (!alsoEl) return;
-    var seen = {}, items = [];
-    [document.getElementById('shbFrom'), document.getElementById('shbTo')].forEach(function (el) {
-      var rtc = el && RTC[el.dataset.region];
-      if (!rtc || seen[rtc[0]]) return;
-      seen[rtc[0]] = 1;
-      items.push('<a href="' + rtc[1] + '" target="_blank" rel="noopener">' + esc(rtc[0]) +
-        '<span class="shb-corp-state">' + esc(el.dataset.region) + '</span></a>');
-    });
-    alsoEl.innerHTML = items.length ? '<span class="shb-corp-label">Book direct</span>' + items.join('') : '';
-    alsoEl.hidden = !items.length;
-  }
-
-  /* a typed place has no state yet: ask the same geocoder once, quietly */
-  function learnRegion(el) {
-    if (!el || el.dataset.region || !el.value.trim()) return;
-    var name = el.value.trim();
-    fetch(PLACE_API + encodeURIComponent(name), { headers: { accept: 'application/json' } })
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        /* Only a name that means one state is safe: "Goa" also matches two villages in
-           Himachal and Arunachal, so a guess there would name the wrong corporation. */
-        var want = plain(name).toLowerCase(), regions = {};
-        (d && d.places || []).forEach(function (x) {
-          if (!x || x.kind !== 'Place' || !x.region) return;
-          if (plain(x.label).toLowerCase() !== want) return;
-          regions[x.region] = 1;
-        });
-        var found = Object.keys(regions);
-        if (found.length === 1 && el.value.trim() === name) { el.dataset.region = found[0]; drawAlso(); }
-      })
-      .catch(function () {});
-  }
 
   function say(msg) { if (srEl) srEl.textContent = msg; }
   function notice(html, isErr) {
@@ -682,7 +621,6 @@
       rowsEl.textContent = '';
       findState.rows = 0;
       if (routeEl) routeEl.innerHTML = esc(parsed.route || '').replace(/ ?\u2192 ?/, '<span class="shb-arrow" aria-hidden="true">\u2192</span>');
-      drawAlso();
       if (metaEl) {
         var bits = [];
         if (parsed.date) bits.push(esc(parsed.date));
@@ -768,7 +706,7 @@
       if (chipBtn) chipBtn.classList.add('is-on');
       if (rowsEl) skeleton();
       if (routeEl) routeEl.innerHTML = esc(args.source) + '<span class="shb-arrow" aria-hidden="true">\u2192</span>' + esc(args.destination);
-      if (metaEl) metaEl.textContent = 'Searching AbhiBus\u2026';
+      if (metaEl) metaEl.textContent = '';
       if (fromPriceEl) fromPriceEl.hidden = true;
       notice('');
     }
@@ -803,8 +741,6 @@
     if (swapBtn) {
       swapBtn.addEventListener('click', function () {
         var a = fromEl.value; fromEl.value = toEl.value; toEl.value = a;
-        var r = fromEl.dataset.region; fromEl.dataset.region = toEl.dataset.region || ''; toEl.dataset.region = r || '';
-        drawAlso();
         fromEl.focus();
       });
     }
@@ -812,9 +748,6 @@
       chip.addEventListener('click', function () {
         fromEl.value = chip.getAttribute('data-from');
         toEl.value = chip.getAttribute('data-to');
-        fromEl.dataset.region = '';
-        toEl.dataset.region = '';
-        drawAlso();
         var go = findForm.querySelector('.trvg-btn-primary');
         if (go) go.focus();
       });
@@ -830,8 +763,6 @@
         (source ? document.getElementById('shbTo') : document.getElementById('shbFrom')).focus();
         return;
       }
-      learnRegion(fromEl);
-      learnRegion(toEl);
       var args = { source: source, destination: destination, jdate: jdate };
       var ac = document.getElementById('shbAc').value;
       var seating = document.getElementById('shbSeating').value;

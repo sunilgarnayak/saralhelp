@@ -1372,3 +1372,23 @@ Assets: R2 article.v14.css + article.v7.js; mu-plugin refs v14/v7. Rollback: mu-
 - **Accessibility:** the clock visual is `aria-hidden` and paired with one `.trv-sr` sentence ("Departs 5:00 PM, arrives 7:30 AM the next day, 14h 30m.") so a screen reader reads a fact instead of eight fragments; actions keep a 24px+ target, focus rings, and forced-colors fallbacks; the skeleton rows reuse the same geometry so nothing jumps.
 - **Consequences:** row markup is desk-specific (`trvg-*` for train, `shb-*` for bus, `shf-*` for find routes, flight cards), so the shape must be applied per desk in that desk's own files - a shared component would mean rewriting four renderers and every test at once. Bus shipped first (travel-bus.v4.css + v9.js). Train, Flight and Find Routes follow in their own claims.
 - **Status:** Accepted, Bus live.
+
+## D-108 - 2026-12-22 - Find Routes gets the full 7-piece mapping stack (owner: "GOOGLE MAP LIKE")
+- **Owner ask:** "INTEGRATE the following free, open-source mapping stack" with 7 pieces: MapLibre+OpenFreeMap, layer switcher, Photon search/reverse, OSRM multi-stop/profiles/alternatives, Overpass nearby places, Mapillary street view, save/share/GPX. "INSIDE TRAVEL, UNDER FIND ROUTES WHEN SOMEONE SEARCHES, FROM TO PLACES, THE MAP SHOULD SHOW."
+- **Change:** `#find-routes` upgraded to the full stack:
+  - **Prominent map** shows immediately on search (not just after plan-card click) — 1318×520px on desktop / 280–340px mobile.
+  - **Layer switcher**: Map (OpenFreeMap liberty vector, 3D buildings built in) / Satellite (Esri World Imagery raster) / 3D (liberty + AWS Terrarium DEM, `map.setTerrain()`).
+  - **Travel profiles**: Car / Cycle / Walk chips → OSRM `driving`/`bike`/`foot` profile.
+  - **Multi-stop**: "+ Add stop" inserts up to 6 intermediate waypoints with autocomplete, up/down reorder, remove. OSRM called directly with all waypoints when stops or non-driving profile.
+  - **Nearby places**: Overpass API (with fallback mirror) queries the current map bbox for Fuel/EV, Food, Cafés, Hospitals, ATMs, Parking. Results shown as clickable markers + list with "Add as stop".
+  - **Street view**: Mapillary JS viewer toggle (token empty → clear fallback message).
+  - **Save/Share/GPX**: localStorage (20 routes max), shareable URL with waypoints+profile, GPX download from active route geometry.
+  - **Toasts** for every network action.
+- **Config block** in JS: `MAPILLARY_TOKEN`, `OSRM_BASE`, `ESRI_TILE`, `TERRARIUM_DEM`, `OVERPASS_URLS`, all swappable for self-hosted later.
+- **Files:** `wp/find-routes.v15.css` + `.js` (R2 byte-verified), page-20 markup replaced (whole `#find-routes` section re-inserted). `wp/find-routes.html` source updated to match.
+- **Verified live:** Pune → Bhubaneswar search → map shows immediately at 1318×520, 2 markers, blue route line visible on satellite, 2 ranked cards, layer switcher works (Map→Satellite→3D), profile chips, nearby chips on map, Street/Share/Save/GPX buttons, turn-by-turn directions, sources note listing all services. 0 console errors. No horizontal overflow at 1440/375/320.
+- **Not yet verified:** multi-stop OSRM route (needs a real search with stops), Mapillary viewer (needs owner token), GPX file contents, share link navigation.
+- **Rollback:** page 20 ref → `find-routes.v12.js` + `find-routes.v7.css`; revert `#find-routes` section markup to pre-D-108 backup.
+
+### D-109 amendment (2026-12-22, later): the desk control and the tools are two rows
+Owner: the tools strip belongs on the next row under "Find your bus", and the "Searching AbhiBus..." / "Book direct ..." lines must go. So: one desk tab ("Find your bus") carrying the sliding pill, then a `.shb-toolrow` of six 34px chips (ink on tone when active) with the tool panel below, then the search. `#bus` also drops the shared `.trv-stub` 1px border because `#train` has none - the card is the edge. The state-corporation footer is deleted rather than restyled: it named one corporation for a route that crosses several, and its data came from an ambiguous place-to-state guess.
