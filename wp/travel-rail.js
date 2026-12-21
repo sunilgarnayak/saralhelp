@@ -8,7 +8,7 @@
    kept only as a load fallback; no result path opens a popup any more - everything renders
    in-page (owner directive).
    Data = same-origin proxy (mu-plugin saralhelp-rail.php, Indian Railways enquiry);
-   Zero AI, zero keys. */
+   v29: confirm-on rows removed everywhere, notices centred (owner directive). Zero AI, zero keys. */
 (function () {
   'use strict';
   var root = document.querySelector('[data-trv-console]');
@@ -238,33 +238,8 @@
     if (text !== undefined && text !== null) n.textContent = text;
     return n;
   }
-  /* ---- places a reader can confirm the in-page answer (every URL opened 22 Dec 2026) ----
-     indianrail.gov.in and NTES are the official railway sites, but neither accepts the
-     PNR / train / route in the URL (indianrail adds a captcha, NTES posts a form), so they
-     open on their enquiry page. erail.in and RailMitra are third-party readers of the same
-     railway data and are the only ones whose URLs carry the value through. */
-  var LINKS = {
-    ntes: 'https://enquiry.indianrail.gov.in/mntes/',
-    pnr: 'https://www.indianrail.gov.in/enquiry/PNR/PnrEnquiry.html?locale=en',
-    irctc: 'https://www.irctc.co.in/nget/train-search',
-    erailPnr: function (p) { return 'https://erail.in/pnr-status/' + encodeURIComponent(p) + '/'; },
-    erailLive: function (t) { return 'https://erail.in/train-running-status/' + encodeURIComponent(t) + '/'; },
-    erailBetween: function (a, b) { return 'https://erail.in/trains-between-stations/' + a.toLowerCase() + '/' + b.toLowerCase(); },
-    railmitra: function (a, b) { return 'https://www.railmitra.com/trains-between-stations/' + a.toLowerCase() + '/' + b.toLowerCase() + '/'; }
-  };
-  function linkRow(text, items) {
-    var p = el('p', 'trv-src');
-    p.appendChild(document.createTextNode(text + ' '));
-    items.forEach(function (it, i) {
-      if (i) p.appendChild(document.createTextNode(' \u00b7 '));
-      var a = el('a', 'trv-link', it.label);
-      a.href = it.href;
-      a.target = '_blank';
-      a.rel = 'noopener';
-      p.appendChild(a);
-    });
-    return p;
-  }
+  /* owner 2026-12-22: confirm-on rows are gone - the console shows only in-page answers. */
+
   function timeFmt(t) { return String(t || '').replace('.', ':'); }
   function rlineFor(route) {
     var r = Array.prototype.slice.call(route || []);
@@ -412,11 +387,6 @@
     });
     board.appendChild(rows);
     res.appendChild(board);
-    res.appendChild(linkRow('Confirm this route on', [
-      { href: LINKS.erailBetween(fromCode, toCode), label: 'erail.in' },
-      { href: LINKS.railmitra(fromCode, toCode), label: 'RailMitra' },
-      { href: LINKS.irctc, label: 'IRCTC booking (official)' }
-    ]));
   }
 
   /* ======================================================================
@@ -577,10 +547,6 @@
     var vp = el('div', 'trvg-tl-viewport');
     tlCard.appendChild(vp);
     stack.appendChild(tlCard);
-    stack.appendChild(linkRow('Live position as last reported \u00b7 confirm on', [
-      { href: LINKS.ntes, label: 'NTES (official)' },
-      { href: LINKS.erailLive(String(d.train || '')), label: 'erail.in' }
-    ]));
     res.appendChild(stack);
     res.hidden = false;
 
@@ -904,10 +870,6 @@
     });
     if (strip) stack.appendChild(strip);
     else stack.appendChild(el('p', 'rcv-none', 'Coach composition for this train is not available right now.'));
-    stack.appendChild(linkRow('Checked ' + (d.updated || 'just now') + ' \u00b7 confirm on', [
-      { href: LINKS.pnr, label: 'indianrail.gov.in (official, captcha)' },
-      { href: LINKS.erailPnr(d.pnr), label: 'erail.in' }
-    ]));
     res.appendChild(stack);
     res.hidden = false;
   }
@@ -961,22 +923,12 @@
               announce(d.count + ' trains found between ' + from + ' and ' + to + '.');
             } else if (d && d.error === 'no-trains') {
               showNotice('between', 'No direct trains found for <b>' + from + ' \u2192 ' + to + '</b>' + (dateVal ? ' on ' + dateLabel(dateVal) : '') + '.');
-              noticeLinks('between', [
-                { href: LINKS.erailBetween(from, to), label: 'check this route on erail.in' },
-                { href: LINKS.railmitra(from, to), label: 'RailMitra' }
-              ]);
             } else {
               showNotice('between', humanise(d && d.error));
-              noticeLinks('between', [
-                { href: LINKS.railmitra(from, to), label: 'RailMitra' }
-              ]);
             }
           })
           .catch(function () {
             showNotice('between', humanise('source-failed'));
-            noticeLinks('between', [
-              { href: LINKS.erailBetween(from, to), label: 'check this route on erail.in' }
-            ]);
           });
       } else if (tool === 'live') {
         var t = document.getElementById('trvTrain').value.replace(/\D/g, '');
@@ -1000,20 +952,12 @@
                 announce('Live status loaded for train ' + t + '.');
               } else {
                 showNotice('live', humanise(d && d.error));
-                noticeLinks('live', [
-                  { href: LINKS.ntes, label: 'NTES (official)' },
-                  { href: LINKS.erailLive(t), label: 'erail.in' }
-                ]);
               }
             }, reduce() ? 0 : wait);
           })
           .catch(function () {
             if (skel) skel.hidden = true;
             showNotice('live', humanise('source-failed'));
-            noticeLinks('live', [
-              { href: LINKS.ntes, label: 'NTES (official)' },
-              { href: LINKS.erailLive(t), label: 'erail.in' }
-            ]);
           });
       } else if (tool === 'pnr') {
         var p = document.getElementById('trvPnr').value.replace(/\D/g, '');
@@ -1036,20 +980,12 @@
                 announce('PNR status loaded.');
               } else {
                 showNotice('pnr', humanise(d && d.error));
-                noticeLinks('pnr', [
-                  { href: LINKS.pnr, label: 'indianrail.gov.in (official, captcha)' },
-                  { href: LINKS.erailPnr(p), label: 'erail.in' }
-                ]);
               }
             }, reduce() ? 0 : waitP);
           })
           .catch(function () {
             if (skelP) skelP.hidden = true;
             showNotice('pnr', humanise('source-failed'));
-            noticeLinks('pnr', [
-              { href: LINKS.pnr, label: 'indianrail.gov.in (official, captcha)' },
-              { href: LINKS.erailPnr(p), label: 'erail.in' }
-            ]);
           });
       }
     });
@@ -1063,11 +999,6 @@
     res.hidden = false;
     res.innerHTML = '<div class="trvg-notice">' + NOTICE_ICON + '<span>' + html + '</span></div>';
     announce(res.textContent);
-  }
-  /* a notice plus the places to confirm the answer by hand */
-  function noticeLinks(tool, items) {
-    var res = resultsOf(tool);
-    if (res) res.appendChild(linkRow('Confirm on', items));
   }
   function humanise(msg) {
     var m = String(msg || '');
