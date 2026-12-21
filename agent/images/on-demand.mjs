@@ -323,7 +323,8 @@ async function selfTest() {
     // 2) key rotation + cooldown persistence (injected dummy keys only)
     const statePath = join(tmp, 'keys.json');
     let calls = 0; const seenAuth = [];
-    const fakeJpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]);
+    // minimal JPEG envelope padded past the 20KB placeholder-blank-frame rejection in nvidia-flux.mjs
+    const fakeJpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]), Buffer.alloc(20000, 1)]);
     const dummyKeys = [1, 2, 3, 4, 5, 6].map((n) => ({ n, key: 'test-key-' + n }));
     const fetchMock = async (url, init) => {
       calls++; seenAuth.push(init.headers.authorization);
