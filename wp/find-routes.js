@@ -381,6 +381,7 @@
     var kindPenalty = p.kind === 'office' ? 4 : 0;
     if (code && q === code) return upper ? 170 : 80;
     if (iata && q === iata) return upper ? 165 : 75;
+    if (p.pincode && q === p.pincode) return 160 - kindPenalty;
     if (label === q) return 150 - kindPenalty;
     if (label.indexOf(q) === 0) return 100 - kindPenalty;
     if (region.indexOf(q) === 0) return 60 - kindPenalty;
