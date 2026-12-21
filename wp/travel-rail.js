@@ -314,18 +314,17 @@
     res.innerHTML = '';
     var dayIdx = dateVal ? (new Date(dateVal + 'T12:00:00').getDay() + 6) % 7 : -1;
     var list = dayIdx > -1 ? d.trains.filter(function (t) { return String(t.days).charAt(dayIdx) === '1'; }) : d.trains;
-    var head = el('div', 'trv-res-head');
-    var dated = dateVal ? ' \u00b7 ' + dateLabel(dateVal) : '';
-    var title = el('span', 'trv-res-title', list.length + ' train' + (list.length === 1 ? '' : 's') + ' \u00b7 ' + fromCode + ' \u2192 ' + toCode + dated);
-    head.appendChild(title);
-    res.appendChild(head);
     if (!list.length) {
+      var head = el('div', 'trv-res-head');
+      var dated = dateVal ? ' \u00b7 ' + dateLabel(dateVal) : '';
+      var title = el('span', 'trv-res-title', '0 trains \u00b7 ' + fromCode + ' \u2192 ' + toCode + dated);
+      head.appendChild(title);
+      res.appendChild(head);
       res.appendChild(el('div', 'trv-ac-status', 'No trains run on ' + dateLabel(dateVal) + ' for this route.'));
       var showAll = el('button', 'trv-link', 'Show all trains');
       showAll.type = 'button';
       showAll.addEventListener('click', function () {
         renderCards(res, d, fromCode, toCode, d.trains, dateVal);
-        title.textContent = d.trains.length + ' trains \u00b7 ' + fromCode + ' \u2192 ' + toCode;
       });
       res.appendChild(showAll);
       res.hidden = false;
@@ -335,7 +334,16 @@
     res.hidden = false;
   }
   function renderCards(res, d, fromCode, toCode, list, dateVal) {
-    var wrap = el('div', 'trvg-between-list');
+    /* departures board: the signature results moment (owner master directive).
+       Dark station-display panel, LED-amber times, per-class seats, ghost Track Live. */
+    var board = el('div', 'trvg-board');
+    var head = el('div', 'trvg-board-head');
+    var title = el('div', 'trvg-board-title', 'Departures');
+    title.appendChild(el('small', '', list.length + ' train' + (list.length === 1 ? '' : 's') + ' \u00b7 ' + fromCode + ' \u2192 ' + toCode + (dateVal ? ' \u00b7 ' + dateLabel(dateVal) : '')));
+    head.appendChild(title);
+    head.appendChild(el('div', 'trvg-board-note', 'Live seats from Indian Railways availability'));
+    board.appendChild(head);
+    var rows = el('div', 'trvg-board-rows');
     /* seat availability: the proxy's per-class matrix is anchored to d.anchor (search date);
        index the picked date into it (0..10), show only classes with numeric counts (honest gaps). */
     var avlOff = -1;
@@ -344,45 +352,44 @@
       if (!(avlOff >= 0 && avlOff <= 10)) avlOff = -1;
     }
     list.forEach(function (t) {
-      var card = el('div', 'trvg-between-card trvg-reveal');
-      var left = el('div', 'trvg-between-left');
-      var line = el('div', 'trvg-between-line');
-      line.appendChild(el('span', 'trvg-num-pill', t.n));
-      line.appendChild(el('strong', 'trvg-between-name', t.name));
-      if (String(t.days) === '1111111') line.appendChild(el('span', 'trvg-mini-tag', 'Daily'));
-      left.appendChild(line);
-      left.appendChild(el('span', 'trvg-tl-sub', fromCode + ' \u2192 ' + toCode + ' \u00b7 ' + t.from + ' \u2192 ' + t.to));
+      var row = el('div', 'trvg-board-row');
+      row.appendChild(el('span', 'trvg-board-num', t.n));
+      var main = el('div', 'trvg-board-main');
+      var nameRow = el('div', 'trvg-board-name-row');
+      nameRow.appendChild(el('span', 'trvg-board-name', t.name));
+      if (String(t.days) === '1111111') nameRow.appendChild(el('span', 'trvg-mini-tag', 'Daily'));
+      main.appendChild(nameRow);
+      main.appendChild(el('span', 'trvg-board-sub', t.from + ' \u2192 ' + t.to + ' \u00b7 ' + fromCode + ' \u2192 ' + toCode));
       if (avlOff > -1 && t.avl) {
-        var seats = el('div', 'trvg-seats');
+        var seats = el('span', 'trvg-board-seats');
         var chips = 0;
         Object.keys(t.avl).forEach(function (cls) {
           var v = String((t.avl[cls] || [])[avlOff] == null ? '' : t.avl[cls][avlOff]).trim();
           if (!/^\d+$/.test(v) || chips >= 4) return;
           chips++;
-          var chip = el('span', 'trvg-seat-chip' + (v === '0' ? ' trvg-seat-full' : ''), cls + ' ' + v);
-          chip.title = cls + ' \u00b7 ' + v + ' seat' + (v === '1' ? '' : 's') + ' available on ' + (dateVal ? dateLabel(dateVal) : 'today') + ' \u00b7 erail snapshot';
+          var chip = el('span', 'trvg-board-seat' + (v === '0' ? ' trvg-seat-full' : ''), cls + ' ' + v);
+          chip.title = cls + ' \u00b7 ' + v + ' seat' + (v === '1' ? '' : 's') + ' available on ' + (dateVal ? dateLabel(dateVal) : 'today') + ' \u00b7 Indian Railways snapshot';
           seats.appendChild(chip);
         });
-        if (chips) {
-          seats.setAttribute('aria-label', 'Seats available on ' + (dateVal ? dateLabel(dateVal) : 'today') + ' per Indian Railways snapshot');
-          left.appendChild(seats);
-        }
+        if (chips) main.appendChild(seats);
       }
-      card.appendChild(left);
-      var times = el('div', 'trvg-between-times');
-      times.appendChild(el('span', '', timeFmt(t.dep)));
-      times.appendChild(el('span', 'trvg-micro', durFmt(t.dur)));
-      times.appendChild(el('span', '', timeFmt(t.arr)));
-      card.appendChild(times);
-      var act = el('div', 'trvg-between-act');
-      var live = el('button', 'trvg-track-live', 'Track Live');
+      row.appendChild(main);
+      var times = el('div', 'trvg-board-times');
+      var dep = el('span', 'trvg-board-time'); dep.appendChild(el('small', '', 'DEP')); dep.appendChild(document.createTextNode(timeFmt(t.dep)));
+      var dur = el('span', 'trvg-board-dur', durFmt(t.dur));
+      var arr = el('span', 'trvg-board-time'); arr.appendChild(el('small', '', 'ARR')); arr.appendChild(document.createTextNode(timeFmt(t.arr)));
+      times.appendChild(dep); times.appendChild(dur); times.appendChild(arr);
+      row.appendChild(times);
+      var act = el('div', 'trvg-board-act');
+      var live = el('button', 'trvg-board-track', 'Track Live');
       live.type = 'button';
       live.addEventListener('click', function () { trackLive(t.n); });
       act.appendChild(live);
-      card.appendChild(act);
-      wrap.appendChild(card);
+      row.appendChild(act);
+      rows.appendChild(row);
     });
-    res.appendChild(wrap);
+    board.appendChild(rows);
+    res.appendChild(board);
   }
 
   /* ======================================================================
