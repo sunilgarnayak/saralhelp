@@ -1,5 +1,7 @@
 /* SaralHelp Schemes Studio — Government Schemes portal content (page 18, /schemes/).
-   Served from R2 at https://saralhelp.com/media/site/schemes-studio.v14.js (immutable; bump the version on every change).
+   Served from R2 at https://saralhelp.com/media/site/schemes-studio.v15.js (immutable; bump the version on every change).
+   One-stop wave (owner brief 2026-12-22): Apply Online + Track Status desks — task-first deep links straight
+   into official application forms and status checkers (data: apply-track.v1.json; every URL verified live).
    Guides wave: 6th tab "Guides" (owner-requested) — animated DBT flow, subsidy/loan split calculator,
    eligibility gates explorer, per-scheme journey path. All figures from the verified dataset only.
    Phase 2: Studio 1 — Scheme Finder (Quick Match wizard + Benefit Value Stacker, By Ministry carousel,
@@ -19,7 +21,7 @@
   var DPR_BASE = '/finance/#project-reports/';
   var USD = '\u20B9'; /* ₹ */
 
-  var DATA = { central: null, state: null, portals: null };
+  var DATA = { central: null, state: null, portals: null, applytrack: null };
   var loaded = false;
   var loadFailed = false;
   var currentKey = null;          /* 'tab/sub' currently rendered */
@@ -921,6 +923,46 @@
     return el;
   }
 
+  /* One-stop wave: task-first rows straight into official forms / checkers.
+     Row shape reuses .sx-portal (ledger row) + .sx-tag chips for "what you need". */
+  function applyRow(entry, launchLabel) {
+    var chips = (entry.chips || []).map(function (c) { return '<span class="sx-tag">' + esc(c) + '</span>'; }).join('');
+    var helpline = entry.helpline ? '<span class="sx-tag sx-tag--stack">Helpline ' + esc(entry.helpline) + '</span>' : '';
+    return '<a class="sx-portal" href="' + esc(entry.url) + '" target="_blank" rel="noopener noreferrer">' +
+      '<span data-govbadge="' + esc(entry.domain) + '" data-name="' + esc(entry.name.split(' \u2014 ')[0]) + '"></span>' +
+      '<span><span class="sx-portal-name">' + esc(entry.name) + '</span>' +
+      '<span class="sx-portal-desc" style="display:block">' + esc(entry.desc) + '</span>' +
+      (chips || helpline ? '<span class="sx-needs" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">' + chips + helpline + '</span>' : '') +
+      '</span>' +
+      '<span class="sx-verified">Official</span><span class="sx-portal-launch">' + launchLabel + ' \u2192</span></a>';
+  }
+
+  function buildApplyOnline() {
+    var el = document.createElement('div');
+    el.className = 'sx sx-aurora sx-rise';
+    var rows = DATA.applytrack.apply.map(function (s) { return applyRow(s, 'Apply'); }).join('');
+    el.innerHTML =
+      '<header class="sx-head"><p class="sx-kicker">Apply &amp; Track</p>' +
+        '<h3>Apply online \u2014 straight to the official form</h3>' +
+        '<p>Thirteen services, each linked to the exact application page (not a homepage detour). Every link was opened and verified before it was wired. What each one asks for is listed under it.</p></header>' +
+      '<div class="sx-grid" style="grid-template-columns:1fr">' + rows + '</div>';
+    hydrateBadges(el);
+    return el;
+  }
+
+  function buildTrackStatus() {
+    var el = document.createElement('div');
+    el.className = 'sx sx-aurora sx-rise';
+    var rows = DATA.applytrack.track.map(function (s) { return applyRow(s, 'Track'); }).join('');
+    el.innerHTML =
+      '<header class="sx-head"><p class="sx-kicker">Apply &amp; Track</p>' +
+        '<h3>Track status \u2014 the official checker for your money</h3>' +
+        '<p>Pick what you are waiting on: DBT credits (PFMS), a PM-KISAN instalment, a scholarship, housing, a grievance. Each checker lists exactly what to have ready.</p></header>' +
+      '<div class="sx-grid" style="grid-template-columns:1fr">' + rows + '</div>';
+    hydrateBadges(el);
+    return el;
+  }
+
   function buildCsc() {
     var el = document.createElement('div');
     el.className = 'sx sx-aurora sx-rise';
@@ -1541,6 +1583,8 @@
     'subsidy-loans': buildSubsidyLoans,
     'new-launches': buildNewLaunches,
     'document-checklist': buildChecklist,
+    'apply-online': buildApplyOnline,
+    'track-status': buildTrackStatus,
     'status-dbt': buildDbt,
     'official-portals': buildPortals,
     'csc-offline': buildCsc,
@@ -1590,9 +1634,10 @@
     Promise.all([
       fetch(DATA_BASE + 'central-schemes.v1.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }),
       fetch(DATA_BASE + 'state-schemes.v1.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }),
-      fetch(DATA_BASE + 'official-portals.v1.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      fetch(DATA_BASE + 'official-portals.v1.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }),
+      fetch(DATA_BASE + 'apply-track.v1.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     ]).then(function (res) {
-      DATA.central = res[0]; DATA.state = res[1]; DATA.portals = res[2];
+      DATA.central = res[0]; DATA.state = res[1]; DATA.portals = res[2]; DATA.applytrack = res[3];
       loaded = true;
       mountChrome();
       currentKey = null;

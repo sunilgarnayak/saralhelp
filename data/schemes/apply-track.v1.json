@@ -1,0 +1,184 @@
+{
+  "dataset": "apply-track",
+  "generated": "2026-12-22",
+  "source": "Every URL below was opened and verified live on 2026-12-22 (HTTP 200 in a real Chrome, final URL + page title recorded). Descriptions quote the official page titles or visible content; requirement chips list only inputs the service definitionally requires. PM-KISAN and PFMS block datacenter traffic (bot-wall) but are reachable from ordinary browsers and are carried over from the owner-verified official-portals dataset.",
+  "version": 1,
+  "apply": [
+    {
+      "id": "eshram-reg",
+      "name": "e-Shram Card — register as an unorganised worker",
+      "url": "https://register.eshram.gov.in/#/user-registration",
+      "domain": "register.eshram.gov.in",
+      "desc": "Self-registration for the national unorganised-worker card (UAN). Verified live: registration form loads directly.",
+      "chips": ["Aadhaar number", "Aadhaar-linked mobile", "Bank account"]
+    },
+    {
+      "id": "udyam",
+      "name": "Udyam Registration — MSME certificate",
+      "url": "https://udyamregistration.gov.in/",
+      "domain": "udyamregistration.gov.in",
+      "desc": "Official portal. The government's own headline on the page: \u201cZero cost, No Fee and Free Registration\u201d \u2014 never pay an agent.",
+      "chips": ["Aadhaar number", "No fee (official)"]
+    },
+    {
+      "id": "nsp-apply",
+      "name": "National Scholarship — apply (fresh & renewal)",
+      "url": "https://scholarships.gov.in/ApplicationForm/",
+      "domain": "scholarships.gov.in",
+      "desc": "Verified live: the Apply For Scholarship link opens the NSP application login \u2014 one login covers central and state scholarships.",
+      "chips": ["NSP login", "Institute-verified course"]
+    },
+    {
+      "id": "pmuy",
+      "name": "PMUY / Ujjwala 2.0 — new LPG connection",
+      "url": "https://pmuy.gov.in/ujjwala2.html",
+      "domain": "pmuy.gov.in",
+      "desc": "Verified live: the official Ujjwala 2.0 application page, with per-company apply links (IndianOil, HP, Bharatgas) hosted on the PMUY site itself.",
+      "chips": ["Woman applicant", "Choose your LPG company"]
+    },
+    {
+      "id": "suryaghar",
+      "name": "PM Surya Ghar — rooftop solar application",
+      "url": "https://pmsuryaghar.gov.in/",
+      "domain": "pmsuryaghar.gov.in",
+      "desc": "National Portal for Rooftop Solar (official title): register, apply for the subsidy and track your installation.",
+      "chips": ["Electricity consumer", "Roof ownership"]
+    },
+    {
+      "id": "pmay-apply",
+      "name": "PMAY-Urban 2.0 — housing application",
+      "url": "https://pmay-urban.gov.in/",
+      "domain": "pmay-urban.gov.in",
+      "desc": "Official PMAY-Urban 2.0 portal for beneficiary assessment and application under the urban housing mission.",
+      "chips": ["Urban household", "No pucca house"]
+    },
+    {
+      "id": "jansamarth",
+      "name": "JanSamarth — match yourself to a subsidised loan",
+      "url": "https://www.jansamarth.in/",
+      "domain": "jansamarth.in",
+      "desc": "National portal for government-sponsored schemes (official title): answer a few questions and it lists the credit schemes you qualify for \u2014 Mudra, KCC, PMEGP, housing, education.",
+      "chips": ["Basic profile questions", "Loan purpose"]
+    },
+    {
+      "id": "pmjay-card",
+      "name": "Ayushman (PM-JAY) — beneficiary card",
+      "url": "https://beneficiary.nha.gov.in/",
+      "domain": "beneficiary.nha.gov.in",
+      "desc": "PMJAY Beneficiary Portal (official title): check eligibility and download your Ayushman card. Helpline 14555.",
+      "chips": ["Aadhaar / ID check", "Eligibility as per SECC"],
+      "helpline": "14555"
+    },
+    {
+      "id": "digilocker",
+      "name": "DigiLocker — your documents, government-issued",
+      "url": "https://www.digilocker.gov.in/",
+      "domain": "digilocker.gov.in",
+      "desc": "Store Aadhaar, marksheets, certificates and driving documents in the government's own wallet \u2014 accepted by every portal on this page.",
+      "chips": ["Aadhaar-linked mobile"]
+    },
+    {
+      "id": "umang",
+      "name": "UMANG — one app, many government services",
+      "url": "https://web.umang.gov.in/landing/",
+      "domain": "web.umang.gov.in",
+      "desc": "Official title: \u201cOne App, Many Government Services\u201d \u2014 apply and track EPFO, pension, gas booking and hundreds of scheme services in 13 languages.",
+      "chips": ["Mobile app / web", "13 languages"]
+    },
+    {
+      "id": "subhadra-apply",
+      "name": "SUBHADRA (Odisha) — women's scheme application",
+      "url": "https://subhadra.odisha.gov.in/",
+      "domain": "subhadra.odisha.gov.in",
+      "desc": "Official Subhadra Yojana portal for applications, e-KYC and status for eligible Odisha women.",
+      "chips": ["Odisha resident", "Women 21+"],
+      "state": "Odisha"
+    },
+    {
+      "id": "krushak-apply",
+      "name": "Krushak Odisha — farmer registration",
+      "url": "https://krushak.odisha.gov.in/",
+      "domain": "krushak.odisha.gov.in",
+      "desc": "Official Krushak Odisha Portal: farmer registration that feeds Odisha's agriculture schemes and DBT.",
+      "chips": ["Odisha farmer", "Land / tenancy details"],
+      "state": "Odisha"
+    },
+    {
+      "id": "cpgrams-lodge",
+      "name": "CPGRAMS — lodge a public grievance",
+      "url": "https://pgportal.gov.in/Home/LodgeGrievance",
+      "domain": "pgportal.gov.in",
+      "desc": "Verified live: the official Lodge Public Grievance form. Requires a quick account login first (the page itself says so).",
+      "chips": ["Account login", "Describe the issue"]
+    }
+  ],
+  "track": [
+    {
+      "id": "pfms-track",
+      "name": "PFMS — track every DBT credit in your bank",
+      "url": "https://pfms.nic.in",
+      "domain": "pfms.nic.in",
+      "desc": "Public Financial Management System: search your name / bank account to see every government benefit that has landed.",
+      "chips": ["Bank account number", "Name as in bank"]
+    },
+    {
+      "id": "pmkisan-track",
+      "name": "PM-KISAN — instalment & beneficiary status",
+      "url": "https://pmkisan.gov.in/",
+      "domain": "pmkisan.gov.in",
+      "desc": "Official PM-KISAN portal: beneficiary and instalment status under the Farmers' corner. Helpline 155261.",
+      "chips": ["Registration / Aadhaar details"],
+      "helpline": "155261"
+    },
+    {
+      "id": "nsp-track",
+      "name": "Scholarship (NSP) — application status",
+      "url": "https://scholarships.gov.in/",
+      "domain": "scholarships.gov.in",
+      "desc": "Log in to NSP with the ID you applied under to follow your scholarship from institute verification to disbursal.",
+      "chips": ["NSP login"]
+    },
+    {
+      "id": "pmay-track",
+      "name": "PMAY-Urban — application / beneficiary status",
+      "url": "https://pmay-urban.gov.in/",
+      "domain": "pmay-urban.gov.in",
+      "desc": "Check where your PMAY-U 2.0 assessment or assistance stands on the official portal.",
+      "chips": ["Mobile / application details"]
+    },
+    {
+      "id": "subhadra-track",
+      "name": "SUBHADRA (Odisha) — status & e-KYC",
+      "url": "https://subhadra.odisha.gov.in/",
+      "domain": "subhadra.odisha.gov.in",
+      "desc": "Track your Subhadra application, e-KYC and instalment status on the official portal.",
+      "chips": ["Aadhaar-linked mobile"],
+      "state": "Odisha"
+    },
+    {
+      "id": "krushak-track",
+      "name": "Krushak Odisha — registration status",
+      "url": "https://krushak.odisha.gov.in/",
+      "domain": "krushak.odisha.gov.in",
+      "desc": "Check your Krushak registration and linked Odisha agriculture benefits.",
+      "chips": ["Registered mobile"],
+      "state": "Odisha"
+    },
+    {
+      "id": "dbtbharat-track",
+      "name": "DBT Bharat — how Direct Benefit Transfer works",
+      "url": "https://dbtbharat.gov.in/",
+      "domain": "dbtbharat.gov.in",
+      "desc": "The government's DBT mission site: what DBT covers, scheme-wise DBT status and mission tracking.",
+      "chips": ["Scheme name"]
+    },
+    {
+      "id": "cpgrams-status",
+      "name": "CPGRAMS — grievance status",
+      "url": "https://pgportal.gov.in/Status",
+      "domain": "pgportal.gov.in",
+      "desc": "Verified live: the official View Status page \u2014 follow any grievance you have lodged, by registration number.",
+      "chips": ["Grievance registration number"]
+    }
+  ]
+}
