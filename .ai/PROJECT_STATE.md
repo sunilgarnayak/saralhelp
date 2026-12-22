@@ -471,3 +471,15 @@ Credit Cards now uses real product artwork for 49 real cards across 25 issuers (
 - QA: qa-dpr-v4.mjs 47/47 ALL PASS, 1440/768/375/320, light+dark, 0 console/page errors, tax.v11 regression clean.
 - Facts verified via websearch: 50L/20L ceilings, 15/25 (+10 special) subsidy, own 10/5%, 3-yr TDR (interest on net loan), EDP 10/5 days, VIII-pass >10L mfg / >5L svc, land not admissible, dep rates 15/10/10, Nayak 25% = 5% margin + 20% CC.
 - Next: next dash-dpr version = v7. Mudra/MSME subs unchanged (old 1-card generator). Next spec awaiting EXECUTE.
+
+## 2026-12-22 - One-stop Apply & Track wave (studio v15 + apply-track.v1.json) - DONE
+- Owner brief: make /schemes/ the one-stop for all govt schemes; integrate every Apply & Track site so users rarely leave. Reality check: no .gov.in portal allows iframing (verified 15 hosts) and auth lives on official domains -> delivered as task-first deep links into the exact official application/status pages + what-you-need chips.
+- New: data/schemes/apply-track.v1.json (13 apply + 8 track entries, every URL verified live 2026-12-22; PM-KISAN/PFMS bot-walled -> homepages from owner-verified dataset). wp/schemes-studio.js v15: buildApplyOnline + buildTrackStatus, DATA.applytrack 4-fetch loader. wp/schemes-menu.html + page-18: 6 apply-track subtabs (apply-online default). No menu.js/CSS changes.
+- Deployed + purged (LS litespeed-purge all + CF) + verified live (13/8 rows, hash deep-link, dark, 375 overflow 0). Commit 7592af8.
+- Known limits: udyam deep registration path is dead upstream (homepage shipped); chip requirements are definitionally-true generics, not scraped form specs; dead links will age - re-verify dataset quarterly.
+
+## 2026-12-22 - Project Reports #2 Mudra DPR shipped (commit 1208b93)
+- dash-dpr.js v6->v7 live (page-17 refs = dash-dpr.v7.js). mudra-dpr sub is now a 7-tool PMMY workbench: Presets (25 micro-business, category pills + search), Builder (tier pills w/ cap enforcement, machinery table, term-loan vs CC split, MoF w/ balance check), Daily cash-flow (break-even + waterfall + focus-preserving live updates), Projections (DSCR gauge + 5-yr table), Card-vs-Term optimiser, Banks (10 indicative rate rows + eligibility/CGFMU checker), Docs (6-page jsPDF DPR + 1-page summary + persisted checklist).
+- QA: qa-mudra.mjs 49/49 ALL PASS, 1440/768/375/320 light+dark, 0 console/page errors, pmegp-dpr + tax.v11 regressions clean.
+- Facts verified: 50k/5L/10L/20L caps, Tarun Plus = repaid prior Tarun, CGFMU to 31.03.2031, Shishu nil fee. Unverified corpus/100%-financing claims removed. Bank rates indicative only (2 compiled 2026 tables).
+- Next: next dash-dpr version = v8. MSME-others + templates-checklists subs still old 1-card generator. Next spec awaiting EXECUTE.
