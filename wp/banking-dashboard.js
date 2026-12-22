@@ -1,5 +1,5 @@
-/* Banking dashboards boot: data loader, RBI ticker, route handler for #banking/*, lazy view mount.
-   Source: wp/banking-dashboard.js. R2: media/site/banking-dashboard.vN.js.
+/* Finance dashboards boot: data loader, RBI ticker, route handler for all 5 studios, lazy view mount.
+   Source: wp/banking-dashboard.js. R2: media/site/finance-dashboard.vN.js.
    Mounts only inside [data-banking-dash] below the finance sub-pills; never touches the masthead or menu. */
 (function (root) {
   'use strict';
@@ -8,25 +8,34 @@
   if (!host) return;
   var C = root.SHCore;
   var DATA_BANKS = 'https://saralhelp.com/media/site/data/banks-master.v1.json';
-  var DATA_CARDS = 'https://saralhelp.com/media/site/data/credit-cards.v1.json';
-  var VIEWS = {
+  var DATA_CARDS = 'https://saralhelp.com/media/site/data/credit-cards.v2.json';
+  var SUBS = {
+    'banking': ['loans-emi', 'fd-rd-rates', 'credit-cards', 'bank-directory'],
+    'markets': ['live-indices', 'stock-fundamentals', 'gold-silver', 'ipos-etfs'],
+    'mutual-funds': ['fund-compare', 'sip-xirr', 'top-categories', 'amc-directory'],
+    'tax': ['income-tax', 'form-16-helper', 'gst-tools', 'salary-gains'],
+    'project-reports': ['pmegp-dpr', 'mudra-dpr', 'msme-others', 'templates-checklists'],
+  };
+  var STUDIO_MODS = { 'markets': 'markets', 'mutual-funds': 'mf', 'tax': 'tax', 'project-reports': 'dpr' };
+  var BANK_VIEWS = {
     'loans-emi': { key: 'loans', mod: 'loans' },
     'fd-rd-rates': { key: 'fd', mod: 'fd' },
     'credit-cards': { key: 'cards', mod: 'cards' },
     'bank-directory': { key: 'directory', mod: 'directory' },
   };
-  var ALIAS = { loans: 'loans-emi', 'fd-rd': 'fd-rd-rates' };
-  var state = { loading: null, data: null, err: null, ticker: false, mounted: {}, shown: null };
+  var ALIAS = { banking: { loans: 'loans-emi', 'fd-rd': 'fd-rd-rates' } };
+  var state = { loading: null, data: null, ticker: false, mounted: {}, shownKey: null, mods: {} };
 
-  function currentBankingSub() {
+  function parseRoute() {
     var raw = (location.hash || '').replace(/^#/, '');
     try { raw = decodeURIComponent(raw); } catch (e) {}
     var p = raw.split('/').filter(Boolean);
-    if (!p.length) return 'loans-emi';            // default finance view = Banking · Loans & EMI (matches the menu default)
-    if (p[0] !== 'banking') return null;
-    var sub = ALIAS[p[1]] || p[1] || 'loans-emi';
-    if (!VIEWS[sub]) return null;
-    return sub;
+    var studio = p[0] || 'banking';
+    if (!SUBS[studio]) return null;
+    var sub = p[1] || SUBS[studio][0];
+    if (ALIAS[studio] && ALIAS[studio][sub]) sub = ALIAS[studio][sub];
+    if (SUBS[studio].indexOf(sub) < 0) sub = SUBS[studio][0];
+    return { studio: studio, sub: sub };
   }
 
   function fmtDate(iso) {
@@ -60,7 +69,6 @@
     doc.getElementById('abTicker').innerHTML = tickerHtml(state.data.meta || {});
     state.ticker = true;
   }
-
   function load() {
     if (state.data) return Promise.resolve(state.data);
     if (state.loading) return state.loading;
@@ -72,25 +80,37 @@
     }).catch(function (e) { state.loading = null; throw e; });
     return state.loading;
   }
-
   function showError() {
     host.hidden = false;
-    host.innerHTML = '<div class="ab-alert ab-alert-rose" role="alert"><div><strong>Banking data could not be loaded.</strong> Check your connection and try again.<br><button class="ab-btn ab-btn-sm" type="button" id="abRetry" style="margin-top:8px">Retry</button></div></div>';
+    host.innerHTML = '<div class="ab-alert ab-alert-rose" role="alert"><div><strong>Finance data could not be loaded.</strong> Check your connection and try again.<br><button class="ab-btn ab-btn-sm" type="button" id="abRetry" style="margin-top:8px">Retry</button></div></div>';
     var b = doc.getElementById('abRetry'); if (b) b.addEventListener('click', function () { state.loading = null; route(); });
   }
-
   function showSkeleton() {
     host.hidden = false;
     host.innerHTML = '<div class="ab-card" aria-busy="true"><div class="ab-skel" style="height:16px;width:34%"></div><div class="ab-skel" style="height:44px;margin-top:16px"></div><div class="ab-grid-4" style="margin-top:16px"><div class="ab-skel" style="height:96px"></div><div class="ab-skel" style="height:96px"></div><div class="ab-skel" style="height:96px"></div><div class="ab-skel" style="height:96px"></div></div><div class="ab-skel" style="height:180px;margin-top:16px"></div></div>';
   }
+  function ensureView(key, label) {
+    var view = doc.getElementById('abView-' + key);
+    if (!view) {
+      view = doc.createElement('section');
+      view.className = 'ab-view ab-reveal';
+      view.id = 'abView-' + key;
+      view.setAttribute('aria-label', label);
+      doc.getElementById('abViews').appendChild(view);
+    }
+    Array.prototype.forEach.call(doc.getElementById('abViews').children, function (v) { v.hidden = v !== view; });
+    return view;
+  }
+  function scrollToDash() {
+    var hdr = doc.querySelector('.sh-lg'), menu = doc.querySelector('.fm');
+    var off = (hdr ? hdr.getBoundingClientRect().height : 0) + (menu ? menu.getBoundingClientRect().height : 0) + 14;
+    var y = host.getBoundingClientRect().top + root.pageYOffset - off;
+    root.scrollTo({ top: Math.max(0, y), behavior: C.reduce.matches ? 'auto' : 'smooth' });
+  }
 
   function route() {
-    var sub = currentBankingSub();
-    if (!sub) {
-      if (state.shown) { state.shown = null; host.hidden = true; host.innerHTML = ''; if (state.ticker) state.ticker = false; }
-      host.hidden = true;
-      return;
-    }
+    var r = parseRoute();
+    if (!r) { host.hidden = true; host.innerHTML = ''; state.ticker = false; state.shownKey = null; return; }
     if (!state.data) {
       showSkeleton();
       load().then(function () { host.hidden = true; host.innerHTML = ''; route(); }).catch(showError);
@@ -98,45 +118,42 @@
     }
     host.hidden = false;
     if (!state.ticker) buildShell();
-    if (state.shown === sub) return;
-    var prevShown = state.shown;
-    state.shown = sub;
-    var viewDef = VIEWS[sub];
-    var view = doc.getElementById('abView-' + viewDef.key);
-    var viewsHost = doc.getElementById('abViews');
-    if (!view) {
-      view = doc.createElement('section');
-      view.className = 'ab-view ab-reveal';
-      view.id = 'abView-' + viewDef.key;
-      view.setAttribute('aria-label', sub.replace(/-/g, ' '));
-      viewsHost.appendChild(view);
-    }
-    Array.prototype.forEach.call(viewsHost.children, function (v) { v.hidden = v !== view; });
-    var mod = root.SHDashboards && root.SHDashboards[viewDef.mod];
-    if (!mod || !mod.mount) { view.innerHTML = '<div class="ab-empty">Dashboard module failed to load.</div>'; return; }
-    if (!state.mounted[viewDef.key]) {
-      state.mounted[viewDef.key] = true;
-      try {
-        mod.mount(view, { banks: state.data.banks, meta: state.data.meta, cards: state.data.cards, core: C });
-      } catch (e) {
-        view.innerHTML = '<div class="ab-alert ab-alert-rose" role="alert"><span>This dashboard could not start: ' + C.esc(e.message || e) + '</span></div>';
-        state.mounted[viewDef.key] = false;
+    var tick = doc.getElementById('abTicker'); if (tick) tick.hidden = r.studio !== 'banking';
+    var key = r.studio + '/' + r.sub;
+    var prevKey = state.shownKey;
+    if (prevKey === key) return;
+    state.shownKey = key;
+    var view, modName, mod;
+    if (r.studio === 'banking') {
+      var def = BANK_VIEWS[r.sub];
+      view = ensureView(def.key, r.sub.replace(/-/g, ' '));
+      modName = def.mod;
+      var bankKey = 'banking/' + def.key;
+      if (!state.mounted[bankKey]) {
+        mod = root.SHDashboards && root.SHDashboards[modName];
+        if (!mod || !mod.mount) { view.innerHTML = '<div class="ab-empty">Dashboard module failed to load.</div>'; return; }
+        state.mounted[bankKey] = true;
+        try { mod.mount(view, { banks: state.data.banks, meta: state.data.meta, cards: state.data.cards, core: C }); } catch (e) { view.innerHTML = '<div class="ab-alert ab-alert-rose" role="alert"><span>This dashboard could not start: ' + C.esc(e.message || e) + '</span></div>'; state.mounted[bankKey] = false; }
       }
+    } else {
+      view = ensureView(r.studio, r.studio.replace(/-/g, ' ') + ' dashboards');
+      modName = STUDIO_MODS[r.studio];
+      mod = state.mods[r.studio];
+      if (!mod) {
+        var base = root.SHDashboards && root.SHDashboards[modName];
+        if (!base || !base.mount) { view.innerHTML = '<div class="ab-empty">Dashboard module failed to load.</div>'; return; }
+        state.mods[r.studio] = base;
+        mod = base;
+        try { mod.mount(view, { banks: state.data.banks, meta: state.data.meta, cards: state.data.cards, core: C }); } catch (e) { view.innerHTML = '<div class="ab-alert ab-alert-rose" role="alert"><span>This dashboard could not start: ' + C.esc(e.message || e) + '</span></div>'; state.mods[r.studio] = null; return; }
+      }
+      if (mod.show) { try { mod.show(r.sub); } catch (e) { C.toast('Could not open this view'); } }
     }
-    // Re-show reveal animation when switching views
     view.classList.remove('ab-reveal'); void view.offsetWidth; view.classList.add('ab-reveal');
     if (C && C.initCarousels) C.initCarousels(view);
     if (C && C.wireCloseButtons) C.wireCloseButtons(host);
-    // Switching sub-pill: bring the user to the top of the dashboard, clear of the sticky header + menu.
-    if (prevShown && prevShown !== sub) {
-      var hdr = doc.querySelector('.sh-lg'), menu = doc.querySelector('.fm');
-      var off = (hdr ? hdr.getBoundingClientRect().height : 0) + (menu ? menu.getBoundingClientRect().height : 0) + 14;
-      var y = host.getBoundingClientRect().top + root.pageYOffset - off;
-      root.scrollTo({ top: Math.max(0, y), behavior: C.reduce.matches ? 'auto' : 'smooth' });
-    }
+    if (prevKey && prevKey !== key) scrollToDash();
   }
 
-  // Close any open drawer/modal when the banking view changes or is left.
   doc.addEventListener('sh-finance-route', function () { if (C) C.closeOverlay(); setTimeout(route, 0); });
   root.addEventListener('hashchange', function () { if (C) C.closeOverlay(); route(); });
   root.addEventListener('popstate', function () { if (C) C.closeOverlay(); route(); });

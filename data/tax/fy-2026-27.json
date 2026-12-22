@@ -1,0 +1,49 @@
+{
+  "meta": {
+    "financial_year": "2026-27",
+    "assessment_year": "2027-28",
+    "status": "indicative — verify against the Finance Act and the Income Tax Department before filing",
+    "as_of": "2026-12-22",
+    "sources": [
+      "Income Tax Department (incometax.gov.in) — slab rates, rebate u/s 87A, standard deduction",
+      "Finance Act 2025 new-regime slabs (unchanged for FY 2026-27 as notified)"
+    ]
+  },
+  "new_regime": {
+    "slabs": [
+      { "up_to": 400000, "rate_pct": 0 },
+      { "up_to": 800000, "rate_pct": 5 },
+      { "up_to": 1200000, "rate_pct": 10 },
+      { "up_to": 1600000, "rate_pct": 15 },
+      { "up_to": 2000000, "rate_pct": 20 },
+      { "up_to": 2400000, "rate_pct": 25 },
+      { "up_to": null, "rate_pct": 30 }
+    ],
+    "standard_deduction": 75000,
+    "rebate_87a": { "max_taxable_income": 1200000, "max_rebate": 60000, "marginal_relief": true },
+    "cess_pct": 4,
+    "allowed_deductions": ["standard_deduction", "employer_nps_80ccd2"]
+  },
+  "old_regime": {
+    "slabs": [
+      { "up_to": 250000, "rate_pct": 0 },
+      { "up_to": 500000, "rate_pct": 5 },
+      { "up_to": 1000000, "rate_pct": 20 },
+      { "up_to": null, "rate_pct": 30 }
+    ],
+    "standard_deduction": 50000,
+    "rebate_87a": { "max_taxable_income": 500000, "max_rebate": 12500, "marginal_relief": false },
+    "cess_pct": 4,
+    "deduction_caps": { "80C": 150000, "80D": 25000, "80CCD1B": 50000, "home_loan_interest": 200000 }
+  },
+  "capital_gains_equity": {
+    "stcg_pct": 20,
+    "ltcg_pct": 12.5,
+    "ltcg_exemption": 125000,
+    "note": "Listed equity shares / equity mutual funds with STT paid; rates under the Income-tax Act as amended in 2024. Verify current law."
+  },
+  "gst": {
+    "slabs_pct": [0, 5, 12, 18, 28],
+    "note": "Common GST rate slabs; the applicable rate and HSN/SAC classification depend on the current CBIC schedule. Verify on cbic-gst.gov.in."
+  }
+}

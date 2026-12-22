@@ -318,10 +318,14 @@ html[data-theme="dark"] .ab-range::-webkit-slider-thumb { background: #0F172A; }
 }
 .ab-cc.is-metal { background: linear-gradient(135deg, #0b0d12 0%, #1c1f26 48%, #3a3f4a 100%); }
 .ab-cc::before { /* diagonal holographic sheen */
-  content: ""; position: absolute; inset: -30%; pointer-events: none; opacity: 0;
+  content: ""; position: absolute; inset: -30%; pointer-events: none; opacity: 0; z-index: 3;
   background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .26) 43%, rgba(79, 70, 229, .28) 50%, rgba(13, 148, 136, .22) 56%, transparent 70%);
   transform: translateX(-35%); transition: opacity .25s ease, transform .5s var(--ab-ease);
 }
+/* Real card artwork (when the dataset supplies image_url) sits over the CSS fallback face */
+.ab-cc-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; z-index: 2; display: block; background: #0b1220; }
+.ab-cc.has-img { padding: 0; background: #0b1220; }
+.ab-cc.has-img.list-card { aspect-ratio: 1.586 / 1; min-height: 0; }
 .ab-cc:hover::before, .ab-cc:focus-visible::before, .ab-cc.is-tilting::before { opacity: 1; transform: translateX(28%); }
 .ab-cc-top, .ab-cc-bottom { position: relative; z-index: 1; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .ab-cc-bank { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; letter-spacing: .01em; }

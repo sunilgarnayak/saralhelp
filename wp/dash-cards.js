@@ -13,7 +13,7 @@
     var banks = ctx.banks, cards = ctx.cards, esc = C.esc, inr = C.inr;
     var byId = {}; cards.forEach(function (c) { byId[c.id] = c; });
     var bankById = {}; banks.forEach(function (b) { bankById[b.id] = b; });
-    var st = { spends: { online: 15000, dining: 6000, travel: 5000, fuel: 4000, upi: 5000 }, filter: 'all', bank: 'all', fee: 'all', compare: [] };
+    var st = { spends: { online: 15000, dining: 6000, travel: 5000, fuel: 4000, upi: 5000 }, filter: 'all', bank: 'all', fee: 'all', search: '', compare: [] };
 
     function cardLogo(card, size) {
       var b = bankById[card.issuer_id] || { name: card.issuer, domain: '', brand_color: '#1E3A8A' };
@@ -22,12 +22,14 @@
     function ccArt(card, extraClass) {
       var b = bankById[card.issuer_id] || {};
       var style = '--cc-base:' + (card.card_style && card.card_style.base || '#0f172a') + ';--cc-accent:' + (card.card_style && card.card_style.accent || '#4f46e5');
-      return '<div class="ab-cc-scene" data-tilt><div class="ab-cc ' + (card.card_style && card.card_style.metal ? 'is-metal ' : '') + (extraClass || '') + '" style="' + style + '">' +
-        '<div class="ab-cc-top"><div class="ab-cc-bank">' + cardLogo(card, 20) + '<span>' + esc(card.issuer) + '</span></div><span class="ab-cc-network">' + esc(card.network) + '</span></div>' +
+      var hasImg = !!card.image_url;
+      var img = hasImg ? '<img class="ab-cc-img" src="' + esc(card.image_url) + '" alt="' + esc(card.name) + ' credit card" loading="lazy" decoding="async" onerror="this.parentNode.classList.remove(\'has-img\');this.remove()">' : '';
+      return '<div class="ab-cc-scene" data-tilt><div class="ab-cc ' + (card.card_style && card.card_style.metal ? 'is-metal ' : '') + (hasImg ? 'has-img ' : '') + (extraClass || '') + '" style="' + style + '">' +
+        (hasImg ? '' : '<div class="ab-cc-top"><div class="ab-cc-bank">' + cardLogo(card, 20) + '<span>' + esc(card.issuer) + '</span></div><span class="ab-cc-network">' + esc(card.network) + '</span></div>' +
         '<div class="ab-cc-chip" aria-hidden="true"></div>' +
         '<div class="ab-cc-num" aria-hidden="true">•••• •••• •••• 4721</div>' +
         '<div class="ab-cc-bottom"><div><div class="ab-cc-holder">' + esc(card.network) + ' · Credit</div><div class="ab-cc-name">' + esc(card.name) + '</div></div><span class="ab-cc-network" style="font-size:9.5px;opacity:.72">' + esc(card.issuer) + '</span></div>' +
-        '</div></div>';
+        '') + img + '</div></div>';
     }
     function lounge(v) { return v === 'unlimited' ? 'Unlimited' : (v ? String(v) + ' / yr' : '—'); }
     function feeLabel(card) { return card.lifetime_free ? 'Lifetime free' : inr(card.annual_fee_inr) + ' / yr'; }
@@ -52,11 +54,11 @@
         '</div></div></section>' +
 
       '<section class="ab-section" aria-labelledby="ccGridTitle"><div class="ab-between"><div><h3 class="ab-card-title" id="ccGridTitle">All cards</h3><span class="ab-card-note" id="ccGridCount"></span></div></div>' +
-        '<div class="ab-explorer-controls"><div class="ab-pills" id="ccFilterPills"></div><select class="ab-select" id="ccBankSel" aria-label="Filter by bank" style="max-width:190px"></select><select class="ab-select" id="ccFeeSel" aria-label="Filter by fee tier" style="max-width:190px"><option value="all">All fee tiers</option><option value="ltf">Lifetime free</option><option value="lt1000">Under ₹1,000</option><option value="1000-5000">₹1,000 – ₹5,000</option><option value="gt5000">Above ₹5,000</option></select></div>' +
+        '<div class="ab-explorer-controls"><input class="ab-input" id="ccSearch" type="search" placeholder="Search cards, banks, networks, tags…" aria-label="Search credit cards" style="flex:1 1 240px;max-width:340px"><div class="ab-pills" id="ccFilterPills"></div><select class="ab-select" id="ccBankSel" aria-label="Filter by bank" style="max-width:190px"></select><select class="ab-select" id="ccFeeSel" aria-label="Filter by fee tier" style="max-width:190px"><option value="all">All fee tiers</option><option value="ltf">Lifetime free</option><option value="lt1000">Under ₹1,000</option><option value="1000-5000">₹1,000 – ₹5,000</option><option value="gt5000">Above ₹5,000</option></select></div>' +
         '<div class="ab-card-grid" id="ccGrid"></div>' +
         '<div class="ab-comparebar"><span id="ccCompareText">Compare cards (0/3)</span><div class="ab-row"><button class="ab-btn ab-btn-sm" type="button" id="ccCompareClear">Clear</button><button class="ab-btn ab-btn-sm ab-btn-primary" type="button" id="ccCompareOpen">Compare side by side</button></div></div>' +
       '</section>' +
-      '<p class="ab-disclaimer">Card fees, reward rates, lounge visits and forex markups are published-headline data as of December 2026 and can change; the issuer’s most recent terms and conditions prevail. Reward values use effective percentage estimates and ignore monthly caps, exclusions and milestone vouchers.</p>';
+      '<p class="ab-disclaimer">Card fees, reward rates, lounge visits and forex markups are published-headline data as of December 2026 and can change; the issuer’s most recent terms and conditions prevail. Reward values use effective percentage estimates and ignore monthly caps, exclusions and milestone vouchers. Card artwork is representative product imagery from public listings; logos and trademarks belong to their respective issuers. PSB and regional bank co-brand cards are issued on SBI Card’s network where noted; NBFCs do not issue standalone credit cards in India.</p>';
 
     var $ = function (s) { return el.querySelector(s); };
     var $$ = function (s) { return Array.prototype.slice.call(el.querySelectorAll(s)); };
@@ -109,7 +111,7 @@
     }
 
     function renderFills() {
-      var tags = [['all', 'All'], ['lifetime-free', 'Lifetime Free'], ['cashback', 'Cashback'], ['travel-lounges', 'Travel & Lounges'], ['upi-rupay', 'UPI / RuPay'], ['fuel', 'Fuel'], ['ultra-premium', 'Ultra-Premium']];
+      var tags = [['all', 'All'], ['lifetime-free', 'Lifetime Free'], ['cashback', 'Cashback'], ['travel-lounges', 'Travel & Lounges'], ['upi-rupay', 'UPI / RuPay'], ['fuel', 'Fuel'], ['ultra-premium', 'Ultra-Premium'], ['nbfc', 'NBFC co-brand']];
       $('#ccFilterPills').innerHTML = tags.map(function (t) { return '<button class="ab-pill" type="button" data-tag="' + t[0] + '" aria-pressed="' + (st.filter === t[0]) + '">' + t[1] + '</button>'; }).join('');
     }
     function renderSelects() {
@@ -120,6 +122,10 @@
     function passes(card) {
       if (st.bank !== 'all' && card.issuer !== st.bank) return false;
       if (st.filter !== 'all' && (card.category_tags || []).indexOf(st.filter) < 0) return false;
+      if (st.search) {
+        var hay = (card.name + ' ' + card.issuer + ' ' + card.network + ' ' + (card.category_tags || []).join(' ') + ' ' + card.reward_currency).toLowerCase();
+        if (hay.indexOf(st.search.toLowerCase()) < 0) return false;
+      }
       if (st.fee === 'ltf') return !!card.lifetime_free;
       if (st.fee === 'lt1000') return !card.lifetime_free && card.annual_fee_inr < 1000;
       if (st.fee === '1000-5000') return card.annual_fee_inr >= 1000 && card.annual_fee_inr <= 5000;
@@ -188,8 +194,9 @@
       if (key) {
         st.spends[key] = C.num(e.target.value, 0);
         fillRange(e.target); var out = document.getElementById('ccSpv_' + key); if (out) out.textContent = inr(st.spends[key]) + ' / mo';
-        renderRank(); renderGrid();
+        renderRank(); renderGrid(); return;
       }
+      if (e.target.id === 'ccSearch') { st.search = e.target.value.trim(); renderGrid(); }
     });
     el.addEventListener('change', function (e) {
       if (e.target.id === 'ccBankSel') { st.bank = e.target.value; renderGrid(); return; }

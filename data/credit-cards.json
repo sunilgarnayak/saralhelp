@@ -2,7 +2,7 @@
   "meta": {
     "title": "SaralHelp Indian Credit Cards Master",
     "as_of": "2026-12-22",
-    "count": 30,
+    "count": 49,
     "issuers": {
       "HDFC Bank": 6,
       "ICICI Bank": 5,
@@ -11,10 +11,26 @@
       "Kotak Mahindra Bank": 3,
       "IDFC FIRST Bank": 3,
       "IndusInd Bank": 2,
-      "Federal Bank": 1,
-      "YES Bank": 1
+      "Federal Bank": 2,
+      "YES Bank": 1,
+      "Punjab National Bank": 1,
+      "Bank of Baroda": 2,
+      "Canara Bank": 1,
+      "Union Bank of India": 1,
+      "Bank of India": 1,
+      "Indian Bank": 1,
+      "Central Bank of India": 1,
+      "UCO Bank": 1,
+      "Bank of Maharashtra": 1,
+      "Punjab & Sind Bank": 1,
+      "RBL Bank": 1,
+      "South Indian Bank": 1,
+      "Karur Vysya Bank": 1,
+      "City Union Bank": 1,
+      "Karnataka Bank": 1,
+      "Bajaj Finserv": 2
     },
-    "note": "Real Indian credit cards. Fees, lounge counts and reward structures are published headline terms and can change; issuer terms and monthly reward caps prevail. reward_rates_pct are effective percentage estimates used only by the Spend-to-Reward optimizer (rewards minus annual fee), not a promise of returns.",
+    "note": "Real Indian credit cards including PSB co-brand variants (issued with SBI Card where noted) and NBFC co-brand cards. NBFCs do not issue standalone credit cards in India; Bajaj Finserv cards are co-branded with a bank. Fees, lounge counts and reward structures are published headline terms and can change; issuer terms prevail. reward_rates_pct are effective percentage estimates used by the optimizer.",
     "optimizer_formula": "Estimated Annual Net Value = (annual rewards from monthly spends) - (annual fee)"
   },
   "cards": [
@@ -56,7 +72,9 @@
         "accent": "#c9a227",
         "metal": true
       },
-      "data_confidence": "published-headline"
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/hdfc-infinia-metal.webp",
+      "image_source": "https://images.moneycontrol.com/static-mcnews/2021/12/HDFC-Bank-Infinia-Credit-Card-Metal-Edition_v1.jpg"
     },
     {
       "id": "hdfc-diners-black-metal",
@@ -96,7 +114,9 @@
         "accent": "#8e9bb3",
         "metal": true
       },
-      "data_confidence": "published-headline"
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/hdfc-diners-black-metal.webp",
+      "image_source": "https://cardinsider.com/wp-content/uploads/2023/10/Diners-Club-Black-Metal-Edition-Credit-Card-Feature.jpg"
     },
     {
       "id": "hdfc-regalia-gold",
@@ -135,7 +155,9 @@
         "accent": "#c8a45d",
         "metal": false
       },
-      "data_confidence": "published-headline"
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/hdfc-regalia-gold.webp",
+      "image_source": "https://cardinsider.com/wp-content/uploads/2023/03/HDFC-Bank-Launches-the-New-Regalia-Gold-Credit-Card-feature.png"
     },
     {
       "id": "hdfc-millennia",
@@ -174,7 +196,9 @@
         "accent": "#6366f1",
         "metal": false
       },
-      "data_confidence": "published-headline"
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/hdfc-millennia.webp",
+      "image_source": "https://cardinsider.com/wp-content/uploads/2021/07/HDFC-Bank-Millennia-Credit-Card.png"
     },
     {
       "id": "hdfc-tata-neu-infinity",
@@ -213,7 +237,9 @@
         "accent": "#22c55e",
         "metal": false
       },
-      "data_confidence": "published-headline"
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/hdfc-tata-neu-infinity.webp",
+      "image_source": "https://cardinsider.com/wp-content/uploads/2022/08/HDFC-Tata-Neu-Infinity-Credit-Card-Features.png"
     },
     {
       "id": "hdfc-swiggy",
@@ -251,7 +277,9 @@
         "accent": "#fc8019",
         "metal": false
       },
-      "data_confidence": "published-headline"
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/hdfc-swiggy.webp",
+      "image_source": "https://www.cardexpert.in/wp-content/uploads/2025/02/hdfc-swiggy-credit-card-design.jpg"
     },
     {
       "id": "icici-emeralde-private-metal",
@@ -291,7 +319,9 @@
         "accent": "#b48a3c",
         "metal": true
       },
-      "data_confidence": "published-headline"
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/icici-emeralde-private-metal.webp",
+      "image_source": "https://www.paisabazaar.com/wp-content/uploads/2023/10/ICICI-Bank-Emeralde-Private-Metal-Credit-Card.webp"
     },
     {
       "id": "icici-sapphiro",
@@ -330,7 +360,9 @@
         "accent": "#3b82f6",
         "metal": false
       },
-      "data_confidence": "published-headline"
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/icici-sapphiro.webp",
+      "image_source": "https://cardinsider.com/wp-content/uploads/2022/03/Emirates_Skywards_ICICI_Bank_Sapphiro_Credit_Card.jpg"
     },
     {
       "id": "icici-amazon-pay",
@@ -369,7 +401,9 @@
         "accent": "#f59e0b",
         "metal": false
       },
-      "data_confidence": "published-headline"
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/icici-amazon-pay.webp",
+      "image_source": "https://media.banksathi.com/products/Amazon-Pay-ICICI-Credit-Card.jpeg"
     },
     {
       "id": "icici-coral",
@@ -408,7 +442,9 @@
         "accent": "#f472b6",
         "metal": false
       },
-      "data_confidence": "published-headline"
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/icici-coral.webp",
+      "image_source": "https://www.cardexpert.in/wp-content/uploads/2021/07/icici-hpcl-coral-credit-card.jpg"
     },
     {
       "id": "icici-rubyx",
@@ -447,7 +483,9 @@
         "accent": "#ef4444",
         "metal": false
       },
-      "data_confidence": "published-headline"
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/icici-rubyx.webp",
+      "image_source": "https://www.paisabazaar.com/wp-content/uploads/2020/04/ICICI-Rubyx-Credit-Card-1.jpg"
     },
     {
       "id": "axis-atlas",
@@ -486,7 +524,9 @@
         "accent": "#0ea5e9",
         "metal": false
       },
-      "data_confidence": "published-headline"
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/axis-atlas.webp",
+      "image_source": "https://www.cardexpert.in/wp-content/uploads/2022/02/axis-bank-atlas-credit-card.jpg"
     },
     {
       "id": "axis-magnus",
@@ -526,7 +566,9 @@
         "accent": "#d4a017",
         "metal": false
       },
-      "data_confidence": "published-headline"
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/axis-magnus.webp",
+      "image_source": "https://www.cardexpert.in/wp-content/uploads/2022/05/axis-bank-magnus-credit-card-unboxing-1024x682.jpg"
     },
     {
       "id": "flipkart-axis",
@@ -564,7 +606,9 @@
         "accent": "#2874f0",
         "metal": false
       },
-      "data_confidence": "published-headline"
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/flipkart-axis.webp",
+      "image_source": "https://www.cardexpert.in/wp-content/uploads/2025/08/axis-bank-flipkart-credit-card.jpg"
     },
     {
       "id": "axis-neo",
@@ -603,7 +647,9 @@
         "accent": "#8b5cf6",
         "metal": false
       },
-      "data_confidence": "published-headline"
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/axis-neo.webp",
+      "image_source": "https://www.cardexpert.in/wp-content/uploads/2024/01/axis-bank-neo-credit-card.jpg"
     },
     {
       "id": "axis-rewards",
@@ -641,7 +687,9 @@
         "accent": "#f59e0b",
         "metal": false
       },
-      "data_confidence": "published-headline"
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/axis-rewards.webp",
+      "image_source": "https://www.paisabazaar.com/wp-content/uploads/2017/10/axis-bank-rewards-credit-card_2.jpg"
     },
     {
       "id": "sbi-card-elite",
@@ -680,7 +728,9 @@
         "accent": "#c8a24a",
         "metal": false
       },
-      "data_confidence": "published-headline"
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/sbi-card-elite.webp",
+      "image_source": "https://www.cardexpert.in/wp-content/uploads/2016/07/sbi-card-elite-design-1024x640.jpg"
     },
     {
       "id": "sbi-card-prime",
@@ -719,7 +769,9 @@
         "accent": "#2563eb",
         "metal": false
       },
-      "data_confidence": "published-headline"
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/sbi-card-prime.webp",
+      "image_source": "https://www.cardexpert.in/wp-content/uploads/2019/07/sbi-card-prime-design-1024x576.jpg"
     },
     {
       "id": "sbi-cashback",
@@ -757,7 +809,9 @@
         "accent": "#22c55e",
         "metal": false
       },
-      "data_confidence": "published-headline"
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/sbi-cashback.webp",
+      "image_source": "https://cardinsider.com/wp-content/uploads/2022/09/SBI-Card-Launches-The-Cashback-SBI-Card-Featured.png"
     },
     {
       "id": "sbi-simplyclick",
@@ -795,7 +849,9 @@
         "accent": "#f97316",
         "metal": false
       },
-      "data_confidence": "published-headline"
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/sbi-simplyclick.webp",
+      "image_source": "https://www.cardexpert.in/wp-content/uploads/2024/02/sbi-simplyclick-credit-card-experience.jpg"
     },
     {
       "id": "kotak-white-reserve",
@@ -835,7 +891,9 @@
         "accent": "#e5e7eb",
         "metal": false
       },
-      "data_confidence": "published-headline"
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/kotak-white-reserve.webp",
+      "image_source": "https://cardinsider.com/wp-content/uploads/2022/05/Kotak-White-Reserve-Credit-Card-Feature.jpg"
     },
     {
       "id": "kotak-white",
@@ -874,7 +932,9 @@
         "accent": "#0f172a",
         "metal": false
       },
-      "data_confidence": "published-headline"
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/kotak-white.webp",
+      "image_source": "https://www.cardexpert.in/wp-content/uploads/2022/07/kotak-white-credit-card.jpg"
     },
     {
       "id": "kotak-league-platinum",
@@ -912,7 +972,9 @@
         "accent": "#eab308",
         "metal": false
       },
-      "data_confidence": "published-headline"
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/kotak-league-platinum.webp",
+      "image_source": "https://www.paisabazaar.com/wp-content/uploads/2025/07/Kotak-League-Platinum-Credit-Card2.png"
     },
     {
       "id": "idfc-first-wealth",
@@ -952,7 +1014,9 @@
         "accent": "#ef4444",
         "metal": false
       },
-      "data_confidence": "published-headline"
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/idfc-first-wealth.webp",
+      "image_source": "https://www.paisabazaar.com/wp-content/uploads/2023/06/IDFC-FIRST-Wealth-Credit-Card3.jpg"
     },
     {
       "id": "idfc-first-select",
@@ -991,7 +1055,9 @@
         "accent": "#64748b",
         "metal": false
       },
-      "data_confidence": "published-headline"
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/idfc-first-select.webp",
+      "image_source": "https://www.cardexpert.in/wp-content/uploads/2022/09/idfc-first-select-credit-card-768x480.jpg"
     },
     {
       "id": "idfc-first-wow",
@@ -1030,7 +1096,9 @@
         "accent": "#38bdf8",
         "metal": false
       },
-      "data_confidence": "published-headline"
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/idfc-first-wow.webp",
+      "image_source": "https://cardinsider.com/wp-content/uploads/2022/06/idfc-first-wow-cerdit-card-launched-e1655277147585-768x435.png"
     },
     {
       "id": "indusind-tiger",
@@ -1068,7 +1136,9 @@
         "accent": "#f59e0b",
         "metal": false
       },
-      "data_confidence": "published-headline"
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/indusind-tiger.webp",
+      "image_source": "https://www.cardexpert.in/wp-content/uploads/2023/11/indusind-tiger-credit-card-experience.jpg"
     },
     {
       "id": "indusind-avios",
@@ -1107,7 +1177,9 @@
         "accent": "#dc2626",
         "metal": false
       },
-      "data_confidence": "published-headline"
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/indusind-avios.webp",
+      "image_source": "https://cardinsider.com/wp-content/uploads/2023/07/IndusInd-Bank-Avios-Visa-Infinite-Credit-Card.png"
     },
     {
       "id": "federal-scapia",
@@ -1146,7 +1218,9 @@
         "accent": "#22d3ee",
         "metal": false
       },
-      "data_confidence": "published-headline"
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/federal-scapia.webp",
+      "image_source": "https://www.cardexpert.in/wp-content/uploads/2025/08/scapia-federal-bank-credit-card.jpg"
     },
     {
       "id": "yes-marquee",
@@ -1186,7 +1260,773 @@
         "accent": "#d4af37",
         "metal": false
       },
-      "data_confidence": "published-headline"
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/yes-marquee.webp",
+      "image_source": "https://www.cardexpert.in/wp-content/uploads/2024/02/yes-bank-marquee-credit-card-1024x640.jpg"
+    },
+    {
+      "id": "pnb-platinum",
+      "name": "Punjab National Bank Platinum Credit Card",
+      "issuer": "Punjab National Bank",
+      "issuer_id": "pnb",
+      "network": "Visa",
+      "category_tags": [
+        "travel-lounges"
+      ],
+      "joining_fee_inr": 500,
+      "annual_fee_inr": 500,
+      "fee_waiver_spend_inr": 100000,
+      "lifetime_free": false,
+      "reward_currency": "Reward Points",
+      "reward_rates_pct": {
+        "online": 0.5,
+        "dining": 0.5,
+        "travel": 0.5,
+        "fuel": 0,
+        "upi": 0.5,
+        "other": 0.5
+      },
+      "reward_caps_note": "Reward points on eligible retail spends; rates as per PNB card schedule.",
+      "lounge_domestic": 4,
+      "lounge_international": 0,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 3.5,
+      "fuel_surcharge_waiver": true,
+      "milestone_note": null,
+      "who_should_get": "PNB customers who want a low-fee card with domestic lounge access.",
+      "who_should_skip": "If you want strong rewards or RuPay UPI — choose a RuPay variant.",
+      "card_style": {
+        "base": "#3b0a0a",
+        "accent": "#f59e0b",
+        "metal": false
+      },
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/pnb-platinum.webp",
+      "image_source": "https://cardinsider.com/wp-content/uploads/2021/09/Punjab-National-Bank-Credit-Cards.jpg"
+    },
+    {
+      "id": "bob-eterna",
+      "name": "Bank of Baroda ETERNA Credit Card",
+      "issuer": "Bank of Baroda",
+      "issuer_id": "bank-of-baroda",
+      "network": "Visa",
+      "category_tags": [
+        "travel-lounges"
+      ],
+      "joining_fee_inr": 2499,
+      "annual_fee_inr": 2499,
+      "fee_waiver_spend_inr": 400000,
+      "lifetime_free": false,
+      "reward_currency": "Reward Points",
+      "reward_rates_pct": {
+        "online": 2,
+        "dining": 2,
+        "travel": 3,
+        "fuel": 0,
+        "upi": 0,
+        "other": 2
+      },
+      "reward_caps_note": "Accelerated reward points on travel and dining; base points elsewhere.",
+      "lounge_domestic": 8,
+      "lounge_international": 4,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 2,
+      "fuel_surcharge_waiver": true,
+      "milestone_note": null,
+      "who_should_get": "Frequent travellers who want strong lounge access and accelerated travel rewards.",
+      "who_should_skip": "If you rarely travel; BoB Tiara or a cashback card may fit better.",
+      "card_style": {
+        "base": "#1f1300",
+        "accent": "#d4a017",
+        "metal": false
+      },
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/bob-eterna.webp",
+      "image_source": "https://cardinsider.com/wp-content/uploads/2021/07/Bank-of-Baroda-Eterna-Credit-Card-1.png"
+    },
+    {
+      "id": "bob-tiara",
+      "name": "Bank of Baroda TIARA Credit Card",
+      "issuer": "Bank of Baroda",
+      "issuer_id": "bank-of-baroda",
+      "network": "Visa",
+      "category_tags": [
+        "travel-lounges"
+      ],
+      "joining_fee_inr": 1499,
+      "annual_fee_inr": 1499,
+      "fee_waiver_spend_inr": 200000,
+      "lifetime_free": false,
+      "reward_currency": "Reward Points",
+      "reward_rates_pct": {
+        "online": 1.5,
+        "dining": 1.5,
+        "travel": 1.5,
+        "fuel": 0,
+        "upi": 0,
+        "other": 1.5
+      },
+      "reward_caps_note": "Reward points on eligible spends; rates as per BoB card schedule.",
+      "lounge_domestic": 4,
+      "lounge_international": 2,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 2.5,
+      "fuel_surcharge_waiver": true,
+      "milestone_note": null,
+      "who_should_get": "BoB customers who want a mid-tier lifestyle card with lounge access.",
+      "who_should_skip": "If you want a flat cashback card.",
+      "card_style": {
+        "base": "#2a0f2a",
+        "accent": "#e879f9",
+        "metal": false
+      },
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/bob-tiara.webp",
+      "image_source": "https://img.etimg.com/thumb/msid-116289980,width-640,resizemode-4,imgsize-2001460/bank-of-baroda-tiara-credit-card-launched.jpg"
+    },
+    {
+      "id": "canara-visa-signature",
+      "name": "Canara Bank Visa Signature Credit Card",
+      "issuer": "Canara Bank",
+      "issuer_id": "canara-bank",
+      "network": "Visa",
+      "category_tags": [
+        "travel-lounges"
+      ],
+      "joining_fee_inr": 0,
+      "annual_fee_inr": 0,
+      "fee_waiver_spend_inr": null,
+      "lifetime_free": true,
+      "reward_currency": "Reward Points",
+      "reward_rates_pct": {
+        "online": 0.5,
+        "dining": 0.5,
+        "travel": 0.5,
+        "fuel": 0,
+        "upi": 0.5,
+        "other": 0.5
+      },
+      "reward_caps_note": "2 reward points per ₹100; inactivity fee applies below turnover threshold.",
+      "lounge_domestic": 8,
+      "lounge_international": 2,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 3,
+      "fuel_surcharge_waiver": false,
+      "milestone_note": null,
+      "who_should_get": "Canara Bank customers who want a no-annual-fee Visa Signature card with lounge visits.",
+      "who_should_skip": "If you expect high reward rates — rewards are modest.",
+      "card_style": {
+        "base": "#0d2336",
+        "accent": "#facc15",
+        "metal": false
+      },
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/canara-visa-signature.webp",
+      "image_source": "https://cardinsider.com/wp-content/uploads/2022/06/Canara-Bank-Visa-Classic-Credit-Card-Feature.jpg"
+    },
+    {
+      "id": "union-rupay-select",
+      "name": "Union Bank RuPay Select Credit Card",
+      "issuer": "Union Bank of India",
+      "issuer_id": "union-bank-of-india",
+      "network": "RuPay",
+      "category_tags": [
+        "upi-rupay",
+        "travel-lounges"
+      ],
+      "joining_fee_inr": 0,
+      "annual_fee_inr": 550,
+      "fee_waiver_spend_inr": 50000,
+      "lifetime_free": false,
+      "reward_currency": "Reward Points",
+      "reward_rates_pct": {
+        "online": 1,
+        "dining": 1,
+        "travel": 1,
+        "fuel": 0,
+        "upi": 1,
+        "other": 1
+      },
+      "reward_caps_note": "1% equivalent reward points; RuPay UPI enabled.",
+      "lounge_domestic": 8,
+      "lounge_international": 2,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 3,
+      "fuel_surcharge_waiver": true,
+      "milestone_note": null,
+      "who_should_get": "Union Bank customers who want a RuPay Select card on UPI with lounge benefits.",
+      "who_should_skip": "If your annual spend stays below ₹50,000, the renewal fee applies.",
+      "card_style": {
+        "base": "#3b0a0a",
+        "accent": "#f97316",
+        "metal": false
+      },
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/union-rupay-select.webp",
+      "image_source": "https://www.cardexpert.in/wp-content/uploads/2017/06/Union-Bank-Rupay-Select-Credit-Card-768x485.png"
+    },
+    {
+      "id": "boi-rupay-platinum",
+      "name": "Bank of India RuPay Platinum Credit Card",
+      "issuer": "Bank of India",
+      "issuer_id": "bank-of-india",
+      "network": "RuPay",
+      "category_tags": [
+        "lifetime-free",
+        "upi-rupay"
+      ],
+      "joining_fee_inr": 0,
+      "annual_fee_inr": 0,
+      "fee_waiver_spend_inr": null,
+      "lifetime_free": true,
+      "reward_currency": "Reward Points",
+      "reward_rates_pct": {
+        "online": 0.5,
+        "dining": 0.5,
+        "travel": 0.5,
+        "fuel": 0,
+        "upi": 0.5,
+        "other": 0.5
+      },
+      "reward_caps_note": "0.5% equivalent reward points; RuPay UPI enabled.",
+      "lounge_domestic": 0,
+      "lounge_international": 0,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 3,
+      "fuel_surcharge_waiver": false,
+      "milestone_note": null,
+      "who_should_get": "BoI customers who want a lifetime-free RuPay card for UPI spends.",
+      "who_should_skip": "If you need lounge access or high rewards.",
+      "card_style": {
+        "base": "#0b2b3a",
+        "accent": "#38bdf8",
+        "metal": false
+      },
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/boi-rupay-platinum.webp",
+      "image_source": "https://piceapp.com/blogs/wp-content/uploads/2025/12/BOI-rupay-platinum-1024x682.jpg"
+    },
+    {
+      "id": "indian-bank-rupay-select",
+      "name": "Indian Bank RuPay Select Credit Card",
+      "issuer": "Indian Bank",
+      "issuer_id": "indian-bank",
+      "network": "RuPay",
+      "category_tags": [
+        "upi-rupay",
+        "lifetime-free"
+      ],
+      "joining_fee_inr": 0,
+      "annual_fee_inr": 250,
+      "fee_waiver_spend_inr": 50000,
+      "lifetime_free": false,
+      "reward_currency": "Cashback",
+      "reward_rates_pct": {
+        "online": 1,
+        "dining": 1,
+        "travel": 1,
+        "fuel": 0,
+        "upi": 1,
+        "other": 1
+      },
+      "reward_caps_note": "1% cashback on eligible spends; first-year fee waived on the standard offer.",
+      "lounge_domestic": 0,
+      "lounge_international": 0,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 3,
+      "fuel_surcharge_waiver": false,
+      "milestone_note": null,
+      "who_should_get": "Indian Bank customers wanting a low-cost RuPay UPI card with 1% cashback.",
+      "who_should_skip": "If you want lounge access or travel rewards.",
+      "card_style": {
+        "base": "#083b34",
+        "accent": "#2dd4bf",
+        "metal": false
+      },
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/indian-bank-rupay-select.webp",
+      "image_source": "https://cdn0.desidime.com/attachments/photos/1361130/original/indianbankrupayselectdc.jpg?1769019944"
+    },
+    {
+      "id": "central-bank-sbi-prime",
+      "name": "Central Bank of India SBI Card PRIME",
+      "issuer": "Central Bank of India",
+      "issuer_id": "central-bank-of-india",
+      "network": "Mastercard",
+      "category_tags": [
+        "travel-lounges"
+      ],
+      "joining_fee_inr": 2999,
+      "annual_fee_inr": 2999,
+      "fee_waiver_spend_inr": 600000,
+      "lifetime_free": false,
+      "reward_currency": "Reward Points",
+      "reward_rates_pct": {
+        "online": 0.5,
+        "dining": 0.5,
+        "travel": 0.5,
+        "fuel": 0,
+        "upi": 0,
+        "other": 0.5
+      },
+      "reward_caps_note": "2 Reward Points per ₹100; milestone vouchers as per SBI Card schedule.",
+      "lounge_domestic": 8,
+      "lounge_international": 4,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 3.5,
+      "fuel_surcharge_waiver": true,
+      "milestone_note": null,
+      "who_should_get": "Central Bank customers who want SBI Card PRIME benefits with their bank relationship.",
+      "who_should_skip": "If you want cashback — SBI Cashback pays more on online spends.",
+      "card_style": {
+        "base": "#240a4a",
+        "accent": "#a78bfa",
+        "metal": false
+      },
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/central-bank-sbi-prime.webp",
+      "image_source": "https://finanjo.com/image/Central-Bank-of-India-SBI-Card-PRIME.webp"
+    },
+    {
+      "id": "uco-sbi-card-elite",
+      "name": "UCO Bank SBI Card ELITE",
+      "issuer": "UCO Bank",
+      "issuer_id": "uco-bank",
+      "network": "Visa",
+      "category_tags": [
+        "travel-lounges"
+      ],
+      "joining_fee_inr": 4999,
+      "annual_fee_inr": 4999,
+      "fee_waiver_spend_inr": 1000000,
+      "lifetime_free": false,
+      "reward_currency": "Reward Points",
+      "reward_rates_pct": {
+        "online": 0.5,
+        "dining": 0.5,
+        "travel": 0.5,
+        "fuel": 0,
+        "upi": 0,
+        "other": 0.5
+      },
+      "reward_caps_note": "2 Reward Points per ₹100; 5X points on department stores, dining and grocery; milestone vouchers.",
+      "lounge_domestic": 10,
+      "lounge_international": 4,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 2,
+      "fuel_surcharge_waiver": true,
+      "milestone_note": null,
+      "who_should_get": "UCO Bank customers who want premium lounge access and milestone vouchers.",
+      "who_should_skip": "If you judge by base reward rate alone.",
+      "card_style": {
+        "base": "#0b1a33",
+        "accent": "#c8a24a",
+        "metal": false
+      },
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/uco-sbi-card-elite.webp",
+      "image_source": "https://www.paisabazaar.com/wp-content/uploads/2017/10/UCO-Bank-SBI-Card-Elite.jpeg"
+    },
+    {
+      "id": "bom-sbi-card-prime",
+      "name": "Bank of Maharashtra SBI Card PRIME",
+      "issuer": "Bank of Maharashtra",
+      "issuer_id": "bank-of-maharashtra",
+      "network": "Mastercard",
+      "category_tags": [
+        "travel-lounges"
+      ],
+      "joining_fee_inr": 2999,
+      "annual_fee_inr": 2999,
+      "fee_waiver_spend_inr": 600000,
+      "lifetime_free": false,
+      "reward_currency": "Reward Points",
+      "reward_rates_pct": {
+        "online": 0.5,
+        "dining": 0.5,
+        "travel": 0.5,
+        "fuel": 0,
+        "upi": 0,
+        "other": 0.5
+      },
+      "reward_caps_note": "2 Reward Points per ₹100; milestone vouchers as per SBI Card schedule.",
+      "lounge_domestic": 8,
+      "lounge_international": 4,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 3.5,
+      "fuel_surcharge_waiver": true,
+      "milestone_note": null,
+      "who_should_get": "BoM customers routed to the SBI Card PRIME co-brand programme.",
+      "who_should_skip": "If you need cashback or a lifetime-free card.",
+      "card_style": {
+        "base": "#0b2540",
+        "accent": "#38bdf8",
+        "metal": false
+      },
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/bom-sbi-card-prime.webp",
+      "image_source": "https://www.sbicard.com/sbi-card-en/assets/media/images/personal/credit-cards/banking-partnership/bom-cards/bom-prime-face.png"
+    },
+    {
+      "id": "psb-sbi-card-elite",
+      "name": "Punjab & Sind Bank SBI Card ELITE",
+      "issuer": "Punjab & Sind Bank",
+      "issuer_id": "punjab-and-sind-bank",
+      "network": "Visa",
+      "category_tags": [
+        "travel-lounges"
+      ],
+      "joining_fee_inr": 4999,
+      "annual_fee_inr": 4999,
+      "fee_waiver_spend_inr": 1000000,
+      "lifetime_free": false,
+      "reward_currency": "Reward Points",
+      "reward_rates_pct": {
+        "online": 0.5,
+        "dining": 0.5,
+        "travel": 0.5,
+        "fuel": 0,
+        "upi": 0,
+        "other": 0.5
+      },
+      "reward_caps_note": "2 Reward Points per ₹100; milestone vouchers as per SBI Card schedule.",
+      "lounge_domestic": 10,
+      "lounge_international": 4,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 2,
+      "fuel_surcharge_waiver": true,
+      "milestone_note": null,
+      "who_should_get": "P&S Bank customers who want SBI Card ELITE lounge and milestone benefits.",
+      "who_should_skip": "If you want a lifetime-free card — PSB SimplySAVE is the low-fee option.",
+      "card_style": {
+        "base": "#2a0707",
+        "accent": "#ef4444",
+        "metal": false
+      },
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/psb-sbi-card-elite.webp",
+      "image_source": "https://affairscloud.com/assets/uploads/2022/12/Punjab-Sind-Bank-SBI-Card-launch-co-brand-credit-cards.jpg"
+    },
+    {
+      "id": "rbl-play",
+      "name": "RBL Bank Play Credit Card",
+      "issuer": "RBL Bank",
+      "issuer_id": "rbl-bank",
+      "network": "Visa",
+      "category_tags": [
+        "cashback"
+      ],
+      "joining_fee_inr": 1000,
+      "annual_fee_inr": 1000,
+      "fee_waiver_spend_inr": 150000,
+      "lifetime_free": false,
+      "reward_currency": "Reward Points",
+      "reward_rates_pct": {
+        "online": 2,
+        "dining": 2,
+        "travel": 1,
+        "fuel": 0,
+        "upi": 0,
+        "other": 1
+      },
+      "reward_caps_note": "Bonus rewards on entertainment and BookMyShow spends as per RBL schedule.",
+      "lounge_domestic": 0,
+      "lounge_international": 0,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 3.5,
+      "fuel_surcharge_waiver": false,
+      "milestone_note": null,
+      "who_should_get": "RBL customers who spend on movies and entertainment.",
+      "who_should_skip": "If you do not use BookMyShow or want lounge access.",
+      "card_style": {
+        "base": "#3b1206",
+        "accent": "#f97316",
+        "metal": false
+      },
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/rbl-play.webp",
+      "image_source": "https://cardinsider.com/wp-content/uploads/2022/10/BookMyShow-RBL-Bank-Play-Credit-Card-1.png"
+    },
+    {
+      "id": "federal-celesta",
+      "name": "Federal Bank Celesta Credit Card",
+      "issuer": "Federal Bank",
+      "issuer_id": "federal-bank",
+      "network": "Visa",
+      "category_tags": [
+        "travel-lounges"
+      ],
+      "joining_fee_inr": 5000,
+      "annual_fee_inr": 5000,
+      "fee_waiver_spend_inr": 500000,
+      "lifetime_free": false,
+      "reward_currency": "Reward Points",
+      "reward_rates_pct": {
+        "online": 2,
+        "dining": 2,
+        "travel": 2,
+        "fuel": 0,
+        "upi": 0,
+        "other": 2
+      },
+      "reward_caps_note": "Reward points on eligible spends; travel and lifestyle privileges as per Federal Bank.",
+      "lounge_domestic": 8,
+      "lounge_international": 4,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 2,
+      "fuel_surcharge_waiver": true,
+      "milestone_note": null,
+      "who_should_get": "Federal Bank premium customers who travel and want lounge access.",
+      "who_should_skip": "If you want a no-fee card — Federal Scapia is lifetime free.",
+      "card_style": {
+        "base": "#0f1a2e",
+        "accent": "#e2b857",
+        "metal": false
+      },
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/federal-celesta.webp",
+      "image_source": "https://cardinsider.com/wp-content/uploads/2021/09/Federal-Bank-Celesta-Credit-Card.webp"
+    },
+    {
+      "id": "south-indian-simplysave",
+      "name": "South Indian Bank SimplySAVE SBI Card",
+      "issuer": "South Indian Bank",
+      "issuer_id": "south-indian-bank",
+      "network": "Visa",
+      "category_tags": [],
+      "joining_fee_inr": 499,
+      "annual_fee_inr": 499,
+      "fee_waiver_spend_inr": 100000,
+      "lifetime_free": false,
+      "reward_currency": "Reward Points",
+      "reward_rates_pct": {
+        "online": 0.25,
+        "dining": 0.25,
+        "travel": 0.25,
+        "fuel": 0,
+        "upi": 0,
+        "other": 0.25
+      },
+      "reward_caps_note": "Reward points on eligible spends; fee waived on ₹1 lakh annual spend.",
+      "lounge_domestic": 0,
+      "lounge_international": 0,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 3.5,
+      "fuel_surcharge_waiver": false,
+      "milestone_note": null,
+      "who_should_get": "South Indian Bank customers who want a low-fee entry card.",
+      "who_should_skip": "If you want meaningful rewards or lounges.",
+      "card_style": {
+        "base": "#0b2933",
+        "accent": "#22d3ee",
+        "metal": false
+      },
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/south-indian-simplysave.webp",
+      "image_source": "https://www.cardswala.com/credit-card-images/south-indian-bank-simplysave-sbi-card.webp"
+    },
+    {
+      "id": "kvb-eternis",
+      "name": "KVB Eternis Credit Card",
+      "issuer": "Karur Vysya Bank",
+      "issuer_id": "karur-vysya-bank",
+      "network": "Visa",
+      "category_tags": [
+        "travel-lounges"
+      ],
+      "joining_fee_inr": 4999,
+      "annual_fee_inr": 4999,
+      "fee_waiver_spend_inr": 500000,
+      "lifetime_free": false,
+      "reward_currency": "Reward Points",
+      "reward_rates_pct": {
+        "online": 2,
+        "dining": 2,
+        "travel": 2.5,
+        "fuel": 0,
+        "upi": 0,
+        "other": 2
+      },
+      "reward_caps_note": "Accelerated rewards and welcome benefits as per KVB card schedule.",
+      "lounge_domestic": 8,
+      "lounge_international": 4,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 0,
+      "fuel_surcharge_waiver": true,
+      "milestone_note": null,
+      "who_should_get": "KVB customers who want zero forex markup and premium travel rewards.",
+      "who_should_skip": "If a high annual fee is not justified by your travel spend.",
+      "card_style": {
+        "base": "#0a2533",
+        "accent": "#14b8a6",
+        "metal": false
+      },
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/kvb-eternis.webp",
+      "image_source": "https://cardinsider.com/wp-content/uploads/2022/08/Karur-Vysya-Bank-Credit-Cards.png.webp"
+    },
+    {
+      "id": "cub-sbi-prime",
+      "name": "City Union Bank SBI Card PRIME",
+      "issuer": "City Union Bank",
+      "issuer_id": "city-union-bank",
+      "network": "Mastercard",
+      "category_tags": [
+        "travel-lounges"
+      ],
+      "joining_fee_inr": 2999,
+      "annual_fee_inr": 2999,
+      "fee_waiver_spend_inr": 600000,
+      "lifetime_free": false,
+      "reward_currency": "Reward Points",
+      "reward_rates_pct": {
+        "online": 0.5,
+        "dining": 0.5,
+        "travel": 0.5,
+        "fuel": 0,
+        "upi": 0,
+        "other": 0.5
+      },
+      "reward_caps_note": "2 Reward Points per ₹100; milestone vouchers as per SBI Card schedule.",
+      "lounge_domestic": 8,
+      "lounge_international": 4,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 3.5,
+      "fuel_surcharge_waiver": true,
+      "milestone_note": null,
+      "who_should_get": "CUB customers who want the SBI Card PRIME co-brand benefits.",
+      "who_should_skip": "If you want a no-fee or cashback card.",
+      "card_style": {
+        "base": "#10214a",
+        "accent": "#60a5fa",
+        "metal": false
+      },
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/cub-sbi-prime.webp",
+      "image_source": "https://www.cardswala.com/credit-card-images/city-union-bank-sbi-card-prime.webp"
+    },
+    {
+      "id": "karnataka-sbi-prime",
+      "name": "Karnataka Bank SBI Card PRIME",
+      "issuer": "Karnataka Bank",
+      "issuer_id": "karnataka-bank",
+      "network": "Mastercard",
+      "category_tags": [
+        "travel-lounges"
+      ],
+      "joining_fee_inr": 2999,
+      "annual_fee_inr": 2999,
+      "fee_waiver_spend_inr": 600000,
+      "lifetime_free": false,
+      "reward_currency": "Reward Points",
+      "reward_rates_pct": {
+        "online": 0.5,
+        "dining": 0.5,
+        "travel": 0.5,
+        "fuel": 0,
+        "upi": 0,
+        "other": 0.5
+      },
+      "reward_caps_note": "2 Reward Points per ₹100; milestone vouchers as per SBI Card schedule.",
+      "lounge_domestic": 8,
+      "lounge_international": 4,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 3.5,
+      "fuel_surcharge_waiver": true,
+      "milestone_note": null,
+      "who_should_get": "Karnataka Bank customers who want lounge access and milestone vouchers.",
+      "who_should_skip": "If you want a smaller fee — SimplySAVE co-brand card exists.",
+      "card_style": {
+        "base": "#0d2b26",
+        "accent": "#34d399",
+        "metal": false
+      },
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/karnataka-sbi-prime.webp",
+      "image_source": "https://www.sbicard.com/sbi-card-en/assets/media/images/personal/eKit-revamp/card-images/d-karnataka-bank-SBI-card-PRIME.png"
+    },
+    {
+      "id": "bajaj-finserv-rbl-supercard",
+      "name": "Bajaj Finserv RBL Bank SuperCard",
+      "issuer": "Bajaj Finserv",
+      "issuer_id": "bajaj-finance",
+      "network": "Mastercard",
+      "category_tags": [
+        "nbfc",
+        "cashback",
+        "travel-lounges"
+      ],
+      "joining_fee_inr": 999,
+      "annual_fee_inr": 999,
+      "fee_waiver_spend_inr": 150000,
+      "lifetime_free": false,
+      "reward_currency": "Reward Points",
+      "reward_rates_pct": {
+        "online": 1,
+        "dining": 1,
+        "travel": 1.5,
+        "fuel": 0,
+        "upi": 0,
+        "other": 1
+      },
+      "reward_caps_note": "SuperCard rewards across Bajaj Finserv partner merchants; EMI conversion offers.",
+      "lounge_domestic": 4,
+      "lounge_international": 0,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 3.5,
+      "fuel_surcharge_waiver": true,
+      "milestone_note": null,
+      "who_should_get": "Bajaj Finserv customers who already use its EMI network and want a co-brand card.",
+      "who_should_skip": "If you want a standalone card or highest flat cashback.",
+      "card_style": {
+        "base": "#0a1b3a",
+        "accent": "#f59e0b",
+        "metal": false
+      },
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/bajaj-finserv-rbl-supercard.webp",
+      "image_source": "https://newsdailyindia.com/wp-content/uploads/2023/04/Bajaj-Finserv-Rbl-Bank-Supercard-4-Features-Available-In-A-Single-Car.jpg"
+    },
+    {
+      "id": "bajaj-finserv-dbs-supercard",
+      "name": "Bajaj Finserv DBS Bank SuperCard",
+      "issuer": "Bajaj Finserv",
+      "issuer_id": "bajaj-finance",
+      "network": "Visa",
+      "category_tags": [
+        "nbfc",
+        "cashback"
+      ],
+      "joining_fee_inr": 999,
+      "annual_fee_inr": 999,
+      "fee_waiver_spend_inr": 150000,
+      "lifetime_free": false,
+      "reward_currency": "Reward Points",
+      "reward_rates_pct": {
+        "online": 1,
+        "dining": 1,
+        "travel": 1,
+        "fuel": 0,
+        "upi": 0,
+        "other": 1
+      },
+      "reward_caps_note": "Reward points on eligible spends; EMI and Bajaj Finserv offers as per terms.",
+      "lounge_domestic": 4,
+      "lounge_international": 0,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 3.5,
+      "fuel_surcharge_waiver": true,
+      "milestone_note": null,
+      "who_should_get": "Bajaj Finserv EMI customers looking for a co-branded card with DBS Bank.",
+      "who_should_skip": "If you do not use Bajaj Finserv financing or want a bank-issued card.",
+      "card_style": {
+        "base": "#0b1e3a",
+        "accent": "#e11d48",
+        "metal": false
+      },
+      "data_confidence": "published-headline",
+      "image_url": "https://saralhelp.com/media/site/cards/v1/bajaj-finserv-dbs-supercard.webp",
+      "image_source": "https://richrupees.com/wp-content/uploads/2023/11/DBS-Bajaj-Finserv-CC-2048x1489.png"
     }
   ]
 }
