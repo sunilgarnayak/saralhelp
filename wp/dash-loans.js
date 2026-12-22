@@ -1,5 +1,6 @@
 /* Dashboard 1 - Loans & EMI studio.
-   Source: wp/dash-loans.js. Deploy to R2 as media/site/dash-loans.v4.js. Mounted inside .ab on #banking/loans-emi.
+   Source: wp/dash-loans.js. Deploy to R2 as media/site/dash-loans.vN.js. Mounted inside .ab on #banking/loans-emi.
+   v6: EMI-schedule PDF rebuilt on the shared SHCore PDF chrome (pdfOpen/pdfSection/pdfTable/pdfLine/pdfFoot).
    v3: visible FAQ (native <details>) + WebApplication/FAQPage JSON-LD injected once (SEO/GEO); text of the
    schema mirrors the rendered FAQ verbatim so they cannot drift.
    v4: comparator labels which rates came from the auto-verified feed (meta.lender_rates).
@@ -390,23 +391,22 @@
         C.download('emi-schedule-' + st.scheme + '.csv', 'text/csv;charset=utf-8', lines.join('\n'));
         C.toast('CSV downloaded');
       } else if (e.target.id === 'lnPdf') {
-        var J = root.jspdf && root.jspdf.jsPDF;
-        if (!J) { C.toast('PDF library unavailable — use Export CSV'); return; }
-        var doc = new J({ unit: 'pt', format: 'a4' });
-        doc.setFontSize(16); doc.text('SaralHelp — Loan EMI Schedule', 40, 44);
-        doc.setFontSize(10);
-        doc.text('Loan: ' + inr(st.amount) + ' | Rate: ' + C.pct(st.rate) + ' p.a. | Tenure: ' + st.years + ' years', 40, 64);
-        doc.text('Monthly EMI: ' + inr(lastSummary.emi) + ' | Total interest: ' + inr(lastSummary.totalInterest) + ' | Total payable: ' + inr(lastSummary.totalPayment), 40, 80);
-        doc.text('Indicative model only — verify final terms with your lender.', 40, 96);
-        var y = 120; doc.setFontSize(9);
-        (st.schedMode === 'yearly' ? lastSummary.yearly : lastSummary.rows).slice(0, 60).forEach(function (r) {
-          if (y > 800) { doc.addPage(); y = 50; }
-          doc.text(st.schedMode === 'yearly'
-            ? ('Year ' + r.year + '  Principal ' + inr(r.principal) + '  Interest ' + inr(r.interest) + '  Closing ' + inr(r.closing))
-            : ('Month ' + r.month + '  EMI ' + inr(r.emi) + '  Interest ' + inr(r.interest) + '  Principal ' + inr(r.principal) + '  Balance ' + inr(r.closing)), 40, y);
-          y += 13;
-        });
-        doc.save('emi-schedule-' + st.scheme + '.pdf');
+        var perYear = st.schedMode === 'yearly';
+        var rowsP = (perYear ? lastSummary.yearly : lastSummary.rows).slice(0, 60);
+        var t = C.pdfOpen('Loan EMI Schedule — ' + st.scheme, 'Loan ' + inr(st.amount) + ' · Rate ' + C.pct(st.rate) + ' p.a. · Tenure ' + st.years + ' years. Monthly EMI ' + inr(lastSummary.emi) + ' · total interest ' + inr(lastSummary.totalInterest) + ' · total payable ' + inr(lastSummary.totalPayment) + '. Indicative model only — verify final terms with your lender.');
+        if (!t) { C.toast('PDF library unavailable — use Export CSV'); return; }
+        C.pdfSection(t, perYear ? 'Yearly schedule (first ' + rowsP.length + ')' : 'Monthly schedule (first ' + rowsP.length + ')');
+        C.pdfTable(t,
+          perYear
+            ? [{ x: 40, w: 60, label: 'Year' }, { x: 100, w: 105, label: 'Principal', align: 'right' }, { x: 205, w: 105, label: 'Interest', align: 'right' }, { x: 310, w: 105, label: 'Total paid', align: 'right' }, { x: 415, w: 140, label: 'Closing balance', align: 'right' }]
+            : [{ x: 40, w: 60, label: 'Month' }, { x: 100, w: 105, label: 'EMI', align: 'right' }, { x: 205, w: 105, label: 'Interest', align: 'right' }, { x: 310, w: 105, label: 'Principal', align: 'right' }, { x: 415, w: 140, label: 'Balance', align: 'right' }],
+          rowsP.map(function (r) {
+            return perYear
+              ? [String(r.year), inr(r.principal), inr(r.interest), inr(r.emi), inr(r.closing)]
+              : [String(r.month), inr(r.emi), inr(r.interest), inr(r.principal), inr(r.closing)];
+          }));
+        C.pdfFoot(t);
+        t.doc.save('emi-schedule-' + st.scheme + '.pdf');
         C.toast('PDF downloaded');
       }
     });

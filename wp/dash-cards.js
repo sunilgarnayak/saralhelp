@@ -1,5 +1,6 @@
 /* Dashboard 3 — Credit Cards studio: 3D card carousel, Spend-to-Reward optimizer, filterable grid,
    slide-over detail drawer, 3-card compare modal. Source: wp/dash-cards.js. R2: media/site/dash-cards.vN.js.
+   v6: compare-modal PDF rebuilt on the shared SHCore PDF chrome (pdfOpen/pdfSection/pdfTable/pdfLine/pdfFoot).
    v4: fee math per CA method (18% GST on fees, spend-threshold waiver check), effective-return output strip,
    sort select (net value / lowest fee / most lounges / lowest forex), zero-forex filter pill, fee-waived badges,
    Chart.js reward-breakdown donut in the detail drawer, compare winner highlight + PDF export,
@@ -242,28 +243,21 @@
     }
 
     function exportComparePdf() {
-      var J = root.jspdf && root.jspdf.jsPDF;
-      if (!J) { C.toast('PDF library unavailable'); return; }
       var chosen = st.compare.map(function (id) { return byId[id]; }).filter(Boolean);
       if (!chosen.length) { C.toast('Select cards to compare first'); return; }
-      var doc = new J({ unit: 'pt', format: 'a4' });
-      doc.setFontSize(16); doc.text('SaralHelp - Credit Card Comparison', 40, 44);
-      doc.setFontSize(10);
-      doc.text('Based on monthly spends of ' + inr(SPENDS.reduce(function (a, s) { return a + st.spends[s[0]]; }, 0)), 40, 64);
-      doc.text('Net value = estimated rewards - annual fee (incl. 18% GST, waiver applied). Verify terms with each issuer.', 40, 80);
-      var y = 110; doc.setFontSize(9);
-      doc.text('Card', 40, y); doc.text('Annual fee', 300, y); doc.text('Lounges D/I', 370, y); doc.text('Forex', 440, y); doc.text('Net / yr', 500, y);
-      y += 6; doc.line(40, y, 570, y); y += 14;
-      chosen.forEach(function (c) {
-        if (y > 780) { doc.addPage(); y = 60; }
-        doc.text(String(c.issuer + ' ' + c.name).slice(0, 42), 40, y);
-        doc.text(c.lifetime_free ? 'LTF' : isFeeWaived(c) ? 'Waived' : inr(Math.round(effectiveFee(c))), 300, y);
-        doc.text((c.lounge_domestic || 0) + ' / ' + (c.lounge_international || 0), 370, y);
-        doc.text(C.pct(c.forex_markup_pct, 2), 440, y);
-        doc.text(inr(Math.round(netValue(c))), 500, y);
-        y += 14;
-      });
-      doc.save('card-comparison.pdf');
+      var spends = SPENDS.reduce(function (a, s) { return a + st.spends[s[0]]; }, 0);
+      var t = C.pdfOpen('Credit Card Comparison', 'Based on monthly spends of ' + inr(spends) + '. Net value = estimated rewards - annual fee (incl. 18% GST, waiver applied). Issuer caps, exclusions and milestone benefits are not included. Verify terms with each issuer.');
+      if (!t) { C.toast('PDF library unavailable'); return; }
+      C.pdfSection(t, 'Card comparison on your spends');
+      C.pdfTable(t,
+        [{ x: 40, w: 245, label: 'Card' }, { x: 285, w: 70, label: 'Fee', align: 'right' }, { x: 355, w: 75, label: 'Lounges D/I', align: 'right' }, { x: 430, w: 55, label: 'Forex', align: 'right' }, { x: 485, w: 70, label: 'Net / yr', align: 'right' }],
+        chosen.map(function (c) {
+          return [String(c.issuer + ' ' + c.name).slice(0, 35), c.lifetime_free ? 'LTF' : isFeeWaived(c) ? 'Waived' : inr(Math.round(effectiveFee(c))), (c.lounge_domestic || 0) + ' / ' + (c.lounge_international || 0), C.pct(c.forex_markup_pct, 2), inr(Math.round(netValue(c)))];
+        }), { bold: false });
+      t.y += 4;
+      C.pdfLine(t, 'Net value uses the monthly spend sliders at export time; fee waiver thresholds and 18% GST are applied as in the studio. Not a recommendation of any card.', 8.5);
+      C.pdfFoot(t);
+      t.doc.save('card-comparison.pdf');
       C.toast('PDF downloaded');
     }
 

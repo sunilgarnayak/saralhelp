@@ -1,5 +1,9 @@
 /* Mutual Funds studio — live AMFI NAV dataset (daily sync -> R2), search, compare, calculators, categories, AMCs.
    Source: wp/dash-mf.js. R2: media/site/dash-mf.vN.js.
+   v13: three PDF builders (SIP wealth plan, fund-compare tearsheet, AMC dossier) refactored
+   onto the shared SHCore PDF chrome (pdfOpen/pdfSection/pdfTable/pdfLine/pdfFoot) — brand
+   header band, filled table headers, zebra rows, page n-of-m footers. Drawers gain the shared
+   provenance foot strip (drawerShell 4th arg).
    v12: amc-directory sub rebuilt as an AMC intelligence directory — industry strip from AMFI's
    November 2026 monthly report (AAUM Rs 88.83 L Cr, 2,028 schemes), Top-10 AAUM Chart.js bar
    (AMFI Q2 FY 2026-27 quarterly disclosure, dated) with click-through dossiers, explorer grid
@@ -493,38 +497,36 @@
     }
     /* ---------- Fund Compare PDF tearsheet ---------- */
     function buildComparePdf() {
-      var J = root.jspdf && root.jspdf.jsPDF;
-      if (!J) { C.toast('PDF library unavailable'); return; }
       var funds = slotFunds();
       if (!funds.length) { C.toast('Add funds to the dock first'); return; }
-      var doc = new J({ unit: 'pt', format: 'a4' });
-      var d = new Date(), y = 92;
-      doc.setFontSize(15); doc.text('SaralHelp - Fund Comparison Tearsheet', 40, 50);
-      doc.setFontSize(9);
-      doc.text('Prepared ' + d.toLocaleDateString('en-IN') + ' | NAVs from AMFI (daily sync) + bundled history (api.mfapi.in, synced ' + (HIST ? String(HIST.generated_at).slice(0, 10) : 'n/a') + ')', 40, 68);
-      function ln(t, size, bold) { doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(size || 9.5); doc.splitTextToSize(String(t), 515).forEach(function (a) { if (y > 790) { doc.addPage(); y = 46; } doc.text(a, 40, y); y += (size || 9.5) > 9 ? 13 : 11; }); }
-      ln('Schemes compared', 11, true);
-      funds.forEach(function (f, i) { ln((i + 1) + '. ' + f.row.name + ' - ' + f.row.amc + ' | ' + f.row.cat + ' | NAV ' + f.row.nav.toFixed(4) + ' (' + f.row.date + ')'); });
-      y += 6;
-      ln('Quant matrix (' + st.tf + ' window where applicable; rf = RBI repo 6.00%)', 11, true);
+      var t = C.pdfOpen('Fund Comparison Tearsheet', 'NAVs from AMFI (daily sync) + bundled NAV history (api.mfapi.in, synced ' + (HIST ? String(HIST.generated_at).slice(0, 10) : 'n/a') + '). All metrics computed in-browser from realised NAVs.');
+      if (!t) { C.toast('PDF library unavailable'); return; }
+      C.pdfSection(t, 'Schemes compared');
+      C.pdfTable(t,
+        [{ x: 40, w: 295, label: 'Scheme' }, { x: 335, w: 100, label: 'Category' }, { x: 435, w: 65, label: 'NAV', align: 'right' }, { x: 500, w: 55, label: 'Date' }],
+        funds.map(function (f) {
+          var nm = String(f.row.name).replace(/\s+-\s+Direct Plan.*$/i, '');
+          return [nm.length > 42 ? nm.slice(0, 41) + '...' : nm, String(f.row.cat).slice(0, 15), f.row.nav.toFixed(4), f.row.date];
+        }));
+      t.y += 4;
+      C.pdfSection(t, 'Quant matrix (' + st.tf + ' window where applicable; rf = RBI repo 6.00%)');
       funds.forEach(function (f) {
         var q = quantFor(f.code);
-        if (!q) { ln(f.row.name + ': NAV-history metrics not bundled for this scheme.'); return; }
-        if (y > 700) { doc.addPage(); y = 46; }
-        doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.text(f.row.amc + ' - ' + f.row.name, 40, y); y += 13;
-        doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5);
+        if (!q) { C.pdfLine(t, f.row.name + ': NAV-history metrics not bundled for this scheme.', 9); return; }
+        C.pdfLine(t, f.row.amc + ' - ' + f.row.name, 10, true);
         [
           'CAGR 1Y ' + (q.cagr1 * 100).toFixed(1) + '% | 3Y ' + (q.cagr3 * 100).toFixed(1) + '% | 5Y ' + (q.cagr5 * 100).toFixed(1) + '% | ' + st.tf + ' ' + (q.cagr * 100).toFixed(1) + '%',
           'SIP XIRR (Rs10k/mo, ' + st.tf + ') ' + (isFinite(q.sipXirr) ? (q.sipXirr * 100).toFixed(1) + '%' : 'n/a') + ' | invested ' + (q.sip ? 'Rs ' + Math.round(q.sip.invested).toLocaleString('en-IN') : 'n/a') + ' -> ' + (q.sip ? 'Rs ' + Math.round(q.sip.value).toLocaleString('en-IN') : 'n/a'),
           'Volatility ' + (q.sigma * 100).toFixed(1) + '% | Max DD ' + q.dd.max.toFixed(1) + '% | Sharpe ' + q.sharpe.toFixed(2) + ' | Sortino ' + (isFinite(q.sortino) ? q.sortino.toFixed(2) : 'n/a'),
           '3Y rolling median ' + (q.roll ? (q.roll.median * 100).toFixed(1) + '%' : 'n/a') + ' (min ' + (q.roll ? (q.roll.min * 100).toFixed(1) : 'n/a') + ', max ' + (q.roll ? (q.roll.max * 100).toFixed(1) : 'n/a') + ', windows >12%: ' + (q.roll ? q.roll.pct12.toFixed(0) : 'n/a') + '%)',
-        ].forEach(function (t) { ln(t, 9); });
-        y += 4;
+        ].forEach(function (s) { C.pdfLine(t, s, 9); });
+        t.y += 4;
       });
-      y += 6;
-      ln('FY 2026-27 tax (equity-oriented funds): STCG 20% within 12 months; LTCG 12.5% above Rs 1.25 lakh/year after 12 months (+4% cess). Debt-fund gains at slab rate.', 9);
-      ln('Metrics are computed in-browser from realised NAVs (sigma = annualised daily log-return standard deviation; Sharpe/Sortino excess return vs repo). The Riskometer tier shown on the web page is volatility-derived and indicative - the official Riskometer is set by each AMC. Past performance does not guarantee future returns. This tearsheet is not investment advice or a solicitation.', 8.5);
-      doc.save('saralhelp-fund-compare.pdf');
+      t.y += 4;
+      C.pdfLine(t, 'FY 2026-27 tax (equity-oriented funds): STCG 20% within 12 months; LTCG 12.5% above Rs 1.25 lakh/year after 12 months (+4% cess). Debt-fund gains at slab rate.', 9);
+      C.pdfLine(t, 'Metrics are computed in-browser from realised NAVs (sigma = annualised daily log-return standard deviation; Sharpe/Sortino excess return vs repo). The Riskometer tier shown on the web page is volatility-derived and indicative - the official Riskometer is set by each AMC. Past performance does not guarantee future returns. This tearsheet is not investment advice or a solicitation.', 8.5);
+      C.pdfFoot(t);
+      t.doc.save('saralhelp-fund-compare.pdf');
       C.toast('Comparison tearsheet downloaded');
     }
     function refreshQuant() {
@@ -941,28 +943,31 @@
     }
     function buildWealthPdf() {
       var J = root.jspdf && root.jspdf.jsPDF;
-      if (!J) { C.toast('PDF library unavailable'); return; }
       if (!$('#sxM')) { C.toast('Switch to SIP Studio first'); return; }
-      var doc = new J({ unit: 'pt', format: 'a4' });
-      var m = Math.max(500, sxGet('sxM', 15000)), s = Math.max(0, sxGet('sxS', 10)), r = Math.max(6, sxGet('sxR', 12)), y = Math.max(1, sxGet('sxY', 20)), inf = Math.max(0, sxGet('sxF', SX_INFL));
-      var res = fvSip(m, s, r, y);
-      var d = new Date(), y0 = 92;
-      doc.setFontSize(15); doc.text('SaralHelp - SIP Wealth Plan', 40, 50);
-      doc.setFontSize(9);
-      doc.text('Prepared ' + d.toLocaleDateString('en-IN') + ' | Inputs: Rs ' + m.toLocaleString('en-IN') + '/mo SIP, step-up ' + s + '%/yr, return ' + r + '%, horizon ' + y + ' yrs, inflation ' + inf + '%', 40, 68);
-      function ln(t, size, bold) { doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(size || 9.5); doc.splitTextToSize(String(t), 515).forEach(function (a) { if (y0 > 790) { doc.addPage(); y0 = 46; } doc.text(a, 40, y0); y0 += (size || 9.5) > 9 ? 13 : 11; }); }
-      ln('Plan summary', 11, true);
-      ln('Corpus at year ' + y + ': Rs ' + Math.round(res.fv).toLocaleString('en-IN') + ' | Invested: Rs ' + Math.round(res.inv).toLocaleString('en-IN') + ' | Wealth gained: Rs ' + Math.round(res.fv - res.inv).toLocaleString('en-IN'));
-      ln('Real purchasing power today (' + inf + '% inflation): Rs ' + Math.round(res.fv / Math.pow(1 + inf / 100, y)).toLocaleString('en-IN'));
-      y0 += 6;
-      ln('Year-by-year milestones', 11, true);
-      res.sched.forEach(function (p) {
-        ln('Year ' + String(p[0]).padStart(2) + ' | invested ' + p[1].toLocaleString('en-IN') + ' | corpus ' + Math.round(p[2]).toLocaleString('en-IN') + ' | real ' + Math.round(p[2] / Math.pow(1 + inf / 100, p[0])).toLocaleString('en-IN'), 9);
-      });
-      y0 += 6;
-      ln('Assumptions: monthly compounding at rate/12 with instalments at the start of each month (Indian mutual-fund convention); step-up applied from the start of the next year. Actual returns are not linear and this plan is illustrative only.', 8.5);
-      ln('FY 2026-27 tax on equity funds: STCG 20% within 12 months; LTCG 12.5% above Rs 1.25 lakh/year after 12 months (+4% cess). Harvesting the full Rs 1.25L exemption every FY saves about Rs 16,250/yr. Debt-fund gains at slab. Not investment advice.', 8.5);
-      doc.save('saralhelp-sip-wealth-plan.pdf');
+      var m = Math.max(500, sxGet('sxM', 15000)), s = Math.max(0, sxGet('sxS', 10)), r = Math.max(6, sxGet('sxR', 12)), yrs = Math.max(1, sxGet('sxY', 20)), inf = Math.max(0, sxGet('sxF', SX_INFL));
+      var res = fvSip(m, s, r, yrs);
+      var t = C.pdfOpen('SIP Wealth Plan', 'Monthly SIP Rs ' + m.toLocaleString('en-IN') + ' \u00b7 step-up ' + s + '%/yr \u00b7 return ' + r + '% \u00b7 horizon ' + yrs + ' years \u00b7 inflation ' + inf + '%. Prepared from the live inputs in the SIP Studio form.');
+      if (!t) { C.toast('PDF library unavailable'); return; }
+      C.pdfSection(t, 'Plan summary');
+      C.pdfTable(t,
+        [{ x: 40, w: 260, label: 'Metric' }, { x: 300, w: 255, label: 'Value', align: 'right' }],
+        [
+          ['Corpus at year ' + yrs, 'Rs ' + Math.round(res.fv).toLocaleString('en-IN')],
+          ['Total invested', 'Rs ' + Math.round(res.inv).toLocaleString('en-IN')],
+          ['Wealth gained', 'Rs ' + Math.round(res.fv - res.inv).toLocaleString('en-IN')],
+          ['Real purchasing power today (' + inf + '% inflation)', 'Rs ' + Math.round(res.fv / Math.pow(1 + inf / 100, yrs)).toLocaleString('en-IN')],
+        ], { bold: function (row) { return row[0].indexOf('Wealth gained') === 0; } });
+      C.pdfSection(t, 'Year-by-year milestones');
+      C.pdfTable(t,
+        [{ x: 40, w: 70, label: 'Year' }, { x: 110, w: 150, label: 'Invested', align: 'right' }, { x: 260, w: 150, label: 'Corpus', align: 'right' }, { x: 410, w: 145, label: 'Real today', align: 'right' }],
+        res.sched.map(function (p) {
+          return ['Year ' + p[0], 'Rs ' + p[1].toLocaleString('en-IN'), 'Rs ' + Math.round(p[2]).toLocaleString('en-IN'), 'Rs ' + Math.round(p[2] / Math.pow(1 + inf / 100, p[0])).toLocaleString('en-IN')];
+        }));
+      C.pdfLine(t, 'Assumptions: monthly compounding at rate/12 with instalments at the start of each month (Indian mutual-fund convention); step-up applied from the start of the next year. Actual returns are not linear and this plan is illustrative only.', 8.5);
+      t.y += 5;
+      C.pdfLine(t, 'FY 2026-27 tax on equity funds: STCG 20% within 12 months; LTCG 12.5% above Rs 1.25 lakh/year after 12 months (+4% cess). Harvesting the full Rs 1.25L exemption every FY saves about Rs 16,250/yr. Debt-fund gains at slab. Not investment advice.', 8.5);
+      C.pdfFoot(t);
+      t.doc.save('saralhelp-sip-wealth-plan.pdf');
       C.toast('Wealth Plan PDF downloaded');
     }
     function parseSxQuery() {
@@ -1478,27 +1483,41 @@
       C.wireCloseButtons(el);
     }
     function buildAmcPdf(name) {
-      var J = root.jspdf && root.jspdf.jsPDF;
-      if (!J) { C.toast('PDF library unavailable'); return; }
       var a = amcIndex2().filter(function (x) { return x.name === name; })[0];
       if (!a) return;
-      var doc = new J({ unit: 'pt', format: 'a4' }), y0 = 92, d = new Date();
-      doc.setFontSize(15); doc.text('SaralHelp - AMC Dossier', 40, 50);
-      doc.setFontSize(9);
-      doc.text(a.name + ' | Generated ' + d.toLocaleDateString('en-IN'), 40, 68);
-      function ln(t, size, bold) { doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(size || 9.5); doc.splitTextToSize(String(t), 515).forEach(function (s) { if (y0 > 790) { doc.addPage(); y0 = 46; } doc.text(s, 40, y0); y0 += 13; }); }
-      ln(a.name, 12, true);
-      ln('AAUM (Q2 FY 2026-27, AMFI): ' + (a.aum ? 'Rs ' + Math.round(a.aum[0]).toLocaleString('en-IN') + ' crore (' + (a.aum[0] / 100000).toFixed(2) + ' L Cr), ' + a.aum[1].toFixed(2) + '% market share' : 'not in the quarterly disclosure list'));
-      ln('Registrar (RTA): ' + (a.rta || 'unconfirmed - verify with the AMC'));
-      ln('Official portal: ' + (AMC_PORTAL[a.name] || 'see AMFI list'));
-      ln('Schemes in live AMFI NAV list: ' + a.n + ' (Direct Growth: ' + a.direct + ')');
-      ln('Scheme mix by count (live list): ' + Object.keys(a.mix).map(function (k) { return k + ' ' + a.mix[k]; }).join(', '));
-      y0 += 6; ln('Direct schemes (latest NAV)', 11, true);
-      a.rows.filter(function (r) { return r.plan === 'Direct'; }).slice(0, 45).forEach(function (r) {
-        ln(r.name + ' | NAV ' + r.nav + ' (' + r.date + ')');
-      });
-      ln('AAUM figures: AMFI quarterly average-AUM data, Q2 FY 2026-27. RTA: public CAMS/KFintech mapping (Jul 2026) - verify before transacting. Leadership, HQ, TER and exit loads are not published in AMFI NAV data. Information only, not investment advice.', 8.5, false);
-      doc.save('saralhelp-amc-dossier-' + a.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.pdf');
+      var t = C.pdfOpen('AMC Dossier — ' + a.name, 'Fund-house dossier generated from the live AMFI NAV list plus AMFI\u2019s Q2 FY 2026-27 quarterly average-AUM disclosure. Data only — not investment advice.');
+      if (!t) { C.toast('PDF library unavailable'); return; }
+      C.pdfSection(t, 'Fund house facts');
+      C.pdfTable(t,
+        [{ x: 40, w: 260, label: 'Fact' }, { x: 300, w: 255, label: 'Value', align: 'right' }],
+        [
+          ['AAUM (Q2 FY 2026-27, AMFI)', a.aum ? 'Rs ' + Math.round(a.aum[0]).toLocaleString('en-IN') + ' crore' : 'not in quarterly list'],
+          ['Market share', a.aum ? a.aum[1].toFixed(2) + '%' : '—'],
+          ['Registrar (RTA)', a.rta || 'unconfirmed'],
+          ['Official portal', (AMC_PORTAL[a.name] || 'see AMFI list').replace(/^https:\/\/(www\.)?/, '')],
+          ['Schemes in live AMFI NAV list', String(a.n)],
+          ['Direct Growth schemes', String(a.direct)],
+        ]);
+      var mixKeys = Object.keys(a.mix).filter(function (k) { return a.mix[k]; });
+      if (mixKeys.length) {
+        C.pdfSection(t, 'Scheme mix by count (live AMFI list)');
+        C.pdfTable(t,
+          [{ x: 40, w: 375, label: 'Category group' }, { x: 415, w: 140, label: 'Schemes', align: 'right' }],
+          mixKeys.map(function (k) { return [k, String(a.mix[k])] }));
+      }
+      var direct = a.rows.filter(function (r) { return r.plan === 'Direct'; }).slice(0, 45);
+      if (direct.length) {
+        C.pdfSection(t, 'Direct schemes (latest NAV, first 45)');
+        C.pdfTable(t,
+          [{ x: 40, w: 350, label: 'Scheme' }, { x: 390, w: 100, label: 'NAV', align: 'right' }, { x: 490, w: 65, label: 'Date' }],
+          direct.map(function (r) {
+            var nm = String(r.name).replace(/\s+-\s+Direct Plan.*$/i, '');
+            return [nm.length > 50 ? nm.slice(0, 49) + '...' : nm, String(r.nav), r.date];
+          }));
+      }
+      C.pdfLine(t, 'AAUM figures: AMFI quarterly average-AUM data, Q2 FY 2026-27. RTA: public CAMS/KFintech mapping (Jul 2026) - verify before transacting. Leadership, HQ, TER and exit loads are not published in AMFI NAV data. Information only, not investment advice.', 8.5);
+      C.pdfFoot(t);
+      t.doc.save('saralhelp-amc-dossier-' + a.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.pdf');
       C.toast('AMC dossier PDF downloaded');
     }
 

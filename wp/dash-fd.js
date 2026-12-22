@@ -1,7 +1,8 @@
 /* Dashboard 2 — FD & RD Rates studio.
    Source: wp/dash-fd.js. Deploy to R2 as media/site/dash-fd.vN.js. Mounted inside .ab on #banking/fd-rd-rates.
    v2: income-tax-slab post-tax yield, FD laddering simulator (3/5 rungs), visible statutory FAQ +
-   WebApplication/FAQPage JSON-LD (mirrors rendered text), PDF export in the compare modal. */
+   WebApplication/FAQPage JSON-LD (mirrors rendered text), PDF export in the compare modal.
+   v3: compare PDF rebuilt on the shared SHCore PDF chrome (pdfOpen/pdfSection/pdfTable/pdfLine/pdfFoot). */
 (function (root) {
   'use strict';
   root.SHDashboards = root.SHDashboards || {};
@@ -335,26 +336,18 @@
     }
 
     function exportComparePdf() {
-      var J = root.jspdf && root.jspdf.jsPDF;
-      if (!J) { C.toast('PDF library unavailable'); return; }
       var items = compareItems(); if (!items.length) { C.toast('Select institutions to compare first'); return; }
-      var doc = new J({ unit: 'pt', format: 'a4' });
-      doc.setFontSize(16); doc.text('SaralHelp - Deposit Comparison', 40, 44);
-      doc.setFontSize(10);
-      doc.text('Depositor tier: ' + (st.citizen === 'super' ? 'Super senior 80+' : st.citizen === 'senior' ? 'Senior citizen 60+' : 'General') + ' | Indicative card rates', 40, 64);
-      doc.text('Verify current rates and terms with each institution before booking.', 40, 80);
-      var y = 110; doc.setFontSize(9);
-      doc.text('Institution', 40, y); doc.text('1Y', 300, y); doc.text('3Y', 350, y); doc.text('5Y', 400, y); doc.text('Special max', 460, y); doc.text('Cover', 540, y);
-      y += 6; doc.line(40, y, 570, y); y += 14;
-      items.forEach(function (x) {
-        if (y > 780) { doc.addPage(); y = 60; }
-        var b = x.b, r = x.r;
-        doc.text(String(b.name).slice(0, 38), 40, y);
-        doc.text(C.pct(r.y1, 2), 300, y); doc.text(C.pct(r.y3, 2), 350, y); doc.text(C.pct(r.y5, 2), 400, y); doc.text(C.pct(r.special, 2), 460, y);
-        doc.text(b.category === 'nbfc' ? 'NBFC (no DICGC)' : 'DICGC 5L', 540, y);
-        y += 14;
-      });
-      doc.save('deposit-comparison.pdf');
+      var t = C.pdfOpen('Deposit Comparison', 'Depositor tier: ' + (st.citizen === 'super' ? 'Super senior 80+' : st.citizen === 'senior' ? 'Senior citizen 60+' : 'General') + ' · indicative card rates. Verify current rates and terms with each institution before booking. NBFC deposits are not covered by DICGC insurance.');
+      if (!t) { C.toast('PDF library unavailable'); return; }
+      C.pdfSection(t, 'Indicative rate comparison');
+      C.pdfTable(t,
+        [{ x: 40, w: 240, label: 'Institution' }, { x: 280, w: 55, label: '1Y', align: 'right' }, { x: 335, w: 55, label: '3Y', align: 'right' }, { x: 390, w: 55, label: '5Y', align: 'right' }, { x: 445, w: 70, label: 'Special max', align: 'right' }, { x: 515, w: 40, label: 'Cover' }],
+        items.map(function (x) {
+          return [String(x.b.name).slice(0, 34), C.pct(x.r.y1, 2), C.pct(x.r.y3, 2), C.pct(x.r.y5, 2), C.pct(x.r.special, 2), x.b.category === 'nbfc' ? 'NBFC' : 'DICGC'];
+        }));
+      C.pdfLine(t, 'Depositor tier ' + (st.citizen === 'super' ? 'Super senior 80+' : st.citizen === 'senior' ? 'Senior citizen 60+' : 'General') + '. Rates are indicative card rates as collected by the rate feed; book only after confirming with the institution.', 8.5);
+      C.pdfFoot(t);
+      t.doc.save('deposit-comparison.pdf');
       C.toast('PDF downloaded');
     }
 

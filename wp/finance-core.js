@@ -1,7 +1,10 @@
 /* SaralHelp Finance core helpers (vanilla JS, no dependencies).
    Source: wp/finance-core.js. Deploy to R2 as media/site/finance-core.vN.js.
    Shared: INR formatting, animated counters, toasts, carousel arrows + edge fades, glass drawer/modal
-   with focus return + Escape, copy-to-clipboard, downloads, logo hydration. */
+   with focus return + Escape, copy-to-clipboard, downloads, logo hydration.
+   v3: closeOverlay() clears drawer/modal content (closed popovers must leave no focusable DOM).
+   v4: optional `foot` provenance strip on drawerShell/modalShell; shared PDF chrome pdfOpen/
+   pdfSection/pdfTable/pdfLine/pdfFoot on SHCore — every studio's PDF builder uses it. */
 (function (root) {
   'use strict';
   var doc = root.document;
@@ -181,11 +184,84 @@
   }
   function openDrawer(scope, html) { return openOverlay('drawer', scope, html); }
   function openModal(scope, html) { return openOverlay('modal', scope, html); }
-  function drawerShell(title, inner, subtitle) {
-    return '<div class="ab-drawer-head"><div><span class="ab-kicker" style="margin:0 0 4px;display:block">' + esc(subtitle || 'SaralHelp Banking') + '</span><h3 id="abDrawerTitle">' + esc(title) + '</h3></div><button class="ab-iconbtn" type="button" data-ab-close aria-label="Close panel">✕</button></div><div class="ab-drawer-body">' + inner + '</div>';
+  function drawerShell(title, inner, subtitle, foot) {
+    return '<div class="ab-drawer-head"><div><span class="ab-kicker" style="margin:0 0 4px;display:block">' + esc(subtitle || 'SaralHelp Banking') + '</span><h3 id="abDrawerTitle">' + esc(title) + '</h3></div><button class="ab-iconbtn" type="button" data-ab-close aria-label="Close panel">✕</button></div><div class="ab-drawer-body">' + inner +
+      (foot ? '<div class="ab-small ab-muted" style="margin-top:20px;padding-top:12px;border-top:1px solid var(--ab-border)">' + foot + '</div>' : '') + '</div>';
   }
-  function modalShell(title, inner) {
-    return '<div class="ab-modal-head"><h3 id="abModalTitle">' + esc(title) + '</h3><button class="ab-iconbtn" type="button" data-ab-close aria-label="Close dialog">✕</button></div>' + inner;
+  function modalShell(title, inner, foot) {
+    return '<div class="ab-modal-head"><h3 id="abModalTitle">' + esc(title) + '</h3><button class="ab-iconbtn" type="button" data-ab-close aria-label="Close dialog">✕</button></div>' + inner +
+      (foot ? '<div class="ab-small ab-muted" style="margin-top:16px;padding-top:12px;border-top:1px solid var(--ab-border)">' + foot + '</div>' : '');
+  }
+
+  /* Shared PDF chrome (jsPDF A4 pt, 595x842). One brand header, real tables with page-break
+     redraw, page n-of-m footers. Keep table cell strings short — cells do not auto-wrap. */
+  var PDF_INK = [30, 41, 59], PDF_MUT = [100, 116, 139], PDF_ACC = [15, 118, 110], PDF_Z = [241, 245, 249], PDF_LN = [203, 213, 225], PDF_W = [255, 255, 255];
+  function pdfOpen(title, subtitle) {
+    var J = root.jspdf && root.jspdf.jsPDF;
+    if (!J) return null;
+    var d = new J({ unit: 'pt', format: 'a4' });
+    d.setFillColor.apply(d, PDF_ACC); d.rect(0, 0, 595, 6, 'F');
+    d.setFont('helvetica', 'bold'); d.setTextColor.apply(d, PDF_ACC); d.setFontSize(10); d.text('SARALHELP', 40, 34);
+    d.setFont('helvetica', 'normal'); d.setTextColor.apply(d, PDF_MUT); d.setFontSize(8.5);
+    d.text('Generated ' + new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }), 555, 34, { align: 'right' });
+    d.setFont('helvetica', 'bold'); d.setTextColor.apply(d, PDF_INK); d.setFontSize(16); d.text(title, 40, 60);
+    var y = 76;
+    if (subtitle) {
+      d.setFont('helvetica', 'normal'); d.setTextColor.apply(d, PDF_MUT); d.setFontSize(9);
+      var sub = d.splitTextToSize(String(subtitle), 515);
+      sub.forEach(function (s) { d.text(s, 40, y); y += 11; });
+      y += 4;
+    }
+    d.setDrawColor.apply(d, PDF_LN); d.line(40, y, 555, y);
+    return { doc: d, y: y + 22 };
+  }
+  function pdfSection(t, heading) {
+    var d = t.doc;
+    if (t.y > 760) { d.addPage(); t.y = 56; }
+    d.setFont('helvetica', 'bold'); d.setTextColor.apply(d, PDF_INK); d.setFontSize(11); d.text(heading, 40, t.y);
+    t.y += 7;
+    d.setDrawColor.apply(d, PDF_ACC); d.setLineWidth(1); d.line(40, t.y, 118, t.y); d.setLineWidth(1);
+    t.y += 19;
+  }
+  function pdfLine(t, text, size, bold) {
+    var d = t.doc, sz = size || 9.5, lh = sz > 9 ? 13 : 11;
+    d.setFont('helvetica', bold ? 'bold' : 'normal'); d.setFontSize(sz); d.setTextColor.apply(d, bold ? PDF_INK : PDF_INK);
+    d.splitTextToSize(String(text), 515).forEach(function (s) {
+      if (t.y > 795) { d.addPage(); t.y = 56; }
+      d.text(s, 40, t.y); t.y += lh;
+    });
+  }
+  function pdfTable(t, cols, rows, opts) {
+    var d = t.doc, o = opts || {};
+    function head() {
+      d.setFillColor.apply(d, PDF_ACC); d.rect(40, t.y - 11, 515, 20, 'F');
+      d.setFont('helvetica', 'bold'); d.setTextColor.apply(d, PDF_W); d.setFontSize(8.5);
+      cols.forEach(function (c) { d.text(c.label, c.align === 'right' ? c.x + c.w : c.x, t.y + 3, { align: c.align === 'right' ? 'right' : 'left' }); });
+      t.y += 27;
+    }
+    head();
+    rows.forEach(function (r, i) {
+      if (t.y > 780) { d.addPage(); t.y = 60; head(); }
+      var bold = !!(o.bold && o.bold(r, i));
+      if (i % 2 === 1 && !bold) { d.setFillColor.apply(d, PDF_Z); d.rect(40, t.y - 11, 515, 17, 'F'); }
+      d.setFont('helvetica', bold ? 'bold' : 'normal'); d.setTextColor.apply(d, PDF_INK); d.setFontSize(9);
+      r.forEach(function (cell, j) {
+        var c = cols[j]; if (!c) return;
+        d.text(String(cell), c.align === 'right' ? c.x + c.w : c.x, t.y + 3, { align: c.align === 'right' ? 'right' : 'left' });
+      });
+      t.y += 17;
+    });
+    t.y += 10;
+  }
+  function pdfFoot(t, note) {
+    var d = t.doc, n = d.getNumberOfPages();
+    for (var i = 1; i <= n; i++) {
+      d.setPage(i);
+      d.setDrawColor.apply(d, PDF_LN); d.line(40, 804, 555, 804);
+      d.setFont('helvetica', 'normal'); d.setTextColor.apply(d, PDF_MUT); d.setFontSize(7.5);
+      d.text('SaralHelp · saralhelp.com/finance — ' + (note || 'Data as shown in the tool; not investment advice.'), 40, 816);
+      d.text('Page ' + i + ' of ' + n, 555, 816, { align: 'right' });
+    }
   }
   function wireCloseButtons(scope) {
     Array.prototype.forEach.call((scope || doc).querySelectorAll('[data-ab-close]'), function (b) {
@@ -209,6 +285,7 @@
     initCarousels: initCarousels, openDrawer: openDrawer, openModal: openModal, closeOverlay: closeOverlay,
     drawerShell: drawerShell, modalShell: modalShell, wireCloseButtons: wireCloseButtons, reduce: reduce,
     onThemeChange: onThemeChange,
+    pdfOpen: pdfOpen, pdfSection: pdfSection, pdfTable: pdfTable, pdfLine: pdfLine, pdfFoot: pdfFoot,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.SHCore;
 })(typeof window !== 'undefined' ? window : globalThis);
