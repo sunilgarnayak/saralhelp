@@ -1,7 +1,8 @@
 /* SaralHelp Schemes Studio — Government Schemes portal content (page 18, /schemes/).
-   Served from R2 at https://saralhelp.com/media/site/schemes-studio.v6.js (immutable; bump the version on every change).
+   Served from R2 at https://saralhelp.com/media/site/schemes-studio.v7.js (immutable; bump the version on every change).
    Phase 2: Studio 1 — Scheme Finder (Quick Match wizard + Benefit Value Stacker, By Ministry carousel,
    Subsidy & Loans estimator with /finance DPR deep-links, New Launches timeline).
+   Phase 3: Central Schemes (4 themed collections covering all 36) + State Schemes (Odisha pinned + 3 regions).
    Mounts strictly inside .sm-panel (below the menu's sub-pills). The masthead, the 5-tab capsule bar and
    the sub-pills are untouched. Data: /media/data/schemes/*.v1.json (owner-verified 2026; no fabricated
    figures — the few derived credit caps in LOAN_ACCESS come from published scheme rules, commented).
@@ -612,6 +613,91 @@
     return el;
   }
 
+  /* ---------- Phase 3: Central + State collection views ----------
+     The menu's four Central sub-pills each own a themed collection; the dataset's
+     'Women, Youth & Social' schemes are folded into the closest theme by id so all
+     36 Central schemes stay reachable without touching the approved sub-pill bar. */
+  var CENTRAL_VIEWS = {
+    'housing-energy': {
+      title: 'Housing & Energy',
+      desc: 'Urban and rural housing assistance, rooftop-solar subsidy and solar pumps, tap-water connections \u2014 with exact subsidy maths and apply steps.',
+      cats: ['Housing & Energy'], extra: []
+    },
+    'health-insurance': {
+      title: 'Health, Insurance & Family Welfare',
+      desc: 'Cashless treatment covers for every family and for 70+ seniors, life/accident insurance at \u20B91\u20132/day, maternity support and women-safety services.',
+      cats: ['Health & Insurance'], extra: ['pmmvy', 'mission-shakti']
+    },
+    'business-skills': {
+      title: 'Business, Skills, Education & Savings',
+      desc: 'Collateral-free business and education loans, skilling missions, scholarships and tax-free savings \u2014 every Central route to earn, learn and save.',
+      cats: ['Business & Skills'], extra: ['pm-yasasvi', 'pm-vidyalaxmi', 'ssy']
+    },
+    'agriculture-rural': {
+      title: 'Agriculture & Rural Livelihood',
+      desc: 'Annual income support, crop insurance, rural roads and houses, tap water, self-help-group livelihoods and tribal village development.',
+      cats: ['Agriculture & Rural'], extra: ['lakhpati-didi', 'pm-ajay', 'pm-vanbandhu']
+    }
+  };
+  var STATE_VIEWS = {
+    'odisha': {
+      title: 'Odisha \u2014 State Schemes',
+      desc: 'SUBHADRA, CM-KISAN, Samrudha Krushak, GJAY, Kanya Bibaha and Krushi Vidya Nidhi \u2014 Odisha\u2019s flagship schemes with 2026 figures from state portals.',
+      region: 'Odisha'
+    },
+    'north-central': {
+      title: 'North & Central India \u2014 State Schemes',
+      desc: 'MP Ladli Behna, UP Mahila Samman, Maiya Samman (Jharkhand), Lado Protsahan (Rajasthan), Delhi Mahila Samman and more.',
+      region: 'North & Central'
+    },
+    'west-south': {
+      title: 'West & South India \u2014 State Schemes',
+      desc: 'Majhi Ladki Bahin (Maharashtra), Namo Laxmi (Gujarat), Gruha Lakshmi (AP), Mahalakshmi (Telangana), Kalaignar Urimai (Tamil Nadu) and more.',
+      region: 'West & South'
+    },
+    'east-northeast': {
+      title: 'East & North-East \u2014 State Schemes',
+      desc: 'Lakshmir Bhandar and Kanyashree (West Bengal), Orunodoi (Assam), Yuva Udyami (Bihar), Rythu Bharosa and FPO support.',
+      region: 'East & North-East'
+    }
+  };
+
+  function buildCollectionView(kind, key) {
+    var cfg = kind === 'central' ? CENTRAL_VIEWS[key] : STATE_VIEWS[key];
+    var el = document.createElement('div');
+    el.className = 'sx sx-aurora sx-rise';
+    var list = kind === 'central'
+      ? allSchemes().filter(function (s) {
+          return s.level === 'Central' && (cfg.cats.indexOf(s.category) >= 0 || cfg.extra.indexOf(s.id) >= 0);
+        })
+      : DATA.state.schemes.filter(function (s) { return s.region === cfg.region; });
+    var stats = '';
+    if (kind === 'state') {
+      var topCash = 0, maxLoan = 0;
+      list.forEach(function (s) {
+        if (CASH_ANNUAL[s.id] && (s.benefitValueAnnual || 0) > topCash) topCash = s.benefitValueAnnual;
+        if (LOAN_ACCESS[s.id] > maxLoan) maxLoan = LOAN_ACCESS[s.id];
+      });
+      stats = '<dl class="sx-prism">' +
+        '<div><dt class="sx-prism-label">Schemes listed</dt><dd class="sx-prism-value num">' + list.length + '</dd></div>' +
+        '<div><dt class="sx-prism-label">Top annual cash benefit</dt><dd class="sx-prism-value num">' + rupee(topCash) + '</dd></div>' +
+        '<div><dt class="sx-prism-label">Max loan / subsidy access</dt><dd class="sx-prism-value num">' + rupee(maxLoan) + '</dd></div>' +
+      '</dl>';
+    } else {
+      stats = '<dl class="sx-prism"><div><dt class="sx-prism-label">Schemes listed</dt><dd class="sx-prism-value num">' + list.length + '</dd></div>' +
+        '<div><dt class="sx-prism-label">Level</dt><dd class="sx-prism-value" style="font-size:16px">Government of India</dd></div>' +
+        '<div><dt class="sx-prism-label">Sources</dt><dd class="sx-prism-value" style="font-size:16px">Official .gov.in portals</dd></div></dl>';
+    }
+    el.innerHTML =
+      '<header class="sx-head"><p class="sx-kicker">' + (kind === 'central' ? 'Central Schemes' : 'State Schemes') + '</p>' +
+        '<h3>' + esc(cfg.title) + '</h3><p>' + esc(cfg.desc) + '</p></header>' +
+      stats +
+      gridHtml(list, null, 'No schemes listed yet.') +
+      '<p style="margin:14px 0 0;font-size:12.5px;color:var(--sx-muted)">Tap <b>View Full Guide</b> on any card for eligibility, documents and the step-by-step apply flow. Figures per the owner-verified 2026 dataset; schemes whose one-off grants or covers don\u2019t annualise are excluded from cash totals.</p>';
+    hydrateBadges(el); wireCards(el); animateRings(el);
+    return el;
+  }
+
   /* ---------- render pipeline ---------- */
   var BUILDERS = {
     'quick-match': buildQuickMatch,
@@ -622,15 +708,15 @@
 
   function route() {
     var tab = $('.sm-tab[aria-selected="true"]');
-    var sub = $('.sm-subtab[aria-selected="true"]');
+    var view = tab ? $('.sm-view[data-tab="' + tab.getAttribute('data-tab') + '"]') : null;
+    var sub = view ? $('.sm-subtab[aria-selected="true"]', view) : null;
     if (!tab || !sub) return;
     var t = tab.getAttribute('data-tab');
     var s = sub.getAttribute('data-sub');
     var key = t + '/' + s;
     if (key === currentKey) return;
     currentKey = key;
-    if (t !== 'scheme-finder') return; /* later phases add the other studios */
-    var view = $('.sm-view[data-tab="scheme-finder"]');
+    if (t !== 'scheme-finder' && t !== 'central-schemes' && t !== 'state-schemes') return; /* later phases */
     var panel = view ? $('.sm-panel', view) : null;
     if (!panel) return;
     if (loadFailed) {
@@ -642,7 +728,10 @@
       panel.innerHTML = '<div class="sx sx-empty"><b>Loading verified scheme data\u2026</b>Fetching the 2026 datasets from SaralHelp\u2019s servers.</div>';
       return;
     }
-    var build = BUILDERS[s];
+    var build = null;
+    if (t === 'scheme-finder') build = BUILDERS[s];
+    else if (t === 'central-schemes' && CENTRAL_VIEWS[s]) build = function () { return buildCollectionView('central', s); };
+    else if (t === 'state-schemes' && STATE_VIEWS[s]) build = function () { return buildCollectionView('state', s); };
     if (!build) { panel.innerHTML = '<div class="sx sx-empty"><b>Coming in the next phase</b>This desk is next in the build queue.</div>'; return; }
     panel.innerHTML = '';
     panel.appendChild(build());
