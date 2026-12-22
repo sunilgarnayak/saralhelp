@@ -1476,3 +1476,18 @@ Consequences: adding an airline is a data change in CODES in wp/travel-flights.j
 **Alternatives rejected.** Reusing section-nav class names for the new bar (semantic drift: links vs tabs); JS-built menu markup (static HTML keeps the menu crawlable and no-JS safe); replacing the plate with a schemes hero (masthead rule 1; offered as option (b), not chosen).
 
 **Consequences.** Placeholder panels are honest one-liners - Phase 3 (JSON data + wizard) and Phase 4 (views + /finance cross-links) build inside `sm-panel`. Cross-links will point to /finance/#project-reports/pmegp|mudra-dpr (live finance hashes verified in wp/finance-menu.html). Verified live: 5 tabs/20 sub-pills/5 panels, hash + deep-link + Back/Forward + Arrow/Home/End correct, news catnav/feed gone, widgets row intact, 0 overflow at 1440/1024/768/375/320, 0 console errors, light+dark screenshots reviewed. Rollback: page-18 content -> backup `.ai/backups/2026-12-22-schemes-menu/page18-before.html`; snippet #29 section-nav.v30.js -> v29.js + rebuild_cache; drop page-18 schemes-menu block.
+
+## D-116 - 2026-12-22 - Find Routes map: arcs for rail, labelled pins, Positron base, docked nearby strip
+
+**Context.** A searched route produced a dashed line ruler-straight from Delhi to Mumbai across a whole-country map, two unlabelled dots, Nearby pills floating over the scale bar and attribution, and a fourth ranked card wrapped alone into an empty row. The owner read this as substandard next to the Google Maps experience.
+
+**Decision.**
+1. Non-road legs (rail, bus) are drawn as a **proportional arc**, never a straight chord. We hold no rail alignment geometry and will not invent one; an arc plus a legend entry ("Rail or air - straight-line trace") states honestly that the corridor is approximate, where a ruler line just looks broken.
+2. Endpoints carry labels. A route line without an "A" and a "B" is unreadable at country zoom.
+3. Light base map switches to OpenFreeMap **Positron** (already declared as `OFM_LIGHT` but unused). Liberty's green terrain and local-script neighbour labels fight a route overlay; Positron puts the eye on the line. Dark keeps the OFM dark style.
+4. Map furniture goes where Google puts it: filters dock under the map, attribution and scale stay clear.
+5. Legend is conditional - it renders only when a plan mixes solid road with dashed rail/air, so it never explains a style that is absent.
+
+**Rejected.** Fetching OSM `railway=rail` ways from Overpass to draw real alignments: several seconds per search, rate-limited, and a second Overpass dependency on a page that already uses one for nearby places. Drawing the OSRM road geometry in place of the rail line: dishonest, rail does not follow roads.
+
+**Consequences.** The map is honest about what it knows and looks intentional at every zoom. If real rail geometry is ever added, only `segmentsFor` needs to change: it already treats "geometry present" as the solid-leg signal.

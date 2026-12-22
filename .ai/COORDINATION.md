@@ -1890,3 +1890,17 @@ Claim: wp/find-routes.css (-> live find-routes.v17.css) and wp/find-routes.js (-
 - Live: page 18 = masthead block (untouched) + schemes-menu.v1.css/.v1.js block (5 tabs x 4 sub-pills, hash #tab/sub, placeholder panels). Snippet #29 section-nav v29->v30 ('/schemes/': false; rebuild_cache done; LS + CF purged). /news/ (11 chips + feed + region) and /travel/ (5 chips) regression-verified on v30.
 - NOTE for the finance-studios owner: /finance/ currently serves the plain news replica - the finance-menu.v1 markup is NOT on page 17 right now (pre-existing; v30 did not touch /finance/; byte-diff v29->v30 = schemes line only). Check your page-17 deploy before your next bump.
 - Rollback: page-18 content -> .ai/backups/2026-12-22-schemes-menu/page18-before.html; snippet v30->v29; drop the schemes-menu block.
+
+## 2026-12-22 ~20:40 - find-routes session RESULT: map and results pass (live find-routes.v17.css + find-routes.v23.js)
+Owner: after searching, "look at the map, it shows always straight line, not like google. the results, it substandard looking, not premium like others".
+Fixed (all verified live, Delhi -> Mumbai, 4 ranked plans):
+- Rail/bus legs were drawn as a ruler-straight dashed chord across the whole country; they are now a proportional arc ("approximate corridor"), with the bow scaled to the leg length so a short first-mile leg no longer hooks 25 km sideways.
+- Route endpoints are labelled pins ("From - Delhi" / "To - Mumbai") instead of bare dots; the To label flips to the left of its pin so it cannot clip at the map edge.
+- Map base style: light mode was OpenFreeMap liberty (green terrain, mixed local-script labels); it now uses the Positron style already declared in the file (near-white base, blue-grey water), which the route line sits on cleanly. Dark keeps the OFM dark style.
+- The six nearby filters were dark glass pills floating over the map, covering the scale bar and the OSM attribution. They are now a scrollable hairline strip docked under the map (46 px), so the map is unobstructed.
+- A legend (road solid / rail-or-air dashed, "straight-line trace") appears only when a plan mixes both, so it never explains a style that is not on screen.
+- Ranked options: 3-column fixed grid -> auto-fit minmax(220px, 1fr), so four plans sit in one row at 1440 instead of leaving two empty cells; the mobile scroll-snap carousel is unchanged.
+- Framing: fitBounds padding 66/42 -> 48/64 px, maxZoom 14 -> 12.
+- Silent failures: the outer catch now logs the error and, if plans are already on screen, keeps them instead of replacing them with an error panel.
+NOT a defect (recorded so nobody chases it again): "Something went wrong while finding routes" appearing in DOM dumps is the hidden #frError element - innerText reads textContent on display:none elements. It is hidden in real use.
+Rollback: page-20 find-routes JS ref -> find-routes.v22.js, CSS ref -> find-routes.v16.css.

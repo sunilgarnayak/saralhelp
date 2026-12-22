@@ -840,7 +840,7 @@
 
   /* ---------- layer switcher ---------- */
   var OFM_LIBERTY = 'https://tiles.openfreemap.org/styles/liberty';
-  function roadStyle() { return isDark() ? OFM_DARK : OFM_LIBERTY; }
+  function roadStyle() { return isDark() ? OFM_DARK : OFM_LIGHT; }
   var ESRI_TILE = CONFIG.esriTile;
   var TERRARIUM_DEM = CONFIG.terrariumDem;
   function setLayerMode(mode) {
@@ -2160,8 +2160,7 @@
     });
     return state.maplibrePromise;
   }
-  function setMarkers(map, from, to) {
-    state.markers.forEach(function (m) { m.remove(); });
+  function setMarkers(map, from, to) {    state.markers.forEach(function (m) { m.remove(); });
     state.markers = [];
     var gl = window.maplibregl;
     [['from', from], ['to', to]].forEach(function (pair) {
@@ -2172,6 +2171,7 @@
       node.setAttribute('role', 'img');
       node.setAttribute('aria-label', (kind === 'from' ? 'From: ' : 'To: ') + p.label);
       node.appendChild(el('span', 'shfr-pin-dot'));
+      node.appendChild(el('span', 'shfr-pin-lbl', (kind === 'from' ? 'From' : 'To') + ' \u00B7 ' + (p.name || p.label)));
       state.markers.push(new gl.Marker({ element: node, anchor: 'center' }).setLngLat([p.lon, p.lat]).addTo(map));
     });
   }
@@ -2195,11 +2195,9 @@
       var prev = geomOf(list[i - 1]), next = geomOf(list[i + 1]);
       var a = prev ? prev[prev.length - 1] : origin;
       var b = next ? next[0] : dest;
-      if (leg.mode === 'air') {
-        dashed.push(arcPoints([a[1], a[0]], [b[1], b[0]]).map(function (p) { return [p[1], p[0]]; }));
-      } else {
-        dashed.push([a, b]);
-      }
+      /* rail and bus have no road geometry. A ruler line across the country reads as a bug; an arc
+         reads as "approximate corridor", which is what it is. */
+      dashed.push(arcPoints([a[1], a[0]], [b[1], b[0]]).map(function (p) { return [p[1], p[0]]; }));
     });
     if (!solid.length && !dashed.length) dashed.push(arcPoints([from.lat, from.lon], [to.lat, to.lon]).map(function (p) { return [p[1], p[0]]; }));
     return { solid: solid, dashed: dashed };
@@ -2256,6 +2254,21 @@
       }
     });
   }
+  /* when a plan mixes road with rail or air, say what the two line styles mean */
+  function mapLegend(segs) {
+    if (!state.legendEl && mapWrap) {
+      var box = el('div', 'shfr-legend');
+      [['solid', 'Road'], ['dashed', 'Rail or air \u00B7 straight-line trace']].forEach(function (p) {
+        var row = el('span', 'shfr-legend-key shfr-legend-key--' + p[0]);
+        row.appendChild(el('i', 'shfr-legend-line'));
+        row.appendChild(el('span', 'shfr-legend-txt', p[1]));
+        box.appendChild(row);
+      });
+      mapWrap.appendChild(box);
+      state.legendEl = box;
+    }
+    if (state.legendEl) state.legendEl.hidden = !(segs.solid.length && segs.dashed.length);
+  }
   function fitRouteBounds(map, lines) {
     var minLon = Infinity, minLat = Infinity, maxLon = -Infinity, maxLat = -Infinity;
     (lines || []).forEach(function (line) {
@@ -2268,8 +2281,8 @@
     });
     if (!isFinite(minLon) || !isFinite(minLat)) return;
     map.fitBounds([[minLon, minLat], [maxLon, maxLat]], {
-      padding: { top: 66, bottom: 66, left: 42, right: 42 },
-      maxZoom: 14,
+      padding: { top: 48, bottom: 48, left: 64, right: 64 },
+      maxZoom: 12,
       duration: 0,
       animate: false
     });
@@ -2324,7 +2337,8 @@
     var dx = lon2 - lon1, dy = lat2 - lat1;
     var len = Math.sqrt(dx * dx + dy * dy) || 1;
     var nx = -dy / len, ny = dx / len;
-    var bend = Math.min(2.4, Math.max(0.25, len * 0.17));
+    /* proportional bow, so a short leg stays a gentle curve instead of hooking 25 km sideways */
+    var bend = Math.min(2.4, Math.max(0.02, len * 0.10));
     var cx = mx + nx * bend, cy = my + ny * bend;
     var pts = [];
     for (var i = 0; i <= 40; i++) {
@@ -2344,6 +2358,7 @@
       var segs = routeSegments(cand);
       state.mapRoute = { solid: segs.solid, dashed: segs.dashed };
       var all = segs.solid.concat(segs.dashed);
+      mapLegend(segs);
       var modes = (cand.legs || []).map(function (l) { return l.mode; }).filter(function (m, i, a) { return a.indexOf(m) === i; }).join(' + ');
       mapEl.setAttribute('aria-label', 'Map of the selected plan from ' + from.label + ' to ' + to.label +
         (modes ? ', ' + modes : '') + '. Solid lines are road, dashed lines are rail, bus or air.');
@@ -2570,10 +2585,13 @@
           try { resTitle.focus({ preventScroll: false }); } catch (e) { resTitle.focus(); }
         }
       });
-    }).catch(function () {
+    }).catch(function (err) {
       if (token !== state.searchToken) return;
+      if (window.console && console.error) console.error('find-routes: search failed', err);
       setBusy(false);
       setStatus('');
+      /* plans are already on screen: a late throw must not replace them with an error panel */
+      if (state.candidates && state.candidates.length) return;
       showError('Something went wrong while finding routes. Please try again.');
     });
   }
