@@ -1,5 +1,10 @@
 /* Tax studio — FY 2026-27 old vs new regime, Form 16 helper, GST tools, salary & capital gains calculators.
-   Rules loaded from R2 data/tax-fy-2026-27.v2.json. Source: wp/dash-tax.js. R2: media/site/dash-tax.vN.js.   v4: surcharge (10/15/25 both regimes, 37% >5cr old only) + surcharge marginal relief, age-based old-regime
+   Rules loaded from R2 data/tax-fy-2026-27.v2.json. Source: wp/dash-tax.js. R2: media/site/dash-tax.vN.js.
+   v12: all five PDFs unified on the shared SHCore chrome — computation sheet, pre-filing summary and
+   CTC breakdown rebuilt on pdfOpen/pdfSection/pdfTable/pdfLine/pdfFoot; rent receipts and tax invoice
+   keep their formal document layout and gain the uniform SaralHelp footer band (pdfFoot). PDF text uses
+   "Rs " (₹ is not in jsPDF's WinAnsi set); receipt now prints true amount-in-words via numWords.
+   v4: surcharge (10/15/25 both regimes, 37% >5cr old only) + surcharge marginal relief, age-based old-regime
    exemption slabs, KPI verdict strip + effective rate + take-home, CA computation-sheet PDF, Chart.js slab
    staircase + break-even deduction curve, advance-tax 234B/234C scheduler, hike what-if simulator,
    deduction-gap planner (income-tax sub), TDS refund reconciler + rent-receipt PDF generator (form-16 sub),
@@ -27,6 +32,7 @@
       return loadP;
     }
     function money(n, d) { return isFinite(n) ? '₹' + Math.round(n).toLocaleString('en-IN') : '—'; }
+    function rmoney(n) { return String(money(n)).replace('₹', 'Rs '); } // PDF text: ₹ is not in jsPDF's WinAnsi set
     function pct(n, d) { return isFinite(n) ? Number(n).toFixed(d == null ? 1 : d) + '%' : '—'; }
     function slabTax(income, slabs) {
       var tax = 0, prev = 0, rows = [];
@@ -263,36 +269,37 @@
       });
     }
     function exportCompPdf() {
-      var J = root.jspdf && root.jspdf.jsPDF;
-      if (!J || !rules) { C.toast('PDF library unavailable'); return; }
+      if (!rules) { C.toast('Tool still loading — try again'); return; }
       var gross = C.num($('#txGross').value), other = C.num($('#txOther').value), ded = Math.max(0, C.num($('#txDed').value)), age = C.num($('#txAge').value);
       var oldT = Math.max(0, gross - rules.old_regime.standard_deduction + other - ded), newT = Math.max(0, gross - rules.new_regime.standard_deduction + other);
       var o = taxRegime('old', oldT, age), n = taxRegime('new', newT);
       var better = n.total <= o.total ? 'New' : 'Old';
-      var doc = new J({ unit: 'pt', format: 'a4' });
-      doc.setFontSize(15); doc.text('Income-tax computation sheet — FY 2026-27 (AY 2027-28)', 40, 44);
-      doc.setFontSize(9);
-      doc.text('Prepared ' + new Date().toLocaleDateString('en-IN') + ' · indicative, verify before filing', 40, 60);
-      doc.setFontSize(10);
-      doc.text('Gross income', 40, 92); doc.text(money(gross + other), 320, 92);
-      doc.text('Old-regime deductions claimed', 40, 110); doc.text(money(ded), 320, 110);
-      doc.text('Age band', 40, 128); doc.text(age >= 80 ? '80+ (₹5L exemption)' : age >= 60 ? '60-79 (₹3L exemption)' : 'below 60 (₹2.5L exemption)', 320, 128);
-      var rows = [['Taxable income', money(o.taxable), money(n.taxable)], ['Tax on slabs', money(o.slabTax), money(n.slabTax)],
-        ['Rebate u/s 87A', o.rebate ? '− ' + money(o.rebate) : '—', n.rebate ? '− ' + money(n.rebate) : '—'],
-        ['Surcharge', o.surcharge ? money(o.surcharge) + ' (' + o.surchargePct + '%)' : '—', n.surcharge ? money(n.surcharge) + ' (' + n.surchargePct + '%)' : '—'],
-        ['Cess 4%', money(o.cess), money(n.cess)], ['Total tax', money(o.total), money(n.total)]];
-      var y = 160; doc.setFontSize(10);
-      doc.text('', 40, y); doc.text('Old regime', 320, y); doc.text('New regime', 460, y); y += 6; doc.line(40, y, 570, y); y += 16;
-      rows.forEach(function (r) {
-        doc.setFont('helvetica', r[0] === 'Total tax' ? 'bold' : 'normal');
-        doc.text(String(r[0]), 40, y); doc.text(String(r[1]), 320, y); doc.text(String(r[2]), 460, y); y += 16;
-      });
-      doc.setFont('helvetica', 'bold'); y += 8;
-      doc.text('Recommended: ' + better + ' regime, saving ' + money(Math.abs(o.total - n.total)), 40, y);
-      doc.setFont('helvetica', 'normal'); y += 26; doc.setFontSize(8);
-      doc.text('Slabs, 87A rebate/marginal relief, surcharge (10/15/25% both regimes; 37% >₹5cr old regime only) and 4% cess per FY 2026-27 rules.', 40, y); y += 12;
-      doc.text('Special-rate capital gains and employer NPS 80CCD(2) are not modelled. Verify with a CA or the income-tax portal.', 40, y);
-      doc.save('income-tax-computation-fy2026-27.pdf');
+      var t = C.pdfOpen('Income-tax computation sheet — FY 2026-27 (AY 2027-28)', 'Old vs new regime on your inputs. Indicative — verify before filing.');
+      if (!t) { C.toast('PDF library unavailable'); return; }
+      C.pdfSection(t, 'Inputs');
+      C.pdfTable(t,
+        [{ x: 40, w: 260, label: 'Item' }, { x: 300, w: 255, label: 'Value', align: 'right' }],
+        [
+          ['Gross income', rmoney(gross + other)],
+          ['Old-regime deductions claimed', rmoney(ded)],
+          ['Age band', age >= 80 ? '80+ (Rs 5L exemption)' : age >= 60 ? '60-79 (Rs 3L exemption)' : 'below 60 (Rs 2.5L exemption)'],
+        ]);
+      C.pdfSection(t, 'Regime comparison');
+      C.pdfTable(t,
+        [{ x: 40, w: 255, label: 'Component' }, { x: 295, w: 130, label: 'Old regime', align: 'right' }, { x: 425, w: 130, label: 'New regime', align: 'right' }],
+        [
+          ['Taxable income', rmoney(o.taxable), rmoney(n.taxable)],
+          ['Tax on slabs', rmoney(o.slabTax), rmoney(n.slabTax)],
+          ['Rebate u/s 87A', o.rebate ? '- ' + rmoney(o.rebate) : '—', n.rebate ? '- ' + rmoney(n.rebate) : '—'],
+          ['Surcharge', o.surcharge ? rmoney(o.surcharge) + ' (' + o.surchargePct + '%)' : '—', n.surcharge ? rmoney(n.surcharge) + ' (' + n.surchargePct + '%)' : '—'],
+          ['Cess 4%', rmoney(o.cess), rmoney(n.cess)],
+          ['Total tax', rmoney(o.total), rmoney(n.total)],
+        ], { bold: function (r) { return r[0] === 'Total tax'; } });
+      C.pdfLine(t, 'Recommended: ' + better + ' regime, saving ' + rmoney(Math.abs(o.total - n.total)), 10, true);
+      t.y += 5;
+      C.pdfLine(t, 'Slabs, 87A rebate/marginal relief, surcharge (10/15/25% both regimes; 37% >Rs 5cr old regime only) and 4% cess per FY 2026-27 rules. Special-rate capital gains and employer NPS 80CCD(2) are not modelled. Verify with a CA or the income-tax portal.', 8.5);
+      C.pdfFoot(t, 'Computed in-browser on saralhelp.com; indicative — verify before filing.');
+      t.doc.save('income-tax-computation-fy2026-27.pdf');
       C.toast('PDF downloaded');
     }
     // Advance tax scheduler
@@ -622,39 +629,37 @@
         (surprise > 0 ? '<p class="ab-small" style="margin-top:8px;color:var(--ab-amber, #B45309)">≈ ' + money(surprise) + ' of the gap exists only because each Form 16 was computed standalone — schedule it as advance/self-assessment tax to stop 234B/234C adding interest.</p>' : '');
     }
     function exportPreFilingPdf() {
-      var J = root.jspdf && root.jspdf.jsPDF;
-      if (!J || !rules) { C.toast('PDF library unavailable'); return; }
+      if (!rules) { C.toast('Tool still loading — try again'); return; }
       var v = { grossSalary: C.num($('#f16Gross').value), basic: C.num($('#f16Basic').value), hraRec: C.num($('#f16Hra').value), rent: C.num($('#f16Rent').value), metro: $('#txMetro').checked, c80: C.num($('#f16C80').value), d80: C.num($('#f16D80').value), nps: C.num($('#f16Nps').value), home: C.num($('#f16Home').value), otherIncome: C.num($('#f16Other').value) };
-      var t = inputsToTaxable(v), o = taxRegime('old', t.oldTaxable, 0), n = taxRegime('new', t.newTaxable);
+      var calc = inputsToTaxable(v), o = taxRegime('old', calc.oldTaxable, 0), n = taxRegime('new', calc.newTaxable);
       var tds = Math.max(0, C.num($('#f16Tds').value)), adv = Math.max(0, C.num($('#trAdv').value));
-      var winner = n.total <= o.total ? n : o, wname = n.total <= o.total ? 'New' : 'Old';
-      var bal = tds + adv - winner.total;
-      var doc = new J({ unit: 'pt', format: 'a4' });
-      doc.setFontSize(15); doc.text('ITR pre-filing summary — FY 2026-27 (AY 2027-28)', 40, 44);
-      doc.setFontSize(9); doc.text('Prepared ' + new Date().toLocaleDateString('en-IN') + ' · figures keyed in from Form 16 / AIS · indicative', 40, 60);
-      doc.setFontSize(10);
-      var rows = [
-        ['Gross salary u/s 17(1)', money(v.grossSalary)],
-        ['HRA exemption (old regime)', money(t.hraEx)],
-        ['Deductions claimed (80C/80D/80CCD1B/24b)', money(t.deductionsUsed - t.hraEx)],
-        ['Taxable — old regime', money(t.oldTaxable)],
-        ['Taxable — new regime', money(t.newTaxable)],
-        ['Tax — old regime (incl surcharge/cess)', money(o.total)],
-        ['Tax — new regime (incl surcharge/cess)', money(n.total)],
-        ['Recommended regime', wname],
-        ['TDS on record (Part A) + advance tax', money(tds + adv)],
-        [bal > 500 ? 'Refund claimed' : bal < -500 ? 'Self-assessment payable' : 'Zero balance — ready to file', money(Math.abs(bal))]
-      ];
-      var y = 88;
-      rows.forEach(function (r) { doc.setFont('helvetica', r[0] === 'Recommended regime' || r[0] === 'Zero balance — ready to file' ? 'bold' : 'normal'); doc.text(String(r[0]), 40, y); doc.text(String(r[1]), 400, y); y += 16; });
+      var wname = n.total <= o.total ? 'New' : 'Old';
+      var bal = tds + adv - (n.total <= o.total ? n.total : o.total);
+      var t = C.pdfOpen('ITR pre-filing summary — FY 2026-27 (AY 2027-28)', 'Figures keyed in from Form 16 / AIS. Indicative — verify against the income-tax portal.');
+      if (!t) { C.toast('PDF library unavailable'); return; }
+      C.pdfSection(t, 'Computation summary');
+      C.pdfTable(t,
+        [{ x: 40, w: 340, label: 'Item' }, { x: 380, w: 175, label: 'Amount', align: 'right' }],
+        [
+          ['Gross salary u/s 17(1)', rmoney(v.grossSalary)],
+          ['HRA exemption (old regime)', rmoney(calc.hraEx)],
+          ['Deductions claimed (80C/80D/80CCD1B/24b)', rmoney(calc.deductionsUsed - calc.hraEx)],
+          ['Taxable — old regime', rmoney(calc.oldTaxable)],
+          ['Taxable — new regime', rmoney(calc.newTaxable)],
+          ['Tax — old regime (incl surcharge/cess)', rmoney(o.total)],
+          ['Tax — new regime (incl surcharge/cess)', rmoney(n.total)],
+          ['Recommended regime', wname],
+          ['TDS on record (Part A) + advance tax', rmoney(tds + adv)],
+          [bal > 500 ? 'Refund claimed' : bal < -500 ? 'Self-assessment payable' : 'Zero balance — ready to file', rmoney(Math.abs(bal))],
+        ], { bold: function (r) { return r[0] === 'Recommended regime' || r[0] === 'Zero balance — ready to file'; } });
       var itrOut = document.getElementById('f16ItrOut');
-      doc.setFont('helvetica', 'bold'); y += 14; doc.text('ITR form check', 40, y); y += 16; doc.setFont('helvetica', 'normal');
-      doc.text(doc.splitTextToSize(itrOut ? itrOut.textContent.replace(/\s+/g, ' ').slice(0, 420) : '', 520), 40, y); y += 70;
-      doc.setFont('helvetica', 'bold'); doc.text('Document checklist status', 40, y); y += 14; doc.setFont('helvetica', 'normal');
-      checklistState().forEach(function (x) { doc.text((x.done ? '[x] ' : '[ ] ') + x.label, 40, y); y += 14; });
-      y += 10; doc.setFontSize(8);
-      doc.text('Trust note: all figures computed in-browser; nothing was uploaded. Verify against the income-tax portal before filing.', 40, y);
-      doc.save('itr-pre-filing-summary-fy2026-27.pdf');
+      C.pdfSection(t, 'ITR form check');
+      C.pdfLine(t, itrOut ? itrOut.textContent.replace(/\s+/g, ' ').slice(0, 420) : 'n/a', 9);
+      C.pdfSection(t, 'Document checklist status');
+      checklistState().forEach(function (x) { C.pdfLine(t, (x.done ? '[x] ' : '[ ] ') + x.label, 9); });
+      C.pdfLine(t, 'Trust note: all figures computed in-browser; nothing was uploaded. Verify against the income-tax portal before filing.', 8.5);
+      C.pdfFoot(t, 'Computed in-browser on saralhelp.com; nothing was uploaded.');
+      t.doc.save('itr-pre-filing-summary-fy2026-27.pdf');
       C.toast('PDF downloaded');
     }function updateTr() {
       var out = $('#txTrOut'); if (!out) return;
@@ -680,7 +685,7 @@
         doc.setFontSize(16); doc.text('RENT RECEIPT', 297.5, 70, { align: 'center' });
         doc.setFontSize(10);
         doc.text('Received with thanks from ' + tenant, 60, 120);
-        doc.text('the sum of ' + money(rent) + ' (Rupees ' + money(rent) + ' only)', 60, 140);
+        doc.text('the sum of ' + rmoney(rent) + ' (Rupees ' + numWords(rent) + ' only)', 60, 140);
         doc.text('towards rent of the premises at:', 60, 165);
         doc.text(doc.splitTextToSize(addr || '(address not provided)', 480), 60, 185);
         doc.text('Rent for the month of ' + label, 60, 235);
@@ -688,8 +693,8 @@
         if (pan) doc.text("Landlord's PAN: " + pan, 60, 282);
         doc.text("Landlord's signature", 400, 360);
         doc.line(400, 352, 540, 352);
-        doc.setFontSize(8); doc.text('Generated free on saralhelp.com — 100% in your browser, nothing uploaded.', 60, 780);
       }
+      C.pdfFoot({ doc: doc }, 'Rent receipt generated free on saralhelp.com — 100% in your browser, nothing uploaded.');
       doc.save('rent-receipts.pdf');
       C.toast('PDF downloaded');
     }
@@ -939,16 +944,16 @@
       doc.text('Description', 40, y); doc.text('HSN', 250, y); doc.text('Qty', 300, y); doc.text('Rate', 360, y); doc.text('Taxable', 440, y); doc.text(t.inter ? 'IGST' : 'CGST+SGST', 540, y); y += 4; doc.line(40, y, 570, y); y += 14;
       t.rows.forEach(function (r, i) {
         if (y > 700) { doc.addPage(); y = 60; }
-        doc.text(doc.splitTextToSize(r.d, 200)[0], 40, y); doc.text(r.h || '—', 250, y); doc.text(String(r.q), 300, y); doc.text(money(r.r), 360, y); doc.text(money(r.tx), 440, y); doc.text(money(r.g) + ' (' + r.pct + '%)', 540, y); y += 14;
+        doc.text(doc.splitTextToSize(r.d, 200)[0], 40, y); doc.text(r.h || '—', 250, y); doc.text(String(r.q), 300, y); doc.text(rmoney(r.r), 360, y); doc.text(rmoney(r.tx), 440, y); doc.text(rmoney(r.g) + ' (' + r.pct + '%)', 540, y); y += 14;
       });
       doc.line(40, y, 570, y); y += 16;
-      doc.text('Taxable value', 360, y); doc.text(money(t.txT), 570, y, { align: 'right' }); y += 14;
-      if (t.inter) { doc.text('IGST', 360, y); doc.text(money(t.gT), 570, y, { align: 'right' }); y += 14; }
-      else { doc.text('CGST', 360, y); doc.text(money(t.cg), 570, y, { align: 'right' }); y += 14; doc.text('SGST', 360, y); doc.text(money(t.sg), 570, y, { align: 'right' }); y += 14; }
-      doc.setFont('helvetica', 'bold'); doc.text('Total', 360, y); doc.text(money(t.total), 570, y, { align: 'right' }); doc.setFont('helvetica', 'normal'); y += 18;
+      doc.text('Taxable value', 360, y); doc.text(rmoney(t.txT), 570, y, { align: 'right' }); y += 14;
+      if (t.inter) { doc.text('IGST', 360, y); doc.text(rmoney(t.gT), 570, y, { align: 'right' }); y += 14; }
+      else { doc.text('CGST', 360, y); doc.text(rmoney(t.cg), 570, y, { align: 'right' }); y += 14; doc.text('SGST', 360, y); doc.text(rmoney(t.sg), 570, y, { align: 'right' }); y += 14; }
+      doc.setFont('helvetica', 'bold'); doc.text('Total', 360, y); doc.text(rmoney(t.total), 570, y, { align: 'right' }); doc.setFont('helvetica', 'normal'); y += 18;
       doc.setFontSize(8); doc.text(doc.splitTextToSize('Amount in words: Rupees ' + numWords(t.total) + ' Only', 530), 40, y); y += 28;
       doc.text(doc.splitTextToSize(($('#invBank').value || ''), 530), 40, y); y += 24;
-      doc.text('Computer-generated preview built in-browser on saralhelp.com — verify all particulars before issuing.', 40, y);
+      C.pdfFoot({ doc: doc }, 'Computer-generated preview built in-browser on saralhelp.com — verify all particulars before issuing.');
       doc.save('tax-invoice.pdf');
       C.toast('PDF downloaded');
     }
@@ -1461,19 +1466,29 @@
       }
     }
     function sgCtcPdf() {
-      var J = root.jspdf && root.jspdf.jsPDF;
-      if (!J) { C.toast('PDF library unavailable'); return; }
       var s = ctcSplit();
-      var doc = new J({ unit: 'pt', format: 'a4' });
-      var y = 50;
-      doc.setFontSize(15); doc.text('CTC breakdown - FY 2026-27', 40, y); y += 22;
-      doc.setFontSize(9);
-      var rows = [['Annual CTC', money(s.ctc)], ['Basic (' + C.num($('#sgBasicPct').value) + '%)', money(s.basic)], ['HRA (' + C.num($('#sgHraPct').value) + '%)', money(s.hra)], ['Special allowance (residual)', money(s.special)], ['Variable bonus (' + C.num($('#sgBonusPct').value) + '%)', money(s.bonus)], ['Gratuity provision (' + C.num($('#sgGratPct').value) + '%)', money(s.grat)], ['Employer PF', money(s.pfE)], ['Employer NPS 80CCD(2)', money(s.npsE)], ['Monthly in-hand - new regime', $('#sgInNew').textContent], ['Monthly in-hand - old regime', $('#sgInOld').textContent], ['Annual tax + employee PF (new regime)', $('#sgOut').textContent]];
-      doc.line(40, y, 570, y); y += 14;
-      rows.forEach(function (r) { doc.text(r[0], 40, y); doc.text(r[1], 570, y, { align: 'right' }); y += 16; });
-      y += 8; doc.setFontSize(8);
-      doc.text(doc.splitTextToSize('Indicative model computed in-browser on saralhelp.com - employer PF and gratuity provision treated as non-taxable, employer NPS deducted u/s 80CCD(2) up to 14% of basic. Verify against your actual offer letter and payslips.', 530), 40, y);
-      doc.save('ctc-breakdown.pdf'); C.toast('PDF downloaded');
+      var rs = function (x) { return String(x).replace(/₹/g, 'Rs '); };
+      var t = C.pdfOpen('CTC breakdown — FY 2026-27', 'Salary-structure split computed in-browser from your inputs. Employer PF and gratuity provision are treated as non-taxable; employer NPS deducted u/s 80CCD(2) up to 14% of basic.');
+      if (!t) { C.toast('PDF library unavailable'); return; }
+      C.pdfSection(t, 'Components');
+      C.pdfTable(t,
+        [{ x: 40, w: 300, label: 'Component' }, { x: 340, w: 215, label: 'Amount', align: 'right' }],
+        [
+          ['Annual CTC', rmoney(s.ctc)],
+          ['Basic (' + C.num($('#sgBasicPct').value) + '%)', rmoney(s.basic)],
+          ['HRA (' + C.num($('#sgHraPct').value) + '%)', rmoney(s.hra)],
+          ['Special allowance (residual)', rmoney(s.special)],
+          ['Variable bonus (' + C.num($('#sgBonusPct').value) + '%)', rmoney(s.bonus)],
+          ['Gratuity provision (' + C.num($('#sgGratPct').value) + '%)', rmoney(s.grat)],
+          ['Employer PF', rmoney(s.pfE)],
+          ['Employer NPS 80CCD(2)', rmoney(s.npsE)],
+          ['Monthly in-hand — new regime', rs($('#sgInNew').textContent)],
+          ['Monthly in-hand — old regime', rs($('#sgInOld').textContent)],
+          ['Annual tax + employee PF (new regime)', rs($('#sgOut').textContent)],
+        ], { bold: function (r) { return r[0].indexOf('Monthly in-hand') === 0; } });
+      C.pdfLine(t, 'Indicative model computed in-browser on saralhelp.com — employer PF and gratuity provision treated as non-taxable, employer NPS deducted u/s 80CCD(2) up to 14% of basic. Verify against your actual offer letter and payslips.', 8.5);
+      C.pdfFoot(t, 'Indicative salary model; verify against your offer letter and payslips.');
+      t.doc.save('ctc-breakdown.pdf'); C.toast('PDF downloaded');
     }
 
     // Tool 2 - offer comparator

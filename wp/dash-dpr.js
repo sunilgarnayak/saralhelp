@@ -1,5 +1,9 @@
 /* Project Reports studio — PMEGP / Mudra / MSME DPR estimator + templates & checklists.
    Source: wp/dash-dpr.js. R2: media/site/dash-dpr.vN.js. Draft bankable formats, not an official filing.
+   v11: all six PDFs unified on the finance-wide chrome — PMEGP/Mudra DPRs gain a brand cover page
+   (they previously shipped with a blank page 1), MSME + Mudra one-pager gain the brand band, template
+   and quick-draft PDFs rebuilt on SHCore pdfOpen/pdfTable/pdfLine, every PDF gets the uniform
+   page n-of-m footer band (pdfFoot). Layout logic of the big builders untouched beyond that.
    v4: pmegp-dpr sub rebuilt as a 6-tool bankability workbench — snapshot verdict + MoF/cost charts,
    27-industry preset library, DPR builder with machinery table + validations, 5-yr CMA P&L with
    DSCR/BEP/stress, Nayak WC + amortisation (6-month moratorium, subsidy-in-TDR) + WDV schedules,
@@ -533,10 +537,29 @@
     }
 
     /* ---------- 8-page DPR PDF ---------- */
+    /* Uniform PDF chrome (finance-wide wave): teal brand band, cover page for multi-section
+       documents, footer page n-of-m via SHCore.pdfFoot. Teal/ink/mute match finance-core v4. */
+    function dprBand(doc) {
+      doc.setFillColor(15, 118, 110); doc.rect(0, 0, 595, 6, 'F');
+      doc.setFont('helvetica', 'bold'); doc.setTextColor(15, 118, 110); doc.setFontSize(10); doc.text('SARALHELP', 40, 26);
+      doc.setTextColor(0); doc.setFont('helvetica', 'normal');
+    }
+    function dprCover(doc, title, sub) {
+      dprBand(doc);
+      var lines = doc.splitTextToSize(String(title), 500);
+      doc.setFont('helvetica', 'bold'); doc.setTextColor(30, 41, 59); doc.setFontSize(21);
+      lines.forEach(function (a, i) { doc.text(a, 40, 150 + i * 26); });
+      var ty = 150 + lines.length * 26;
+      doc.setFont('helvetica', 'normal'); doc.setTextColor(100, 116, 139); doc.setFontSize(10);
+      doc.text(doc.splitTextToSize(String(sub), 480), 40, ty + 10);
+      doc.text('Draft prepared ' + new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) + ' · 100% browser-computed · not an official filing', 40, 700);
+      doc.setTextColor(0);
+    }
     function buildPdf() {
       var J = root.jspdf && root.jspdf.jsPDF;
       if (!J) { C.toast('PDF library unavailable'); return; }
       var m = model(), pl = m.pl, doc = new J({ unit: 'pt', format: 'a4' }), y = 0;
+      dprCover(doc, 'PMEGP — Draft Project Report', 'Activity: ' + state.kind + ' · Location: ' + state.area + ' · Category: ' + state.cat + ' · ' + (state.unit || 'Proposed unit'));
       function title(t) { doc.addPage(); y = 46; doc.setFontSize(13); doc.text(t, 40, y); y += 10; doc.setDrawColor(200); doc.line(40, y, 555, y); y += 20; doc.setFontSize(10); }
       function ln(t, size) { doc.setFontSize(size || 10); doc.splitTextToSize(String(t), 515).forEach(function (a) { if (y > 790) { doc.addPage(); y = 46; } doc.text(a, 40, y); y += size === 8 ? 11 : 14; }); y += 3; }
       function kv(k, v, bold) { var w = 330; var arr = doc.splitTextToSize(String(k), w); arr.forEach(function (a) { if (y > 790) { doc.addPage(); y = 46; } doc.text(a, 40, y); y += 14; }); var yy = y - 14 * arr.length; doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.text(String(v), 555, yy, { align: 'right' }); doc.setFont('helvetica', 'normal'); }
@@ -577,6 +600,7 @@
       y += 4; ln('Documents to attach', 11);
       CHECKLISTS['Bank documents'].concat(CHECKLISTS['Scheme forms']).forEach(function (x, i) { ln((i + 1) + '. ' + x, 9); });
       y += 8; ln('Disclaimer: draft prepared with the SaralHelp browser tool for discussion with your bank, DIC and KVIC office. It is not a sanction, filing or official project report. Verify all norms, rates and quotations independently.', 8);
+      C.pdfFoot({ doc: doc }, 'PMEGP draft project report — not a sanction, filing or official document. Verify independently.');
       doc.save('pmegp-dpr-' + (state.unit || 'draft').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40) + '.pdf');
       C.toast('8-page PMEGP DPR downloaded');
     }
@@ -953,6 +977,7 @@
       var J = root.jspdf && root.jspdf.jsPDF;
       if (!J) { C.toast('PDF library unavailable'); return; }
       var m = mModel(), doc = new J({ unit: 'pt', format: 'a4' }), y = 0;
+      dprCover(doc, 'PMMY Mudra Loan DPR — ' + (mstate.biz || 'Proposed business'), 'Tier ' + m.T.n + ' (' + m.T.band + ') · Applicant: ' + mstate.prop + ' · ' + mstate.stateO);
       function kv(k, v, bold) { var arr = doc.splitTextToSize(String(k), 330); arr.forEach(function (a) { if (y > 790) { doc.addPage(); y = 46; } doc.text(a, 40, y); y += 14; }); var yy = y - 14 * arr.length; doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.text(String(v), 555, yy, { align: 'right' }); doc.setFont('helvetica', 'normal'); }
       function ln(t, size) { doc.setFontSize(size || 10); doc.splitTextToSize(String(t), 515).forEach(function (a) { if (y > 790) { doc.addPage(); y = 46; } doc.text(a, 40, y); y += size === 8 ? 11 : 14; }); y += 3; }
       function title(t) { y = muPdfHead(doc, false); doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.text(t, 40, y); y += 16; doc.setFont('helvetica', 'normal'); }
@@ -997,6 +1022,7 @@
       y += 4; ln('The loan is collateral-free under PMMY; the lender receives guarantee cover from CGFMU (NCGTC) for loans up to Rs 20 lakh. Tarun Plus is available only to promoters who have repaid a previous Tarun loan.' + (mstate.tier === 'tarunplus' ? ' Closure letter enclosed.' : ''), 9);
       y += 4; ln('Documents enclosed: ' + MU_CK.filter(function (x) { return mLoadCk()[x]; }).join('; ') || '—', 9);
       y += 8; ln('Draft prepared with the SaralHelp browser workbench for discussion with the bank / JanSamarth portal. Rates are indicative; verify the card rate and current norms with the lender. Not a sanction or official filing.', 8);
+      C.pdfFoot({ doc: doc }, 'Mudra draft DPR — not a sanction or official filing. Verify norms with the lender.');
       doc.save('mudra-dpr-' + (mstate.biz || 'draft').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40) + '.pdf');
       C.toast('Mudra DPR PDF downloaded');
     }
@@ -1004,6 +1030,7 @@
       var J = root.jspdf && root.jspdf.jsPDF;
       if (!J) { C.toast('PDF library unavailable'); return; }
       var m = mModel(), doc = new J({ unit: 'pt', format: 'a4' }), y = 0;
+      dprBand(doc);
       doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.text('Mudra Loan Application Summary — 1 page', 40, 50); doc.setFont('helvetica', 'normal');
       doc.setFontSize(10); doc.text('Tier ' + m.T.n + ' (' + m.T.band + ') · ' + mstate.biz + ' · Applicant: ' + mstate.prop + ' · ' + mstate.stateO, 40, 72);
       y = 96;
@@ -1021,6 +1048,7 @@
       y += 8; doc.setFontSize(9);
       doc.splitTextToSize('Collateral-free under CGFMU (NCGTC guarantee, PMMY loans up to Rs 20 lakh). Purpose: ' + mstate.mach.map(function (r) { return r[0]; }).join(', ') + ' plus inventory stock. Full DPR attached.', 515).forEach(function (a) { doc.text(a, 40, y); y += 12; });
       y += 6; doc.text('Signature: ____________________    Date: ____________', 40, y + 10);
+      C.pdfFoot({ doc: doc }, 'Mudra application summary — indicative figures; verify with the lender.');
       doc.save('mudra-1page-summary.pdf');
       C.toast('1-page application summary downloaded');
     }
@@ -1501,6 +1529,7 @@
       var J = root.jspdf && root.jspdf.jsPDF;
       if (!J) { C.toast('PDF library unavailable'); return; }
       var m = msModel(), s = msstate, S = msSchemeObj(), doc = new J({ unit: 'pt', format: 'a4' }), y = 0;
+      dprBand(doc);
       function kv(k, v, bold) { var arr = doc.splitTextToSize(String(k), 330); arr.forEach(function (a) { if (y > 790) { doc.addPage(); y = 46; } doc.text(a, 40, y); y += 14; }); var yy = y - 14 * arr.length; doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.text(String(v), 555, yy, { align: 'right' }); doc.setFont('helvetica', 'normal'); }
       function ln(t, size) { doc.setFontSize(size || 10); doc.splitTextToSize(String(t), 515).forEach(function (a) { if (y > 790) { doc.addPage(); y = 46; } doc.text(a, 40, y); y += size === 8 ? 11 : 14; }); y += 3; }
       var d = new Date();
@@ -1566,6 +1595,7 @@
       ln('We declare that the information in this report is true to the best of our knowledge, that the credit facilities will be used solely for the purposes stated, and that the unit meets the eligibility conditions of the scheme indicated above.', 9);
       y += 4; ln('Documents: ' + (MS_CK.filter(function (x) { return msLoadCk()[x]; }).join('; ') || 'to be attached'), 9);
       y += 8; ln('Prepared with the SaralHelp browser workbench for discussion with the bank / portal. Scheme terms verified December 2026; confirm current norms with the lender, DIC or official portal. Not a sanction or official filing.', 8);
+      C.pdfFoot({ doc: doc }, 'MSME CMA & DPR draft — not a sanction or official filing. Verify with your CA.');
       doc.save('msme-dpr-' + (s.biz || 'draft').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40) + '.pdf');
       C.toast('MSME CMA & DPR PDF downloaded');
     }
@@ -1648,27 +1678,30 @@
       }).join('') + '</div><p class="ab-disclaimer">Checklists are general bank-document outlines; the actual format depends on the scheme portal, bank and state nodal agency. No official forms are reproduced here.</p>';
     }
     function downloadTemplate(name) {
-      var J = root.jspdf && root.jspdf.jsPDF;
-      if (!J) { C.toast('PDF library unavailable'); return; }
-      var doc = new J({ unit: 'pt', format: 'a4' });
-      doc.setFontSize(16); doc.text('SaralHelp — ' + name, 40, 50); doc.setFontSize(11);
-      var y = 84; CHECKLISTS[name].forEach(function (x, i) { doc.text((i + 1) + '. ' + x, 40, y); y += 20; });
-      doc.setFontSize(9); doc.text('General outline only — verify the current format with the scheme portal, bank or nodal agency.', 40, y + 18);
-      doc.save(name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.pdf');
+      var t = C.pdfOpen(name, 'Document checklist outline — ' + CHECKLISTS[name].length + ' items, general bank-document outline only.');
+      if (!t) { C.toast('PDF library unavailable'); return; }
+      C.pdfSection(t, 'Checklist');
+      C.pdfTable(t,
+        [{ x: 40, w: 45, label: '#' }, { x: 85, w: 470, label: 'Document' }],
+        CHECKLISTS[name].map(function (x, i) { return [String(i + 1), x]; }));
+      C.pdfLine(t, 'The actual format depends on the scheme portal, bank and state nodal agency. No official forms are reproduced here.', 8.5);
+      C.pdfFoot(t, 'Checklist outline from saralhelp.com — verify the current format with the scheme portal, bank or nodal agency.');
+      t.doc.save(name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.pdf');
       C.toast('Downloaded ' + name);
     }
     function downloadDpr() {
-      var J = root.jspdf && root.jspdf.jsPDF;
-      if (!J) { C.toast('PDF library unavailable'); return; }
-      var doc = new J({ unit: 'pt', format: 'a4' });
-      var lines = reportLines(); var y = 44;
-      lines.forEach(function (ln, i) {
-        doc.setFontSize(i === 0 ? 14 : 10);
-        var arr = doc.splitTextToSize(String(ln), 515);
-        arr.forEach(function (a) { if (y > 800) { doc.addPage(); y = 44; } doc.text(a, 40, y); y += i === 0 ? 22 : 13; });
-        y += 2;
+      var lines = reportLines();
+      var t = C.pdfOpen(String(lines[0]).replace(/^SaralHelp — /, ''), 'Draft project report estimate · Promoter: ' + ($('#prName') ? $('#prName').value : '—') + ' · Unit: ' + ($('#prUnit') ? $('#prUnit').value : '—'));
+      if (!t) { C.toast('PDF library unavailable'); return; }
+      lines.slice(1).forEach(function (ln) {
+        var s = String(ln);
+        if (/^(Promoter|Unit): /.test(s)) return; // already in the header subtitle
+        if (!s) { t.y += 6; return; }
+        C.pdfLine(t, s, 10);
+        t.y += 2;
       });
-      doc.save(active + '-draft.pdf'); C.toast('DPR draft PDF downloaded');
+      C.pdfFoot(t, 'Indicative draft for discussion with your banker — not an official sanction.');
+      t.doc.save(active + '-draft.pdf'); C.toast('DPR draft PDF downloaded');
     }
 
     /* ---------- events ---------- */
