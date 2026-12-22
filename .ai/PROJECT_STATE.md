@@ -459,3 +459,9 @@ Credit Cards now uses real product artwork for 49 real cards across 25 issuers (
 - Next: await EXECUTE (likely Tax #4 Salary & Gains) - dash-tax v8 is current, take v9.
 
 - 2026-12-22 /travel/ masthead redesigned ("First light on the line"): new CSS lane travel-masthead-hero.v3.css + art travel-horizon.v1.webp + rewritten page-20 masthead block (source wp/travel-masthead.hero.html). Live and QA'd at 1440/768/375/320 light + 1440 dark: 0 overflow, 0 console errors, search lift/suggestions, tel: links, IVRS toast, carousel dots all verified.
+## 2026-12-22 Tax #4 salary-gains session (commit 04b4612, live dash-tax.v11.js)
+- #tax/salary-gains rebuilt from 3-block stub to 8-tool suite behind internal tool pills (CTC decoder + PDF, offer comparator, Rule 279 8-city HRA optimizer, gratuity 20L/leave 25L exit pay, 112A harvester, property grandfathering 12.5% vs 20% with CII table + sec 54/54EC, ESOP/RSU 2-stage, asset tax matrix + SVG timeline). WebApplication+FAQPage JSON-LD.
+- Statutory facts verified: Rule 279 (Income-tax Rules 2026) 8-city 50% HRA from FY 2026-27; CII 384 Notif 85/2026; sec 112 grandfathering pre-23-Jul-2024; 111A 20% / 112A 12.5% above 1.25L; 54 10Cr / 54EC 50L caps; ESOP 2-stage, listed 12m / unlisted 24m.
+- Version chain v9 (offer-id dispatch mismatch) -> v10 (NPS card uncaught TypeError: ctcSplit read CTC fields absent on exit screen; replaced interactive NPS card with static note, model lives in CTC tool) -> v11 (final). Lesson repeated: QA on live before recording result; pageerror capture added to QA harness.
+- QA 61/61 (Playwright 1440/768/375/320 light+dark, overflow 0, console + pageerror clean, income-tax/form-16 regressions pass). Backups page17-sg-v9/v10/v11-bump-backup.html.
+- Next: await EXECUTE. dash-tax v11 is current - take v12.
