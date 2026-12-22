@@ -1,20 +1,20 @@
 /* SaralHelp Finance menu (page 17, /finance/)
-   Served from R2 at https://saralhelp.com/media/site/finance-menu.v1.js (immutable; bump the version on every change).
-   Menu only: Overview (no sub-pills) + 5 studios, each with 4 compact sub-pills in its view header.
-   Hash routes: #overview, #banking, #banking/loans-emi. Deep links, Back/Forward, Arrow/Home/End keys. */
+   Served from R2 at https://saralhelp.com/media/site/finance-menu.v2.js (immutable; bump the version on every change).
+   Same behaviour shape as the news bars: row 1 = 5 studios, row 2 = the active studio's 4 compact sub-pills.
+   Hash routes: #banking, #banking/loans-emi. Deep links, Back/Forward, Arrow/Home/End keys. No content panels. */
 (function () {
   'use strict';
   var root = document.querySelector('.fm');
   if (!root) return;
   var STUDIOS = ['banking', 'markets', 'mutual-funds', 'tax', 'project-reports'];
-  var reduce = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: true };
+  var reduce = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 
   function $(sel, el) { return (el || root).querySelector(sel); }
   function $all(sel, el) { return Array.prototype.slice.call((el || root).querySelectorAll(sel)); }
 
-  var tabs = $all('.fm-tab');
-  var views = {};
-  $all('.fm-view').forEach(function (v) { views[v.getAttribute('data-studio')] = v; });
+  var studios = $all('.fm-studio');
+  var bars = {};
+  $all('.fm-bar').forEach(function (b) { bars[b.getAttribute('data-studio')] = b; });
 
   function setPressed(list, active) {
     list.forEach(function (b) {
@@ -23,41 +23,44 @@
       b.tabIndex = on ? 0 : -1;
     });
   }
+  function displayName(b) { return b.getAttribute('data-name') || b.textContent.trim(); }
 
-  function selectSub(studio, sub, opts) {
+  function pickSub(studio, sub, opts) {
     opts = opts || {};
-    var view = views[studio];
-    if (!view) return null;
-    var st = $all('.fm-subtab', view);
-    if (!st.length) return null;
-    var tab = st.filter(function (t) { return t.getAttribute('data-sub') === sub; })[0] || st[0];
-    sub = tab.getAttribute('data-sub');
-    setPressed(st, tab);
-    var panel = $('.fm-panel', view);
-    if (panel) panel.setAttribute('aria-labelledby', tab.id);
+    var bar = bars[studio];
+    if (!bar) return null;
+    var btns = $all('.fm-sub', bar);
+    if (!btns.length) return null;
+    var btn = btns.filter(function (b) { return b.getAttribute('data-sub') === sub; })[0] || btns[0];
+    sub = btn.getAttribute('data-sub');
+    setPressed(btns, btn);
+    bar.setAttribute('aria-label', studioName(studio) + ' sub-menus');
     if (opts.push) pushHash(studio + '/' + sub);
-    if (opts.focus) tab.focus();
+    if (opts.focus) btn.focus();
     return sub;
   }
 
-  function selectStudio(studio, sub, opts) {
+  function studioName(id) {
+    var s = studios.filter(function (b) { return b.getAttribute('data-studio') === id; })[0];
+    return s ? displayName(s) : id;
+  }
+
+  function pickStudio(studio, sub, opts) {
     opts = opts || {};
-    if (studio !== 'overview' && STUDIOS.indexOf(studio) < 0) studio = 'overview';
-    var tab = tabs.filter(function (t) { return t.getAttribute('data-studio') === studio; })[0] || tabs[0];
-    studio = tab.getAttribute('data-studio');
-    setPressed(tabs, tab);
-    Object.keys(views).forEach(function (k) { views[k].hidden = k !== studio; });
-    var chosen = null;
-    if (studio !== 'overview') {
-      var view = views[studio];
-      var st = $all('.fm-subtab', view);
-      var current = st.filter(function (t) { return t.getAttribute('aria-selected') === 'true'; })[0];
-      var wanted = sub || (current && current.getAttribute('data-sub')) || (st[0] && st[0].getAttribute('data-sub'));
-      chosen = selectSub(studio, wanted);
+    if (STUDIOS.indexOf(studio) < 0) studio = STUDIOS[0];
+    var top = studios.filter(function (b) { return b.getAttribute('data-studio') === studio; })[0] || studios[0];
+    studio = top.getAttribute('data-studio');
+    setPressed(studios, top);
+    Object.keys(bars).forEach(function (k) { bars[k].hidden = k !== studio; });
+    var bar = bars[studio];
+    var current = bar ? $all('.fm-sub', bar).filter(function (b) { return b.getAttribute('aria-selected') === 'true'; })[0] : null;
+    var chosen = pickSub(studio, sub || (current && current.getAttribute('data-sub')), opts);
+    if (top.scrollIntoView && window.innerWidth <= 1023) {
+      try { top.scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduce.matches ? 'auto' : 'smooth' }); } catch (e) {}
     }
-    if (opts.push) pushHash(studio === 'overview' ? 'overview' : studio + '/' + chosen);
-    if (opts.focus) tab.focus();
-    if (opts.scroll) scrollToView(views[studio]);
+    if (opts.push && !chosen) pushHash(studio);
+    if (opts.focus) top.focus();
+    return chosen;
   }
 
   function pushHash(h) {
@@ -70,31 +73,14 @@
     var raw = (location.hash || '').replace(/^#/, '');
     try { raw = decodeURIComponent(raw); } catch (e) {}
     var parts = raw.split('/').filter(Boolean);
-    var studio = parts[0] || 'overview';
-    if (studio !== 'overview' && STUDIOS.indexOf(studio) < 0) studio = 'overview';
-    selectStudio(studio, parts[1] || null, opts || {});
+    var studio = parts[0] || STUDIOS[0];
+    if (STUDIOS.indexOf(studio) < 0) studio = STUDIOS[0];
+    pickStudio(studio, parts[1] || null, opts || {});
   }
 
-  function headerH() {
-    var h = document.querySelector('.sh-lg') || document.querySelector('header');
-    return h ? Math.round(h.getBoundingClientRect().height) : 0;
-  }
-  function measureHeader() {
-    var h = headerH();
-    if (h) root.style.setProperty('--fm-header-h', h + 'px');
-  }
-  function scrollToView(view) {
-    if (!view) return;
-    measureHeader();
-    var bar = $('.fm-bar');
-    var off = headerH() + (bar ? bar.offsetHeight : 0) + 8;
-    var top = view.getBoundingClientRect().top + window.pageYOffset - off;
-    window.scrollTo({ top: Math.max(0, top), behavior: reduce.matches ? 'auto' : 'smooth' });
-  }
-
-  function keyNav(tablist, onPick) {
-    tablist.addEventListener('keydown', function (e) {
-      var list = $all('[role="tab"]', tablist).filter(function (b) { return !b.disabled; });
+  function keyNav(track, onPick) {
+    track.addEventListener('keydown', function (e) {
+      var list = $all('[role="tab"]', track).filter(function (b) { return !b.disabled; });
       var i = list.indexOf(document.activeElement);
       if (i < 0) return;
       var next = null;
@@ -108,32 +94,39 @@
     });
   }
 
-  tabs.forEach(function (t) {
-    t.addEventListener('click', function () {
-      selectStudio(t.getAttribute('data-studio'), null, { push: true, scroll: true });
+  studios.forEach(function (b) {
+    b.addEventListener('click', function () {
+      pickStudio(b.getAttribute('data-studio'), null, { push: true });
     });
   });
-  var topList = $('.fm-tabs');
-  if (topList) keyNav(topList, function (next) {
-    selectStudio(next.getAttribute('data-studio'), null, { push: true, scroll: true, focus: true });
+  var topTrack = $all('.fm-track')[0];
+  if (topTrack) keyNav(topTrack, function (next) {
+    pickStudio(next.getAttribute('data-studio'), null, { push: true, focus: true });
   });
 
   STUDIOS.forEach(function (studio) {
-    var view = views[studio];
-    if (!view) return;
-    $all('.fm-subtab', view).forEach(function (t) {
-      t.addEventListener('click', function () {
-        selectSub(studio, t.getAttribute('data-sub'), { push: true });
+    var bar = bars[studio];
+    if (!bar) return;
+    $all('.fm-sub', bar).forEach(function (b) {
+      b.addEventListener('click', function () {
+        pickSub(studio, b.getAttribute('data-sub'), { push: true });
       });
     });
-    var holder = $('.fm-subtabs', view);
-    if (holder) keyNav(holder, function (next) {
-      selectSub(studio, next.getAttribute('data-sub'), { push: true, focus: true });
+    var track = $('.fm-track', bar);
+    if (track) keyNav(track, function (next) {
+      pickSub(studio, next.getAttribute('data-sub'), { push: true, focus: true });
     });
   });
 
-  window.addEventListener('popstate', function () { applyHash({ scroll: true }); });
-  window.addEventListener('hashchange', function () { applyHash({ scroll: false }); });
+  window.addEventListener('popstate', function () { applyHash({}); });
+  window.addEventListener('hashchange', function () { applyHash({}); });
+
+  // Sticky sits under the site header, whose height changes at breakpoints / on scroll.
+  function measureHeader() {
+    var h = document.querySelector('.sh-lg') || document.querySelector('header');
+    var v = h ? Math.round(h.getBoundingClientRect().height) : 0;
+    if (v) root.style.setProperty('--fm-header-h', v + 'px');
+  }
   window.addEventListener('resize', measureHeader);
   var raf = 0;
   window.addEventListener('scroll', function () {
@@ -142,5 +135,5 @@
   }, { passive: true });
 
   measureHeader();
-  applyHash({ scroll: false });
+  applyHash({});
 })();
