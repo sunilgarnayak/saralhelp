@@ -18,7 +18,7 @@
   root.SHDashboards = root.SHDashboards || {};
   var SCHEMES = {
     'pmegp-dpr': { title: 'PMEGP DPR', kicker: 'KVIC / PMEGP margin-money subsidy workbench', note: 'PMEGP margin money subsidy: 15% urban general, 25% rural general, plus 10% for special category (SC/ST/OBC/women/minority/physically disabled/ex-servicemen/NE/Hill) — so 25% rural special / 35% urban special on manufacturing. Promoter contribution 10% (general) / 5% (special). Maximum project cost: ₹50 lakh manufacturing / ₹20 lakh service. The subsidy is parked in a 3-year TDR and adjusted against the loan. Verify current KVIC norms.', tenure: 7, rate: 11 },
-    'mudra-dpr': { title: 'Mudra Loan DPR', kicker: 'Shishu · Kishore · Tarun · Tarun Plus business loan report', note: 'Mudra categories: Shishu up to ₹50,000, Kishore ₹50,001–₹5 lakh, Tarun ₹5,00,001–₹10 lakh, Tarun Plus ₹10–20 lakh. Indicative ceiling only; final sanction depends on the lender.', tenure: 5, rate: 11 },
+    'mudra-dpr': { title: 'Mudra Loan DPR', kicker: 'PMMY Mudra workbench · Shishu · Kishore · Tarun · Tarun Plus', note: 'PMMY tiers: Shishu up to ₹50,000, Kishore ₹50,001–₹5 lakh, Tarun ₹5,00,001–₹10 lakh, Tarun Plus ₹10,00,001–₹20 lakh (repeat borrowers who repaid a previous Tarun loan). All Mudra loans up to ₹20 lakh are collateral-free under the CGFMU guarantee (extended to 31 March 2031). Rates are lender-set and indicative; Shishu carries zero processing fee at most lenders. Verify current norms with the bank / mudra.org.in.', tenure: 5, rate: 11 },
     'msme-others': { title: 'MSME & Others', kicker: 'General MSME · Stand-Up India · CMEGP bankable report', note: 'Stand-Up India term loan ₹10 lakh–₹1 crore for SC/ST/women entrepreneurs. CMEGP and general MSME terms vary by state and lender. Verify eligibility with the bank or state nodal agency.', tenure: 7, rate: 11 },
   };
   var CHECKLISTS = {
@@ -76,6 +76,68 @@
     { n: 'Clinical lab sample-collection centre', s: 'service', svc: true, d: 'Phlebotomy collection with basic semi-auto testing.', m: [['Semi-auto biochemistry analyser', 120000], ['Centrifuge', 25000], ['Microscope', 20000]], b: 150000, f: 40000, w: 60000, t: 900000, g: 48, o: 11 },
   ];
   var SECTORS = [['all', 'All sectors'], ['food', 'Food & agro'], ['mfg', 'Manufacturing'], ['textile', 'Textile & crafts'], ['service', 'Services']];
+  /* ---------- Mudra (PMMY) workbench data ----------
+     Tiers (PIB/PMFY 2024+): Shishu up to ₹50,000 · Kishore ₹50,001–₹5L · Tarun ₹5,00,001–₹10L ·
+     Tarun Plus ₹10L–₹20L, only for promoters who availed and repaid a previous Tarun loan.
+     CGFMU (NCGTC): collateral-free micro loans up to ₹20L under PMMY, continued to 31.03.2031. */
+  var MUDRA_TIERS = [
+    { k: 'shishu', n: 'Shishu', band: 'Up to ₹50,000', cap: 50000, note: 'Zero processing fee at most lenders' },
+    { k: 'kishore', n: 'Kishore', band: '₹50,001 – ₹5,00,000', cap: 500000, note: 'Shop setup + first inventory' },
+    { k: 'tarun', n: 'Tarun', band: '₹5,00,001 – ₹10,00,000', cap: 1000000, note: 'Established unit expansion' },
+    { k: 'tarunplus', n: 'Tarun Plus', band: '₹10,00,001 – ₹20,00,000', cap: 2000000, note: 'Repeat borrowers · previous Tarun loan repaid' },
+  ];
+  var MUDRA_CATS = [['all', 'All 25'], ['retail', 'Retail & Kirana'], ['food', 'Food & Cloud Kitchen'], ['service', 'Services & Salons'], ['transport', 'Transport'], ['agri', 'Artisans & Allied Agri']];
+  /* 25 presets: n, c (category), tr (suggested tier), d, daily ₹/day, gm %, rent, staff, power (₹/month),
+     eq [[item, ₹]], stock (working capital ₹). */
+  var MUDRA_BIZ = [
+    { n: 'Kirana & general provision store', c: 'retail', tr: 'kishore', d: 'Daily-needs grocery counter with packed and loose goods.', daily: 6500, gm: 18, rent: 8000, staff: 6000, power: 2500, eq: [['Shop fittings & racks', 35000], ['Deep freezer', 25000], ['Billing machine & scale', 23000]], stock: 180000 },
+    { n: 'Readymade garments & saree showroom', c: 'retail', tr: 'tarun', d: 'Apparel and saree display with seasonal festival stock.', daily: 9000, gm: 30, rent: 12000, staff: 10000, power: 3000, eq: [['Display racks & mannequins', 45000], ['Counters & trial mirror', 25000], ['Billing machine', 15000]], stock: 420000 },
+    { n: 'Medical store / pharmacy', c: 'retail', tr: 'tarun', d: 'Licensed drug store with cold-chain fridge stock.', daily: 8500, gm: 22, rent: 10000, staff: 9000, power: 3500, eq: [['Medicine racks', 30000], ['Refrigerator (vaccines/insulin)', 25000], ['Computer & billing', 30000]], stock: 450000 },
+    { n: 'Mobile phone & accessories repair shop', c: 'retail', tr: 'kishore', d: 'Handset service plus covers, chargers and spare parts.', daily: 4000, gm: 35, rent: 6000, staff: 5000, power: 1500, eq: [['Repair toolkits & microscope', 15000], ['Fast-moving spare stock', 40000], ['Display counter', 20000]], stock: 120000 },
+    { n: 'Hardware, paint & sanitaryware shop', c: 'retail', tr: 'tarunplus', d: 'Building materials, paints and fittings for contractors.', daily: 11000, gm: 20, rent: 15000, staff: 12000, power: 2500, eq: [['Heavy-duty racks & shelving', 60000], ['Delivery cart', 10000]], stock: 950000 },
+    { n: 'Stationery, xerox & book store', c: 'retail', tr: 'kishore', d: 'Photocopy, printouts, stationery and exam books.', daily: 3500, gm: 30, rent: 7000, staff: 4000, power: 2500, eq: [['Multifunction photocopier', 65000], ['Laser printer', 18000], ['Racks & counters', 15000]], stock: 90000 },
+    { n: 'Tea, snacks & fast-food corner', c: 'food', tr: 'shishu', d: 'High-footfall tea stall with packaged snacks.', daily: 2200, gm: 40, rent: 3000, staff: 0, power: 800, eq: [['Tea boiler & burner', 8000], ['Counter & utensils', 15000], ['Commercial gas connection', 7000]], stock: 12000 },
+    { n: 'Tiffin service & cloud kitchen', c: 'food', tr: 'kishore', d: 'Subscription lunch/dinner tiffins delivered locally.', daily: 3500, gm: 35, rent: 6000, staff: 7000, power: 2500, eq: [['Bulk cookware & burners', 25000], ['Insulated tiffin crates', 20000], ['Packing & sealing machine', 12000]], stock: 25000 },
+    { n: 'Sweet shop & namkeen outlet', c: 'food', tr: 'tarun', d: 'Fresh sweets, namkeen and festive gifting packs.', daily: 7000, gm: 32, rent: 10000, staff: 12000, power: 3000, eq: [['Kadhais, boilers & mixers', 25000], ['Refrigerated display counter', 45000], ['Fryer & sealing unit', 20000]], stock: 120000 },
+    { n: 'Bakery & cake studio', c: 'food', tr: 'kishore', d: 'Cakes, cookies and bread with custom orders.', daily: 4500, gm: 38, rent: 8000, staff: 6000, power: 3500, eq: [['Deck oven', 45000], ['Planetary mixer', 25000], ['Decorating tools & moulds', 12000]], stock: 30000 },
+    { n: 'Catering & event food service', c: 'food', tr: 'tarunplus', d: 'Marriage and event catering with serving crews.', daily: 12000, gm: 30, rent: 8000, staff: 18000, power: 2000, eq: [['Bulk cookware & burners', 80000], ['Serving sets & chafing dishes', 40000], ['Transport crates & canopies', 20000]], stock: 150000 },
+    { n: "Men's salon / unisex beauty parlour", c: 'service', tr: 'kishore', d: 'Grooming services with styling and facial menus.', daily: 2800, gm: 55, rent: 7000, staff: 8000, power: 1500, eq: [['Styling chairs & mirrors', 30000], ['Dryers, trimmers & steriliser', 20000], ['Facial & spa kit', 15000]], stock: 10000 },
+    { n: 'Two-wheeler mechanic & spare parts workshop', c: 'service', tr: 'kishore', d: 'Periodic servicing, tyres and genuine spares.', daily: 3500, gm: 28, rent: 6000, staff: 7000, power: 2000, eq: [['Workshop tool kit & compressor', 35000], ['Ramp & work bench', 20000]], stock: 150000 },
+    { n: 'Tailoring & boutique studio', c: 'service', tr: 'kishore', d: 'Custom stitching, alterations and boutique orders.', daily: 2200, gm: 45, rent: 4000, staff: 5000, power: 1200, eq: [['Lockstitch machines (2)', 16000], ['Overlock machine', 12000], ['Cutting table & shears', 8000]], stock: 30000 },
+    { n: 'Laundry & dry-cleaning unit', c: 'service', tr: 'kishore', d: 'Wash-and-fold, ironing and dry-cleaning pickup.', daily: 2600, gm: 50, rent: 6000, staff: 6000, power: 3500, eq: [['Commercial washing machine', 55000], ['Dryer', 35000], ['Steam press & iron', 12000]], stock: 8000 },
+    { n: 'Gym & fitness studio', c: 'service', tr: 'tarunplus', d: 'Membership gym with cardio and strength floor.', daily: 7000, gm: 60, rent: 20000, staff: 12000, power: 6000, eq: [['Motorised treadmills (2)', 110000], ['Weight plates, rods & benches', 90000], ['Exercise cycles (2)', 36000]], stock: 5000 },
+    { n: 'Computer / coaching / CSC centre', c: 'service', tr: 'kishore', d: 'Computer classes, online services and printing.', daily: 3200, gm: 55, rent: 8000, staff: 6000, power: 3000, eq: [['Desktop computers (3)', 84000], ['Printer & scanner', 15000], ['AC & furniture', 50000]], stock: 5000 },
+    { n: 'E-rickshaw / passenger auto-rickshaw', c: 'transport', tr: 'kishore', d: 'Last-mile passenger ferrying on fixed routes.', daily: 1200, gm: 65, rent: 1500, staff: 0, power: 1000, eq: [['E-rickshaw with battery', 145000], ['Spare battery & charger', 25000]], stock: 5000 },
+    { n: 'Commercial light goods vehicle / pickup van', c: 'transport', tr: 'tarun', d: 'Local freight hire for traders and hardware yards.', daily: 3500, gm: 55, rent: 2000, staff: 10000, power: 500, eq: [['Pickup van (used, commercial)', 650000], ['Body fabrication & tarpaulin', 40000]], stock: 8000 },
+    { n: 'Taxi / cab fleet expansion', c: 'transport', tr: 'tarunplus', d: 'Second cab added to an existing ride-hailing fleet.', daily: 4000, gm: 50, rent: 0, staff: 12000, power: 500, eq: [['Sedan cab (used, commercial)', 550000], ['GPS, meter & branding', 10000]], stock: 10000 },
+    { n: 'Last-mile delivery bike & logistics', c: 'transport', tr: 'shishu', d: 'Contract delivery runs for e-commerce and kirana.', daily: 1400, gm: 55, rent: 0, staff: 0, power: 300, eq: [['Delivery motorcycle', 85000], ['Insulated delivery bags', 5000]], stock: 3000 },
+    { n: 'Small dairy unit (4–10 cows/buffaloes)', c: 'agri', tr: 'tarun', d: 'Milk sales to local societies and sweet shops.', daily: 2200, gm: 35, rent: 0, staff: 5000, power: 1500, eq: [['Milch animals (4)', 140000], ['Milking machine', 25000], ['Cattle shed fittings & troughs', 40000]], stock: 60000 },
+    { n: 'Poultry broiler/layer farm', c: 'agri', tr: 'tarun', d: 'Batch-wise bird rearing with feed-cycle credit.', daily: 2600, gm: 22, rent: 0, staff: 4000, power: 2500, eq: [['Shed fittings, feeders & drinkers', 60000], ['Brooding & heating unit', 15000], ['Day-old chicks (batch)', 40000]], stock: 70000 },
+    { n: 'Handloom / terracotta / handicraft workshop', c: 'agri', tr: 'shishu', d: 'Artisan production sold at exhibitions and online.', daily: 1500, gm: 40, rent: 1500, staff: 0, power: 800, eq: [['Loom / potter wheel', 15000], ['Tools, dyes & moulds', 10000], ['Drying racks', 5000]], stock: 20000 },
+    { n: 'Beekeeping & honey processing', c: 'agri', tr: 'kishore', d: 'Box colonies with extraction and jar packing.', daily: 1800, gm: 45, rent: 0, staff: 0, power: 500, eq: [['Bee boxes with colonies (30)', 90000], ['Honey extractor', 20000], ['Handling gear & jars stock', 10000]], stock: 10000 },
+  ];
+  /* Bank rates: indicative compiled ranges (IIFL Finance + mudrabank 2026 comparison pages).
+     No verified published range found for AU SFB / Bandhan in this pass — shown as "ask branch". */
+  var MUDRA_BANKS = [
+    { n: 'State Bank of India', lo: 9.5, hi: 12.65, ten: 'Up to 7 yrs', fee: 'Nil for Shishu' },
+    { n: 'Punjab National Bank', lo: 9.4, hi: 12.0, ten: 'Up to 7 yrs', fee: 'Low to nil' },
+    { n: 'Bank of Baroda', lo: 9.65, hi: 12.5, ten: 'Up to 7 yrs', fee: 'Varies' },
+    { n: 'Canara Bank', lo: 9.8, hi: 12.1, ten: 'Up to 7 yrs', fee: 'Nominal' },
+    { n: 'Union Bank of India', lo: 9.65, hi: 11.8, ten: 'Up to 5 yrs', fee: 'Nil for Shishu' },
+    { n: 'HDFC Bank', lo: 10.75, hi: 15.5, ten: 'Up to 5 yrs', fee: 'Typically 0.5–2%' },
+    { n: 'ICICI Bank', lo: 11.0, hi: 16.0, ten: 'Up to 5 yrs', fee: 'Typically 0.5–2%' },
+    { n: 'Axis Bank', lo: 12.0, hi: 18.0, ten: 'Up to 5 yrs', fee: 'Typically 0.5–2%' },
+    { n: 'AU Small Finance Bank', lo: 0, hi: 0, ten: 'Ask branch', fee: 'Ask branch' },
+    { n: 'Bandhan Bank', lo: 0, hi: 0, ten: 'Ask branch', fee: 'Ask branch' },
+  ];
+  var MUDRA_FAQ = [
+    { q: 'What are the four Mudra loan categories and their limits?', a: 'Shishu covers loans up to ₹50,000, Kishore ₹50,001–₹5 lakh, Tarun ₹5,00,001–₹10 lakh, and Tarun Plus ₹10,00,001–₹20 lakh. Tarun Plus was added in 2024 and is available only to entrepreneurs who have already availed and successfully repaid a previous Tarun-category Mudra loan.' },
+    { q: 'Is a Mudra loan really collateral-free?', a: 'Yes. Under PMMY, loans up to ₹20 lakh are collateral-free — the Credit Guarantee Fund for Micro Units (CGFMU), managed by NCGTC, provides guarantee cover to the lender. The Union Cabinet has extended CGFMU to 31 March 2031. You still repay the loan in full; the guarantee protects the bank, not you.' },
+    { q: 'What interest rate will I pay on a Mudra loan?', a: 'The government does not fix the rate — each bank prices it on its own MCLR and your credit profile. Indicative 2026 compiled ranges: PSU banks roughly 9.4–12.65% (SBI, PNB, Bank of Baroda, Canara, Union Bank), private banks and NBFCs roughly 11–18%. Shishu loans carry zero or minimal processing fee at most lenders. Always confirm the current card rate with the branch.' },
+    { q: 'How does the Mudra Card (working-capital cash credit) work?', a: 'Besides the term loan for equipment, banks can sanction a working-capital limit operated through a RuPay Mudra Card. You pay interest only on the amount actually drawn for stock purchases, not on the full limit — which is why shifting inventory funding to the Mudra Card usually saves interest versus inflating the term loan EMI.' },
+    { q: 'Who can apply, and where?', a: 'Any non-corporate, non-farm micro or small enterprise — shopkeepers, vendors, artisans, service units and allied-agriculture activities like dairy, poultry, fishery and beekeeping (core crop farming is excluded). Individuals aged 18–65 with no loan defaults apply through udyamimitra.in, jansamarth.in or any bank branch; Udyam/Udyam Assist registration is strongly recommended.' },
+  ];
+
   var PALETTE = ['#6366f1', '#14b8a6', '#f59e0b', '#f43f5e', '#8b5cf6', '#0ea5e9'];
   var DRAFT_KEY = 'sh-dpr-pmegp-draft-v4', CK_KEY = 'sh-dpr-pmegp-ck-v4';
 
@@ -203,10 +265,10 @@
     var TOOL_PILLS = [['snapshot', 'Snapshot'], ['presets', 'Industry presets'], ['builder', 'DPR builder'], ['projections', '5-yr projections'], ['schedules', 'Loan schedules'], ['eligibility', 'Eligibility & list']];
     function renderSub(sub) {
       active = sub;
-      var titles = { 'pmegp-dpr': ['PMEGP DPR', 'Bankability workbench for KVIC / PMEGP margin-money subsidy projects.'], 'mudra-dpr': ['Mudra Loan DPR', 'Shishu, Kishore, Tarun and Tarun Plus business loan project reports.'], 'msme-others': ['MSME & Others', 'General MSME, Stand-Up India and CMEGP bankable project reports.'], 'templates-checklists': ['Templates & Checklists', 'Ready-to-download formats and bank document checklists.'] };
+      var titles = { 'pmegp-dpr': ['PMEGP DPR', 'Bankability workbench for KVIC / PMEGP margin-money subsidy projects.'], 'mudra-dpr': ['Mudra Loan DPR', 'PMMY workbench: tier caps, Mudra Card split, daily break-even, DSCR and bank-ready PDF.'], 'msme-others': ['MSME & Others', 'General MSME, Stand-Up India and CMEGP bankable project reports.'], 'templates-checklists': ['Templates & Checklists', 'Ready-to-download formats and bank document checklists.'] };
       $('#prTitle').textContent = titles[sub][0]; $('#prSub').textContent = titles[sub][1];
       killAll();
-      if (sub === 'pmegp-dpr') renderWorkbench(); else if (sub === 'templates-checklists') renderTemplates(); else renderGenerator(sub);
+      if (sub === 'pmegp-dpr') renderWorkbench(); else if (sub === 'mudra-dpr') renderMudra(); else if (sub === 'templates-checklists') renderTemplates(); else renderGenerator(sub);
     }
     function renderWorkbench() {
       loadDraft();
@@ -261,6 +323,7 @@
       drawCostChart(m); drawMofChart(m);
     }
     function kpi(k, v, sub, acc) { return '<div class="ab-kpi" data-accent="' + acc + '"><div class="ab-kpi-k">' + esc(k) + '</div><div class="ab-kpi-v">' + money(v) + '</div><div class="ab-kpi-sub">' + esc(sub) + '</div></div>'; }
+    function kpiTxt(k, txt, sub, acc) { return '<div class="ab-kpi" data-accent="' + acc + '"><div class="ab-kpi-k">' + esc(k) + '</div><div class="ab-kpi-v">' + esc(txt) + '</div><div class="ab-kpi-sub">' + esc(sub) + '</div></div>'; }
     function row(label, val, bad) { return '<tr><td>' + esc(label) + '</td><td class="ab-right" style="color:' + (bad ? 'var(--ab-rose,#e11d48)' : 'var(--ab-teal,#0d9488)') + '">' + esc(val) + '</td></tr>'; }
     function inL(n) { return n >= 100000 ? (n / 100000).toFixed(1).replace(/\.0$/, '') + 'L' : Math.round(n).toLocaleString('en-IN'); }
     function drawCostChart(m) {
@@ -518,17 +581,460 @@
       C.toast('8-page PMEGP DPR downloaded');
     }
 
+
+    /* ---------- Mudra (PMMY) workbench ---------- */
+    var MD_KEY = 'sh-dpr-mudra-draft-v7', MCK_KEY = 'sh-dpr-mudra-ck-v7';
+    var MU_TOOLS = [['presets', 'Business presets'], ['builder', 'DPR builder'], ['cash', 'Daily cash-flow'], ['proj', 'Projections & DSCR'], ['card', 'Card vs Term'], ['banks', 'Bank rates'], ['docs', 'PDF & checklist']];
+    var mtool = 'builder', muSector = 'all', muQ = '', mstate = null, mSaveT = 0;
+    function mDefault() {
+      var p = MUDRA_BIZ[0];
+      return { tier: 'kishore', biz: p.n, prop: 'Applicant name', stateO: 'Odisha', entity: 'proprietor', stage: 'new', repaid: false,
+        mach: p.eq.map(function (r) { return [r[0], r[1]]; }), stock: p.stock, daily: p.daily, days: 26, gm: p.gm,
+        rent: p.rent, staff: p.staff, power: p.power, rate: 10.5, tenure: 5, util: 75, growth: 8,
+        marginPct: 10, age18: true, nonfarm: true, nodefault: true, docs: false };
+    }
+    function mSaveNow() { try { localStorage.setItem(MD_KEY, JSON.stringify(mstate)); } catch (e) {} }
+    function mSave() { clearTimeout(mSaveT); mSaveT = setTimeout(mSaveNow, 300); }
+    function mLoad() {
+      if (mstate) return;
+      try { var raw = localStorage.getItem(MD_KEY); mstate = raw ? JSON.parse(raw) : null; } catch (e) { mstate = null; }
+      if (!mstate || typeof mstate !== 'object' || !Array.isArray(mstate.mach) || !mstate.mach.length) mstate = mDefault();
+    }
+    function mLoadCk() { try { return JSON.parse(localStorage.getItem(MCK_KEY) || '{}'); } catch (e) { return {}; } }
+    function mSaveCk(o) { try { localStorage.setItem(MCK_KEY, JSON.stringify(o)); } catch (e) {} }
+    function mTierObj() { return MUDRA_TIERS.filter(function (t) { return t.k === mstate.tier; })[0] || MUDRA_TIERS[1]; }
+    function mMarginPct() { return Math.max(0, C.num(mstate.marginPct)); }
+    function mModel() {
+      var eq = mstate.mach.reduce(function (a, r) { return a + Math.max(0, C.num(r[1])); }, 0);
+      var stock = Math.max(0, C.num(mstate.stock)), total = eq + stock;
+      var T = mTierObj(), cap = T.cap;
+      var marginAmt = Math.min(total, total * mMarginPct() / 100);
+      var termLoan = Math.max(0, eq - marginAmt), cc = stock, exposure = termLoan + cc;
+      var rate = Math.max(0.5, C.num(mstate.rate)), yrs = Math.max(1, Math.round(C.num(mstate.tenure)));
+      var emi = E.emi(termLoan, rate, yrs * 12);
+      var util = Math.min(100, Math.max(0, C.num(mstate.util)));
+      var ccIntM = cc * util / 100 * rate / 1200;
+      var daily = Math.max(0, C.num(mstate.daily)), days = Math.max(1, Math.round(C.num(mstate.days)));
+      var salesM = daily * days, gm = C.num(mstate.gm);
+      var cogs = salesM * (100 - gm) / 100, gross = salesM - cogs;
+      var opex = Math.max(0, C.num(mstate.rent)) + Math.max(0, C.num(mstate.staff)) + Math.max(0, C.num(mstate.power));
+      var netB = gross - opex - ccIntM, netA = netB - emi;
+      var beDaily = days * gm / 100 > 0 ? (opex + emi + ccIntM) / (days * gm / 100) : 0;
+      var cushion = daily > 0 ? (daily - beDaily) / daily * 100 : 0;
+      var dscr = emi + ccIntM > 0 ? netB / (emi + ccIntM) : 0;
+      var dep = eq * 0.15;
+      var out = [];
+      for (var y = 1; y <= 5; y++) {
+        var rev = salesM * 12 * Math.pow(1 + C.num(mstate.growth) / 100, y - 1);
+        var opY = opex * 12 * Math.pow(1.05, y - 1);
+        var gr = rev - rev * (100 - gm) / 100;
+        var net = gr - opY - ccIntM * 12 - emi * 12;
+        out.push({ yr: y, rev: rev, gp: gr, opex: opY, ccInt: ccIntM * 12, dep: dep, emi: emi * 12, net: net, dscr: emi + ccIntM > 0 ? (net + dep) / (emi * 12 + ccIntM * 12) : 0 });
+      }
+      var payback = netA > 0 ? total / (netA * 12) : 0;
+      return { eq: eq, stock: stock, total: total, T: T, cap: cap, marginAmt: marginAmt, termLoan: termLoan, cc: cc, exposure: exposure,
+        emi: emi, ccIntM: ccIntM, salesM: salesM, cogs: cogs, gross: gross, opex: opex, netB: netB, netA: netA, beDaily: beDaily, cushion: cushion, dscr: dscr, out: out, payback: payback, dep: dep };
+    }
+    function renderMudra() {
+      mLoad();
+      var T = mTierObj();
+      $('#prBody').innerHTML =
+        '<div class="ab-card" style="padding:12px 16px"><div class="ab-between" style="flex-wrap:wrap;gap:8px"><span class="ab-badge ab-badge-amber" style="white-space:normal;max-width:100%">🔒 100% Browser-Computed • Bank-Ready PMMY Mudra DPR • Auto-Saved Locally</span><span class="ab-small ab-muted">Tier ' + T.n + ' · ' + T.band + ' · CGFMU collateral-free</span></div>' +
+        '<div class="ab-pill-row" style="margin-top:10px">' + MUDRA_TIERS.map(function (t) {
+          return '<button type="button" class="ab-pill" data-mutier="' + t.k + '" title="' + esc(t.note) + '">' + t.n + ' · ' + t.band + '</button>';
+        }).join('') + '</div>' +
+        '<div class="ab-kpis" style="margin-top:12px" id="muKpis"></div>' +
+        '<div class="ab-pill-row" style="margin-top:12px">' + MU_TOOLS.map(function (p) { return '<button type="button" class="ab-pill" data-mutool="' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div></div>' +
+        '<div id="muBody"></div>' +
+        '<div class="ab-row" style="margin-top:14px"><button class="ab-btn ab-btn-sm ab-btn-primary" type="button" id="muPdf">Download Mudra DPR (PDF)</button><button class="ab-btn ab-btn-sm" type="button" id="muPdf1">1-Page Application Summary</button><button class="ab-btn ab-btn-sm" type="button" id="muReset">Reset draft</button></div>' +
+        '<p class="ab-disclaimer">' + esc(SCHEMES['mudra-dpr'].note) + ' Interest rates shown are indicative compiled ranges — confirm the card rate with the lender. This is a browser-computed draft for your bank discussion, not a sanction or official filing.</p>' +
+        '<script type="application/ld+json" id="muLd">' + JSON.stringify(ldJsonM()) + '</' + 'script>';
+      markMuPills(); renderMuKpis(); renderMTool();
+    }
+    function ldJsonM() {
+      return { '@context': 'https://schema.org', '@graph': [
+        { '@type': 'WebApplication', name: 'SaralHelp Mudra Loan DPR Workbench', applicationCategory: 'FinanceApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: 0, priceCurrency: 'INR' }, description: 'Browser-computed PMMY Mudra project report: Shishu/Kishore/Tarun/Tarun Plus tier caps, term-loan vs Mudra Card split, daily break-even sales, monthly cash-flow, 5-year DSCR projections and collateral-free CGFMU guidance.' },
+        { '@type': 'LoanOrCredit', name: 'PMMY Mudra Loan (Shishu, Kishore, Tarun, Tarun Plus)', amount: { '@type': 'MonetaryAmount', currency: 'INR', minValue: 10000, maxValue: 2000000 }, collateralRequirement: 'Collateral-free; CGFMU guarantee cover up to ₹20 lakh (extended to 31 March 2031)', interestRate: 'Indicative 9.4%–18% p.a. depending on lender, category and credit profile', annualPercentageRate: 'Varies by lender MCLR; confirm the card rate with the branch' },
+        { '@type': 'FAQPage', mainEntity: MUDRA_FAQ.map(function (x) { return { '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } }; }) }
+      ] };
+    }
+    function markMuPills() {
+      el.querySelectorAll('[data-mutier]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-mutier') === mstate.tier); });
+      el.querySelectorAll('[data-mutool]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-mutool') === mtool); });
+    }
+    function renderMuKpis() {
+      var m = mModel();
+      var dscrTxt = m.dscr >= 1.5 ? m.dscr.toFixed(2) + '× — Strong ✓' : m.dscr >= 1.25 ? m.dscr.toFixed(2) + '× — Adequate' : m.dscr.toFixed(2) + '× — Tight';
+      var host = document.getElementById('muKpis'); if (!host) return;
+      host.innerHTML =
+        kpi('Mudra exposure (TL + CC)', m.exposure, 'Tier cap ' + money(m.cap) + (m.exposure > m.cap ? ' — OVER CAP' : ''), m.exposure > m.cap ? 'rose' : 'indigo') +
+        kpi('Monthly EMI (term loan)', m.emi, 'Over ' + mstate.tenure + ' yrs @ ' + mstate.rate + '%', 'amber') +
+        kpi('Break-even sales', money(m.beDaily) + ' / day', 'Cushion ' + m.cushion.toFixed(0) + '% over your ' + money(C.num(mstate.daily)) + ' estimate', 'teal') +
+        kpiTxt('DSCR & readiness', dscrTxt, 'Cash-flow DSCR · bank norm ≥ 1.25–1.5', m.dscr >= 1.5 ? 'teal' : m.dscr >= 1.25 ? 'amber' : 'rose');
+    }
+    function renderMTool() {
+      if (mtool === 'presets') renderMu0(); else if (mtool === 'builder') renderMu1(); else if (mtool === 'cash') renderMu2(); else if (mtool === 'proj') renderMu3(); else if (mtool === 'card') renderMu4(); else if (mtool === 'banks') renderMu5(); else renderMu6();
+    }
+    /* Tool 0: business presets */
+    function renderMu0() {
+      $('#muBody').innerHTML =
+        '<div class="ab-card" style="padding:12px 16px"><div class="ab-pill-row">' + MUDRA_CATS.map(function (c) {
+          return '<button type="button" class="ab-pill" data-mucat="' + c[0] + '">' + c[1] + '</button>';
+        }).join('') + '</div><div class="ab-field" style="margin-top:10px"><label>Search business types</label><input class="ab-input" id="muQ" type="text" value="' + esc(muQ) + '" placeholder="e.g. kirana, salon, dairy"></div></div>' +
+        '<div id="muGrid" class="ab-grid-2" style="margin-top:12px">' + muGridHtml() + '</div>';
+      markMuCats();
+    }
+    function markMuCats() {
+      el.querySelectorAll('[data-mucat]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-mucat') === muSector); });
+    }
+    function muField(f, label, type, step) {
+      var v = mstate[f];
+      if (type === 'number') return '<div class="ab-field"><label>' + label + '</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" data-mu="' + f + '" type="number" min="0" step="' + step + '" value="' + esc(String(v)) + '"></div></div>';
+      if (type === 'plain') return '<div class="ab-field"><label>' + label + '</label><input class="ab-input" data-mu="' + f + '" type="text" value="' + esc(String(v)) + '"></div>';
+      return '';
+    }
+    function muRows() {
+      return mstate.mach.map(function (r, i) {
+        return '<tr><td><input class="ab-input" data-mri="' + i + '" data-mrf="0" type="text" value="' + esc(String(r[0])) + '"></td><td><input class="ab-input" data-mri="' + i + '" data-mrf="1" type="number" min="0" step="5000" value="' + esc(String(r[1])) + '"></td><td><button class="ab-btn ab-btn-sm" type="button" data-mudel="' + i + '" aria-label="Remove row">✕</button></td></tr>';
+      }).join('');
+    }
+    /* Tool 1: DPR builder */
+    function renderMu1() {
+      var m = mModel();
+      $('#muBody').innerHTML =
+        '<div class="ab-grid-2">' +
+        '<div class="ab-card"><h3 class="ab-card-title">Applicant &amp; shop profile</h3><div class="ab-tool-grid" style="margin-top:10px">' +
+          muField('biz', 'Business / shop name', 'plain') +
+          muField('prop', 'Proprietor / applicant name', 'plain') +
+          muField('stateO', 'State', 'plain') +
+          '<div class="ab-field"><label>Entity type</label><select class="ab-select" data-mu="entity"><option value="proprietor"' + (mstate.entity === 'proprietor' ? ' selected' : '') + '>Proprietorship</option><option value="partnership"' + (mstate.entity === 'partnership' ? ' selected' : '') + '>Partnership</option></select></div>' +
+          '<div class="ab-field"><label>Business stage</label><select class="ab-select" data-mu="stage"><option value="new"' + (mstate.stage === 'new' ? ' selected' : '') + '>New unit</option><option value="existing"' + (mstate.stage === 'existing' ? ' selected' : '') + '>Existing unit</option></select></div>' +
+          (mstate.tier === 'tarunplus' ? '<div class="ab-field"><label>Previous Tarun loan repaid successfully?</label><select class="ab-select" data-mu="repaid"><option value="no"' + (!mstate.repaid ? ' selected' : '') + '>No / not yet</option><option value="yes"' + (mstate.repaid ? ' selected' : '') + '>Yes — closure letter available</option></select></div>' : '') +
+        '</div>' +
+        '<h3 class="ab-card-title" style="margin-top:16px">Equipment / assets (term loan)</h3>' +
+        '<div class="ab-table-wrap" style="margin-top:8px"><table class="ab-table"><thead><tr><th>Item</th><th style="width:130px" class="ab-right">Cost (₹)</th><th style="width:40px"></th></tr></thead><tbody id="muMachRows">' + muRows() + '</tbody></table></div>' +
+        '<div class="ab-row ab-mt"><button class="ab-btn ab-btn-sm" type="button" id="muAddRow">+ Add item row</button></div>' +
+        muField('stock', 'Working capital / inventory stock (Mudra Card CC limit)', 'number', 5000) +
+        '</div>' +
+        '<div class="ab-card"><h3 class="ab-card-title">Split &amp; means of finance</h3>' +
+        '<div class="ab-alert ab-alert-amber" style="margin-top:10px"><span>PMMY tiers are set by loan amount: Shishu up to ₹50,000, Kishore ₹50,001–₹5L, Tarun ₹5,00,001–₹10L, Tarun Plus ₹10L–₹20L. Exposure above the selected tier cap is flagged below.</span></div>' +
+        '<div class="ab-grid-2" style="margin-top:10px">' +
+        '<div class="ab-chart-box"><canvas id="muSplit"></canvas></div>' +
+        '<div class="ab-chart-box"><canvas id="muMof"></canvas></div></div>' +
+        '<div class="ab-field" style="margin-top:12px"><label>Promoter margin (' + mMarginPct() + '% — indicative default; margin norms vary by lender and category, confirm with the branch)</label><div class="ab-input-group"><input class="ab-input" data-mu="marginPct" type="number" min="0" max="50" step="1" value="' + esc(String(mstate.marginPct)) + '"><span class="ab-suffix">%</span></div></div>' +
+        '<div id="muOut" style="margin-top:12px"></div>' +
+        '</div></div>';
+      drawMuSplit(m); drawMuMof(m); renderMuOut();
+    }
+    function renderMuOut() {
+      var m = mModel(), notes = '', suggested = MUDRA_TIERS.filter(function (t) { return m.exposure <= t.cap; })[0] || MUDRA_TIERS[3];
+      if (m.exposure > m.cap) notes += '<div class="ab-alert ab-alert-rose"><span>Exposure ' + money(m.exposure) + ' exceeds the ' + m.T.n + ' cap of ' + money(m.cap) + ' — reduce the cost or switch to the ' + suggested.n + ' tier.</span></div>';
+      if (mstate.tier === 'tarunplus' && !mstate.repaid) notes += '<div class="ab-alert ab-alert-rose"><span>Tarun Plus is only for promoters who availed and successfully repaid a previous Tarun loan — confirm repayment and keep the closure letter ready.</span></div>';
+      if (mstate.tier === 'shishu') notes += '<div class="ab-alert ab-alert-amber" style="margin-top:8px"><span>Shishu loans attract zero processing fee at most lenders.</span></div>';
+      if (suggested.k !== mstate.tier && m.exposure <= suggested.cap && m.exposure > 0) notes += '<div class="ab-alert ab-alert-amber" style="margin-top:8px"><span>Exposure ' + money(m.exposure) + ' actually falls in the ' + suggested.n + ' band — banks will categorise it there.</span></div>';
+      $('#muOut').innerHTML = notes + '<div class="ab-table-wrap"><table class="ab-table"><thead><tr><th>Means of finance</th><th class="ab-right">Amount</th></tr></thead><tbody>' +
+        '<tr><td>Equipment / assets (term-loan purpose)</td><td class="ab-right">' + money(m.eq) + '</td></tr>' +
+        '<tr><td>Working-capital stock (Mudra Card CC)</td><td class="ab-right">' + money(m.stock) + '</td></tr>' +
+        '<tr><td><strong>Total project cost</strong></td><td class="ab-right"><strong>' + money(m.total) + '</strong></td></tr>' +
+        '<tr><td>Promoter margin (' + mMarginPct() + '%)</td><td class="ab-right">' + money(m.marginAmt) + '</td></tr>' +
+        '<tr><td>Mudra term loan</td><td class="ab-right">' + money(m.termLoan) + '</td></tr>' +
+        '<tr><td>Mudra Card CC limit (pay interest only on amount drawn)</td><td class="ab-right">' + money(m.cc) + '</td></tr>' +
+        '<tr><td><strong>Total Mudra exposure (TL + CC)</strong></td><td class="ab-right"><strong>' + money(m.exposure) + '</strong></td></tr>' +
+        '</tbody></table></div><p class="ab-small ab-muted" style="margin-top:8px">Check: margin + term loan + CC = ' + money(m.marginAmt + m.termLoan + m.cc) + ' · collateral-free under CGFMU ✓</p>';
+      renderMuKpis();
+    }
+    function drawMuSplit(m) {
+      var cv = document.getElementById('muSplit'); if (!root.Chart || !cv) return;
+      killChart('mSplit'); var col = themeColors();
+      charts.mSplit = new root.Chart(cv, { type: 'doughnut', data: { labels: ['Equipment (term loan)', 'Stock / WC (CC)'], datasets: [{ data: [m.eq, m.stock], backgroundColor: [col.indigo, col.teal], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'bottom', labels: { color: col.muted, boxWidth: 10, font: { size: 10 } } }, tooltip: { callbacks: { label: function (c) { return c.label + ': ' + money(c.raw); } } } } } });
+    }
+    function drawMuMof(m) {
+      var cv = document.getElementById('muMof'); if (!root.Chart || !cv) return;
+      killChart('mMof'); var col = themeColors();
+      charts.mMof = new root.Chart(cv, { type: 'bar', data: { labels: ['Project cost'], datasets: [
+        { label: 'Promoter margin', data: [m.marginAmt], backgroundColor: col.indigo },
+        { label: 'Mudra term loan', data: [m.termLoan], backgroundColor: col.amber },
+        { label: 'Mudra Card CC', data: [m.cc], backgroundColor: col.teal }] },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: col.muted, boxWidth: 10, font: { size: 10 } } }, tooltip: { callbacks: { label: function (c) { return c.dataset.label + ': ' + money(c.raw); } } } },
+        scales: { x: { stacked: true, ticks: { color: col.muted, callback: function (v) { return '₹' + inL(v); }, font: { size: 10 } }, grid: { color: col.grid } }, y: { stacked: true, display: false } } } });
+    }
+    /* Tool 2: daily sales & monthly cash-flow */
+    function renderMu2() {
+      $('#muBody').innerHTML =
+        '<div class="ab-card"><h3 class="ab-card-title">Daily sales assumptions</h3><div class="ab-tool-grid" style="margin-top:10px">' +
+        muField('daily', 'Expected daily sales (₹)', 'number', 100) +
+        muField('days', 'Working days per month', 'number', 1).replace('<span class="ab-prefix">₹</span>', '') +
+        muField('gm', 'Gross profit margin (% of sales)', 'number', 1).replace('<span class="ab-prefix">₹</span>', '') +
+        muField('rent', 'Monthly shop rent (₹)', 'number', 500) +
+        muField('staff', 'Monthly staff wages (₹)', 'number', 500) +
+        muField('power', 'Monthly electricity & utilities (₹)', 'number', 250) +
+        muField('growth', 'Sales growth per year (%)', 'number', 1).replace('<span class="ab-prefix">₹</span>', '') +
+        '</div><div id="muCashOut"></div></div>';
+      updateMu2Out();
+    }
+    function updateMu2Out() {
+      var m = mModel();
+      $('#muCashOut').innerHTML =
+        '<div class="ab-verdict ab-mt">Your shop breaks even at ' + money(m.beDaily) + '/day of sales — you plan ' + money(C.num(mstate.daily)) + '/day, leaving a ' + (m.cushion >= 0 ? m.cushion.toFixed(0) + '% safety cushion.' : 'shortfall of ' + Math.abs(m.cushion).toFixed(0) + '% — raise margins, cut costs or negotiate the EMI.') + '</div>' +
+        '<div class="ab-chart-box ab-mt" style="height:320px"><canvas id="muFlow"></canvas></div>' +
+        '<div class="ab-table-wrap ab-mt"><table class="ab-table"><thead><tr><th>Monthly cash flow</th><th class="ab-right">Amount</th></tr></thead><tbody>' +
+        wfRow('Monthly sales (' + C.num(mstate.days) + ' days × ' + money(C.num(mstate.daily)) + ')', m.salesM) +
+        wfRow('− Cost of goods sold (' + (100 - C.num(mstate.gm)) + '%)', -m.cogs) +
+        wfRow('− Rent + staff + electricity', -m.opex) +
+        wfRow('− CC interest on drawn stock (' + mstate.util + '% of ' + money(m.cc) + ')', -m.ccIntM) +
+        wfRow('− Term-loan EMI', -m.emi) +
+        '<tr><td><strong>Net monthly take-home profit</strong></td><td class="ab-right" style="font-weight:700;color:' + (m.netA >= 0 ? 'var(--ab-teal,#0d9488)' : 'var(--ab-rose,#e11d48)') + '">' + money(m.netA) + '</td></tr>' +
+        '</tbody></table></div><p class="ab-small ab-muted" style="margin-top:8px">Annual take-home ' + money(m.netA * 12) + ' · payback on project cost ≈ ' + (m.payback > 0 ? m.payback.toFixed(1) + ' years' : 'not achievable at these margins') + '.</p>';
+      drawMuFlow(m);
+    }
+    function wfRow(l, v) { return '<tr><td>' + esc(l) + '</td><td class="ab-right" style="color:' + (v >= 0 ? 'inherit' : 'var(--ab-rose,#e11d48)') + '">' + money(v) + '</td></tr>'; }
+    function drawMuFlow(m) {
+      var cv = document.getElementById('muFlow'); if (!root.Chart || !cv) return;
+      killChart('mFlow'); var col = themeColors();
+      var cum = m.salesM, pts = [];
+      pts.push({ l: 'Sales', d: [0, m.salesM], c: col.indigo });
+      var ded = [['− Cost of goods', m.cogs, col.rose], ['− Rent/Staff/Power', m.opex, col.rose], ['− CC interest', m.ccIntM, col.rose], ['− EMI', m.emi, col.rose]];
+      ded.forEach(function (x) { pts.push({ l: x[0], d: [cum - x[1], cum], c: x[2] }); cum -= x[1]; });
+      pts.push({ l: 'Net take-home', d: [Math.min(0, cum), Math.max(0, cum)], c: col.teal });
+      charts.mFlow = new root.Chart(cv, { type: 'bar', data: { labels: pts.map(function (x) { return x.l; }), datasets: [{ data: pts.map(function (x) { return x.d; }), backgroundColor: pts.map(function (x) { return x.c; }), borderRadius: 3, borderSkipped: false, maxBarThickness: 46 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return money(c.raw[1] - c.raw[0]) + (c.label === 'Sales' ? '' : ' deducted'); } } } },
+        scales: { x: { ticks: { color: col.muted, font: { size: 9 }, maxRotation: 40 }, grid: { display: false } }, y: { ticks: { color: col.muted, callback: function (v) { return '₹' + inL(v); }, font: { size: 10 } }, grid: { color: col.grid } } } } });
+    }
+    /* Tool 3: projections & DSCR gauge */
+    function renderMu3() {
+      var m = mModel();
+      var band = m.dscr >= 1.5 ? 'Emerald strong — comfortably clears appraisal' : m.dscr >= 1.25 ? 'Amber adequate — most Mudra lenders accept ≥1.25' : 'Rose tight — improve margins, extend tenure or trim the loan';
+      $('#muBody').innerHTML =
+        '<div class="ab-grid-2">' +
+        '<div class="ab-card"><h3 class="ab-card-title">Repayment comfort</h3>' +
+        '<div class="ab-chart-box ab-mt" style="height:230px;position:relative"><canvas id="muGauge"></canvas><div style="position:absolute;left:0;right:0;bottom:6%;text-align:center"><div style="font-size:24px;font-weight:700">' + m.dscr.toFixed(2) + '×</div><div class="ab-small ab-muted">cash-flow DSCR</div></div></div>' +
+        '<div class="ab-verdict ab-mt">' + esc(band) + '</div>' +
+        '<p class="ab-small ab-muted" style="margin-top:8px">DSCR = monthly cash profit before debt ÷ monthly debt service (EMI + CC interest). Micro-credit appraisals typically want ≥1.25×, comfortable files show ≥1.5×.</p></div>' +
+        '<div class="ab-card"><h3 class="ab-card-title">5-year revenue vs surplus</h3><div class="ab-chart-box ab-mt" style="height:280px"><canvas id="muProj"></canvas></div></div>' +
+        '</div>' +
+        '<div class="ab-card"><h3 class="ab-card-title">Projected profitability (annual, cash-flow basis)</h3><div class="ab-table-wrap ab-mt"><table class="ab-table"><thead><tr><th>Year</th><th class="ab-right">Revenue</th><th class="ab-right">Gross profit</th><th class="ab-right">Opex</th><th class="ab-right">CC interest</th><th class="ab-right">Dep.</th><th class="ab-right">EMI paid</th><th class="ab-right">Net surplus</th><th class="ab-right">DSCR</th></tr></thead><tbody>' +
+        m.out.map(function (r) { return '<tr><td>Y' + r.yr + '</td>' + [r.rev, r.gp, r.opex, r.ccInt, r.dep, r.emi, r.net].map(function (x) { return '<td class="ab-right">' + money(x) + '</td>'; }).join('') + '<td class="ab-right" style="font-weight:600;color:' + (r.dscr >= 1.5 ? 'var(--ab-teal,#0d9488)' : r.dscr >= 1.25 ? 'var(--ab-amber,#d97706)' : 'var(--ab-rose,#e11d48)') + '">' + r.dscr.toFixed(2) + '</td></tr>'; }).join('') +
+        '</tbody></table></div><p class="ab-small ab-muted" style="margin-top:8px">Revenue grows ' + mstate.growth + '% p.a.; operating costs assumed to rise 5% p.a.; depreciation at 15% WDV on equipment. Projections are pre-tax — add GST and income-tax dues if the branch asks for a taxed projection.</p></div>';
+      drawMuGauge(m); drawMuProj(m);
+    }
+    function drawMuGauge(m) {
+      var cv = document.getElementById('muGauge'); if (!root.Chart || !cv) return;
+      killChart('mGauge'); var col = themeColors();
+      var v = Math.min(2, Math.max(0, m.dscr));
+      var good = m.dscr >= 1.5 ? col.teal : m.dscr >= 1.25 ? col.amber : col.rose;
+      charts.mGauge = new root.Chart(cv, { type: 'doughnut', data: { datasets: [{ data: [v, 2 - v], backgroundColor: [good, col.grid], borderWidth: 0 }] },
+        options: { responsive: true, maintainAspectRatio: false, rotation: 270, circumference: 180, cutout: '76%', plugins: { legend: { display: false }, tooltip: { enabled: false } } } });
+    }
+    function drawMuProj(m) {
+      var cv = document.getElementById('muProj'); if (!root.Chart || !cv) return;
+      killChart('mProj'); var col = themeColors();
+      charts.mProj = new root.Chart(cv, { data: { labels: m.out.map(function (r) { return 'Yr ' + r.yr; }), datasets: [
+        { type: 'bar', label: 'Revenue', data: m.out.map(function (r) { return Math.round(r.rev); }), backgroundColor: 'rgba(99,102,241,.75)', borderRadius: 4, maxBarThickness: 34 },
+        { type: 'line', label: 'Net surplus', data: m.out.map(function (r) { return Math.round(r.net); }), borderColor: col.teal, fill: false, tension: .3, pointRadius: 3, borderWidth: 2 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: col.muted, boxWidth: 10, font: { size: 10 } } }, tooltip: { callbacks: { label: function (c) { return c.dataset.label + ': ' + money(c.raw); } } } },
+        scales: { x: { ticks: { color: col.muted, font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: col.muted, callback: function (v) { return '₹' + inL(v); }, font: { size: 10 } }, grid: { color: col.grid } } } } });
+    }
+    /* Tool 4: Mudra Card vs term-loan optimizer */
+    function renderMu4() {
+      $('#muBody').innerHTML =
+        '<div class="ab-card"><h3 class="ab-card-title">Term loan vs Mudra Card — interest optimiser</h3>' +
+        '<p class="ab-small ab-muted" style="margin:8px 0 0">A term loan charges interest on the full sanctioned amount from day one. A Mudra Card cash-credit limit charges interest only on what you actually draw for stock — so inventory funding is usually cheaper on the card.</p>' +
+        '<div class="ab-field" style="margin-top:12px"><label>Average utilisation of the CC limit (you pay interest only on this share)</label><div class="ab-input-group"><input class="ab-input" data-mu="util" type="number" min="0" max="100" step="5" value="' + esc(String(mstate.util)) + '"><span class="ab-suffix">%</span></div></div>' +
+        '<div id="muCardOut"></div></div>';
+      updateMu4Out();
+    }
+    function updateMu4Out() {
+      var m = mModel();
+      var rate = Math.max(0.5, C.num(mstate.rate)), yrs = Math.max(1, Math.round(C.num(mstate.tenure)));
+      // scenario A: whole stock funded inside the term loan
+      var emiA = E.emi(m.termLoan + m.stock, rate, yrs * 12);
+      var intA = emiA * yrs * 12 - (m.termLoan + m.stock);
+      // scenario B: stock on Mudra Card CC (interest only on drawn %), equipment on term loan
+      var intB = E.emi(m.termLoan, rate, yrs * 12) * yrs * 12 - m.termLoan + m.cc * C.num(mstate.util) / 100 * rate / 100 * yrs;
+      var saved = intA - intB;
+      $('#muCardOut').innerHTML =
+        '<div class="ab-kpis ab-mt">' +
+        kpi('Scenario A — all term loan (stock included)', intA, 'Interest over ' + yrs + ' yrs on ' + money(m.termLoan + m.stock) + ' @ ' + mstate.rate + '%', 'rose') +
+        kpi('Scenario B — equipment TL + stock on Mudra Card', intB, 'Interest over ' + yrs + ' yrs · ' + mstate.util + '% CC utilisation', 'teal') +
+        kpi('Interest saved by using the Mudra Card', Math.max(0, saved), 'Over the full ' + yrs + '-yr tenure @ ' + mstate.rate + '%', 'indigo') + '</div>' +
+        '<div class="ab-table-wrap ab-mt"><table class="ab-table"><thead><tr><th>Funding split</th><th class="ab-right">Amount</th></tr></thead><tbody>' +
+        '<tr><td>Term loan (equipment − margin)</td><td class="ab-right">' + money(m.termLoan) + '</td></tr>' +
+        '<tr><td>Mudra Card CC limit (stock)</td><td class="ab-right">' + money(m.cc) + '</td></tr>' +
+        '<tr><td>CC interest paid per month at ' + mstate.util + '% utilisation</td><td class="ab-right">' + money(m.ccIntM) + '</td></tr>' +
+        '</tbody></table></div><p class="ab-small ab-muted" style="margin-top:8px">CC limits are renewable annually and subject to stock verification; the RuPay Mudra Card lets you draw and repay daily — ideal for grocery, pharma and hardware stock cycles.</p>';
+    }
+    /* Tool 5: bank rate comparator + eligibility */
+    function renderMu5() {
+      var m = mModel();
+      $('#muBody').innerHTML =
+        '<div class="ab-card"><h3 class="ab-card-title">Indicative Mudra rates — 2026 compiled ranges</h3>' +
+        '<p class="ab-small ab-muted" style="margin:8px 0 0">Compiled from IIFL Finance and MudraBank 2026 comparison pages; rates are set by each lender\u2019s MCLR and your profile. Always confirm the current card rate with the branch before applying.</p>' +
+        '<div class="ab-table-wrap ab-mt"><table class="ab-table"><thead><tr><th>Lender</th><th class="ab-right">Indicative range (p.a.)</th><th>Max tenure</th><th>Processing fee</th><th></th></tr></thead><tbody>' +
+        MUDRA_BANKS.map(function (b, i) {
+          return '<tr><td>' + esc(b.n) + '</td><td class="ab-right">' + (b.lo ? b.lo.toFixed(2) + '% – ' + b.hi.toFixed(2) + '%' : '—') + '</td><td>' + esc(b.ten) + '</td><td>' + esc(b.fee) + '</td><td>' + (b.lo ? '<button class="ab-btn ab-btn-sm" type="button" data-muload="' + i + '">Load rate →</button>' : '') + '</td></tr>';
+        }).join('') +
+        '</tbody></table></div></div>' +
+        '<div class="ab-card"><h3 class="ab-card-title">PMMY eligibility & CGFMU collateral-free checker</h3><div class="ab-tool-grid" style="margin-top:10px">' +
+        muSel('age18', 'Applicant is 18 or older (up to 65)') +
+        muSel('nonfarm', 'Non-corporate, non-farm micro enterprise (allied agri like dairy/poultry counts; core crop farming does not)') +
+        muSel('nodefault', 'No defaults on previous bank loans') +
+        muSel('docs', 'Udyam / Udyam Assist registration done or planned') +
+        '</div><div class="ab-table-wrap ab-mt"><table class="ab-table"><thead><tr><th>Check</th><th class="ab-right">Status</th></tr></thead><tbody>' +
+        row('Age 18–65', mstate.age18 ? 'Pass' : 'Not eligible', !mstate.age18) +
+        row('Eligible activity type', mstate.nonfarm ? 'Pass' : 'Crop farming / corporates are excluded', !mstate.nonfarm) +
+        row('Clean repayment record', mstate.nodefault ? 'Pass' : 'Defaults block approval', !mstate.nodefault) +
+        row('Udyam / Udyam Assist registration', mstate.docs ? 'Ready' : 'Register free at udyamregistration.gov.in', !mstate.docs) +
+        row('Collateral', 'Not required — CGFMU guarantee covers lenders up to ₹20 lakh (to 31.03.2031)', false) +
+        row('Tier category for exposure ' + money(m.exposure), m.T.n + ' (' + m.T.band + ')', m.exposure > m.cap) +
+        '</tbody></table></div></div>';
+    }
+    function muSel(f, label) {
+      return '<div class="ab-field"><label>' + esc(label) + '</label><select class="ab-select" data-mu="' + f + '"><option value="no"' + (!mstate[f] ? ' selected' : '') + '>No</option><option value="yes"' + (mstate[f] ? ' selected' : '') + '>Yes</option></select></div>';
+    }
+    /* Tool 6: PDF preview & checklist */
+    var MU_CK = ['Aadhaar card', 'PAN card', 'Udyam / Udyam Assist certificate', '6-month bank statement', 'Shop rent agreement / Gumasta / trade licence', 'Equipment quotation(s)', 'Previous Tarun loan closure letter (Tarun Plus only)'];
+    function renderMu6() {
+      $('#muBody').innerHTML =
+        '<div class="ab-grid-2">' +
+        '<div class="ab-card"><h3 class="ab-card-title">What the bank-ready PDF contains</h3><ol style="margin:10px 0 0 18px;padding:0;color:var(--ab-muted);font-size:13.5px;line-height:1.9">' +
+        ['Cover & PMMY tier header (' + mTierObj().n + ' tier, ' + mTierObj().band + ')', 'Applicant profile & business model summary', 'Cost of project (equipment + stock) & means of finance', 'Monthly cash-flow & daily break-even analysis', '3–5 year projected profitability, amortisation & DSCR statement', 'Declaration & CGFMU collateral-free note'].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') +
+        '</ol><p class="ab-small ab-muted" style="margin:10px 0 0">Use the PDF buttons below the workbench (visible on every tool) to export.</p></div>' +
+        '<div class="ab-card"><h3 class="ab-card-title">JanSamarth submission checklist (saved in this browser)</h3><div style="margin-top:10px;line-height:2">' +
+        MU_CK.map(function (x) { return '<label style="display:flex;gap:10px;align-items:center;cursor:pointer"><input type="checkbox" data-muck="' + esc(x) + '"' + (mLoadCk()[x] ? ' checked' : '') + '> <span style="font-size:13.5px">' + esc(x) + '</span></label>'; }).join('') +
+        '</div><h3 class="ab-card-title" style="margin-top:16px">Official links</h3><div class="ab-row" style="gap:8px;flex-wrap:wrap">' +
+        '<a class="ab-btn ab-btn-sm" href="https://www.jansamarth.in" target="_blank" rel="noopener">jansamarth.in ↗</a>' +
+        '<a class="ab-btn ab-btn-sm" href="https://udyamregistration.gov.in" target="_blank" rel="noopener">udyamregistration.gov.in ↗</a>' +
+        '<a class="ab-btn ab-btn-sm" href="https://www.mudra.org.in" target="_blank" rel="noopener">mudra.org.in ↗</a>' +
+        '<a class="ab-btn ab-btn-sm" href="https://www.udyamimitra.in" target="_blank" rel="noopener">udyamimitra.in ↗</a></div></div>' +
+        '</div>';
+    }
+    function useMuPreset(i) {
+      var p = MUDRA_BIZ[i]; if (!p) return;
+      mstate = { tier: p.tr, biz: p.n, prop: mstate.prop || 'Applicant name', stateO: mstate.stateO || 'Odisha', entity: mstate.entity || 'proprietor', stage: mstate.stage || 'new', repaid: mstate.repaid === true,
+        mach: p.eq.map(function (r) { return [r[0], r[1]]; }), stock: p.stock, daily: p.daily, days: mstate.days || 26, gm: p.gm,
+        rent: p.rent, staff: p.staff, power: p.power, rate: mstate.rate || 10.5, tenure: mstate.tenure || 5, util: mstate.util || 75, growth: mstate.growth || 8,
+        marginPct: p.tr === 'shishu' ? 5 : p.tr === 'kishore' ? 10 : 15, age18: mstate.age18 !== false, nonfarm: mstate.nonfarm !== false, nodefault: mstate.nodefault !== false, docs: mstate.docs === true };
+      mSaveNow(); mtool = 'builder'; updateMuShell(); renderMudra();
+      C.toast('Preset loaded: ' + p.n + ' (' + p.tr + ' tier)');
+    }
+    function updateMuShell() {
+      var T = mTierObj(), s = $('#prBody').querySelector('.ab-between .ab-small');
+      if (s) s.textContent = 'Tier ' + T.n + ' · ' + T.band + ' · CGFMU collateral-free';
+    }
+    function updateMuGrid() {
+      var g = document.getElementById('muGrid'); if (g) g.innerHTML = muGridHtml();
+    }
+
+    function muGridHtml() {
+      var q = muQ.toLowerCase();
+      var list = MUDRA_BIZ.filter(function (p) { return (muSector === 'all' || p.c === muSector) && (!q || (p.n + ' ' + p.d).toLowerCase().indexOf(q) >= 0); });
+      if (!list.length) return '<p class="ab-small ab-muted" style="margin-top:12px">No preset matches — build the DPR manually in the builder with your own quotations.</p>';
+      return list.map(function (p) {
+        var eq = p.eq.reduce(function (a, r) { return a + r[1]; }, 0);
+        var tier = MUDRA_TIERS.filter(function (t) { return t.k === p.tr; })[0];
+        return '<div class="ab-card" style="box-shadow:none"><div class="ab-between"><h3 class="ab-card-title">' + esc(p.n) + '</h3><span class="ab-badge ab-badge-amber">' + tier.n + '</span></div>' +
+          '<p class="ab-small ab-muted" style="margin:6px 0 0">' + esc(p.d) + '</p>' +
+          '<div class="ab-table-wrap" style="margin-top:8px"><table class="ab-table"><tbody>' +
+          p.eq.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td class="ab-right">' + money(r[1]) + '</td></tr>'; }).join('') +
+          '<tr><td>Inventory stock (CC)</td><td class="ab-right">' + money(p.stock) + '</td></tr>' +
+          '<tr><td><strong>Approx. project cost</strong></td><td class="ab-right"><strong>' + money(eq + p.stock) + '</strong></td></tr></tbody></table></div>' +
+          '<p class="ab-small ab-muted" style="margin:6px 0 0">₹' + inL(p.daily) + '/day sales · margin ' + p.gm + '% · rent ₹' + inL(p.rent) + '/mo · ' + (p.staff ? 'staff ₹' + inL(p.staff) + '/mo' : 'self-operated') + '</p>' +
+          '<div class="ab-row ab-mt"><button class="ab-btn ab-btn-sm ab-btn-primary" type="button" data-muuse="' + MUDRA_BIZ.indexOf(p) + '">Use this business</button></div></div>';
+      }).join('');
+    }
+    /* ---------- Mudra PDF builders ---------- */
+    function muPdfHead(doc, first) {
+      if (!first) { doc.addPage(); }
+      var y = 46; doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.text('PMMY Mudra Loan DPR — ' + (mstate.biz || 'Proposed business'), 40, y); y += 10;
+      doc.setFont('helvetica', 'normal'); doc.setDrawColor(200); doc.line(40, y, 555, y); y += 18; doc.setFontSize(10);
+      return y;
+    }
+    function buildMuPdf() {
+      var J = root.jspdf && root.jspdf.jsPDF;
+      if (!J) { C.toast('PDF library unavailable'); return; }
+      var m = mModel(), doc = new J({ unit: 'pt', format: 'a4' }), y = 0;
+      function kv(k, v, bold) { var arr = doc.splitTextToSize(String(k), 330); arr.forEach(function (a) { if (y > 790) { doc.addPage(); y = 46; } doc.text(a, 40, y); y += 14; }); var yy = y - 14 * arr.length; doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.text(String(v), 555, yy, { align: 'right' }); doc.setFont('helvetica', 'normal'); }
+      function ln(t, size) { doc.setFontSize(size || 10); doc.splitTextToSize(String(t), 515).forEach(function (a) { if (y > 790) { doc.addPage(); y = 46; } doc.text(a, 40, y); y += size === 8 ? 11 : 14; }); y += 3; }
+      function title(t) { y = muPdfHead(doc, false); doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.text(t, 40, y); y += 16; doc.setFont('helvetica', 'normal'); }
+      // p1 cover + tier header
+      doc.setFontSize(15); doc.text('SaralHelp — PMMY Mudra Loan DPR & Bankability Report', 40, 50);
+      var T = m.T, d = new Date();
+      doc.setFontSize(10);
+      doc.text('Tier: ' + T.n + ' (' + T.band + ') · ' + (mstate.entity === 'partnership' ? 'Partnership' : 'Proprietorship') + ' · ' + (mstate.stage === 'new' ? 'New unit' : 'Existing unit') + ' · State: ' + mstate.stateO, 40, 74);
+      doc.text('Applicant: ' + mstate.prop + ' · Business: ' + mstate.biz, 40, 92);
+      doc.text('Prepared: ' + d.toLocaleDateString('en-IN') + ' · 100% browser-computed · auto-saved locally · not an official filing', 40, 110);
+      y = 130;
+      ln('Collateral-free under the Credit Guarantee Fund for Micro Units (CGFMU): NCGTC guarantee cover for PMMY loans up to Rs 20 lakh, extended to 31 March 2031. ' + (mstate.tier === 'tarunplus' ? 'Tarun Plus tier — previous Tarun loan repaid: ' + (mstate.repaid ? 'yes, closure letter attached' : 'NOT CONFIRMED') + '.' : ''));
+      ln('Key figures', 11);
+      kv('Total project cost', moneyP(m.total), true);
+      kv('Promoter margin (' + mMarginPct() + '%)', moneyP(m.marginAmt));
+      kv('Mudra term loan (equipment)', moneyP(m.termLoan), true);
+      kv('Mudra Card CC limit (stock)', moneyP(m.cc));
+      kv('Total Mudra exposure', moneyP(m.exposure), true);
+      kv('Monthly EMI (term loan)', moneyP(m.emi));
+      kv('Break-even daily sales', moneyP(m.beDaily) + ' / day');
+      kv('Cash-flow DSCR', m.dscr.toFixed(2) + '×');
+      // p2 applicant & business model
+      title('1. Applicant profile & business model');
+      kv('Business / shop', mstate.biz); kv('Proprietor', mstate.prop); kv('State', mstate.stateO); kv('Entity / stage', (mstate.entity === 'partnership' ? 'Partnership' : 'Proprietorship') + ' · ' + (mstate.stage === 'new' ? 'New unit' : 'Existing unit')); kv('Daily sales expected', moneyP(mstate.daily) + ' × ' + mstate.days + ' days'); kv('Gross margin', mstate.gm + '%');
+      y += 6; ln('Business model: ' + (MUDRA_BIZ.filter(function (p) { return p.n === mstate.biz; })[0] || { d: 'As described by the applicant.' }).d, 9);
+      // p3 cost & MoF
+      title('2. Cost of project & means of finance');
+      mstate.mach.forEach(function (r) { kv(r[0] || 'Equipment item', moneyP(Math.max(0, C.num(r[1])))); });
+      kv('Inventory / working-capital stock', moneyP(m.stock)); kv('Total project cost', moneyP(m.total), true);
+      kv('Promoter margin (' + mMarginPct() + '%)', moneyP(m.marginAmt)); kv('Mudra term loan', moneyP(m.termLoan)); kv('Mudra Card CC limit', moneyP(m.cc)); kv('Total exposure (' + T.n + ' tier)', moneyP(m.exposure), true);
+      // p4 cash flow & break-even
+      title('3. Monthly cash-flow & daily break-even');
+      kv('Monthly sales (' + mstate.days + ' days)', moneyP(m.salesM)); kv('Cost of goods sold', moneyP(-m.cogs)); kv('Rent + staff + power', moneyP(-m.opex)); kv('CC interest (' + mstate.util + '% drawn)', moneyP(-m.ccIntM)); kv('Term-loan EMI', moneyP(-m.emi)); kv('Net monthly take-home', moneyP(m.netA), true);
+      y += 6; ln('Break-even: the business covers all fixed costs and debt service at ' + moneyP(m.beDaily) + ' of sales per day. Planned ' + moneyP(mstate.daily) + '/day leaves a ' + (m.cushion >= 0 ? m.cushion.toFixed(0) + '% cushion.' : 'shortfall of ' + Math.abs(m.cushion).toFixed(0) + '% — revise margins or costs.'), 9);
+      // p5 projections & DSCR
+      title('4. Projected profitability, amortisation & DSCR');
+      m.out.forEach(function (r) { ln('Year ' + r.yr + ':  revenue ' + moneyP(r.rev) + ' · gross profit ' + moneyP(r.gp) + ' · opex ' + moneyP(r.opex) + ' · CC interest ' + moneyP(r.ccInt) + ' · depreciation ' + moneyP(r.dep) + ' · EMI ' + moneyP(r.emi) + ' · net surplus ' + moneyP(r.net) + ' · DSCR ' + r.dscr.toFixed(2), 9); });
+      y += 4; kv('Cash-flow DSCR (year 1)', m.dscr.toFixed(2) + '×', true); kv('Payback on project cost', m.payback > 0 ? m.payback.toFixed(1) + ' years' : 'not at these margins');
+      // p6 declaration & CGFMU
+      title('5. Declaration & CGFMU collateral-free note');
+      ln('I declare that the information above is true to the best of my knowledge, that the funds will be used solely for the business purpose stated, and that I have not defaulted on any previous bank loan.', 9);
+      y += 4; ln('The loan is collateral-free under PMMY; the lender receives guarantee cover from CGFMU (NCGTC) for loans up to Rs 20 lakh. Tarun Plus is available only to promoters who have repaid a previous Tarun loan.' + (mstate.tier === 'tarunplus' ? ' Closure letter enclosed.' : ''), 9);
+      y += 4; ln('Documents enclosed: ' + MU_CK.filter(function (x) { return mLoadCk()[x]; }).join('; ') || '—', 9);
+      y += 8; ln('Draft prepared with the SaralHelp browser workbench for discussion with the bank / JanSamarth portal. Rates are indicative; verify the card rate and current norms with the lender. Not a sanction or official filing.', 8);
+      doc.save('mudra-dpr-' + (mstate.biz || 'draft').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40) + '.pdf');
+      C.toast('Mudra DPR PDF downloaded');
+    }
+    function buildMuOnePager() {
+      var J = root.jspdf && root.jspdf.jsPDF;
+      if (!J) { C.toast('PDF library unavailable'); return; }
+      var m = mModel(), doc = new J({ unit: 'pt', format: 'a4' }), y = 0;
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.text('Mudra Loan Application Summary — 1 page', 40, 50); doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10); doc.text('Tier ' + m.T.n + ' (' + m.T.band + ') · ' + mstate.biz + ' · Applicant: ' + mstate.prop + ' · ' + mstate.stateO, 40, 72);
+      y = 96;
+      function kv(k, v, bold) { var arr = doc.splitTextToSize(String(k), 300); arr.forEach(function (a) { doc.text(a, 40, y); y += 13; }); var yy = y - 13 * arr.length; doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.text(String(v), 555, yy, { align: 'right' }); doc.setFont('helvetica', 'normal'); }
+      kv('Total project cost', moneyP(m.total), true);
+      kv('Promoter margin (' + mMarginPct() + '%)', moneyP(m.marginAmt));
+      kv('Mudra term loan requested', moneyP(m.termLoan), true);
+      kv('Mudra Card CC limit (working capital)', moneyP(m.cc));
+      kv('Tenure / indicative rate', mstate.tenure + ' yrs @ ' + mstate.rate + '% (indicative)');
+      kv('Monthly EMI', moneyP(m.emi));
+      kv('Daily sales planned', moneyP(mstate.daily) + ' × ' + mstate.days + ' days');
+      kv('Monthly take-home after debt service', moneyP(m.netA), true);
+      kv('Break-even daily sales', moneyP(m.beDaily));
+      kv('Cash-flow DSCR', m.dscr.toFixed(2) + '×', true);
+      y += 8; doc.setFontSize(9);
+      doc.splitTextToSize('Collateral-free under CGFMU (NCGTC guarantee, PMMY loans up to Rs 20 lakh). Purpose: ' + mstate.mach.map(function (r) { return r[0]; }).join(', ') + ' plus inventory stock. Full DPR attached.', 515).forEach(function (a) { doc.text(a, 40, y); y += 12; });
+      y += 6; doc.text('Signature: ____________________    Date: ____________', 40, y + 10);
+      doc.save('mudra-1page-summary.pdf');
+      C.toast('1-page application summary downloaded');
+    }
+
     /* ---------- legacy generator (Mudra / MSME subs) ---------- */
     function renderGenerator(sub) {
       var s = SCHEMES[sub];
       var b = $('#prBody');
-      var mudraCats = '<div class="ab-field"><label for="prMudra">Mudra category</label><select class="ab-select" id="prMudra"><option value="shishu">Shishu (up to ₹50,000)</option><option value="kishore" selected>Kishore (₹50,001 – ₹5,00,000)</option><option value="tarun">Tarun (₹5,00,001 – ₹10,00,000)</option><option value="tarunplus">Tarun Plus (₹10,00,000 – ₹20,00,000)</option></select></div>';
       var otherSel = '<div class="ab-field"><label for="prOther">Scheme</label><select class="ab-select" id="prOther"><option value="msme">General MSME term loan</option><option value="standup">Stand-Up India</option><option value="cmegp">CMEGP</option></select></div>';
       b.innerHTML = '<div class="ab-card"><h3 class="ab-card-title">' + esc(s.kicker) + '</h3>' +
         '<div class="ab-tool-grid" style="margin-top:12px">' +
           '<div class="ab-field"><label for="prName">Promoter name</label><input class="ab-input" id="prName" type="text" value="Applicant name"></div>' +
           '<div class="ab-field"><label for="prUnit">Enterprise / unit name</label><input class="ab-input" id="prUnit" type="text" value="Proposed enterprise"></div>' +
-          (sub === 'mudra-dpr' ? mudraCats : otherSel) +
+          otherSel +
         '</div>' +
         '<h3 class="ab-card-title" style="margin-top:18px">Project cost &amp; returns</h3>' +
         '<div class="ab-tool-grid" style="margin-top:10px">' +
@@ -546,12 +1052,7 @@
         var fixed = Math.max(0, C.num($('#prFixed').value)), wc = Math.max(0, C.num($('#prWc').value)), pre = Math.max(0, C.num($('#prPre').value));
         var total = fixed + wc + pre, turn = Math.max(0, C.num($('#prTurn').value)), opex = Math.max(0, C.num($('#prOpex').value)), rate = C.num($('#prRate').value), yrs = Math.max(1, Math.round(C.num($('#prYrs').value)));
         var promoterPct, subsidy = 0, promoter = 0, schemeLabel = s.title, subsidyLabel = 'Margin money subsidy', capNote = '';
-        if (sub === 'mudra-dpr') {
-          promoterPct = 10; promoter = total * promoterPct / 100;
-          var mc = $('#prMudra').value; schemeLabel = 'Mudra ' + ({ shishu: 'Shishu', kishore: 'Kishore', tarun: 'Tarun', tarunplus: 'Tarun Plus' }[mc]);
-          var lim = { shishu: [0, 50000], kishore: [50001, 500000], tarun: [500001, 1000000], tarunplus: [1000001, 2000000] }[mc];
-          if (total < lim[0] || total > lim[1]) capNote = 'Project cost ' + money(total) + ' is outside the ' + schemeLabel + ' band (' + money(lim[0]) + ' – ' + money(lim[1]) + ').';
-        } else {
+        {
           promoterPct = 15; promoter = total * promoterPct / 100;
           var sc = $('#prOther') ? $('#prOther').value : 'msme';
           schemeLabel = sc === 'standup' ? 'Stand-Up India' : sc === 'cmegp' ? 'CMEGP' : 'General MSME';
@@ -614,6 +1115,14 @@
     function debouncedSave() { clearTimeout(saveT); saveT = setTimeout(saveDraft, 300); }
     el.addEventListener('input', function (e) {
       var t = e.target;
+      if (active === 'mudra-dpr') {
+        if (t.id === 'muQ') { muQ = t.value; updateMuGrid(); return; }
+        var mf = t.getAttribute && t.getAttribute('data-mu');
+        if (mf) { mstate[mf] = t.type === 'checkbox' ? t.checked : (t.type === 'number' ? C.num(t.value) : (mf === 'repaid' || mf === 'age18' || mf === 'nonfarm' || mf === 'nodefault' || mf === 'docs' ? t.value === 'yes' : t.value)); mSave(); if (mtool === 'builder') { renderMuOut(); drawMuSplit(mModel()); drawMuMof(mModel()); } else if (mtool === 'cash') { updateMu2Out(); renderMuKpis(); } else if (mtool === 'card') { updateMu4Out(); renderMuKpis(); } else if (mtool === 'proj') { renderMTool(); renderMuKpis(); } return; }
+        var mri = t.getAttribute && t.getAttribute('data-mri');
+        if (mri !== null && mstate.mach[+mri]) { mstate.mach[+mri][t.getAttribute('data-mrf') === '1' ? 1 : 0] = t.getAttribute('data-mrf') === '1' ? C.num(t.value) : t.value; mSave(); if (mtool === 'builder') renderMuOut(); }
+        return;
+      }
       if (active !== 'pmegp-dpr') { if (t.id && t.id.indexOf('pr') === 0 && el._prUpdate && $('#prOut')) el._prUpdate(); return; }
       if (t.id === 'pmPresetQ') { presetQ = t.value; updatePresetGrid(); return; }
       var f = t.getAttribute && t.getAttribute('data-pm');
@@ -632,6 +1141,11 @@
     });
     el.addEventListener('change', function (e) {
       var t = e.target;
+      if (active === 'mudra-dpr') {
+        var mf2 = t.getAttribute && t.getAttribute('data-mu');
+        if (mf2) { mstate[mf2] = t.type === 'checkbox' ? t.checked : (mf2 === 'repaid' || mf2 === 'age18' || mf2 === 'nonfarm' || mf2 === 'nodefault' || mf2 === 'docs' ? t.value === 'yes' : t.value); mSave(); if (mf2 === 'tier' || mf2 === 'entity' || mf2 === 'stage') { updateMuShell(); renderMudra(); } else if (mtool === 'builder') { renderMuOut(); if (mf2 === 'stock') { killChart('mSplit'); killChart('mMof'); drawMuSplit(mModel()); drawMuMof(mModel()); } } else { renderMTool(); renderMuKpis(); } }
+        return;
+      }
       if (active !== 'pmegp-dpr') { if (t.tagName === 'SELECT' && t.id && t.id.indexOf('pr') === 0 && el._prUpdate && $('#prOut')) el._prUpdate(); return; }
       var f = t.getAttribute && t.getAttribute('data-pm');
       if (f) { state[f] = t.type === 'checkbox' ? t.checked : (t.value === 'yes' || t.value === 'no' ? t.value === 'yes' : t.value); if (f === 'kind' || f === 'area' || f === 'cat') { saveDraft(); renderWorkbenchShellRefresh(); } else { debouncedSave(); if (tool === 'eligibility') renderTool(); } }
@@ -653,9 +1167,20 @@
       if (t.id === 'pmAddRow') { state.mach.push(['New equipment item', 0]); saveDraft(); renderBuilder(); return; }
       var d = t.closest && t.closest('[data-pmdel]'); if (d) { state.mach.splice(+d.getAttribute('data-pmdel'), 1); if (!state.mach.length) state.mach.push(['Plant & machinery', 0]); saveDraft(); renderBuilder(); return; }
       var ck = t.closest && t.closest('[data-pmck]'); if (ck) { var o = loadCk(); o[ck.getAttribute('data-pmck')] = ck.checked; saveCk(o); return; }
+      var mtier = t.closest && t.closest('[data-mutier]'); if (mtier) { mstate.tier = mtier.getAttribute('data-mutier'); mSave(); renderMudra(); return; }
+      var mtool2 = t.closest && t.closest('[data-mutool]'); if (mtool2) { mtool = mtool2.getAttribute('data-mutool'); killAll(); markMuPills(); renderMTool(); return; }
+      var mcat = t.closest && t.closest('[data-mucat]'); if (mcat) { muSector = mcat.getAttribute('data-mucat'); renderMudra(); return; }
+      var muse = t.closest && t.closest('[data-muuse]'); if (muse) { useMuPreset(+muse.getAttribute('data-muuse')); return; }
+      var mload = t.closest && t.closest('[data-muload]'); if (mload) { var mb = MUDRA_BANKS[+mload.getAttribute('data-muload')]; mstate.rate = (mb.lo + mb.hi) / 2; mSave(); C.toast('Rate set to ' + mstate.rate.toFixed(2) + '% (midpoint of ' + mb.n + ' indicative range)'); renderMudra(); return; }
+      if (t.id === 'muAddRow') { mstate.mach.push(['New equipment item', 0]); mSave(); renderMudra(); return; }
+      var mdel = t.closest && t.closest('[data-mudel]'); if (mdel) { mstate.mach.splice(+mdel.getAttribute('data-mudel'), 1); if (!mstate.mach.length) mstate.mach.push(['Main equipment', 0]); mSave(); renderMudra(); return; }
+      if (t.id === 'muPdf') { buildMuPdf(); return; }
+      if (t.id === 'muPdf1') { buildMuOnePager(); return; }
+      if (t.id === 'muReset') { if (window.confirm('Reset the Mudra draft stored in this browser?')) { try { localStorage.removeItem(MD_KEY); } catch (x) {} mstate = null; mLoad(); renderMudra(); } return; }
+      var mck = t.closest && t.closest('[data-muck]'); if (mck) { var mo = mLoadCk(); mo[mck.getAttribute('data-muck')] = mck.checked; mSaveCk(mo); return; }
     });
     document.addEventListener('sh-finance-route', function (e) { if (e.detail && e.detail.studio === 'project-reports') renderSub(e.detail.sub || 'pmegp-dpr'); });
-    if (C.onThemeChange) C.onThemeChange(function () { if (active !== 'pmegp-dpr') return; killAll(); renderTool(); });
+    if (C.onThemeChange) C.onThemeChange(function () { if (active === 'pmegp-dpr') { killAll(); renderTool(); } else if (active === 'mudra-dpr') { killAll(); renderMudra(); } });
 
     function show(sub) { renderSub(sub || 'pmegp-dpr'); }
     root.SHDashboards.dpr.show = show;
