@@ -54,13 +54,18 @@
   "notes": "RRB rows carry the sponsor bank and state; HQ city/founded are left null where not verified. Logos are resolved at runtime by BankLogo (Clearbit -> Google favicon -> brand monogram).",
   "lender_rates": {
    "sbi": {
-    "label": "SBI interest rates",
+    "label": "SBI retail domestic term deposits",
     "loan": {
-     "eblr": 8.65,
-     "gold": 8
+     "eblr": 8.65
+    },
+    "fd": {
+     "y1": 6.5,
+     "y3": 6.65,
+     "y5": 6.05,
+     "special": 6.65
     },
     "verified_on": "2026-12-22",
-    "source_url": "https://sbi.co.in/web/interest-rates"
+    "source_url": "https://sbi.co.in/web/interest-rates/deposit-rates/retail-domestic-term-deposits"
    },
    "axis-bank": {
     "label": "Axis Bank home loan rates",
@@ -88,7 +93,6 @@
    }
   },
   "scheme_rates": {
-   "gold": 8,
    "home": 7.5
   }
  },

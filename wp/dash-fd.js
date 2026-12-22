@@ -1,5 +1,7 @@
 /* Dashboard 2 — FD & RD Rates studio.
-   Source: wp/dash-fd.js. Deploy to R2 as media/site/dash-fd.vN.js. Mounted inside .ab on #banking/fd-rd-rates. */
+   Source: wp/dash-fd.js. Deploy to R2 as media/site/dash-fd.vN.js. Mounted inside .ab on #banking/fd-rd-rates.
+   v2: income-tax-slab post-tax yield, FD laddering simulator (3/5 rungs), visible statutory FAQ +
+   WebApplication/FAQPage JSON-LD (mirrors rendered text), PDF export in the compare modal. */
 (function (root) {
   'use strict';
   root.SHDashboards = root.SHDashboards || {};
@@ -9,7 +11,7 @@
   function mount(el, ctx) {
     var C = root.SHCore, D = root.SHDepositEngine, M = root.SHFinanceModel, B = root.BankLogo;
     var banks = ctx.banks, esc = C.esc, inr = C.inr;
-    var st = { product: 'fd', citizen: 'general', category: 'all', amount: 500000, years: 3, rdMonthly: 10000, rdMonths: 36, payout: 'cumulative', page: 1, sortKey: 'special', sortDir: 'desc', compare: [] };
+    var st = { product: 'fd', citizen: 'general', category: 'all', amount: 500000, years: 3, rdMonthly: 10000, rdMonths: 36, payout: 'cumulative', slab: 0, ladderRungs: 5, page: 1, sortKey: 'special', sortDir: 'desc', compare: [] };
     var growthChart = null;
 
     function tier() { return st.citizen === 'super' ? 'super' : st.citizen === 'senior' ? 'senior' : 'general'; }
@@ -61,6 +63,13 @@
             '<button class="ab-pill ab-btn-sm" type="button" data-citizen="senior" aria-pressed="false">Senior 60+</button>' +
             '<button class="ab-pill ab-btn-sm" type="button" data-citizen="super" aria-pressed="false">Super Senior 80+</button>' +
           '</div>' +
+          '<div class="ab-row" style="margin-top:8px;gap:8px" id="fdSlabRow">' +
+            '<span class="ab-small ab-muted">Income tax slab</span>' +
+            '<button class="ab-pill ab-btn-sm" type="button" data-slab="0" aria-pressed="true">0%</button>' +
+            '<button class="ab-pill ab-btn-sm" type="button" data-slab="10" aria-pressed="false">10%</button>' +
+            '<button class="ab-pill ab-btn-sm" type="button" data-slab="20" aria-pressed="false">20%</button>' +
+            '<button class="ab-pill ab-btn-sm" type="button" data-slab="30" aria-pressed="false">30%</button>' +
+          '</div>' +
           '<div class="ab-fd-calc"><div class="ab-stack">' +
             '<div id="fdFields"></div>' +
             '<div class="ab-field"><label for="fdPayout">Interest payout</label><select class="ab-select" id="fdPayout"><option value="cumulative">Cumulative (reinvested, quarterly compound)</option><option value="monthly">Monthly payout (simple interest)</option><option value="quarterly">Quarterly payout (simple interest)</option></select></div>' +
@@ -78,12 +87,18 @@
         '</div>' +
       '</div></section>' +
 
+      '<section class="ab-section" aria-labelledby="fdLadderTitle"><div class="ab-between"><div><h3 class="ab-card-title" id="fdLadderTitle">Smart FD laddering</h3><span class="ab-card-note">Split the deposit across staggered maturities so one rung unlocks every year instead of locking everything at once</span></div>' +
+        '<div class="ab-row" style="gap:8px"><button class="ab-pill ab-btn-sm" type="button" data-ladder="3" aria-pressed="false">3 rungs · 1/3/5 yrs</button><button class="ab-pill ab-btn-sm" type="button" data-ladder="5" aria-pressed="true">5 rungs · 1-5 yrs</button></div></div>' +
+        '<div id="fdLadder" style="margin-top:10px"></div></section>' +
+
       '<section class="ab-section" aria-labelledby="fdMatrixTitle"><div class="ab-between"><div><h3 class="ab-card-title" id="fdMatrixTitle">Rate comparison matrix</h3><span class="ab-card-note">Indicative card rates by institution · click a column to sort · select up to 3 to compare</span></div><span class="ab-badge ab-badge-neutral" id="fdCount"></span></div>' +
         '<div class="ab-row" style="margin-top:12px"><div class="ab-pills" id="fdCatPills"></div></div>' +
         '<div class="ab-table-wrap" style="margin-top:12px"><table class="ab-table" id="fdMatrix"><thead></thead><tbody></tbody></table></div>' +
         '<div class="ab-pager" id="fdPager"></div>' +
         '<div class="ab-comparebar"><span id="fdCompareText">Compare deposits (0/3)</span><div class="ab-row"><button class="ab-btn ab-btn-sm" type="button" id="fdCompareClear">Clear</button><button class="ab-btn ab-btn-sm ab-btn-primary" type="button" id="fdCompareOpen">Compare side by side</button></div></div>' +
       '</section>' +
+
+      '<section class="ab-section" aria-labelledby="fdFaqTitle"><div class="ab-between"><h3 class="ab-card-title" id="fdFaqTitle">Deposit rules, in plain terms</h3><span class="ab-small ab-muted">Statutory facts · RBI / Income-tax / DICGC</span></div><div class="ab-faq" id="fdFaq"></div></section>' +
       '<p class="ab-disclaimer">Indicative rates are modelled by lender category for education, not live quotes. DICGC insurance covers up to ₹5 lakh per depositor per bank (not NBFC deposits). TDS is an estimate — confirm with your bank or CA.</p>';
 
     var $ = function (s) { return el.querySelector(s); };
@@ -165,7 +180,8 @@
         '<div><span>Interest earned</span><span class="ab-pos">' + inr(res.interest) + '</span></div>' +
         '<div><span>Effective annualised yield</span><span>' + C.pct(res.yieldPct, 2) + '</span></div>' +
         '<div><span>Amount invested</span><span>' + inr(res.principal) + '</span></div>' +
-        (res.payout !== 'cumulative' ? '<div><span>' + (res.payout === 'monthly' ? 'Monthly' : 'Quarterly') + ' payout</span><span>' + inr(res.payoutPerPeriod) + '</span></div>' : '');
+        (res.payout !== 'cumulative' ? '<div><span>' + (res.payout === 'monthly' ? 'Monthly' : 'Quarterly') + ' payout</span><span>' + inr(res.payoutPerPeriod) + '</span></div>' : '') +
+        (st.slab > 0 ? (function () { var pt = D.postTax(res.principal, res.interest, res.years, st.slab / 100); return '<div><span>Post-tax interest @ ' + st.slab + '% slab</span><span>' + inr(pt.netInterest) + '</span></div><div><span>Post-tax net yield</span><span class="ab-pos">' + C.pct(pt.netYieldPct, 2) + '</span></div>'; })() : '');
       $('#fdResultRows').innerHTML = rows;
       $('#fdGrowthNote').textContent = res.kind + ' · ' + C.pct(res.rate, 2) + ' p.a. · ' + (st.product === 'rd' ? st.rdMonths + ' months' : res.years + ' years');
       var annualInterest = res.payout === 'cumulative' ? res.interest / Math.max(1, st.product === 'rd' ? st.rdMonths / 12 : res.years) : res.principal * res.rate / 100;
@@ -176,6 +192,30 @@
         '<div><span>TDS @ 10% (PAN furnished)</span><span class="' + (t.applicable ? 'ab-neg' : '') + '">' + inr(t.tds10) + '</span></div></div>' +
         '<div class="ab-alert' + (t.applicable ? '' : ' ab-alert-teal') + '" style="margin-top:8px"><span>' + esc(t.note) + '</span></div>';
       updateGrowth(res);
+      renderLadder(res);
+    }
+
+    // FD laddering: split st.amount across rungs at this category's tenure rates (2Y/4Y interpolated from 1/3/5).
+    function renderLadder(res) {
+      var host = $('#fdLadder'); if (!host) return;
+      if (st.product === 'rd' || res.kind !== 'FD') { host.innerHTML = '<p class="ab-small ab-muted">Laddering applies to lump-sum FDs — switch to the Fixed Deposit mode to plan a ladder.</p>'; return; }
+      var cat = st.category === 'all' ? 'private' : st.category;
+      var fr = M.fdRates({ id: 'calc-' + cat, category: cat }, tier());
+      var ratesByYear = st.ladderRungs === 3
+        ? { 1: fr.y1, 3: fr.y3, 5: fr.y5 }
+        : { 1: fr.y1, 2: (fr.y1 + fr.y3) / 2, 3: fr.y3, 4: (fr.y3 + fr.y5) / 2, 5: fr.y5 };
+      var L = D.ladder(st.amount, ratesByYear);
+      if (!L.rungs.length) { host.innerHTML = ''; return; }
+      var maxM = Math.max.apply(null, L.rungs.map(function (r) { return r.maturity; }));
+      host.innerHTML = '<div class="ab-result-rows"><div><span>Split across ' + L.rungs.length + ' rungs (' + L.rungs.map(function (r) { return r.years + 'y'; }).join(' / ') + ')</span><span>' + inr(st.amount) + '</span></div>' +
+        '<div><span>Total maturity (all rungs)</span><span class="ab-pos">' + inr(L.totalMaturity) + '</span></div>' +
+        '<div><span>Blended annualised yield (to last rung)</span><span>' + C.pct(L.blendedYieldPct, 2) + '</span></div>' +
+        '<div><span>Liquidity unlocked</span><span>1 rung of ~' + inr(L.rungs[0].amount) + ' matures every ' + (st.ladderRungs === 5 ? 'year' : '1-2 years') + '</span></div></div>' +
+        '<div class="ab-stack" style="margin-top:8px">' + L.rungs.map(function (r) {
+          var w = Math.round((r.maturity / maxM) * 100);
+          return '<div class="ab-mini-row"><span class="ab-small" style="min-width:118px">' + r.years + '-year rung · ' + C.pct(r.rate, 2) + '</span><span class="ab-mini-bar" aria-hidden="true"><i style="width:' + w + '%"></i></span><strong class="ab-small">' + inr(r.maturity) + '</strong></div>';
+        }).join('') + '</div>' +
+        '<p class="ab-small ab-muted" style="margin-top:6px">2-year and 4-year rung rates are interpolated from the 1/3/5-year indicative card rates. Compare with a single ' + st.years + '-year FD: ' + inr(res.maturity) + ' locked for the full tenure.</p>';
     }
 
     function renderPills() {
@@ -238,16 +278,93 @@
         var logo = B ? B.html({ domain: b.logo_domain || b.domain, name: b.name, color: b.brand_color, size: 36 }) : '';
         return '<div class="ab-compare-col"><div class="ab-profile-logo">' + logo + '<div><h3 style="font-size:16px">' + esc(b.name) + '</h3><span class="ab-small ab-muted">' + esc(M.CAT_SHORT[b.category]) + '</span></div></div>' +
           '<dl><dt>Cover</dt><dd>' + (b.category === 'nbfc' ? 'Not DICGC' : 'DICGC ₹5L') + '</dd><dt>1 year</dt><dd>' + C.pct(r.y1, 2) + '</dd><dt>3 years</dt><dd>' + C.pct(r.y3, 2) + '</dd><dt>5 years</dt><dd>' + C.pct(r.y5, 2) + '</dd><dt>Special max</dt><dd>' + C.pct(r.special, 2) + '</dd><dt>Eff. yield (special)</dt><dd>' + C.pct(M.fdEffectiveYield(r.special), 2) + '</dd></dl></div>';
-      }).join('') + '</div><p class="ab-disclaimer">Indicative rates for ' + (st.citizen === 'super' ? 'super senior' : st.citizen === 'senior' ? 'senior citizen' : 'general') + ' depositors; verify current card rates and terms with each institution before booking.</p>';
+      }).join('') + '</div><p class="ab-disclaimer">Indicative rates for ' + (st.citizen === 'super' ? 'super senior' : st.citizen === 'senior' ? 'senior citizen' : 'general') + ' depositors; verify current card rates and terms with each institution before booking.</p><div class="ab-row" style="justify-content:flex-end"><button class="ab-btn ab-btn-sm" type="button" id="fdComparePdf">Export PDF</button></div>';
       C.openModal(el, C.modalShell('Compare deposits', html));
       C.wireCloseButtons(el);
       if (B) B.hydrate(el);
+    }
+
+    var FAQ_QA = [
+      { q: 'How is FD maturity value calculated?',
+        a: 'Indian banks compound cumulative fixed deposits quarterly: maturity = P × (1 + r/400)^(4 × years), where r is the annual rate. The calculator above applies exactly this formula, and the effective annualised yield it shows annualises the quarterly-compounded result so you can compare tenures fairly.' },
+      { q: 'When does TDS apply on FD interest?',
+        a: 'Under Section 194A, a bank deducts TDS once your total interest from all its branches crosses ₹50,000 per financial year for general depositors, or ₹1,00,000 for senior citizens (60+) — limits raised by Budget 2025 with effect from 1 April 2025. TDS is 10% when PAN is furnished and 20% without PAN. Interest from company and NBFC deposits attracts TDS above ₹10,000 a year.' },
+      { q: 'What are Form 15G and Form 15H?',
+        a: 'They are self-declarations you submit to the bank so it does not deduct TDS when your total income is below the taxable limit. Form 15G is for general depositors below 60; Form 15H is for senior citizens. Filing them does not remove your tax liability — interest is still taxable as income.' },
+      { q: 'What does DICGC insurance actually cover?',
+        a: 'The Deposit Insurance and Credit Guarantee Corporation insures up to ₹5 lakh per depositor per bank, covering principal plus accrued interest, at commercial banks including public-sector, private, small-finance and regional rural banks. Deposits with NBFCs and housing finance companies are not covered by DICGC.' },
+      { q: 'What is a 5-year tax-saver FD?',
+        a: 'A tax-saver fixed deposit has a 5-year lock-in and qualifies for a Section 80C deduction of up to ₹1.5 lakh per year under the old tax regime. Premature withdrawal and loans against it are not permitted, and the interest earned is fully taxable at your slab rate.' }
+    ];
+    function renderFaq() {
+      var host = $('#fdFaq'); if (!host) return;
+      host.innerHTML = FAQ_QA.map(function (x) {
+        return '<details class="ab-faq-item"><summary>' + esc(x.q) + '</summary><p>' + esc(x.a) + '</p></details>';
+      }).join('');
+    }
+    function injectFaqCss() {
+      if (document.getElementById('sh-fd-faq-css')) return;
+      var st = document.createElement('style'); st.id = 'sh-fd-faq-css';
+      st.textContent = '#bankingDash .ab-faq{display:grid;margin-top:8px}' +
+        '#bankingDash .ab-faq-item{border-bottom:1px solid var(--ab-border)}' +
+        '#bankingDash .ab-faq-item:first-child{border-top:1px solid var(--ab-border)}' +
+        '#bankingDash .ab-faq-item summary{cursor:pointer;padding:12px 4px;padding-right:28px;font-weight:600;color:var(--ab-text);list-style:none;position:relative;font-size:14px}' +
+        '#bankingDash .ab-faq-item summary::-webkit-details-marker{display:none}' +
+        '#bankingDash .ab-faq-item summary::after{content:"+";position:absolute;right:4px;top:50%;transform:translateY(-50%);color:var(--ab-muted);font-weight:600}' +
+        '#bankingDash .ab-faq-item[open] summary::after{content:"−"}' +
+        '#bankingDash .ab-faq-item p{margin:0 0 12px;padding:0 4px;color:var(--ab-muted);font-size:13px;line-height:1.6}' +
+        '#bankingDash .ab-mini-row{display:flex;align-items:center;gap:10px}' +
+        '#bankingDash .ab-mini-row .ab-mini-bar{flex:1}';
+      document.head.appendChild(st);
+    }
+    function injectSchema() {
+      if (document.getElementById('sh-fd-jsonld')) return;
+      var graph = [
+        { '@type': 'WebApplication', name: 'FD & RD Rate Studio — SaralHelp', url: 'https://saralhelp.com/finance/#banking/fd-rd-rates',
+          applicationCategory: 'FinanceApplication', operatingSystem: 'Web', isAccessibleForFree: true,
+          offers: { '@type': 'Offer', price: 0, priceCurrency: 'INR' },
+          description: 'Fixed and recurring deposit calculator with quarterly compounding, Section 194A TDS estimator, post-tax yield by slab, FD laddering and an indicative rate comparison across ' + banks.length + ' Indian banks and NBFCs.' },
+        { '@type': 'FAQPage', mainEntity: FAQ_QA.map(function (x) {
+            return { '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } };
+          }) }
+      ];
+      var s = document.createElement('script');
+      s.id = 'sh-fd-jsonld'; s.type = 'application/ld+json';
+      s.textContent = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
+      document.head.appendChild(s);
+    }
+
+    function exportComparePdf() {
+      var J = root.jspdf && root.jspdf.jsPDF;
+      if (!J) { C.toast('PDF library unavailable'); return; }
+      var items = compareItems(); if (!items.length) { C.toast('Select institutions to compare first'); return; }
+      var doc = new J({ unit: 'pt', format: 'a4' });
+      doc.setFontSize(16); doc.text('SaralHelp - Deposit Comparison', 40, 44);
+      doc.setFontSize(10);
+      doc.text('Depositor tier: ' + (st.citizen === 'super' ? 'Super senior 80+' : st.citizen === 'senior' ? 'Senior citizen 60+' : 'General') + ' | Indicative card rates', 40, 64);
+      doc.text('Verify current rates and terms with each institution before booking.', 40, 80);
+      var y = 110; doc.setFontSize(9);
+      doc.text('Institution', 40, y); doc.text('1Y', 300, y); doc.text('3Y', 350, y); doc.text('5Y', 400, y); doc.text('Special max', 460, y); doc.text('Cover', 540, y);
+      y += 6; doc.line(40, y, 570, y); y += 14;
+      items.forEach(function (x) {
+        if (y > 780) { doc.addPage(); y = 60; }
+        var b = x.b, r = x.r;
+        doc.text(String(b.name).slice(0, 38), 40, y);
+        doc.text(C.pct(r.y1, 2), 300, y); doc.text(C.pct(r.y3, 2), 350, y); doc.text(C.pct(r.y5, 2), 400, y); doc.text(C.pct(r.special, 2), 460, y);
+        doc.text(b.category === 'nbfc' ? 'NBFC (no DICGC)' : 'DICGC 5L', 540, y);
+        y += 14;
+      });
+      doc.save('deposit-comparison.pdf');
+      C.toast('PDF downloaded');
     }
 
     // wiring
     el.addEventListener('click', function (e) {
       var prod = e.target.closest && e.target.closest('[data-prod]'); if (prod) { st.product = prod.getAttribute('data-prod'); $$('[data-prod]').forEach(function (b) { b.setAttribute('aria-pressed', b === prod ? 'true' : 'false'); }); renderFields(); updateCalc(); return; }
       var cit = e.target.closest && e.target.closest('[data-citizen]'); if (cit) { st.citizen = cit.getAttribute('data-citizen'); $$('[data-citizen]').forEach(function (b) { b.setAttribute('aria-pressed', b === cit ? 'true' : 'false'); }); renderMatrix(); updateCalc(); return; }
+      var slab = e.target.closest && e.target.closest('[data-slab]'); if (slab) { st.slab = Number(slab.getAttribute('data-slab')) || 0; $$('[data-slab]').forEach(function (b) { b.setAttribute('aria-pressed', b === slab ? 'true' : 'false'); }); updateCalc(); return; }
+      var lad = e.target.closest && e.target.closest('[data-ladder]'); if (lad) { st.ladderRungs = Number(lad.getAttribute('data-ladder')) || 5; $$('[data-ladder]').forEach(function (b) { b.setAttribute('aria-pressed', b === lad ? 'true' : 'false'); }); updateCalc(); return; }
+      if (e.target.closest && e.target.closest('#fdComparePdf')) { exportComparePdf(); return; }
       var cat = e.target.closest && e.target.closest('[data-fdcat]'); if (cat) { st.category = cat.getAttribute('data-fdcat'); st.page = 1; renderPills(); renderMatrix(); updateCalc(); return; }
       var sort = e.target.closest && e.target.closest('[data-sort]'); if (sort) { var k = sort.getAttribute('data-sort'); if (st.sortKey === k) st.sortDir = st.sortDir === 'desc' ? 'asc' : 'desc'; else { st.sortKey = k; st.sortDir = k === 'name' ? 'asc' : 'desc'; } st.page = 1; renderMatrix(); return; }
       if (e.target.closest && e.target.closest('#fdCompareOpen')) { openCompare(); return; }
@@ -274,7 +391,7 @@
 
     C.initCarousels(el);
     C.onThemeChange(function () { updateCalc(); });
-    renderHighlights(); renderFields(); renderPills(); renderMatrix(); updateCalc();
+    renderHighlights(); renderFields(); renderPills(); renderMatrix(); updateCalc(); renderFaq(); injectFaqCss(); injectSchema();
   }
 
   root.SHDashboards.fd = { mount: mount };

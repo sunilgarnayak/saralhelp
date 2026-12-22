@@ -6,6 +6,7 @@
   },
   "lenders": [
     { "institution": "sbi", "label": "SBI interest rates", "url": "https://sbi.co.in/web/interest-rates", "kinds": ["eblr", "home", "car", "personal", "education", "gold"] },
+    { "institution": "sbi", "label": "SBI retail domestic term deposits", "url": "https://sbi.co.in/web/interest-rates/deposit-rates/retail-domestic-term-deposits", "kinds": [], "fd": true },
     { "institution": "axis-bank", "label": "Axis Bank home loan rates", "url": "https://www.axisbank.com/retail/loans/home-loan/interest-rates", "kinds": ["home"] },
     { "institution": "kotak-mahindra-bank", "label": "Kotak home loan rates", "url": "https://www.kotak.com/en/personal-banking/loans/home-loan/interest-rates.html", "kinds": ["home"] },
     { "institution": "bajaj-finance", "label": "Bajaj Finserv home loan rates", "url": "https://www.bajajfinserv.in/home-loan-interest-rates", "kinds": ["home"] }

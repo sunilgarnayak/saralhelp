@@ -39,6 +39,8 @@ function rateCondensate(plain) {
   }
   return out.join(' … ').slice(0, 18000);
 }
+// Deposit pages show tenure tables with bare numbers (no % per cell); parseDepositRates handles them
+// structurally, so no NIM pass or condensate is needed for deposits.
 function textHasNumber(plain, v) {
   const s = String(v);
   const variants = [s, Number(v).toFixed(2), Number(v).toFixed(2).replace('.', ',')];
@@ -120,6 +122,33 @@ async function nimExtractLender(text, kinds) {
   const j2 = j && (j.json || j);
   return j2 && j2.found !== false && Array.isArray(j2.rates) ? j2.rates : [];
 }
+// Deposit side: term-deposit (FD) rates by tenure bucket. fd1/fd3/fd5 = the 1/3/5-year card rates.
+
+
+// Deposit side: deterministic parse of tenure-table rows. NIM copies proved unreliable for per-cell
+// values (anchored on the wrong column), so the table grammar is parsed directly instead:
+//   "<tenure words ending in years/days/months> <general rate> [<senior rate>]"
+// Only year-anchored rows qualify; day/month rows, junk labels and out-of-range values are rejected.
+function parseDepositRates(plain) {
+  const rows = [];
+  const re = /([A-Za-z0-9(][A-Za-z0-9 ,.()&/-]{2,44}?(?:years?|days|months))[^%\d]{0,6}(\d\.\d{1,2})(?![\d%])(?:\s+(\d\.\d{1,2}))?/gi;
+  let m;
+  while ((m = re.exec(plain))) rows.push({ label: m[1].trim(), v1: Number(m[2]) });
+  const CLASS = [
+    { out: 'y1', re: /^1\s*year/i },
+    { out: 'y3', re: /^(2\s*years?\s*(?:to|-|–)\s*(?:less\s*than\s*)?3|3\s*years?)/i },
+    { out: 'y5', re: /^(5\s*years?|4\s*years?\s*(?:to|-|–))/i },
+  ];
+  const out = {};
+  for (const c of CLASS) {
+    const row = rows.find((r) => c.re.test(r.label)
+      && !/days|month|sav(ing|ings)|loan|mclr|eblr|nri|bulk|callable|historical|we-?care/i.test(r.label)
+      && r.v1 >= 2.5 && r.v1 <= 9.5 && textHasNumber(plain, r.v1));
+    if (row) out[c.out] = Math.round(row.v1 * 100) / 100;
+  }
+  if (out.y1 != null) out.special = Math.max(out.y1, out.y3 ?? out.y1, out.y5 ?? out.y1);
+  return out;
+}
 
 async function fetchPage(url, lim) {
   const r = await fetch(url, { headers: { 'user-agent': UA, accept: 'text/html' }, signal: AbortSignal.timeout(lim.fetch_timeout_ms), redirect: 'follow' });
@@ -177,20 +206,32 @@ async function main() {
     if (!target) { report.sources.push({ id: L.institution, ok: false, reason: 'unknown institution id' }); continue; }
     try {
       const plain = await fetchPage(L.url, limits);
-      const prevRates = (master.meta.lender_rates[L.institution] || {}).loan || {};
-      const rates = extractLenderRates(await nimExtractLender(rateCondensate(plain), L.kinds), L.kinds, plain, limits, prevRates);
-      const held = Object.keys(rates).filter((k) => k.startsWith('!'));
-      const good = Object.fromEntries(Object.entries(rates).filter(([k]) => !k.startsWith('!')));
-      if (!Object.keys(good).length) { report.sources.push({ id: L.institution, ok: false, reason: 'no rates passed validation' }); continue; }
       const prior = master.meta.lender_rates[L.institution] || {};
+      const held = [];
       const loan = Object.fromEntries(Object.entries(prior.loan || {}).filter(([k]) => !L.kinds.includes(k))); // this source owns its kinds: drop stale entries it no longer verifies
-      Object.assign(loan, good);
+      if (L.kinds?.length) {
+        const rates = extractLenderRates(await nimExtractLender(rateCondensate(plain), L.kinds), L.kinds, plain, limits, prior.loan || {});
+        for (const k of Object.keys(rates).filter((k) => k.startsWith('!'))) held.push(k.slice(1) + '=' + rates[k] + ' (delta > ' + limits.max_loan_delta_pp + 'pp)');
+        Object.assign(loan, Object.fromEntries(Object.entries(rates).filter(([k]) => !k.startsWith('!'))));
+      }
+      let fd = null;
+      if (L.fd) {
+        const fdRates = parseDepositRates(plain);
+        if (fdRates.y1 != null) {
+          const prevFd = prior.fd || {};
+          const jumped = Object.keys(fdRates).some((k) => prevFd[k] != null && Math.abs(fdRates[k] - prevFd[k]) > limits.max_loan_delta_pp);
+          if (jumped) report.sources.push({ id: L.institution + '-fd', ok: false, reason: 'fd delta guard - previous fd values kept' });
+          else fd = fdRates;
+        }
+      }
+      if (!Object.keys(loan).length && !fd) { report.sources.push({ id: L.institution, ok: false, reason: 'no rates passed validation' }); continue; }
       master.meta.lender_rates[L.institution] = {
         label: L.label, loan,
+        fd: fd || prior.fd, // keep previously verified fd when this run found none
         verified_on: today, source_url: L.url,
-        held: held.length ? held.map((k) => k.slice(1) + '=' + rates[k] + ' (delta > ' + limits.max_loan_delta_pp + 'pp)') : undefined,
+        held: held.length ? held : undefined,
       };
-      report.sources.push({ id: L.institution, ok: true, committed: good, held: held.map((k) => k.slice(1)) });
+      report.sources.push({ id: L.institution, ok: true, committed: { loan: Object.keys(loan), fd: fd || undefined }, held: held.map((h) => h.split('=')[0]) });
     } catch (e) { report.sources.push({ id: L.institution, ok: false, reason: String(e.message || e) }); }
   }
 
@@ -232,6 +273,10 @@ function selftest() {
   assert(checkPolicy({ repo_rate: 6.0, sdf: 5.75, msf: 6.25 }, 'repo 6.00% sdf 5.75% msf 6.25%', lim, null) !== null, 'policy ok');
   assert(checkPolicy({ repo_rate: 6.0, sdf: 5.75, msf: 7.25 }, '6.00% 5.75% 7.25%', lim, null) === null, 'policy corridor broken');
   assert(checkPolicy({ repo_rate: 8.0, sdf: 7.75, msf: 8.25 }, '8.00% 7.75% 8.25%', lim, { repo_rate: 6.0 }) === null, 'policy delta guard');
+  const sbiFdtxt = 'The revised interest rates are as under : (Rates in % p.a) Tenors Public Senior Citizen 7 days to 45 days 3.05 3.55 46 days to 90 days 5.00 5.50 91 days to 179 days 5.20 5.70 180 days to 210 days 5.65 6.15 211 days to less than 1 year 5.90 6.40 1 Year to less than 2 years 6.50 7.00 2 years to less than 3 years 6.65 7.15 3 years to less than 5 years 6.30 6.80 5 years and up to 10 years 6.05 7.05* *Including additional premium of 50 bps under We-care deposit scheme. NON-CALLABLE TERM DEPOSIT - RETAIL w.e.f 15.12.2026 Tenors Particulars General Public Senior Citizen 1 Year 0.15% above Card Rate 6.65%';
+  const fd = parseDepositRates(sbiFdtxt);
+  assert(fd.y1 === 6.5 && fd.y3 === 6.65 && fd.y5 === 6.05 && fd.special === 6.65, 'deposit rows: year-anchored, day rows and non-callable rejected');
+  assert(parseDepositRates('no tables here at all 8.88').y1 === undefined, 'deposit parse: nothing without tenure rows');
   console.log('selftest OK');
 }
 main().catch((e) => { console.error('FATAL', e); process.exit(1); });
