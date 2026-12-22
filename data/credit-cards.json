@@ -26,7 +26,8 @@
       "network": "Visa",
       "category_tags": [
         "ultra-premium",
-        "travel-lounges"
+        "travel-lounges",
+        "fuel"
       ],
       "joining_fee_inr": 12500,
       "annual_fee_inr": 12500,
@@ -65,7 +66,8 @@
       "network": "Diners Club",
       "category_tags": [
         "ultra-premium",
-        "travel-lounges"
+        "travel-lounges",
+        "fuel"
       ],
       "joining_fee_inr": 10000,
       "annual_fee_inr": 10000,
@@ -103,7 +105,8 @@
       "issuer_id": "hdfc-bank",
       "network": "Visa",
       "category_tags": [
-        "travel-lounges"
+        "travel-lounges",
+        "fuel"
       ],
       "joining_fee_inr": 2500,
       "annual_fee_inr": 2500,
@@ -258,7 +261,8 @@
       "network": "Visa",
       "category_tags": [
         "ultra-premium",
-        "travel-lounges"
+        "travel-lounges",
+        "fuel"
       ],
       "joining_fee_inr": 12500,
       "annual_fee_inr": 12500,
@@ -296,7 +300,8 @@
       "issuer_id": "icici-bank",
       "network": "Mastercard",
       "category_tags": [
-        "travel-lounges"
+        "travel-lounges",
+        "fuel"
       ],
       "joining_fee_inr": 6500,
       "annual_fee_inr": 6500,
@@ -373,7 +378,8 @@
       "issuer_id": "icici-bank",
       "network": "Visa",
       "category_tags": [
-        "travel-lounges"
+        "travel-lounges",
+        "fuel"
       ],
       "joining_fee_inr": 500,
       "annual_fee_inr": 500,
@@ -411,7 +417,8 @@
       "issuer_id": "icici-bank",
       "network": "Mastercard",
       "category_tags": [
-        "travel-lounges"
+        "travel-lounges",
+        "fuel"
       ],
       "joining_fee_inr": 3000,
       "annual_fee_inr": 3000,
@@ -449,7 +456,8 @@
       "issuer_id": "axis-bank",
       "network": "Visa",
       "category_tags": [
-        "travel-lounges"
+        "travel-lounges",
+        "fuel"
       ],
       "joining_fee_inr": 5000,
       "annual_fee_inr": 5000,
@@ -488,7 +496,8 @@
       "network": "Visa",
       "category_tags": [
         "ultra-premium",
-        "travel-lounges"
+        "travel-lounges",
+        "fuel"
       ],
       "joining_fee_inr": 12500,
       "annual_fee_inr": 12500,
@@ -641,7 +650,8 @@
       "issuer_id": "sbi",
       "network": "Visa",
       "category_tags": [
-        "travel-lounges"
+        "travel-lounges",
+        "fuel"
       ],
       "joining_fee_inr": 4999,
       "annual_fee_inr": 4999,
@@ -679,7 +689,8 @@
       "issuer_id": "sbi",
       "network": "Mastercard",
       "category_tags": [
-        "travel-lounges"
+        "travel-lounges",
+        "fuel"
       ],
       "joining_fee_inr": 2999,
       "annual_fee_inr": 2999,
@@ -794,7 +805,8 @@
       "network": "Visa",
       "category_tags": [
         "ultra-premium",
-        "travel-lounges"
+        "travel-lounges",
+        "fuel"
       ],
       "joining_fee_inr": 5000,
       "annual_fee_inr": 5000,
@@ -832,7 +844,8 @@
       "issuer_id": "kotak-mahindra-bank",
       "network": "Visa",
       "category_tags": [
-        "travel-lounges"
+        "travel-lounges",
+        "fuel"
       ],
       "joining_fee_inr": 3000,
       "annual_fee_inr": 3000,
@@ -909,7 +922,8 @@
       "network": "Visa",
       "category_tags": [
         "lifetime-free",
-        "travel-lounges"
+        "travel-lounges",
+        "fuel"
       ],
       "joining_fee_inr": 0,
       "annual_fee_inr": 0,
@@ -947,7 +961,8 @@
       "issuer_id": "idfc-first-bank",
       "network": "Visa",
       "category_tags": [
-        "travel-lounges"
+        "travel-lounges",
+        "fuel"
       ],
       "joining_fee_inr": 3000,
       "annual_fee_inr": 3000,
@@ -1062,7 +1077,8 @@
       "issuer_id": "indusind-bank",
       "network": "Visa",
       "category_tags": [
-        "travel-lounges"
+        "travel-lounges",
+        "fuel"
       ],
       "joining_fee_inr": 1500,
       "annual_fee_inr": 1500,
@@ -1140,7 +1156,8 @@
       "network": "Mastercard",
       "category_tags": [
         "ultra-premium",
-        "travel-lounges"
+        "travel-lounges",
+        "fuel"
       ],
       "joining_fee_inr": 10000,
       "annual_fee_inr": 10000,

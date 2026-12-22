@@ -1,20 +1,46 @@
 /* SaralHelp BankLogo component (vanilla JS; no framework dependency).
    Source: wp/bank-logo.js. Deploy to R2 as media/site/bank-logo.vN.js (immutable; bump every change).
 
-   Usage (JS):      BankLogo({ domain: 'hdfc.com', name: 'HDFC Bank', color: '#1E3A8A', size: 32 })
+   Usage (JS):      BankLogo({ domain: 'hdfcbank.com', name: 'HDFC Bank', color: '#1E3A8A', size: 32 })
                     -> returns an HTMLElement (.bl) ready to append.
    Usage (markup):  BankLogo.html({ domain, name, color, size }) -> HTML string for templates;
                     then call BankLogo.hydrate(root) after inserting the markup.
    Equivalent of:   <BankLogo domain={bank.domain} name={bank.name} color={bank.brandColor} />
 
-   Logo chain: https://logo.clearbit.com/{domain} -> https://www.google.com/s2/favicons?domain={domain}&sz=128
-   -> crisp brand-coloured monogram squircle (always present underneath, so a blocked/offline logo never leaves a hole). */
+   Logo chain: Clearbit (logo.clearbit.com/{domain}) -> Google favicon service -> crisp brand-coloured
+   monogram squircle (always painted underneath, so a blocked/offline logo never leaves a hole).
+   Clearbit is probed once per page load so a dead/blocked Clearbit does not spam failed image requests
+   for every logo; Hindi/Indian bank domains without a usable favicon go straight to the monogram. */
 (function () {
   'use strict';
 
   var CLEARBIT = 'https://logo.clearbit.com/';
-  var FAVICON = 'https://www.google.com/s2/favicons?domain=';
+  function googleFavicon(domain) {
+    // t2.gstatic.com is the same Google favicon service as google.com/s2/favicons, with larger icons.
+    return 'https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://' + encodeURIComponent(domain) + '&size=128';
+  }
+  var NO_FAVICON = { 'sbi.co.in': 1, 'punjabandsindbank.co.in': 1, 'kvb.co.in': 1, 'nainitalbank.co.in': 1, 'theunitybank.com': 1 };
+  var NON_WWW = { 'bankofmaharashtra.in': 1, 'yesbank.in': 1, 'southindianbank.com': 1, 'ujjivansfb.in': 1, 'shivalikbank.com': 1 };
   var TIMEOUT_MS = 3500;
+
+  // One-time Clearbit availability probe; queued logos use Clearbit only if it answers.
+  var clearbitState = 'unknown'; // unknown | pending | ok | dead
+  var waiters = [];
+  function probeClearbit() {
+    if (clearbitState !== 'unknown') return;
+    clearbitState = 'pending';
+    var img = new Image(), done = false;
+    function finish(ok) {
+      if (done) return; done = true; clearTimeout(t);
+      clearbitState = ok ? 'ok' : 'dead';
+      var list = waiters.splice(0);
+      list.forEach(function (fn) { fn(ok); });
+    }
+    var t = setTimeout(function () { finish(false); }, 1100);
+    img.onload = function () { finish(true); };
+    img.onerror = function () { finish(false); };
+    img.src = CLEARBIT + 'hdfcbank.com';
+  }
 
   function cleanDomain(d) {
     d = String(d || '').trim().toLowerCase();
@@ -33,7 +59,8 @@
   function inkFor(hex) { // dark text on light brand colours, white on dark ones
     var c = rgb(hex).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
     var lum = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
-    return lum > 0.55 ? '#0F172A' : '#FFFFFF';
+    // dark ink wins over white once the background is brighter than ~#7a7a7a (AA for the small monogram type)
+    return lum > 0.203 ? '#07121E' : '#FFFFFF';
   }
   function initials(name) {
     var words = String(name || '').replace(/&/g, ' and ').replace(/[^A-Za-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
@@ -53,58 +80,54 @@
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
-
-  // opts: { domain, name, color, size, alt, round }
   function normalize(opts) {
     opts = opts || {};
     var domain = cleanDomain(opts.domain || opts.logo_domain || '');
     var color = safeColor(opts.color || opts.brand_color);
-    return {
-      domain: domain,
-      name: String(opts.name || opts.short_name || 'Bank'),
-      color: color,
-      size: sizeValue(opts.size),
-      alt: opts.alt ? String(opts.alt) : '',
-      round: !!opts.round,
-    };
+    return { domain: domain, name: String(opts.name || opts.short_name || 'Bank'), color: color, size: sizeValue(opts.size), alt: opts.alt ? String(opts.alt) : '', round: !!opts.round };
   }
 
   function attachLogo(el, o) {
     if (!o.domain) return;
     var img = document.createElement('img');
-    img.alt = o.alt;             // empty = decorative when the bank name is printed beside it
+    img.alt = o.alt;
     img.loading = 'lazy';
     img.decoding = 'async';
     img.referrerPolicy = 'no-referrer';
     img.draggable = false;
-    var stage = 0, done = false, timer = 0;
-    function finishOk() {
-      if (done) return; done = true; clearTimeout(timer);
-      el.classList.add('has-logo');
-    }
-    function finishFail() {
-      if (done) return; done = true; clearTimeout(timer);
-      el.classList.remove('has-logo');
-      if (img.parentNode) img.parentNode.removeChild(img);
-    }
-    function nextStage() {
+    var done = false, timer = 0, triedGoogle = false;
+
+    function finishOk() { if (done) return; done = true; clearTimeout(timer); el.classList.add('has-logo'); }
+    function finishFail() { if (done) return; done = true; clearTimeout(timer); el.classList.remove('has-logo'); if (img.parentNode) img.parentNode.removeChild(img); }
+    function loadGoogle() {
       if (done) return;
-      stage++;
-      if (stage === 1) {
-        clearTimeout(timer);
-        img.src = FAVICON + encodeURIComponent(o.domain) + '&sz=128';
-        timer = setTimeout(function () { if (!img.complete || !img.naturalWidth) finishFail(); }, TIMEOUT_MS);
+      if (NO_FAVICON[o.domain]) { finishFail(); return; }
+      triedGoogle = true;
+      var host = NON_WWW[o.domain] ? o.domain : 'www.' + o.domain;
+      img.src = googleFavicon(host);
+      clearTimeout(timer);
+      timer = setTimeout(function () { if (!img.complete || !img.naturalWidth) finishFail(); }, TIMEOUT_MS);
+    }
+    img.addEventListener('load', function () { if (img.naturalWidth > 1) finishOk(); else if (!triedGoogle) loadGoogle(); else finishFail(); });
+    img.addEventListener('error', function () { if (!triedGoogle) loadGoogle(); else finishFail(); });
+
+    function start(useClearbit) {
+      if (done) return;
+      el.appendChild(img);
+      if (useClearbit) {
+        img.src = CLEARBIT + encodeURIComponent(o.domain);
+        timer = setTimeout(function () { if (!img.complete || !img.naturalWidth) { if (!triedGoogle) loadGoogle(); else finishFail(); } }, TIMEOUT_MS);
       } else {
-        finishFail();
+        loadGoogle();
       }
     }
-    img.addEventListener('load', function () {
-      if (img.naturalWidth > 1) finishOk(); else nextStage(); // Google's 1px placeholder counts as missing
-    });
-    img.addEventListener('error', nextStage);
-    img.src = CLEARBIT + encodeURIComponent(o.domain);
-    timer = setTimeout(function () { if (!img.complete || !img.naturalWidth) nextStage(); }, TIMEOUT_MS);
-    el.appendChild(img);
+
+    if (clearbitState === 'unknown' || clearbitState === 'pending') {
+      probeClearbit();
+      waiters.push(function (ok) { start(ok); });
+    } else {
+      start(clearbitState === 'ok');
+    }
   }
 
   function create(opts) {
@@ -112,8 +135,7 @@
     var el = document.createElement('span');
     el.className = 'bl' + (o.round ? ' is-round' : '');
     el.setAttribute('role', 'img');
-    if (o.alt) el.setAttribute('aria-label', o.alt);
-    else { el.setAttribute('aria-hidden', 'true'); }
+    if (o.alt) el.setAttribute('aria-label', o.alt); else el.setAttribute('aria-hidden', 'true');
     el.style.setProperty('--bl-size', o.size + 'px');
     el.style.setProperty('--bl-color', o.color);
     el.style.color = inkFor(o.color);
@@ -136,15 +158,11 @@
   function hydrate(root) {
     var list = (root && root.querySelectorAll ? root : document).querySelectorAll('.bl[data-bank-logo]:not([data-bl-ready])');
     Array.prototype.forEach.call(list, function (el) {
-      if (el.classList.contains('bl')) {
-        el.setAttribute('data-bl-ready', '1');
-        if (el.querySelector('img')) return;
-        var o = {
-          domain: el.getAttribute('data-domain'), name: el.getAttribute('data-name'), color: el.getAttribute('data-color'),
-          size: el.getAttribute('data-size'), alt: el.getAttribute('role') === 'img' ? (el.getAttribute('aria-label') || '') : '',
-        };
-        attachLogo(el, normalize(o));
-      }
+      if (!el.classList.contains('bl')) return;
+      el.setAttribute('data-bl-ready', '1');
+      if (el.querySelector('img')) return;
+      var o = { domain: el.getAttribute('data-domain'), name: el.getAttribute('data-name'), color: el.getAttribute('data-color'), size: el.getAttribute('data-size'), alt: el.getAttribute('role') === 'img' ? (el.getAttribute('aria-label') || '') : '' };
+      attachLogo(el, normalize(o));
     });
   }
 
@@ -158,7 +176,6 @@
   if (typeof window !== 'undefined') window.BankLogo = BankLogo;
   if (typeof module !== 'undefined' && module.exports) module.exports = BankLogo;
 
-  // Hydrate any server-rendered logos on DOM ready.
   if (typeof document !== 'undefined') {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { hydrate(document); });
     else hydrate(document);

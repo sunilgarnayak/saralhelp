@@ -1,0 +1,175 @@
+/* Dashboard 4 — Bank Directory & Live IFSC lookup.
+   Source: wp/dash-directory.js. Deploy to R2 as media/site/dash-directory.vN.js. Mounted on #banking/bank-directory. */
+(function (root) {
+  'use strict';
+  root.SHDashboards = root.SHDashboards || {};
+  var ICON_L = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>';
+  var ICON_R = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>';
+  var PILLAR_DESC = { psb: 'Public sector banks', private: 'Private sector banks', sfb: 'Small finance banks', rrb: 'One State One RRB', nbfc: 'NBFCs & housing finance' };
+
+  function mount(el, ctx) {
+    var C = root.SHCore, M = root.SHFinanceModel, B = root.BankLogo;
+    var banks = ctx.banks, meta = ctx.meta, esc = C.esc, inr = C.inr;
+    var st = { q: '', cat: 'all', page: 1, ifsc: '', loading: false };
+
+    el.innerHTML =
+      '<div class="ab-head"><div><p class="ab-kicker">Banking · Bank Directory</p><h2 class="ab-title">Bank Directory &amp; IFSC Lookup</h2>' +
+      '<p class="ab-sub">Look up any 11-character IFSC code live, then explore all ' + banks.length + ' Indian banks and NBFCs by category, state, sponsor bank or name.</p></div>' +
+      '<span class="ab-badge ab-badge-teal">IFSC data: ifsc.razorpay.com</span></div>' +
+
+      '<section class="ab-section"><div class="ab-card ab-ifsc-card">' +
+        '<div class="ab-between"><div><h3 class="ab-card-title">Live IFSC lookup</h3><span class="ab-card-note">Bank, branch, address, MICR and payment rails (UPI, IMPS, NEFT, RTGS, SWIFT) for any IFSC code.</span></div><span class="ab-badge ab-badge-neutral">Live API</span></div>' +
+        '<form class="ab-ifsc-form" id="ifscForm" novalidate><div class="ab-input-group"><span class="ab-prefix">IFSC</span><input class="ab-input" id="ifscInput" type="text" maxlength="11" placeholder="e.g. SBIN0000300" autocomplete="off" spellcheck="false" aria-label="11-character IFSC code" aria-describedby="ifscHelp"></div><button class="ab-btn ab-btn-primary" type="submit" id="ifscSubmit">Look up IFSC</button></form>' +
+        '<p class="ab-small ab-muted" id="ifscHelp" style="margin-top:6px">Format: 4 letters + 0 + 6 alphanumeric characters (e.g. SBIN0000300).</p>' +
+        '<div class="ab-sample-chips"><span class="ab-small ab-muted">Try:</span>' + ['SBIN0000300', 'HDFC0000240', 'UBIN0530786'].map(function (c) { return '<button class="ab-pill ab-btn-sm" type="button" data-ifsc-sample="' + c + '">' + c + '</button>'; }).join('') + '</div>' +
+        '<div class="ab-ifsc-result" id="ifscResult" aria-live="polite"></div>' +
+      '</div></section>' +
+
+      '<section class="ab-section" aria-labelledby="dirPillarTitle"><div class="ab-between"><h3 class="ab-card-title" id="dirPillarTitle">Five banking pillars</h3><span class="ab-small ab-muted">Tap a pillar to filter the explorer below</span></div>' +
+      '<div class="ab-rail-wrap" style="margin-top:10px"><button class="ab-rail-btn prev" type="button" aria-label="Previous pillars">' + ICON_L + '</button><div class="ab-rail" id="dirPillars"></div><button class="ab-rail-btn next" type="button" aria-label="Next pillars">' + ICON_R + '</button></div></section>' +
+
+      '<section class="ab-section" aria-labelledby="dirExpTitle"><div class="ab-between"><div><h3 class="ab-card-title" id="dirExpTitle">Institution explorer</h3><span class="ab-card-note">Search by bank name, HQ city, state, sponsor bank or category</span></div><span class="ab-badge ab-badge-neutral" id="dirCount"></span></div>' +
+        '<div class="ab-explorer-controls"><input class="ab-input" id="dirSearch" type="search" placeholder="Search banks, states, sponsor banks…" aria-label="Search institutions"><div class="ab-pills" id="dirPills"></div></div>' +
+        '<div class="ab-bank-grid" id="dirGrid"></div>' +
+        '<div class="ab-pager" id="dirPager"></div>' +
+      '</section>' +
+      '<p class="ab-disclaimer">Institution list is compiled from public banking sources; RRB sponsor banks reflect the One State One RRB structure. Loan and FD rates shown in cards are indicative category models, not live quotes. IFSC results come from ifsc.razorpay.com.</p>';
+
+    var $ = function (s) { return el.querySelector(s); };
+    var $$ = function (s) { return Array.prototype.slice.call(el.querySelectorAll(s)); };
+
+    function bankForIfsc(ifsc) {
+      if (!ifsc) return null;
+      for (var i = 0; i < banks.length; i++) { var p = banks[i].ifsc_prefix; if (p && ifsc.indexOf(p) === 0) return banks[i]; }
+      return null;
+    }
+
+    function renderIfsc(data) {
+      var box = $('#ifscResult');
+      var inst = bankForIfsc(data.IFSC || st.ifsc);
+      var logo = inst && B ? B.html({ domain: inst.logo_domain || inst.domain, name: inst.short_name || inst.name, color: inst.brand_color, size: 44 }) : (B ? B.html({ domain: '', name: data.BANK || 'Bank', color: '#334155', size: 44 }) : '');
+      var rails = [['UPI', data.UPI], ['IMPS', data.IMPS], ['NEFT', data.NEFT], ['RTGS', data.RTGS], ['SWIFT', data.SWIFT]];
+      function row(label, val, copy) {
+        if (!val) return '';
+        return '<div class="ab-copy-row"><span><span class="ab-muted" style="display:inline-block;min-width:74px">' + esc(label) + '</span> ' + esc(val) + '</span>' + (copy ? '<button class="ab-copy-btn" type="button" data-copy="' + esc(val) + '">Copy</button>' : '') + '</div>';
+      }
+      box.innerHTML = '<div class="ab-card" style="box-shadow:none"><div class="ab-ifsc-grid">' +
+        '<div><div class="ab-ifsc-bank">' + logo + '<div><h3>' + esc(data.BANK || 'Bank') + '</h3><span class="ab-small ab-muted">' + esc(data.BRANCH || 'Branch') + '</span></div></div>' +
+          '<div>' + row('IFSC', data.IFSC || st.ifsc, true) + row('MICR', data.MICR, true) + row('Address', data.ADDRESS, false) + row('City', data.CITY, false) + row('District', data.DISTRICT, false) + row('State', data.STATE, false) + row('Contact', data.CONTACT, true) + '</div>' +
+          '<div class="ab-rail-badges" aria-label="Payment rails supported">' + rails.map(function (r) { return '<span class="ab-rail-badge' + (r[1] ? ' is-on' : '') + '">' + r[0] + (r[1] ? ' available' : ' not listed') + '</span>'; }).join('') + '</div>' +
+        '</div>' +
+        '<div><div class="ab-card" style="box-shadow:none;background:var(--ab-canvas)"><h4 class="ab-card-title" style="font-size:13px">Quick actions</h4>' +
+          '<div class="ab-profile-actions"><a class="ab-btn ab-btn-sm" href="#banking/fd-rd-rates" data-close-on-nav>Check FD rates →</a><a class="ab-btn ab-btn-sm" href="#banking/loans-emi" data-close-on-nav>Calculate EMI →</a></div>' +
+          '<p class="ab-small ab-muted" style="margin-top:10px">Branch details are returned live by Razorpay’s IFSC API. Always confirm with your bank before sending money.</p></div></div>' +
+      '</div></div>';
+      C.initCarousels(box); if (B) B.hydrate(box);
+    }
+
+    function ifscLookup(code) {
+      code = code.toUpperCase().replace(/\s+/g, '');
+      var box = $('#ifscResult');
+      if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(code)) {
+        box.innerHTML = '<div class="ab-alert ab-alert-rose" role="alert"><span>Enter a valid 11-character IFSC code (4 letters, 0, 6 alphanumeric characters), e.g. SBIN0000300.</span></div>';
+        return;
+      }
+      st.ifsc = code; $('#ifscInput').value = code;
+      var btn = $('#ifscSubmit'); btn.disabled = true; btn.innerHTML = '<span class="ab-spin" aria-hidden="true"></span> Looking up…';
+      box.innerHTML = '<div class="ab-card" style="box-shadow:none" aria-busy="true"><div class="ab-row" style="gap:12px"><span class="ab-skel" style="width:44px;height:44px;border-radius:10px"></span><div style="flex:1"><div class="ab-skel" style="width:40%;height:16px"></div><div class="ab-skel" style="width:25%;height:12px;margin-top:8px"></div></div></div><div class="ab-skel" style="height:12px;margin-top:16px"></div><div class="ab-skel" style="height:12px;width:78%;margin-top:8px"></div><div class="ab-skel" style="height:12px;width:56%;margin-top:8px"></div></div>';
+      fetch('https://ifsc.razorpay.com/' + encodeURIComponent(code), { credentials: 'omit' })
+        .then(function (r) { if (r.status === 404) throw new Error('NOT_FOUND'); if (!r.ok) throw new Error('HTTP_' + r.status); return r.json(); })
+        .then(function (data) { if (!data || (!data.BANK && !data.IFSC)) throw new Error('EMPTY'); renderIfsc(data); })
+        .catch(function (err) {
+          var msg = err.message === 'NOT_FOUND' ? 'No branch found for ' + code + '. Check the 11-character IFSC code.'
+            : 'Live IFSC service could not return a result (' + (err.message || 'network error') + '). Check the code or try again in a moment.';
+          box.innerHTML = '<div class="ab-alert ab-alert-rose" role="alert"><span>' + esc(msg) + '</span></div>';
+        })
+        .then(function () { btn.disabled = false; btn.textContent = 'Look up IFSC'; });
+    }
+
+    function renderPillars() {
+      var cats = meta.categories || [];
+      $('#dirPillars').innerHTML = cats.map(function (c) {
+        return '<button type="button" class="ab-card ab-rail-card ab-pillar-card' + (st.cat === c.id ? ' is-active' : '') + '" data-pillar="' + c.id + '"><span class="ab-small ab-muted">' + esc(c.short) + '</span><b>' + c.count + '</b><span>' + esc(PILLAR_DESC[c.id] || c.label) + '</span><small>' + (c.dicgc ? 'DICGC ₹5L cover' : 'Not DICGC insured') + '</small></button>';
+      }).join('');
+    }
+
+    function renderPills() {
+      var cats = meta.categories || [];
+      $('#dirPills').innerHTML = '<button class="ab-pill" type="button" data-dircat="all" aria-pressed="' + (st.cat === 'all') + '">All (' + banks.length + ')</button>' + cats.map(function (c) { return '<button class="ab-pill" type="button" data-dircat="' + c.id + '" aria-pressed="' + (st.cat === c.id) + '">' + esc(c.short) + ' (' + c.count + ')</button>'; }).join('');
+    }
+
+    function filtered() {
+      var q = st.q.trim().toLowerCase();
+      return banks.filter(function (b) {
+        if (st.cat !== 'all' && b.category !== st.cat) return false;
+        if (!q) return true;
+        var hay = [b.name, b.short_name, b.hq, b.state, b.sponsor, b.category_label, b.category].join(' ').toLowerCase();
+        return hay.indexOf(q) > -1;
+      }).sort(function (a, b) {
+        var order = { psb: 0, private: 1, sfb: 2, rrb: 3, nbfc: 4 };
+        return (order[a.category] - order[b.category]) || a.name.localeCompare(b.name);
+      });
+    }
+
+    function renderGrid() {
+      var list = filtered(), per = 10, pages = Math.max(1, Math.ceil(list.length / per)); st.page = Math.min(st.page, pages);
+      var slice = list.slice((st.page - 1) * per, st.page * per);
+      $('#dirCount').textContent = list.length + ' of ' + banks.length + ' institutions';
+      $('#dirGrid').innerHTML = slice.length ? slice.map(function (b) {
+        var logo = B ? B.html({ domain: b.logo_domain || b.domain, name: b.short_name || b.name, color: b.brand_color, size: 40 }) : '';
+        var hl = C.pct(M.loanRate(b, 'home'), 2), fd = C.pct(M.fdRates(b, 'general').special, 2);
+        var dc = b.category === 'nbfc' ? '<span class="ab-badge ab-badge-amber">NBFC · not DICGC</span>' : '<span class="ab-badge ab-badge-teal">DICGC ₹5L</span>';
+        return '<button type="button" class="ab-bank-card" data-bank="' + b.id + '">' + logo + '<div class="ab-bank-card-body"><h3>' + esc(b.name) + '</h3>' +
+          '<div class="ab-bank-card-meta">' + esc(M.CAT_SHORT[b.category]) + (b.hq ? ' · ' + esc(b.hq) + ', ' + esc(b.state) : ' · ' + esc(b.state)) + (b.sponsor ? ' · Sponsor: ' + esc(b.sponsor) : '') + '</div>' +
+          '<div class="ab-bank-card-stats">' + dc + '<span class="ab-badge ab-badge-neutral">RBI regulated</span><span class="ab-badge ab-badge-neutral">Home loan from ' + hl + '</span><span class="ab-badge ab-badge-neutral">FD up to ' + fd + '</span></div></div></button>';
+      }).join('') : '<div class="ab-empty" style="grid-column:1/-1">No institutions match “' + esc(st.q) + '”. Try a state name, sponsor bank or clear the category filter.</div>';
+      if (B) B.hydrate(el);
+      var pager = $('#dirPager'); pager.innerHTML = '';
+      function btn(label, page, cur, dis) { var b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (cur) b.setAttribute('aria-current', 'page'); b.disabled = !!dis; if (!dis && page !== st.page) b.addEventListener('click', function () { st.page = page; renderGrid(); window.scrollTo({ top: el.querySelector('#dirExpTitle').getBoundingClientRect().top + window.pageYOffset - 150, behavior: C.reduce.matches ? 'auto' : 'smooth' }); }); pager.appendChild(b); }
+      btn('Prev', st.page - 1, false, st.page <= 1);
+      for (var p = 1; p <= pages; p++) { if (p === 1 || p === pages || Math.abs(p - st.page) <= 1) btn(String(p), p, p === st.page, false); else if (p === 2 || p === pages - 1) { var sp = document.createElement('span'); sp.className = 'ab-muted'; sp.textContent = '…'; pager.appendChild(sp); } }
+      btn('Next', st.page + 1, false, st.page >= pages);
+    }
+
+    function openBank(id) {
+      var b = banks.filter(function (x) { return x.id === id; })[0]; if (!b) return;
+      var logo = B ? B.html({ domain: b.logo_domain || b.domain, name: b.short_name || b.name, color: b.brand_color, size: 52 }) : '';
+      var hl = C.pct(M.loanRate(b, 'home'), 2), fd = C.pct(M.fdRates(b, 'general').special, 2), fd3 = C.pct(M.fdRates(b, 'general').y3, 2);
+      var rows = [
+        ['Category', b.category_label], ['Regulator', b.regulator || 'RBI'], ['Deposit cover', b.category === 'nbfc' ? 'Not DICGC insured' : 'DICGC up to ₹5 lakh'],
+        ['Headquarters', b.hq ? b.hq + ', ' + b.state : '—'], ['State', b.state || '—'], ['Founded', b.founded || '—'],
+      ];
+      if (b.sponsor) rows.push(['Sponsor bank', b.sponsor]);
+      if (b.ifsc_prefix) rows.push(['IFSC prefix', b.ifsc_prefix]);
+      if (b.helpline) rows.push(['Customer care', b.helpline]);
+      rows.push(['Website', b.domain || '—']);
+      rows.push(['Indicative home loan', 'from ' + hl + ' p.a.']);
+      rows.push(['Indicative FD (3Y / special)', C.pct(M.fdRates(b, 'general').y3, 2) + ' / ' + fd]);
+      var html = '<div class="ab-profile-logo">' + logo + '<div><h3 id="abDrawerTitle">' + esc(b.name) + '</h3><span class="ab-small ab-muted">' + esc(b.category_label) + '</span></div></div>' +
+        '<div class="ab-row" style="gap:6px">' + (b.category === 'nbfc' ? '<span class="ab-badge ab-badge-amber">NBFC · not DICGC</span>' : '<span class="ab-badge ab-badge-teal">DICGC ₹5L cover</span>') + '<span class="ab-badge ab-badge-neutral">RBI regulated</span></div>' +
+        '<dl class="ab-dl">' + rows.map(function (r) { return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1] == null ? '—' : r[1]) + '</dd>'; }).join('') + '</dl>' +
+        '<div class="ab-profile-actions"><a class="ab-btn ab-btn-sm ab-btn-primary" href="#banking/fd-rd-rates" data-close-on-nav>Check FD rates →</a><a class="ab-btn ab-btn-sm" href="#banking/loans-emi" data-close-on-nav>Calculate EMI →</a>' +
+        (b.netbanking ? '<a class="ab-btn ab-btn-sm" href="' + esc(b.netbanking) + '" target="_blank" rel="noopener noreferrer">NetBanking ↗</a>' : '') + '</div>' +
+        '<p class="ab-disclaimer">Rates shown are indicative category-model rates, not quotes. Confirm current rates and charges on the official bank website or branch.</p>';
+      C.openDrawer(el, html);
+      C.wireCloseButtons(el); if (B) B.hydrate(el);
+    }
+
+    // wiring
+    $('#ifscForm').addEventListener('submit', function (e) { e.preventDefault(); ifscLookup($('#ifscInput').value); });
+    el.addEventListener('click', function (e) {
+      var sample = e.target.closest && e.target.closest('[data-ifsc-sample]'); if (sample) { ifscLookup(sample.getAttribute('data-ifsc-sample')); return; }
+      var copy = e.target.closest && e.target.closest('[data-copy]'); if (copy) { C.copyText(copy.getAttribute('data-copy')); return; }
+      var pillar = e.target.closest && e.target.closest('[data-pillar]'); if (pillar) { st.cat = pillar.getAttribute('data-pillar'); st.page = 1; renderPillars(); renderPills(); renderGrid(); var exp = $('#dirExpTitle'); if (exp) window.scrollTo({ top: exp.getBoundingClientRect().top + window.pageYOffset - 140, behavior: C.reduce.matches ? 'auto' : 'smooth' }); return; }
+      var cat = e.target.closest && e.target.closest('[data-dircat]'); if (cat) { st.cat = cat.getAttribute('data-dircat'); st.page = 1; renderPillars(); renderPills(); renderGrid(); return; }
+      var bank = e.target.closest && e.target.closest('[data-bank]'); if (bank) { openBank(bank.getAttribute('data-bank')); return; }
+      if (e.target.closest && e.target.closest('[data-close-on-nav]')) { C.closeOverlay(); return; }
+      if (e.target.closest && e.target.closest('[data-ab-close]')) { C.closeOverlay(); return; }
+    });
+    el.addEventListener('input', function (e) { if (e.target.id === 'dirSearch') { st.q = e.target.value; st.page = 1; renderGrid(); } });
+
+    C.initCarousels(el); renderPillars(); renderPills(); renderGrid();
+  }
+
+  root.SHDashboards.directory = { mount: mount };
+})(typeof window !== 'undefined' ? window : globalThis);

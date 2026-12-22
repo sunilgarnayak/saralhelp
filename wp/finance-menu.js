@@ -1,7 +1,8 @@
 /* SaralHelp Finance menu (page 17, /finance/)
    Served from R2 at https://saralhelp.com/media/site/finance-menu.v2.js (immutable; bump the version on every change).
    Same behaviour shape as the news bars: row 1 = 5 studios, row 2 = the active studio's 4 compact sub-pills.
-   Hash routes: #banking, #banking/loans-emi. Deep links, Back/Forward, Arrow/Home/End keys. No content panels. */
+   Hash routes: #banking, #banking/loans-emi. Deep links, Back/Forward, Arrow/Home/End keys.
+   v3: dispatches `sh-finance-route` on document so the banking dashboards mount inside the content container below the sub-pills. */
 (function () {
   'use strict';
   var root = document.querySelector('.fm');
@@ -36,6 +37,7 @@
     setPressed(btns, btn);
     bar.setAttribute('aria-label', studioName(studio) + ' sub-menus');
     if (opts.push) pushHash(studio + '/' + sub);
+    try { document.dispatchEvent(new CustomEvent('sh-finance-route', { detail: { studio: studio, sub: sub } })); } catch (e) {}
     if (opts.focus) btn.focus();
     return sub;
   }
