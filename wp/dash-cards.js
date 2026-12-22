@@ -1,5 +1,9 @@
 /* Dashboard 3 — Credit Cards studio: 3D card carousel, Spend-to-Reward optimizer, filterable grid,
-   slide-over detail drawer, 3-card compare modal. Source: wp/dash-cards.js. R2: media/site/dash-cards.vN.js. */
+   slide-over detail drawer, 3-card compare modal. Source: wp/dash-cards.js. R2: media/site/dash-cards.vN.js.
+   v4: fee math per CA method (18% GST on fees, spend-threshold waiver check), effective-return output strip,
+   sort select (net value / lowest fee / most lounges / lowest forex), zero-forex filter pill, fee-waived badges,
+   Chart.js reward-breakdown donut in the detail drawer, compare winner highlight + PDF export,
+   visible statutory-style FAQ + WebApplication/FAQPage + CreditCard ItemList JSON-LD (mirrors rendered text). */
 (function (root) {
   'use strict';
   root.SHDashboards = root.SHDashboards || {};
@@ -13,7 +17,7 @@
     var banks = ctx.banks, cards = ctx.cards, esc = C.esc, inr = C.inr;
     var byId = {}; cards.forEach(function (c) { byId[c.id] = c; });
     var bankById = {}; banks.forEach(function (b) { bankById[b.id] = b; });
-    var st = { spends: { online: 15000, dining: 6000, travel: 5000, fuel: 4000, upi: 5000 }, filter: 'all', bank: 'all', fee: 'all', search: '', compare: [] };
+    var st = { spends: { online: 15000, dining: 6000, travel: 5000, fuel: 4000, upi: 5000 }, filter: 'all', bank: 'all', fee: 'all', sort: 'net', search: '', compare: [] };
 
     function cardLogo(card, size) {
       var b = bankById[card.issuer_id] || { name: card.issuer, domain: '', brand_color: '#1E3A8A' };
@@ -33,15 +37,29 @@
     }
     function lounge(v) { return v === 'unlimited' ? 'Unlimited' : (v ? String(v) + ' / yr' : '—'); }
     function feeLabel(card) { return card.lifetime_free ? 'Lifetime free' : inr(card.annual_fee_inr) + ' / yr'; }
+    function annualSpendTotal() { var s = 0; SPENDS.forEach(function (x) { s += st.spends[x[0]] || 0; }); return s * 12; }
     function annualRewards(card) {
       var sum = 0; SPENDS.forEach(function (s) { sum += (st.spends[s[0]] || 0) * 12 * ((card.reward_rates_pct && card.reward_rates_pct[s[0]]) || 0) / 100; });
       return sum;
     }
-    function netValue(card) { return annualRewards(card) - (card.annual_fee_inr || 0); }
+    // CA-style fee math: the next year's fee is waived once annual spend crosses the issuer's waiver threshold;
+    // a fee that is not waived carries 18% GST. Lifetime-free cards never carry a fee.
+    function isFeeWaived(card) { return !!card.fee_waiver_spend_inr && annualSpendTotal() >= card.fee_waiver_spend_inr; }
+    function effectiveFee(card) {
+      if (card.lifetime_free || !card.annual_fee_inr) return 0;
+      if (isFeeWaived(card)) return 0;
+      return card.annual_fee_inr * 1.18;
+    }
+    function netValue(card) { return annualRewards(card) - effectiveFee(card); }
+    function effectiveReturnPct(card) { var s = annualSpendTotal(); return s > 0 ? (netValue(card) / s) * 100 : 0; }
+    function loungeScore(card) {
+      if (card.lounge_unlimited) return 999;
+      return (card.lounge_domestic || 0) + (card.lounge_international || 0);
+    }
 
     el.innerHTML =
       '<div class="ab-head"><div><p class="ab-kicker">Banking · Credit Cards</p><h2 class="ab-title">Cards, Rewards &amp; Net Value</h2>' +
-      '<p class="ab-sub">' + cards.length + ' real Indian credit cards across nine issuers. Tilt the cards, tune your monthly spends to see which card actually pays you after its annual fee, and compare up to three side by side.</p></div>' +
+      '<p class="ab-sub">' + cards.length + ' real Indian credit cards across ' + (function () { var n = []; cards.forEach(function (c) { if (n.indexOf(c.issuer) < 0) n.push(c.issuer); }); return n.length; })() + ' issuers. Tilt the cards, tune your monthly spends to see which card actually pays you after its annual fee (with GST and spend-based waivers), and compare up to three side by side.</p></div>' +
       '<span class="ab-badge ab-badge-amber">Reward values are estimates · issuer terms prevail</span></div>' +
 
       '<section class="ab-section" aria-labelledby="ccFeatTitle"><div class="ab-between"><h3 class="ab-card-title" id="ccFeatTitle">Featured cards</h3><span class="ab-small ab-muted">Hover to tilt · tap to open full terms</span></div>' +
@@ -50,18 +68,40 @@
       '<section class="ab-section" aria-labelledby="ccOptTitle"><div class="ab-card"><div class="ab-between"><div><h3 class="ab-card-title" id="ccOptTitle">Spend-to-reward optimizer</h3><span class="ab-card-note">Estimated Annual Net Value = annual rewards on your spends − annual fee. Issuer reward caps are not modelled.</span></div><span class="ab-badge ab-badge-neutral" id="ccOptCount"></span></div>' +
         '<div class="ab-optimizer" style="margin-top:14px">' +
           '<div class="ab-spend-sliders" id="ccSliders"></div>' +
-          '<div><div class="ab-between" style="margin-bottom:8px"><span class="ab-small ab-muted">Ranked by estimated annual net value</span><span class="ab-small ab-muted" id="ccTotalSpend"></span></div><div class="ab-rank-list" id="ccRankList" style="max-height:520px;overflow:auto;padding-right:2px"></div></div>' +
+          '<div><div class="ab-between" style="margin-bottom:8px"><span class="ab-small ab-muted" id="ccTop1"></span><span class="ab-small ab-muted" id="ccTotalSpend"></span></div><div class="ab-rank-list" id="ccRankList" style="max-height:520px;overflow:auto;padding-right:2px"></div></div>' +
         '</div></div></section>' +
 
       '<section class="ab-section" aria-labelledby="ccGridTitle"><div class="ab-between"><div><h3 class="ab-card-title" id="ccGridTitle">All cards</h3><span class="ab-card-note" id="ccGridCount"></span></div></div>' +
-        '<div class="ab-explorer-controls"><input class="ab-input" id="ccSearch" type="search" placeholder="Search cards, banks, networks, tags…" aria-label="Search credit cards" style="flex:1 1 240px;max-width:340px"><div class="ab-pills" id="ccFilterPills"></div><select class="ab-select" id="ccBankSel" aria-label="Filter by bank" style="max-width:190px"></select><select class="ab-select" id="ccFeeSel" aria-label="Filter by fee tier" style="max-width:190px"><option value="all">All fee tiers</option><option value="ltf">Lifetime free</option><option value="lt1000">Under ₹1,000</option><option value="1000-5000">₹1,000 – ₹5,000</option><option value="gt5000">Above ₹5,000</option></select></div>' +
+        '<div class="ab-explorer-controls"><input class="ab-input" id="ccSearch" type="search" placeholder="Search cards, banks, networks, tags…" aria-label="Search credit cards" style="flex:1 1 240px;max-width:340px"><div class="ab-pills" id="ccFilterPills"></div><select class="ab-select" id="ccBankSel" aria-label="Filter by bank" style="max-width:190px"></select><select class="ab-select" id="ccFeeSel" aria-label="Filter by fee tier" style="max-width:190px"><option value="all">All fee tiers</option><option value="ltf">Lifetime free</option><option value="lt1000">Under ₹1,000</option><option value="1000-5000">₹1,000 – ₹5,000</option><option value="gt5000">Above ₹5,000</option></select><select class="ab-select" id="ccSortSel" aria-label="Sort cards" style="max-width:200px"><option value="net">Highest net value</option><option value="fee">Lowest fee</option><option value="lounge">Most lounges</option><option value="forex">Lowest forex markup</option></select></div>' +
         '<div class="ab-card-grid" id="ccGrid"></div>' +
         '<div class="ab-comparebar"><span id="ccCompareText">Compare cards (0/3)</span><div class="ab-row"><button class="ab-btn ab-btn-sm" type="button" id="ccCompareClear">Clear</button><button class="ab-btn ab-btn-sm ab-btn-primary" type="button" id="ccCompareOpen">Compare side by side</button></div></div>' +
       '</section>' +
+      '<section class="ab-section" aria-labelledby="ccFaqTitle"><div class="ab-between"><h3 class="ab-card-title" id="ccFaqTitle">Card rules, in plain terms</h3><span class="ab-small ab-muted">Statutory facts · GST / issuer terms</span></div><div class="ab-faq" id="ccFaq"></div></section>' +
       '<p class="ab-disclaimer">Card fees, reward rates, lounge visits and forex markups are published-headline data as of December 2026 and can change; the issuer’s most recent terms and conditions prevail. Reward values use effective percentage estimates and ignore monthly caps, exclusions and milestone vouchers. Card artwork is representative product imagery from public listings; logos and trademarks belong to their respective issuers. PSB and regional bank co-brand cards are issued on SBI Card’s network where noted; NBFCs do not issue standalone credit cards in India.</p>';
 
     var $ = function (s) { return el.querySelector(s); };
     var $$ = function (s) { return Array.prototype.slice.call(el.querySelectorAll(s)); };
+    var drawerChart = null, donutCard = null;
+
+    // Reward-breakdown donut: where this card's estimated ₹ rewards come from at the current sliders.
+    function drawDonut(card) {
+      var cv = document.getElementById('ccDonut');
+      if (!root.Chart || !cv) return;
+      donutCard = card;
+      var cs = getComputedStyle(el);
+      function v(n, fb) { return cs.getPropertyValue(n).trim() || fb; }
+      var cats = [['online', 'Online shopping', v('--ab-indigo', '#4F46E5')], ['dining', 'Dining & food', v('--ab-amber', '#D97706')], ['travel', 'Travel', v('--ab-teal', '#0D9488')], ['fuel', 'Fuel', v('--ab-rose', '#E11D48')], ['upi', 'UPI', v('--ab-muted', '#64748B')]];
+      var rp = card.reward_rates_pct || {};
+      var labels = [], data = [], cols = [];
+      cats.forEach(function (x) { var val = (st.spends[x[0]] || 0) * 12 * (rp[x[0]] || 0) / 100; if (val > 0) { labels.push(x[1]); data.push(Math.round(val)); cols.push(x[2]); } });
+      if (drawerChart) { drawerChart.destroy(); drawerChart = null; }
+      if (!data.length) return;
+      drawerChart = new root.Chart(cv, {
+        type: 'doughnut',
+        data: { labels: labels, datasets: [{ data: data, backgroundColor: cols, borderWidth: 0, hoverOffset: 4 }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '66%', plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return c.label + ': ' + inr(c.raw) + ' / yr'; } } } } }
+      });
+    }
 
     function wireTilt(scope) {
       Array.prototype.forEach.call((scope || el).querySelectorAll('.ab-cc-scene[data-tilt]'), function (scene) {
@@ -95,23 +135,25 @@
     function fillRange(r) { var p = ((+r.value - +r.min) / (+r.max - +r.min)) * 100; r.style.setProperty('--ab-fill', C.clamp(p, 0, 100) + '%'); }
 
     function renderRank() {
-      var ranked = cards.map(function (c) { return { c: c, net: netValue(c), rew: annualRewards(c) }; }).sort(function (a, b) { return b.net - a.net; });
+      var ranked = cards.map(function (c) { return { c: c, net: netValue(c), rew: annualRewards(c), waived: isFeeWaived(c), fee: effectiveFee(c) }; }).sort(function (a, b) { return b.net - a.net; });
       var maxNet = Math.max(1, ranked[0] ? ranked[0].net : 1);
       $('#ccOptCount').textContent = ranked.length + ' cards ranked';
-      var totalSpend = SPENDS.reduce(function (a, s) { return a + st.spends[s[0]]; }, 0);
-      $('#ccTotalSpend').textContent = inr(totalSpend) + ' / month total';
+      $('#ccTotalSpend').textContent = inr(annualSpendTotal()) + ' / year total';
+      var top = ranked[0];
+      $('#ccTop1').innerHTML = top ? '#1 <strong>' + esc(top.c.name) + '</strong> · net ' + inr(top.net) + ' · ' + C.pct(effectiveReturnPct(top.c), 2) + ' net back' : '';
       $('#ccRankList').innerHTML = ranked.map(function (x, i) {
         var b = bankById[x.c.issuer_id] || {};
         var w = Math.max(3, Math.round((Math.max(0, x.net) / maxNet) * 100));
+        var feeTxt = (x.c.lifetime_free || !x.c.annual_fee_inr) ? 'no fee' : (x.waived ? 'fee waived' : 'fee ' + inr(x.fee));
         return '<div class="ab-rank-row" data-card="' + x.c.id + '" role="button" tabindex="0"><span class="ab-rank-no">' + (i + 1) + '</span>' + (B ? B.html({ domain: b.logo_domain || b.domain, name: b.short_name || b.name, color: b.brand_color, size: 26 }) : '') +
           '<div class="ab-rank-main"><strong>' + esc(x.c.name) + '</strong><div class="ab-bar-track"><div class="ab-bar-fill" style="width:' + w + '%;background:' + (x.net >= 0 ? 'var(--ab-teal)' : 'var(--ab-rose)') + '"></div></div></div>' +
-          '<div class="ab-rank-val ' + (x.net >= 0 ? 'ab-pos' : 'ab-neg') + '">' + inr(x.net) + '<small>rewards ' + inr(x.rew) + ' − fee ' + inr(x.c.annual_fee_inr) + '</small></div></div>';
+          '<div class="ab-rank-val ' + (x.net >= 0 ? 'ab-pos' : 'ab-neg') + '">' + inr(x.net) + '<small>rewards ' + inr(x.rew) + ' − ' + feeTxt + '</small></div></div>';
       }).join('');
       if (B) B.hydrate(el);
     }
 
     function renderFills() {
-      var tags = [['all', 'All'], ['lifetime-free', 'Lifetime Free'], ['cashback', 'Cashback'], ['travel-lounges', 'Travel & Lounges'], ['upi-rupay', 'UPI / RuPay'], ['fuel', 'Fuel'], ['ultra-premium', 'Ultra-Premium'], ['nbfc', 'NBFC co-brand']];
+      var tags = [['all', 'All'], ['lifetime-free', 'Lifetime Free'], ['cashback', 'Cashback'], ['travel-lounges', 'Travel & Lounges'], ['upi-rupay', 'UPI / RuPay'], ['fuel', 'Fuel'], ['zero-forex', 'Zero Forex'], ['ultra-premium', 'Ultra-Premium'], ['nbfc', 'NBFC co-brand']];
       $('#ccFilterPills').innerHTML = tags.map(function (t) { return '<button class="ab-pill" type="button" data-tag="' + t[0] + '" aria-pressed="' + (st.filter === t[0]) + '">' + t[1] + '</button>'; }).join('');
     }
     function renderSelects() {
@@ -121,7 +163,7 @@
 
     function passes(card) {
       if (st.bank !== 'all' && card.issuer !== st.bank) return false;
-      if (st.filter !== 'all' && (card.category_tags || []).indexOf(st.filter) < 0) return false;
+      if (st.filter !== 'all' && (st.filter === 'zero-forex' ? card.forex_markup_pct !== 0 : (card.category_tags || []).indexOf(st.filter) < 0)) return false;
       if (st.search) {
         var hay = (card.name + ' ' + card.issuer + ' ' + card.network + ' ' + (card.category_tags || []).join(' ') + ' ' + card.reward_currency).toLowerCase();
         if (hay.indexOf(st.search.toLowerCase()) < 0) return false;
@@ -135,11 +177,15 @@
 
     function renderGrid() {
       var list = cards.filter(passes);
+      if (st.sort === 'fee') list.sort(function (a, b) { return (a.lifetime_free ? 0 : a.annual_fee_inr || 0) - (b.lifetime_free ? 0 : b.annual_fee_inr || 0); });
+      else if (st.sort === 'lounge') list.sort(function (a, b) { return loungeScore(b) - loungeScore(a); });
+      else if (st.sort === 'forex') list.sort(function (a, b) { return (a.forex_markup_pct || 0) - (b.forex_markup_pct || 0); });
+      else list.sort(function (a, b) { return netValue(b) - netValue(a); });
       $('#ccGridCount').textContent = list.length + ' of ' + cards.length + ' cards shown';
       $('#ccGrid').innerHTML = list.length ? list.map(function (c) {
         var checked = st.compare.indexOf(c.id) > -1, dis = !checked && st.compare.length >= 3;
         return '<article class="ab-card ab-card-tile" data-card="' + c.id + '">' + ccArt(c, 'list-card') +
-          '<div><h3><button type="button" class="ab-tile-title" data-open-card="' + c.id + '">' + esc(c.name) + '</button></h3><div class="ab-row" style="gap:5px;margin-top:6px"><span class="ab-badge ' + (c.lifetime_free ? 'ab-badge-teal' : 'ab-badge-neutral') + '">' + esc(feeLabel(c)) + '</span>' + (c.category_tags || []).slice(0, 2).map(function (t) { return '<span class="ab-badge ab-badge-neutral">' + esc(t.replace(/-/g, ' ')) + '</span>'; }).join('') + '</div></div>' +
+          '<div><h3><button type="button" class="ab-tile-title" data-open-card="' + c.id + '">' + esc(c.name) + '</button></h3><div class="ab-row" style="gap:5px;margin-top:6px"><span class="ab-badge ' + (c.lifetime_free ? 'ab-badge-teal' : 'ab-badge-neutral') + '">' + esc(feeLabel(c)) + '</span>' + (isFeeWaived(c) ? '<span class="ab-badge ab-badge-teal">Fee waived ✓</span>' : '') + (c.category_tags || []).slice(0, 2).map(function (t) { return '<span class="ab-badge ab-badge-neutral">' + esc(t.replace(/-/g, ' ')) + '</span>'; }).join('') + '</div></div>' +
           '<div class="ab-tile-foot"><span class="ab-small ab-muted">Net ' + inr(netValue(c)) + ' / yr</span><label class="ab-compare-toggle" data-stop="1"><input type="checkbox" data-card-cmp="' + c.id + '"' + (checked ? ' checked' : '') + (dis ? ' disabled' : '') + ' aria-label="Add ' + esc(c.name) + ' to compare"> Compare</label></div></article>';
       }).join('') : '<div class="ab-empty">No cards match these filters. Clear a filter to see more.</div>';
       wireTilt(el); if (B) B.hydrate(el);
@@ -157,6 +203,9 @@
       var rp = card.reward_rates_pct || {};
       var html = '<div style="margin-bottom:14px">' + ccArt(card) + '</div>' +
         '<div class="ab-row" style="gap:6px;margin-bottom:10px">' + (card.category_tags || []).map(function (t) { return '<span class="ab-badge ab-badge-neutral">' + esc(t.replace(/-/g, ' ')) + '</span>'; }).join('') + '</div>' +
+        '<div class="ab-card ab-chart-card" style="margin-bottom:12px"><div class="ab-between"><span class="ab-small" style="font-weight:700">Estimated rewards on your current sliders</span><span class="ab-small ab-muted">' + inr(annualRewards(card)) + ' / yr</span></div>' +
+          '<div class="ab-chart" style="height:168px;margin-top:6px"><canvas id="ccDonut" role="img" aria-label="Breakdown of estimated yearly rewards by spend category"></canvas></div>' +
+          '<div class="ab-legend"><span><i style="background:var(--ab-indigo)"></i>Online</span><span><i style="background:var(--ab-amber)"></i>Dining</span><span><i style="background:var(--ab-teal)"></i>Travel</span><span><i style="background:var(--ab-rose)"></i>Fuel</span><span><i style="background:var(--ab-muted)"></i>UPI</span></div></div>' +
         '<dl class="ab-dl"><dt>Issuer</dt><dd>' + esc(card.issuer) + '</dd><dt>Network</dt><dd>' + esc(card.network) + '</dd>' +
         '<dt>Joining fee</dt><dd>' + (card.joining_fee_inr ? inr(card.joining_fee_inr) : 'Free') + '</dd><dt>Annual fee</dt><dd>' + (card.lifetime_free ? 'Lifetime free' : inr(card.annual_fee_inr)) + '</dd>' +
         '<dt>Fee waiver spend</dt><dd>' + (card.fee_waiver_spend_inr ? inr(card.fee_waiver_spend_inr) + ' / yr' : '—') + '</dd>' +
@@ -170,22 +219,104 @@
         '<p class="ab-disclaimer">Published-headline terms as of Dec 2026. Confirm the current fee, reward cap and lounge rules with ' + esc(card.issuer) + ' before applying.</p>';
       C.openDrawer(el, C.drawerShell(card.name, html, card.issuer + ' · ' + card.network));
       C.wireCloseButtons(el);
+      drawDonut(card);
       wireTilt(el.querySelector('.ab-drawer')); if (B) B.hydrate(el);
     }
 
     function openCompare() {
       var chosen = st.compare.map(function (id) { return byId[id]; }).filter(Boolean);
       if (chosen.length < 2) { C.toast('Select at least 2 cards to compare'); return; }
+      var bestNet = Math.max.apply(null, chosen.map(netValue));
       var html = '<div class="ab-compare-grid">' + chosen.map(function (c) {
         var rp = c.reward_rates_pct || {};
         return '<div class="ab-compare-col"><div class="ab-row" style="gap:8px">' + (B ? B.html({ domain: (bankById[c.issuer_id] || {}).domain, name: c.issuer, color: (bankById[c.issuer_id] || {}).brand_color, size: 30 }) : '') + '<strong style="font-size:14px;line-height:1.25">' + esc(c.name) + '</strong></div>' +
-          '<dl><dt>Annual fee</dt><dd>' + esc(feeLabel(c)) + '</dd><dt>Joining fee</dt><dd>' + (c.joining_fee_inr ? inr(c.joining_fee_inr) : 'Free') + '</dd>' +
+          (netValue(c) === bestNet ? '<div style="margin-top:6px"><span class="ab-badge ab-badge-teal">Highest net value ✓</span></div>' : '') +
+          '<dl><dt>Annual fee</dt><dd>' + esc(feeLabel(c)) + (isFeeWaived(c) ? ' (waived at your spend)' : '') + '</dd><dt>Joining fee</dt><dd>' + (c.joining_fee_inr ? inr(c.joining_fee_inr) : 'Free') + '</dd>' +
           '<dt>Online / dining</dt><dd>' + C.pct(rp.online, 1) + ' / ' + C.pct(rp.dining, 1) + '</dd><dt>Travel / fuel</dt><dd>' + C.pct(rp.travel, 1) + ' / ' + C.pct(rp.fuel, 1) + '</dd><dt>UPI / other</dt><dd>' + C.pct(rp.upi, 1) + ' / ' + C.pct(rp.other, 1) + '</dd>' +
           '<dt>Lounge D / I</dt><dd>' + lounge(c.lounge_domestic) + ' / ' + lounge(c.lounge_international) + '</dd><dt>Forex markup</dt><dd>' + C.pct(c.forex_markup_pct, 2) + '</dd>' +
-          '<dt>Estimated net / yr</dt><dd>' + inr(netValue(c)) + '</dd></dl></div>';
-      }).join('') + '</div><p class="ab-disclaimer">Estimated net value uses your current monthly spend sliders and effective reward percentages; issuer caps, exclusions and milestone benefits are not included.</p>';
+          '<dt>Estimated net / yr</dt><dd class="' + (netValue(c) >= 0 ? 'ab-pos' : 'ab-neg') + '" style="font-weight:700">' + inr(netValue(c)) + '</dd></dl></div>';
+      }).join('') + '</div><p class="ab-disclaimer">Estimated net value uses your current monthly spend sliders; fees are compared with 18% GST added and waiver thresholds applied. Issuer caps, exclusions and milestone benefits are not included.</p>' +
+        '<div class="ab-row" style="justify-content:flex-end"><button class="ab-btn ab-btn-sm" type="button" id="ccComparePdf">Export PDF</button></div>';
       C.openModal(el, C.modalShell('Compare cards', html));
       C.wireCloseButtons(el); if (B) B.hydrate(el);
+    }
+
+    function exportComparePdf() {
+      var J = root.jspdf && root.jspdf.jsPDF;
+      if (!J) { C.toast('PDF library unavailable'); return; }
+      var chosen = st.compare.map(function (id) { return byId[id]; }).filter(Boolean);
+      if (!chosen.length) { C.toast('Select cards to compare first'); return; }
+      var doc = new J({ unit: 'pt', format: 'a4' });
+      doc.setFontSize(16); doc.text('SaralHelp - Credit Card Comparison', 40, 44);
+      doc.setFontSize(10);
+      doc.text('Based on monthly spends of ' + inr(SPENDS.reduce(function (a, s) { return a + st.spends[s[0]]; }, 0)), 40, 64);
+      doc.text('Net value = estimated rewards - annual fee (incl. 18% GST, waiver applied). Verify terms with each issuer.', 40, 80);
+      var y = 110; doc.setFontSize(9);
+      doc.text('Card', 40, y); doc.text('Annual fee', 300, y); doc.text('Lounges D/I', 370, y); doc.text('Forex', 440, y); doc.text('Net / yr', 500, y);
+      y += 6; doc.line(40, y, 570, y); y += 14;
+      chosen.forEach(function (c) {
+        if (y > 780) { doc.addPage(); y = 60; }
+        doc.text(String(c.issuer + ' ' + c.name).slice(0, 42), 40, y);
+        doc.text(c.lifetime_free ? 'LTF' : isFeeWaived(c) ? 'Waived' : inr(Math.round(effectiveFee(c))), 300, y);
+        doc.text((c.lounge_domestic || 0) + ' / ' + (c.lounge_international || 0), 370, y);
+        doc.text(C.pct(c.forex_markup_pct, 2), 440, y);
+        doc.text(inr(Math.round(netValue(c))), 500, y);
+        y += 14;
+      });
+      doc.save('card-comparison.pdf');
+      C.toast('PDF downloaded');
+    }
+
+    var FAQ_QA = [
+      { q: 'How is the estimated net annual value calculated?',
+        a: 'For each card: (your monthly spend in each category x 12 x that card\'s effective reward rate for the category) summed, minus the annual fee. A fee that applies is increased by 18% GST, and it is counted as zero once your total annual spend crosses the card\'s published fee-waiver threshold. Issuer monthly reward caps, accelerated portal multipliers and exclusion categories are not modelled, so treat this as a comparison estimate, not a guarantee.' },
+      { q: 'Why is 18% GST counted on the annual fee?',
+        a: 'Credit card annual fees, joining fees and finance charges in India attract 18% GST, which appears in your card statement. Lifetime-free cards carry no fee and therefore no fee GST; when an issuer waives your fee for meeting a spend threshold, that fee and its GST are not levied for the year.' },
+      { q: 'What is a fee-waiver threshold?',
+        a: 'Most annual-fee cards waive the next year\'s fee if your spending on the card in the year crosses a threshold set by the issuer. Each card\'s threshold is shown in its detail view. Before paying an annual fee, check whether your natural spending already crosses it — which our optimizer applies automatically from your sliders.' },
+      { q: 'They advertise 5% cashback — why is the effective rate here lower?',
+        a: 'Headline rates usually apply only to specific accelerated categories, partner portals or capped spends, while common spends such as rent, wallet loads, government payments and fuel are excluded from rewards entirely. The effective rates used here are blended, capped-category-adjusted estimates of what most of your spending actually earns.' },
+      { q: 'What should I know about lounge access and forex markups?',
+        a: 'Domestic lounge visits on many cards now require minimum quarterly spends rather than simple card ownership, and visit counts differ for domestic versus international lounges — the exact criteria are in each card\'s terms. Forex markup is the extra fee on a transaction in a foreign currency: zero-forex cards waive the issuer markup, but network conversion rates and any GST on the markup still apply to overseas spends.' }
+    ];
+    function renderFaq() {
+      var host = $('#ccFaq'); if (!host) return;
+      host.innerHTML = FAQ_QA.map(function (x) {
+        return '<details class="ab-faq-item"><summary>' + esc(x.q) + '</summary><p>' + esc(x.a) + '</p></details>';
+      }).join('');
+    }
+    function injectFaqCss() {
+      if (document.getElementById('sh-cards-faq-css')) return;
+      var st = document.createElement('style'); st.id = 'sh-cards-faq-css';
+      st.textContent = '#bankingDash .ab-faq{display:grid;margin-top:8px}' +
+        '#bankingDash .ab-faq-item{border-bottom:1px solid var(--ab-border)}' +
+        '#bankingDash .ab-faq-item:first-child{border-top:1px solid var(--ab-border)}' +
+        '#bankingDash .ab-faq-item summary{cursor:pointer;padding:12px 4px;padding-right:28px;font-weight:600;color:var(--ab-text);list-style:none;position:relative;font-size:14px}' +
+        '#bankingDash .ab-faq-item summary::-webkit-details-marker{display:none}' +
+        '#bankingDash .ab-faq-item summary::after{content:"+";position:absolute;right:4px;top:50%;transform:translateY(-50%);color:var(--ab-muted);font-weight:600}' +
+        '#bankingDash .ab-faq-item[open] summary::after{content:"−"}' +
+        '#bankingDash .ab-faq-item p{margin:0 0 12px;padding:0 4px;color:var(--ab-muted);font-size:13px;line-height:1.6}';
+      document.head.appendChild(st);
+    }
+    function injectSchema() {
+      if (document.getElementById('sh-cards-jsonld')) return;
+      var graph = [
+        { '@type': 'WebApplication', name: 'Credit Card Reward Optimizer — SaralHelp', url: 'https://saralhelp.com/finance/#banking/credit-cards',
+          applicationCategory: 'FinanceApplication', operatingSystem: 'Web', isAccessibleForFree: true,
+          offers: { '@type': 'Offer', price: 0, priceCurrency: 'INR' },
+          description: 'Compare ' + cards.length + ' Indian credit cards with a spend-based net annual value optimizer (effective reward rates, 18% GST on fees, spend-threshold waivers), reward-breakdown charts, lounge and forex-markup details for ' + (function () { var n = []; cards.forEach(function (c) { if (n.indexOf(c.issuer) < 0) n.push(c.issuer); }); return n.length; })() + ' issuers.' },
+        { '@type': 'FAQPage', mainEntity: FAQ_QA.map(function (x) {
+            return { '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } };
+          }) },
+        { '@type': 'ItemList', name: 'Indian credit cards compared on SaralHelp', itemListElement: cards.map(function (c, i) {
+            var fee = c.lifetime_free ? 'Lifetime free' : (c.annual_fee_inr ? '₹' + c.annual_fee_inr + ' annual fee' : 'No annual fee');
+            return { '@type': 'ListItem', position: i + 1, item: { '@type': 'CreditCard', name: c.issuer + ' ' + c.name, issuingOrganization: { '@type': 'Organization', name: c.issuer }, description: fee + ', forex markup ' + (c.forex_markup_pct || 0) + '%.' } };
+          }) }
+      ];
+      var s = document.createElement('script');
+      s.id = 'sh-cards-jsonld'; s.type = 'application/ld+json';
+      s.textContent = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
+      document.head.appendChild(s);
     }
 
     // wiring
@@ -201,6 +332,7 @@
     el.addEventListener('change', function (e) {
       if (e.target.id === 'ccBankSel') { st.bank = e.target.value; renderGrid(); return; }
       if (e.target.id === 'ccFeeSel') { st.fee = e.target.value; renderGrid(); return; }
+      if (e.target.id === 'ccSortSel') { st.sort = e.target.value; renderGrid(); return; }
       var cmp = e.target.getAttribute && e.target.getAttribute('data-card-cmp');
       if (cmp) {
         if (e.target.checked) { if (st.compare.length >= 3) { e.target.checked = false; C.toast('You can compare up to 3 cards'); return; } if (st.compare.indexOf(cmp) < 0) st.compare.push(cmp); }
@@ -218,6 +350,7 @@
       }
       var tag = e.target.closest && e.target.closest('[data-tag]'); if (tag) { st.filter = tag.getAttribute('data-tag'); renderFills(); renderGrid(); return; }
       if (e.target.closest && e.target.closest('#ccCompareOpen')) { openCompare(); return; }
+      if (e.target.closest && e.target.closest('#ccComparePdf')) { exportComparePdf(); return; }
       if (e.target.closest && e.target.closest('#ccCompareClear')) { st.compare = []; renderGrid(); return; }
     });
     el.addEventListener('keydown', function (e) {
@@ -227,7 +360,8 @@
     });
 
     C.initCarousels(el); if (B) B.hydrate(el);
-    renderFeatured(); renderSliders(); renderRank(); renderFills(); renderSelects(); renderGrid();
+    renderFeatured(); renderSliders(); renderRank(); renderFills(); renderSelects(); renderGrid(); renderFaq(); injectFaqCss(); injectSchema();
+    C.onThemeChange(function () { var dn = document.getElementById('ccDonut'); if (drawerChart && dn && dn.isConnected && donutCard) drawDonut(donutCard); });
   }
 
   root.SHDashboards.cards = { mount: mount };
