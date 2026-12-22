@@ -465,3 +465,9 @@ Credit Cards now uses real product artwork for 49 real cards across 25 issuers (
 - Version chain v9 (offer-id dispatch mismatch) -> v10 (NPS card uncaught TypeError: ctcSplit read CTC fields absent on exit screen; replaced interactive NPS card with static note, model lives in CTC tool) -> v11 (final). Lesson repeated: QA on live before recording result; pageerror capture added to QA harness.
 - QA 61/61 (Playwright 1440/768/375/320 light+dark, overflow 0, console + pageerror clean, income-tax/form-16 regressions pass). Backups page17-sg-v9/v10/v11-bump-backup.html.
 - Next: await EXECUTE. dash-tax v11 is current - take v12.
+
+## 2026-12-22 — Project Reports #1 PMEGP DPR shipped (commit 6e9ce9e)
+- dash-dpr.js v3?v6 live (page-17 refs = dash-dpr.v6.js). pmegp-dpr sub is now a 6-tool workbench: Snapshot (verdict + MoF bar + cost donut), Presets (27 full presets, sector pills + search), DPR builder (machinery table, ceiling/Nayak/land validations), 5-yr projections (P&L + DSCR + BEP + stress chart), Schedules (Nayak 25% WC, amortization w/ 6-mo moratorium + subsidy-in-TDR, WDV 15/10/10), Eligibility (rules + negative list + persisted checklist). 8-page jsPDF DPR; localStorage draft + checklist.
+- QA: qa-dpr-v4.mjs 47/47 ALL PASS, 1440/768/375/320, light+dark, 0 console/page errors, tax.v11 regression clean.
+- Facts verified via websearch: 50L/20L ceilings, 15/25 (+10 special) subsidy, own 10/5%, 3-yr TDR (interest on net loan), EDP 10/5 days, VIII-pass >10L mfg / >5L svc, land not admissible, dep rates 15/10/10, Nayak 25% = 5% margin + 20% CC.
+- Next: next dash-dpr version = v7. Mudra/MSME subs unchanged (old 1-card generator). Next spec awaiting EXECUTE.
