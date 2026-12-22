@@ -1,5 +1,8 @@
 /* SaralHelp Schemes portal menu (page 18, /schemes/)
-   Served from R2 at https://saralhelp.com/media/site/schemes-menu.v1.css (immutable; bump the version on every change).
+   Served from R2 at https://saralhelp.com/media/site/schemes-menu.v2.css (immutable; bump the version on every change).
+   v2 (2026-12-22 "Civic Ledger" wave): sub-pills retuned to the ledger system — saffron active
+   (was light blue), 6px rect radius, hairline-strong borders. The primary capsule bar is UNCHANGED:
+   it is the site-wide tab language shared with /news/ and /finance/ (copied from section-nav tokens).
    Menu only: 5 primary tabs + 4 compact sub-pills per tab, below the existing masthead (masthead untouched).
    Visual parity with the /news/ capsule menu: the token values below are copied from section-nav.v26.css
    (--sh-seg-*) and the site type stacks (--f-serif / --f-ui, news-feed.css). Structure follows the owner-approved
@@ -21,7 +24,8 @@
   --sm-ink-2: #33414f;
   --sm-muted: #5b6b7b;
   --sm-line: #e2e7ed;
-  --sm-accent: #0b5c8a;
+  --sm-line-strong: rgba(15, 23, 42, 0.26);
+  --sm-accent: #C2410C;
   --sm-accent-ink: #ffffff;
   --sm-serif: 'Source Serif 4', Georgia, serif;
   --sm-ui: Selawik, 'Segoe UI Variable Text', 'Segoe UI', system-ui, 'Noto Sans', sans-serif;
@@ -52,8 +56,8 @@ html[data-theme="dark"] .sm {
   --sm-ink-2: #c7d3df;
   --sm-muted: #9fb0c0;
   --sm-line: rgba(255, 255, 255, 0.11);
-  --sm-accent: #7fb8e0;
-  --sm-accent-ink: #07121e;
+  --sm-accent: #C2410C;
+  --sm-accent-ink: #ffffff;
 }
 .sm *, .sm *::before, .sm *::after { box-sizing: border-box; }
 .sm-wrap { max-width: 1120px; margin-inline: auto; padding-inline: 40px; }
@@ -119,12 +123,12 @@ html[data-theme="dark"] .sm {
 .sm-subtabs { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
 .sm-subtab {
   appearance: none;
-  border: 1px solid var(--sm-line);
+  border: 1px solid var(--sm-line-strong);
   background: transparent;
   color: var(--sm-ink-2);
   font: 600 13px/1 var(--sm-ui);
   padding: 9px 14px;
-  border-radius: 999px;
+  border-radius: 6px;
   cursor: pointer;
   transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
 }
