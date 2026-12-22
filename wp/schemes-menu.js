@@ -1,6 +1,6 @@
 /* SaralHelp Schemes portal menu (page 18, /schemes/)
-   Served from R2 at https://saralhelp.com/media/site/schemes-menu.v2.js (immutable; bump the version on every change).
-   Menu only: 5 primary tabs, 4 sub-pills per tab (markup comes from the page content, schemes-menu.html).
+   Served from R2 at https://saralhelp.com/media/site/schemes-menu.v3.js (immutable; bump the version on every change).
+   Menu only: 6 primary tabs, 4 sub-pills per tab (markup comes from the page content, schemes-menu.html).
    Hash routes: #scheme-finder/quick-match, #central-schemes/housing-energy, ... Deep links, Back/Forward,
    Arrow/Home/End keys. Scheme Finder is the default active tab. Mounts strictly below the masthead; the
    masthead and site chrome are untouched. Behaviour mirrors finance-menu.v1.js. */
@@ -8,7 +8,7 @@
   'use strict';
   var root = document.querySelector('.sm');
   if (!root) return;
-  var TABS = ['central-schemes', 'state-schemes', 'by-beneficiary', 'apply-track'];
+  var TABS = ['central-schemes', 'state-schemes', 'by-beneficiary', 'apply-track', 'guides'];
   var DEFAULT = 'scheme-finder';
   var reduce = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: true };
 

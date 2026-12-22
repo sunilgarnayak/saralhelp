@@ -1,0 +1,70 @@
+name: Schemes data update proposals
+
+on:
+  schedule:
+    - cron: "0 2 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: schemes-data-update
+  cancel-in-progress: true
+
+jobs:
+  propose-updates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+
+      - name: Run update-schemes (proposes only, never publishes)
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          NVIDIA_BASE_URL: https://integrate.api.nvidia.com/v1/chat/completions
+          MODEL: meta/llama-3.3-70b-instruct
+        run: node scripts/update-schemes.mjs
+
+      - name: Count pending proposals
+        id: count
+        run: |
+          COUNT=$(node -p "JSON.parse(require('fs').readFileSync('data/schemes/updates-pending.json','utf8')).proposals.length")
+          echo "count=$COUNT" >> "$GITHUB_OUTPUT"
+
+      - name: No-op summary
+        if: steps.count.outputs.count == '0'
+        run: echo "No scheme-related items found this week — nothing to commit, no PR opened."
+
+      - name: Open data-review PR with proposals
+        if: steps.count.outputs.count != '0'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "saralhelp-bot"
+          git config user.email "actions@users.noreply.github.com"
+
+          # Close stale PRs from previous runs (avoid accumulation).
+          for PR in $(gh pr list --label data-review --state open --json number --jq '.[].number'); do
+            gh pr close "$PR" --comment "Superseded by a fresh proposals run - closing this stale data-review PR; a new one follows."
+          done
+
+          # Ensure the label exists (no-op if already present).
+          gh label create data-review --color 5319e6 --description "Auto-generated schemes data proposals, human review required" || true
+
+          BR=auto/schemes-data-review
+          git checkout -B "$BR"
+          git add data/schemes/updates-pending.json data/schemes/updates-pending.diff.txt
+          git commit -m "chore(data): schemes update proposals (auto, review required)"
+          git push --force origin "$BR"
+
+          BASE=$(gh repo view --json defaultBranchRef -q .defaultBranchRef)
+          gh pr create \
+            --base "$BASE" \
+            --head "$BR" \
+            --label data-review \
+            --title "Schemes data update proposals (auto, review required)" \
+            --body "Automated proposals from public official feeds (PIB RSS, myScheme). PROPOSALS ONLY - nothing in this PR reaches production. Review each proposal against the linked source, verify all figures, then merge if correct. After merge, a separate human-run deploy session uploads verified files to R2. See data/schemes/README-UPDATES.md and the changes preview for details."

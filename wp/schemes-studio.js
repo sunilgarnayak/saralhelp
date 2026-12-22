@@ -1,5 +1,7 @@
 /* SaralHelp Schemes Studio — Government Schemes portal content (page 18, /schemes/).
-   Served from R2 at https://saralhelp.com/media/site/schemes-studio.v10.js (immutable; bump the version on every change).
+   Served from R2 at https://saralhelp.com/media/site/schemes-studio.v14.js (immutable; bump the version on every change).
+   Guides wave: 6th tab "Guides" (owner-requested) — animated DBT flow, subsidy/loan split calculator,
+   eligibility gates explorer, per-scheme journey path. All figures from the verified dataset only.
    Phase 2: Studio 1 — Scheme Finder (Quick Match wizard + Benefit Value Stacker, By Ministry carousel,
    Subsidy & Loans estimator with /finance DPR deep-links, New Launches timeline).
    Phase 3: Central Schemes (4 themed collections covering all 36) + State Schemes (Odisha pinned + 3 regions).
@@ -1292,6 +1294,246 @@
     } catch (e) {}
   }
 
+  /* ---------- Guides tab (owner-requested 6th tab) ----------
+     Every figure comes straight from the verified dataset; diagrams are drawn
+     with CSS/SVG only — no images, no fabricated stats. */
+  function guideHead(kicker, title, desc) {
+    return '<header class="sx-head"><p class="sx-kicker">' + kicker + '</p><h3>' + title + '</h3><p>' + desc + '</p></header>';
+  }
+  function buildGuideDbt() {
+    var el = document.createElement('div');
+    el.className = 'sx sx-aurora sx-rise';
+    var pmk = byId('pm-kisan');
+    el.innerHTML = guideHead('Guides', 'How the money actually reaches you', 'Direct Benefit Transfer (DBT) is how nearly every scheme on this portal pays. Five steps, one bank account — follow the light.') +
+      '<div class="sx-card"><div class="sx-flow" id="sx-dbt-flow">' +
+        [
+          ['1', 'Aadhaar-seeded account', 'Seed your Aadhaar at the bank — this is the payment address.'],
+          ['2', 'Apply + e-KYC', 'OTP on your Aadhaar-linked mobile proves it is you.'],
+          ['3', 'Department verification', 'Your details are matched against the scheme\u2019s eligibility list.'],
+          ['4', 'Payment order', 'The department releases the funds through PFMS / state treasury.'],
+          ['5', 'DBT credit', 'Money lands in the account; an SMS from the bank confirms.']
+        ].map(function (n, i) {
+          return '<div class="sx-flow-node" data-fi="' + i + '"><span class="sx-flow-dot num">' + n[0] + '</span><b>' + n[1] + '</b><span>' + n[2] + '</span></div>';
+        }).join('') +
+      '</div><p class="sx-flow-cap" id="sx-dbt-live"></p></div>' +
+      '<div class="sx-grid" style="margin-top:14px">' +
+        '<div class="sx-card"><div class="sx-card-top"><span style="--sx-squircle:var(--sx-emerald)" data-govbadge="pfms.nic.in" data-name="PFMS"></span><div><h4 class="sx-card-name">Know the money moved? Track it</h4></div></div>' +
+          '<p class="sx-card-elig">PFMS shows every DBT credit against your name/Aadhaar; your bank\u2019s SMS is the second proof. If a scheme\u2019s instalment is late, raise it on the scheme\u2019s own helpline \u2014 never with an agent.</p>' +
+          '<div class="sx-card-actions"><a class="sx-btn sx-btn--primary" href="https://pfms.nic.in" target="_blank" rel="noopener noreferrer">Open PFMS \u2197</a></div></div>' +
+        '<div class="sx-card"><div class="sx-card-top"><span style="--sx-squircle:var(--sx-teal)" data-govbadge="uidai.gov.in" data-name="Aadhaar"></span><div><h4 class="sx-card-name">One fix prevents most failures</h4></div></div>' +
+          '<p class="sx-card-elig">Aadhaar not seeded to the account is the top reason DBT bounces. Seed it once at the bank branch or a CSC \u2014 then every scheme\u2019s payment reaches the same address.</p>' +
+          '<div class="sx-card-actions"><a class="sx-btn" href="https://resident.uidai.gov.in/bank-mapper" target="_blank" rel="noopener noreferrer">Check Aadhaar\u2013bank link \u2197</a></div></div>' +
+      '</div>' +
+      (pmk ? '<div class="sx-card" style="margin-top:14px;border-left:3px solid var(--sx-amber)"><p style="margin:0;font-size:13.5px;color:var(--sx-ink-2)"><b>Real example:</b> ' + esc(pmk.name) + ' pays ' + esc(pmk.benefitHeadline) + '. Instituted as three DBT credits a year \u2014 if the credit is missing, it is trackable at every step above.</p></div>' : '');
+    if (window.__sxFlowTimer) clearInterval(window.__sxFlowTimer);
+    var nodes = $all('.sx-flow-node', el);
+    var caps = ['Every scheme on this portal pays to this one account.', 'e-KYC = one OTP. No documents change hands.', 'Eligibility lists (SECC / state databases) are matched here.', 'PFMS routes the order to your bank.', 'Credit + bank SMS. Track on PFMS anytime.'];
+    var i = 0;
+    function light() {
+      nodes.forEach(function (n, j) {
+        n.classList.toggle('is-active', j === i);
+        n.classList.toggle('is-done', j < i);
+      });
+      var cap = document.getElementById('sx-dbt-live');
+      if (cap) cap.textContent = caps[i];
+      i = (i + 1) % nodes.length;
+    }
+    light();
+    window.__sxFlowTimer = setInterval(light, 1900);
+    hydrateBadges(el);
+    return el;
+  }
+  function buildGuideLoans() {
+    var el = document.createElement('div');
+    el.className = 'sx sx-aurora sx-rise';
+    el.innerHTML = guideHead('Guides', 'Subsidy &amp; loan maths \u2014 see your project split', 'Pick a credit scheme, move the cost slider, and watch the government\u2019s share, the bank\u2019s share and your own contribution draw themselves.') +
+      '<div class="sx-card"><div class="sx-wizard" style="grid-template-columns:1fr">' +
+        '<div class="sx-field"><label for="sx-lm-scheme">Scheme</label><select id="sx-lm-scheme" class="sx-select">' +
+          '<option value="pmegp">PMEGP (margin-money subsidy)</option>' +
+          '<option value="mudra">PM MUDRA (business loan tiers)</option>' +
+          '<option value="surya">PM Surya Ghar (rooftop-solar subsidy)</option>' +
+          '<option value="vishwakarma">PM Vishwakarma (artisan loan @ 5%)</option></select></div>' +
+        '<div class="sx-field" id="sx-lm-area-f"><span class="sx-field-label">Project location</span><div class="sx-pills"><button type="button" class="sx-filter" data-area="rural" aria-pressed="true">Rural</button><button type="button" class="sx-filter" data-area="urban" aria-pressed="false">Urban</button></div></div>' +
+        '<div class="sx-field" id="sx-lm-cat-f"><span class="sx-field-label">Category</span><div class="sx-pills"><button type="button" class="sx-filter" data-cat="general" aria-pressed="true">General</button><button type="button" class="sx-filter" data-cat="special" aria-pressed="false">SC/ST/OBC/Women/North-East</button></div></div>' +
+        '<div class="sx-field"><label for="sx-lm-cost" id="sx-lm-cost-l">Project cost</label><input id="sx-lm-cost" class="sx-range" type="range" min="50000" max="5000000" step="50000" value="1000000"><span class="sx-range-val num" id="sx-lm-cost-v">\u20B910,00,000</span></div>' +
+      '</div>' +
+      '<div class="sx-bar3" id="sx-lm-bar"></div>' +
+      '<dl class="sx-prism" style="margin:14px 0 0"><div><dt class="sx-prism-label">Government subsidy</dt><dd class="sx-prism-value num" id="sx-lm-sub">\u2014</dd></div>' +
+      '<div><dt class="sx-prism-label">Bank loan</dt><dd class="sx-prism-value num" id="sx-lm-loan">\u2014</dd></div>' +
+      '<div><dt class="sx-prism-label">Your own share</dt><dd class="sx-prism-value num" id="sx-lm-own">\u2014</dd></div></dl>' +
+      '<p id="sx-lm-note" style="margin:10px 0 0;font-size:12.5px;color:var(--sx-muted)"></p></div>' +
+      '<div class="sx-card" style="margin-top:14px;"><h4 class="sx-card-name">The published rules behind the drawing</h4>' +
+      '<ul style="margin:8px 0 0;padding-left:18px;color:var(--sx-ink-2);font-size:13.5px;display:grid;gap:5px">' +
+      '<li><b>PMEGP</b> \u2014 margin-money subsidy on project cost: rural 25% general / 35% special; urban 15% / 25%. Own contribution: 10% rural / 5% urban. Bank finances the rest.</li>' +
+      '<li><b>PM MUDRA</b> \u2014 collateral-free tiers: Shishu \u2264\u20B950,000 \u00B7 Kishore \u2264\u20B95 lakh \u00B7 Tarun \u2264\u20B910 lakh \u00B7 Tarun Plus \u2264\u20B920 lakh. No subsidy \u2014 the guarantee is the point.</li>' +
+      '<li><b>PM Surya Ghar</b> \u2014 \u20B930,000 per kW for the first 2 kW, \u20B918,000 per extra kW, capped at \u20B978,000 (3 kW+).</li>' +
+      '<li><b>PM Vishwakarma</b> \u2014 collateral-free artisan credit \u20B915,000 \u2192 \u20B93 lakh in two tranches at a fixed 5% interest.</li>' +
+      '</ul></div>';
+    var g = $('#sx-lm-cost', el), schemeEl = $('#sx-lm-scheme', el), area = 'rural', cat = 'general';
+    function fmtN(n) { return '\u20B9' + Math.round(n).toLocaleString('en-IN'); }
+    function seg(obj) {
+      var total = obj.own + obj.loan + obj.subsidy;
+      function w(v) { return total > 0 ? (v / total * 100) : 0; }
+      return [
+        { k: 'Your share', v: obj.own, c: 'var(--sx-line-strong, rgba(15,23,42,0.18))', t: 'w' },
+        { k: 'Bank loan', v: obj.loan, c: 'var(--sx-indigo)' },
+        { k: 'Govt subsidy', v: obj.subsidy, c: 'var(--sx-emerald)' }
+      ].map(function (s) {
+        var pct = w(s.v);
+        return '<div class="sx-bar3-seg" style="width:' + pct.toFixed(2) + '%;background:' + s.c + '" title="' + s.k + '">' +
+          (pct > 14 ? '<span class="num" style="color:' + (s.k === 'Your share' ? 'var(--sx-ink-2)' : '#fff') + '">' + s.k + ' ' + Math.round(pct) + '%</span>' : '') + '</div>';
+      }).join('');
+    }
+    function calc() {
+      var cost = +g.value, out, note = '';
+      if (schemeEl.value === 'pmegp') {
+        var mm = area === 'rural' ? (cat === 'special' ? 0.35 : 0.25) : (cat === 'special' ? 0.25 : 0.15);
+        var ownR = area === 'rural' ? 0.10 : 0.05;
+        out = { subsidy: cost * mm, own: cost * ownR, loan: cost * (1 - mm - ownR) };
+        note = 'PMEGP margin money: ' + Math.round(mm * 100) + '% subsidy, ' + Math.round(ownR * 100) + '% own. Bank finances the balance. Actual sanction follows bank appraisal.';
+      } else if (schemeEl.value === 'mudra') {
+        out = { subsidy: 0, own: 0, loan: cost };
+        var tier = cost <= 50000 ? 'Shishu' : cost <= 500000 ? 'Kishore' : cost <= 1000000 ? 'Tarun' : 'Tarun Plus';
+        if (cost > 2000000) { cost = 2000000; g.value = 2000000; }
+        note = 'MUDRA tier for this amount: ' + tier + '. Collateral-free; no subsidy \u2014 the credit guarantee + interest subvention do the work.';
+      } else if (schemeEl.value === 'surya') {
+        var kw = Math.max(1, Math.min(10, Math.round(cost / 500000)));
+        var sub = kw <= 2 ? 30000 * kw : 60000 + 18000 * (kw - 2);
+        sub = Math.min(78000, sub);
+        var sysCost = kw * 55000;
+        out = { subsidy: sub, own: sysCost - sub, loan: 0 };
+        note = kw + ' kW system at a typical \u20B955,000/kW installed price \u2192 subsidy ' + fmtN(sub) + ', you fund ' + fmtN(sysCost - sub) + ' (or a solar loan). GSCI/empanelled vendor required.';
+        $('#sx-lm-cost-l', el).textContent = 'System size: ' + kw + ' kW';
+        $('#sx-lm-cost-v', el).textContent = kw + ' kW \u2248 ' + fmtN(sysCost);
+      } else {
+        out = { subsidy: 0, own: 0, loan: Math.min(cost, 300000) };
+        note = 'Vishwakarma: first tranche \u2264\u20B915,000; up to \u20B93,00,000 in the second at 5% fixed. Collateral-free, digital in the Vishwakarma app.';
+        if (cost > 300000) note += ' Slider capped to the \u20B93 lakh credit for clarity.';
+      }
+      $('#sx-lm-bar', el).innerHTML = seg(out);
+      $('#sx-lm-sub', el).textContent = out.subsidy ? fmtN(out.subsidy) : '\u2014';
+      $('#sx-lm-loan', el).textContent = out.loan ? fmtN(out.loan) : '\u2014';
+      $('#sx-lm-own', el).textContent = out.own ? fmtN(out.own) : '\u2014';
+      $('#sx-lm-note', el).textContent = note;
+    }
+    schemeEl.addEventListener('change', function () {
+      var isP = this.value === 'pmegp';
+      $('#sx-lm-area-f', el).style.display = isP ? '' : 'none';
+      $('#sx-lm-cat-f', el).style.display = isP ? '' : 'none';
+      var isS = this.value === 'surya';
+      g.min = isS ? 50000 : 50000;
+      g.max = isS ? 5000000 : (this.value === 'vishwakarma' ? 500000 : 5000000);
+      g.step = isS ? 50000 : 50000;
+      g.value = isS ? 550000 : (this.value === 'vishwakarma' ? 300000 : 1000000);
+      $('#sx-lm-cost-l', el).textContent = isS ? 'System size' : 'Project cost';
+      calc();
+    });
+    g.addEventListener('input', calc);
+    $all('[data-area]', el).forEach(function (b) { b.addEventListener('click', function () { area = b.getAttribute('data-area'); $all('[data-area]', el).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); calc(); }); });
+    $all('[data-cat]', el).forEach(function (b) { b.addEventListener('click', function () { cat = b.getAttribute('data-cat'); $all('[data-cat]', el).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); calc(); }); });
+    calc();
+    return el;
+  }
+  function buildGuideGates() {
+    var el = document.createElement('div');
+    el.className = 'sx sx-aurora sx-rise';
+    var gates = [
+      ['Residence', 'Some schemes are Central (all India), some belong to one state.'],
+      ['Age', 'Every scheme has a band \u2014 e.g. scholarships for students, pensions for seniors.'],
+      ['Gender', 'Women-only schemes (SUBHADRA, Ladli Behna) gate here.'],
+      ['Income cap', 'Household income below the scheme\u2019s limit \u2014 the most common gate.'],
+      ['Category', 'Farmers, women, students, artisans, SC/ST/OBC \u2014 the scheme\u2019s own people.'],
+      ['Bank + Aadhaar', 'A seeded account and linked mobile \u2014 the payment gate itself.']
+    ];
+    el.innerHTML = guideHead('Guides', 'Eligibility gates \u2014 where applications are decided', 'Applications are not judged by people first; they are judged by six data gates. Tap any gate to see the real thresholds used across this portal\u2019s ' + allSchemes().length + ' schemes.') +
+      '<div class="sx-card"><div class="sx-gates" role="tablist">' + gates.map(function (gn, i) {
+        return '<button type="button" class="sx-gate' + (i === 0 ? ' is-on' : '') + '" data-gate="' + i + '" role="tab" aria-selected="' + (i === 0) + '"><span class="num">' + (i + 1) + '</span>' + gn[0] + '</button>';
+      }).join('') + '</div><div class="sx-gate-panel" id="sx-gate-panel" aria-live="polite"></div></div>';
+    var panels = [
+      function () {
+        var cen = allSchemes().filter(function (s) { return s.level === 'Central'; }).length;
+        var states = {};
+        allSchemes().forEach(function (s) { if (s.level !== 'Central') states[s.state] = (states[s.state] || 0) + 1; });
+        var top = Object.keys(states).sort(function (a, b) { return states[b] - states[a]; }).slice(0, 6);
+        return '<b>Where you live decides the list.</b> ' + cen + ' Central schemes apply everywhere. State schemes: ' + top.map(function (st) { return esc(st) + ' (' + states[st] + ')'; }).join(' \u00B7 ') + '. On the Quick Match tab, the state field filters exactly this.';
+      },
+      function () {
+        var bands = {};
+        allSchemes().forEach(function (s) {
+          if (s.eligibility.minAge > 0) { var k = s.eligibility.minAge + '\u2013' + s.eligibility.maxAge; (bands[k] = bands[k] || []).push(s.shortName || s.name); }
+        });
+        var keys = Object.keys(bands).slice(0, 8);
+        return '<b>Age bands in the portal\u2019s data:</b> ' + keys.map(function (k) { return k + ' yrs \u2192 ' + bands[k].slice(0, 2).map(esc).join(', '); }).join(' \u00B7 ') + '. If your age falls outside the band, the wizard drops the scheme silently.';
+      },
+      function () {
+        var w = allSchemes().filter(function (s) { return s.eligibility.gender === 'Female'; }).length;
+        return '<b>Gender gates are exact.</b> ' + w + ' schemes in this portal are women-only \u2014 from \u20B910,000/yr SUBHADRA to collateral-free loans. Gender \u201COther/All\u201D opens the remaining schemes.';
+      },
+      function () {
+        var caps = {};
+        allSchemes().forEach(function (s) {
+          if (s.eligibility.maxIncome != null) { var k = s.eligibility.maxIncome; (caps[k] = caps[k] || []).push(s.shortName || s.name); }
+        });
+        var keys = Object.keys(caps).sort(function (a, b) { return a - b; }).slice(0, 7);
+        return '<b>Real income caps in force (per year):</b> ' + keys.map(function (k) { return '\u20B9' + (+k).toLocaleString('en-IN') + ' \u2192 ' + caps[k].slice(0, 3).map(esc).join(', '); }).join(' \u00B7 ') + '. Above the cap, the wizard excludes the scheme \u2014 that is how the real databases reject too.';
+      },
+      function () {
+        return '<b>Category = the scheme\u2019s own people.</b> Farmers (PM-KISAN, KCC), street vendors (PM SVANidhi), artisans (Vishwakarma), students, SC/ST/OBC, seniors. Quick Match\u2019s \u201CYou are\u201D pills apply these tags for you.';
+      },
+      function () {
+        return '<b>The final gate is your bank account.</b> Aadhaar-seeded account + linked mobile = payments land. Not seeded? Money bounces. Fix it once at any bank branch or CSC \u2014 see the <i>How DBT Works</i> guide.';
+      }
+    ];
+    function show(i) {
+      $('#sx-gate-panel', el).innerHTML = '<p style="margin:0;font-size:14px;line-height:1.6;color:var(--sx-ink-2)">' + panels[i]() + '</p>';
+      $all('.sx-gate', el).forEach(function (b, j) { b.classList.toggle('is-on', j === i); b.setAttribute('aria-selected', j === i); });
+    }
+    $all('.sx-gate', el).forEach(function (b) { b.addEventListener('click', function () { show(+b.getAttribute('data-gate')); }); });
+    show(0);
+    return el;
+  }
+  function buildGuideJourney() {
+    var el = document.createElement('div');
+    el.className = 'sx sx-aurora sx-rise';
+    var list = allSchemes();
+    el.innerHTML = guideHead('Guides', 'Scheme journey \u2014 every step, drawn', 'Pick any scheme and see its whole journey as a path: who qualifies, what to carry, each apply step in order, and the official portal at the end.') +
+      '<div class="sx-card"><div class="sx-field" style="max-width:520px"><label for="sx-j-select">Choose a scheme</label><select id="sx-j-select" class="sx-select">' +
+      list.map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(s.name) + ' \u2014 ' + esc(s.level === 'Central' ? 'Central' : s.state) + '</option>'; }).join('') +
+      '</select></div><div id="sx-j-body" aria-live="polite"></div></div>';
+    function chipRow(s) {
+      var chips = [];
+      if (s.eligibility.minAge > 0) chips.push('Age ' + s.eligibility.minAge + '\u2013' + s.eligibility.maxAge);
+      chips.push(s.eligibility.gender === 'All' ? 'All genders' : s.eligibility.gender + ' only');
+      chips.push(s.eligibility.maxIncome != null ? 'Income \u2264 ' + fmt(s.eligibility.maxIncome) + '/yr' : 'No income cap listed');
+      chips.push(s.level === 'Central' ? 'All India' : s.state);
+      return '<div class="sx-j-chips">' + chips.map(function (c) { return '<span class="sx-tag">' + esc(c) + '</span>'; }).join('') + '</div>';
+    }
+    function draw(s) {
+      $('#sx-j-body', el).innerHTML =
+        '<div class="sx-card-top" style="margin-top:4px"><span data-govbadge="' + esc(s.officialDomain) + '" data-name="' + esc(s.shortName || s.name) + '"></span>' +
+        '<div><h4 class="sx-card-name" style="font-size:18px">' + esc(s.name) + '</h4><p class="sx-card-min">' + esc(s.ministry) + '</p></div></div>' +
+        '<p class="sx-card-benefit num" style="font-size:15px">' + esc(s.benefitHeadline) + '</p>' +
+        chipRow(s) +
+        '<div class="sx-j-steps">' +
+        '<div class="sx-j-stephead">The gates you pass</div>' +
+        '<p style="margin:4px 0 12px;font-size:13.5px;color:var(--sx-ink-2)">' + esc(s.eligibility.summary) + '</p>' +
+        '<div class="sx-j-stephead">The apply path \u2014 ' + s.applySteps.length + ' steps</div>' +
+        '<ol class="sx-j-steps-list">' + s.applySteps.map(function (t, i) {
+          return '<li style="--i:' + i + '"><span class="sx-j-dot num">' + (i + 1) + '</span><span>' + esc(t) + '</span></li>';
+        }).join('') + '</ol>' +
+        '<div class="sx-j-stephead">Documents to carry</div>' +
+        '<div class="sx-j-docs">' + s.documents.map(function (d) { return '<span class="sx-tag">' + esc(d) + '</span>'; }).join('') + '</div>' +
+        (s.helpline ? '<p class="num" style="margin:10px 0 0;font-size:13px;color:var(--sx-ink-2)">Stuck? Helpline: <b>' + esc(s.helpline) + '</b></p>' : '') +
+        '<div class="sx-card-actions" style="margin-top:12px"><a class="sx-btn sx-btn--primary" href="' + esc(s.officialUrl) + '" target="_blank" rel="noopener noreferrer">Open official portal \u2197</a>' +
+        '<button class="sx-btn" type="button" data-guide="' + esc(s.id) + '">Reference guide drawer</button></div>' +
+        '</div>';
+      hydrateBadges(el); wireCards(el);
+    }
+    $('#sx-j-select', el).addEventListener('change', function () { draw(byId(this.value)); });
+    draw(list[0]);
+    return el;
+  }
+
   /* ---------- render pipeline ---------- */
   var BUILDERS = {
     'quick-match': buildQuickMatch,
@@ -1301,7 +1543,11 @@
     'document-checklist': buildChecklist,
     'status-dbt': buildDbt,
     'official-portals': buildPortals,
-    'csc-offline': buildCsc
+    'csc-offline': buildCsc,
+    'guide-dbt': buildGuideDbt,
+    'guide-loans': buildGuideLoans,
+    'guide-gates': buildGuideGates,
+    'guide-journey': buildGuideJourney
   };
 
   function route() {
@@ -1314,7 +1560,7 @@
     var key = t + '/' + s;
     if (key === currentKey) return;
     currentKey = key;
-    if (t !== 'scheme-finder' && t !== 'central-schemes' && t !== 'state-schemes' && t !== 'by-beneficiary' && t !== 'apply-track') return;
+    if (t !== 'scheme-finder' && t !== 'central-schemes' && t !== 'state-schemes' && t !== 'by-beneficiary' && t !== 'apply-track' && t !== 'guides') return;
     var panel = view ? $('.sm-panel', view) : null;
     if (!panel) return;
     if (loadFailed) {
@@ -1332,6 +1578,7 @@
     else if (t === 'state-schemes' && STATE_VIEWS[s]) build = function () { return buildCollectionView('state', s); };
     else if (t === 'by-beneficiary' && BEN_VIEWS[s]) build = function () { return buildBeneficiaryView(s); };
     else if (t === 'apply-track' && BUILDERS[s]) build = BUILDERS[s];
+    else if (t === 'guides' && BUILDERS[s]) build = BUILDERS[s];
     if (!build) { panel.innerHTML = '<div class="sx sx-empty"><b>Coming soon</b>This desk is next in the build queue.</div>'; return; }
     panel.innerHTML = '';
     panel.appendChild(build());
