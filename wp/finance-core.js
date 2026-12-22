@@ -174,6 +174,9 @@
     overlay.modal.classList.remove('is-open');
     doc.documentElement.style.overflow = '';
     activeKind = null;
+    // clear content: a hidden-but-populated drawer leaves focusable off-screen DOM behind
+    overlay.drawer.innerHTML = '';
+    var mp = overlay.modal.querySelector('.ab-modal-panel'); if (mp) mp.innerHTML = '';
     if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
   }
   function openDrawer(scope, html) { return openOverlay('drawer', scope, html); }

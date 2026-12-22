@@ -1,5 +1,20 @@
 /* Mutual Funds studio — live AMFI NAV dataset (daily sync -> R2), search, compare, calculators, categories, AMCs.
    Source: wp/dash-mf.js. R2: media/site/dash-mf.vN.js.
+   v12: amc-directory sub rebuilt as an AMC intelligence directory — industry strip from AMFI's
+   November 2026 monthly report (AAUM Rs 88.83 L Cr, 2,028 schemes), Top-10 AAUM Chart.js bar
+   (AMFI Q2 FY 2026-27 quarterly disclosure, dated) with click-through dossiers, explorer grid
+   with CAMS/KFintech RTA badges (public Jul 2026 mapping; unconfirmed shown as such), scheme-
+   count mix bars computed from the live AMFI list, dossier drawer with Direct scheme list,
+   + Compare / sip-xirr handoffs and jsPDF export. Leadership/HQ/portraits/TER/AUM-weighted
+   mixes are not published in AMFI data and are deliberately omitted.
+   v10: top-categories sub rebuilt as a SEBI Category Explorer — 8 verified-mandate category
+   pills + 59 curated flagship Direct-Growth schemes, category intelligence strip (SEBI
+   mandate / horizon / FY 2026-27 tax), spotlight cards with inline SVG sparklines, Chart.js
+   horizontal category benchmark (3Y/5Y CAGR, Sharpe @ RBI repo 6.00%, MaxDD), screener with
+   filter chips + sorts + pagination, and a Fund Tearsheet drawer (NAV chart 1Y/3Y/5Y/MAX,
+   indicative Riskometer gauge, 3Y rolling min/median/max, handoffs to Fund Compare and
+   sip-xirr?rate= deep link). TER/exit-load/AUM/official Riskometer are not published in
+   AMFI data and are deliberately not shown.
    v5: fund-compare sub rebuilt as a live quant terminal — 4-slot dock with AMFI autocomplete,
    curated preset trios, 5-mode Chart.js terminal (₹1L lumpsum base-100, ₹10k/mo SIP backtest
    with bisection XIRR, underwater drawdown, 3Y rolling returns, risk–return scatter),
@@ -956,51 +971,540 @@
       if (q) { var v = +q[1]; if (v >= 6 && v <= 24) st.sxRate = v; }
     }
 
-    // ---------- Top Categories ----------
-    function renderCategories() {
-      var b = $('#mfBody');
-      var cats = []; data.rows.forEach(function (r) { if (cats.indexOf(r.cat) < 0) cats.push(r.cat); });
+    /* ---------- Top Categories v10 — SEBI Category Explorer ----------
+       Curated set: the spec's 40+ flagship Direct-Growth codes plus every fund already
+       bundled in mf-history.v1.json — 60 schemes across 8 SEBI categories, 43 of them
+       with real NAV history (CAGR / volatility / drawdown / rolling); the rest show
+       latest published NAV only. SEBI category mandates are regulatory definitions.
+       Not published in AMFI NAV data and therefore NOT shown anywhere here: TER,
+       exit load, AUM, minimum SIP and the official Riskometer (set by each AMC).
+       FY 2026-27 tax: equity STCG 20% <=12m, LTCG 12.5% >Rs1.25L (+4% cess); ELSS
+       lock-in 3y + Sec 80C (old regime); debt/liquid at slab. Riskometer = volatility
+       -derived, indicative. */
+    var TC_CATS = {
+      'Flexi Cap': { m: 'Minimum 65% equity, invested flexibly across market caps — no size constraint.', h: '5y+', tx: 'equity' },
+      'Large Cap': { m: 'Minimum 80% in companies ranked 1-100 by market cap (SEBI large-cap list).', h: '5y+', tx: 'equity' },
+      'Mid Cap': { m: 'Minimum 65% in companies ranked 101-250 by market cap.', h: '5y+', tx: 'equity' },
+      'Small Cap': { m: 'Minimum 65% in companies ranked 251 and below by market cap.', h: '7y+', tx: 'equity' },
+      'ELSS (80C)': { m: 'Minimum 80% equity with a mandatory 3-year lock-in; eligible for Sec 80C (old regime).', h: '3y lock-in', tx: 'elss' },
+      'Index / ETF': { m: 'Replicates the chosen index (e.g. Nifty 50 / Sensex) — index securities only, no manager bets.', h: '5y+', tx: 'equity' },
+      'Hybrid / BAF': { m: 'Dynamic equity-debt allocation; hybrid tax follows the prevailing net-equity of the scheme.', h: '3y+', tx: 'hybrid' },
+      'Liquid / Debt': { m: 'Liquid: securities maturing within 91 days. Corporate-bond: 80%+ in highest-rated debt. Gilt: government securities. No equity risk.', h: 'days-3y', tx: 'debt' },
+    };
+    var TC_TAX = {
+      equity: 'Equity: STCG 20% within 12 months; LTCG 12.5% above ₹1.25L/FY (+4% cess)',
+      elss: 'Equity tax as above + Sec 80C (old regime, ₹1.5L cap); 3-year lock-in',
+      debt: 'Gains added to income, taxed at your slab (+4% cess)',
+      hybrid: 'Taxed as equity or debt per the scheme\'s prevailing net-equity allocation',
+    };
+    var TC_CODES = {
+      'Flexi Cap': ['122639', '118955', '120843', '120492', '118531', '120166'],
+      'Large Cap': ['118632', '120586', '119018', '119598', '118825', '119528', '118269'],
+      'Mid Cap': ['118989', '127042', '119775', '118668', '118551', '120841', '120403'],
+      'Small Cap': ['118778', '120828', '125497', '125354', '145206', '130503', '119556'],
+      'ELSS (80C)': ['120847', '147481', '135781', '119060', '119242', '118285', '119773'],
+      'Index / ETF': ['120716', '119063', '149039', '147622', '147625', '149373', '147794', '152972', '153401'],
+      'Hybrid / BAF': ['118968', '120594', '118535', '119609', '119771', '120377', '149134'],
+      'Liquid / Debt': ['143269', '120837', '119091', '120692', '119718', '119092', '120211', '119016', '119116'],
+    };
+    var TC_FAQ = [
+      { q: 'What are SEBI mutual fund categories and their mandates?', a: 'SEBI (June 2018 categorisation) defines caps by market-cap rank: Large Cap funds hold at least 80% of assets in companies ranked 1-100, Mid Cap at least 65% in ranks 101-250, Small Cap at least 65% in ranks 251+. Flexi Caps must hold 65%+ equity but can move freely across sizes. Index funds only replicate their index, ELSS combines equity with a 3-year lock-in, and liquid funds hold only securities maturing within 91 days. The mandate, not the AMC, decides volatility — a small-cap fund is a small-cap fund whichever house runs it.' },
+      { q: 'Why do these schemes all show Direct-Growth plans?', a: 'Direct plans are bought straight from the fund house and carry a lower expense ratio because no distributor trail is deducted; over decades that compounding difference is large (this page has an entire tool for it in Studio 1 and 2). Growth option reinvests gains instead of paying them out, which allows NAV-based CAGR measurement. Comparing Direct-Growth NAVs across funds is the cleanest like-for-like basis.' },
+      { q: 'How do I pick between a Flexi Cap, Index and Large Cap fund?', a: 'Index funds simply track the market with the lowest cost and no manager risk; active Large and Flexi Caps try to beat it and carry tracking error in the other direction. A practical pattern many investors use is an index core plus one or two active funds — but every combination should be checked against your own horizon and allocation, not against short-term CAGR tables. This explorer is data, not a recommendation.' },
+      { q: 'What is the ELSS lock-in and the Section 80C benefit?', a: 'Every ELSS unit is locked for 3 years from purchase — SIP instalments each have their own 3-year clock. Under the old tax regime, investments up to Rs 1.5 lakh a year across all 80C instruments (including ELSS) are deductible from taxable income; under the new regime there is no 80C deduction, so invest for returns, not the deduction alone. Gains on redemption follow equity taxation: 12.5% LTCG above Rs 1.25 lakh a year.' },
+      { q: 'Why does this page not show TER, AUM or the official Riskometer badge?', a: 'AMFI publishes NAV, plan, option, AMC and category — not TER, exit load, AUM or risk grades. TER and AUM change frequently and are published by each AMC and the AMCs\' factsheets, so quoting them here would risk staleness. The Riskometer gauge shown on this page is an independent volatility-derived estimate from realised NAVs and is clearly labelled indicative; always confirm TER, load and the official Riskometer in the scheme\'s current factsheet before investing.' },
+    ];
+    var TC_CHIPS = [['c5', '5Y CAGR above 18%'], ['lovol', 'Volatility under 12%'], ['shallow', 'Drawdown never below −20%']];
+    var TC_SORTS = [['c3', '3Y CAGR'], ['c5', '5Y CAGR'], ['c1', '1Y CAGR'], ['lovol', 'Lowest volatility'], ['shallow', 'Shallowest drawdown']];
+    var tcQ1 = {}; /* explorer metric cache (independent of st.tf used by Fund Compare) */
+    function tcQuant(code) {
+      if (tcQ1[code]) return tcQ1[code];
+      var s = ser(code);
+      if (!s) return null;
+      var w5 = sliceSer(s, '5Y'), v = volStats(w5), dd = maxDD(w5), c1 = cagrOf(sliceSer(s, '1Y')), c3 = cagrOf(sliceSer(s, '3Y')), c5 = cagrOf(w5);
+      var out = {
+        c1: c1, c3: c3, c5: c5, sigma: v ? v.sigma * 100 : NaN, dd: dd.max,
+        tier: v ? riskTier(v.sigma * 100) : -1, roll: rolling3y(s),
+        spark: sliceSer(s, '1Y').filter(function (_, i) { return i % 18 === 0 || i === sliceSer(s, '1Y').length - 1; }),
+      };
+      tcQ1[code] = out;
+      return out;
+    }
+    function tcFunds(cat) {
+      var keys = cat === 'all' ? Object.keys(TC_CODES) : [cat];
+      var seen = {}, out = [];
+      keys.forEach(function (k) {
+        TC_CODES[k].forEach(function (c) {
+          if (seen[c]) return;
+          seen[c] = 1;
+          var row = rowOf(c);
+          if (row) out.push({ code: c, cat: k, row: row, q: tcQuant(c) });
+        });
+      });
+      return out;
+    }
+    function tcSpark(points, color) {
+      if (!points || points.length < 8) return '';
+      var lo = Infinity, hi = -Infinity;
+      points.forEach(function (p) { lo = Math.min(lo, p[1]); hi = Math.max(hi, p[1]); });
+      var rng = hi > lo ? hi - lo : 1;
+      var W = 132, H = 30, dx = W / (points.length - 1);
+      var d = points.map(function (p, i) { return (i * dx).toFixed(1) + ',' + ((H - 2) - (p[1] - lo) / rng * (H - 6)).toFixed(1); }).join(' ');
+      return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" style="display:block;margin-top:6px" aria-hidden="true"><polyline points="' + d + '" fill="none" stroke="' + color + '" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/></svg>';
+    }
+    function tcBadge(tier) {
+      var labels = ['Low', 'Low-Mod', 'Moderate', 'Mod-High', 'High', 'V-High'];
+      var cols = ['#0d9488', '#65a30d', '#d97706', '#ea580c', '#dc2626', '#991b1b'];
+      return tier >= 0 ? '<span class="ab-badge" style="color:' + cols[tier] + ';border:1px solid currentColor;white-space:nowrap">' + labels[tier] + '</span>' : '';
+    }
+    function tcAvg(cat) {
+      var f = tcFunds(cat).filter(function (x) { return x.q && isFinite(x.q.c3); });
+      if (!f.length) return null;
+      function avg(k) { return f.reduce(function (a, x) { return a + x.q[k]; }, 0) / f.length; }
+      return { n: f.length, c3: avg('c3'), c5: avg('c5') };
+    }
+    function tcList() {
+      var list = tcFunds(st.cat);
       var q = st.catQ.trim().toLowerCase();
-      var list = data.rows.filter(function (r) { return (st.cat === 'all' || r.cat === st.cat) && (!q || (r.name + ' ' + r.amc).toLowerCase().indexOf(q) > -1); });
-      var per = 10, pages = Math.max(1, Math.ceil(list.length / per)); st.page = Math.min(st.page, pages);
-      var slice = list.slice((st.page - 1) * per, st.page * per);
-      b.innerHTML = '<div class="ab-card"><div class="ab-row"><div class="ab-pills">' + [['all', 'All (' + data.rows.length + ')']].concat(cats.map(function (c) { return [c, c]; })).map(function (x) { return '<button class="ab-pill" type="button" data-mfcat="' + esc(x[0]) + '" aria-pressed="' + (st.cat === x[0]) + '">' + esc(x[1]) + '</button>'; }).join('') + '</div></div><div class="ab-row" style="margin-top:10px"><input class="ab-input" id="mfCatSearch" type="search" placeholder="Search inside category or AMC…" value="' + esc(st.catQ) + '" aria-label="Search schemes in category" style="max-width:360px"><span class="ab-badge ab-badge-neutral">' + list.length + ' schemes</span></div>' +
-        '<div class="ab-table-wrap" style="margin-top:12px"><table class="ab-table"><thead><tr><th>Scheme</th><th>AMC</th><th>Category</th><th>Plan / Option</th><th class="ab-right">Latest NAV</th><th>Date</th></tr></thead><tbody>' + slice.map(function (r) { return '<tr><td class="ab-wrap" style="white-space:normal;min-width:220px">' + esc(r.name) + '</td><td>' + esc(r.amc) + '</td><td>' + esc(r.cat) + '</td><td>' + esc(r.plan + ' · ' + r.option) + '</td><td class="ab-right"><strong>' + money(r.nav, 4) + '</strong></td><td>' + esc(r.date) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
-        '<div class="ab-pager" id="mfCatPager"></div><p class="ab-disclaimer">Schemes are grouped by SEBI-style category inferred from the AMFI scheme name; alphabetical, not ranked as recommendations. Latest NAV only — past returns need NAV history.</p></div>';
-      var pager = $('#mfCatPager');
+      if (q) list = list.filter(function (x) { return (x.row.name + ' ' + x.row.amc).toLowerCase().indexOf(q) > -1; });
+      if (st.tcChips.indexOf('c5') >= 0) list = list.filter(function (x) { return x.q && isFinite(x.q.c5) && x.q.c5 > 0.18; });
+      if (st.tcChips.indexOf('lovol') >= 0) list = list.filter(function (x) { return x.q && isFinite(x.q.sigma) && x.q.sigma < 12; });
+      if (st.tcChips.indexOf('shallow') >= 0) list = list.filter(function (x) { return x.q && isFinite(x.q.dd) && x.q.dd > -20; });
+      return list;
+    }
+    function tcSortList(list) {
+      var k = st.tcSort;
+      function metric(x) {
+        var q = x.q;
+        if (!q) return NaN;
+        if (k === 'c3') return -q.c3; if (k === 'c5') return -q.c5; if (k === 'c1') return -q.c1;
+        if (k === 'lovol') return q.sigma || NaN; if (k === 'shallow') return -(q.dd || NaN);
+        return NaN;
+      }
+      return list.slice().sort(function (a, b) { var ma = metric(a), mb = metric(b); if (isNaN(ma) && isNaN(mb)) return 0; if (isNaN(ma)) return 1; if (isNaN(mb)) return -1; return ma - mb; });
+    }
+    function tcIntelligence(avg) {
+      var c = TC_CATS[st.cat] || null;
+      return '<div class="ab-card" style="margin-top:14px"><div class="ab-grid-2" style="align-items:start">' +
+        '<div><h3 class="ab-card-title" style="margin:0">' + (st.cat === 'all' ? 'All 8 SEBI categories' : esc(st.cat)) + ' — mandate</h3>' +
+        '<p class="ab-small" style="margin:8px 0 0">' + (c ? esc(c.m) : 'Eight SEBI-defined equity, hybrid and debt categories, each with a curated set of flagship Direct-Growth schemes. Pick a category to see its mandate, typical horizon, tax rule and quant snapshot.') + '</p>' +
+        '<div class="ab-row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><span class="ab-badge ab-badge-neutral">Typical horizon: ' + (c ? c.h : 'varies by category') + '</span>' +
+        '<span class="ab-badge ab-badge-teal">' + (c ? esc(TC_TAX[c.tx]) : 'Equity: 20% STCG ≤12m · LTCG 12.5% >₹1.25L · debt at slab') + '</span></div></div>' +
+        '<div id="tcAvg">' + (avg ? '<div class="ab-result-rows"><div><span>Funds with NAV history</span><span style="font-variant-numeric:tabular-nums">' + avg.n + '</span></div><div><span>Category avg 3Y CAGR</span><span style="font-variant-numeric:tabular-nums">' + pct(avg.c3 * 100) + '</span></div><div><span>Category avg 5Y CAGR</span><span style="font-variant-numeric:tabular-nums">' + pct(avg.c5 * 100) + '</span></div></div>' : '<p class="ab-small ab-muted">Average returns appear once NAV history loads.</p>') + '</div></div></div>';
+    }
+    function tcSpot(list) {
+      var cards = list.slice(0, 9).map(function (x) {
+        var q = x.q, amc = x.row.amc.split(/ Fund| Limited| Ltd/)[0];
+        return '<div class="ab-card" style="margin:0;flex:0 0 300px;scroll-snap-align:start">' +
+          '<div style="display:flex;gap:10px;align-items:center">' + logoHtml(x.row.amc, mfcColor(0)) +
+          '<div style="min-width:0"><strong style="display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(x.row.name.replace(/ - Direct Plan - Growth$|- Direct Growth$/i, '')) + '</strong><span class="ab-small ab-muted">Direct Growth</span></div>' +
+          tcBadge(q ? q.tier : -1) + '</div>' +
+          '<div class="ab-between" style="margin-top:10px"><div><span class="ab-small ab-muted" style="display:block">Live NAV (' + esc(x.row.date) + ')</span><strong style="font-variant-numeric:tabular-nums;font-size:16px">' + money(x.row.nav, 4) + '</strong></div>' +
+          '<div style="text-align:right"><span class="ab-small ab-muted" style="display:block">3Y CAGR</span><strong style="font-variant-numeric:tabular-nums;font-size:16px;color:var(--ab-pos,#0d9488)">' + (q ? pct(q.c3 * 100) : '—') + '</strong></div></div>' +
+          (q ? '<div style="font-variant-numeric:tabular-nums" class="ab-between ab-small"><span>1Y ' + pct(q.c1 * 100) + '</span><span>5Y ' + pct(q.c5 * 100) + '</span><span>σ ' + q.sigma.toFixed(1) + '%</span></div>' + tcSpark(q.spark, '#0f766e') : '<p class="ab-small ab-muted" style="margin-top:8px">Full history not bundled yet — latest NAV only.</p>') +
+          '<div class="ab-row" style="gap:8px;margin-top:10px"><button class="ab-btn ab-btn-sm" type="button" data-tcsheet="' + esc(x.code) + '">Analyze</button><button class="ab-btn ab-btn-sm" type="button" data-tccfg="' + esc(x.code) + '">+ Compare</button></div></div>';
+      }).join('');
+      return '<div class="ab-card" style="margin-top:14px"><div class="ab-between" style="flex-wrap:wrap;gap:8px"><h3 class="ab-card-title" style="margin:0">Scheme spotlight</h3><span class="ab-small ab-muted">scroll →</span></div>' +
+        '<div style="display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 0 8px">' + cards + '</div></div>';
+    }
+    function tcBarDraw(cat) {
+      var host = document.getElementById('tcBarHost'); if (!host) return;
+      var list = tcFunds(cat).filter(function (x) { return x.q; });
+      var labels = [], ds;
+      if (st.tcM === 'sharpe') {
+        ds = [{ label: 'Sharpe (rf 6.00%)', data: list.map(function (x) { return x.q.sigma ? ((x.q.c5) * 100 - 6) / x.q.sigma : NaN; }).map(function (v) { return isFinite(v) ? +v.toFixed(2) : NaN; }), backgroundColor: 'rgba(79,70,229,.75)', borderRadius: 6 }];
+      } else if (st.tcM === 'dd') {
+        ds = [{ label: 'Max drawdown (5Y window)', data: list.map(function (x) { return +x.q.dd.toFixed(1); }), backgroundColor: 'rgba(225,29,72,.7)', borderRadius: 6 }];
+      } else {
+        ds = [
+          { label: '3Y CAGR', data: list.map(function (x) { return +(x.q.c3 * 100).toFixed(2); }), backgroundColor: 'rgba(79,70,229,.8)', borderRadius: 6 },
+          { label: '5Y CAGR', data: list.map(function (x) { return +(x.q.c5 * 100).toFixed(2); }), backgroundColor: 'rgba(13,148,136,.75)', borderRadius: 6 },
+        ];
+      }
+      labels = list.map(function (x) { return x.row.name.replace(/ Fund$| - Direct.*$/i, '').slice(0, 26); });
+      host.innerHTML = '<canvas id="tcBar" role="img" aria-label="Category metric comparison"></canvas>';
+      var cv = document.getElementById('tcBar'); if (!cv || !root.Chart) return;
+      killChart('tcBar');
+      var col = themeColors();
+      charts.tcBar = new root.Chart(cv, {
+        type: 'bar',
+        data: { labels: labels, datasets: ds },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+          plugins: { legend: { position: 'bottom', labels: { color: col.muted, boxWidth: 10, font: { size: 10.5 } } }, tooltip: { callbacks: { label: function (c) { return c.dataset.label + ': ' + (st.tcM === 'dd' ? c.parsed.x.toFixed(1) + '%' : st.tcM === 'sharpe' ? c.parsed.x.toFixed(2) : c.parsed.x.toFixed(2) + '%'); } } } },
+          scales: { x: { ticks: { color: col.muted, font: { size: 9.5 } }, grid: { color: col.grid } }, y: { ticks: { color: col.muted, font: { size: 9 } }, grid: { display: false } } },
+        },
+      });
+    }
+    function tcTable(list) {
+      var per = 20, pages = Math.max(1, Math.ceil(list.length / per));
+      st.page = Math.min(st.page, pages);
+      var slice = tcSortList(list).slice((st.page - 1) * per, st.page * per);
+      var rows = slice.map(function (x) {
+        var q = x.q;
+        return '<tr><td style="min-width:230px;white-space:normal"><div style="display:flex;gap:8px;align-items:center">' + logoHtml(x.row.amc, mfcColor(0)) + '<div style="min-width:0"><strong style="font-size:12.5px;display:block;white-space:normal">' + esc(x.row.name.replace(/ - Direct Plan - Growth$|- Direct Growth$/i, '')) + '</strong><span class="ab-small ab-muted">' + esc(x.row.amc) + '</span></div></div></td>' +
+          '<td class="ab-right" style="font-variant-numeric:tabular-nums">' + money(x.row.nav, 4) + '</td>' +
+          '<td class="ab-right" style="font-variant-numeric:tabular-nums">' + (q ? pct(q.c1 * 100) : '—') + '</td>' +
+          '<td class="ab-right" style="font-variant-numeric:tabular-nums">' + (q ? pct(q.c3 * 100) : '—') + '</td>' +
+          '<td class="ab-right" style="font-variant-numeric:tabular-nums">' + (q ? pct(q.c5 * 100) : '—') + '</td>' +
+          '<td class="ab-right" style="font-variant-numeric:tabular-nums">' + (q && isFinite(q.sigma) ? q.sigma.toFixed(1) + '%' : '—') + '</td>' +
+          '<td class="ab-right" style="font-variant-numeric:tabular-nums">' + (q ? q.dd.toFixed(1) + '%' : '—') + '</td>' +
+          '<td style="white-space:nowrap">' + tcBadge(q ? q.tier : -1) + '</td>' +
+          '<td style="white-space:nowrap"><button class="ab-btn ab-btn-sm" type="button" data-tcsheet="' + esc(x.code) + '">Analyze</button><button class="ab-btn ab-btn-sm" type="button" data-tccfg="' + esc(x.code) + '" style="margin-left:6px">+ Compare</button></td></tr>';
+      }).join('');
+      return '<div class="ab-card" style="margin-top:14px"><div class="ab-between" style="flex-wrap:wrap;gap:8px"><input class="ab-input" id="mfCatSearch" type="search" placeholder="Search fund or AMC…" value="' + esc(st.catQ) + '" aria-label="Search schemes" style="max-width:340px"><div class="ab-pills" role="group" aria-label="Filters">' + TC_CHIPS.map(function (c) { return '<button type="button" class="ab-pill" data-tcchip="' + c[0] + '" aria-pressed="' + (st.tcChips.indexOf(c[0]) >= 0) + '">' + c[1] + '</button>'; }).join('') + '</div></div>' +
+        '<div class="ab-row" style="margin-top:10px;flex-wrap:wrap;gap:8px"><span class="ab-small ab-muted">Sort:</span><div class="ab-pills" role="group" aria-label="Sort">' + TC_SORTS.map(function (s) { return '<button type="button" class="ab-pill" data-tcsort="' + s[0] + '" aria-pressed="' + (st.tcSort === s[0]) + '">' + s[1] + '</button>'; }).join('') + '</div></div>' +
+        '<div class="ab-table-wrap" style="margin-top:12px"><table class="ab-table"><thead><tr><th>Fund</th><th class="ab-right">NAV</th><th class="ab-right">1Y</th><th class="ab-right">3Y</th><th class="ab-right">5Y</th><th class="ab-right">σ</th><th class="ab-right">MaxDD</th><th>Risk</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+        '<div class="ab-pager" id="tcPager" style="margin-top:10px"></div></div>';
+    }
+    function tcWirePager(list) {
+      var pager = $('#tcPager'); if (!pager) return;
+      var per = 20, pages = Math.max(1, Math.ceil(list.length / per));
       function btn(label, page, cur, dis) { var bt = document.createElement('button'); bt.type = 'button'; bt.textContent = label; if (cur) bt.setAttribute('aria-current', 'page'); bt.disabled = !!dis; if (!dis && page !== st.page) bt.addEventListener('click', function () { st.page = page; renderCategories(); }); pager.appendChild(bt); }
       btn('Prev', st.page - 1, false, st.page <= 1);
       for (var p = 1; p <= pages; p++) { if (p === 1 || p === pages || Math.abs(p - st.page) <= 1) btn(String(p), p, p === st.page, false); else if (p === 2 || p === pages - 1) { var sp = document.createElement('span'); sp.className = 'ab-muted'; sp.textContent = '…'; pager.appendChild(sp); } }
       btn('Next', st.page + 1, false, st.page >= pages);
     }
-
-    // ---------- AMC Directory ----------
-    function amcIndex() {
-      var map = {};
-      data.rows.forEach(function (r) { var m = map[r.amc] || (map[r.amc] = { name: r.amc, count: 0, cats: {}, schemes: [] }); m.count++; m.cats[r.cat] = (m.cats[r.cat] || 0) + 1; m.schemes.push(r); });
-      return Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) { return b.count - a.count; });
+    function tcTearsheet(code) {
+      var x = tcFunds('all').filter(function (f) { return f.code === code; })[0];
+      if (!x) return;
+      tcSheetCode = code;
+      var q = tcQuant(code), cat = x.cat, c = TC_CATS[cat], tax = TC_TAX[c.tx];
+      if (q) tcQ1[code] = q;
+      var html = '<div style="display:flex;gap:10px;align-items:center">' + logoHtml(x.row.amc, mfcColor(0)) + '<div><strong style="font-size:14px">' + esc(x.row.name) + '</strong><div class="ab-small ab-muted">' + esc(x.row.amc) + ' · ' + esc(cat) + ' · Direct Growth</div></div></div>' +
+        '<div class="ab-result-rows" style="margin-top:12px"><div><span>Live NAV (' + esc(x.row.date) + ')</span><span style="font-variant-numeric:tabular-nums"><strong>' + money(x.row.nav, 4) + '</strong></span></div></div>' +
+        (q ? '<div class="ab-pills" style="margin-top:12px" role="group" aria-label="Tearsheet timeframe">' + ['1Y', '3Y', '5Y', 'MAX'].map(function (t) { return '<button type="button" class="ab-pill" data-tctf="' + t + '" aria-pressed="' + (st.tcSheetTf === t) + '">' + t + '</button>'; }).join('') + '</div>' +
+          '<div class="ab-chart" style="height:240px;margin-top:10px" id="tcDHost"><canvas id="tcDChart" role="img" aria-label="NAV growth chart"></canvas></div>' +
+          '<div style="display:flex;gap:16px;align-items:center;margin-top:12px;flex-wrap:wrap">' + riskGauge(q.tier) +
+          '<div class="ab-result-rows" style="flex:1;min-width:220px"><div><span>3Y rolling min</span><span style="font-variant-numeric:tabular-nums">' + (q.roll ? pct(q.roll.min * 100) : '—') + '</span></div><div><span>3Y rolling median</span><span style="font-variant-numeric:tabular-nums">' + (q.roll ? pct(q.roll.median * 100) : '—') + '</span></div><div><span>3Y rolling max</span><span style="font-variant-numeric:tabular-nums">' + (q.roll ? pct(q.roll.max * 100) : '—') + '</span></div></div></div>' : '<p class="ab-small ab-muted" style="margin-top:10px">NAV history for this scheme is not bundled yet — CAGR, volatility and rolling figures will appear once its history is added (latest NAV only for now).</p>') +
+        '<h3 class="ab-card-title" style="margin-top:14px">Key facts</h3>' +
+        '<div class="ab-result-rows"><div><span>SEBI mandate</span><span class="ab-small" style="text-align:right;max-width:280px">' + esc(c.m) + '</span></div><div><span>Typical holding horizon</span><span>' + esc(c.h) + '</span></div><div><span>FY 2026-27 tax treatment</span><span class="ab-small" style="text-align:right;max-width:280px">' + esc(tax) + '</span></div></div>' +
+        '<div class="ab-row" style="gap:8px;margin-top:14px;flex-wrap:wrap"><button class="ab-btn ab-btn-primary" type="button" data-tcgocmp="' + esc(code) + '">Add to Fund Compare +</button>' +
+        (q && isFinite(q.c5) ? '<button class="ab-btn" type="button" data-tcgosip="' + esc(code) + '">Simulate SIP at its 5Y CAGR →</button>' : '') + '</div>' +
+        '<p class="ab-small ab-muted" style="margin-top:10px">Volatility, drawdown and the Riskometer here are computed from realised AMFI NAVs and are indicative — the official Riskometer is set by the AMC. TER, exit load, AUM and minimum SIP are not published in AMFI data; verify in the scheme factsheet.</p>';
+      C.openDrawer(el, C.drawerShell(x.row.name, html, 'Fund tearsheet · ' + cat + ' · Direct Growth'));
+      C.wireCloseButtons(el);
+      if (q) tcDrawSheet(q);
     }
+    function tcDrawSheet() {
+      var host = document.getElementById('tcDHost'), cv = document.getElementById('tcDChart');
+      if (!host || !cv || !root.Chart) return;
+      var s = tcSheetCode && ser(tcSheetCode);
+      if (!s) return;
+      killChart('tcDChart');
+      var col = themeColors();
+      var win = sliceSer(s, st.tcSheetTf), b = base100(win);
+      charts.tcDChart = new root.Chart(cv, {
+        type: 'line',
+        data: { labels: win.map(function (p) { return p[0]; }), datasets: [{ label: 'NAV growth (₹1 lakh basis)', data: b.map(function (p) { return p[1]; }), borderColor: '#0f766e', backgroundColor: 'rgba(13,148,136,.08)', borderWidth: 2, pointRadius: 0, fill: true, tension: .15 }] },
+        options: {
+          responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+          plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return '₹1L → ' + fmtL(c.parsed.y); } } } },
+          scales: {
+            x: { type: 'linear', ticks: { color: col.muted, maxTicksLimit: 7, font: { size: 9 }, callback: function (v) { return new Date(v).toLocaleDateString('en-IN', { month: 'short', year: '2-digit' }); } }, grid: { display: false } },
+            y: { type: 'logarithmic', min: 60000, max: b.length ? Math.max(120000, b[b.length - 1][1]) : 200000, ticks: { color: col.muted, font: { size: 9.5 }, callback: function (v) { return fmtL(v); } }, grid: { color: col.grid } },
+          },
+        },
+      });
+    }
+    var tcSheetCode = null;
+    function tcBarNote() {
+      var n = $('#tcNote'); if (!n) return;
+      n.textContent = st.tcM === 'sharpe' ? 'Sharpe uses the RBI repo rate (6.00%, Dec 2026 MPC) as the risk-free rate and 5Y-window volatility.' : st.tcM === 'dd' ? 'Worst peak-to-trough NAV decline in the 5Y window.' : 'Annualised point-to-point NAV growth over the last 3 and 5 years.';
+    }
+    function renderCategories() {
+      killAll();
+      st.tcSort = st.tcSort || 'c3';
+      st.tcChips = st.tcChips || [];
+      st.tcSheetTf = st.tcSheetTf || '3Y';
+      st.tcM = st.tcM || 'r';
+      var b = $('#mfBody');
+      var avg = HIST ? tcAvg(st.cat) : null;
+      var list = tcList();
+      b.innerHTML =
+        '<div class="ab-card"><div class="ab-between" style="flex-wrap:wrap;gap:8px"><div class="ab-pills" role="tablist" aria-label="SEBI categories"><button class="ab-pill" type="button" data-mfcat="all" aria-pressed="' + (st.cat === 'all') + '">All (' + Object.keys(TC_CODES).reduce(function (n, k) { return n + TC_CODES[k].length; }, 0) + ' schemes)</button>' +
+        Object.keys(TC_CODES).map(function (k) { return '<button class="ab-pill" type="button" data-mfcat="' + esc(k) + '" aria-pressed="' + (st.cat === k) + '">' + esc(k) + '</button>'; }).join('') + '</div></div></div>' +
+        tcIntelligence(avg) +
+        tcSpot(tcFunds(st.cat)) +
+        '<div class="ab-card" style="margin-top:14px"><div class="ab-between" style="flex-wrap:wrap;gap:8px"><h3 class="ab-card-title" style="margin:0">Category snapshot</h3><div class="ab-pills" role="group" aria-label="Metric">' + [['r', '3Y vs 5Y CAGR'], ['sharpe', 'Sharpe'], ['dd', 'Max drawdown']].map(function (m) { return '<button type="button" class="ab-pill" data-tcbar="' + m[0] + '" aria-pressed="' + (st.tcM === m[0]) + '">' + m[1] + '</button>'; }).join('') + '</div></div>' +
+        '<div class="ab-chart" style="height:' + Math.min(460, 96 + tcFunds(st.cat).filter(function (x) { return x.q; }).length * 34 || 96) + 'px;margin-top:12px" id="tcBarHost"><div class="ab-skel" style="height:150px"></div></div>' +
+        '<p class="ab-small ab-muted" id="tcNote" style="margin-top:8px"></p></div>' +
+        tcTable(list) +
+        '<p class="ab-disclaimer">Curated flagship Direct-Growth schemes across 8 SEBI categories; ' + (HIST ? Object.keys(HIST.map).length + ' carry full bundled NAV history and compute CAGR, volatility, drawdown and rolling returns live; the rest show latest AMFI NAV only.' : 'quant metrics load with NAV history.') + ' TER, exit load, AUM, minimum SIP and the official Riskometer are NOT published in AMFI data and are deliberately not shown — verify them in each scheme\'s factsheet. The Riskometer and all metrics here are computed from realised NAVs and are indicative, not advice; past performance does not guarantee future returns. Not investment advice.</p>' +
+        '<script type="application/ld+json">' + JSON.stringify(tcLd()) + '</' + 'script>';
+      tcWirePager(list);
+      if (HIST) { tcBarDraw(st.cat); tcBarNote(); }
+      else {
+        ensureHist().then(function () { renderCategories(); }).catch(function () { var n = $('#tcNote'); if (n) n.textContent = 'NAV history could not be loaded — latest-NAV table only; reload to retry quant metrics.'; });
+      }
+    }
+    function tcLd() {
+      var items = [];
+      Object.keys(TC_CODES).forEach(function (k) { TC_CODES[k].forEach(function (c, i) { var r = rowOf(c); if (r) items.push({ '@type': 'ListItem', position: items.length + 1, name: r.name, category: k, potentialAction: { '@type': 'ViewAction', name: 'Compare in Fund Compare' } }); }); });
+      return { '@context': 'https://schema.org', '@graph': [
+        { '@type': 'ItemList', name: 'SEBI category flagship Direct-Growth schemes', numberOfItems: items.length, itemListElement: items.slice(0, 40) },
+        { '@type': 'FinancialProduct', name: 'SaralHelp SEBI Category Explorer', description: 'Free browser-side screener for Indian mutual funds across 8 SEBI categories with live AMFI NAVs, real NAV-history CAGR, volatility, drawdown and rolling returns; no recommendation, ranking or investment advice.', provider: { '@type': 'Organization', name: 'SaralHelp' } },
+        { '@type': 'FAQPage', mainEntity: TC_FAQ.map(function (x) { return { '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } }; }) },
+      ] };
+    }
+
+    // ---------- AMC Directory v12 — Indian AMC intelligence directory ----------
+    /* Data provenance (all dated, none estimated):
+       - AAUM per fund house: AMFI quarterly average-AUM disclosure, Q2 FY 2026-27
+         (Jul-Sep 2026), cross-checked 13 Dec 2026 (AMFI Lens); ₹ crore.
+       - Industry strip: AMFI November 2026 monthly report (AAUM Rs 88,82,514 Cr,
+         net AUM Rs 88,88,835 Cr, 2,028 schemes, 28.96 crore folios).
+       - RTA (CAMS vs KFintech): public RTA mapping, Jul 2026; AMCs that could not be
+         confirmed show 'Unconfirmed' — never a guess.
+       - Not published in AMFI NAV data and therefore NOT shown: TER, exit load,
+         MD & CEO / CIO names, executive portraits, HQ city, founded year, official
+         AUM-weighted asset mix. Scheme-category mix is computed here from the live
+         AMFI scheme list BY SCHEME COUNT, not by AUM. */
+    var AMC_AUM = { /* Q2 FY 2026-27 AAUM, ₹ crore [aum, share%] */
+      'SBI': [1309607, 15.02], 'ICICI Prudential': [1155871, 13.25], 'HDFC': [969076, 11.11],
+      'Nippon India': [787053, 9.02], 'Kotak': [614116, 7.04], 'Aditya Birla Sun Life': [441787, 5.07],
+      'UTI': [402337, 4.61], 'Axis': [382966, 4.39], 'DSP': [244022, 2.8], 'Mirae Asset': [237421, 2.72],
+      'Tata': [236199, 2.71], 'Bandhan': [217749, 2.5], 'Edelweiss': [177099, 2.03], 'Parag Parikh': [169069, 1.94],
+      'Invesco': [164687, 1.89], 'Motilal Oswal': [158858, 1.82], 'HSBC': [156995, 1.8],
+      'Franklin Templeton': [132776, 1.52], 'Canara Robeco': [124404, 1.43], 'Quant': [104274, 1.2],
+      'Sundaram': [82522, 0.95], 'Baroda BNP Paribas': [54646, 0.63], 'LIC': [50035, 0.57],
+      'WhiteOak': [44845, 0.51], 'Mahindra Manulife': [38140, 0.44], 'Bajaj Finserv': [37842, 0.43],
+      'Union': [28552, 0.33], 'PGIM India': [27859, 0.32], 'Jio BlackRock': [22467, 0.26],
+      'Bank of India': [17978, 0.21], 'Zerodha': [16821, 0.19], 'Helios': [14466, 0.17],
+      'JM': [13500, 0.15], '360 ONE': [12825, 0.15], 'ITI': [12469, 0.14], 'Abakkus': [10101, 0.12],
+      'Navi': [9944, 0.11], 'Trust': [7445, 0.09], 'NJ': [7375, 0.08], 'Groww': [6571, 0.08],
+      'Old Bridge': [4736, 0.05], 'Quantum': [3322, 0.04], 'Samco': [2546, 0.03],
+      'The Wealth Company': [1849, 0.02], 'Unifi': [1676, 0.02], 'Shriram': [1171, 0.01],
+      'Taurus': [1097, 0.01], 'IL&FS': [950, 0.01], 'Capitalmind': [630, 0.01], 'Angel One': [621, 0.01],
+      'Choice': [261, 0], 'AlphaGrep': [90, 0],
+    };
+    var AMC_RTA = {
+      'SBI': 'CAMS', 'HDFC': 'CAMS', 'ICICI Prudential': 'CAMS', 'Aditya Birla Sun Life': 'CAMS',
+      'Kotak': 'CAMS', 'Tata': 'CAMS', 'DSP': 'CAMS', 'Franklin Templeton': 'CAMS',
+      'Parag Parikh': 'CAMS', 'Bajaj Finserv': 'CAMS', 'Union': 'CAMS', 'WhiteOak': 'CAMS',
+      'Shriram': 'CAMS', 'Taurus': 'CAMS', '360 ONE': 'CAMS', 'Helios': 'CAMS', 'HSBC': 'CAMS',
+      'Mahindra Manulife': 'CAMS', 'Navi': 'CAMS', 'Jio BlackRock': 'CAMS',
+      'Axis': 'KFintech', 'UTI': 'KFintech', 'Nippon India': 'KFintech', 'Mirae Asset': 'KFintech',
+      'Invesco': 'KFintech', 'Motilal Oswal': 'KFintech', 'Edelweiss': 'KFintech', 'Canara Robeco': 'KFintech',
+      'Sundaram': 'KFintech', 'Baroda BNP Paribas': 'KFintech', 'LIC': 'KFintech', 'Groww': 'KFintech',
+      'Quant': 'KFintech', 'PGIM India': 'KFintech', 'JM': 'KFintech', 'Bank of India': 'KFintech',
+      'ITI': 'KFintech', 'Trust': 'KFintech', 'Samco': 'KFintech',
+    };
+    var AMC_PORTAL = {
+      'SBI': 'https://www.sbimf.com', 'ICICI Prudential': 'https://www.icicipruamc.com', 'HDFC': 'https://www.hdfcfund.com',
+      'Nippon India': 'https://www.mf.nipponindiaim.com', 'Kotak': 'https://www.kotakmf.com',
+      'Aditya Birla Sun Life': 'https://mutualfund.adityabirlacapital.com', 'Axis': 'https://www.axismf.com',
+      'UTI': 'https://www.utimf.com', 'Mirae Asset': 'https://www.miraeassetmf.co.in', 'DSP': 'https://www.dspim.com',
+      'Tata': 'https://www.tatamutualfund.com', 'Bandhan': 'https://www.bandhanmutual.com',
+      'Edelweiss': 'https://www.edelweissmf.com', 'HSBC': 'https://www.assetmanagement.hsbc.co.in',
+      'Canara Robeco': 'https://www.canararobeco.com', 'Franklin Templeton': 'https://www.franklintempletonindia.com',
+      'Invesco': 'https://www.invescomutualfund.com', 'Parag Parikh': 'https://amc.ppfas.com',
+      'Motilal Oswal': 'https://www.motilaloswalmf.com', 'Quant': 'https://www.quantmutual.com',
+      'Sundaram': 'https://www.sundarammutual.com', 'Baroda BNP Paribas': 'https://www.barodabnpparibasmf.in',
+      'LIC': 'https://www.licmf.com', 'Mahindra Manulife': 'https://www.mahindramanulife.com',
+      'PGIM India': 'https://www.pgimindiamf.com', 'Union': 'https://www.unionmf.com',
+      'WhiteOak': 'https://www.mf.whiteoakamc.com', 'Bank of India': 'https://www.boimf.in',
+      'JM': 'https://www.jmfinancialmf.com', 'Bajaj Finserv': 'https://www.bajajamc.com', '360 ONE': 'https://www.360.one',
+      'ITI': 'https://www.itiamc.com', 'Navi': 'https://www.navi.com', 'Quantum': 'https://www.quantumamc.com',
+      'NJ': 'https://www.njmutualfund.com', 'Zerodha': 'https://zerodhafundhouse.com', 'Groww': 'https://growwmf.in',
+      'Helios': 'https://heliosmf.in', 'Samco': 'https://www.samcomf.com', 'Trust': 'https://www.trustmf.com',
+      'Old Bridge': 'https://www.oldbridgemf.com', 'Shriram': 'https://www.shriramamc.in',
+      'Taurus': 'https://www.taurusmutualfund.com', 'Jio BlackRock': 'https://www.jioblackrockamc.com',
+      'Unifi': 'https://www.unifimf.com',
+    };
+    var AMC_CANON = [ /* AMFI house-line fragments -> canonical fund house */
+      ['THE WEALTH', 'The Wealth Company'], ['The Wealth', 'The Wealth Company'],
+      ['ALPHAGREP', 'AlphaGrep'], ['AlphaGrep', 'AlphaGrep'],
+      ['JioBlackRock', 'Jio BlackRock'], ['MahindraManulife', 'Mahindra Manulife'],
+      ['Templeton', 'Franklin Templeton'], ['Franklin', 'Franklin Templeton'],
+      ['Reliance', 'Nippon India'], ['IDFC', 'Bandhan'], ['BHARAT Bond', 'Edelweiss'],
+      ['Bharat Bond', 'Edelweiss'], ['BHARAT 22', 'ICICI Prudential'], ['CPSE ETF', 'Nippon India'],
+      ['ANGEL ONE', 'Angel One'],
+    ];
+    var AMC_TOP10 = ['SBI', 'ICICI Prudential', 'HDFC', 'Nippon India', 'Kotak', 'Aditya Birla Sun Life', 'UTI', 'Axis', 'DSP', 'Mirae Asset'];
+    var AMC_FAQ = [
+      { q: 'What does an Asset Management Company (AMC) do in India?', a: 'An AMC is the SEBI-registered company that manages a mutual fund: it decides investments, maintains the portfolio and earns a management fee. The fund (the trust holding investors\u2019 money) and the AMC are separate entities — the trustee supervises the AMC in investors\u2019 interest. India had 57 fund houses reporting assets to AMFI in Q2 FY 2026-27, from giants managing over Rs 13 lakh crore to new boutiques.' },
+      { q: 'What is the role of CAMS and KFintech for mutual fund investors?', a: 'CAMS and KFintech are the two Registrar and Transfer Agents (RTAs) that process nearly all of India\u2019s mutual fund transactions — purchases, redemptions, SIP mandates, address and bank changes, and consolidated account statements. They are investor-facing too: statement requests, service forms and grievance escalation usually go through the AMC\u2019s RTA. Two RTAs serve the whole industry, which also enables consolidated statements via MF Central.' },
+      { q: 'What is Average AUM (AAUM) and why is it the standard measure?', a: 'AAUM is the average of a fund house\u2019s daily assets across a period (AMFI discloses quarterly and monthly AAUM), so it smooths out month-end marketing spikes and redemption swings better than a single-day figure. Q2 FY 2026-27 industry AAUM was Rs 87.22 lakh crore; November 2026 monthly AAUM was Rs 88.83 lakh crore. Larger assets do not guarantee better funds — they matter for stability and access, not performance.' },
+      { q: 'Why are Direct plans cheaper than Regular plans at the same AMC?', a: 'Regular plans pay distributor commissions out of fund returns; Direct plans are bought from the fund house or RTA without a distributor, so their expense ratio is lower and NAVs compound higher over time. Every AMC runs both plans in parallel with the same portfolio and managers. Use the Studio\u2019s Fund Compare TER-drag tool to see how the gap compounds on your own horizon.' },
+      { q: 'Why does this page not show each AMC\u2019s CEO, HQ or asset mix by AUM?', a: 'AMFI\u2019s NAV data covers schemes, NAVs and fund-house names — not leadership, addresses, AUM-weighted asset mixes or service quality. Leadership changes frequently enough that quoting names risks staleness, so this page omits them on purpose. The scheme-category mix shown here is computed from the live AMFI scheme list by count of schemes, clearly labelled not AUM-weighted. For official factsheets and leadership pages, use each AMC\u2019s investor portal link in its dossier.' },
+    ];
+    var AMC_CHIPS = [['all', 'All'], ['top10', 'Top 10 by AUM'], ['CAMS', 'CAMS RTA'], ['KFintech', 'KFintech RTA'], ['new', 'Launched 2021+']];
+    var AMC_NEW = ['Jio BlackRock', 'Groww', 'Helios', 'Old Bridge', 'Trust', 'Angel One', 'AlphaGrep', 'The Wealth Company', 'Abakkus', 'Capitalmind', 'Choice', 'Zerodha', 'Bajaj Finserv', '360 ONE', 'Unifi', 'Samco', 'NJ'];
+    function amcCanon(name) {
+      var n = name.toUpperCase();
+      for (var i = 0; i < AMC_CANON.length; i++) { if (n.indexOf(AMC_CANON[i][0].toUpperCase()) === 0) return AMC_CANON[i][1]; }
+      return name;
+    }
+    function amcMix(rows) {
+      var mix = { Equity: 0, Hybrid: 0, 'Debt & liquid': 0, Passive: 0, Other: 0 };
+      rows.forEach(function (r) {
+        var n = (r.name).toUpperCase();
+        if (/INDEX|ETF|GOLD FO|SILVER|CPSE|BHARAT 22|BHARAT BOND/.test(n)) mix.Passive++;
+        else if (/EQUITY|CAP |CAP-|CAP$|ELSS|DIVIDEND|VALUE|CONTRA|FOCUS|SECTOR|THEMATIC|MIDCAP|MID CAP|SMALL CAP|SMALLCAP|LARGE CAP|LARGE CAP|LARGE-CAP|FLEXI|GROWTH/.test(n)) mix.Equity++;
+        else if (/HYBRID|BALANCED|ARBITRAGE|MULTI ASSET|EQUITY SAVINGS|EQUITY-DEBT|EQUITY & DEBT|DYNAMIC ASSET|BAF/.test(n)) mix.Hybrid++;
+        else if (/DEBT|LIQUID|OVERNIGHT|MONEY|GILT|BOND|TREASURY|DURATION|SHORT|MEDIUM|LONG TERM|CORPORATE|CREDIT|SAVINGS|NCD|FLOATING|DARWIN/.test(n)) mix['Debt & liquid']++;
+        else mix.Other++;
+      });
+      return mix;
+    }
+    var amcCache = null;
+    function amcIndex2() {
+      if (amcCache) return amcCache;
+      var rowsBy = {}, order = [];
+      data.rows.forEach(function (r) {
+        var k = amcCanon(r.amc);
+        if (!rowsBy[k]) { rowsBy[k] = { name: k, schemes: [] }; order.push(k); }
+        rowsBy[k].schemes.push(r);
+      });
+      var out = order.map(function (k) {
+        var r = rowsBy[k];
+        var aum = AMC_AUM[k] || null, rta = AMC_RTA[k] || null;
+        var mix = amcMix(r.schemes);
+        var direct = r.schemes.filter(function (s) { return s.plan === 'Direct' && s.option === 'Growth'; });
+        return { name: k, aum: aum, rta: rta, n: r.schemes.length, direct: direct.length, mix: mix, rows: r.schemes };
+      });
+      out.sort(function (a, b) { var xa = a.aum ? a.aum[0] : -1, xb = b.aum ? b.aum[0] : -1; return xb - xa; });
+      amcCache = out;
+      return out;
+    }
+    function amcMixBar(mix, n) {
+      var cols = { 'Equity': '#10b981', 'Hybrid': '#f59e0b', 'Debt & liquid': '#3b82f6', 'Passive': '#8b5cf6', 'Other': '#94a3b8' };
+      var segs = Object.keys(cols).map(function (k) { return mix[k] ? '<span title="' + esc(k) + ': ' + mix[k] + ' schemes" style="flex:' + mix[k] + ';background:' + cols[k] + '"></span>' : ''; }).join('');
+      var legend = Object.keys(cols).filter(function (k) { return mix[k]; }).map(function (k) { return '<span class="ab-small" style="display:inline-flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:' + cols[k] + ';display:inline-block"></span>' + esc(k) + ' ' + Math.round(mix[k] / Math.max(1, n) * 100) + '%</span>'; }).join('');
+      return '<div style="height:8px;border-radius:4px;overflow:hidden;display:flex;margin-top:10px" aria-hidden="true" role="presentation">' + segs + '</div><div class="ab-between ab-small ab-muted" style="gap:8px;margin-top:5px;flex-wrap:wrap">' + legend + '</div>';
+    }
+    function amcDomain(name) { return AMC_PORTAL[name] ? AMC_PORTAL[name].replace(/^https:\/\/(www\.)?/, '') : ''; }
     function renderAmcs() {
-      var b = $('#mfBody'); var amcs = amcIndex(); var q = st.amcQ.trim().toLowerCase();
-      var list = amcs.filter(function (a) { return !q || a.name.toLowerCase().indexOf(q) > -1; });
-      b.innerHTML = '<div class="ab-card"><div class="ab-row"><input class="ab-input" id="mfAmcSearch" type="search" placeholder="Search fund house (e.g. HDFC, Nippon, Parag Parikh)" value="' + esc(st.amcQ) + '" aria-label="Search AMCs" style="max-width:380px"><span class="ab-badge ab-badge-neutral">' + list.length + ' fund houses · ' + data.rows.length + ' schemes</span></div></div>' +
-        '<div class="ab-bank-grid" style="margin-top:12px">' + list.map(function (a) {
-          var topCats = Object.keys(a.cats).sort(function (x, y) { return a.cats[y] - a.cats[x]; }).slice(0, 3);
-          return '<button type="button" class="ab-bank-card" data-mfamc="' + esc(a.name) + '"><span class="bl" aria-hidden="true" style="--bl-size:40px;--bl-color:#0f766e;color:#fff"><span class="bl-mono">' + esc(a.name.split(/\s+/).map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase()) + '</span></span><div class="ab-bank-card-body"><h3>' + esc(a.name) + '</h3><div class="ab-bank-card-meta">' + a.count + ' schemes in AMFI NAV list</div><div class="ab-bank-card-stats">' + topCats.map(function (c) { return '<span class="ab-badge ab-badge-neutral">' + esc(c) + ' · ' + a.cats[c] + '</span>'; }).join('') + '</div></div></button>';
-        }).join('') + '</div><p class="ab-disclaimer">Fund houses are derived from scheme names in the live AMFI NAV list; click a fund house to see its schemes and latest NAV.</p>';
+      killAll();
+      st.amcFilter = st.amcFilter || 'all';
+      st.amcSort = st.amcSort || 'aum';
+      st.page = 1;
+      var b = $('#mfBody');
+      var amcs = amcIndex2();
+      var q = st.amcQ.trim().toLowerCase();
+      var list = amcs.filter(function (a) {
+        if (st.amcFilter === 'top10' && AMC_TOP10.indexOf(a.name) < 0) return false;
+        if (st.amcFilter === 'CAMS' && a.rta !== 'CAMS') return false;
+        if (st.amcFilter === 'KFintech' && a.rta !== 'KFintech') return false;
+        if (st.amcFilter === 'new' && AMC_NEW.indexOf(a.name) < 0) return false;
+        return !q || a.name.toLowerCase().indexOf(q) > -1;
+      });
+      if (st.amcSort === 'aum') list = list.slice().sort(function (a, b2) { var xa = a.aum ? a.aum[0] : -1, xb = b2.aum ? b2.aum[0] : -1; return xb - xa; });
+      else if (st.amcSort === 'sch') list = list.slice().sort(function (a, b2) { return b2.n - a.n; });
+      else list = list.slice().sort(function (a, b2) { return a.name.localeCompare(b2.name); });
+      var cards = list.map(function (a) {
+        var logo = logoHtml(a.name, mfcColor(0));
+        return '<div class="ab-card" style="margin:0;display:flex;flex-direction:column;gap:2px">' +
+          '<div style="display:flex;gap:10px;align-items:flex-start;justify-content:space-between;width:100%">' + logo + '<div style="min-width:0;flex:1"><strong style="display:block;font-size:13.5px">' + esc(a.name) + '</strong><span class="ab-small ab-muted">Fund house · Direct Growth plans ' + a.direct + '</span></div>' +
+          '<span class="ab-badge" style="white-space:nowrap;color:' + (a.rta === 'CAMS' ? '#0f766e' : a.rta === 'KFintech' ? '#4338ca' : '#64748b') + ';border:1px solid currentColor">' + (a.rta || 'RTA unconfirmed') + '</span></div>' +
+          '<div class="ab-between ab-small" style="margin-top:10px;gap:8px;font-variant-numeric:tabular-nums"><span>AAUM (Q2 FY27): <strong>' + (a.aum ? '₹' + (a.aum[0] / 100000).toFixed(2) + ' L Cr' : 'not reported') + '</strong></span><span>Share: <strong>' + (a.aum ? a.aum[1].toFixed(2) + '%' : '—') + '</strong></span></div>' +
+          '<div class="ab-between ab-small" style="gap:8px;font-variant-numeric:tabular-nums"><span>Live schemes: <strong>' + a.n + '</strong></span><span>Growth plans: <strong>' + a.mix.Equity + ' equity</strong></span></div>' +
+          amcMixBar(a.mix, a.n) +
+          '<button class="ab-btn" type="button" data-mfamc="' + esc(a.name) + '" style="margin-top:auto">Dossier & live schemes →</button></div>';
+      }).join('');
+      var bar = '<div class="ab-card" style="margin-top:14px"><div class="ab-between" style="flex-wrap:wrap;gap:8px"><h3 class="ab-card-title" style="margin:0">Top 10 fund houses by AAUM</h3><span class="ab-small ab-muted">AMFI Q2 FY 2026-27 disclosure</span></div>' +
+        '<div class="ab-chart" style="height:320px;margin-top:12px" id="amcBarHost"><div class="ab-skel" style="height:150px"></div></div>' +
+        '<p class="ab-small ab-muted" id="amcBarNote" style="margin-top:8px">Quarterly average AUM, ₹ lakh crore. Click a bar to open that fund house\u2019s dossier.</p></div>';
+      var strip = '<div class="ab-grid-2x2" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">' +
+        [['₹88.83 L Cr', 'Industry AAUM · Nov 2026'], ['2,028', 'Schemes live · Nov 2026'], ['57', 'Fund houses reporting · Q2 FY27'], ['2', 'RTAs: CAMS + KFintech']].map(function (k) {
+          return '<div class="ab-card" style="margin:0"><strong style="font-size:18px;font-variant-numeric:tabular-nums">' + k[0] + '</strong><span class="ab-small ab-muted" style="display:block;margin-top:4px">' + k[1] + '</span></div>';
+        }).join('') + '</div>';
+      b.innerHTML = strip +
+        '<div class="ab-card" style="margin-top:14px"><div class="ab-between" style="flex-wrap:wrap;gap:8px"><input class="ab-input" id="mfAmcSearch" type="search" placeholder="Search a fund house (e.g. HDFC, Nippon, Parag Parikh)" value="' + esc(st.amcQ) + '" aria-label="Search fund houses" style="max-width:380px">' +
+        '<div class="ab-pills" role="group" aria-label="AMC filters">' + AMC_CHIPS.map(function (c) { return '<button type="button" class="ab-pill" data-amcfilter="' + c[0] + '" aria-pressed="' + (st.amcFilter === c[0]) + '">' + c[1] + '</button>'; }).join('') + '</div>' +
+        '<div class="ab-pills" role="group" aria-label="Sort">' + [['aum', 'AAUM ↓'], ['sch', 'Schemes ↓'], ['az', 'A–Z']].map(function (s) { return '<button type="button" class="ab-pill" data-amcsort="' + s[0] + '" aria-pressed="' + (st.amcSort === s[0]) + '">' + s[1] + '</button>'; }).join('') + '</div></div>' +
+        '<span class="ab-badge ab-badge-neutral" style="display:inline-block;margin-top:10px">' + list.length + ' of ' + amcs.length + ' fund houses in the live AMFI NAV list</span>' +
+        '<div class="ab-grid-2" style="margin-top:12px;align-items:stretch;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px">' + cards + '</div></div>' +
+        bar +
+        '<p class="ab-disclaimer">Fund houses and scheme counts are derived from the live AMFI NAV list (regrouped where AMFI lists scheme series under legacy house lines — e.g. Reliance-prefixed FMPs under Nippon India, which runs them). AAUM and market share are from AMFI\u2019s Q2 FY 2026-27 (Jul-Sep 2026) quarterly average-AUM disclosure, checked 13 Dec 2026; industry strip figures are from AMFI\u2019s November 2026 monthly report. RTA mapping follows the public CAMS/KFintech list (Jul 2026) and is shown for investor servicing only — verify with the AMC before transacting. Leadership, HQ, TER and AUM-weighted asset mixes are not published in AMFI NAV data and are deliberately not shown. The scheme-category mix is computed by scheme count, not by AUM. Information is not investment advice.</p>' +
+        '<script type="application/ld+json">' + JSON.stringify(amcLd()) + '</' + 'script>';
+      amcBarDraw();
+    }
+    function amcBarDraw() {
+      var host = document.getElementById('amcBarHost'); if (!host) return;
+      host.innerHTML = '<canvas id="amcBar" role="img" aria-label="Top 10 fund houses by AAUM"></canvas>';
+      var cv = document.getElementById('amcBar'); if (!cv || !root.Chart) return;
+      killChart('amcBar');
+      var col = themeColors(), list = amcIndex2().filter(function (a) { return AMC_TOP10.indexOf(a.name) >= 0; });
+      charts.amcBar = new root.Chart(cv, {
+        type: 'bar',
+        data: {
+          labels: list.map(function (a) { return a.name; }),
+          datasets: [{ label: 'AAUM ₹ L Cr (Q2 FY27)', data: list.map(function (a) { return a.aum ? +(a.aum[0] / 100000).toFixed(2) : 0; }), backgroundColor: 'rgba(13,148,136,.8)', borderRadius: 6 }],
+        },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { var a = list[c.dataIndex]; return '₹' + (a.aum[0] / 100000).toFixed(2) + ' L Cr · ' + a.aum[1].toFixed(2) + '% share'; } } } },
+          scales: { x: { ticks: { color: col.muted, font: { size: 9.5 } }, grid: { color: col.grid } }, y: { ticks: { color: col.muted, font: { size: 10 } }, grid: { display: false } } },
+          onClick: function (e, els) { if (els && els.length) openAmc(list[els[0].index].name); },
+        },
+      });
+    }
+    function amcLd() {
+      var items = amcIndex2().map(function (a, i) {
+        var org = { '@type': 'Organization', name: a.name + ' Mutual Fund', description: a.n + ' schemes in the live AMFI NAV list' + (a.aum ? '; AAUM Rs ' + Math.round(a.aum[0]).toLocaleString('en-IN') + ' crore (Q2 FY 2026-27, AMFI)' : '') };
+        if (AMC_PORTAL[a.name]) org.url = AMC_PORTAL[a.name];
+        return { '@type': 'ListItem', position: i + 1, item: org };
+      });
+      return { '@context': 'https://schema.org', '@graph': [
+        { '@type': 'ItemList', name: 'Indian asset management companies (AMCs) with live AMFI scheme data', numberOfItems: items.length, itemListElement: items.slice(0, 50) },
+        { '@type': 'FinancialService', name: 'SaralHelp AMC Directory', description: 'Directory of Indian fund houses with AMFI quarterly AAUM, CAMS vs KFintech RTA mapping, live scheme lists and Direct plan scheme counts. Data only — not investment advice.', provider: { '@type': 'Organization', name: 'SaralHelp' } },
+        { '@type': 'FAQPage', mainEntity: AMC_FAQ.map(function (x) { return { '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } }; }) },
+      ] };
     }
     function openAmc(name) {
-      var amc = amcIndex().filter(function (a) { return a.name === name; })[0]; if (!amc) return;
-      var schemes = amc.schemes.slice(0, 120);
-      var html = '<dl class="ab-dl"><dt>Fund house</dt><dd>' + esc(amc.name) + '</dd><dt>Schemes in list</dt><dd>' + amc.count + '</dd></dl>' +
-        '<div class="ab-table-wrap" style="margin-top:12px"><table class="ab-table"><thead><tr><th>Scheme</th><th class="ab-right">NAV</th><th>Date</th></tr></thead><tbody>' + schemes.map(function (r) { return '<tr><td class="ab-wrap" style="white-space:normal;min-width:190px">' + esc(r.name) + '<br><span class="ab-small ab-muted">' + esc(r.plan + ' · ' + r.option) + '</span></td><td class="ab-right">' + money(r.nav, 4) + '</td><td>' + esc(r.date) + '</td></tr>'; }).join('') + '</tbody></table></div>' + (amc.count > 120 ? '<p class="ab-small ab-muted" style="margin-top:8px">Showing first 120 schemes; use Fund Compare search to find any of the ' + amc.count + '.</p>' : '');
-      C.openDrawer(el, C.drawerShell(amc.name, html, 'AMC · AMFI NAV list'));
+      var a = amcIndex2().filter(function (x) { return x.name === name; })[0];
+      if (!a) return;
+      var direct = a.rows.filter(function (r) { return r.plan === 'Direct'; });
+      var shown = (direct.length ? direct : a.rows).slice(0, 60);
+      var html = '<div style="display:flex;gap:10px;align-items:center">' + logoHtml(a.name, mfcColor(0)) + '<div><strong style="font-size:14px">' + esc(a.name) + '</strong><div class="ab-small ab-muted">' + a.n + ' schemes in the live AMFI NAV list</div></div></div>' +
+        '<div class="ab-result-rows" style="margin-top:12px"><div><span>AAUM (Q2 FY 2026-27, AMFI)</span><span style="font-variant-numeric:tabular-nums"><strong>' + (a.aum ? '₹' + (a.aum[0] / 100000).toFixed(2) + ' L Cr' : 'not in quarterly list') + '</strong></span></div>' +
+        '<div><span>Market share</span><span style="font-variant-numeric:tabular-nums">' + (a.aum ? a.aum[1].toFixed(2) + '%' : '—') + '</span></div>' +
+        '<div><span>Registrar (RTA)</span><span>' + (a.rta ? '<strong>' + a.rta + '</strong>' : '<span class="ab-muted">Unconfirmed — verify with the AMC</span>') + '</span></div>' +
+        '<div><span>Direct Growth schemes</span><span style="font-variant-numeric:tabular-nums">' + a.direct + '</span></div>' +
+        (AMC_PORTAL[a.name] ? '<div><span>Official portal</span><span><a class="ab-link" href="' + esc(AMC_PORTAL[a.name]) + '" target="_blank" rel="noopener">' + esc(amcDomain(a.name)) + ' ↗</a></span></div>' : '') + '</div>' +
+        '<h3 class="ab-card-title" style="margin-top:14px">Scheme mix (by count, live AMFI list)</h3>' + amcMixBar(a.mix, a.n) +
+        '<h3 class="ab-card-title" style="margin-top:14px">' + (direct.length ? 'Direct plans' : 'Schemes in AMFI list') + ' <span class="ab-small ab-muted">(first 60)</span></h3>' +
+        '<div class="ab-table-wrap" style="margin-top:8px"><table class="ab-table"><thead><tr><th>Scheme</th><th class="ab-right">NAV</th><th>Date</th><th></th></tr></thead><tbody>' +
+        shown.slice(0, 60).map(function (r) {
+          return '<tr><td class="ab-wrap" style="white-space:normal;min-width:190px">' + esc(r.name).replace(/ - Direct Plan - Growth$/, '') + '<br><span class="ab-small ab-muted">' + esc(r.plan === 'Direct' ? 'Direct · ' + r.option : r.plan + ' · ' + r.option) + '</span></td>' +
+            '<td class="ab-right" style="font-variant-numeric:tabular-nums">' + money(r.nav, 4) + '</td><td class="ab-small ab-muted">' + esc(r.date) + '</td>' +
+            '<td style="white-space:nowrap"><button class="ab-btn ab-btn-sm" type="button" data-tccfg="' + esc(r.code) + '">+ Compare</button><button class="ab-btn ab-btn-sm" type="button" data-tcgosip="' + esc(r.code) + '" style="margin-left:6px">SIP →</button></td></tr>';
+        }).join('') + '</tbody></table></div>' +
+        '<div class="ab-row" style="gap:8px;margin-top:12px"><button class="ab-btn" type="button" data-amcpdf="' + esc(a.name) + '">Download dossier (PDF)</button></div>' +
+        '<p class="ab-small ab-muted" style="margin-top:10px">AAUM: AMFI Q2 FY 2026-27 quarterly disclosure (Jul-Sep 2026), checked 13 Dec 2026. RTA shown for investor servicing; schemes listed from the daily AMFI NAV list — see each scheme\u2019s factsheet for TER, load and the official Riskometer. Not investment advice.</p>';
+      C.openDrawer(el, C.drawerShell(a.name, html, 'AMC dossier · ' + a.n + ' schemes' + (a.aum ? ' · ₹' + (a.aum[0] / 100000).toFixed(2) + ' L Cr' : '')));
       C.wireCloseButtons(el);
+    }
+    function buildAmcPdf(name) {
+      var J = root.jspdf && root.jspdf.jsPDF;
+      if (!J) { C.toast('PDF library unavailable'); return; }
+      var a = amcIndex2().filter(function (x) { return x.name === name; })[0];
+      if (!a) return;
+      var doc = new J({ unit: 'pt', format: 'a4' }), y0 = 92, d = new Date();
+      doc.setFontSize(15); doc.text('SaralHelp - AMC Dossier', 40, 50);
+      doc.setFontSize(9);
+      doc.text(a.name + ' | Generated ' + d.toLocaleDateString('en-IN'), 40, 68);
+      function ln(t, size, bold) { doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(size || 9.5); doc.splitTextToSize(String(t), 515).forEach(function (s) { if (y0 > 790) { doc.addPage(); y0 = 46; } doc.text(s, 40, y0); y0 += 13; }); }
+      ln(a.name, 12, true);
+      ln('AAUM (Q2 FY 2026-27, AMFI): ' + (a.aum ? 'Rs ' + Math.round(a.aum[0]).toLocaleString('en-IN') + ' crore (' + (a.aum[0] / 100000).toFixed(2) + ' L Cr), ' + a.aum[1].toFixed(2) + '% market share' : 'not in the quarterly disclosure list'));
+      ln('Registrar (RTA): ' + (a.rta || 'unconfirmed - verify with the AMC'));
+      ln('Official portal: ' + (AMC_PORTAL[a.name] || 'see AMFI list'));
+      ln('Schemes in live AMFI NAV list: ' + a.n + ' (Direct Growth: ' + a.direct + ')');
+      ln('Scheme mix by count (live list): ' + Object.keys(a.mix).map(function (k) { return k + ' ' + a.mix[k]; }).join(', '));
+      y0 += 6; ln('Direct schemes (latest NAV)', 11, true);
+      a.rows.filter(function (r) { return r.plan === 'Direct'; }).slice(0, 45).forEach(function (r) {
+        ln(r.name + ' | NAV ' + r.nav + ' (' + r.date + ')');
+      });
+      ln('AAUM figures: AMFI quarterly average-AUM data, Q2 FY 2026-27. RTA: public CAMS/KFintech mapping (Jul 2026) - verify before transacting. Leadership, HQ, TER and exit loads are not published in AMFI NAV data. Information only, not investment advice.', 8.5, false);
+      doc.save('saralhelp-amc-dossier-' + a.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.pdf');
+      C.toast('AMC dossier PDF downloaded');
     }
 
     function renderSub(sub) {
       active = sub;
-      var titles = { 'fund-compare': ['Fund Compare', 'Search schemes, dock up to four, and read quant metrics from real NAV history.'], 'sip-xirr': ['SIP & XIRR', 'Seven-tool wealth workbench: step-up SIP, goal planner, SWP longevity, true XIRR, cost of delay, LTCG harvester and TER drag.'], 'top-categories': ['Top Categories', 'Browse schemes grouped by category from the live AMFI NAV list.'], 'amc-directory': ['AMC Directory', 'Profiles and scheme counts of Indian asset management companies.'], };
+      var titles = { 'fund-compare': ['Fund Compare', 'Search schemes, dock up to four, and read quant metrics from real NAV history.'], 'sip-xirr': ['SIP & XIRR', 'Seven-tool wealth workbench: step-up SIP, goal planner, SWP longevity, true XIRR, cost of delay, LTCG harvester and TER drag.'], 'top-categories': ['Top Categories', 'SEBI Category Explorer: mandates, live NAVs, real NAV-history CAGR, volatility, drawdown, rolling returns and a fund tearsheet.'], 'amc-directory': ['AMC Directory', 'Indian fund houses with AMFI quarterly AAUM, CAMS/KFintech RTA mapping, scheme counts and live scheme dossiers.'], };
       $('#mfTitle').textContent = titles[sub][0]; $('#mfSub').textContent = titles[sub][1];
       loadedSub = {};
       if (sub === 'sip-xirr') { parseSxQuery(); renderSxTools(); return; }
@@ -1036,6 +1540,16 @@
       if (e.target.id === 'sxPdf') { buildWealthPdf(); return; }
       var cat = e.target.closest && e.target.closest('[data-mfcat]'); if (cat) { st.cat = cat.getAttribute('data-mfcat'); st.page = 1; renderCategories(); return; }
       var amc = e.target.closest && e.target.closest('[data-mfamc]'); if (amc) { openAmc(amc.getAttribute('data-mfamc')); return; }
+      var tcc = e.target.closest && e.target.closest('[data-tcchip]'); if (tcc) { var ck = tcc.getAttribute('data-tcchip'); var ci = st.tcChips.indexOf(ck); if (ci < 0) st.tcChips.push(ck); else st.tcChips.splice(ci, 1); st.page = 1; renderCategories(); return; }
+      var tcs = e.target.closest && e.target.closest('[data-tcsort]'); if (tcs) { st.tcSort = tcs.getAttribute('data-tcsort'); renderCategories(); return; }
+      var tcb = e.target.closest && e.target.closest('[data-tcbar]'); if (tcb) { st.tcM = tcb.getAttribute('data-tcbar'); renderCategories(); return; }
+      var tsh = e.target.closest && e.target.closest('[data-tcsheet]'); if (tsh) { tcTearsheet(tsh.getAttribute('data-tcsheet')); return; }
+      var ttf = e.target.closest && e.target.closest('[data-tctf]'); if (ttf) { st.tcSheetTf = ttf.getAttribute('data-tctf'); el.querySelectorAll('[data-tctf]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-tctf') === st.tcSheetTf)); }); tcDrawSheet(); return; }
+      var tcfg = e.target.closest && e.target.closest('[data-tccfg],[data-tcgocmp]'); if (tcfg) { var cg = tcfg.getAttribute('data-tccfg') || tcfg.getAttribute('data-tcgocmp'); loadSlots(); if (st.slots.indexOf(cg) >= 0) { location.hash = '#mutual-funds/fund-compare'; } else if (st.slots.length < 4) { st.slots.push(cg); saveSlots(); C.toast('Added to Fund Compare'); location.hash = '#mutual-funds/fund-compare'; } else { C.toast('Compare dock is full — remove a fund first'); } return; }
+      var tgo = e.target.closest && e.target.closest('[data-tcgosip]'); if (tgo) { var gq = tcQuant(tgo.getAttribute('data-tcgosip')); if (gq && isFinite(gq.c5)) { location.hash = '#mutual-funds/sip-xirr?rate=' + Math.max(1, Math.round(gq.c5 * 1000) / 10); } else { C.toast('5Y CAGR not available for this scheme yet'); } return; }
+      var acf = e.target.closest && e.target.closest('[data-amcfilter]'); if (acf) { st.amcFilter = acf.getAttribute('data-amcfilter'); st.page = 1; renderAmcs(); return; }
+      var acs2 = e.target.closest && e.target.closest('[data-amcsort]'); if (acs2) { st.amcSort = acs2.getAttribute('data-amcsort'); renderAmcs(); return; }
+      var apd = e.target.closest && e.target.closest('[data-amcpdf]'); if (apd) { buildAmcPdf(apd.getAttribute('data-amcpdf')); return; }
       if (e.target.closest && e.target.closest('[data-ab-close]')) { C.closeOverlay(); return; }
     });
     el.addEventListener('input', function (e) {
