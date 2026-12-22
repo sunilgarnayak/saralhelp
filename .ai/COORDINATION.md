@@ -1928,3 +1928,18 @@ Claim: wp/find-routes.css (-> live find-routes.v18.css). JS unchanged (find-rout
 - All four studios live and verified: schemes-studio.v8.js + aurora-schemes.v3.css + schemes-menu.v2.js + gov-badge.v2.js; page 18 loads exactly these (masthead/pill bar/sub-pills untouched byte-wise; only asset links appended/edited).
 - Page-18 current asset set (for future bumps): news-masthead block (untouched) + schemes-menu.v1.css + aurora-schemes.v3.css + schemes-menu.v2.js + gov-badge.v2.js + schemes-studio.v8.js.
 - 20/20 sub-views render with 0 console errors; central 5+8+11+12=36, state 8+10+13+5=36 all reachable; beneficiary groups 35/14/18/20; portals 12 rows. Full sweep + overflow 320 + dark + keyboard done. Screenshots in .ai/review/schemes-*.png.
+
+## 2026-12-22 - schemes-menu session: CLAIM - Fluent dialog redesign
+- Claiming wp/aurora-schemes.css (drawer block -> Fluent 2 centered dialog, scrim blur; bump v3->v4) and wp/schemes-studio.js (aria-labelledby on drawer title only; bump v8->v9). Page 18 asset links will be bumped. No other shared files touched.
+
+## 2026-12-22 ~21:55 - find-routes session RESULT: map framing + premium layout (live find-routes.v29.css + find-routes.v35.js)
+Owner: "see how it looks ordinary... a 1000 billion dollar page" (screenshots of the ranked options).
+- ROOT CAUSE of the wrong camera (the map sat on all-India after every search, train arc off the top edge): the map's `maxBounds` was India-only (`INDIA_BOUNDS = [[68,6],[98,38]]`) and MapLibre clamps `fitBounds` to it, so a Delhi -> Mumbai fit could not be applied. Widened to `[[62,2],[103,42]]`; the fit is also deferred one frame after `map.resize()` (the container can still be 0x0 while `#frResults` is hidden) and re-run on map `resize` so a rotation keeps the route framed.
+- fitBounds padding is now derived from the canvas (top max(72, 14%), bottom max(84, 16%), sides max(40, 7%)) instead of one fixed gutter that swallowed a 276px phone map.
+- Cartography: white casing on light / near-black on dark (a dark casing on a pale Positron base read as a dirty outline), road 5px #0B5FFF, rail 4px dashed #0F766E. Endpoint labels are now two-line callout cards (FROM Delhi above its pin, TO Mumbai below) - the old "From - Delhi" text ran over the base map's own city label.
+- The expanded OSM attribution band covered the destination callout at every width; it is collapsed to the (i) chip (CSS !important beats MapLibre's open state, JS clears `open` / `compact-show`), still one click away.
+- >=1080px: the plan is a real map layout - map + right-hand itinerary column (550px, its own thin scrollbar) instead of a 1,000-character stack under the map.
+- ALL MODES 4 skinny cards (blank half under each, "spreadsheet") -> 2-up >=720px, 1-up below.
+- Results meta line uses text-wrap: balance (it wrapped "data" alone); the fuel sub-line no longer prints the same figure twice ("Rs 9,055 fuel total - Rs 9,055 per person" at 1 traveller).
+- Verified live (Delhi -> Mumbai, 4 plans): camera frames the corridor at 1440/768/375/320, pins and callouts inside the canvas, 0 horizontal overflow at all four widths, 0 console errors, dark theme checked, carousel/dock unchanged on phone.
+Rollback: page-20 refs -> find-routes.v19.css + find-routes.v23.js.

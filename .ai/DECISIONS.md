@@ -1494,3 +1494,19 @@ Consequences: adding an airline is a data change in CODES in wp/travel-flights.j
 ## 2026-12-22 - Aurora Banking Phase 1 (data + design system + BankLogo)
 - Phase 1 assets created (not deployed; dashboard mounting pending Phase 2+): `data/banks-master.json` (87 institutions: 12 PSB, 21 Private, 11 SFB, 28 RRB, 15 NBFC/HFC; RBI ticker values 6.00/5.75/6.25, stance, next MPC), `data/credit-cards.json` (30 real Indian cards across 9 issuers with fee/reward/lounge/forex fields + effective reward estimates), `wp/aurora-banking.css` (`.ab` light/dark tokens per owner spec, centred material, carousels, Prism KPIs, 3D card tilt/sheen, blur drawers/modals, tables, gauges, ticker), `wp/bank-logo.js` (vanilla `BankLogo` component: Clearbit -> Google favicon -> brand monogram).
 - Untouched: masthead, weather/fuel row, primary pill bar, sub-pill bar. Dashboard code mounts inside the content container below the sub-pills in later phases.
+
+## D-117 - 2026-12-22 - Find Routes: the camera was clamped by maxBounds; premium = map beside the itinerary
+
+**Context.** After every search the map sat on the default all-India camera with the route running off the top edge, whatever fitBounds was told. Owner brief on the results surface: "it looks ordinary ... a 1000 billion dollar page".
+
+**Decision.**
+1. `maxBounds` is the camera constraint, not just a pan limit: MapLibre clamps `fitBounds` to it. The map was pinned to India (68..98 / 6..38), so a long domestic route could not be framed at all. Widened to 62..103 / 2..42 - enough for every origin and destination the geocoder can return, still a hard stop against drifting to another continent. Any future "fit does nothing" report starts here.
+2. The fit is applied after a frame: `map.resize()` then `requestAnimationFrame`, because `#frResults` and the map container are 0x0 while hidden and MapLibre computes a camera from the canvas size it sees. A map `resize` handler refits for the same reason (rotation, window resize).
+3. Endpoint labels are callout cards above/below the pin, not inline text: a base-map city label is centred on its own point, so text starting at the point sits on top of it.
+4. From 1080px the plan is map + right-hand itinerary column with its own scroll. A vertical stack put 1,000 characters between the map and the ranking; a mapping product keeps "where" and "what" side by side.
+5. ALL MODES is 2-up, not 4-up: four 240px boxes left half a card blank under each short summary and read as a spreadsheet.
+6. The OSM attribution stays, collapsed to the (i) chip. Covering the destination callout with the credit band is not an option, and removing the credit is not one either.
+
+**Rejected.** Rotating the camera to fill a short map with a north-south route (MapLibre `fitBounds` rotation is a bearing hack; text becomes unreadable); hiding the attribution outright; drawing rail geometry we do not have (see D-116).
+
+**Consequences.** Long routes are framed correctly at every viewport. The camera constraints encode a fact about the product (India travel) that a future multi-country expansion must revisit.

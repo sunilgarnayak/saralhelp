@@ -1,4 +1,4 @@
-/* SaralHelp Find Routes - find-routes.v16.css (page-level asset for /travel/ #find-routes).
+﻿/* SaralHelp Find Routes - find-routes.v16.css (page-level asset for /travel/ #find-routes).
    Dress code 2026-12-22 (owner: "make the dashboard of find routes like those of train,
    flight and bus"): the desk now wears the same skin as the other three - one opaque console
    card (hairline border, radius 14, a single soft shadow, no glass), the shared aurora-ring
@@ -39,6 +39,16 @@
   --shfr-neg: #B42318;
   --shfr-e1: cubic-bezier(.2, 0, 0, 1);
   --shfr-d2: 180ms;
+  /* elevation scale (Fluent: shadow communicates hierarchy, so only two steps are used) */
+  --shfr-sh-1: 0 1px 2px rgba(10, 31, 51, .05), 0 2px 6px -2px rgba(10, 31, 51, .08);
+  --shfr-sh-2: 0 2px 4px rgba(10, 31, 51, .06), 0 12px 24px -12px rgba(10, 31, 51, .24);
+  /* type scale: one ratio, five steps. meta never drops below 12.5px */
+  --shfr-t-display: clamp(24px, 2.4vw, 30px);
+  --shfr-t-title: 19px;
+  --shfr-t-card: 15px;
+  --shfr-t-body: 13.5px;
+  --shfr-t-meta: 12.5px;
+  --shfr-t-label: 11.5px;
   position: relative;
   padding: 20px;
   margin-bottom: 4px;
@@ -87,22 +97,22 @@ html[data-theme="dark"] .shfr {
 /* ---------- heading ---------- */
 .shfr-head { margin: 0 0 14px; }
 .shfr-eyebrow {
-  margin: 0 0 4px;
-  font: 600 11px/1.2 var(--shfr-font);
-  letter-spacing: .07em;
+  margin: 0 0 6px;
+  font: 600 var(--shfr-t-label)/1.2 var(--shfr-font);
+  letter-spacing: .08em;
   text-transform: uppercase;
   color: var(--shfr-accent);
 }
 .shfr-head h2 {
-  margin: 0 0 6px;
+  margin: 0 0 8px;
   font-family: var(--shfr-font);
-  font-size: clamp(22px, 2.4vw, 26px);
+  font-size: var(--shfr-t-display);
   font-weight: 700;
-  letter-spacing: -.02em;
-  line-height: 1.15;
+  letter-spacing: -.024em;
+  line-height: 1.1;
   color: var(--shfr-ink);
 }
-.shfr-dek { margin: 0; max-width: 66ch; font-family: var(--shfr-font); font-size: 14.5px; line-height: 1.55; color: var(--shfr-muted); }
+.shfr-dek { margin: 0; max-width: 62ch; font-family: var(--shfr-font); font-size: 15px; line-height: 1.6; color: var(--shfr-ink2); }
 
 /* ---------- form panel: no card of its own - the console (.shfr) is the card ---------- */
 .shfr-form {
@@ -358,10 +368,10 @@ html[data-theme="dark"] .shfr-submit { background: linear-gradient(180deg, #8FC2
 .shfr-board {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 4px 16px;
-  padding: 0 0 12px;
+  gap: 6px 20px;
+  padding: 0 0 14px;
   border-bottom: 1px solid var(--shfr-line);
   background: none;
   color: var(--shfr-board-ink);
@@ -369,15 +379,33 @@ html[data-theme="dark"] .shfr-submit { background: linear-gradient(180deg, #8FC2
 .shfr-board-route {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 8px;
-  font: 700 19px/1.25 var(--shfr-font);
-  letter-spacing: -.01em;
+  align-items: center;
+  gap: 10px;
+  font: 650 22px/1.2 var(--shfr-font);
+  letter-spacing: -.022em;
   font-variant-numeric: tabular-nums;
   min-width: 0;
 }
-.shfr-board-route .shfr-board-arrow { color: var(--shfr-muted); font-weight: 400; }
-#frResMeta { font: 500 11.5px/1.4 var(--shfr-font); color: var(--shfr-board-muted); }
+.shfr-board-route .shfr-board-arrow {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--shfr-tone);
+  color: var(--shfr-accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+#frResMeta {
+  max-width: 46ch;
+  font: 500 var(--shfr-t-meta)/1.45 var(--shfr-font);
+  font-variant-numeric: tabular-nums;
+  color: var(--shfr-muted);
+  text-align: right;
+  /* the date/pax/data-source line is the first thing that wraps: balance it so no single dangling word */
+  text-wrap: balance;
+}
 .shfr-res-title {
   position: absolute;
   width: 1px;
@@ -390,63 +418,75 @@ html[data-theme="dark"] .shfr-submit { background: linear-gradient(180deg, #8FC2
   border: 0;
 }
 .shfr-options-label {
-  margin: 14px 0 8px;
-  font: 700 11px/1.2 var(--shfr-font);
+  margin: 18px 0 10px;
+  font: 600 var(--shfr-t-label)/1.2 var(--shfr-font);
   letter-spacing: .09em;
   text-transform: uppercase;
   color: var(--shfr-muted);
 }
 
-/* option cards */
-.shfr-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+/* option cards: a fare tile. Mode shows once, on the tile; duration is the hero figure and the
+   price sits right-aligned like a fare column, so four cards can be compared in one scan. */
+/* two fare tiles per row above 880px: at 241px per card the duration and the fare column fought
+   for the same line, and four skinny cards read as a spreadsheet. Two wide tiles compare faster. */
+.shfr-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .shfr-card {
   --shfr-mode: var(--shfr-accent);
   --shfr-mode-soft: var(--shfr-tone);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   grid-template-areas: "top top" "mode mode" "time cost" "reason reason";
-  gap: 6px 12px;
   align-items: start;
+  gap: 12px 12px;
   width: 100%;
   margin: 0;
-  padding: 13px 14px 12px 13px;
+  padding: 14px 15px 13px;
   border: 1px solid var(--shfr-line);
-  border-left: 3px solid var(--shfr-mode);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--shfr-surface);
   color: var(--shfr-ink);
   font-family: var(--shfr-font);
   text-align: left;
   cursor: pointer;
   appearance: none;
-  transition: border-color var(--shfr-d2) var(--shfr-e1), box-shadow var(--shfr-d2) var(--shfr-e1), background var(--shfr-d2) var(--shfr-e1), transform var(--shfr-d2) var(--shfr-e1);
+  box-shadow: var(--shfr-sh-1);
+  transition: border-color var(--shfr-d2) var(--shfr-e1), box-shadow var(--shfr-d2) var(--shfr-e1),
+    transform var(--shfr-d2) var(--shfr-e1), background var(--shfr-d2) var(--shfr-e1);
 }
 .shfr-card--train { --shfr-mode: var(--shfr-rail); --shfr-mode-soft: var(--shfr-rail-soft); }
 .shfr-card--road { --shfr-mode: var(--shfr-road); --shfr-mode-soft: var(--shfr-road-soft); }
 .shfr-card--flight, .shfr-card--multi { --shfr-mode: var(--shfr-air); --shfr-mode-soft: var(--shfr-air-soft); }
 .shfr-card--bus { --shfr-mode: var(--shfr-bus); --shfr-mode-soft: var(--shfr-bus-soft); }
-.shfr-card:hover { border-color: var(--shfr-mode); }
-.shfr-card[aria-pressed="true"] {
-  border-color: var(--shfr-mode);
-  background: var(--shfr-tone);
-  box-shadow: 0 0 0 1px var(--shfr-mode) inset;
+.shfr-card:hover {
+  border-color: color-mix(in srgb, var(--shfr-mode) 45%, var(--shfr-line));
+  box-shadow: var(--shfr-sh-2);
+  transform: translateY(-1px);
 }
-.shfr-card-top { grid-area: top; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px 8px; }
-.shfr-badges { display: flex; flex-wrap: wrap; gap: 5px; }
+.shfr-card:active { transform: translateY(0); }
+/* selected: the console accent ring, not a mode-coloured frame - the ring means "this is the
+   plan on the map", and that meaning must not change colour per mode */
+.shfr-card[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--shfr-tone);
+  box-shadow: 0 0 0 2px var(--shfr-accent), var(--shfr-sh-2);
+}
+.shfr-card-top { grid-area: top; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 5px; }
+.shfr-card-top:empty { display: none; }
+.shfr-badges { display: flex; flex-wrap: wrap; gap: 4px; }
 .shfr-badge {
   display: inline-flex;
   align-items: center;
   padding: 3px 7px;
-  border-radius: 6px;
-  font: 700 10.5px/1.2 var(--shfr-font);
-  letter-spacing: .04em;
+  border-radius: 5px;
+  font: 600 10px/1.25 var(--shfr-font);
+  letter-spacing: .055em;
   text-transform: uppercase;
   white-space: nowrap;
 }
 .shfr-badge.is-fast { background: var(--shfr-tone); color: var(--shfr-accent); }
 .shfr-badge.is-eco { background: var(--shfr-pos-soft); color: var(--shfr-pos); }
 .shfr-badge.is-bal { background: var(--shfr-road-soft); color: var(--shfr-road); }
-.shfr-badge.is-runner { border: 1px solid var(--shfr-line); color: var(--shfr-ink2); }
+.shfr-badge.is-runner { background: var(--shfr-s2); color: var(--shfr-ink2); }
 .shfr-badge.is-rec { background: var(--shfr-pos-soft); color: var(--shfr-pos); }
 .shfr-badge.is-warn { background: color-mix(in srgb, var(--shfr-neg) 12%, transparent); color: var(--shfr-neg); }
 .shfr-badge.is-saves { background: var(--shfr-bus-soft); color: var(--shfr-bus); }
@@ -454,45 +494,68 @@ html[data-theme="dark"] .shfr-submit { background: linear-gradient(180deg, #8FC2
   display: none;
   align-items: center;
   gap: 5px;
-  font: 700 10.5px/1.2 var(--shfr-font);
-  letter-spacing: .05em;
+  font: 600 10px/1.2 var(--shfr-font);
+  letter-spacing: .055em;
   text-transform: uppercase;
-  color: var(--shfr-mode);
+  color: var(--shfr-accent);
   white-space: nowrap;
 }
-.shfr-card-sel::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: var(--shfr-mode); }
+.shfr-card-sel::before { content: ""; width: 5px; height: 5px; border-radius: 999px; background: var(--shfr-accent); }
 .shfr-card[aria-pressed="true"] .shfr-card-sel { display: inline-flex; }
-.shfr-card-mode { grid-area: mode; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; }
+.shfr-card[aria-pressed="true"] .shfr-badge { background: var(--shfr-surface); }
+.shfr-card-mode { grid-area: mode; display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: center; gap: 1px 9px; min-width: 0; }
 .shfr-ico { display: inline-flex; flex: 0 0 auto; }
 .shfr-ico svg { width: 17px; height: 17px; }
-.shfr-card-mode .shfr-ico { color: var(--shfr-mode); }
-.shfr-card-mode-name { font: 700 11.5px/1.2 var(--shfr-font); letter-spacing: .06em; text-transform: uppercase; color: var(--shfr-mode); }
-.shfr-card-mode-detail { font: 600 13px/1.3 var(--shfr-font); color: var(--shfr-ink2); overflow-wrap: anywhere; }
+.shfr-card-mode .shfr-ico {
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--shfr-mode-soft);
+  color: var(--shfr-mode);
+}
+.shfr-card-mode .shfr-ico svg { width: 18px; height: 18px; }
+.shfr-card-mode-name {
+  display: block;
+  font: 600 10px/1.2 var(--shfr-font);
+  letter-spacing: .075em;
+  text-transform: uppercase;
+  color: var(--shfr-mode);
+}
+.shfr-card-mode-detail {
+  display: block;
+  margin-top: 2px;
+  font: 600 13.5px/1.3 var(--shfr-font);
+  color: var(--shfr-ink);
+  overflow-wrap: anywhere;
+}
 .shfr-card-time, .shfr-card-cost {
   display: block;
   min-width: 0;
-  font: 700 22px/1.1 var(--shfr-font);
+  font: 650 27px/1.05 var(--shfr-font);
   font-variant-numeric: tabular-nums;
   color: var(--shfr-ink);
-  letter-spacing: -.015em;
+  letter-spacing: -.028em;
 }
 .shfr-card-time { grid-area: time; }
-.shfr-card-cost { grid-area: cost; }
+.shfr-card-cost { grid-area: cost; text-align: right; }
 .shfr-card-time-sub, .shfr-card-cost-sub {
   display: block;
-  margin-top: 3px;
-  font: 500 11.5px/1.35 var(--shfr-font);
+  margin-top: 5px;
+  font: 500 12px/1.4 var(--shfr-font);
   color: var(--shfr-muted);
   letter-spacing: 0;
 }
 .shfr-card-reason {
   grid-area: reason;
-  margin-top: 3px;
-  padding-top: 8px;
-  border-top: 1px solid var(--shfr-line);
-  font: 500 12.5px/1.45 var(--shfr-font);
+  padding-top: 11px;
+  border-top: 1px solid color-mix(in srgb, var(--shfr-line) 80%, transparent);
+  font: 500 13px/1.5 var(--shfr-font);
   color: var(--shfr-ink2);
 }
+.shfr-card[aria-pressed="true"] .shfr-card-reason { border-top-color: color-mix(in srgb, var(--shfr-accent) 28%, transparent); }
 
 /* empty state */
 .shfr-empty {
@@ -507,10 +570,11 @@ html[data-theme="dark"] .shfr-submit { background: linear-gradient(180deg, #8FC2
 
 /* ---------- prominent map stage (shows on search) ---------- */
 .shfr-plan {
-  margin-top: 16px;
+  margin-top: 18px;
   border: 1px solid var(--shfr-line);
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--shfr-surface);
+  box-shadow: var(--shfr-sh-1);
   overflow: hidden;
 }
 .shfr-plan-toolbar {
@@ -518,56 +582,70 @@ html[data-theme="dark"] .shfr-submit { background: linear-gradient(180deg, #8FC2
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 6px 10px;
-  padding: 8px 12px;
+  gap: 8px 12px;
+  padding: 9px 12px;
   border-bottom: 1px solid var(--shfr-line);
-  background: var(--shfr-s2);
+  background: var(--shfr-surface);
 }
+/* segmented control: a track with a raised thumb, the way iOS and Fluent both do it */
 .shfr-layers {
   display: inline-flex;
-  border-radius: 8px;
-  overflow: hidden;
-  border: 1px solid var(--shfr-line);
+  gap: 2px;
+  padding: 3px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--shfr-s2);
+  overflow: visible;
 }
 .shfr-layer-btn {
-  padding: 5px 12px;
-  min-height: 34px;
+  padding: 0 12px;
+  min-height: 28px;
   border: 0;
-  background: var(--shfr-surface);
+  border-radius: 7px;
+  background: transparent;
   color: var(--shfr-ink2);
   font: 600 12.5px/1 var(--shfr-font);
   cursor: pointer;
-  transition: background var(--shfr-d2) var(--shfr-e1), color var(--shfr-d2) var(--shfr-e1);
+  transition: background var(--shfr-d2) var(--shfr-e1), color var(--shfr-d2) var(--shfr-e1), box-shadow var(--shfr-d2) var(--shfr-e1);
 }
-.shfr-layer-btn + .shfr-layer-btn { border-left: 1px solid var(--shfr-line); }
-.shfr-layer-btn[aria-pressed="true"] { background: var(--shfr-accent); color: var(--shfr-on-accent); }
-.shfr-layer-btn:hover:not([aria-pressed="true"]) { background: var(--shfr-tone); color: var(--shfr-accent); }
-.shfr-route-info {
-  font: 600 12.5px/1.35 var(--shfr-font);
-  font-variant-numeric: tabular-nums;
-  color: var(--shfr-ink2);
+.shfr-layer-btn + .shfr-layer-btn { border-left: 0; }
+.shfr-layer-btn[aria-pressed="true"] {
+  background: var(--shfr-surface);
+  color: var(--shfr-ink);
+  box-shadow: 0 1px 2px rgba(10, 31, 51, .1), 0 0 0 1px rgba(10, 31, 51, .05);
+}
+html[data-theme="dark"] .shfr-layer-btn[aria-pressed="true"] {
+  background: #1E3450;
+  color: #F2F7FC;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .4);
+}
+.shfr-layer-btn:hover:not([aria-pressed="true"]) { color: var(--shfr-ink); }
+.shfr-plan-toolbar .shfr-route-info {
+  margin: 0;
+  font: 500 var(--shfr-t-meta)/1.35 var(--shfr-font);
+  color: var(--shfr-muted);
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.shfr-map-actions { display: inline-flex; gap: 5px; flex-wrap: wrap; }
+.shfr-map-actions { display: inline-flex; gap: 4px; flex-wrap: wrap; }
 .shfr-action-btn {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 10px;
-  min-height: 34px;
-  border: 1px solid var(--shfr-line);
-  border-radius: 6px;
-  background: var(--shfr-surface);
+  padding: 0 10px;
+  min-height: 32px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
   color: var(--shfr-ink2);
   font: 600 12px/1 var(--shfr-font);
   cursor: pointer;
-  transition: background var(--shfr-d2) var(--shfr-e1), color var(--shfr-d2) var(--shfr-e1);
+  transition: background var(--shfr-d2) var(--shfr-e1), color var(--shfr-d2) var(--shfr-e1), border-color var(--shfr-d2) var(--shfr-e1);
 }
 .shfr-action-btn svg { width: 15px; height: 15px; flex: 0 0 auto; }
-.shfr-action-btn:hover { background: var(--shfr-tone); color: var(--shfr-accent); border-color: transparent; }
-.shfr-action-btn[aria-pressed="true"] { background: var(--shfr-accent); color: var(--shfr-on-accent); border-color: transparent; }
-.shfr-map-wrap { position: relative; height: clamp(340px, 44vh, 520px); background: var(--shfr-s2); }
+.shfr-action-btn:hover { background: var(--shfr-s2); color: var(--shfr-ink); }
+.shfr-action-btn[aria-pressed="true"] { background: var(--shfr-tone); color: var(--shfr-accent); border-color: color-mix(in srgb, var(--shfr-accent) 40%, transparent); }
+.shfr-map-wrap { position: relative; height: clamp(380px, 50vh, 560px); background: var(--shfr-s2); }
 .shfr-map { position: absolute; inset: 0 0 46px; font-family: var(--shfr-font); }
 .shfr-map.maplibregl-map { background: #DCE6F0; }
 html[data-theme="dark"] .shfr-map.maplibregl-map { background: #12202F; }
@@ -581,25 +659,40 @@ html[data-theme="dark"] .shfr-map .maplibregl-ctrl-attrib a { color: #5B9BFF; }
 .shfr-map .maplibregl-ctrl-scale { font: 600 10px/1.3 var(--shfr-font); border-color: var(--shfr-line); color: var(--shfr-ink); background: rgba(255,255,255,.75); }
 html[data-theme="dark"] .shfr-map .maplibregl-ctrl-scale { background: rgba(10,25,42,.75); color: #F2F7FC; }
 .shfr-pin { position: relative; width: 22px; height: 22px; }
+/* endpoint callout: a small card that sits over the pin's own city label (a base-map label is
+   centred on the point, so a card starting at the point hides it); From above, To below */
 .shfr-pin-lbl {
   position: absolute;
-  top: -6px;
-  left: 26px;
+  left: -8px;
+  bottom: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
   max-width: 190px;
-  padding: 4px 9px;
-  border-radius: 6px;
-  border: 1px solid var(--shfr-line);
+  padding: 5px 10px 6px;
+  border-radius: 8px;
+  border: 1px solid rgba(10, 31, 51, .08);
   background: var(--shfr-surface);
+  box-shadow: 0 1px 2px rgba(10, 31, 51, .1), 0 8px 20px -10px rgba(10, 31, 51, .4);
+  pointer-events: none;
+}
+html[data-theme="dark"] .shfr-pin-lbl { border-color: rgba(255, 255, 255, .1); }
+.shfr-pin-k {
+  font: 600 9.5px/1.2 var(--shfr-font);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--shfr-muted);
+}
+.shfr-pin-n {
+  font: 600 13px/1.25 var(--shfr-font);
   color: var(--shfr-ink);
-  font: 600 11.5px/1.2 var(--shfr-font);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  box-shadow: 0 2px 8px -2px rgba(10, 31, 51, .28);
-  pointer-events: none;
 }
-/* the To pin sits at the right edge of the map: put its label on the left, or it clips */
-.shfr-pin--to .shfr-pin-lbl { left: auto; right: 26px; }
+/* the To pin's callout hangs below the dot, so the two never stack on top of each other */
+.shfr-pin--to .shfr-pin-lbl { bottom: auto; top: 26px; }
 .shfr-legend {
   position: absolute;
   left: 10px;
@@ -643,6 +736,11 @@ html[data-theme="dark"] .shfr-pin--stop .shfr-pin-dot { background: #C4B5FD; }
 /* the nearby tools are a strip under the map, not floating pills over it (they covered the
    scale bar and the OpenStreetMap attribution) */
 .shfr-map-wrap { padding-bottom: 46px; }
+/* the credit stays one click away on the (i) chip: expanded, MapLibre's attribution band covered the
+   destination callout on every viewport, phone included (!important beats MapLibre's own open state) */
+.shfr-map-wrap .maplibregl-ctrl-attrib-inner { display: none !important; }
+.shfr-map-wrap .maplibregl-ctrl-attrib:hover .maplibregl-ctrl-attrib-inner,
+.shfr-map-wrap .maplibregl-ctrl-attrib:focus-within .maplibregl-ctrl-attrib-inner { display: block !important; }
 .shfr-nearby-chips {
   position: absolute;
   left: 0;
@@ -675,23 +773,23 @@ html[data-theme="dark"] .shfr-pin--stop .shfr-pin-dot { background: #C4B5FD; }
 .shfr-nearby-chip:hover { background: var(--shfr-tone); color: var(--shfr-accent); border-color: color-mix(in srgb, var(--shfr-accent) 38%, transparent); }
 .shfr-nearby-chip[aria-pressed="true"] { background: var(--shfr-tone); color: var(--shfr-accent); border-color: var(--shfr-accent); }
 .shfr-nearby-chip[disabled] { opacity: .6; cursor: wait; }
-.shfr-plan-side { padding: 14px 16px; }
-.shfr-route-info {
+.shfr-plan-side { padding: 16px 18px 18px; }
+.shfr-plan-side .shfr-route-info {
   display: block;
   margin: 0 0 10px;
   font: 600 14px/1.4 var(--shfr-font);
   font-variant-numeric: tabular-nums;
   color: var(--shfr-ink);
 }
-.shfr-steps { margin: 0 0 12px; border: 1px solid var(--shfr-line); border-radius: 8px; background: var(--shfr-surface); }
+.shfr-steps { margin: 0 0 12px; border: 1px solid var(--shfr-line); border-radius: 10px; background: var(--shfr-surface); }
 .shfr-steps > summary {
-  padding: 9px 12px;
+  padding: 11px 14px;
   cursor: pointer;
   list-style: none;
   display: flex;
   align-items: center;
   gap: 8px;
-  font: 700 13px/1.3 var(--shfr-font);
+  font: 600 13px/1.3 var(--shfr-font);
   color: var(--shfr-ink);
 }
 .shfr-steps > summary::-webkit-details-marker { display: none; }
@@ -718,16 +816,18 @@ html[data-theme="dark"] .shfr-pin--stop .shfr-pin-dot { background: #C4B5FD; }
   place-items: center;
   width: 24px;
   height: 24px;
-  border-radius: 6px;
+  border-radius: 999px;
   border: 1px solid var(--shfr-line);
-  background: var(--shfr-s2);
+  background: var(--shfr-surface);
   color: var(--shfr-accent);
-  font: 700 11.5px/1 var(--shfr-font);
+  font: 600 11px/1 var(--shfr-font);
   font-variant-numeric: tabular-nums;
 }
+.shfr-step:first-child .shfr-step-n { background: var(--shfr-ink); border-color: transparent; color: var(--shfr-surface); }
+.shfr-step:last-child .shfr-step-n { background: var(--shfr-accent); border-color: transparent; color: var(--shfr-on-accent); }
 .shfr-step-body { min-width: 0; padding-top: 2px; }
-.shfr-step-title { margin: 0 0 4px; font: 700 14.5px/1.35 var(--shfr-font); color: var(--shfr-ink); overflow-wrap: anywhere; }
-.shfr-step-text { margin: 0 0 5px; font: 500 13px/1.55 var(--shfr-font); color: var(--shfr-ink2); overflow-wrap: anywhere; }
+.shfr-step-title { margin: 0 0 4px; font: 600 14px/1.35 var(--shfr-font); color: var(--shfr-ink); overflow-wrap: anywhere; }
+.shfr-step-text { margin: 0 0 5px; font: 500 12.5px/1.5 var(--shfr-font); color: var(--shfr-ink2); overflow-wrap: anywhere; }
 .shfr-step-text:last-child { margin-bottom: 0; }
 .shfr-link {
   display: inline-flex;
@@ -785,27 +885,34 @@ html[data-theme="dark"] .shfr-pin--stop .shfr-pin-dot { background: #C4B5FD; }
 .shfr-turn-note { margin: 6px 10px 8px; font: 500 10.5px/1.4 var(--shfr-font); color: var(--shfr-muted); }
 
 /* ---------- all modes ---------- */
-.shfr-all { margin-top: 16px; }
+.shfr-all { margin-top: 18px; }
 .shfr-all-head {
-  margin: 0 0 8px;
-  font: 700 11px/1.2 var(--shfr-font);
+  margin: 0 0 10px;
+  font: 600 var(--shfr-t-label)/1.2 var(--shfr-font);
   letter-spacing: .09em;
   text-transform: uppercase;
   color: var(--shfr-muted);
 }
-.shfr-all-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+/* 2-up, not 4 skinny columns: four 240px boxes turned the mode summaries into a spreadsheet and left
+   a blank half under each one; one column under 720px */
+.shfr-all-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-content: start; }
+@media (min-width: 720px) {
+  .shfr-all-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .shfr-mode {
   --shfr-mode: var(--shfr-accent);
   --shfr-mode-soft: var(--shfr-tone);
   display: flex;
-  gap: 10px;
+  gap: 11px;
   align-items: flex-start;
-  padding: 12px 13px;
+  padding: 13px 14px;
   border: 1px solid var(--shfr-line);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--shfr-surface);
   min-width: 0;
+  transition: border-color var(--shfr-d2) var(--shfr-e1);
 }
+.shfr-mode:hover { border-color: color-mix(in srgb, var(--shfr-mode) 40%, var(--shfr-line)); }
 .shfr-mode--train { --shfr-mode: var(--shfr-rail); --shfr-mode-soft: var(--shfr-rail-soft); }
 .shfr-mode--road { --shfr-mode: var(--shfr-road); --shfr-mode-soft: var(--shfr-road-soft); }
 .shfr-mode--flight, .shfr-mode--multi { --shfr-mode: var(--shfr-air); --shfr-mode-soft: var(--shfr-air-soft); }
@@ -814,15 +921,15 @@ html[data-theme="dark"] .shfr-pin--stop .shfr-pin-dot { background: #C4B5FD; }
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
   background: var(--shfr-mode-soft);
   color: var(--shfr-mode);
 }
 .shfr-mode-ico svg { width: 18px; height: 18px; }
 .shfr-mode-body { min-width: 0; }
-.shfr-mode-name { margin: 0 0 3px; font: 700 13.5px/1.35 var(--shfr-font); color: var(--shfr-ink); overflow-wrap: anywhere; }
+.shfr-mode-name { margin: 0 0 3px; font: 600 13.5px/1.35 var(--shfr-font); color: var(--shfr-ink); overflow-wrap: anywhere; }
 .shfr-mode-sub { margin: 0 0 4px; font: 500 12.5px/1.5 var(--shfr-font); color: var(--shfr-ink2); overflow-wrap: anywhere; }
 .shfr-mode-note { margin: 4px 0 0; font: 500 11.5px/1.45 var(--shfr-font); color: var(--shfr-muted); overflow-wrap: anywhere; }
 .shfr-mode-body .shfr-link { margin-top: 5px; font-size: 12.5px; }
@@ -1033,6 +1140,39 @@ html[data-theme="dark"] .shfr-pin--stop .shfr-pin-dot { background: #C4B5FD; }
 .shfr-toast.is-error { border-color: color-mix(in srgb, var(--shfr-neg) 55%, transparent); background: color-mix(in srgb, var(--shfr-neg) 8%, var(--shfr-surface)); color: var(--shfr-neg); }
 .shfr-toast.is-ok { border-color: color-mix(in srgb, var(--shfr-pos) 55%, transparent); background: color-mix(in srgb, var(--shfr-pos) 8%, var(--shfr-surface)); color: var(--shfr-pos); }
 
+/* wide screens: the itinerary sits beside the map, the way a mapping product lays it out, instead
+   of stacking a 1,000-character column under it */
+@media (min-width: 1080px) {
+  .shfr-plan {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(320px, .6fr);
+    align-items: start;
+  }
+  .shfr-plan-toolbar { grid-column: 1 / -1; }
+  .shfr-plan > .shfr-map-wrap { grid-column: 1; grid-row: 2; }
+  .shfr-plan-side {
+    grid-column: 2;
+    grid-row: 2;
+    height: clamp(380px, 50vh, 560px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-left: 1px solid var(--shfr-line);
+    padding: 14px 16px 16px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--shfr-line) transparent;
+  }
+  /* a designed scrollbar, so a clipped step at the panel edge reads as "there is more" */
+  .shfr-plan-side::-webkit-scrollbar { width: 12px; }
+  .shfr-plan-side::-webkit-scrollbar-track { background: transparent; }
+  .shfr-plan-side::-webkit-scrollbar-thumb {
+    border: 4px solid var(--shfr-surface);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--shfr-muted) 45%, transparent);
+  }
+  .shfr-plan-side::-webkit-scrollbar-thumb:hover { background: var(--shfr-muted); }
+  .shfr-plan-side:focus-visible { outline-offset: -3px; }
+}
+
 /* ---------- responsive ---------- */
 @media (max-width: 980px) {
   .shfr-fields {
@@ -1057,6 +1197,8 @@ html[data-theme="dark"] .shfr-pin--stop .shfr-pin-dot { background: #C4B5FD; }
     margin: 0 -2px;
   }
   .shfr-card { scroll-snap-align: start; }
+  /* carousel cards are ~232px: the fare figures must fit beside each other, not wrap a duration */
+  .shfr-card-time, .shfr-card-cost { font-size: 22px; letter-spacing: -.02em; }
   .shfr-map-wrap { height: 340px; }
   .shfr-plan-toolbar { padding: 8px 10px; }
   .shfr-plan-side { padding: 12px 12px; }
@@ -1082,24 +1224,19 @@ html[data-theme="dark"] .shfr-pin--stop .shfr-pin-dot { background: #C4B5FD; }
   .shfr-assume-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
   .shfr-submit { width: 100%; }
   .shfr-cards { grid-auto-columns: minmax(232px, 86%); }
-  .shfr-map-wrap { height: 280px; }
+  .shfr-map-wrap { height: 340px; padding-bottom: 44px; }
   .shfr-plan-side { padding: 12px 12px 12px; }
   .shfr-plan-toolbar { padding: 7px 8px; }
   .shfr-layer-btn { padding: 4px 8px; font-size: 11.5px; min-height: 30px; }
   .shfr-action-btn { padding: 4px 7px; font-size: 11px; min-height: 30px; }
   .shfr-action-btn span { display: none; }
-  /* one scrollable row above the OSM attribution, which wraps to three lines on a phone */
-  .shfr-nearby-chips {
-    left: 6px;
-    bottom: 54px;
-    max-width: calc(100% - 12px);
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .shfr-nearby-chips::-webkit-scrollbar { display: none; }
-  .shfr-nearby-chip { flex: 0 0 auto; }
-  .shfr-nearby-chip { padding: 3px 7px; font-size: 10.5px; min-height: 26px; }
+  /* the docked strip stays docked and scrolls sideways; 46 px band, chips keep a 30px target */
+  .shfr-nearby-chips { height: 44px; padding: 0 8px; gap: 5px; }
+  .shfr-map-wrap { padding-bottom: 44px; }
+  .shfr-map { inset: 0 0 44px; }
+  .shfr-nearby-chip { padding: 0 10px; font-size: 11.5px; min-height: 30px; }
+  /* a short phone map has no room to hang the To callout below its pin: put it beside instead */
+  .shfr-pin--to .shfr-pin-lbl { top: 50%; bottom: auto; left: 26px; transform: translateY(-50%); }
   .shfr-profile-chips { gap: 4px; }
   .shfr-profile-chip { padding: 3px 9px; min-height: 30px; font-size: 11.5px; }
   .shfr-stop { grid-template-columns: 20px minmax(0, 1fr) auto auto; gap: 4px; }

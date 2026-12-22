@@ -407,3 +407,11 @@ Live on /schemes/ (page 18): the masthead block kept byte-identical + new scheme
 - Gate evidence: 0 console errors across full 20-view sweep; no overflow at 1440/768/375/320; drawer fits 375 w/ focus trap; estimator maths match published PMEGP norms; deep-links render correct views; /news/ + /travel/ regression clean; dark mode verified. Screenshots .ai/review/schemes-*.png.
 - Phase 4 quality gate notes: DBT step text was inline -> fixed via aurora v3 (display:block on .sx-dbt-name/.sx-dbt-desc). by-beneficiary 'women-child' matches 35/72 schemes (broad token set) - by design, note included in view.
 - REMAINING (not blocking): 23 domains have no self-hosted favicon (monogram shows; add icons opportunistically by uploading media/data/favicons/<domain>.png + adding to FAVICON_ALLOW). /finance/ page 17 pre-existing anomaly (plain news replica) NOT caused by this work - separate session should investigate.
+
+## 2026-12-22 ~21:55 - Find Routes: map camera fixed + premium plan layout (live)
+- Live: find-routes.v29.css + find-routes.v35.js (page 20 refs bumped, LiteSpeed + CF purged).
+- ROOT CAUSE found: MapLibre clamps fitBounds to the map's maxBounds and ours was India-only (68..98 / 6..38), so every search kept the default all-India camera and the route ran off the top edge. maxBounds widened to 62..103 / 2..42 (D-117), fit deferred one frame after map.resize(), refit on map resize.
+- fitBounds padding derived from the canvas size; route casing white on light / near-black on dark; road 5px #0B5FFF, rail 4px dashed #0F766E; endpoint labels are two-line FROM/TO callout cards above/below the pin.
+- OSM attribution collapsed to the (i) chip (it covered the destination callout); >=1080px the plan is map + right-hand itinerary column; ALL MODES now 2-up; results meta line balanced; road sub-line no longer repeats the per-person fare at 1 traveller.
+- Verified live (Delhi -> Mumbai, 4 plans): route framed at 1440/768/375/320, 0 horizontal overflow on all four, 0 console errors, dark theme checked. Screenshots .ai/qa/fr15-*.png .. fr20-*.png.
+- Rollback: page-20 refs -> find-routes.v19.css + find-routes.v23.js.

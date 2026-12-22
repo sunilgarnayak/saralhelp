@@ -1,4 +1,4 @@
-/* SaralHelp Find Routes - find-routes.v1.js (page-level asset for /travel/ #find-routes).
+﻿/* SaralHelp Find Routes - find-routes.v1.js (page-level asset for /travel/ #find-routes).
    Deterministic journey planner: real rail trains + real OSRM road route, ranked Fastest /
    Most economical / Balanced; the flight leg asks the server (Google Flights live -> Travelpayouts
    indicative -> great-circle estimate) and falls back to a Skyscanner deep link when no airport matches.
@@ -12,7 +12,7 @@
   var MAPLIBRE_JS = 'https://saralhelp.com/media/site/maplibre.v1.js';
   var OFM_LIGHT = 'https://tiles.openfreemap.org/styles/positron';
   var OFM_DARK = 'https://tiles.openfreemap.org/styles/dark';
-  var INDIA_BOUNDS = [[68, 6], [98, 38]];
+  var INDIA_BOUNDS = [[62, 2], [103, 42]];
   var PLACE_URL = '/wp-json/saralhelp/v1/routes/place';
   var REVERSE_URL = '/wp-json/saralhelp/v1/routes/reverse';
   var RAIL_BETWEEN = '/wp-json/saralhelp/v1/rail/between';
@@ -426,7 +426,7 @@
             kind: 'office',
             label: label,
             region: meta.state || '',
-            detail: (meta.district ? meta.district + ' · ' : '') + (pin ? 'PIN ' + pin : ''),
+            detail: (meta.district ? meta.district + ' Â· ' : '') + (pin ? 'PIN ' + pin : ''),
             lat: lat,
             lon: lon,
             pincode: pin
@@ -1770,7 +1770,7 @@
     if (state.roadData) {
       var rc = state.candidates.find(function (c) { return c.kind === 'road'; });
       var rsub = state.roadData.km.toLocaleString('en-IN') + ' km \u00B7 ' + fmtDur(state.roadData.minutes) + ' drive';
-      if (rc && rc.cost.known) rsub += ' \u00B7 ' + money(rc.cost.total) + ' fuel total \u00B7 ' + money(rc.cost.perPerson) + ' per person';
+      if (rc && rc.cost.known) rsub += ' \u00B7 ' + money(rc.cost.total) + ' fuel total' + (rc.cost.travellers > 1 ? ' \u00B7 ' + money(rc.cost.perPerson) + ' per person' : '');
       else rsub += ' \u00B7 enter fuel price and mileage for a fuel estimate';
       var rex = el('p', 'shfr-mode-note', 'Source: ' + (state.roadData.source ? state.roadData.source.name : 'OSRM') + ', checked ' + ((state.roadData.source && state.roadData.source.checked) || srcChecked) + ' \u00B7 tolls excluded.');
       grid.appendChild(modeTile('road', 'road', 'Road \u00B7 self-drive', rsub, rex));
@@ -1936,7 +1936,7 @@
     wrap.appendChild(el('p', 'shfr-turn-note', 'Turns are the reported OSRM road sequence (OpenStreetMap data); traffic is not included.'));
     return wrap;
   }
-  /* ---------- hand off to a desk on this page (or the Flight desk's own ?flt… deep link) ---------- */
+  /* ---------- hand off to a desk on this page (or the Flight desk's own ?fltâ€¦ deep link) ---------- */
   function goDesk(desk, cand) {
     var search = state.search;
     if (!search) return;
@@ -2139,9 +2139,11 @@
     if (mapFallback) mapFallback.hidden = false;
   }
   function routeColors() {
+    /* cartography, not branding: a light casing lifts the line off the map the way Google and Apple
+       draw a route; a dark casing on a pale basemap just reads as a dirty outline. */
     return isDark()
-      ? { casing: '#F2F7FC', road: '#5B9BFF', rail: '#5FD8E0' }
-      : { casing: '#0A1F33', road: '#0A4FD6', rail: '#0F766E' };
+      ? { casing: '#0A1420', road: '#7DB4FF', rail: '#5FD8E0' }
+      : { casing: '#FFFFFF', road: '#0B5FFF', rail: '#0F766E' };
   }
   function loadMaplibre() {
     if (window.maplibregl && window.maplibregl.Map) return Promise.resolve(window.maplibregl);
@@ -2171,7 +2173,10 @@
       node.setAttribute('role', 'img');
       node.setAttribute('aria-label', (kind === 'from' ? 'From: ' : 'To: ') + p.label);
       node.appendChild(el('span', 'shfr-pin-dot'));
-      node.appendChild(el('span', 'shfr-pin-lbl', (kind === 'from' ? 'From' : 'To') + ' \u00B7 ' + (p.name || p.label)));
+      var lbl = el('span', 'shfr-pin-lbl');
+      lbl.appendChild(el('span', 'shfr-pin-k', kind === 'from' ? 'From' : 'To'));
+      lbl.appendChild(el('span', 'shfr-pin-n', p.name || p.label));
+      node.appendChild(lbl);
       state.markers.push(new gl.Marker({ element: node, anchor: 'center' }).setLngLat([p.lon, p.lat]).addTo(map));
     });
   }
@@ -2223,14 +2228,14 @@
     }
     setRouteData(map, state.mapRoute);
     var groups = [
-      { id: 'fr-route', kind: 'solid', color: colors.road, width: 4, dash: null },
-      { id: 'fr-route-dashed', kind: 'dashed', color: colors.rail, width: 3.4, dash: [1.4, 1.6] }
+      { id: 'fr-route', kind: 'solid', color: colors.road, width: 5, dash: null },
+      { id: 'fr-route-dashed', kind: 'dashed', color: colors.rail, width: 4, dash: [1.6, 1.4] }
     ];
     groups.forEach(function (grp) {
-      var paint = { 'line-color': grp.color, 'line-width': grp.width, 'line-opacity': 0.96 };
+      var paint = { 'line-color': grp.color, 'line-width': grp.width, 'line-opacity': 0.98 };
       if (grp.dash) paint['line-dasharray'] = grp.dash;
       if (!map.getLayer(grp.id + '-casing')) {
-        var casePaint = { 'line-color': colors.casing, 'line-width': grp.width + 3, 'line-opacity': 0.75 };
+        var casePaint = { 'line-color': colors.casing, 'line-width': grp.width + 4, 'line-opacity': 0.95 };
         /* the casing must break with the line, or the dashes disappear inside a solid band */
         if (grp.dash) casePaint['line-dasharray'] = grp.dash;
         map.addLayer({
@@ -2280,8 +2285,14 @@
       });
     });
     if (!isFinite(minLon) || !isFinite(minLat)) return;
+    /* padding follows the canvas: 550px of map and 234px of phone map need different gutters, and a
+       fixed 88px on a short map leaves almost no room for the route */
+    var mw = mapEl.clientWidth || 600, mh = mapEl.clientHeight || 400;
+    var padY = Math.max(72, Math.round(mh * 0.14));
+    var padB = Math.max(84, Math.round(mh * 0.16));
+    var padX = Math.max(40, Math.round(mw * 0.07));
     map.fitBounds([[minLon, minLat], [maxLon, maxLat]], {
-      padding: { top: 48, bottom: 48, left: 64, right: 64 },
+      padding: { top: padY, bottom: padB, left: padX, right: padX },
       maxZoom: 12,
       duration: 0,
       animate: false
@@ -2298,7 +2309,7 @@
             style: roadStyle(),
             center: [79, 22],
             zoom: 3.7,
-            attributionControl: true,
+            attributionControl: { compact: true },
             interactive: true,
             scrollZoom: false,
             boxZoom: true,
@@ -2315,9 +2326,20 @@
             if (state.mapRoute) fitRouteBounds(map, (state.mapRoute.solid || []).concat(state.mapRoute.dashed || []));
             if (state.search && state.search.from && state.search.to) setMarkers(map, state.search.from, state.search.to);
             if (state.terrainOn) toggleTerrain(true);
+            var a = mapEl.querySelector('.maplibregl-ctrl-attrib');
+            if (a) { a.classList.remove('maplibregl-compact-show'); a.removeAttribute('open'); }
+          });
+          /* a rotated phone or a resized window keeps the old camera: refit so the route is never
+             half off-screen. Panning does not fire resize, so a deliberate pan still holds. */
+          map.on('resize', function () {
+            if (state.mapRoute) fitRouteBounds(map, (state.mapRoute.solid || []).concat(state.mapRoute.dashed || []));
           });
           map.addControl(new gl.NavigationControl({ showCompass: true, showZoom: true, visualizePitch: true }), 'top-right');
           map.addControl(new gl.FullscreenControl(), 'top-right');
+          /* the credit stays one tap away on the (i) chip: MapLibre starts it expanded, which over a
+             276px phone map covers the route and the destination pin */
+          var attribEl = mapEl.querySelector('.maplibregl-ctrl-attrib');
+          if (attribEl) { attribEl.classList.remove('maplibregl-compact-show'); attribEl.removeAttribute('open'); }
           map.addControl(new gl.ScaleControl({ unit: 'metric' }), 'bottom-left');
           if (typeof MutationObserver !== 'undefined') {
             new MutationObserver(function () {
