@@ -1,136 +1,160 @@
 /* =====================================================================
-   SaralHelp Travel masthead — "First light" (D-118). Full-bleed redesign.
-   Served from R2 at media/site/travel-masthead-hero.vN.css and loaded on page 20 as
-   its own <link> AFTER travel-hero.vN.css, so this lane never bumps the shared
-   travel-masthead sheet (other sessions edit it continuously).
-   Scope: html body .sh-masthead.sh-travel-masthead; nothing outside /travel/ moves.
+   SaralHelp Travel masthead — "First light" split (D-119).
+   Served from R2 at media/site/travel-masthead-hero.vN.css and loaded on page 20 as its own
+   <link> AFTER travel-hero.vN.css, so this lane never bumps the shared travel-masthead sheet.
+   Scope: html body .sh-masthead.sh-travel-masthead — nothing outside /travel/ moves.
 
-   What changed vs the "Aerial Atlas" plate (travel-hero.v11):
-   - the rounded 1120px card is gone: the photograph now runs edge to edge across the
-     horizon, and the copy sits on a left scrim so it can never fight the picture;
-   - a full-bleed platform band carries the helpline rail (owner build, untouched
-     below 961px) and a hairline footer with the source-and-date note;
-   - type: serif display line + sand italic second line + measured dek; the eyebrow
-     names the desk; the hint row shows real catalogue words.
-   The masthead is dusk-dark on purpose in BOTH themes (deterministic contrast for the
-   photo and for the rail); the page around it still follows the site theme.
+   Composition: one real photograph (sunrise on the Ganges at Varanasi), bleeding off the right
+   edge and dissolving into a deep ink panel on the left. The desk's words, the search field and
+   the helpline rail sit on the ink; the picture keeps its own light. Both themes stay ink here
+   so contrast never depends on the photograph.
    ===================================================================== */
 html body .sh-masthead.sh-travel-masthead {
-  --mh-ink: #05121A;
-  --mh-head: #FBFDFD;
-  --mh-sand: #E8C08B;
-  --mh-sub: rgba(245, 250, 252, 0.92);
-  --mh-faint: rgba(236, 245, 249, 0.66);
-  --mh-line: rgba(255, 255, 255, 0.10);
-  --mh-scene: clamp(380px, 34vw, 496px);
+  /* page canvas */
+  --tp-paper: #FBF9F5;
+  --tp-card: #FFFFFF;
+  --tp-ink: #0F1F1E;
+  --tp-muted: #5C6B68;
+  --tp-hair: #E3DDD1;
+  --tp-accent: #A8430E;
+
+  /* the ink panel and its light */
+  --mh-ink: #071319;
+  --mh-ink-2: #0B1C24;
+  --mh-head: #FFFFFF;
+  --mh-sand: #E9C28F;
+  --mh-sub: rgba(255, 255, 255, 0.82);
+  --mh-faint: rgba(255, 255, 255, 0.56);
+
+  --mh-band: clamp(540px, 40vw, 660px);
   --mh-gutter: 40px;
-  --mh-art: url("https://saralhelp.com/media/site/travel-horizon.v1.webp");
+  --mh-art: url("https://saralhelp.com/media/site/travel-dawn.v1.webp");
   --art-url: var(--mh-art);
 
   padding: 0;
-  background: transparent;
+  background: var(--tp-paper);
+}
+html[data-theme="dark"] body .sh-masthead.sh-travel-masthead {
+  --tp-paper: #0B1418;
+  --tp-card: #111E23;
+  --tp-ink: #ECF3F1;
+  --tp-muted: #9BACAA;
+  --tp-hair: rgba(255, 255, 255, 0.10);
+  --tp-accent: #FFA779;
+  background: var(--tp-paper);
 }
 
-/* --- stage: full-bleed plate, no card, no blur, no orbs --- */
+/* --- canvas: no card, no radius, edge to edge --- */
 html body .sh-masthead.sh-travel-masthead .unified-plate {
+  position: relative;
   max-width: none;
   margin: 0;
   padding: 0;
   border: 0;
   border-radius: 0;
-  background-color: var(--mh-ink);
+  background: var(--tp-paper);
   box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  overflow: hidden;
+  overflow: visible;
 }
 
-/* --- photograph band, edge to edge --- */
+/* --- the band: ink on the left, the photograph on the right --- */
 html body .sh-masthead.sh-travel-masthead .plate-art {
   inset: 0 0 auto 0;
-  height: var(--mh-scene);
+  height: var(--mh-band);
   border-radius: 0;
+  overflow: hidden;
+  background: var(--mh-ink);
 }
 html body .sh-masthead.sh-travel-masthead .plate-shot {
-  inset: 0;
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 68%;
   background-image: var(--mh-art);
   background-size: cover;
-  background-position: 50% 50%;
+  background-position: 42% 50%;
   opacity: 1;
   transform: none;
   transition: none;
+  /* the picture does not start anywhere: it comes up out of the ink */
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.45) 14%, #000 34%);
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.45) 14%, #000 34%);
 }
-/* veil 1: left scrim under the copy · veil 2: settles the sky · veil 3: dissolves into the band */
+html body .sh-masthead.sh-travel-masthead .plate-shot:not(.a) { display: none; }
+/* Grade only: a warm floor at the bottom so the rail can overlap it, and a whisper of depth at
+   the top. No scrim over the words — they sit on the ink, not on the picture. */
 html body .sh-masthead.sh-travel-masthead .plate-veil {
   inset: 0;
   z-index: 1;
   background-image:
-    linear-gradient(94deg, rgba(3, 10, 16, 0.94) 0%, rgba(3, 10, 16, 0.88) 22%, rgba(3, 10, 16, 0.52) 40%, rgba(3, 10, 16, 0.14) 54%, rgba(3, 10, 16, 0) 66%),
-    radial-gradient(120% 96% at 4% 104%, rgba(3, 10, 16, 0.66) 0%, rgba(3, 10, 16, 0.18) 44%, rgba(3, 10, 16, 0) 68%),
-    linear-gradient(180deg, rgba(3, 10, 16, 0.55) 0%, rgba(3, 10, 16, 0.10) 26%, rgba(3, 10, 16, 0) 48%),
-    linear-gradient(180deg, rgba(5, 18, 26, 0) 60%, rgba(5, 18, 26, 0.60) 86%, #05121A 100%);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+    linear-gradient(90deg, var(--mh-ink) 0%, rgba(7, 19, 25, 0.78) 26%, rgba(7, 19, 25, 0) 54%),
+    linear-gradient(180deg, rgba(4, 12, 18, 0.34) 0%, rgba(4, 12, 18, 0) 26%),
+    linear-gradient(180deg, rgba(4, 12, 18, 0) 62%, rgba(4, 12, 18, 0.30) 88%, rgba(6, 18, 25, 0.55) 100%);
+  background-size: 100% 100%, 100% 100%, 100% 100%;
   background-repeat: no-repeat;
 }
 
-/* --- copy column --- */
+/* --- words: on the ink, vertically centred against the picture --- */
 html body .sh-masthead.sh-travel-masthead .mh-stage {
   position: relative;
   z-index: 2;
   display: flex;
   flex-direction: column;
-  max-width: 1320px;
+  justify-content: center;
+  max-width: 1360px;
   margin: 0 auto;
   padding: 0 var(--mh-gutter);
-  min-height: var(--mh-scene);
+  min-height: var(--mh-band);
   box-sizing: border-box;
 }
 html body .sh-masthead.sh-travel-masthead .v2-top {
   display: block;
   align-items: flex-start;
   text-align: left;
-  max-width: 660px;
+  max-width: 588px;
   height: auto;
   min-height: 0;
   margin: 0;
-  padding: 62px 0 44px;
+  padding: 44px 0 76px;
 }
 html body .sh-masthead.sh-travel-masthead .mh-eyebrow {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 0 0 20px;
+  margin: 0 0 22px;
   font: 600 11.5px/1 var(--ui);
-  letter-spacing: 0.19em;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--mh-sand);
 }
 html body .sh-masthead.sh-travel-masthead .mh-eyebrow::before {
   content: "";
-  width: 30px;
+  width: 40px;
   height: 1px;
   background: currentColor;
-  opacity: 0.8;
+  opacity: 0.75;
 }
+html body .sh-masthead.sh-travel-masthead .mh-eyebrow-sep { opacity: 0.4; margin: 0 1px; }
 html body .sh-masthead.sh-travel-masthead .v2-top > h1.hero-h1 {
   margin: 0;
   max-width: 11em;
-  font: 800 clamp(2.35rem, 4.1vw, 4rem)/1.01 var(--serif);
-  letter-spacing: -0.033em;
+  font: 700 clamp(2.7rem, 4.6vw, 4.35rem)/1.02 var(--serif);
+  letter-spacing: -0.03em;
   color: var(--mh-head);
   text-align: left;
   text-wrap: balance;
-  text-shadow: 0 2px 28px rgba(3, 11, 17, 0.5);
+  text-shadow: none;
 }
 html body .sh-masthead.sh-travel-masthead .h1-line-1 { display: block; }
 html body .sh-masthead.sh-travel-masthead .h1-line-2 {
   display: block;
-  margin-top: 0.1em;
+  margin-top: 0.12em;
   font-style: italic;
   font-weight: 400;
-  font-size: 0.5em;
-  line-height: 1.12;
-  letter-spacing: -0.008em;
+  font-size: 0.56em;
+  line-height: 1.1;
+  letter-spacing: -0.012em;
   background-image: none;
   -webkit-background-clip: border-box;
   background-clip: border-box;
@@ -142,97 +166,140 @@ html body .sh-masthead.sh-travel-masthead .h1-line-2 {
 }
 html body .sh-masthead.sh-travel-masthead .v2-top > .hero-line-3 {
   margin: 1.15em 0 0;
-  max-width: 43ch;
+  max-width: 44ch;
   text-align: left;
-  font: 400 clamp(15px, 1.06vw, 16.5px)/1.62 var(--ui);
+  font: 400 clamp(15.5px, 1.05vw, 17px)/1.62 var(--ui);
   color: var(--mh-sub);
   text-wrap: pretty;
-  text-shadow: 0 1px 14px rgba(3, 11, 17, 0.55);
+  text-shadow: none;
 }
-/* one sand rule per block: the eyebrow owns it, the dek drops the v11 rule */
 html body .sh-masthead.sh-travel-masthead .v2-top > .hero-line-3::before { content: none; }
 
-/* --- search: the site's own pill, sized to the column (the lifted spotlight is untouched) --- */
+/* --- search: one paper bar on the ink --- */
 html body .sh-masthead.sh-travel-masthead:not(.sh-search-lift) .v2-top > .search-wrap {
-  margin: 28px 0 0;
+  position: relative;
+  z-index: 3;
+  margin: 32px 0 0;
   margin-inline: 0;
   max-width: 520px;
+  padding: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.98);
+  box-shadow: 0 26px 60px -30px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.9);
   text-align: left;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
+html[data-theme="dark"] body .sh-masthead.sh-travel-masthead:not(.sh-search-lift) .v2-top > .search-wrap {
+  background: rgba(17, 30, 35, 0.98);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+html body .sh-masthead.sh-travel-masthead:not(.sh-search-lift) .v2-top > .search-wrap .sr-beam {
+  box-shadow: none;
+  background: transparent;
+}
+html body .sh-masthead.sh-travel-masthead:not(.sh-search-lift) .v2-top > .search-wrap .sr-beam::before { content: none; }
+html body .sh-masthead.sh-travel-masthead:not(.sh-search-lift) .v2-top > .search-wrap .sr-beam-inner { height: 48px; }
 html body .sh-masthead.sh-travel-masthead .mh-hint {
-  margin: 13px 0 0;
+  margin: 15px 0 0;
   font: 400 13px/1.5 var(--ui);
   color: var(--mh-faint);
 }
-
-/* the site's spotlight pill pops to 1.5x when open; at this masthead's 520px width that pushes the
-   pill past the left viewport edge, so /travel/ reuses the phone treatment (no pop, taller inner) and
-   lets the veil carry the lift. The lifted pill lives in a host outside the section, hence :has(). */
+/* The site's spotlight pill pops to 1.5x when open; at this width that leaves the viewport.
+   /travel/ reuses the phone treatment instead (no pop, taller inner) and lets the veil carry the
+   lift. The lifted pill lives in a host outside the section, hence :has(). */
 html:has(.sh-travel-masthead) .sh-search-lift .search-wrap.open .sr-beam { transform: none; }
 html:has(.sh-travel-masthead) .sh-search-lift .search-wrap.open .sr-beam-inner { height: 57px; }
 
-/* --- art caption, bottom-right of the band --- */
-html body .sh-masthead.sh-travel-masthead .mh-caption {
-  margin: auto 0 26px auto;
-  font: 600 10.5px/1 var(--ui);
-  letter-spacing: 0.17em;
-  text-transform: uppercase;
-  color: rgba(240, 247, 250, 0.68);
-}
-
-/* --- platform band: the owner's helpline rail, edge to edge on the site's page width --- */
+/* --- helpline rail: a paper card overlapping the picture's lower edge --- */
 html body .sh-masthead.sh-travel-masthead .mh-dock {
   position: relative;
-  z-index: 2;
-  max-width: 1320px;
-  margin: 0 auto;
-  padding: 28px var(--mh-gutter) 0;
+  z-index: 4;
+  max-width: 1360px;
+  margin: -44px auto 0;
+  padding: 0 var(--mh-gutter);
   box-sizing: border-box;
 }
 html body .sh-masthead.sh-travel-masthead .mh-dock > .rail-masthead-widget {
   max-width: none;
   width: 100%;
   margin: 0;
-  /* solid paper on the dark band: the v11 glass let the plate tone through and went grey */
-  background: #FAFBFA;
-  border-color: rgba(255, 255, 255, 0.55);
-  box-shadow: 0 30px 70px -34px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--tp-hair);
+  border-radius: 18px;
+  background: var(--tp-card);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 40px 80px -50px rgba(6, 20, 27, 0.6), 0 1px 2px rgba(6, 20, 27, 0.06);
 }
 html[data-theme="dark"] body .sh-masthead.sh-travel-masthead .mh-dock > .rail-masthead-widget {
-  background: #0B1B26;
-  border-color: rgba(255, 255, 255, 0.13);
-  box-shadow: 0 30px 70px -34px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  box-shadow: 0 40px 80px -44px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
+/* one number shouts (139); the other four are read, not shouted */
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget {
+  --rmw-pill-gradient: #B3261E;
+  --rmw-pill-gradient-hover: #9C1F18;
+  --rmw-pill-shadow: none;
+  --rmw-pill-shadow-hover: none;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-red-pill--row {
+  min-width: 0;
+  height: 30px;
+  padding: 0 11px 0 10px;
+  border: 1px solid rgba(15, 31, 30, 0.14);
+  border-radius: 8px;
+  background: none;
+  color: var(--rmw-ink-primary);
+  font-size: 15px;
+  font-weight: 700;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-red-pill--row .rmw-pill-dot { display: none; }
+/* the reel prints its numerals white for the crimson fill; on the quiet rows they are ink */
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-red-pill--row .rmw-reel-num {
+  color: var(--rmw-ink-primary);
+  font-weight: 700;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-red-pill--row:hover {
+  background: rgba(15, 31, 30, 0.06);
+  border-color: rgba(15, 31, 30, 0.28);
+  color: var(--rmw-ink-primary);
+}
+html[data-theme="dark"] body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-red-pill--row {
+  border-color: rgba(255, 255, 255, 0.18);
+}
+html[data-theme="dark"] body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-red-pill--row:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+/* --- foot strip --- */
 html body .sh-masthead.sh-travel-masthead .mh-foot {
   position: relative;
   z-index: 2;
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 18px 40px;
-  max-width: 1320px;
-  margin: 18px auto 0;
-  padding: 16px var(--mh-gutter) 24px;
+  gap: 12px 40px;
+  max-width: 1360px;
+  margin: 30px auto 0;
+  padding: 20px var(--mh-gutter) 34px;
   box-sizing: border-box;
-  border-top: 1px solid var(--mh-line);
+  border-top: 1px solid var(--tp-hair);
 }
-/* the topic links were switched off by plate-match when they lived in the plate; here they earn a
-   place beside the note (visible, crawlable, readable on the dark band).
-   liquid-glass.css (<=1023) paints the note as a white box and the links as white pills - neither
-   can be read on the dark band, so both are reset to plain text here. */
 html body .sh-masthead.sh-travel-masthead .mh-foot .trv-disclaimer {
   display: block;
-  flex: 1 1 auto;
+  flex: 1 1 420px;
   width: auto;
   margin: 0;
-  max-width: 92ch;
+  max-width: 78ch;
   padding: 0;
   border: 0;
   border-radius: 0;
   background: none;
-  font: 400 12.5px/1.6 var(--ui);
+  font: 400 12.5px/1.65 var(--ui);
   text-align: left;
-  color: var(--mh-faint);
+  color: var(--tp-muted);
 }
 html body .sh-masthead.sh-travel-masthead .mh-foot > nav.trv-topics {
   display: flex;
@@ -248,14 +315,22 @@ html body .sh-masthead.sh-travel-masthead .mh-foot > nav.trv-topics a {
   border-radius: 0;
   background: none;
   font: 600 12.5px/1.5 var(--ui);
-  color: var(--mh-sand);
+  color: var(--tp-ink);
   text-decoration: none;
-  text-underline-offset: 3px;
+  box-shadow: inset 0 -1px 0 var(--tp-hair);
 }
-html body .sh-masthead.sh-travel-masthead .mh-foot > nav.trv-topics a:hover { text-decoration: underline; }
+html body .sh-masthead.sh-travel-masthead .mh-foot > nav.trv-topics a:hover { box-shadow: inset 0 -2px 0 var(--tp-accent); }
 html body .sh-masthead.sh-travel-masthead .mh-foot > nav.trv-topics a:focus-visible {
-  outline: 2px solid var(--mh-sand);
+  outline: 2px solid var(--tp-accent);
   outline-offset: 3px;
+  border-radius: 2px;
+}
+html body .sh-masthead.sh-travel-masthead .mh-credit {
+  flex: 1 1 100%;
+  margin: 2px 0 0;
+  font: 400 11px/1.5 var(--ui);
+  color: var(--tp-muted);
+  opacity: 0.85;
 }
 
 /* =====================================================================
@@ -263,50 +338,70 @@ html body .sh-masthead.sh-travel-masthead .mh-foot > nav.trv-topics a:focus-visi
    ===================================================================== */
 @media (max-width: 1180px) {
   html body .sh-masthead.sh-travel-masthead {
-    --mh-scene: clamp(400px, 44vw, 500px);
+    --mh-band: clamp(500px, 44vw, 580px);
     --mh-gutter: 28px;
   }
-  html body .sh-masthead.sh-travel-masthead .v2-top { padding: 60px 0 46px; }
+  html body .sh-masthead.sh-travel-masthead .plate-shot { width: 72%; }
 }
 @media (max-width: 1023px) {
   html body .sh-masthead.sh-travel-masthead {
-    --mh-scene: 420px;
+    --mh-band: 500px;
     --mh-gutter: 26px;
   }
-  html body .sh-masthead.sh-travel-masthead .plate-shot { background-position: 56% 50%; }
-  html body .sh-masthead.sh-travel-masthead .v2-top > h1.hero-h1 { font-size: clamp(2.05rem, 5.4vw, 2.9rem); max-width: 12em; }
-  html body .sh-masthead.sh-travel-masthead .mh-caption { display: none; }
-  html body .sh-masthead.sh-travel-masthead .mh-foot { flex-direction: column; align-items: flex-start; gap: 12px; }
-  html body .sh-masthead.sh-travel-masthead .mh-foot > nav.trv-topics { justify-content: flex-start; }
-}
-/* phones: the photograph becomes a band across the top, every word sits on ink below */
-@media (max-width: 720px) {
-  html body .sh-masthead.sh-travel-masthead {
-    --mh-scene: 250px;
-    --mh-gutter: 20px;
-  }
-  html body .sh-masthead.sh-travel-masthead .plate-art { height: 250px; }
-  html body .sh-masthead.sh-travel-masthead .plate-shot { background-position: 62% 46%; }
+  html body .sh-masthead.sh-travel-masthead .plate-shot { background-position: 50% 46%; }
+  /* the copy is wider than the ink panel at these widths, so the ink runs over the picture */
   html body .sh-masthead.sh-travel-masthead .plate-veil {
     background-image:
-      linear-gradient(180deg, rgba(4, 13, 20, 0.42) 0%, rgba(4, 13, 20, 0.10) 38%, rgba(5, 18, 26, 0.55) 82%, #05121A 100%),
-      linear-gradient(96deg, rgba(4, 13, 20, 0.32) 0%, rgba(4, 13, 20, 0.02) 60%, rgba(4, 13, 20, 0) 100%);
-    background-size: 100% 100%, 100% 100%;
+      linear-gradient(90deg, var(--mh-ink) 0%, rgba(7, 19, 25, 0.94) 32%, rgba(7, 19, 25, 0) 68%),
+      linear-gradient(180deg, rgba(4, 12, 18, 0.26) 0%, rgba(4, 12, 18, 0) 30%),
+      linear-gradient(180deg, rgba(4, 12, 18, 0) 64%, rgba(4, 12, 18, 0.28) 88%, rgba(6, 18, 25, 0.5) 100%);
+    background-size: 100% 100%, 100% 100%, 100% 100%;
   }
-  html body .sh-masthead.sh-travel-masthead .mh-stage { min-height: 0; padding-top: var(--mh-scene); }
-  html body .sh-masthead.sh-travel-masthead .v2-top { padding: 28px 0 34px; max-width: none; }
-  html body .sh-masthead.sh-travel-masthead .mh-eyebrow { margin-bottom: 16px; font-size: 11px; letter-spacing: 0.16em; }
-  html body .sh-masthead.sh-travel-masthead .v2-top > h1.hero-h1 { font-size: clamp(1.95rem, 7.6vw, 2.5rem); max-width: 10.5em; }
-  html body .sh-masthead.sh-travel-masthead .v2-top > .hero-line-3 { font-size: 15px; max-width: 40ch; }
+  html body .sh-masthead.sh-travel-masthead .v2-top { max-width: 470px; }
+  html body .sh-masthead.sh-travel-masthead .v2-top > h1.hero-h1 { max-width: 12em; }
+  html body .sh-masthead.sh-travel-masthead .mh-dock { margin-top: -32px; }
+}
+/* phones: the photograph opens the masthead; every word sits on the ink under it */
+@media (max-width: 720px) {
+  html body .sh-masthead.sh-travel-masthead {
+    --mh-band: 300px;
+    --mh-gutter: 20px;
+    --mh-art: url("https://saralhelp.com/media/site/travel-dawn-m.v1.webp");
+    /* the band is ink all the way down, so the foot strip reads light */
+    --tp-ink: #FFFFFF;
+    --tp-muted: rgba(255, 255, 255, 0.62);
+    --tp-hair: rgba(255, 255, 255, 0.14);
+  }
+  html body .sh-masthead.sh-travel-masthead .unified-plate { background: var(--mh-ink); }
+  html body .sh-masthead.sh-travel-masthead .plate-art { height: var(--mh-band); }
+  html body .sh-masthead.sh-travel-masthead .plate-shot {
+    inset: 0;
+    width: 100%;
+    background-position: 62% 42%;
+    -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000 22%);
+    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000 22%);
+  }
+  html body .sh-masthead.sh-travel-masthead .plate-veil {
+    background-image:
+      linear-gradient(180deg, rgba(6, 18, 25, 0.55) 0%, rgba(6, 18, 25, 0.06) 34%, rgba(6, 18, 25, 0.55) 82%, var(--mh-ink) 100%);
+    background-size: 100% 100%;  }
+  html body .sh-masthead.sh-travel-masthead .mh-stage {
+    justify-content: flex-start;
+    min-height: 0;
+    padding-top: var(--mh-band);
+  }
+  html body .sh-masthead.sh-travel-masthead .v2-top { padding: 26px 0 34px; max-width: none; }
+  html body .sh-masthead.sh-travel-masthead .mh-eyebrow { margin-bottom: 16px; font-size: 11px; letter-spacing: 0.18em; }
+  html body .sh-masthead.sh-travel-masthead .v2-top > h1.hero-h1 { font-size: clamp(2.05rem, 8.4vw, 2.6rem); max-width: 11em; }
+  html body .sh-masthead.sh-travel-masthead .v2-top > .hero-line-3 { font-size: 15.5px; max-width: 42ch; }
   html body .sh-masthead.sh-travel-masthead:not(.sh-search-lift) .v2-top > .search-wrap { margin-top: 24px; max-width: none; }
-  html body .sh-masthead.sh-travel-masthead .mh-dock { padding-top: 20px; }
-  html body .sh-masthead.sh-travel-masthead .mh-foot { flex-direction: column; align-items: flex-start; margin-top: 16px; padding-bottom: 22px; }
+  html body .sh-masthead.sh-travel-masthead .mh-dock { margin-top: 8px; padding-top: 0; }
+  html body .sh-masthead.sh-travel-masthead .mh-foot { flex-direction: column; align-items: flex-start; margin-top: 20px; padding-bottom: 26px; }
   html body .sh-masthead.sh-travel-masthead .mh-foot > nav.trv-topics { justify-content: flex-start; }
 }
 @media (max-width: 360px) {
-  html body .sh-masthead.sh-travel-masthead { --mh-gutter: 16px; --mh-scene: 220px; }
-  html body .sh-masthead.sh-travel-masthead .plate-art { height: 220px; }
-  html body .sh-masthead.sh-travel-masthead .v2-top > h1.hero-h1 { font-size: 1.8rem; }
+  html body .sh-masthead.sh-travel-masthead { --mh-gutter: 16px; --mh-band: 250px; }
+  html body .sh-masthead.sh-travel-masthead .v2-top > h1.hero-h1 { font-size: 1.95rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   html body .sh-masthead.sh-travel-masthead .plate-shot { transition: none; }
