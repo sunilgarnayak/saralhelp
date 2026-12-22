@@ -1,0 +1,641 @@
+/* =====================================================================
+   SaralHelp Travel desks — one shell for every tool (v1).
+   Served from R2 at media/site/travel-desk-premium.vN.css and loaded LAST on page 20, after
+   find-routes.vN.css, so it only overrides — it never competes with a lane that loads earlier.
+
+   Why it exists: each desk arrived in its own epoch (glass console, aurora gradient capsules,
+   floating pill tabs, three field systems). The owner wants one premium desk, not five eras.
+
+   Register: paper, not glass. White card, hairline, ink type, one teal accent, tabular numbers.
+   Scope: the tool sections only — #train, #rail-tools, #flight, #bus, #find-routes.
+   ===================================================================== */
+html body {
+  --td-ui: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, 'Noto Sans', Arial, sans-serif;
+  --td-serif: 'Source Serif 4', Georgia, serif;
+  --td-paper: #FFFFFF;
+  --td-canvas: #FBF9F5;
+  --td-ink: #10201F;
+  --td-muted: #5C6B68;
+  --td-hair: #E3DDD1;
+  --td-hair-strong: rgba(16, 32, 31, 0.22);
+  --td-accent: #0E5B57;
+  --td-accent-ink: #0B4A47;
+  --td-accent-soft: rgba(14, 91, 87, 0.08);
+  --td-neg: #9E2B25;
+  --td-field: #FFFFFF;
+  --td-radius: 14px;
+  --td-ring: 0 0 0 1px var(--td-hair), 0 1px 2px rgba(16, 32, 31, 0.04);
+}
+html[data-theme="dark"] body {
+  --td-paper: #111E23;
+  --td-canvas: #0B1418;
+  --td-ink: #ECF3F1;
+  --td-muted: #9BACAA;
+  --td-hair: rgba(255, 255, 255, 0.12);
+  --td-hair-strong: rgba(255, 255, 255, 0.26);
+  --td-accent: #7FB8BB;
+  --td-accent-ink: #A8D8DB;
+  --td-accent-soft: rgba(127, 184, 187, 0.12);
+  --td-neg: #E4908C;
+  --td-field: #0E1A20;
+  --td-ring: 0 0 0 1px var(--td-hair);
+}
+
+/* ---------------------------------------------------------------------
+   1. The desk card, one per section
+   --------------------------------------------------------------------- */
+html body #train,
+html body #rail-tools,
+html body #flight,
+html body #bus,
+html body #find-routes {
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  scroll-margin-top: 96px;
+}
+/* the section gets focus on chip navigation (tabindex=-1); the chip already shows where you are */
+html body #train:focus,
+html body #rail-tools:focus,
+html body #flight:focus,
+html body #bus:focus,
+html body #find-routes:focus,
+html body #train:focus-visible,
+html body #rail-tools:focus-visible,
+html body #flight:focus-visible,
+html body #bus:focus-visible,
+html body #find-routes:focus-visible {
+  outline: none;
+}
+
+/* section headings, whatever epoch they came from */
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) > :is(h2, .trv-title) {
+  margin: 0 0 6px;
+  font: 700 clamp(1.45rem, 1.8vw, 1.8rem)/1.15 var(--td-serif);
+  letter-spacing: -0.02em;
+  color: var(--td-ink);
+}
+
+/* ---------------------------------------------------------------------
+   2. The console: flat paper, no glass, no aurora
+   --------------------------------------------------------------------- */
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trv-console {
+  --trvc-accent: var(--td-accent);
+  --trvc-accent-soft: var(--td-accent-soft);
+  --trvc-accent-ink: var(--td-accent-ink);
+  --trvc-on-accent: #FFFFFF;
+  --trvc-ink: var(--td-ink);
+  --trvc-muted: var(--td-muted);
+  --trvc-line: var(--td-hair);
+  --trvc-field: var(--td-field);
+  --trvc-neg: var(--td-neg);
+  --trvc-sheet: var(--td-paper);
+  --trvc-glass: var(--td-paper);
+  --trvc-glass-line: var(--td-hair);
+  --trvc-ac-bg: var(--td-accent);
+
+  margin: 18px 0 0;
+  padding: 22px 24px 24px;
+  border: 1px solid var(--td-hair);
+  border-radius: var(--td-radius);
+  background: var(--td-paper);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 1px 2px rgba(16, 32, 31, 0.04);
+}
+html[data-theme="dark"] body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trv-console {
+  --trvc-on-accent: #07121E;
+  box-shadow: none;
+}
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trv-console::before { content: none; }
+
+/* ---------------------------------------------------------------------
+   3. Tabs: an underline row, left aligned — not a floating pill
+   --------------------------------------------------------------------- */
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trv-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 0 26px;
+  margin: 0 0 4px;
+  padding: 0 0 0;
+  border-bottom: 1px solid var(--td-hair);
+}
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trv-pill { display: none; }
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trv-tab {
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font: 600 14px/1 var(--td-ui);
+  letter-spacing: 0.005em;
+  color: var(--td-muted);
+  box-shadow: inset 0 -2px 0 transparent;
+  transition: color 160ms ease, box-shadow 160ms ease;
+}
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trv-tab:hover { color: var(--td-ink); }
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trv-tab.is-on {
+  background: none;
+  color: var(--td-ink);
+  box-shadow: inset 0 -2px 0 var(--td-accent);
+}
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trv-tab:focus-visible {
+  outline: 2px solid var(--td-accent);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trv-pan { padding: 20px 0 0; }
+
+/* ---------------------------------------------------------------------
+   4. Fields: one capsule system, hairline, no conic gradient
+   --------------------------------------------------------------------- */
+/* `.trvg-form .trvg-input-wrap` (1 id + 2 class) is the weight that beats the old
+   `#bus .trvg-form .trvg-input-wrap` aurora ring, whichever desk the form sits in */
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trvg-form,
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trvg-form .trvg-input-wrap {
+  background: none;
+  animation: none;
+}
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trvg-form .trvg-input-wrap {
+  position: relative;
+  height: auto;
+  padding: 0;
+  border: 1px solid var(--td-hair-strong);
+  border-radius: 12px;
+  background: var(--td-field);
+  box-shadow: none;
+  overflow: visible;
+  animation: none;
+}
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trvg-form .trvg-input-wrap:focus-within {
+  border-color: var(--td-accent);
+  background: var(--td-field);
+  box-shadow: 0 0 0 3px var(--td-accent-soft);
+}
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trvg-form .trvg-input-wrap::before,
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trvg-form .trvg-input-wrap::after { content: none; }
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trvg-form .trvg-beam-in {
+  height: 50px;
+  padding: 0 14px;
+  background: none;
+  box-shadow: none;
+  border: 0;
+}
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trvg-form .trvg-beam-in > svg { color: var(--td-muted); }
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trvg-form .trvg-beam-in input,
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trvg-form .trvg-beam-in select {
+  font: 500 15px/1.2 var(--td-ui);
+  color: var(--td-ink);
+  background: none;
+}
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trvg-form .trvg-beam-in input::placeholder {
+  color: var(--td-muted);
+  opacity: 0.9;
+  font-weight: 400;
+}
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trvg-form[data-tool="between"] .trvg-beam-in { height: 50px; }
+/* station fields take the room; the date stays a fixed slot; the button keeps its word */
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trvg-form[data-tool="between"] .trvg-ac-field { flex: 1 1 300px; min-width: 0; }
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trvg-form[data-tool="between"] .trvg-input-wrap--date { flex: 0 0 172px; }
+
+/* the swap control: a quiet circle between the two stations */
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trv-swap {
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--td-hair-strong);
+  border-radius: 50%;
+  background: var(--td-field);
+  color: var(--td-muted);
+  box-shadow: none;
+}
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trv-swap:hover { color: var(--td-ink); border-color: var(--td-ink); }
+
+/* primary action */
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trvg-btn-primary {
+  height: 50px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--td-accent);
+  color: #FFFFFF;
+  font: 600 14.5px/1 var(--td-ui);
+  letter-spacing: 0.005em;
+  box-shadow: none;
+  transition: background-color 160ms ease;
+}
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trvg-btn-primary:hover { background: #0A4A47; color: #FFFFFF; }
+html[data-theme="dark"] body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trvg-btn-primary { background: var(--td-accent); color: #07121E; }
+html[data-theme="dark"] body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trvg-btn-primary:hover { background: #A8D8DB; }
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trvg-btn-primary:focus-visible {
+  outline: 2px solid var(--td-ink);
+  outline-offset: 3px;
+}
+
+/* quick routes: hairline chips under the field row */
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trvg-chip-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px 10px;
+  margin-top: 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trvg-micro {
+  font: 600 11px/1.2 var(--td-ui);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--td-muted);
+}
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trvg-chip {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--td-hair);
+  border-radius: 8px;
+  background: none;
+  color: var(--td-ink);
+  font: 600 12.5px/1 var(--td-ui);
+  box-shadow: none;
+}
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trvg-chip:hover {
+  border-color: var(--td-hair-strong);
+  background: var(--td-accent-soft);
+}
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trvg-chip:focus-visible {
+  outline: 2px solid var(--td-accent);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------------
+   5. Output: the answer is the loudest thing in the card
+   --------------------------------------------------------------------- */
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trv-results {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--td-hair);
+}
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trv-res-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 18px;
+  flex-wrap: wrap;
+  padding: 0 0 12px;
+  border-bottom: 0;
+}
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trv-res-title {
+  font: 700 1.05rem/1.3 var(--td-serif);
+  letter-spacing: -0.01em;
+  color: var(--td-ink);
+}
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trv-res-note {
+  font: 400 12.5px/1.5 var(--td-ui);
+  color: var(--td-muted);
+}
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trv-hint {
+  font: 400 13px/1.5 var(--td-ui);
+  color: var(--td-muted);
+}
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trv-ac {
+  border: 1px solid var(--td-hair);
+  border-radius: 12px;
+  background: var(--td-paper);
+  box-shadow: 0 22px 44px -26px rgba(16, 32, 31, 0.45);
+}
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trv-ac-opt {
+  padding: 11px 14px;
+  font: 500 14px/1.3 var(--td-ui);
+  color: var(--td-ink);
+}
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trv-ac-opt:hover,
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trv-ac-opt[aria-selected="true"] { background: var(--td-accent-soft); }
+
+/* ---------------------------------------------------------------------
+   6. The rail-tools picker (7 passenger tools): the same underline row
+   --------------------------------------------------------------------- */
+html body #rail-tools .trvt-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  margin: 0 0 4px;
+  border-bottom: 1px solid var(--td-hair);
+}
+html body #rail-tools .trvt-tab {
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--td-muted);
+  font: 600 14px/1 var(--td-ui);
+  box-shadow: inset 0 -2px 0 transparent;
+  transition: color 160ms ease, box-shadow 160ms ease;
+}
+html body #rail-tools .trvt-tab:hover { color: var(--td-ink); border-color: transparent; }
+html body #rail-tools .trvt-tab.is-on {
+  background: none;
+  color: var(--td-ink);
+  box-shadow: inset 0 -2px 0 var(--td-accent);
+}
+html body #rail-tools .trvt-pan { padding: 20px 0 0; border-top: 0; }
+
+/* ---------------------------------------------------------------------
+   7. Flight and bus consoles: the same paper desk, the same kicker row
+   --------------------------------------------------------------------- */
+html body :is(#flight, #bus) :is(.sfl-console, .shb-console) {
+  padding: 22px 24px 24px;
+  border: 1px solid var(--td-hair);
+  border-radius: var(--td-radius);
+  background: var(--td-paper);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 1px 2px rgba(16, 32, 31, 0.04);
+}
+html body :is(#flight, #bus) :is(.sfl-tabs, .shb-tabs) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0 24px;
+  margin: 0 0 4px;
+  padding: 0;
+  border-bottom: 1px solid var(--td-hair);
+}
+html body :is(#flight, #bus) :is(.sfl-tabs::after, .shb-pill) { content: none; display: none; }
+html body :is(#flight, #bus) :is(.sfl-tab, .shb-tab) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--td-muted);
+  font: 600 11px/1 var(--td-ui);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  box-shadow: inset 0 -2px 0 transparent;
+  transition: color 160ms ease, box-shadow 160ms ease;
+}
+html body :is(#flight, #bus) :is(.sfl-tab, .shb-tab) > svg {
+  width: 15px;
+  height: 15px;
+  color: var(--td-accent);
+  opacity: 1;
+}
+html body :is(#flight, #bus) :is(.sfl-tab, .shb-tab):hover { color: var(--td-ink); }
+html body :is(#flight, #bus) :is(.sfl-tab, .shb-tab).is-on {
+  background: none;
+  color: var(--td-ink);
+  box-shadow: inset 0 -2px 0 var(--td-accent);
+}
+html body :is(#flight, #bus) :is(.sfl-tab, .shb-tab):focus-visible {
+  outline: 2px solid var(--td-accent);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+html body :is(#flight, #bus) :is(.sfl-pan, .shb-pan) { padding: 20px 0 0; }
+
+/* the refinement row (passengers / cabin / bus type / seating) hangs left, under quick routes */
+html body :is(#flight, #bus) :is(.sfl-refine, .shb-refine) {
+  justify-content: flex-start;
+  align-items: flex-end;
+  gap: 10px 22px;
+  margin: 14px 0 0;
+  padding: 0;
+}
+html body :is(#flight, #bus) :is(.sfl-refine, .shb-refine) select {
+  height: 32px;
+  padding: 0 8px 0 10px;
+  border: 1px solid var(--td-hair);
+  border-radius: 8px;
+  background-color: var(--td-field);
+  color: var(--td-ink);
+  font: 600 12.5px/1 var(--td-ui);
+}
+html body :is(#flight, #bus) :is(.sfl-refine, .shb-refine) select:focus-visible {
+  outline: 2px solid var(--td-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trv-console { padding: 18px 16px 20px; border-radius: 12px; }
+  html body :is(#flight, #bus) :is(.sfl-console, .shb-console) { padding: 18px 16px 20px; border-radius: 12px; }
+  html body :is(#train, #rail-tools, #flight, #bus, #find-routes) :is(.trv-tabs, .trvt-tabs) { gap: 0 18px; }
+  html body :is(#train, #rail-tools, #flight, #bus, #find-routes) :is(.trv-tab, .trvt-tab) { font-size: 13.5px; }
+  html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trvg-btn-primary { width: 100%; }
+}
+
+/* ---------------------------------------------------------------------
+   8. Departures board: a printed timetable — paper, hairlines, ink
+   numerals — not a dark neon flip-board
+   --------------------------------------------------------------------- */
+html body :is(#train, #rail-tools) .trvg-board {
+  border: 0;
+  border-top: 1px solid var(--td-hair);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+html body :is(#train, #rail-tools) .trvg-board-head {
+  padding: 16px 0 12px;
+  border-bottom: 1px solid var(--td-hair);
+  background: none;
+}
+html body :is(#train, #rail-tools) .trvg-board-title {
+  font: 700 1.05rem/1.25 var(--td-serif);
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--td-ink);
+}
+html body :is(#train, #rail-tools) .trvg-board-title small {
+  margin-top: 4px;
+  font: 400 12.5px/1.4 var(--td-ui);
+  color: var(--td-muted);
+}
+html body :is(#train, #rail-tools) .trvg-board-note {
+  font: 400 12.5px/1.4 var(--td-ui);
+  color: var(--td-muted);
+}
+html body :is(#train, #rail-tools) .trvg-board-row {
+  padding: 16px 0;
+  gap: 18px;
+  border-top: 1px solid var(--td-hair);
+  transition: background-color 150ms ease;
+}
+html body :is(#train, #rail-tools) .trvg-board-row:hover { background: var(--td-accent-soft); }
+html body :is(#train, #rail-tools) .trvg-board-num {
+  width: 62px;
+  padding: 6px 4px;
+  border: 1px solid var(--td-hair);
+  border-radius: 7px;
+  background: var(--td-canvas);
+  box-shadow: none;
+  font: 700 12.5px/1 var(--td-ui);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: var(--td-ink);
+}
+html body :is(#train, #rail-tools) .trvg-board-name {
+  font: 600 15px/1.25 var(--td-ui);
+  letter-spacing: -0.005em;
+  color: var(--td-ink);
+}
+html body :is(#train, #rail-tools) .trvg-board-sub { font: 400 12.5px/1.35 var(--td-ui); color: var(--td-muted); }
+html body :is(#train, #rail-tools) .trvg-board-seat {
+  gap: 5px;
+  padding: 3px 7px;
+  border: 1px solid var(--td-hair);
+  border-radius: 6px;
+  background: none;
+  font: 600 11px/1 var(--td-ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--td-ink);
+}
+html body :is(#train, #rail-tools) .trvg-board-seat.trvg-seat-full {
+  border-color: rgba(158, 43, 37, 0.28);
+  background: rgba(158, 43, 37, 0.06);
+  color: var(--td-neg);
+}
+html body :is(#train, #rail-tools) .trvg-board-time {
+  font: 700 1.15rem/1 var(--td-ui);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  color: var(--td-ink);
+  text-shadow: none;
+}
+html body :is(#train, #rail-tools) .trvg-board-time small {
+  margin-bottom: 4px;
+  font: 600 9.5px/1 var(--td-ui);
+  letter-spacing: 0.14em;
+  color: var(--td-muted);
+}
+html body :is(#train, #rail-tools) .trvg-board-dur {
+  font: 500 11.5px/1 var(--td-ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--td-muted);
+}
+html body :is(#train, #rail-tools) .trvg-board-track {
+  height: 34px;
+  padding: 0 13px;
+  border: 1px solid var(--td-hair-strong);
+  border-radius: 8px;
+  background: none;
+  color: var(--td-ink);
+  font: 600 12.5px/1 var(--td-ui);
+}
+html body :is(#train, #rail-tools) .trvg-board-track:hover {
+  border-color: var(--td-accent);
+  background: var(--td-accent-soft);
+  color: var(--td-accent-ink);
+}
+html body :is(#train, #rail-tools) .trvg-board-track:focus-visible {
+  outline: 2px solid var(--td-accent);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------------
+   9. The other output states (PNR, live status) — same paper register,
+      and the decorative pulses and sheens come off
+   --------------------------------------------------------------------- */
+html body :is(#train, #rail-tools) :is(.trvg-bento-tile, .trvg-status-banner, .trvg-live-beacon, .trvg-glass-card) {
+  border: 1px solid var(--td-hair);
+  border-radius: 12px;
+  background: var(--td-paper);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+html body :is(#train, #rail-tools) :is(.trvg-bento-tile, .trvg-status-banner, .trvg-live-beacon, .trvg-glass-card):hover { transform: none; }
+html body :is(#train, #rail-tools) .trvg-bento-val {
+  font: 700 1.35rem/1.15 var(--td-ui);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--td-ink);
+}
+html body :is(#train, #rail-tools) .trvg-bento-val--alert { color: var(--td-neg); }
+html body :is(#train, #rail-tools) .trvg-bento-val--success { color: var(--td-accent-ink); }
+html body :is(#train, #rail-tools) .trvg-bento-sub { font: 400 12px/1.35 var(--td-ui); color: var(--td-muted); }
+html body :is(#train, #rail-tools) .trvg-narrative { font: 400 13.5px/1.55 var(--td-ui); color: var(--td-muted); }
+html body :is(#train, #rail-tools) .trvg-narrative strong { color: var(--td-ink); }
+html body :is(#train, #rail-tools) .trvg-rail-marker::before,
+html body :is(#train, #rail-tools) .trvg-rail-marker::after { content: none; animation: none; }
+html body :is(#train, #rail-tools) .trvg-rail-fill::after { content: none; animation: none; }
+html body :is(#train, #rail-tools) .trvg-rail-fill { border-radius: 2px; background: var(--td-accent); }
+html body :is(#train, #rail-tools) .trvg-pnr-row {
+  padding: 11px 14px;
+  border: 1px solid var(--td-hair);
+  border-radius: 10px;
+  background: var(--td-paper);
+}
+html body :is(#train, #rail-tools) .trvg-pnr-no { font-variant-numeric: tabular-nums; color: var(--td-muted); }
+html body :is(#train, #rail-tools) .trvg-pnr-status { font: 600 13px/1.2 var(--td-ui); }
+html body :is(#train, #rail-tools) .trvg-pnr-coach { font-variant-numeric: tabular-nums; color: var(--td-ink); }
+html[data-theme="dark"] body :is(#train, #rail-tools) .trvg-pnr-ok { color: #7FBF9E; }
+html[data-theme="dark"] body :is(#train, #rail-tools) .trvg-pnr-rac { color: #E0B25C; }
+html[data-theme="dark"] body :is(#train, #rail-tools) .trvg-pnr-wl { color: var(--td-neg); }
+
+@media (prefers-reduced-motion: reduce) {
+  html body :is(#train, #rail-tools, #flight, #bus) * { animation: none !important; }
+}
+
+/* ---------------------------------------------------------------------
+   10. Live status: the timeline reads as a printed schedule, and every
+       pill becomes a hairline chip instead of a filled badge
+   --------------------------------------------------------------------- */
+html body :is(#train, #rail-tools) :is(.trvg-num-pill, .trvg-train-id, .trvg-tl-tag, .trvg-mini-tag, .trvg-route-pill, .trvg-status-pill) {
+  padding: 5px 9px;
+  border: 1px solid var(--td-hair);
+  border-radius: 6px;
+  background: var(--td-canvas);
+  color: var(--td-ink);
+  font: 700 12px/1 var(--td-ui);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  box-shadow: none;
+}
+html body :is(#train, #rail-tools) :is(.trvg-train-id, .trvg-tl-tag, .trvg-route-pill, .trvg-status-pill) {
+  font-weight: 600;
+  font-size: 11.5px;
+  color: var(--td-muted);
+}
+html body :is(#train, #rail-tools) .trvg-tl-toolbar {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--td-hair);
+  background: none;
+}
+html body :is(#train, #rail-tools) .trvg-tl-h-halt,
+html body :is(#train, #rail-tools) .trvg-tl-h-col-halt {
+  white-space: nowrap;
+  font: 600 9.5px/1.2 var(--td-ui);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--td-muted);
+}
+html body :is(#train, #rail-tools) :is(.trvg-tl-sticky, .trvg-tl-card) {
+  border: 0;
+  border-top: 1px solid var(--td-hair);
+  border-radius: 0;
+  background: var(--td-paper);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+html body :is(#train, #rail-tools) .trvg-tl-item { border-top: 1px solid var(--td-hair); }
+html body :is(#train, #rail-tools) .trvg-tl-time {
+  font: 600 12.5px/1.3 var(--td-ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--td-muted);
+}
+html body :is(#train, #rail-tools) .trvg-tl-stname {
+  font: 600 14px/1.3 var(--td-ui);
+  letter-spacing: -0.005em;
+  color: var(--td-ink);
+}
+html body :is(#train, #rail-tools) .trvg-tl-sub { font: 400 12.5px/1.4 var(--td-ui); color: var(--td-muted); }
+html body :is(#train, #rail-tools) .trvg-train-heading { font: 700 1.05rem/1.25 var(--td-serif); letter-spacing: -0.01em; color: var(--td-ink); }
