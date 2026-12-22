@@ -19,7 +19,7 @@
   var SCHEMES = {
     'pmegp-dpr': { title: 'PMEGP DPR', kicker: 'KVIC / PMEGP margin-money subsidy workbench', note: 'PMEGP margin money subsidy: 15% urban general, 25% rural general, plus 10% for special category (SC/ST/OBC/women/minority/physically disabled/ex-servicemen/NE/Hill) — so 25% rural special / 35% urban special on manufacturing. Promoter contribution 10% (general) / 5% (special). Maximum project cost: ₹50 lakh manufacturing / ₹20 lakh service. The subsidy is parked in a 3-year TDR and adjusted against the loan. Verify current KVIC norms.', tenure: 7, rate: 11 },
     'mudra-dpr': { title: 'Mudra Loan DPR', kicker: 'PMMY Mudra workbench · Shishu · Kishore · Tarun · Tarun Plus', note: 'PMMY tiers: Shishu up to ₹50,000, Kishore ₹50,001–₹5 lakh, Tarun ₹5,00,001–₹10 lakh, Tarun Plus ₹10,00,001–₹20 lakh (repeat borrowers who repaid a previous Tarun loan). All Mudra loans up to ₹20 lakh are collateral-free under the CGFMU guarantee (extended to 31 March 2031). Rates are lender-set and indicative; Shishu carries zero processing fee at most lenders. Verify current norms with the bank / mudra.org.in.', tenure: 5, rate: 11 },
-    'msme-others': { title: 'MSME & Others', kicker: 'General MSME · Stand-Up India · CMEGP bankable report', note: 'Stand-Up India term loan ₹10 lakh–₹1 crore for SC/ST/women entrepreneurs. CMEGP and general MSME terms vary by state and lender. Verify eligibility with the bank or state nodal agency.', tenure: 7, rate: 11 },
+    'msme-others': { title: 'MSME & Others', kicker: 'MSME · Stand-Up India · Vishwakarma · PM-FME · CGTMSE workbench', note: 'CGTMSE: collateral-free cover for micro & small enterprises, ceiling ₹10 crore for banks from 1 April 2025 (₹2 crore for SFB/RRB/co-op), coverage 75–90% and annual fees 0.37%–1.20% from the 01.04.2025 slabs. Stand-Up India: ₹10L–₹1Cr greenfield credit for SC/ST and women promoters, extended to 31 March 2031. PM Vishwakarma: ₹1L + ₹2L at 5% fixed with ₹15,000 toolkit. PM-FME: 35% subsidy on machinery + technical civil work, capped ₹10L. Odisha MKUY: 40%/50% capital subsidy on fixed capital excluding land. Terms change — confirm with the lender, DIC or the official portal.', tenure: 7, rate: 11 },
   };
   var CHECKLISTS = {
     'DPR outline': ['Executive summary and promoter profile', 'Product / service and market demand', 'Project cost and means of finance', 'Projected P&L, balance sheet and cash flow (3–5 years)', 'DSCR, break-even and sensitivity notes', 'Loan request, repayment schedule and security'],
@@ -265,10 +265,10 @@
     var TOOL_PILLS = [['snapshot', 'Snapshot'], ['presets', 'Industry presets'], ['builder', 'DPR builder'], ['projections', '5-yr projections'], ['schedules', 'Loan schedules'], ['eligibility', 'Eligibility & list']];
     function renderSub(sub) {
       active = sub;
-      var titles = { 'pmegp-dpr': ['PMEGP DPR', 'Bankability workbench for KVIC / PMEGP margin-money subsidy projects.'], 'mudra-dpr': ['Mudra Loan DPR', 'PMMY workbench: tier caps, Mudra Card split, daily break-even, DSCR and bank-ready PDF.'], 'msme-others': ['MSME & Others', 'General MSME, Stand-Up India and CMEGP bankable project reports.'], 'templates-checklists': ['Templates & Checklists', 'Ready-to-download formats and bank document checklists.'] };
+      var titles = { 'pmegp-dpr': ['PMEGP DPR', 'Bankability workbench for KVIC / PMEGP margin-money subsidy projects.'], 'mudra-dpr': ['Mudra Loan DPR', 'PMMY workbench: tier caps, Mudra Card split, daily break-even, DSCR and bank-ready PDF.'], 'msme-others': ['MSME & Others', 'MSME term-loan CMA workbench: CGTMSE cover, Stand-Up India, PM Vishwakarma, PM-FME and state subsidy math.'], 'templates-checklists': ['Templates & Checklists', 'Ready-to-download formats and bank document checklists.'] };
       $('#prTitle').textContent = titles[sub][0]; $('#prSub').textContent = titles[sub][1];
       killAll();
-      if (sub === 'pmegp-dpr') renderWorkbench(); else if (sub === 'mudra-dpr') renderMudra(); else if (sub === 'templates-checklists') renderTemplates(); else renderGenerator(sub);
+      if (sub === 'pmegp-dpr') renderWorkbench(); else if (sub === 'mudra-dpr') renderMudra(); else if (sub === 'msme-others') renderMsme(); else if (sub === 'templates-checklists') renderTemplates(); else renderGenerator(sub);
     }
     function renderWorkbench() {
       loadDraft();
@@ -1025,6 +1025,567 @@
       C.toast('1-page application summary downloaded');
     }
 
+
+  /* ---------- MSME & special schemes data ----------
+     Verified facts (Dec 2026):
+     CGTMSE: ceiling Rs 10 Cr for banks/FIs from 1 Apr 2025 (circular 250/2024-25); SFB/RRB/SFC/co-op Rs 2 Cr; MFI Rs 50L.
+     Coverage 75% standard; 85% micro <=5L; 80% NE/J&K/Ladakh <=50L; 90% women/Agniveer; 85% SC/ST/PwD/transgender/aspirational/ZED; +5pp credit-deficient districts.
+     AGF w.e.f. 01.04.2025: <=10L 0.37% | 10-50L 0.55% | 50L-1Cr 0.60% | 1-2Cr 0.85% | 2-5Cr 1.00% | 5-8Cr 1.10% | 8-10Cr 1.20%; 10% concession categories.
+     Stand-Up India: Rs 10L-1Cr greenfield, SC/ST or women promoter, extended to 31.03.2031.
+     PM Vishwakarma: T1 up to Rs 1L (18 mo) + T2 up to Rs 2L (30 mo) @ 5% fixed (Govt subvention up to 8%); Rs 15k toolkit e-voucher; Rs 500/day stipend; 18 trades; one member per family; no similar-scheme loan in past 5 yrs (repaid Mudra/SVANidhi exempt); CGTMSE portfolio guarantee.
+     PM-FME: 35% credit-linked capital subsidy on (plant & machinery + technical civil work), capped Rs 10L/unit; own contribution >=10%.
+     Odisha MKUY: capital investment subsidy 40% (general male) / 50% (women, SC/ST, transgender, PwD, agri-allied graduates) on fixed capital excluding land, cap Rs 1 Cr.
+     Odisha CMEGP: subsidy 15% urban / 25% rural (general), 25% urban / 35% rural (special), own contribution 10%/5%. */
+  var MSME_SCHEMES = [
+    { k: 'msme', n: 'General MSME Term Loan + CC', band: 'Up to ₹10 Cr · CGTMSE collateral-free', note: 'Conventional bank term loan plus cash-credit limit. No collateral needed up to the CGTMSE ceiling for micro & small enterprises — medium units need collateral or hybrid cover.' },
+    { k: 'sui', n: 'Stand-Up India', band: '₹10 L – ₹1 Cr · greenfield · SC/ST or women', note: 'Composite term loan + working capital for greenfield units (manufacturing, services, trading or allied agri) promoted by SC/ST or women entrepreneurs. Extended to 31 March 2031. At least one SC/ST and one woman borrower per bank branch.' },
+    { k: 'vishwakarma', n: 'PM Vishwakarma', band: '₹1 L + ₹2 L @ 5% fixed · 18 artisan trades', note: 'Collateral-free artisan credit: first tranche up to ₹1 lakh over 18 months, second up to ₹2 lakh over 30 months, both at 5% (Government subvention up to 8%). Includes ₹15,000 toolkit e-voucher and ₹500/day training stipend. One member per family; no similar-scheme loan in the past 5 years (fully repaid Mudra/PM SVANidhi loans are exempt).' },
+    { k: 'pmfme', n: 'PM-FME (Food Processing)', band: '35% subsidy up to ₹10 L · MoFPI', note: 'Credit-linked capital subsidy of 35% of the eligible project cost — plant & machinery plus technical civil work — capped at ₹10 lakh per individual micro unit, with at least 10% own contribution and the balance as a bank term loan.' },
+    { k: 'odisha', n: 'Odisha MKUY / CMEGP', band: 'State capital subsidy up to 50% (MKUY)', note: 'MKUY: 40% capital investment subsidy (general male) / 50% (women, SC/ST, transgender, PwD, agri-allied graduates) on fixed capital excluding land, capped at ₹1 Cr for agri-enterprises including food processing. CMEGP: 15%/25% (general, urban/rural) or 25%/35% (special) margin-money subsidy, 10%/5% own contribution.' },
+  ];
+  var MSME_CATS = [['all', 'All 20'], ['sui', 'Stand-Up India'], ['pmfme', 'PM-FME'], ['vishwakarma', 'Vishwakarma'], ['msme', 'General MSME']];
+  /* 20 presets: n, c (track), d, land, bldg, mach [[item, ₹]], util (misc fixed assets), preop, wc (working capital need),
+     turn (year-1 turnover), opm (EBITDA margin %). */
+  var MSME_BIZ = [
+    { n: 'Modular furniture & woodwork factory', c: 'sui', d: 'Greenfield SC/ST or women-promoted modular furniture unit with CNC panel processing.', land: 2500000, bldg: 9000000, mach: [['CNC panel saw', 8500000], ['Edge-banding machine', 3200000], ['CNC router', 4500000], ['Dust extraction & compressor', 800000]], util: 1200000, preop: 700000, wc: 5500000, turn: 22000000, opm: 16 },
+    { n: 'Diagnostic & imaging healthcare centre', c: 'sui', d: 'Greenfield diagnostics with X-ray, ultrasound and pathology lab.', land: 3500000, bldg: 13000000, mach: [['Digital X-ray (DR) system', 6500000], ['Colour doppler ultrasound', 4500000], ['Fully automated pathology analyser', 5500000], ['DG set & medical furniture', 1500000]], util: 1800000, preop: 1200000, wc: 4000000, turn: 18000000, opm: 22 },
+    { n: 'Solar EPC & battery assembly unit', c: 'sui', d: 'Rooftop solar EPC with in-house battery pack assembly line.', land: 3000000, bldg: 10000000, mach: [['PV module assembly line', 12000000], ['Lithium cell spot-welding & BMS line', 9000000], ['Solar simulator & IV tester', 3500000]], util: 2500000, preop: 1500000, wc: 9000000, turn: 32000000, opm: 14 },
+    { n: 'Boutique hotel / eco-resort', c: 'sui', d: '12-key eco-resort with restaurant and event lawn.', land: 12000000, bldg: 28000000, mach: [['Furnishings, HVAC & kitchen', 9500000], ['Gensets, solar water heating & STP', 4500000], ['Vehicles (utility)', 2200000]], util: 3000000, preop: 1800000, wc: 7000000, turn: 26000000, opm: 24 },
+    { n: 'Packaging & corrugated box plant', c: 'sui', d: 'Corrugated sheet-to-box plant serving FMCG and agro clients.', land: 2800000, bldg: 11000000, mach: [['Corrugation machine (2-ply to 5-ply)', 9500000], ['Flexo printing & die-cutting', 6500000], ['Stitching/gluing & bundling line', 3000000], ['Material handling & compressor', 1200000]], util: 1600000, preop: 900000, wc: 7500000, turn: 30000000, opm: 13 },
+    { n: 'Cold-pressed edible oil & ghee plant', c: 'pmfme', d: 'Wood-pressed groundnut/sesame oil and desi ghee under own brand.', land: 1500000, bldg: 7000000, mach: [['Wood-press oil expellers (2)', 2800000], ['Ghee kettle, churner & boiler', 2200000], ['Oil filling, capping & labelling', 1600000], ['Cold storage & testing kit', 1800000]], util: 900000, preop: 500000, wc: 3500000, turn: 14000000, opm: 18 },
+    { n: 'Dehydrated fruits & vegetables unit', c: 'pmfme', d: 'Solar-assisted dehydration of seasonal produce into packaged snacks.', land: 1200000, bldg: 6000000, mach: [['Cabinet & heat-pump dryers', 3400000], ['Washing, peeling & slicing line', 2200000], ['Pouch packing machines', 1400000], ['Pulveriser & blending', 800000]], util: 700000, preop: 400000, wc: 3000000, turn: 12000000, opm: 19 },
+    { n: 'Millet (Shree Anna) snacks & bakery', c: 'pmfme', d: 'Millet-based bakery lines — biscuits, rusks, laddus for retail and Anganwadi supply.', land: 1100000, bldg: 5500000, mach: [['Rotary oven & planetary mixers', 2600000], ['Biscuit moulding & cooling conveyor', 2200000], ['Multi-head packing machines', 1500000]], util: 600000, preop: 350000, wc: 2800000, turn: 10000000, opm: 20 },
+    { n: 'Pickle, papad & sauce processing', c: 'pmfme', d: 'Traditional pickle/papad/sauces with FSSAI-compliant packing hall.', land: 1000000, bldg: 5000000, mach: [['Sauce kettle line & pulper', 2200000], ['Papad making & drying machines', 1800000], ['Filling, capping & induction sealers', 1400000], ['Batch mixers & oil presses', 800000]], util: 500000, preop: 300000, wc: 2500000, turn: 9000000, opm: 21 },
+    { n: 'Cashew / pulse / dal mill', c: 'pmfme', d: 'Cashew grading and dal-mill processing with colour sorting.', land: 1800000, bldg: 8000000, mach: [['Cashew shelling & grading line', 5500000], ['Dal mill with emery rollers', 2800000], ['Colour sorter (CCD)', 4200000], ['Weighing & bagging', 700000]], util: 1100000, preop: 600000, wc: 5500000, turn: 22000000, opm: 12 },
+    { n: 'Carpentry & furniture craft (Vishwakarma)', c: 'vishwakarma', d: 'Master-craftsperson woodwork shop making bespoke furniture.', land: 0, bldg: 0, mach: [['Radial saw & planer', 42000], ['Router, drill & hand tools', 28000], ['Spray booth & compressor', 18000]], util: 0, preop: 12000, wc: 30000, turn: 600000, opm: 28 },
+    { n: 'Goldsmith / jewellery workshop', c: 'vishwakarma', d: 'Hallmark-bound jewellery making with customer gold work.', land: 0, bldg: 0, mach: [['Casting & melting set', 55000], ['Rolling mill & wire draw', 30000], ['Polishing, laser-weld & tools', 25000]], util: 0, preop: 10000, wc: 40000, turn: 900000, opm: 30 },
+    { n: 'Tailoring & embroidery studio', c: 'vishwakarma', d: 'Bespoke tailoring with computerised embroidery for boutiques.', land: 0, bldg: 0, mach: [['Computerised embroidery machine', 90000], ['Lockstitch & overlock machines (3)', 24000], ['Cutting & finishing tables', 12000]], util: 0, preop: 8000, wc: 25000, turn: 700000, opm: 32 },
+    { n: 'Pottery & terracotta craft', c: 'vishwakarma', d: 'Studio pottery and terracotta decor for retail and export.', land: 0, bldg: 0, mach: [['Electric kiln (6 cu ft)', 65000], ['Potter wheels (2) & pugmill', 22000], ['Glazing & hand tools', 13000]], util: 0, preop: 8000, wc: 20000, turn: 500000, opm: 30 },
+    { n: 'Blacksmith / toolmaking & welding', c: 'vishwakarma', d: 'Fabrication and hand-tool forging shop for farm and construction tools.', land: 0, bldg: 0, mach: [['Welding set & plasma cutter', 75000], ['Forging hearth, anvil & press', 30000], ['Drill, grinder & bench tooling', 25000]], util: 0, preop: 10000, wc: 30000, turn: 800000, opm: 27 },
+    { n: 'CNC precision machining workshop', c: 'msme', d: 'Job-shop CNC turning and VMC machining for auto and pump OEMs.', land: 3500000, bldg: 15000000, mach: [['VMC 850 (4-axis)', 45000000], ['CNC turning centres (2)', 38000000], ['Cylindrical grinder & bandsaw', 12000000], ['Metrology lab (CMM, surface)', 8000000]], util: 3500000, preop: 2000000, wc: 20000000, turn: 85000000, opm: 18 },
+    { n: 'Plastic recycling & granules unit', c: 'msme', d: 'Waste-plastic washing, extrusion and granule manufacturing.', land: 2500000, bldg: 10000000, mach: [['Washing line with friction cleaners', 8500000], ['Twin-stage extruder pelletiser', 12000000], ['Shredders & baling press', 4500000], ['Melt-flow testing lab', 1500000]], util: 2000000, preop: 1000000, wc: 12000000, turn: 60000000, opm: 14 },
+    { n: 'Multi-specialty dental / polyclinic', c: 'msme', d: 'Five-chair dental polyclinic with OPG and sterilisation suite.', land: 2000000, bldg: 9000000, mach: [['Dental chairs & units (5)', 7500000], ['OPG digital radiography', 4500000], ['Implant kit & autoclave suite', 3500000], ['Clinic furniture & software', 1500000]], util: 1200000, preop: 800000, wc: 3000000, turn: 14000000, opm: 26 },
+    { n: 'Warehouse & logistics hub', c: 'msme', d: '20,000 sq ft racked warehouse with last-mile fleet.', land: 8000000, bldg: 30000000, mach: [['Racking, forklifts & dock levelers', 14000000], ['WMS, CCTV & weighing systems', 4500000], ['Delivery vehicles (6)', 9000000]], util: 2500000, preop: 1500000, wc: 10000000, turn: 70000000, opm: 20 },
+    { n: 'Commercial dairy & milk chilling plant (MKUY)', c: 'msme', d: 'Odisha MKUY-compatible dairy: 500-LPD chilling with cattle block.', land: 3000000, bldg: 12000000, mach: [['Milch animals (60)', 24000000], ['500-LPD bulk milk chiller', 3800000], ['Milking parlour & vet equipment', 3200000], ['Feed mixer & sheds fittings', 2500000]], util: 1800000, preop: 1200000, wc: 8000000, turn: 26000000, opm: 17 },
+  ];
+  var VK_TRADES = ['Carpenter (Suthar/Badhai)', 'Boat maker', 'Armourer', 'Blacksmith (Lohar)', 'Hammer & tool kit maker', 'Locksmith', 'Goldsmith (Sonar)', 'Potter (Kumhar)', 'Sculptor & stone breaker', 'Cobbler (Mochi)', 'Mason (Rajmistri)', 'Basket/mat & broom maker', 'Doll & toy maker', 'Barber (Nai)', 'Garland maker (Malakar)', 'Washerman (Dhobi)', 'Tailor (Darji)', 'Fishing net maker'];
+  var CGTMSE_FEES = [
+    { lo: 0, hi: 1000000, fee: 0.37 }, { lo: 1000000, hi: 5000000, fee: 0.55 }, { lo: 5000000, hi: 10000000, fee: 0.60 },
+    { lo: 10000000, hi: 20000000, fee: 0.85 }, { lo: 20000000, hi: 50000000, fee: 1.00 }, { lo: 50000000, hi: 80000000, fee: 1.10 }, { lo: 80000000, hi: 100000000, fee: 1.20 },
+  ];
+  var MSME_FAQ = [
+    { q: 'What is the CGTMSE guarantee limit in 2026?', a: 'The ceiling was raised from ₹5 crore to ₹10 crore per borrower for guarantees approved by banks and select financial institutions on or after 1 April 2025 (CGTMSE Circular 250/2024-25). Small finance banks, RRBs, state financial corporations and co-operative banks carry a ₹2 crore ceiling; microfinance institutions ₹50 lakh. Medium enterprises are not covered — the scheme is for micro and small enterprises.' },
+    { q: 'What percentage of a CGTMSE loan is covered?', a: 'Coverage is a share of the amount in default: 75% for most borrowers, 85% for micro loans up to ₹5 lakh and for SC/ST, PwD, transgender, Aspirational-district and ZED-certified units, 80% for North East/J&K/Ladakh units up to ₹50 lakh, and 90% for women entrepreneurs and Agniveer-promoted MSEs. MSEs in RBI-identified credit-deficient districts get 5 percentage points extra.' },
+    { q: 'What does the CGTMSE annual guarantee fee cost?', a: 'From 1 April 2025 the slabs are: 0.37% up to ₹10 lakh, 0.55% up to ₹50 lakh, 0.60% up to ₹1 crore, 0.85% up to ₹2 crore, 1.00% up to ₹5 crore, 1.10% up to ₹8 crore and 1.20% up to ₹10 crore per year, plus GST. Women, SC/ST, PwD, Agniveer, transgender entrepreneurs and NE/aspirational-district units get a 10% concession. The year-one fee is on the guaranteed amount, later years on the outstanding amount.' },
+    { q: 'How does PM Vishwakarma lending work?', a: 'Registered artisans in 18 traditional trades get a collateral-free first tranche of up to ₹1 lakh repaid over 18 months and a second tranche of up to ₹2 lakh over 30 months, both at a fixed 5% (the Government pays the bank up to 8% subvention). There is a ₹15,000 toolkit e-voucher and ₹500-per-day training stipend. Only one member per family can register, and applicants who took a PMEGP, Mudra or PM SVANidhi loan in the past five years are excluded unless that loan is fully repaid (Mudra/PM SVANidhi only).' },
+    { q: 'How is the PM-FME subsidy calculated?', a: 'PM-FME pays a 35% credit-linked capital subsidy on the eligible project cost — plant and machinery plus technical civil work — capped at ₹10 lakh per individual micro unit. You contribute at least 10% of the project cost and the bank finances the balance after appraisal. Land and general civil work sit outside the eligible cost, so build the DPR around machinery and technical civil-work values.' },
+  ];
+
+
+    /* ---------- MSME & special schemes workbench ---------- */
+    var MS_KEY = 'sh-dpr-msme-draft-v8', MSCK_KEY = 'sh-dpr-msme-ck-v8';
+    var MS_TOOLS = [['presets', 'Project presets'], ['builder', 'DPR builder'], ['cma', 'CMA & ratios'], ['cgtmse', 'CGTMSE calculator'], ['schemes', 'Vishwakarma · PM-FME'], ['mpbf', 'MPBF Nayak · Tandon'], ['docs', 'PDF & portals']];
+    var mstool = 'builder', msSector = 'all', msQ = '', msstate = null, msSaveT = 0;
+    function msDefault() {
+      var p = MSME_BIZ[15];
+      return { scheme: 'msme', biz: p.n, prop: 'Applicant name', stateO: 'Odisha', entity: 'proprietor', udyam: 'small',
+        land: p.land, bldg: p.bldg, mach: p.mach.map(function (r) { return [r[0], r[1]]; }), util: p.util, preop: p.preop,
+        wc: p.wc, wcMarginPct: 25, turn: p.turn, opm: p.opm, growth: 10, equityPct: 20, rate: 11, ccRate: 11, tenure: 6, morat: 6, ccUtil: 75,
+        vkTrade: 0, vkT1: 100000, vkT2: 0, fmeMach: 2000000,
+        suiGreen: true, suiSc: false, cgLoan: 5000000, cgCat: 'std', cgLender: 'bank', cgDef: false, age: true, udyamOK: false, docs: false };
+    }
+    function msSaveNow() { try { localStorage.setItem(MS_KEY, JSON.stringify(msstate)); } catch (e) {} }
+    function msSave() { clearTimeout(msSaveT); msSaveT = setTimeout(msSaveNow, 300); }
+    function msLoadDraft() {
+      if (msstate) return;
+      try { var raw = localStorage.getItem(MS_KEY); msstate = raw ? JSON.parse(raw) : null; } catch (e) { msstate = null; }
+      if (!msstate || typeof msstate !== 'object' || !Array.isArray(msstate.mach) || !msstate.mach.length) msstate = msDefault();
+    }
+    function msLoadCk() { try { return JSON.parse(localStorage.getItem(MSCK_KEY) || '{}'); } catch (e) { return {}; } }
+    function msSaveCk(o) { try { localStorage.setItem(MSCK_KEY, JSON.stringify(o)); } catch (e) {} }
+    function msSchemeObj() { return MSME_SCHEMES.filter(function (s) { return s.k === msstate.scheme; })[0] || MSME_SCHEMES[0]; }
+    function msIrr(flows) {
+      function npv(r) { return flows.reduce(function (a, c, i) { return a + c / Math.pow(1 + r, i); }, 0); }
+      var lo = 0, hi = 1;
+      for (var i = 0; i < 80; i++) { var mid = (lo + hi) / 2; if (npv(mid) > 0) lo = mid; else hi = mid; }
+      return npv(lo) > 0 ? lo : 0;
+    }
+    function msAmortise(loan, rate, yrs, moratM) {
+      var n = yrs * 12, r = rate / 1200, rows = [], bal = loan;
+      if (r <= 0) return { rows: [], emi: loan / n };
+      var emiEff = E.emi(loan, rate, n - moratM), y = 0;
+      for (var m = 1; m <= n; m++) {
+        var int_ = bal * r, pr = 0;
+        if (m <= moratM) { bal += int_; } else { pr = Math.min(bal, emiEff - int_); bal -= pr; }
+        y = Math.ceil(m / 12);
+        if (!rows[y - 1]) rows[y - 1] = { int: 0, pr: 0, bal: 0 };
+        rows[y - 1].int += int_; rows[y - 1].pr += pr; rows[y - 1].bal = Math.max(0, bal);
+        if (bal <= 0.5) break;
+      }
+      return { rows: rows, emi: emiEff };
+    }
+    function msCgFee(amt, concessional) {
+      var slab = CGTMSE_FEES.filter(function (s) { return amt > s.lo && amt <= s.hi; })[0];
+      var fee = slab ? slab.fee : 0;
+      if (concessional) fee = fee * 0.9;
+      return fee;
+    }
+    function msCgCover(loan, cat, lenderCap, def) {
+      var pct = 75;
+      if (cat === 'micro5') pct = 85; else if (cat === 'women') pct = 90; else if (cat === 'scst') pct = 85; else if (cat === 'ne') pct = 80;
+      if (def) pct = Math.min(95, pct + 5);
+      var base = Math.min(loan, lenderCap);
+      return { pct: pct, base: base, covered: base * pct / 100 };
+    }
+    function msModel() {
+      var s = msstate;
+      var machSum = s.mach.reduce(function (a, r) { return a + Math.max(0, C.num(r[1])); }, 0);
+      var fixed = Math.max(0, C.num(s.land)) + Math.max(0, C.num(s.bldg)) + machSum + Math.max(0, C.num(s.util)) + Math.max(0, C.num(s.preop));
+      var wc = Math.max(0, C.num(s.wc)), wcMargin = wc * Math.min(100, Math.max(0, C.num(s.wcMarginPct))) / 100, cc = wc - wcMargin;
+      var tpc = fixed + wcMargin;
+      var subsidy = 0, subNote = '';
+      if (s.scheme === 'pmfme') { subsidy = Math.min(machSum * 0.35, 1000000); subNote = '35% of plant & machinery + technical civil work (machinery rows here), capped ₹10L'; }
+      if (s.scheme === 'odisha') { var pct = s.udyam === 'special' ? 50 : 40; subsidy = Math.min((fixed - Math.max(0, C.num(s.land))) * pct / 100, 10000000); subNote = pct + '% of fixed capital excluding land, capped ₹1 Cr'; }
+      if (s.scheme === 'vishwakarma') { subNote = 'No capital subsidy — 5% concessional credit + ₹15,000 toolkit e-voucher'; }
+      var equity = tpc * Math.min(60, Math.max(0, C.num(s.equityPct))) / 100;
+      var ccLimit = cc;
+      var tl = Math.max(0, tpc - equity - subsidy - ccLimit);
+      var rate = Math.max(0.5, C.num(s.rate)), ccRate = Math.max(0.5, C.num(s.ccRate));
+      var yrs = Math.min(7, Math.max(5, Math.round(C.num(s.tenure)))), morat = Math.min(12, Math.max(0, Math.round(C.num(s.morat))));
+      var am = msAmortise(tl, rate, yrs, morat);
+      var ccIntM = ccLimit * Math.min(100, C.num(s.ccUtil)) / 100 * ccRate / 1200;
+      var turn = Math.max(0, C.num(s.turn)), opm = C.num(s.opm);
+      var depMach = machSum * 0.15, depBldg = Math.max(0, C.num(s.bldg)) * 0.10, depUtil = (Math.max(0, C.num(s.util)) + Math.max(0, C.num(s.preop))) * 0.10;
+      var dep = depMach + depBldg + depUtil;
+      var rows = [], cumPat = 0, cumDebt = 0, dscrSum = 0, dscrN = 0;
+      for (var y = 1; y <= yrs; y++) {
+        var rev = turn * Math.pow(1 + C.num(s.growth) / 100, y - 1);
+        var ebitda = rev * opm / 100;
+        var r = am.rows[y - 1] || { int: 0, pr: 0, bal: 0 };
+        var int_ = r.int + ccIntM * 12, pat = ebitda - dep - int_;
+        var dscr = (int_ + r.pr) > 0 ? (pat + dep + int_) / (int_ + r.pr) : 0;
+        cumPat += pat; cumDebt = r.bal + ccLimit;
+        var ca = wc + Math.max(0, cumPat), cl = ccLimit + r.pr;
+        var cr = cl > 0 ? ca / cl : 0;
+        var tol = cumDebt, tnw = equity + Math.max(0, cumPat);
+        rows.push({ y: y, rev: rev, ebitda: ebitda, dep: dep, int: int_, pat: pat, pr: r.pr, bal: r.bal, dscr: dscr, cr: cr, tol: tol, tnw: tnw, tolltnw: tnw > 0 ? tol / tnw : 0 });
+        dscrSum += dscr; dscrN++;
+      }
+      var fixedCost = dep + am.rows[0].int + ccIntM * 12;
+      var bep = rows[0] && rows[0].ebitda > 0 ? fixedCost / rows[0].ebitda * 100 : 0;
+      /* project IRR: pre-tax EBITDA flows + year-end WC & residual-book recovery */
+      var flows = [-tpc].concat(rows.map(function (r, i) { return r.ebitda + (i === rows.length - 1 ? wc + r.bal : 0); }));
+      var irr = msIrr(flows);
+      var payback = rows[0] && rows[0].ebitda > 0 ? tpc / (rows[0].ebitda - rows[0].int) : 0;
+      return { machSum: machSum, fixed: fixed, wc: wc, wcMargin: wcMargin, cc: ccLimit, tpc: tpc, subsidy: subsidy, subNote: subNote, equity: equity, tl: tl,
+        am: am, ccIntM: ccIntM, rows: rows, dscr: dscrN ? dscrSum / dscrN : 0, cr: rows[0] ? rows[0].cr : 0, bep: bep, irr: irr, payback: payback, dep: dep, rate: rate, yrs: yrs, morat: morat };
+    }
+    function renderMsme() {
+      msLoadDraft();
+      var S = msSchemeObj();
+      $('#prBody').innerHTML =
+        '<div class="ab-card" style="padding:12px 16px"><div class="ab-between" style="flex-wrap:wrap;gap:8px"><span class="ab-badge ab-badge-amber" style="white-space:normal;max-width:100%">🔒 100% Browser-Computed • Bank-Ready MSME CMA & DPR • Auto-Saved Locally</span><span class="ab-small ab-muted">' + esc(S.n) + ' · ' + esc(S.band) + '</span></div>' +
+        '<div class="ab-pill-row" style="margin-top:10px">' + MSME_SCHEMES.map(function (s) {
+          return '<button type="button" class="ab-pill" data-msch="' + s.k + '" title="' + esc(s.note) + '">' + esc(s.n) + '</button>';
+        }).join('') + '</div>' +
+        '<div class="ab-kpis" style="margin-top:12px" id="msKpis"></div>' +
+        '<div class="ab-pill-row" style="margin-top:12px">' + MS_TOOLS.map(function (p) { return '<button type="button" class="ab-pill" data-mstool="' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div></div>' +
+        '<div id="msBody"></div>' +
+        '<div class="ab-row" style="margin-top:14px"><button class="ab-btn ab-btn-sm ab-btn-primary" type="button" id="msPdf">Download 10-page CMA & DPR (PDF)</button><button class="ab-btn ab-btn-sm" type="button" id="msReset">Reset draft</button></div>' +
+        '<p class="ab-disclaimer">' + esc(SCHEMES['msme-others'].note) + ' Ratios use a simplified CMA model (pre-tax, operating-margin based) — your CA builds the statutory CMA forms. Scheme terms change; confirm with the lender, DIC or the official portal before applying.</p>' +
+        '<script type="application/ld+json" id="msLd">' + JSON.stringify(ldJsonMs()) + '</' + 'script>';
+      markMsPills(); renderMsKpis(); renderMsTool();
+    }
+    function ldJsonMs() {
+      return { '@context': 'https://schema.org', '@graph': [
+        { '@type': 'WebApplication', name: 'SaralHelp MSME & Special Schemes DPR Workbench', applicationCategory: 'FinanceApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: 0, priceCurrency: 'INR' }, description: 'Browser-computed MSME term-loan CMA project report with CGTMSE collateral-free cover up to ₹10 crore, Stand-Up India, PM Vishwakarma and PM-FME subsidy math, DSCR, current ratio, TOL/TNW, IRR and a 10-page bank-ready PDF.' },
+        { '@type': 'LoanOrCredit', name: 'MSME Term Loan with CGTMSE Credit Guarantee', amount: { '@type': 'MonetaryAmount', currency: 'INR', minValue: 100000, maxValue: 100000000 }, collateralRequirement: 'Collateral-free for micro & small enterprises under CGTMSE (ceiling ₹10 crore from 1 April 2025; medium enterprises not covered)', interestRate: 'Lender-set; indicative 9.5%–14% p.a. for secured-quality MSME files' },
+        { '@type': 'FAQPage', mainEntity: MSME_FAQ.map(function (x) { return { '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } }; }) }
+      ] };
+    }
+    function markMsPills() {
+      el.querySelectorAll('[data-msch]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-msch') === msstate.scheme); });
+      el.querySelectorAll('[data-mstool]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-mstool') === mstool); });
+    }
+    function renderMsKpis() {
+      var m = msModel(), S = msSchemeObj();
+      var dscrTxt = m.dscr.toFixed(2) + '× ' + (m.dscr >= 1.5 ? '✓' : m.dscr >= 1.25 ? '~' : '✗');
+      var crTxt = m.cr.toFixed(2) + '× ' + (m.cr >= 1.33 ? '✓' : '~');
+      var subTxt = m.subsidy > 0 ? money(m.subsidy) : (msstate.scheme === 'msme' ? 'CGTMSE cover' : 'Rate concession');
+      var host = document.getElementById('msKpis'); if (!host) return;
+      host.innerHTML =
+        kpi('Total project cost', m.tpc, 'Fixed capital + WC margin', 'indigo') +
+        kpiTxt('Subsidy / guarantee', subTxt, m.subNote || '75–90% of default covered by CGTMSE', 'amber') +
+        kpiTxt('Avg DSCR', dscrTxt, 'Bank norm ≥ 1.5× (SIDBI standard)', m.dscr >= 1.5 ? 'teal' : m.dscr >= 1.25 ? 'amber' : 'rose') +
+        kpiTxt('Current ratio (Yr 1)', crTxt, 'RBI/Tandon benchmark ≥ 1.33×', m.cr >= 1.33 ? 'teal' : 'amber');
+    }
+    function renderMsTool() {
+      if (mstool === 'presets') renderMs0(); else if (mstool === 'builder') renderMs1(); else if (mstool === 'cma') renderMs2(); else if (mstool === 'cgtmse') renderMs3(); else if (mstool === 'schemes') renderMs4(); else if (mstool === 'mpbf') renderMs5(); else renderMs6();
+    }
+    function msField(f, label, step) {
+      return '<div class="ab-field"><label>' + label + '</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" data-ms="' + f + '" type="number" min="0" step="' + step + '" value="' + esc(String(msstate[f])) + '"></div></div>';
+    }
+    function msFieldPlain(f, label) {
+      return '<div class="ab-field"><label>' + label + '</label><input class="ab-input" data-ms="' + f + '" type="text" value="' + esc(String(msstate[f])) + '"></div>';
+    }
+    function msFieldPct(f, label, max) {
+      return '<div class="ab-field"><label>' + label + '</label><div class="ab-input-group"><input class="ab-input" data-ms="' + f + '" type="number" min="0" max="' + max + '" step="1" value="' + esc(String(msstate[f])) + '"><span class="ab-suffix">%</span></div></div>';
+    }
+    function msMachRows() {
+      return msstate.mach.map(function (r, i) {
+        return '<tr><td><input class="ab-input" data-msri="' + i + '" data-msf="0" type="text" value="' + esc(String(r[0])) + '"></td><td><input class="ab-input" data-msri="' + i + '" data-msf="1" type="number" min="0" step="10000" value="' + esc(String(r[1])) + '"></td><td><button class="ab-btn ab-btn-sm" type="button" data-msdel="' + i + '" aria-label="Remove row">✕</button></td></tr>';
+      }).join('');
+    }
+    /* Tool 1: DPR builder */
+    function renderMs1() {
+      var m = msModel(), S = msSchemeObj();
+      $('#msBody').innerHTML =
+        '<div class="ab-grid-2">' +
+        '<div class="ab-card"><h3 class="ab-card-title">Entity &amp; project profile</h3><div class="ab-tool-grid" style="margin-top:10px">' +
+          msFieldPlain('biz', 'Unit / firm name') +
+          msFieldPlain('prop', 'Promoter / partner names') +
+          msFieldPlain('stateO', 'State (for state subsidy track)') +
+          '<div class="ab-field"><label>Constitution</label><select class="ab-select" data-ms="entity">' + ['proprietor', 'partnership', 'llp', 'pvtltd'].map(function (v) { return '<option value="' + v + '"' + (msstate.entity === v ? ' selected' : '') + '>' + v.charAt(0).toUpperCase() + v.slice(1) + '</option>'; }).join('') + '</select></div>' +
+          '<div class="ab-field"><label>Udyam tier</label><select class="ab-select" data-ms="udyam">' + [['micro', 'Micro'], ['small', 'Small'], ['medium', 'Medium (not CGTMSE-eligible)'], ['special', 'Special (SC/ST/women/PwD — state subsidy)']].map(function (v) { return '<option value="' + v[0] + '"' + (msstate.udyam === v[0] ? ' selected' : '') + '>' + v[1] + '</option>'; }).join('') + '</select></div>' +
+          (msstate.scheme === 'sui' ? '<div class="ab-field"><label>Stand-Up India status</label><select class="ab-select" data-ms="suiGreen"><option value="yes"' + (msstate.suiGreen ? ' selected' : '') + '>Greenfield unit (first-time venture)</option><option value="no"' + (!msstate.suiGreen ? ' selected' : '') + '>Existing / brownfield — NOT eligible</option></select></div>' : '') +
+        '</div>' +
+        '<h3 class="ab-card-title" style="margin-top:16px">Fixed capital schedule</h3>' +
+        '<div class="ab-tool-grid" style="margin-top:10px">' + msField('land', 'Land (excluded from state subsidy)', 100000) + msField('bldg', 'Building / shed / civil works', 100000) + msField('util', 'Misc. fixed assets & utilities', 50000) + msField('preop', 'Pre-operative expenses', 25000) + '</div>' +
+        '<h3 class="ab-card-title" style="margin-top:16px">Plant &amp; machinery</h3>' +
+        '<div class="ab-table-wrap" style="margin-top:8px"><table class="ab-table"><thead><tr><th>Item</th><th style="width:140px" class="ab-right">Cost (₹)</th><th style="width:40px"></th></tr></thead><tbody id="msMachRows">' + msMachRows() + '</tbody></table></div>' +
+        '<div class="ab-row ab-mt"><button class="ab-btn ab-btn-sm" type="button" id="msAddRow">+ Add machinery row</button></div>' +
+        '</div>' +
+        '<div class="ab-card"><h3 class="ab-card-title">Working capital &amp; means of finance</h3>' +
+        '<div class="ab-tool-grid" style="margin-top:10px">' + msField('wc', 'Working-capital requirement (Nayak ≈ 25% of turnover)', 100000) + msFieldPct('wcMarginPct', 'WC margin (promoter share of WC)', 50) + msField('turn', 'Year-1 projected turnover', 100000) + msFieldPct('opm', 'Operating (EBITDA) margin', 60) + msFieldPct('equityPct', 'Promoter equity / margin on total cost', 60) + msField('rate', 'Term-loan interest rate', 0.05).replace('<span class="ab-prefix">₹</span>', '') + msField('tenure', 'Tenure (5–7 yrs)', 1).replace('<span class="ab-prefix">₹</span>', '') + msField('morat', 'Moratorium (0–12 months)', 1).replace('<span class="ab-prefix">₹</span>', '') + msField('ccRate', 'CC interest rate', 0.05).replace('<span class="ab-prefix">₹</span>', '') + msFieldPct('ccUtil', 'CC utilisation', 100) + '</div>' +
+        '<div class="ab-grid-2" style="margin-top:12px"><div class="ab-chart-box"><canvas id="msMof"></canvas></div><div id="msMofNotes" style="min-width:0"></div></div>' +
+        '<div id="msOut" style="margin-top:12px"></div></div></div>';
+      drawMsMof(m); renderMsOut();
+    }
+    function renderMsOut() {
+      var m = msModel(), S = msSchemeObj(), notes = '';
+      var exposure = m.tl + m.cc;
+      if (msstate.scheme === 'sui') {
+        if (!msstate.suiGreen) notes += '<div class="ab-alert ab-alert-rose"><span>Stand-Up India covers greenfield units only — brownfield expansion must use the general MSME route.</span></div>';
+        if (!msstate.suiSc && !/special/.test(msstate.udyam)) notes += '<div class="ab-alert ab-alert-amber" style="margin-top:8px"><span>Mark the Udyam tier as Special (SC/ST/women) or confirm promoter eligibility — the scheme serves SC/ST or women entrepreneurs.</span></div>';
+        if (exposure < 1000000 || exposure > 10000000) notes += '<div class="ab-alert ab-alert-rose" style="margin-top:8px"><span>Composite exposure ' + money(exposure) + ' is outside the Stand-Up India band ₹10L – ₹1Cr.</span></div>';
+      }
+      if (msstate.scheme === 'vishwakarma' && m.tl > 300000) notes += '<div class="ab-alert ab-alert-rose" style="margin-top:8px"><span>Vishwakarma credit is capped at ₹1L (tranche 1) + ₹2L (tranche 2). Term loan here is ' + money(m.tl) + ' — trim the project or use the dedicated estimator in Vishwakarma · PM-FME.</span></div>';
+      if (msstate.udyam === 'medium' && msstate.scheme === 'msme') notes += '<div class="ab-alert ab-alert-amber" style="margin-top:8px"><span>Medium enterprises are not covered by CGTMSE — collateral or hybrid security will be required.</span></div>';
+      if (m.equity / m.tpc * 100 < 10) notes += '<div class="ab-alert ab-alert-rose" style="margin-top:8px"><span>Promoter equity below 10% of project cost — most appraisals require at least 10% (PM-FME norm).</span></div>';
+      $('#msOut').innerHTML = notes +
+        '<div class="ab-table-wrap"><table class="ab-table"><thead><tr><th>Means of finance</th><th class="ab-right">Amount</th></tr></thead><tbody>' +
+        '<tr><td>Land &amp; building / civil works</td><td class="ab-right">' + money(Math.max(0, C.num(msstate.land)) + Math.max(0, C.num(msstate.bldg))) + '</td></tr>' +
+        '<tr><td>Plant &amp; machinery (incl. misc fixed + pre-op)</td><td class="ab-right">' + money(m.machSum + Math.max(0, C.num(msstate.util)) + Math.max(0, C.num(msstate.preop))) + '</td></tr>' +
+        '<tr><td>Working-capital margin</td><td class="ab-right">' + money(m.wcMargin) + '</td></tr>' +
+        '<tr><td><strong>Total project cost</strong></td><td class="ab-right"><strong>' + money(m.tpc) + '</strong></td></tr>' +
+        '<tr><td>Promoter equity (' + C.num(msstate.equityPct) + '%)</td><td class="ab-right">' + money(m.equity) + '</td></tr>' +
+        (m.subsidy > 0 ? '<tr><td>Capital subsidy (' + esc(S.n.split(' ')[0]) + ')</td><td class="ab-right">' + money(m.subsidy) + '</td></tr>' : '') +
+        '<tr><td>Bank term loan</td><td class="ab-right">' + money(m.tl) + '</td></tr>' +
+        '<tr><td>Working-capital CC limit (margin ' + C.num(msstate.wcMarginPct) + '%)</td><td class="ab-right">' + money(m.cc) + '</td></tr>' +
+        '</tbody></table></div>' +
+        '<p class="ab-small ab-muted" style="margin-top:8px">Check: equity + subsidy + term loan + CC = ' + money(m.equity + m.subsidy + m.tl + m.cc) + ' ✓ · Debt:Equity ' + (m.equity > 0 ? ((m.tl + m.cc) / m.equity).toFixed(2) : '—') + '× (appraisal comfort ≤ 3:1)</p>';
+      renderMsKpis();
+    }
+    function drawMsMof(m) {
+      var cv = document.getElementById('msMof'); if (!root.Chart || !cv) return;
+      killChart('xMof'); var col = themeColors();
+      charts.xMof = new root.Chart(cv, { type: 'bar', data: { labels: ['Project cost'], datasets: [
+        { label: 'Promoter equity', data: [m.equity], backgroundColor: col.indigo },
+        { label: 'Govt subsidy', data: [m.subsidy], backgroundColor: col.amber },
+        { label: 'Bank term loan', data: [m.tl], backgroundColor: col.rose },
+        { label: 'Working-capital CC', data: [m.cc], backgroundColor: col.teal }] },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: col.muted, boxWidth: 10, font: { size: 10 } } }, tooltip: { callbacks: { label: function (c) { return c.dataset.label + ': ' + money(c.raw); } } } },
+        scales: { x: { stacked: true, ticks: { color: col.muted, callback: function (v) { return '₹' + inL(v); }, font: { size: 10 } }, grid: { color: col.grid } }, y: { stacked: true, display: false } } } });
+    }
+
+    /* Tool 2: CMA projections & ratio matrix */
+    function renderMs2() {
+      $('#msBody').innerHTML =
+        '<div class="ab-grid-2">' +
+        '<div class="ab-card"><h3 class="ab-card-title">Assumption sliders</h3><div class="ab-tool-grid" style="margin-top:10px">' +
+          msFieldPct('growth', 'Revenue growth p.a.', 40) +
+          msFieldPct('opm', 'Operating (EBITDA) margin', 60) +
+          msField('rate', 'Term-loan rate (%)', 0.05).replace('<span class="ab-prefix">₹</span>', '') +
+          msField('tenure', 'Tenure (5–7 yrs)', 1).replace('<span class="ab-prefix">₹</span>', '') +
+          msField('morat', 'Moratorium (0–12 months)', 1).replace('<span class="ab-prefix">₹</span>', '') +
+          msFieldPct('ccUtil', 'CC utilisation', 100) +
+        '</div>' +
+        '<div class="ab-verdict ab-mt" id="msCmaVerdict"></div></div>' +
+        '<div class="ab-card"><h3 class="ab-card-title">Revenue · EBITDA · PAT</h3><div class="ab-chart-box ab-mt" style="height:300px"><canvas id="msCma"></canvas></div></div>' +
+        '</div>' +
+        '<div class="ab-card"><h3 class="ab-card-title">CMA profitability & key ratios (simplified model)</h3><div class="ab-table-wrap ab-mt"><table class="ab-table"><thead><tr><th>Year</th><th class="ab-right">Revenue</th><th class="ab-right">EBITDA</th><th class="ab-right">Dep.</th><th class="ab-right">Interest</th><th class="ab-right">PAT</th><th class="ab-right">Principal</th><th class="ab-right">DSCR</th><th class="ab-right">CR</th><th class="ab-right">TOL/TNW</th></tr></thead><tbody id="msCmaRows"></tbody></table></div>' +
+        '<p class="ab-small ab-muted" style="margin-top:8px">DSCR = (PAT + depreciation + interest) ÷ (interest + principal). Current ratio and TOL/TNW come from a simplified balance-sheet model (current assets ≈ working-capital block + retained surplus; pre-tax PAT). IRR ' + (msModel().irr * 100).toFixed(1) + '% · payback ≈ ' + (msModel().payback > 0 ? msModel().payback.toFixed(1) + ' yrs' : 'not at these margins') + ' · BEP ≈ ' + msModel().bep.toFixed(0) + '% ((depreciation + interest) ÷ EBITDA shortcut — build a fixed/variable split for the bank\'s form).</p></div>';
+      updateMs2Out();
+    }
+    function updateMs2Out() {
+      var m = msModel(), col = themeColors();
+      var band = m.dscr >= 1.5 ? 'Strong file — average DSCR ' + m.dscr.toFixed(2) + '× clears the 1.5× SIDBI norm' : m.dscr >= 1.25 ? 'Adequate — DSCR ' + m.dscr.toFixed(2) + '× passes most MSME appraisal floors but not the 1.5× comfort zone' : 'Tight — DSCR ' + m.dscr.toFixed(2) + '×; extend tenure, trim the loan or improve margins';
+      var v = $('#msCmaVerdict'); if (v) v.textContent = band;
+      var host = document.getElementById('msCmaRows');
+      if (host) host.innerHTML = m.rows.map(function (r) {
+        return '<tr><td>Y' + r.y + '</td>' + [r.rev, r.ebitda, r.dep, r.int, r.pat, r.pr].map(function (x) { return '<td class="ab-right">' + money(x) + '</td>'; }).join('') +
+          '<td class="ab-right" style="font-weight:600;color:' + (r.dscr >= 1.5 ? 'var(--ab-teal,#0d9488)' : r.dscr >= 1.25 ? 'var(--ab-amber,#d97706)' : 'var(--ab-rose,#e11d48)') + '">' + r.dscr.toFixed(2) + '</td>' +
+          '<td class="ab-right" style="color:' + (r.cr >= 1.33 ? 'var(--ab-teal,#0d9488)' : 'var(--ab-amber,#d97706)') + '">' + r.cr.toFixed(2) + '</td>' +
+          '<td class="ab-right">' + (r.tolltnw > 0 ? r.tolltnw.toFixed(2) : '—') + '</td></tr>';
+      }).join('');
+      var cv = document.getElementById('msCma');
+      if (root.Chart && cv) {
+        killChart('xCma');
+        charts.xCma = new root.Chart(cv, { data: { labels: m.rows.map(function (r) { return 'Yr ' + r.y; }), datasets: [
+          { type: 'bar', label: 'Revenue', data: m.rows.map(function (r) { return Math.round(r.rev); }), backgroundColor: 'rgba(99,102,241,.75)', borderRadius: 4, maxBarThickness: 30 },
+          { type: 'line', label: 'EBITDA', data: m.rows.map(function (r) { return Math.round(r.ebitda); }), borderColor: col.amber, tension: .3, pointRadius: 3, borderWidth: 2 },
+          { type: 'line', label: 'PAT', data: m.rows.map(function (r) { return Math.round(r.pat); }), borderColor: col.teal, tension: .3, pointRadius: 3, borderWidth: 2 }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: col.muted, boxWidth: 10, font: { size: 10 } } }, tooltip: { callbacks: { label: function (c) { return c.dataset.label + ': ' + money(c.raw); } } } },
+          scales: { x: { ticks: { color: col.muted, font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: col.muted, callback: function (v) { return '₹' + inL(v); }, font: { size: 10 } }, grid: { color: col.grid } } } } });
+      }
+      renderMsKpis();
+    }
+    /* Tool 3: CGTMSE calculator */
+    function renderMs3() {
+      $('#msBody').innerHTML =
+        '<div class="ab-card"><h3 class="ab-card-title">CGTMSE collateral-free guarantee calculator</h3>' +
+        '<p class="ab-small ab-muted" style="margin:8px 0 0">Ceiling ₹10 crore per borrower for banks and select financial institutions from 1 April 2025 (Circular 250/2024-25); ₹2 crore for small finance banks, RRBs, state financial corporations and co-operative banks; ₹50 lakh for MFIs. Medium enterprises are not covered. Loans above ₹50 lakh need an investment-grade internal rating.</p>' +
+        '<div class="ab-tool-grid" style="margin-top:12px">' +
+          msField('cgLoan', 'Loan / facility amount', 100000) +
+          '<div class="ab-field"><label>Borrower category</label><select class="ab-select" data-ms="cgCat">' +
+            [['std', 'Standard MSE'], ['micro5', 'Micro — loan up to ₹5L'], ['women', 'Women entrepreneur / Agniveer-promoted'], ['scst', 'SC/ST, PwD, transgender, ZED or Aspirational District'], ['ne', 'North East / J&K / Ladakh (≤ ₹50L)']].map(function (v) { return '<option value="' + v[0] + '"' + (msstate.cgCat === v[0] ? ' selected' : '') + '>' + v[1] + '</option>'; }).join('') + '</select></div>' +
+          '<div class="ab-field"><label>Lender type (sets the ceiling)</label><select class="ab-select" data-ms="cgLender">' +
+            [['bank', 'Scheduled bank / select FI — ₹10 Cr'], ['sfb', 'SFB / RRB / SFC / co-op — ₹2 Cr'], ['mfi', 'MFI — ₹50L']].map(function (v) { return '<option value="' + v[0] + '"' + (msstate.cgLender === v[0] ? ' selected' : '') + '>' + v[1] + '</option>'; }).join('') + '</select></div>' +
+          '<div class="ab-field"><label>RBI credit-deficient district (+5pp coverage)</label><select class="ab-select" data-ms="cgDef"><option value="no"' + (!msstate.cgDef ? ' selected' : '') + '>No</option><option value="yes"' + (msstate.cgDef ? ' selected' : '') + '>Yes</option></select></div>' +
+        '</div><div id="msCgOut" style="margin-top:12px"></div></div>';
+      updateMs3Out();
+    }
+    function updateMs3Out() {
+      var lenderCap = msstate.cgLender === 'bank' ? 100000000 : msstate.cgLender === 'sfb' ? 20000000 : 500000;
+      var cov = msCgCover(C.num(msstate.cgLoan), msstate.cgCat, lenderCap, msstate.cgDef);
+      var concessional = msstate.cgCat !== 'std' && msstate.cgCat !== 'micro5';
+      var fee = msCgFee(cov.base, concessional);
+      var feeAmt = cov.base * fee / 100;
+      var retained = cov.base - cov.covered;
+      var col = themeColors(), cv = document.getElementById('msCgBar');
+      $('#msCgOut').innerHTML =
+        '<div class="ab-kpis">' +
+        kpiTxt('Guarantee coverage', cov.pct + '%', 'of the amount in default, on ' + money(cov.base) + ' of exposure', 'indigo') +
+        kpi('Guaranteed amount', cov.covered, 'Bank retains risk of ' + money(retained), 'teal') +
+        kpi('Annual guarantee fee', feeAmt, fee.toFixed(3) + '% p.a.' + (concessional ? ' (10% concession applied)' : '') + ' + GST · year 1', 'amber') +
+        kpiTxt('Collateral required', 'None', 'CGTMSE covers the lender; you still repay in full', 'rose') + '</div>' +
+        '<div class="ab-chart-box ab-mt" style="height:110px">' + (cv ? '' : '<canvas id="msCgBar"></canvas>') + '</div>' +
+        '<div class="ab-table-wrap ab-mt"><table class="ab-table"><thead><tr><th>Guaranteed amount slab</th><th class="ab-right">Standard fee (w.e.f. 01.04.2025)</th></tr></thead><tbody>' +
+        [['Up to ₹10L', '0.37%'], ['₹10L – ₹50L', '0.55%'], ['₹50L – ₹1 Cr', '0.60%'], ['₹1 – ₹2 Cr', '0.85%'], ['₹2 – ₹5 Cr', '1.00%'], ['₹5 – ₹8 Cr', '1.10%'], ['₹8 – ₹10 Cr', '1.20%']].map(function (r) { return '<tr><td>' + r[0] + '</td><td class="ab-right">' + r[1] + '</td></tr>'; }).join('') +
+        '</tbody></table></div><p class="ab-small ab-muted" style="margin-top:8px">10% concession for women, SC/ST, PwD, Agniveer and transgender entrepreneurs; NE/J&K/Ladakh units up to ₹50L; aspirational-district and ZED-certified MSEs. Year-1 fee is on the guaranteed amount, later years on the outstanding amount. The fee is the lender\'s liability but is usually passed to the borrower — check the sanction letter.</p>';
+      var cv2 = document.getElementById('msCgBar');
+      if (root.Chart && cv2) {
+        killChart('xCg');
+        charts.xCg = new root.Chart(cv2, { type: 'bar', data: { labels: ['Risk split'], datasets: [
+          { label: 'CGTMSE covered', data: [cov.covered], backgroundColor: col.teal },
+          { label: 'Bank retained risk', data: [retained], backgroundColor: col.rose }] },
+          options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: col.muted, boxWidth: 10, font: { size: 10 } } }, tooltip: { callbacks: { label: function (c) { return c.dataset.label + ': ' + money(c.raw); } } } },
+          scales: { x: { stacked: true, ticks: { color: col.muted, callback: function (v) { return '₹' + inL(v); }, font: { size: 10 } }, grid: { color: col.grid } }, y: { stacked: true, display: false } } } });
+      }
+    }
+    /* Tool 4: Vishwakarma & PM-FME estimators */
+    function renderMs4() {
+      $('#msBody').innerHTML =
+        '<div class="ab-grid-2">' +
+        '<div class="ab-card"><h3 class="ab-card-title">PM Vishwakarma estimator</h3>' +
+        '<div class="ab-field" style="margin-top:10px"><label>Trade (18 official trades)</label><select class="ab-select" data-ms="vkTrade">' + VK_TRADES.map(function (t, i) { return '<option value="' + i + '"' + (+msstate.vkTrade === i ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select></div>' +
+        '<div class="ab-tool-grid" style="margin-top:10px">' + msField('vkT1', 'Tranche 1 (≤ ₹1L, 18 months @ 5%)', 5000) + msField('vkT2', 'Tranche 2 (≤ ₹2L, 30 months @ 5%)', 5000) + '</div>' +
+        '<div id="msVkOut"></div>' +
+        '<p class="ab-small ab-muted" style="margin-top:8px">Tranche 2 opens only after tranche 1 is fully repaid with a standard account (and digital-payment adoption or Advanced Training), not within 6 months of the first disbursement. One member per family; a PMEGP/PM SVANidhi/Mudra loan in the past 5 years blocks registration unless fully repaid (Mudra/PM SVANidhi only). CGTMSE covers these loans on a portfolio basis.</p></div>' +
+        '<div class="ab-card"><h3 class="ab-card-title">PM-FME subsidy estimator</h3>' +
+        '<div class="ab-tool-grid" style="margin-top:10px">' + msField('fmeMach', 'Eligible project cost (plant & machinery + technical civil work)', 100000) + '</div>' +
+        '<div id="msFmeOut"></div>' +
+        '<p class="ab-small ab-muted" style="margin-top:8px">Land and general civil work sit outside the eligible cost — only plant & machinery plus technical civil work count toward the 35% subsidy. Individual micro units cap at ₹10 lakh subsidy; SHG members get ₹40,000 seed capital instead. Apply through the MoFPI portal with FSSAI registration in hand.</p></div>' +
+        '</div>';
+      updateMs4Out();
+    }
+    function updateMs4Out() {
+      var vkEmi1 = E.emi(Math.min(100000, C.num(msstate.vkT1)), 5, 18);
+      var vkEmi2 = E.emi(Math.min(200000, C.num(msstate.vkT2)), 5, 30);
+      var vkMkt1 = E.emi(Math.min(100000, C.num(msstate.vkT1)), 12, 18);
+      var vkMkt2 = E.emi(Math.min(200000, C.num(msstate.vkT2)), 12, 30);
+      var vkSave = (vkMkt1 + vkMkt2) - (vkEmi1 + vkEmi2);
+      var fmeMach = Math.max(0, C.num(msstate.fmeMach));
+      var fmeSub = Math.min(fmeMach * 0.35, 1000000);
+      var fmeOwn = fmeMach * 0.10, fmeLoan = fmeMach - fmeOwn - fmeSub;
+      var a = document.getElementById('msVkOut'), b = document.getElementById('msFmeOut');
+      if (a) a.innerHTML = '<div class="ab-kpis ab-mt">' +
+        kpi('Tranche EMIs @ 5%', vkEmi1 + vkEmi2, money(vkEmi1) + ' (18 mo) + ' + money(vkEmi2) + ' (30 mo)', 'indigo') +
+        kpi('Same loans @ 12% market', vkMkt1 + vkMkt2, 'Approx. commercial NBFC pricing', 'rose') +
+        kpi('Interest you save', Math.max(0, vkSave), 'Plus ₹15,000 toolkit e-voucher + ₹500/day stipend', 'teal') + '</div>';
+      if (b) b.innerHTML = '<div class="ab-table-wrap ab-mt"><table class="ab-table"><thead><tr><th>PM-FME split</th><th class="ab-right">Amount</th></tr></thead><tbody>' +
+        '<tr><td>Eligible project cost</td><td class="ab-right">' + money(fmeMach) + '</td></tr>' +
+        '<tr><td>Promoter own contribution (10%)</td><td class="ab-right">' + money(fmeOwn) + '</td></tr>' +
+        '<tr><td>Credit-linked capital subsidy (35%, cap ₹10L)</td><td class="ab-right">' + money(fmeSub) + '</td></tr>' +
+        '<tr><td><strong>Bank term loan (balance, appraised)</strong></td><td class="ab-right"><strong>' + money(Math.max(0, fmeLoan)) + '</strong></td></tr>' +
+        '</tbody></table></div>';
+    }
+    /* Tool 5: MPBF Nayak vs Tandon */
+    function renderMs5() {
+      $('#msBody').innerHTML =
+        '<div class="ab-card"><h3 class="ab-card-title">Working-capital assessment — Nayak Committee vs Tandon Method II</h3>' +
+        '<p class="ab-small ab-muted" style="margin:8px 0 0">Banks use one of two norms to fix your cash-credit limit. Nayak: total WC = 25% of projected turnover (5% promoter margin + 20% bank CC), applicable for limits up to ₹5 Cr. Tandon Method II: bank finances 75% of the working-capital gap (current assets − current liabilities), which forces a 1.33× current ratio.</p>' +
+        '<div class="ab-tool-grid" style="margin-top:12px">' +
+        '<div class="ab-field"><label>Projected annual turnover</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="mpTurn" type="number" min="0" step="100000" value="' + esc(String(msstate.turn)) + '"></div></div>' +
+        '<div class="ab-field"><label>Projected current assets (stock + receivables + cash)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="mpCa" type="number" min="0" step="100000" value="' + esc(String(Math.round(msstate.wc * 1.15))) + '"></div></div>' +
+        '<div class="ab-field"><label>Projected current liabilities (creditors + other CL)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="mpCl" type="number" min="0" step="100000" value="' + esc(String(Math.round(msstate.wc * 0.25))) + '"></div></div>' +
+        '</div><div id="msMpOut" style="margin-top:12px"></div></div>';
+      updateMs5Out();
+    }
+    function updateMs5Out() {
+      var turn = Math.max(0, C.num(($('#mpTurn') || {}).value)), ca = Math.max(0, C.num(($('#mpCa') || {}).value)), cl = Math.max(0, C.num(($('#mpCl') || {}).value));
+      var nayakTotal = turn * 0.25, nayakMargin = turn * 0.05, nayakCc = turn * 0.20;
+      var gap = Math.max(0, ca - cl), tandon2 = gap * 0.75;
+      var suggested = Math.min(nayakCc, tandon2);
+      $('#msMpOut').innerHTML =
+        '<div class="ab-kpis">' +
+        kpi('Nayak Committee CC limit', nayakCc, '20% of ' + money(turn) + ' turnover · promoter margin ' + money(nayakMargin), 'indigo') +
+        kpi('Tandon Method II limit', tandon2, '75% of WC gap ' + money(gap) + ' · post-limit CR 1.33× by design', 'teal') +
+        kpi('Practical sanction expectation', suggested, 'Banks apply the stricter norm for limits up to ₹5 Cr', 'amber') + '</div>' +
+        '<div class="ab-table-wrap ab-mt"><table class="ab-table"><thead><tr><th>Method</th><th class="ab-right">Bank CC finance</th><th class="ab-right">Promoter margin</th><th class="ab-right">Total WC</th></tr></thead><tbody>' +
+        '<tr><td>Nayak Committee (Turnover Method)</td><td class="ab-right">' + money(nayakCc) + '</td><td class="ab-right">' + money(nayakMargin) + '</td><td class="ab-right">' + money(nayakTotal) + '</td></tr>' +
+        '<tr><td>Tandon Method II (75% of WC gap)</td><td class="ab-right">' + money(tandon2) + '</td><td class="ab-right">' + money(gap - tandon2) + '</td><td class="ab-right">' + money(gap) + '</td></tr>' +
+        '</tbody></table></div><p class="ab-small ab-muted" style="margin-top:8px">Keep current liabilities realistic — overstated creditors inflate the Tandon gap and invite scrutiny. Cash-credit limits are reviewed annually against stock and book-debt statements.</p>';
+    }
+
+    function msGridHtml() {
+      var q = msQ.toLowerCase();
+      var list = MSME_BIZ.filter(function (p) { return (msSector === 'all' || p.c === msSector) && (!q || (p.n + ' ' + p.d).toLowerCase().indexOf(q) >= 0); });
+      if (!list.length) return '<p class="ab-small ab-muted" style="margin-top:12px">No preset matches — build the DPR manually in the builder with your own quotations.</p>';
+      return list.map(function (p) {
+        var fixed = p.land + p.bldg + p.util + p.preop + p.mach.reduce(function (a, r) { return a + r[1]; }, 0);
+        var sch = MSME_SCHEMES.filter(function (s) { return s.k === p.c; })[0];
+        return '<div class="ab-card" style="box-shadow:none"><div class="ab-between"><h3 class="ab-card-title">' + esc(p.n) + '</h3><span class="ab-badge ab-badge-amber">' + esc(sch.n.split(' ')[0]) + '</span></div>' +
+          '<p class="ab-small ab-muted" style="margin:6px 0 0">' + esc(p.d) + '</p>' +
+          '<div class="ab-table-wrap" style="margin-top:8px"><table class="ab-table"><tbody>' +
+          (p.land ? '<tr><td>Land</td><td class="ab-right">' + money(p.land) + '</td></tr>' : '') +
+          (p.bldg ? '<tr><td>Building / civil works</td><td class="ab-right">' + money(p.bldg) + '</td></tr>' : '') +
+          p.mach.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td class="ab-right">' + money(r[1]) + '</td></tr>'; }).join('') +
+          (p.util ? '<tr><td>Misc. fixed & utilities</td><td class="ab-right">' + money(p.util) + '</td></tr>' : '') +
+          '<tr><td>Pre-operative</td><td class="ab-right">' + money(p.preop) + '</td></tr>' +
+          '<tr><td>Working capital</td><td class="ab-right">' + money(p.wc) + '</td></tr>' +
+          '<tr><td><strong>Approx. total project cost</strong></td><td class="ab-right"><strong>' + money(fixed + p.wc * 0.25) + '</strong></td></tr></tbody></table></div>' +
+          '<p class="ab-small ab-muted" style="margin:6px 0 0">Yr-1 turnover ₹' + inL(p.turn) + ' · EBITDA margin ' + p.opm + '%</p>' +
+          '<div class="ab-row ab-mt"><button class="ab-btn ab-btn-sm ab-btn-primary" type="button" data-msuse="' + MSME_BIZ.indexOf(p) + '">Use this project</button></div></div>';
+      }).join('');
+    }
+    function renderMs0() {
+      $('#msBody').innerHTML =
+        '<div class="ab-card" style="padding:12px 16px"><div class="ab-pill-row">' + MSME_CATS.map(function (c) {
+          return '<button type="button" class="ab-pill" data-mscat="' + c[0] + '">' + c[1] + '</button>';
+        }).join('') + '</div><div class="ab-field" style="margin-top:10px"><label>Search project types</label><input class="ab-input" id="msQ" type="text" value="' + esc(msQ) + '" placeholder="e.g. dairy, CNC, pickle, resort"></div></div>' +
+        '<div id="msGrid" class="ab-grid-2" style="margin-top:12px">' + msGridHtml() + '</div>';
+      el.querySelectorAll('[data-mscat]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-mscat') === msSector); });
+    }
+    function useMsPreset(i) {
+      var p = MSME_BIZ[i]; if (!p) return;
+      msstate = { scheme: p.c, biz: p.n, prop: msstate.prop || 'Applicant name', stateO: msstate.stateO || 'Odisha', entity: msstate.entity || 'proprietor', udyam: p.c === 'sui' ? 'special' : msstate.udyam === 'special' ? 'special' : 'small',
+        land: p.land, bldg: p.bldg, mach: p.mach.map(function (r) { return [r[0], r[1]]; }), util: p.util, preop: p.preop,
+        wc: p.wc, wcMarginPct: msstate.wcMarginPct || 25, turn: p.turn, opm: p.opm, growth: msstate.growth || 10,
+        equityPct: p.c === 'pmfme' ? 10 : p.c === 'sui' ? 15 : p.c === 'vishwakarma' ? 5 : 20, rate: msstate.rate || 11, ccRate: msstate.ccRate || 11,
+        tenure: msstate.tenure || 6, morat: msstate.morat || 6, ccUtil: msstate.ccUtil || 75,
+        vkTrade: msstate.vkTrade || 0, vkT1: msstate.vkT1 || 100000, vkT2: msstate.vkT2 || 0, fmeMach: msstate.fmeMach || 2000000,
+        suiGreen: true, suiSc: p.c === 'sui', cgLoan: msstate.cgLoan || 5000000, cgCat: msstate.cgCat || 'std', cgLender: msstate.cgLender || 'bank', cgDef: msstate.cgDef === true,
+        age: true, udyamOK: false, docs: false };
+      msSaveNow(); mstool = 'builder'; renderMsme();
+      C.toast('Preset loaded: ' + p.n + ' (' + p.c + ' track)');
+    }
+    /* ---------- MSME PDF builders (10 pages) ---------- */
+    function msPdfTitle(doc, t) {
+      doc.addPage(); var y = 46;
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.text(t, 40, y); y += 6;
+      doc.setDrawColor(200); doc.line(40, y, 555, y); y += 18; doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+      return y;
+    }
+    function buildMsPdf() {
+      var J = root.jspdf && root.jspdf.jsPDF;
+      if (!J) { C.toast('PDF library unavailable'); return; }
+      var m = msModel(), s = msstate, S = msSchemeObj(), doc = new J({ unit: 'pt', format: 'a4' }), y = 0;
+      function kv(k, v, bold) { var arr = doc.splitTextToSize(String(k), 330); arr.forEach(function (a) { if (y > 790) { doc.addPage(); y = 46; } doc.text(a, 40, y); y += 14; }); var yy = y - 14 * arr.length; doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.text(String(v), 555, yy, { align: 'right' }); doc.setFont('helvetica', 'normal'); }
+      function ln(t, size) { doc.setFontSize(size || 10); doc.splitTextToSize(String(t), 515).forEach(function (a) { if (y > 790) { doc.addPage(); y = 46; } doc.text(a, 40, y); y += size === 8 ? 11 : 14; }); y += 3; }
+      var d = new Date();
+      // p1 cover
+      doc.setFontSize(15); doc.text('SaralHelp — MSME CMA & DPR (' + S.n + ')', 40, 50);
+      doc.setFontSize(10);
+      doc.text('Unit: ' + s.biz + ' · Constitution: ' + s.entity + ' · Udyam tier: ' + s.udyam + ' · State: ' + s.stateO, 40, 74);
+      doc.text('Promoters: ' + s.prop, 40, 92);
+      doc.text('Prepared: ' + d.toLocaleDateString('en-IN') + ' · 100% browser-computed · not an official filing', 40, 110);
+      y = 130;
+      ln('Executive summary: proposed ' + s.biz.toLowerCase() + ' with a total project cost of ' + moneyP(m.tpc) + ' — promoter equity ' + moneyP(m.equity) + ' (' + s.equityPct + '%), ' + (m.subsidy > 0 ? 'capital subsidy ' + moneyP(m.subsidy) + ', ' : '') + 'bank term loan ' + moneyP(m.tl) + ' over ' + m.yrs + ' years at ' + s.rate + '% and a working-capital CC limit of ' + moneyP(m.cc) + '. Year-1 revenue is projected at ' + moneyP(s.turn) + ' at a ' + s.opm + '% EBITDA margin, giving an average DSCR of ' + m.dscr.toFixed(2) + 'x and year-1 current ratio ' + m.cr.toFixed(2) + 'x. ' + (s.scheme === 'msme' ? 'The facility is proposed to be covered under CGTMSE (collateral-free up to the applicable ceiling).' : '') + ' ' + S.note);
+      y += 4; kv('Total project cost', moneyP(m.tpc), true);
+      kv('Promoter equity', moneyP(m.equity)); kv('Capital subsidy', m.subsidy > 0 ? moneyP(m.subsidy) : '—');
+      kv('Bank term loan', moneyP(m.tl), true); kv('CC limit', moneyP(m.cc));
+      kv('Avg DSCR / CR', m.dscr.toFixed(2) + 'x / ' + m.cr.toFixed(2) + 'x', true);
+      // p2 promoter & Udyam
+      y = msPdfTitle(doc, '1. Promoter & Udyam profile');
+      kv('Unit name', s.biz); kv('Promoters', s.prop); kv('Constitution', s.entity); kv('Udyam tier', s.udyam); kv('State', s.stateO);
+      y += 4; ln('Udyam registration, PAN and GST details to be attached as per the checklist. For SC/ST or women promoters under Stand-Up India, attach community/women-ownership proof; for state subsidy (MKUY/CMEGP), attach the DIC application and category certificate where applicable.', 9);
+      // p3 industry & process flow
+      y = msPdfTitle(doc, '2. Industry & process flow');
+      var preset = MSME_BIZ.filter(function (p) { return p.n === s.biz; })[0];
+      ln(preset ? preset.d : 'Business model as described by the promoter.', 9);
+      ln('Process: procurement of inputs -> processing / service delivery in the itemised machinery schedule -> quality check and packaging -> dispatch to institutional and retail buyers. Key raw materials, utilities and statutory licences (Udyam, GST, FSSAI/factory licence where applicable) are enumerated in the annexures. The machinery schedule in Section 4 reflects current supplier quotations.', 9);
+      // p4 cost of project & machinery
+      y = msPdfTitle(doc, '3. Cost of project & machinery');
+      if (s.land) kv('Land', moneyP(s.land));
+      if (s.bldg) kv('Building / civil works', moneyP(s.bldg));
+      s.mach.forEach(function (r) { kv(r[0] || 'Machinery item', moneyP(Math.max(0, C.num(r[1])))); });
+      if (s.util) kv('Misc. fixed assets & utilities', moneyP(s.util));
+      if (s.preop) kv('Pre-operative expenses', moneyP(s.preop));
+      kv('Working-capital margin', moneyP(m.wcMargin)); kv('Total project cost', moneyP(m.tpc), true);
+      // p5 MoF & subsidy/CGTMSE
+      y = msPdfTitle(doc, '4. Means of finance & subsidy / CGTMSE');
+      kv('Promoter equity', moneyP(m.equity) + ' (' + s.equityPct + '%)');
+      kv('Capital subsidy', m.subsidy > 0 ? moneyP(m.subsidy) : '—');
+      kv('Bank term loan', moneyP(m.tl), true); kv('CC limit', moneyP(m.cc));
+      y += 4;
+      ln((m.subNote ? 'Subsidy basis: ' + m.subNote + '. ' : '') + (s.scheme === 'msme' || s.scheme === 'sui' ? 'Collateral-free cover requested under CGTMSE as applicable to the sanctioned exposure. ' : '') + 'Moratorium: ' + m.morat + ' months. Repayment by equated monthly instalments after moratorium.', 9);
+      // p6 CMA profitability
+      y = msPdfTitle(doc, '5. CMA profitability (5-7 year projection)');
+      m.rows.forEach(function (r) { ln('Year ' + r.y + ':  revenue ' + moneyP(r.rev) + ' · EBITDA ' + moneyP(r.ebitda) + ' · depreciation ' + moneyP(r.dep) + ' · interest ' + moneyP(r.int) + ' · PAT ' + moneyP(r.pat) + ' · principal ' + moneyP(r.pr) + ' · DSCR ' + r.dscr.toFixed(2), 9); });
+      // p7 depreciation & amortisation
+      y = msPdfTitle(doc, '6. Depreciation & amortisation');
+      kv('Dep. on plant & machinery (15% WDV)', moneyP(m.machSum * 0.15));
+      kv('Dep. on building (10% WDV)', moneyP(Math.max(0, C.num(s.bldg)) * 0.10));
+      kv('Dep. on misc fixed + pre-op (10% WDV)', moneyP((Math.max(0, C.num(s.util)) + Math.max(0, C.num(s.preop))) * 0.10));
+      y += 4; ln('Amortisation: ' + m.yrs + '-year term loan at ' + s.rate + '% with a ' + m.morat + '-month principal moratorium (interest serviced during moratorium). Year-wise principal/interest split is reflected in the CMA table above. Working capital carries ' + s.ccUtil + '% average utilisation of the CC limit at ' + s.ccRate + '%.', 9);
+      // p8 ratio analysis
+      y = msPdfTitle(doc, '7. Ratio analysis');
+      kv('Average DSCR', m.dscr.toFixed(2) + 'x', true);
+      kv('Year-1 current ratio', m.cr.toFixed(2) + 'x');
+      kv('Year-' + m.yrs + ' TOL/TNW', m.rows[m.yrs - 1].tolltnw > 0 ? m.rows[m.yrs - 1].tolltnw.toFixed(2) + 'x' : '—');
+      kv('Project IRR (pre-tax)', (m.irr * 100).toFixed(1) + '%');
+      kv('Payback on project cost', m.payback > 0 ? m.payback.toFixed(1) + ' years' : 'not at these margins');
+      kv('Break-even (approx.)', m.bep.toFixed(0) + '%');
+      y += 4; ln('Simplified CMA model — pre-tax, operating-margin based, single-factor depreciation. The statutory CMA forms (I-VI) will be prepared by the promoter\'s CA from these workings.', 9);
+      // p9 CGTMSE terms
+      y = msPdfTitle(doc, '8. CGTMSE / guarantee terms');
+      ln('Coverage tiers (share of amount in default): 75% standard; 85% for micro loans up to Rs 5 lakh and SC/ST, PwD, transgender, Aspirational-district and ZED units; 80% for NE/J&K/Ladakh up to Rs 50 lakh; 90% for women entrepreneurs and Agniveer-promoted MSEs; +5 percentage points in RBI credit-deficient districts. Annual guarantee fee from 01.04.2025: 0.37% (up to Rs 10 lakh) rising slab-wise to 1.20% (Rs 8-10 crore), with a 10% concession for eligible categories. Ceiling: Rs 10 crore for banks and select FIs from 1 April 2025; Rs 2 crore for SFB/RRB/SFC/co-operative banks; Rs 50 lakh for MFIs. Medium enterprises are not covered.', 9);
+      // p10 declaration
+      y = msPdfTitle(doc, '9. Declaration & document checklist');
+      ln('We declare that the information in this report is true to the best of our knowledge, that the credit facilities will be used solely for the purposes stated, and that the unit meets the eligibility conditions of the scheme indicated above.', 9);
+      y += 4; ln('Documents: ' + (MS_CK.filter(function (x) { return msLoadCk()[x]; }).join('; ') || 'to be attached'), 9);
+      y += 8; ln('Prepared with the SaralHelp browser workbench for discussion with the bank / portal. Scheme terms verified December 2026; confirm current norms with the lender, DIC or official portal. Not a sanction or official filing.', 8);
+      doc.save('msme-dpr-' + (s.biz || 'draft').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40) + '.pdf');
+      C.toast('MSME CMA & DPR PDF downloaded');
+    }
+    /* Tool 6: PDF preview, checklist & portals */
+    var MS_CK = ['Udyam registration certificate', 'PAN & GST registration', 'Promoter Aadhaar & KYC', '3-year ITR / financials (existing units)', 'Machinery quotations', 'Title deed / rent agreement for premises', 'Community or women-ownership certificate (Stand-Up India)', 'PM Vishwakarma registration ID & closure proof of prior loans', 'FSSAI licence (PM-FME units)', 'DIC / APICOL application (MKUY / CMEGP)', 'CGTMSE cover request in sanction terms'];
+    var MS_PORTALS = [['jansamarth.in', 'https://www.jansamarth.in'], ['standupmitra.in', 'https://www.standupmitra.in'], ['pmvishwakarma.gov.in', 'https://pmvishwakarma.gov.in'], ['pmfme.mofpi.gov.in', 'https://pmfme.mofpi.gov.in'], ['cgtmse.in', 'https://www.cgtmse.in'], ['udyamregistration.gov.in', 'https://udyamregistration.gov.in']];
+    function renderMs6() {
+      var m = msModel();
+      $('#msBody').innerHTML =
+        '<div class="ab-grid-2">' +
+        '<div class="ab-card"><h3 class="ab-card-title">What the 10-page bank PDF contains</h3><ol style="margin:10px 0 0 18px;padding:0;color:var(--ab-muted);font-size:13.5px;line-height:1.9">' +
+        ['Cover & executive summary (' + msSchemeObj().n + ')', 'Promoter & Udyam profile', 'Industry & process flow', 'Cost of project & machinery schedule', 'Means of finance & subsidy / CGTMSE', '5–7 year CMA profitability', 'Depreciation & amortisation', 'Ratio analysis (DSCR · CR · TOL/TNW · IRR · BEP)', 'CGTMSE / guarantee terms', 'Declaration & document checklist'].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') +
+        '</ol><p class="ab-small ab-muted" style="margin:10px 0 0">Export from the buttons below the workbench.</p></div>' +
+        '<div class="ab-card"><h3 class="ab-card-title">Submission checklist (saved in this browser)</h3><div style="margin-top:10px;line-height:2">' +
+        MS_CK.map(function (x) { return '<label style="display:flex;gap:10px;align-items:center;cursor:pointer"><input type="checkbox" data-msck="' + esc(x) + '"' + (msLoadCk()[x] ? ' checked' : '') + '> <span style="font-size:13.5px">' + esc(x) + '</span></label>'; }).join('') +
+        '</div><h3 class="ab-card-title" style="margin-top:16px">Official portals</h3><div class="ab-row" style="gap:8px;flex-wrap:wrap">' +
+        MS_PORTALS.map(function (p) { return '<a class="ab-btn ab-btn-sm" href="' + p[1] + '" target="_blank" rel="noopener">' + p[0] + ' ↗</a>'; }).join('') + '</div></div>' +
+        '</div>';
+    }
+
     /* ---------- legacy generator (Mudra / MSME subs) ---------- */
     function renderGenerator(sub) {
       var s = SCHEMES[sub];
@@ -1115,6 +1676,15 @@
     function debouncedSave() { clearTimeout(saveT); saveT = setTimeout(saveDraft, 300); }
     el.addEventListener('input', function (e) {
       var t = e.target;
+      if (active === 'msme-others') {
+        if (t.id === 'msQ') { msQ = t.value; var mg = document.getElementById('msGrid'); if (mg) mg.innerHTML = msGridHtml(); return; }
+        if (t.id === 'mpTurn' || t.id === 'mpCa' || t.id === 'mpCl') { updateMs5Out(); return; }
+        var msf = t.getAttribute && t.getAttribute('data-ms');
+        if (msf) { msstate[msf] = t.type === 'number' ? C.num(t.value) : t.value; msSave(); if (mstool === 'builder') { renderMsOut(); drawMsMof(msModel()); } else if (mstool === 'cma') updateMs2Out(); else if (mstool === 'cgtmse') updateMs3Out(); else if (mstool === 'schemes') updateMs4Out(); return; }
+        var msri = t.getAttribute && t.getAttribute('data-msri');
+        if (msri !== null && msstate.mach[+msri]) { msstate.mach[+msri][t.getAttribute('data-msf') === '1' ? 1 : 0] = t.getAttribute('data-msf') === '1' ? C.num(t.value) : t.value; msSave(); if (mstool === 'builder') { renderMsOut(); drawMsMof(msModel()); } }
+        return;
+      }
       if (active === 'mudra-dpr') {
         if (t.id === 'muQ') { muQ = t.value; updateMuGrid(); return; }
         var mf = t.getAttribute && t.getAttribute('data-mu');
@@ -1141,6 +1711,11 @@
     });
     el.addEventListener('change', function (e) {
       var t = e.target;
+      if (active === 'msme-others') {
+        var msf2 = t.getAttribute && t.getAttribute('data-ms');
+        if (msf2) { msstate[msf2] = t.type === 'checkbox' ? t.checked : (msf2 === 'suiGreen' || msf2 === 'cgDef' ? t.value === 'yes' : t.value); msSave(); if (mstool === 'builder') { renderMsOut(); drawMsMof(msModel()); renderMsKpis(); } else if (mstool === 'cma') updateMs2Out(); else if (mstool === 'cgtmse') updateMs3Out(); else if (mstool === 'schemes') updateMs4Out(); }
+        return;
+      }
       if (active === 'mudra-dpr') {
         var mf2 = t.getAttribute && t.getAttribute('data-mu');
         if (mf2) { mstate[mf2] = t.type === 'checkbox' ? t.checked : (mf2 === 'repaid' || mf2 === 'age18' || mf2 === 'nonfarm' || mf2 === 'nodefault' || mf2 === 'docs' ? t.value === 'yes' : t.value); mSave(); if (mf2 === 'tier' || mf2 === 'entity' || mf2 === 'stage') { updateMuShell(); renderMudra(); } else if (mtool === 'builder') { renderMuOut(); if (mf2 === 'stock') { killChart('mSplit'); killChart('mMof'); drawMuSplit(mModel()); drawMuMof(mModel()); } } else { renderMTool(); renderMuKpis(); } }
@@ -1178,9 +1753,18 @@
       if (t.id === 'muPdf1') { buildMuOnePager(); return; }
       if (t.id === 'muReset') { if (window.confirm('Reset the Mudra draft stored in this browser?')) { try { localStorage.removeItem(MD_KEY); } catch (x) {} mstate = null; mLoad(); renderMudra(); } return; }
       var mck = t.closest && t.closest('[data-muck]'); if (mck) { var mo = mLoadCk(); mo[mck.getAttribute('data-muck')] = mck.checked; mSaveCk(mo); return; }
+      var msch = t.closest && t.closest('[data-msch]'); if (msch) { msstate.scheme = msch.getAttribute('data-msch'); msSave(); renderMsme(); return; }
+      var mst2 = t.closest && t.closest('[data-mstool]'); if (mst2) { mstool = mst2.getAttribute('data-mstool'); killAll(); markMsPills(); renderMsTool(); return; }
+      var mscat = t.closest && t.closest('[data-mscat]'); if (mscat) { msSector = mscat.getAttribute('data-mscat'); renderMsme(); return; }
+      var msuse = t.closest && t.closest('[data-msuse]'); if (msuse) { useMsPreset(+msuse.getAttribute('data-msuse')); return; }
+      if (t.id === 'msAddRow') { msstate.mach.push(['New machinery item', 0]); msSave(); renderMsme(); return; }
+      var msdel = t.closest && t.closest('[data-msdel]'); if (msdel) { msstate.mach.splice(+msdel.getAttribute('data-msdel'), 1); if (!msstate.mach.length) msstate.mach.push(['Main machinery', 0]); msSave(); renderMsme(); return; }
+      if (t.id === 'msPdf') { buildMsPdf(); return; }
+      if (t.id === 'msReset') { if (window.confirm('Reset the MSME draft stored in this browser?')) { try { localStorage.removeItem(MS_KEY); } catch (x) {} msstate = null; msLoadDraft(); renderMsme(); } return; }
+      var msck = t.closest && t.closest('[data-msck]'); if (msck) { var mso = msLoadCk(); mso[msck.getAttribute('data-msck')] = msck.checked; msSaveCk(mso); return; }
     });
     document.addEventListener('sh-finance-route', function (e) { if (e.detail && e.detail.studio === 'project-reports') renderSub(e.detail.sub || 'pmegp-dpr'); });
-    if (C.onThemeChange) C.onThemeChange(function () { if (active === 'pmegp-dpr') { killAll(); renderTool(); } else if (active === 'mudra-dpr') { killAll(); renderMudra(); } });
+    if (C.onThemeChange) C.onThemeChange(function () { if (active === 'pmegp-dpr') { killAll(); renderTool(); } else if (active === 'mudra-dpr') { killAll(); renderMudra(); } else if (active === 'msme-others') { killAll(); renderMsme(); } });
 
     function show(sub) { renderSub(sub || 'pmegp-dpr'); }
     root.SHDashboards.dpr.show = show;
