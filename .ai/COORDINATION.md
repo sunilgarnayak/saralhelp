@@ -1904,3 +1904,9 @@ Fixed (all verified live, Delhi -> Mumbai, 4 ranked plans):
 - Silent failures: the outer catch now logs the error and, if plans are already on screen, keeps them instead of replacing them with an error panel.
 NOT a defect (recorded so nobody chases it again): "Something went wrong while finding routes" appearing in DOM dumps is the hidden #frError element - innerText reads textContent on display:none elements. It is hidden in real use.
 Rollback: page-20 find-routes JS ref -> find-routes.v22.js, CSS ref -> find-routes.v16.css.
+## 2026-12-22 ~21:20 - find-routes session (continued): results + map premium pass, claiming wp/find-routes.css -> v18
+Owner (with screenshots of the ranked options): "see how it looks ordinary, microsoft fluent design system, apple design, google premium design, i need... a 1000 billion dollar page".
+CSS-only. Rebuilding the results surface to a Fluent/Apple-class bar: fare-tile option cards (mode tile with tinted icon square, 26px tabular duration as the hero figure, right-aligned price column, accent-ring selected state instead of a 3px mode-coloured left rail), ticket-style results header with a ringed arrow, segmented map control with a raised thumb, ghost toolbar actions, indexed timeline steps (first/last filled).
+Claim: wp/find-routes.css (-> live find-routes.v18.css). JS unchanged (find-routes.v23.js).
+## 2026-12-22 - schemes-menu session: Phase 1 (datasets + design system)
+- Claiming: data/schemes/{central-schemes,state-schemes,official-portals}.json (new, R2 data/schemes/*.v1.json), wp/aurora-schemes.css (new, R2 aurora-schemes.v1.css), wp/gov-badge.js (new, R2 gov-badge.v1.js). Page 18 and schemes-menu.* / section-nav.* NOT touched this phase. Owner brief: 4-studio schemes portal; phased execution; phase-gated approval.

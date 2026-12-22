@@ -1,0 +1,105 @@
+{
+  "dataset": "official-portals",
+  "generated": "2026-12-22",
+  "source": "Verified .gov.in / .nic.in / official portals only, per owner brief.",
+  "version": 1,
+  "count": 12,
+  "portals": [
+    {
+      "id": "myscheme",
+      "name": "myScheme — National Government Services Portal",
+      "url": "https://www.myscheme.gov.in",
+      "domain": "myscheme.gov.in",
+      "category": "Discovery",
+      "description": "Search 3,000+ Central and State schemes in one place — the government's own scheme directory."
+    },
+    {
+      "id": "jansamarth",
+      "name": "JanSamarth Portal",
+      "url": "https://www.jansamarth.in",
+      "domain": "jansamarth.in",
+      "category": "Credit & Loans",
+      "description": "One-window government-subsidised loan search — Mudra, KCC, PMEGP, education and housing credit matched to your profile."
+    },
+    {
+      "id": "pfms",
+      "name": "PFMS — Public Financial Management System",
+      "url": "https://pfms.nic.in",
+      "domain": "pfms.nic.in",
+      "category": "Status & Trackers",
+      "description": "Track every government payment — scholarships, MGNREGA wages, DBT credits — against your bank account."
+    },
+    {
+      "id": "umang",
+      "name": "UMANG App",
+      "url": "https://web.umang.gov.in",
+      "domain": "umang.gov.in",
+      "category": "Mobile Services",
+      "description": "200+ government services in one app — EPFO, PM-KISAN, Ayushman card, gas booking, pensions."
+    },
+    {
+      "id": "digilocker",
+      "name": "DigiLocker",
+      "url": "https://www.digilocker.gov.in",
+      "domain": "digilocker.gov.in",
+      "category": "Documents",
+      "description": "Official Aadhaar-linked document wallet — carry Aadhaar, PAN, marksheets, driving licence digitally, legally valid."
+    },
+    {
+      "id": "udyam",
+      "name": "Udyam Registration (MSME)",
+      "url": "https://udyamregistration.gov.in",
+      "domain": "udyamregistration.gov.in",
+      "category": "Business",
+      "description": "Free MSME registration needed for Mudra, PMEGP-linked benefits, tenders and subsidies. Beware of paid look-alike sites."
+    },
+    {
+      "id": "nsp",
+      "name": "National Scholarship Portal",
+      "url": "https://scholarships.gov.in",
+      "domain": "scholarships.gov.in",
+      "category": "Education",
+      "description": "Central and state scholarship applications — pre-matric, post-matric, merit-cum-means — with DBT payout."
+    },
+    {
+      "id": "pmkisan",
+      "name": "PM-KISAN Portal",
+      "url": "https://pmkisan.gov.in",
+      "domain": "pmkisan.gov.in",
+      "category": "Status & Trackers",
+      "description": "Check beneficiary status, instalment history and e-KYC for the ₹6,000/year farmer income support."
+    },
+    {
+      "id": "pmay",
+      "name": "PMAY-Urban 2.0 Portal",
+      "url": "https://pmay-urban.gov.in",
+      "domain": "pmay-urban.gov.in",
+      "category": "Housing",
+      "description": "Apply and track the urban housing interest subsidy and beneficiary lists."
+    },
+    {
+      "id": "e-shram",
+      "name": "e-Shram Card",
+      "url": "https://eshram.gov.in",
+      "domain": "eshram.gov.in",
+      "category": "Workers",
+      "description": "Free national card for unorganised-sector workers — gateway to insurance, pensions and priority benefits."
+    },
+    {
+      "id": "krushak-odisha",
+      "name": "Krushak Odisha",
+      "url": "https://krushak.odisha.gov.in",
+      "domain": "krushak.odisha.gov.in",
+      "category": "Odisha",
+      "description": "Farmer registration and CM-KISAN/Samrudha Krushak benefits for Odisha farmers."
+    },
+    {
+      "id": "subhadra-odisha",
+      "name": "SUBHADRA Odisha",
+      "url": "https://subhadra.odisha.gov.in",
+      "domain": "subhadra.odisha.gov.in",
+      "category": "Odisha",
+      "description": "Registration, e-KYC and instalment status for Odisha's ₹10,000/year women's benefit."
+    }
+  ]
+}
