@@ -1363,41 +1363,448 @@
       $('#gstFaq').innerHTML = GST_FAQ.map(function (x) { return '<details class="ab-faq-item"><summary>' + esc(x.q) + '</summary><p>' + esc(x.a) + '</p></details>'; }).join('');
     }
 
-    // ---- Salary & Gains ----
-
-    function renderSalary() {
-      var b = $('#txBody');
-      b.innerHTML = '<div class="ab-grid-2">' +
-        '<div class="ab-card"><h3 class="ab-card-title">HRA exemption (old regime)</h3><div class="ab-stack" style="margin-top:10px">' +
-          '<div class="ab-field"><label for="txHraBasic">Basic salary + DA (annual ₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="txHraBasic" type="number" value="600000"></div></div>' +
-          '<div class="ab-field"><label for="txHraRec">HRA received (annual ₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="txHraRec" type="number" value="240000"></div></div>' +
-          '<div class="ab-field"><label for="txHraRent">Rent paid (annual ₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="txHraRent" type="number" value="300000"></div></div>' +
-          '<label class="ab-compare-toggle"><input type="checkbox" id="txHraMetro" checked> Metro city (50% of basic)</label></div><div id="txHraOut" class="ab-result-rows"></div><p class="ab-small ab-muted" style="margin-top:8px">Exempt = least of HRA received, rent − 10% of basic, and 50% (metro) / 40% (non-metro) of basic.</p></div>' +
-        '<div class="ab-card"><h3 class="ab-card-title">Gratuity (non-covered employees)</h3><div class="ab-stack" style="margin-top:10px">' +
-          '<div class="ab-field"><label for="txGratSal">Last drawn monthly salary (Basic + DA) (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="txGratSal" type="number" value="50000"></div></div>' +
-          '<div class="ab-field"><label for="txGratYrs">Completed years of service</label><div class="ab-input-group"><input class="ab-input" id="txGratYrs" type="number" min="0" step="1" value="10"><span class="ab-suffix">yrs</span></div></div></div>' +
-          '<div id="txGratOut" class="ab-result-rows"></div><p class="ab-small ab-muted" style="margin-top:8px">Formula: 15 ÷ 26 × last drawn salary × completed years. Statutory exemption cap ₹20 lakh (not modelled above the cap).</p></div>' +
-      '</div>' +
-      '<div class="ab-card" style="margin-top:14px"><h3 class="ab-card-title">Capital gains on listed equity / equity mutual funds</h3><div class="ab-tool-grid" style="margin-top:12px">' +
-        '<div class="ab-field"><label for="txCgBuy">Purchase value (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="txCgBuy" type="number" value="500000"></div></div>' +
-        '<div class="ab-field"><label for="txCgSell">Sale value (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="txCgSell" type="number" value="800000"></div></div>' +
-        '<div class="ab-field"><label for="txCgType">Holding</label><select class="ab-select" id="txCgType"><option value="ltcg">Long-term (more than 12 months)</option><option value="stcg">Short-term (12 months or less)</option></select></div></div>' +
-        '<div id="txCgOut" class="ab-result-rows"></div><p class="ab-small ab-muted" style="margin-top:8px">Equity STCG 20%; LTCG 12.5% on gains above ₹1.25 lakh exemption per financial year (STT-paid listed shares/equity funds). Verify current law.</p></div>';
-      updSalary();
+    // ---- Salary & Gains (v9: 8-tool suite, 2 tracks) ----
+    // Verified statutory constants (web-verified 22 Dec 2026): Rule 279 Income-tax Rules 2026 - 50% HRA cities
+    // Delhi/Mumbai/Kolkata/Chennai/Bengaluru/Hyderabad/Pune/Ahmedabad from FY 2026-27; gratuity exempt 20L (10(10));
+    // leave encashment 25L (10(10AA)); sec 111A STCG 20%, sec 112A LTCG 12.5% above 1.25L; sec 112 property:
+    // resident individual/HUF, land/building acquired before 23 Jul 2024 -> lower of 12.5% no-indexation vs 20% with
+    // indexation; sec 54EC 50L/6 months/5yr lock; holding: 12m listed equity/equity MF/equity ETF/gold ETF, 24m property/
+    // unlisted/physical gold, debt MFs bought on/after 1 Apr 2023 always slab. CII: Notif 85/2026 (FY 2026-27 = 384).
+    var SG_CII = { '2001': 100, '2002': 105, '2003': 109, '2004': 113, '2005': 117, '2006': 122, '2007': 129, '2008': 137, '2009': 148, '2010': 167, '2011': 184, '2012': 200, '2013': 220, '2014': 240, '2015': 254, '2016': 264, '2017': 272, '2018': 280, '2019': 289, '2020': 301, '2021': 317, '2022': 331, '2023': 348, '2024': 363, '2025': 376, '2026': 384 };
+    var SG_METROS = ['Delhi', 'Mumbai', 'Kolkata', 'Chennai', 'Bengaluru', 'Hyderabad', 'Pune', 'Ahmedabad'];
+    var SG_TIPS = 'style="font-variant-numeric:tabular-nums;font-feature-settings:\'tnum\' 1"';
+    var sgTool = 'ctc';
+    function marginalPct(t) { var s = rules.new_regime.slabs; for (var i = 0; i < s.length; i++) { var top = s[i].up_to == null ? Infinity : s[i].up_to; if (t <= top) return s[i].rate_pct; } return s[s.length - 1].rate_pct; }
+    function sgNav() {
+      var tracks = [['Salary & Career', [['ctc', 'CTC → in-hand'], ['offer', 'Offer comparator'], ['hra', 'HRA optimizer'], ['exit', 'Gratuity · leave · NPS']]], ['Capital Gains & Equity', [['eq', 'Equity & 112A harvester'], ['prop', 'Property grandfathering'], ['esop', 'ESOP / RSU 2-stage'], ['matrix', 'Asset tax matrix']]]];
+      var out = '<div class="ab-card"><div class="ab-between" style="flex-wrap:wrap;gap:6px"><div><h3 class="ab-card-title">Salary &amp; Gains — 8 tools</h3><span class="ab-card-note">FY 2026-27 · Rule 279 8-city HRA · sec 112A ₹1.25L · CII 384</span></div><span class="ab-badge ab-badge-teal">🔒 100% on-device</span></div>';
+      tracks.forEach(function (tr) {
+        out += '<div style="margin-top:10px"><span class="ab-small ab-muted" style="font-weight:600">' + tr[0] + '</span><div class="ab-row" style="gap:8px;flex-wrap:wrap;margin-top:6px">';
+        tr[1].forEach(function (t) { out += '<button class="ab-btn ab-btn-sm' + (sgTool === t[0] ? ' ab-btn-primary' : '') + '" data-st="' + t[0] + '">' + esc(t[1]) + '</button>'; });
+        out += '</div></div>';
+      });
+      return out + '</div><div id="sgBox" style="margin-top:14px"></div>';
     }
-    function updSalary() {
-      if (!$('#txHraOut')) return;
-      var basic = C.num($('#txHraBasic').value), rec = C.num($('#txHraRec').value), rent = C.num($('#txHraRent').value), metro = $('#txHraMetro').checked;
-      var ex = Math.max(0, Math.min(rec, rent - 0.1 * basic, (metro ? 0.5 : 0.4) * basic));
-      $('#txHraOut').innerHTML = '<div><span>Exempt HRA</span><span class="ab-pos"><strong>' + money(ex) + '</strong></span></div><div><span>Taxable HRA</span><span>' + money(Math.max(0, rec - ex)) + '</span></div>';
-      var gSal = C.num($('#txGratSal').value), gYrs = Math.max(0, Math.floor(C.num($('#txGratYrs').value)));
-      var grat = 15 / 26 * gSal * gYrs;
-      $('#txGratOut').innerHTML = '<div><span>Estimated gratuity</span><span class="ab-pos"><strong>' + money(Math.min(grat, 2000000)) + '</strong></span></div>' + (grat > 2000000 ? '<div><span>Note</span><span>Uncapped ' + money(grat) + ' exceeds ₹20L exemption</span></div>' : '');
-      var buy = C.num($('#txCgBuy').value), sell = C.num($('#txCgSell').value), type = $('#txCgType').value, gain = Math.max(0, sell - buy);
-      var cgr = rules.capital_gains_equity;
-      var taxable = type === 'ltcg' ? Math.max(0, gain - cgr.ltcg_exemption) : gain;
-      var rate = type === 'ltcg' ? cgr.ltcg_pct : cgr.stcg_pct;
-      $('#txCgOut').innerHTML = '<div><span>Capital gain</span><span>' + money(gain) + '</span></div><div><span>' + (type === 'ltcg' ? 'LTCG exemption' : 'STCG exemption') + '</span><span>' + (type === 'ltcg' ? money(cgr.ltcg_exemption) : '—') + '</span></div><div><span>Taxable gain</span><span>' + money(taxable) + '</span></div><div><span>Estimated tax @ ' + rate + '%</span><span><strong>' + money(taxable * rate / 100) + '</strong></span></div>';
+    function showSgTool(t) {
+      sgTool = t || sgTool;
+      $('#sgBox').innerHTML = '<div class="ab-card" aria-busy="true"><div class="ab-skel" style="height:100px"></div></div>';
+      var map = { ctc: sgCtc, offer: sgOffer, hra: sgHra, exit: sgExit, eq: sgEq, prop: sgProp, esop: sgEsop, matrix: sgMatrix };
+      Object.keys(charts).forEach(function (k) { if (k.indexOf('sg') === 0) killChart(k); });
+      map[sgTool]();
+    }
+    function sgField(id, label, val, step, tip) {
+      return '<div class="ab-field"><label for="' + id + '">' + (tip ? '<span title="' + esc(tip) + '" style="cursor:help">' + esc(label) + ' <span aria-hidden="true" style="color:var(--ab-muted)">?</span></span>' : esc(label)) + '</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="' + id + '" type="number" min="0" step="' + (step || 10000) + '" value="' + val + '"></div></div>';
+    }
+    function sgCard(title, note, body) { return '<div class="ab-card" style="margin-top:14px"><div class="ab-between"><h3 class="ab-card-title">' + title + '</h3>' + (note ? '<span class="ab-card-note">' + note + '</span>' : '') + '</div>' + body + '</div>'; }
+    function sgKpi(k, v, sub, accent) { return '<div class="ab-kpi" data-accent="' + accent + '"><div class="ab-kpi-k">' + k + '</div><div class="ab-kpi-v">' + v + '</div><div class="ab-kpi-sub">' + sub + '</div></div>'; }
+
+    // Tool 1 - CTC to in-hand
+    function sgCtc() {
+      $('#sgBox').innerHTML = sgCard('CTC → monthly in-hand decoder', 'new vs old regime · statutory PF cap', '<div class="ab-row" style="gap:8px;flex-wrap:wrap;margin-top:12px">' +
+        [1200000, 2000000, 3500000, 6000000].map(function (v) { return '<button class="ab-btn ab-btn-sm" data-spreset="' + v + '">₹' + (v / 100000) + 'L</button>'; }).join('') + '</div>' +
+        '<div class="ab-grid-2" style="margin-top:12px;grid-template-columns:5fr 7fr"><div class="ab-stack" style="gap:10px">' +
+        sgField('sgCtc', 'Annual CTC (₹)', 2000000, 50000) +
+        '<div class="ab-tool-grid" style="grid-template-columns:1fr 1fr">' +
+        '<div class="ab-field"><label for="sgBasicPct" title="Basic salary as a share of CTC - typically 35-50%">Basic % of CTC</label><div class="ab-input-group"><input class="ab-input" id="sgBasicPct" type="number" min="10" max="100" step="1" value="40"><span class="ab-suffix">%</span></div></div>' +
+        '<div class="ab-field"><label for="sgHraPct" title="HRA as a share of CTC - commonly half of basic">HRA % of CTC</label><div class="ab-input-group"><input class="ab-input" id="sgHraPct" type="number" min="0" max="50" step="1" value="20"><span class="ab-suffix">%</span></div></div>' +
+        '<div class="ab-field"><label for="sgBonusPct" title="Variable pay - not part of fixed monthly cash">Variable bonus % of CTC</label><div class="ab-input-group"><input class="ab-input" id="sgBonusPct" type="number" min="0" max="50" step="1" value="5"><span class="ab-suffix">%</span></div></div>' +
+        '<div class="ab-field"><label for="sgGratPct" title="Gratuity provision most CTCs carry (4.81% of basic is about 2% of CTC)">Gratuity % of CTC</label><div class="ab-input-group"><input class="ab-input" id="sgGratPct" type="number" min="0" max="10" step="0.01" value="2"><span class="ab-suffix">%</span></div></div>' +
+        '<div class="ab-field"><label for="sgNpsPct" title="Employer NPS under 80CCD(2) - up to 14% of basic in the new regime">Employer NPS % of basic</label><div class="ab-input-group"><input class="ab-input" id="sgNpsPct" type="number" min="0" max="14" step="1" value="0"><span class="ab-suffix">%</span></div></div>' +
+        '<div class="ab-field"><label for="sgPfMode">Employer PF mode</label><select class="ab-select" id="sgPfMode"><option value="cap">Statutory cap ₹1,800/mo</option><option value="full">12% of full basic</option></select></div>' +
+        '</div>' +
+        '<div class="ab-field"><label for="sgRent" title="Annual rent paid - used for the old-regime HRA exemption (the new regime has no HRA)">Annual rent (old-regime HRA)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="sgRent" type="number" min="0" step="10000" value="0"></div></div>' +
+        '<label class="ab-compare-toggle"><input type="checkbox" id="sgMetro"> Rent in a 50% city (Rule 279: Delhi, Mumbai, Kolkata, Chennai, Bengaluru, Hyderabad, Pune, Ahmedabad)</label>' +
+        '<p class="ab-small ab-neg" id="sgCtcNote" style="margin:0"></p>' +
+        '<div class="ab-row" style="gap:8px"><button class="ab-btn ab-btn-sm" type="button" id="sgCtcPdf">Download CTC breakdown (PDF)</button></div></div>' +
+        '<div><div class="ab-grid-3">' + sgKpi('Monthly in-hand — new regime', '<span id="sgInNew">—</span>', 'after employee PF, prof tax &amp; tax', 'teal') + sgKpi('Monthly in-hand — old regime', '<span id="sgInOld">—</span>', 'assumes only employee PF as 80C', 'indigo') + sgKpi('Annual tax + PF outflow', '<span id="sgOut">—</span>', 'employee side, new regime', 'amber') + '</div>' +
+        '<div class="ab-chart" style="height:150px;margin-top:10px"><canvas id="sgFlow" role="img" aria-label="Monthly CTC split between in-hand cash, taxes and locked employer contributions"></canvas></div>' +
+        '<div class="ab-chart" style="height:150px;margin-top:8px"><canvas id="sgDonut" role="img" aria-label="Monthly take-home versus deductions"></canvas></div></div></div>') +
+        '<p class="ab-card-note" style="margin-top:8px">Model: employer PF and the gratuity provision are not taxable perquisites; employer NPS stays in salary and is deducted u/s 80CCD(2) (up to 14% of basic, new regime). The old-regime estimate uses no deductions beyond employee PF (80C), professional tax and HRA-from-rent. Bonus is paid annually, not monthly - it is in the tax figure but not in the monthly in-hand. Verify against your actual structure.</p>';
+      sgUpdateCtc();
+    }
+    function ctcSplit() {
+      var ctc = C.num($('#sgCtc').value), bp = C.num($('#sgBasicPct').value), hp = C.num($('#sgHraPct').value), bo = C.num($('#sgBonusPct').value), gr = C.num($('#sgGratPct').value), np = C.num($('#sgNpsPct').value), cap = $('#sgPfMode').value === 'cap';
+      var basic = ctc * bp / 100, hra = ctc * hp / 100, bonus = ctc * bo / 100, grat = ctc * gr / 100;
+      var pfE = cap ? 21600 : basic * 0.12, npsE = basic * np / 100;
+      var special = Math.max(0, ctc - basic - hra - bonus - grat - pfE - npsE);
+      return { ctc: ctc, basic: basic, hra: hra, bonus: bonus, grat: grat, pfE: pfE, npsE: npsE, special: special, overflow: basic + hra + bonus + grat + pfE + npsE > ctc };
+    }
+    function sgUpdateCtc() {
+      if (!$('#sgInNew')) return;
+      var s = ctcSplit(), rent = C.num($('#sgRent').value), metro = $('#sgMetro').checked;
+      var gross = Math.max(0, s.ctc - s.pfE - s.grat);
+      var npsDed = Math.min(s.npsE, 0.14 * s.basic);
+      var newT = taxRegime('new', Math.max(0, gross - rules.new_regime.standard_deduction - npsDed), 0).total;
+      var hraEx = rent > 0 ? Math.max(0, Math.min(s.hra, rent - 0.1 * s.basic, (metro ? 0.5 : 0.4) * s.basic)) : 0;
+      var oldT = taxRegime('old', Math.max(0, gross - rules.old_regime.standard_deduction - hraEx - 21600 - 2400), 0).total;
+      var empPF = s.pfE, prof = 2400;
+      var inNew = (s.ctc - s.bonus - s.grat - s.npsE - empPF - prof - newT) / 12;
+      var inOld = (s.ctc - s.bonus - s.grat - s.npsE - empPF - prof - oldT) / 12;
+      $('#sgInNew').textContent = money(inNew); $('#sgInOld').textContent = money(inOld);
+      $('#sgOut').textContent = money(newT + empPF) + ' / yr';
+      $('#sgCtcNote').textContent = s.overflow ? 'Structure exceeds CTC - special allowance floored at zero.' : '';
+      var col = themeColors(), cv1 = document.getElementById('sgFlow'), cv2 = document.getElementById('sgDonut');
+      if (root.Chart && cv1) {
+        killChart('sgflow');
+        charts.sgflow = new root.Chart(cv1, { type: 'bar', data: { labels: ['Monthly cash', 'Employer-locked (non-cash)'], datasets: [
+          { label: 'In-hand', data: [inNew, 0].map(Math.round), backgroundColor: col.teal },
+          { label: 'Income tax', data: [newT / 12, 0].map(Math.round), backgroundColor: col.rose },
+          { label: 'Employee PF', data: [empPF / 12, 0].map(Math.round), backgroundColor: col.amber },
+          { label: 'Prof tax', data: [200, 0].map(Math.round), backgroundColor: col.muted },
+          { label: 'Employer PF / NPS / gratuity', data: [0, (s.pfE + s.npsE + s.grat) / 12].map(Math.round), backgroundColor: col.indigo },
+          { label: 'Variable bonus (annual)', data: [0, s.bonus / 12].map(Math.round), backgroundColor: col.grid }] },
+          options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: col.muted, boxWidth: 10, font: { size: 9 } } }, tooltip: { callbacks: { label: function (c) { return c.dataset.label + ': ' + money(c.raw) + '/mo'; } } } }, scales: { x: { stacked: true, ticks: { color: col.muted, font: { size: 9 }, callback: function (v) { return '₹' + (v / 1000) + 'k'; } }, grid: { color: col.grid } }, y: { stacked: true, ticks: { color: col.muted, font: { size: 10 } }, grid: { display: false } } } } });
+      }
+      if (root.Chart && cv2) {
+        killChart('sgdonut');
+        charts.sgdonut = new root.Chart(cv2, { type: 'doughnut', data: { labels: ['In-hand (new)', 'Income tax', 'Employee PF + prof tax'], datasets: [{ data: [Math.round(inNew), Math.round(newT / 12), Math.round((empPF + prof) / 12)], backgroundColor: [col.teal, col.rose, col.amber], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'right', labels: { color: col.muted, boxWidth: 10, font: { size: 10 } } }, tooltip: { callbacks: { label: function (c) { return c.label + ': ' + money(c.raw) + '/mo'; } } } } } });
+      }
+    }
+    function sgCtcPdf() {
+      var J = root.jspdf && root.jspdf.jsPDF;
+      if (!J) { C.toast('PDF library unavailable'); return; }
+      var s = ctcSplit();
+      var doc = new J({ unit: 'pt', format: 'a4' });
+      var y = 50;
+      doc.setFontSize(15); doc.text('CTC breakdown - FY 2026-27', 40, y); y += 22;
+      doc.setFontSize(9);
+      var rows = [['Annual CTC', money(s.ctc)], ['Basic (' + C.num($('#sgBasicPct').value) + '%)', money(s.basic)], ['HRA (' + C.num($('#sgHraPct').value) + '%)', money(s.hra)], ['Special allowance (residual)', money(s.special)], ['Variable bonus (' + C.num($('#sgBonusPct').value) + '%)', money(s.bonus)], ['Gratuity provision (' + C.num($('#sgGratPct').value) + '%)', money(s.grat)], ['Employer PF', money(s.pfE)], ['Employer NPS 80CCD(2)', money(s.npsE)], ['Monthly in-hand - new regime', $('#sgInNew').textContent], ['Monthly in-hand - old regime', $('#sgInOld').textContent], ['Annual tax + employee PF (new regime)', $('#sgOut').textContent]];
+      doc.line(40, y, 570, y); y += 14;
+      rows.forEach(function (r) { doc.text(r[0], 40, y); doc.text(r[1], 570, y, { align: 'right' }); y += 16; });
+      y += 8; doc.setFontSize(8);
+      doc.text(doc.splitTextToSize('Indicative model computed in-browser on saralhelp.com - employer PF and gratuity provision treated as non-taxable, employer NPS deducted u/s 80CCD(2) up to 14% of basic. Verify against your actual offer letter and payslips.', 530), 40, y);
+      doc.save('ctc-breakdown.pdf'); C.toast('PDF downloaded');
+    }
+
+    // Tool 2 - offer comparator
+    function sgOffer() {
+      $('#sgBox').innerHTML = sgCard('Job offer comparator', 'post-tax liquid cash vs equity notional', '<div class="ab-grid-2" style="margin-top:12px">' +
+        ['A', 'B'].map(function (x) {
+          return '<div class="ab-card" style="box-shadow:none;background:var(--ab-canvas)"><h4 class="ab-card-title" style="font-size:13px">' + (x === 'A' ? 'Current / Offer A' : 'New Offer B') + '</h4><div class="ab-tool-grid" style="grid-template-columns:1fr 1fr;margin-top:8px">' +
+            '<div class="ab-field"><label for="sgF' + x + '">Fixed CTC (₹/yr)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="sgF' + x + '" type="number" min="0" step="50000" value="' + (x === 'A' ? 1800000 : 2400000) + '"></div></div>' +
+            '<div class="ab-field"><label for="sgV' + x + '">Variable %</label><div class="ab-input-group"><input class="ab-input" id="sgV' + x + '" type="number" min="0" max="100" step="1" value="' + (x === 'A' ? 10 : 15) + '"><span class="ab-suffix">%</span></div></div>' +
+            '<div class="ab-field"><label for="sgJ' + x + '">Joining bonus (₹, year 1)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="sgJ' + x + '" type="number" min="0" step="25000" value="0"></div></div>' +
+            '<div class="ab-field"><label for="sgE' + x + '">ESOP / RSU vest (₹/yr, notional)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="sgE' + x + '" type="number" min="0" step="100000" value="0"></div></div></div></div>';
+        }).join('') + '</div>' +
+        '<div id="sgOfferOut" style="margin-top:12px"></div>' +
+        '<div class="ab-chart" style="height:190px;margin-top:8px"><canvas id="sgCmp" role="img" aria-label="Offer A versus Offer B cash and equity comparison"></canvas></div>');
+      sgUpdateOffer();
+    }
+    function sgUpdateOffer() {
+      var out = $('#sgOfferOut'); if (!out) return;
+      var m = null;
+      var rows = ['A', 'B'].map(function (x) {
+        var f = C.num($('#sgF' + x).value), vp = C.num($('#sgV' + x).value), j = C.num($('#sgJ' + x).value), e = C.num($('#sgE' + x).value);
+        var v = f * vp / 100;
+        if (m == null) m = marginalPct(Math.max(0, f + v - rules.new_regime.standard_deduction)) * 1.04 / 100;
+        var cash = (f + v + j) * (1 - m);
+        return { x: x, f: f, v: v, j: j, e: e, cash: cash };
+      });
+      var diff = (rows[1].cash - rows[0].cash) / 12;
+      var winner = diff >= 0 ? 'Offer B' : 'Offer A';
+      out.innerHTML = '<div class="ab-grid-3">' +
+        sgKpi('Monthly liquid cash — A', money(rows[0].cash / 12), 'post-tax fixed + variable' + (rows[0].j ? ' + joining bonus' : ''), 'indigo') +
+        sgKpi('Monthly liquid cash — B', money(rows[1].cash / 12), 'post-tax fixed + variable' + (rows[1].j ? ' + joining bonus' : ''), 'teal') +
+        sgKpi('True cash difference', money(Math.abs(diff)) + '/mo', winner + ' pays more liquid cash', Math.abs(diff) > 5000 ? 'rose' : 'amber') + '</div>' +
+        '<div class="ab-verdict ab-mt">' + winner + ' wins on liquid cash by ' + money(Math.abs(diff)) + '/mo (' + money(Math.abs(diff) * 12) + '/yr). ESOP value is shown as pre-tax notional - it becomes cash only after vesting, exercise tax at your slab rate and sale (see the ESOP tool). Joining bonus is one-time and included in year-1 cash.</div>';
+      var cv = document.getElementById('sgCmp');
+      if (root.Chart && cv) {
+        killChart('sgcmp');
+        var col = themeColors();
+        charts.sgcmp = new root.Chart(cv, { type: 'bar', data: { labels: ['Offer A', 'Offer B'], datasets: [
+          { label: 'Post-tax liquid cash (yr 1)', data: rows.map(function (r) { return Math.round(r.cash); }), backgroundColor: col.teal },
+          { label: 'Tax on cash', data: rows.map(function (r) { return Math.round((r.f + r.v + r.j) * m - r.cash); }), backgroundColor: col.rose },
+          { label: 'ESOP notional (pre-tax)', data: rows.map(function (r) { return Math.round(r.e); }), backgroundColor: col.indigo }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: col.muted, boxWidth: 10, font: { size: 10 } } } }, scales: { x: { stacked: true, grid: { display: false }, ticks: { color: col.muted } }, y: { stacked: true, ticks: { color: col.muted, callback: function (v) { return '₹' + (v / 100000) + 'L'; } }, grid: { color: col.grid } } } } });
+      }
+    }
+
+    // Tool 3 - HRA optimizer
+    function sgHra() {
+      $('#sgBox').innerHTML = sgCard('HRA exemption optimizer', 'Rule 279 · FY 2026-27 metro list', '<div class="ab-tool-grid" style="margin-top:12px">' +
+        '<div class="ab-field"><label for="sgHBasic">Basic + DA (₹/month)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="sgHBasic" type="number" min="0" step="1000" value="60000"></div></div>' +
+        '<div class="ab-field"><label for="sgHRec">HRA received (₹/month)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="sgHRec" type="number" min="0" step="500" value="25000"></div></div>' +
+        '<div class="ab-field"><label for="sgHRent">Rent paid (₹/month)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="sgHRent" type="number" min="0" step="500" value="22000"></div></div>' +
+        '<div class="ab-field"><label for="sgHCity">City</label><select class="ab-select" id="sgHCity">' + SG_METROS.map(function (c) { return '<option>' + c + '</option>'; }).join('') + '<option>Other city (40%)</option></select></div></div>' +
+        '<div id="sgHraOut" style="margin-top:12px"></div>' +
+        '<div class="ab-chart" style="height:160px;margin-top:8px"><canvas id="sgHra" role="img" aria-label="The three HRA exemption clauses compared"></canvas></div>');
+      sgUpdateHra();
+    }
+    function sgUpdateHra() {
+      var out = $('#sgHraOut'); if (!out) return;
+      var b = C.num($('#sgHBasic').value), rec = C.num($('#sgHRec').value), rent = C.num($('#sgHRent').value);
+      var metro = $('#sgHCity').value !== 'Other city (40%)', f = metro ? 0.5 : 0.4;
+      var c1 = rec, c2 = f * b, c3 = Math.max(0, rent - 0.1 * b);
+      var ex = Math.max(0, Math.min(c1, c2, c3));
+      var optRent = rec + 0.1 * b;
+      out.innerHTML = '<div class="ab-grid-3">' +
+        sgKpi('Exempt HRA', money(ex) + '/mo', money(ex * 12) + '/yr — the least of the three clauses', 'teal') +
+        sgKpi('Taxable HRA', money(Math.max(0, rec - ex)) + '/mo', 'added back to taxable salary', 'rose') +
+        sgKpi('City factor', metro ? '50% of basic' : '40% of basic', metro ? $('#sgHCity').value + ' is a Rule 279 50% city (FY 2026-27)' : 'Non-metro cities keep the 40% limit', 'indigo') + '</div>' +
+        '<div class="ab-verdict ab-mt">Binding clause: ' + (ex === c3 ? 'rent − 10% of basic' : ex === c2 ? (metro ? '50' : '40') + '% of basic' : 'actual HRA received') + '. To claim your full ' + money(rec) + '/mo HRA you would need rent of at least <strong' + SG_TIPS + '>' + money(optRent) + '/mo</strong> (HRA + 10% of basic) - only worth it if the extra rent is below the tax you save.</div>';
+      var cv = document.getElementById('sgHra');
+      if (root.Chart && cv) {
+        killChart('sghra');
+        var col = themeColors();
+        var vals = [c1, c2, c3], labels = ['Actual HRA received', (metro ? '50' : '40') + '% of basic', 'Rent − 10% of basic'];
+        var minV = Math.min.apply(null, vals);
+        charts.sghra = new root.Chart(cv, { type: 'bar', data: { labels: labels, datasets: [{ data: vals.map(Math.round), backgroundColor: vals.map(function (v) { return v === minV ? col.teal : col.grid; }), borderRadius: 4, maxBarThickness: 26 }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return money(c.raw) + '/mo'; } } } }, scales: { x: { ticks: { color: col.muted, font: { size: 9 }, callback: function (v) { return '₹' + (v / 1000) + 'k'; } }, grid: { color: col.grid } }, y: { ticks: { color: col.muted, font: { size: 10 } }, grid: { display: false } } } } });
+      }
+    }
+
+    // Tool 4 - gratuity, leave encashment, NPS shield
+    function sgExit() {
+      $('#sgBox').innerHTML = sgCard('Gratuity &amp; leave encashment exit pay', '10(10) ₹20L · 10(10AA) ₹25L', '<div class="ab-tool-grid" style="margin-top:12px">' +
+        '<div class="ab-field"><label for="sgGLast">Last drawn Basic + DA (₹/month)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="sgGLast" type="number" min="0" step="1000" value="80000"></div></div>' +
+        '<div class="ab-field"><label for="sgGYrs" title="Completed years - a stint over 6 months rounds up">Completed years of service</label><div class="ab-input-group"><input class="ab-input" id="sgGYrs" type="number" min="0" step="1" value="12"><span class="ab-suffix">yrs</span></div></div>' +
+        '<div class="ab-field"><label for="sgGCov">Gratuity Act coverage</label><select class="ab-select" id="sgGCov"><option value="covered">Covered (15/26 × last salary)</option><option value="non">Not covered (15/30 × 10-month avg)</option></select></div>' +
+        '<div class="ab-field"><label for="sgGLeave">Unavailed leave days (earned leave balance)</label><div class="ab-input-group"><input class="ab-input" id="sgGLeave" type="number" min="0" step="1" value="180"><span class="ab-suffix">days</span></div></div></div>' +
+        '<div id="sgExitOut" style="margin-top:12px"></div>' +
+        '<div class="ab-row" style="gap:12px;flex-wrap:wrap;margin-top:8px">' +
+        '<div style="flex:1;min-width:220px"><div class="ab-kpi-k">Gratuity vs ₹20L exempt</div><div class="ab-meter" role="img" aria-label="Gratuity against the 20 lakh exemption"><div id="sgMeterG" class="ab-meter-fill" style="width:0%"></div></div><span class="ab-small ab-muted" id="sgMeterGT"></span></div>' +
+        '<div style="flex:1;min-width:220px"><div class="ab-kpi-k">Leave encashment vs ₹25L exempt</div><div class="ab-meter" role="img" aria-label="Leave encashment against the 25 lakh exemption"><div id="sgMeterL" class="ab-meter-fill" style="width:0%"></div></div><span class="ab-small ab-muted" id="sgMeterLT"></span></div></div>') +
+        '<p class="ab-small ab-muted" style="margin-top:10px"><strong>Bonus — the 80CCD(2) NPS shield:</strong> every ₹1,00,000 of employer NPS saves about ₹43,680 of new-regime tax at the 30% slab (30% + 4% cess), at zero cash-flow cost because the money was employer compensation anyway. Model your exact structure with the "CTC → in-hand" tool above — it deducts employer NPS u/s 80CCD(2) up to 14% of basic live.</p>';
+      sgUpdateExit();
+    }
+    function sgUpdateExit() {
+      var out = $('#sgExitOut'); if (!out) return;
+      var sal = C.num($('#sgGLast').value), yrs = Math.max(0, Math.floor(C.num($('#sgGYrs').value))), leave = Math.max(0, C.num($('#sgGLeave').value));
+      var covered = $('#sgGCov').value === 'covered';
+      var grat = covered ? 15 / 26 * sal * yrs : 15 / 30 * sal * yrs;
+      var gratEx = Math.min(grat, 2000000);
+      var leaveCapDays = Math.min(leave, 30 * yrs);
+      var leaveVal = leaveCapDays * (sal / 30);
+      var leaveEx = Math.min(leaveVal, 10 * sal, 2500000);
+      out.innerHTML = '<div class="ab-result-rows"' + SG_TIPS + '>' +
+        '<div><span>Gratuity payable (' + (covered ? '15/26 × last salary × yrs' : '15/30 × salary × yrs') + ')</span><span>' + money(grat) + '</span></div>' +
+        '<div><span>Tax-exempt gratuity (cap ₹20,00,000)</span><span class="ab-pos"><strong>' + money(gratEx) + '</strong></span></div>' +
+        (grat > 2000000 ? '<div><span>Taxable gratuity above cap</span><span class="ab-neg">' + money(grat - 2000000) + '</span></div>' : '') +
+        '<div><span>Leave encashment value (' + Math.round(leaveCapDays) + ' days counted, max 30/yr × ' + yrs + ' yrs)</span><span>' + money(leaveVal) + '</span></div>' +
+        '<div><span>Tax-exempt leave encashment (least of value, 10-mo avg salary, ₹25L)</span><span class="ab-pos"><strong>' + money(leaveEx) + '</strong></span></div>' +
+        (leaveVal > 2500000 ? '<div><span>Taxable leave encashment above ₹25L cap</span><span class="ab-neg">' + money(leaveVal - 2500000) + '</span></div>' : '') + '</div>' +
+        '<p class="ab-small ab-muted" style="margin-top:8px">Non-covered employers use the 10-month average salary in place of the last drawn salary. Government employees are fully exempt from both. The ₹25L leave cap is a lifetime limit across employers (notified May 2023).</p>';
+      var gPct = Math.min(100, grat / 2000000 * 100), lPct = Math.min(100, leaveVal / 2500000 * 100);
+      var mg = document.getElementById('sgMeterG'), ml = document.getElementById('sgMeterL');
+      if (mg) { mg.style.width = gPct + '%'; $('#sgMeterGT').textContent = money(grat) + ' of ₹20L (' + Math.round(gPct) + '%)'; }
+      if (ml) { ml.style.width = lPct + '%'; $('#sgMeterLT').textContent = money(leaveVal) + ' of ₹25L (' + Math.round(lPct) + '%)'; }
+    }
+    // Tool 5 - equity & 112A harvester
+    function sgEq() {
+      $('#sgBox').innerHTML = sgCard('Equity &amp; MF capital gains + sec 112A harvester', '111A 20% STCG · 112A 12.5% above ₹1.25L', '<div class="ab-row" style="gap:8px;flex-wrap:wrap;margin-top:12px"><button class="ab-btn ab-btn-sm" type="button" id="sgEqSample">Load sample trades</button><span class="ab-small ab-muted">Broker CSVs are not parsed - enter totals from your broker P&amp;L (formats differ per broker, and mis-parsing tax figures is worse than typing them).</span></div>' +
+        '<div class="ab-tool-grid" style="margin-top:12px">' +
+        sgField('sgEqBuy', 'Buy value — this lot (₹)', 400000, 10000) +
+        sgField('sgEqSell', 'Sell value — this lot (₹)', 700000, 10000) +
+        '<div class="ab-field"><label for="sgEqHold">Holding period</label><select class="ab-select" id="sgEqHold"><option value="st">12 months or less (STCG)</option><option value="lt">More than 12 months (LTCG)</option></select></div>' +
+        sgField('sgEqUsed', 'LTCG gains already booked this FY (₹)', 0, 10000, 'Gains on listed equity/equity MFs already realised since 1 April - they consume the ₹1.25L exemption first.') + '</div>' +
+        '<div id="sgEqOut" style="margin-top:12px"></div>' +
+        '<div class="ab-grid-2" style="margin-top:8px"><div class="ab-chart" style="height:180px"><canvas id="sgBucket" role="img" aria-label="Rs 1.25 lakh tax-free LTCG bucket usage"></canvas></div><div class="ab-chart" style="height:180px"><canvas id="sgEqBar" role="img" aria-label="STCG versus LTCG tax comparison"></canvas></div></div>');
+      sgUpdateEq();
+    }
+    function sgUpdateEq() {
+      var out = $('#sgEqOut'); if (!out) return;
+      var buy = C.num($('#sgEqBuy').value), sell = C.num($('#sgEqSell').value), lt = $('#sgEqHold').value === 'lt', used = C.num($('#sgEqUsed').value);
+      var gain = Math.max(0, sell - buy);
+      var bucketCap = 125000;
+      var room = Math.max(0, bucketCap - used);
+      var ltTax = Math.max(0, gain - room) * 0.125 * 1.04;
+      var stTax = gain * 0.20 * 1.04;
+      var chosen = lt ? ltTax : stTax;
+      out.innerHTML = '<div class="ab-grid-3">' +
+        sgKpi('Gain on this lot', money(gain), lt ? 'long-term (>12 months)' : 'short-term (≤12 months)', 'indigo') +
+        sgKpi('Tax on this sale', money(chosen), lt ? '12.5% + cess after ₹' + Math.min(gain, room).toLocaleString('en-IN') + ' exemption room' : '20% + cess — sec 111A, no exemption', 'rose') +
+        sgKpi('Same gain via the other route', lt ? money(stTax) : money(ltTax), lt ? 'if you had sold within 12 months (STCG 20%)' : 'if you hold past 12 months (LTCG 12.5%)', 'amber') + '</div>' +
+        '<div class="ab-verdict ab-mt">' + (lt ? '' : 'This lot is short-term: ' + money(stTax - ltTax) + ' more tax than the LTCG route on the same gain. ') + 'Unused ₹1.25L exemption room this FY: <strong' + SG_TIPS + '>' + money(room) + '</strong>. Harvesting that much LTCG before 31 March books it at zero tax - a saving of ' + money(room * 0.125 * 1.04) + ' versus realising the same gains next year. You can re-buy immediately (India has no wash-sale rule); just avoid buying and selling the identical stock the same day for the fresh lot.</div>';
+      var col = themeColors(), cb = document.getElementById('sgBucket'), cbar = document.getElementById('sgEqBar');
+      if (root.Chart && cb) {
+        killChart('sgbucket');
+        var usedNow = Math.min(bucketCap, used + (lt ? Math.min(gain, room) : 0));
+        charts.sgbucket = new root.Chart(cb, { type: 'doughnut', data: { labels: ['Exemption used', 'Room left'], datasets: [{ data: [Math.round(usedNow), Math.round(bucketCap - usedNow)], backgroundColor: [col.amber, col.teal], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'bottom', labels: { color: col.muted, boxWidth: 10, font: { size: 10 } } }, tooltip: { callbacks: { label: function (c) { return c.label + ': ' + money(c.raw); } } } } } });
+      }
+      if (root.Chart && cbar) {
+        killChart('sgeqbar');
+        charts.sgeqbar = new root.Chart(cbar, { type: 'bar', data: { labels: ['Sell now — ' + (lt ? 'LTCG 12.5%' : 'STCG 20%'), lt ? 'If sold within 12m — STCG 20%' : 'If held past 12m — LTCG 12.5%'], datasets: [{ data: [Math.round(chosen), Math.round(lt ? stTax : ltTax)], backgroundColor: [col.teal, col.rose], borderRadius: 4, maxBarThickness: 50 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return money(c.raw); } } } }, scales: { x: { ticks: { color: col.muted, font: { size: 9 } }, grid: { display: false } }, y: { ticks: { color: col.muted, callback: function (v) { return '₹' + (v / 1000) + 'k'; }, font: { size: 10 } }, grid: { color: col.grid } } } } });
+      }
+    }
+
+    // Tool 6 - property grandfathering
+    function sgFyOpts(sel) {
+      return Object.keys(SG_CII).map(function (y) { return '<option value="' + y + '"' + (y === sel ? ' selected' : '') + '>FY ' + y + '-' + (String(+y + 1)).slice(2) + '</option>'; }).join('');
+    }
+    function sgProp() {
+      $('#sgBox').innerHTML = sgCard('Property capital gains &amp; grandfathering comparator', 'sec 112 · acquired before 23 Jul 2024', '<div class="ab-tool-grid" style="margin-top:12px">' +
+        '<div class="ab-field"><label for="sgPBuyY">Financial year of purchase</label><select class="ab-select" id="sgPBuyY">' + sgFyOpts('2010') + '</select></div>' +
+        sgField('sgPBuy', 'Purchase price (₹)', 4000000, 100000) +
+        '<div class="ab-field"><label for="sgPImpY" title="Improvements get their own indexed year">Improvement year (optional)</label><select class="ab-select" id="sgPImpY"><option value="">None</option>' + sgFyOpts('2018') + '</select></div>' +
+        sgField('sgPImp', 'Improvement cost (₹)', 0, 50000) +
+        sgField('sgPSell', 'Sale price (₹)', 12000000, 100000) +
+        sgField('sgPExp', 'Transfer expenses - brokerage, stamp, legal (₹)', 100000, 10000) + '</div>' +
+        '<div id="sgPropOut" style="margin-top:12px"></div>' +
+        '<div class="ab-chart" style="height:190px;margin-top:8px"><canvas id="sgProp" role="img" aria-label="12.5 percent without indexation versus 20 percent with indexation"></canvas></div>') +
+        sgCard('Sec 54 / 54EC reinvestment shield', 'applied to the optimal option', '<div class="ab-tool-grid" style="margin-top:12px">' +
+        '<div class="ab-field"><label for="sgP54" title="Reinvested in one new residential house in India - the exemption is capped at ₹10 crore of the gain for transfers on/after 23 July 2024">New residential house u/s 54 (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="sgP54" type="number" min="0" step="100000" value="0"></div></div>' +
+        '<div class="ab-field"><label for="sgP54ec" title="NHAI/REC/PFC/IRFC capital-gains bonds within 6 months, 5-year lock, ₹50L cap per FY">54EC bonds (₹, cap ₹50L)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="sgP54ec" type="number" min="0" step="50000" value="0"></div></div></div>' +
+        '<div id="sgPExOut" style="margin-top:10px"></div>');
+      sgUpdateProp();
+    }
+    function sgUpdateProp() {
+      var out = $('#sgPropOut'); if (!out) return;
+      var buyY = $('#sgPBuyY').value, impY = $('#sgPImpY').value;
+      var cost = C.num($('#sgPBuy').value), imp = impY ? C.num($('#sgPImp').value) : 0, sell = C.num($('#sgPSell').value), exp = C.num($('#sgPExp').value);
+      var net = Math.max(0, sell - exp);
+      var gainA = Math.max(0, net - cost - imp);
+      var ciiB = SG_CII[buyY] || 100, ciiI = impY ? (SG_CII[impY] || ciiB) : null;
+      var indexed = cost * 384 / ciiB + (impY ? imp * 384 / ciiI : 0);
+      var gainB = Math.max(0, net - indexed);
+      var taxA = gainA * 0.125 * 1.04, taxB = gainB * 0.20 * 1.04;
+      var grand = +buyY <= 2024;
+      var option = grand ? (taxA <= taxB ? 'A' : 'B') : 'A';
+      var taxWin = option === 'A' ? taxA : taxB;
+      var gainWin = option === 'A' ? gainA : gainB;
+      var saved = grand ? Math.abs(taxA - taxB) : 0;
+      out.innerHTML = '<div class="ab-grid-3">' +
+        sgKpi('Option A — 12.5% no indexation', money(taxA), 'gain ' + money(gainA), 'indigo') +
+        (grand ? sgKpi('Option B — 20% with CII 384', money(taxB), 'gain ' + money(gainB) + ' after indexation', 'amber') : sgKpi('Option B — unavailable', '—', 'only for acquisition before 23 Jul 2024', 'muted')) +
+        sgKpi('Optimal tax', money(taxWin), grand ? 'Option ' + option + ' saves ' + money(saved) + ' vs the other' : 'no grandfathering choice', 'teal') + '</div>' +
+        '<div class="ab-verdict ab-mt">' + (grand ? 'Acquired in FY ' + buyY + '-' + (String(+buyY + 1)).slice(2) + ' — ' + (+buyY < 2024 ? 'grandfathering applies: as a resident individual/HUF you pay the lower of the two options.' : 'grandfathering applies only if the actual purchase date was before 23 July 2024 - check your sale deed.') : 'Acquired on/after 23 July 2024 - only the 12.5% no-indexation rate applies.') + (net - cost - imp < 0 ? ' Note: the no-indexation computation shows a loss (tax ₹0) while indexation can still produce taxable gain - check both.' : '') + '</div>';
+      var cv = document.getElementById('sgProp');
+      if (root.Chart && cv) {
+        killChart('sgprop');
+        var col = themeColors();
+        charts.sgprop = new root.Chart(cv, { type: 'bar', data: { labels: ['Option A — 12.5% (no indexation)', grand ? 'Option B — 20% (CII indexed)' : 'Option B — n/a'], datasets: [{ data: [Math.round(taxA), grand ? Math.round(taxB) : 0], backgroundColor: [option === 'A' ? col.teal : col.indigo, grand ? (option === 'B' ? col.teal : col.amber) : col.grid], borderRadius: 4, maxBarThickness: 60 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return money(c.raw); } } } }, scales: { x: { ticks: { color: col.muted, font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: col.muted, callback: function (v) { return '₹' + (v / 1000) + 'k'; }, font: { size: 10 } }, grid: { color: col.grid } } } } });
+      }
+      var ex = $('#sgPExOut');
+      if (ex) {
+        var inv54 = Math.min(C.num($('#sgP54').value), 10000000), inv54ec = Math.min(C.num($('#sgP54ec').value), 500000);
+        var rem = Math.max(0, gainWin - Math.min(inv54, gainWin));
+        var exempt = Math.min(inv54, gainWin) + Math.min(inv54ec, rem);
+        var after = Math.max(0, gainWin - exempt);
+        ex.innerHTML = '<div class="ab-result-rows"' + SG_TIPS + '>' +
+          '<div><span>Gain carried into exemptions (optimal option)</span><span>' + money(gainWin) + '</span></div>' +
+          '<div><span>Sec 54 — new residential house</span><span>− ' + money(Math.min(inv54, gainWin)) + '</span></div>' +
+          '<div><span>Sec 54EC — bonds (₹50L cap)</span><span>− ' + money(Math.min(inv54ec, rem)) + '</span></div>' +
+          '<div style="border-top:2px solid var(--ab-border-strong)"><span>Taxable gain after exemptions</span><span>' + money(after) + '</span></div>' +
+          '<div><span>Tax after exemptions @ ' + (option === 'A' ? '12.5' : '20') + '% + cess</span><span class="ab-pos"><strong>' + money(after * (option === 'A' ? 0.13 : 0.208)) + '</strong></span></div></div>' +
+          '<p class="ab-small ab-muted" style="margin-top:8px">Sec 54 applies to residential-property LTCG reinvested in one residential house in India (bought 1 year before to 2 years after, or under-construction within 3 years; exemption capped at ₹10 crore for transfers on/after 23 Jul 2024). Sec 54EC: land/building LTCG into notified bonds within 6 months, ₹50L per FY, 5-year lock-in.</p>';
+      }
+    }
+
+    // Tool 7 - ESOP / RSU 2-stage
+    function sgEsop() {
+      $('#sgBox').innerHTML = sgCard('ESOP / RSU 2-stage tax visualizer', 'stage 1 perquisite @ slab · stage 2 capital gain', '<div class="ab-tool-grid" style="margin-top:12px">' +
+        '<div class="ab-field"><label for="sgEType">Share type</label><select class="ab-select" id="sgEType"><option value="listed">Indian listed (STT paid)</option><option value="unlisted">Unlisted / foreign listed (incl. US RSUs)</option></select></div>' +
+        '<div class="ab-field"><label for="sgEShares">Shares vesting / exercised</label><div class="ab-input-group"><input class="ab-input" id="sgEShares" type="number" min="0" step="1" value="500"><span class="ab-suffix">nos</span></div></div>' +
+        sgField('sgEEx', 'Exercise price per share (₹)', 500, 10) +
+        sgField('sgEFmv', 'FMV on exercise / vest date (₹)', 2200, 10) +
+        sgField('sgESale', 'Sale price per share (₹)', 2600, 10) +
+        '<div class="ab-field"><label for="sgEMonths" title="Holding counts from the exercise/allotment date. Indian listed: 12 months. Unlisted or foreign: 24 months.">Months between exercise and sale</label><div class="ab-input-group"><input class="ab-input" id="sgEMonths" type="number" min="0" step="1" value="8"><span class="ab-suffix">mo</span></div></div>' +
+        sgField('sgEIncome', 'Your other annual taxable income (₹, for the slab rate)', 2000000, 50000) + '</div>' +
+        '<div id="sgEsopOut" style="margin-top:12px"></div>' +
+        '<div class="ab-chart" style="height:170px;margin-top:8px"><canvas id="sgEsop" role="img" aria-label="Tax at vesting versus tax at sale"></canvas></div>');
+      sgUpdateEsop();
+    }
+    function sgUpdateEsop() {
+      var out = $('#sgEsopOut'); if (!out) return;
+      var type = $('#sgEType').value, n = Math.max(0, C.num($('#sgEShares').value)), ex = C.num($('#sgEEx').value), fmv = C.num($('#sgEFmv').value), sale = C.num($('#sgESale').value), months = Math.max(0, C.num($('#sgEMonths').value)), income = C.num($('#sgEIncome').value);
+      var peri = Math.max(0, fmv - ex) * n;
+      var mRate = marginalPct(Math.max(0, income - rules.new_regime.standard_deduction)) * 1.04 / 100;
+      var t1 = peri * mRate;
+      var gain = Math.max(0, sale - fmv) * n;
+      var lt = type === 'listed' ? months > 12 : months > 24;
+      var t2, t2Lbl;
+      if (type === 'listed') { t2 = lt ? Math.max(0, gain - 125000) * 0.125 * 1.04 : gain * 0.20 * 1.04; t2Lbl = lt ? '112A — 12.5% above ₹1.25L' : '111A — 20% STCG'; }
+      else { t2 = lt ? gain * 0.125 * 1.04 : gain * mRate; t2Lbl = lt ? '12.5% LTCG (24m+)' : 'slab rate STCG (≤24m)'; }
+      var cash = n * sale - t1 - t2;
+      var sellToCover = sale > 0 ? Math.ceil((t1 + t2) / sale) : 0;
+      out.innerHTML = '<div class="ab-grid-3">' +
+        sgKpi('Stage 1 — perquisite at vest', money(t1), money(peri) + ' × ' + (mRate * 100).toFixed(1) + '% effective slab', 'amber') +
+        sgKpi('Stage 2 — tax on sale', money(t2), gain === 0 ? 'no gain over FMV' : t2Lbl + ' on ' + money(gain), 'rose') +
+        sgKpi('Net cash in bank', money(cash), 'sell ' + sellToCover + ' shares to cover both taxes', 'teal') + '</div>' +
+        '<div class="ab-row ab-mt" style="gap:10px;flex-wrap:wrap">' +
+        '<div class="ab-card" style="box-shadow:none;flex:1;min-width:200px;background:var(--ab-canvas)"><strong>Stage 1 — Grant → Vest/Exercise</strong><p class="ab-small ab-muted" style="margin-top:4px">Perquisite = (FMV on exercise − exercise price) × shares. Taxed as salary at your slab rate + cess, via TDS or advance tax in the exercise month.</p></div>' +
+        '<span aria-hidden="true" style="font-size:20px;color:var(--ab-muted)">→</span>' +
+        '<div class="ab-card" style="box-shadow:none;flex:1;min-width:200px;background:var(--ab-canvas)"><strong>Stage 2 — Sale</strong><p class="ab-small ab-muted" style="margin-top:4px">Capital gain = (sale price − FMV at exercise) × shares. Holding runs from exercise: ' + (type === 'listed' ? 'Indian listed → 12 months' : 'unlisted/foreign → 24 months') + ' for the long-term rate. The vest-date FMV becomes your cost of acquisition.</p></div></div>';
+      var cv = document.getElementById('sgEsop');
+      if (root.Chart && cv) {
+        killChart('sgesop');
+        var col = themeColors();
+        charts.sgesop = new root.Chart(cv, { type: 'bar', data: { labels: ['Stage 1 — perquisite tax', 'Stage 2 — capital-gains tax'], datasets: [{ data: [Math.round(t1), Math.round(t2)], backgroundColor: [col.amber, col.rose], borderRadius: 4, maxBarThickness: 50 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return money(c.raw); } } } }, scales: { x: { ticks: { color: col.muted, font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: col.muted, callback: function (v) { return '₹' + (v / 1000) + 'k'; }, font: { size: 10 } }, grid: { color: col.grid } } } } });
+      }
+    }
+
+    // Tool 8 - asset tax matrix
+    var SG_MATRIX = [
+      ['Listed equity shares / equity MF / equity ETF (STT paid)', '12 months', '20% (sec 111A)', '12.5% above ₹1.25L (sec 112A)', 'The ₹1.25L LTCG exemption renews every FY - harvest up to it each March.'],
+      ['Gold ETFs / other listed ETFs & bonds', '12 months', 'Slab rate', '12.5% without indexation', 'No ₹1.25L exemption - that is equity-only (sec 112A).'],
+      ['Immovable property (land / building)', '24 months', 'Slab rate', '12.5% without indexation; pre-23-Jul-2024 resident sellers may choose 20% with CII instead', 'TDS u/s 194-IA on sale: 1% (2% where consideration exceeds ₹50L and seller is not a senior citizen).'],
+      ['Physical gold / jewellery / sovereign gold bonds (market sale)', '24 months', 'Slab rate', '12.5% without indexation', 'SGBs held to maturity by the original allottee are fully tax-free.'],
+      ['Unlisted shares / foreign shares (incl. US RSUs after vest)', '24 months', 'Slab rate', '12.5% without indexation', 'Foreign shares need Schedule FA reporting regardless of gain size.'],
+      ['Debt mutual funds (bought on/after 1 Apr 2023)', '—', 'Slab rate always', 'Slab rate always', 'No LTCG status since April 2023 - plan redemptions around your slab year.']
+    ];
+    function sgMatrix() {
+      $('#sgBox').innerHTML = sgCard('Holding periods &amp; tax by asset class', 'FY 2026-27 · post-July-2024 rates', '<div class="ab-table-wrap" style="margin-top:12px"><table class="ab-table"' + SG_TIPS + '><thead><tr><th>Asset</th><th>Long-term after</th><th>STCG</th><th>LTCG</th></tr></thead><tbody id="sgMxRows">' +
+        SG_MATRIX.map(function (r, i) { return '<tr data-smx="' + i + '" style="cursor:pointer"><td style="font-weight:600">' + esc(r[0]) + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+        '<div id="sgMxNote" class="ab-verdict" style="margin-top:10px">Tap a row for the planning note.</div>' +
+        '<div class="ab-card" style="box-shadow:none;background:var(--ab-canvas);margin-top:10px"><strong>Holding-period timeline</strong><svg viewBox="0 0 720 96" role="img" aria-label="Holding period timeline showing 12 month and 24 month thresholds" style="width:100%;max-width:720px;margin-top:8px;height:auto">' +
+        '<line x1="20" y1="60" x2="700" y2="60" stroke="var(--ab-border-strong)" stroke-width="2"/>' +
+        '<rect x="20" y="52" width="220" height="16" rx="4" fill="#b45309" opacity="0.55"/><rect x="240" y="52" width="220" height="16" rx="4" fill="#047857" opacity="0.55"/><rect x="460" y="52" width="240" height="16" rx="4" fill="#047857" opacity="0.55"/>' +
+        '<text x="20" y="34" font-size="12" fill="currentColor">0</text><text x="228" y="34" font-size="12" fill="currentColor">12m</text><text x="448" y="34" font-size="12" fill="currentColor">24m</text><text x="672" y="34" font-size="12" fill="currentColor">36m+</text>' +
+        '<text x="26" y="86" font-size="10" fill="currentColor">equity / equity-MF / gold-ETF STCG zone</text><text x="246" y="86" font-size="10" fill="currentColor">LTCG from 12m</text><text x="466" y="86" font-size="10" fill="currentColor">property / unlisted / gold LTCG from 24m</text></svg></div>');
+      sgUpdateMatrix(0);
+    }
+    function sgUpdateMatrix(i) {
+      var r = SG_MATRIX[i]; if (!r || !$('#sgMxNote')) return;
+      $('#sgMxNote').innerHTML = '<strong>' + esc(r[0]) + ':</strong> ' + esc(r[4]);
+    }
+
+    function sgInput(e) {
+      var id = e.target.id; if (id.indexOf('sg') !== 0) return;
+      if (id === 'sgFA' || id === 'sgVA' || id === 'sgJA' || id === 'sgEA' || id === 'sgFB' || id === 'sgVB' || id === 'sgJB' || id === 'sgEB') sgUpdateOffer();
+      else if (id === 'sgHBasic' || id === 'sgHRec' || id === 'sgHRent' || id === 'sgHCity') sgUpdateHra();
+      else if (id === 'sgGLast' || id === 'sgGYrs' || id === 'sgGCov' || id === 'sgGLeave') sgUpdateExit();
+      else if (id === 'sgEqBuy' || id === 'sgEqSell' || id === 'sgEqHold' || id === 'sgEqUsed') sgUpdateEq();
+      else if (id === 'sgPBuyY' || id === 'sgPBuy' || id === 'sgPImpY' || id === 'sgPImp' || id === 'sgPSell' || id === 'sgPExp' || id === 'sgP54' || id === 'sgP54ec') sgUpdateProp();
+      else if (id === 'sgEType' || id === 'sgEShares' || id === 'sgEEx' || id === 'sgEFmv' || id === 'sgESale' || id === 'sgEMonths' || id === 'sgEIncome') sgUpdateEsop();
+      else if (id === 'sgCtc' || id === 'sgBasicPct' || id === 'sgHraPct' || id === 'sgBonusPct' || id === 'sgGratPct' || id === 'sgNpsPct' || id === 'sgPfMode' || id === 'sgRent' || id === 'sgMetro') sgUpdateCtc();
+    }
+    function sgClick(e) {
+      var pill = e.target.closest ? e.target.closest('[data-st]') : null;
+      if (pill) { showSgTool(pill.getAttribute('data-st')); return true; }
+      var pre = e.target.closest ? e.target.closest('[data-spreset]') : null;
+      if (pre) { $('#sgCtc').value = pre.getAttribute('data-spreset'); sgUpdateCtc(); return true; }
+      if (e.target.closest && e.target.closest('#sgCtcPdf')) { sgCtcPdf(); return true; }
+      if (e.target.closest && e.target.closest('#sgEqSample')) { $('#sgEqBuy').value = 400000; $('#sgEqSell').value = 700000; $('#sgEqHold').value = 'st'; $('#sgEqUsed').value = 90000; sgUpdateEq(); return true; }
+      var row = e.target.closest ? e.target.closest('[data-smx]') : null;
+      if (row) { sgUpdateMatrix(+row.getAttribute('data-smx')); return true; }
+      return false;
+    }
+
+    var SG_FAQ = [
+      { q: 'Which cities get the 50% HRA exemption for FY 2026-27?', a: 'Rule 279 of the Income-tax Rules 2026 expanded the 50% list from four cities to eight with effect from FY 2026-27: Delhi, Mumbai, Kolkata, Chennai, Bengaluru, Hyderabad, Pune and Ahmedabad. Every other city keeps the 40% of salary limit. The exemption is still the least of actual HRA received, the city percentage of basic plus DA, and rent paid minus 10% of salary.' },
+      { q: 'How much salary can I convert to tax-free wealth with employer NPS under 80CCD(2)?', a: 'In the new regime, employer NPS contributions are deductible up to 14% of basic salary with no rupee cap. At the 30% slab with 4% cess, every ₹1,00,000 of employer NPS saves about ₹43,680 of tax at zero cash-flow cost to you, since the money was employer compensation anyway. The trade-off is lock-in until age 60 and NPS withdrawal rules.' },
+      { q: 'How does the ₹1.25 lakh LTCG exemption on equity work?', a: 'Section 112A taxes long-term gains on listed shares and equity mutual funds at 12.5% only on the portion above ₹1.25 lakh per financial year. You can deliberately sell and re-buy before 31 March to book gains up to that limit tax-free every year - India has no wash-sale rule, though avoid buying and selling the same stock the same day for the harvested lot. STCG on the same assets is 20% with no exemption.' },
+      { q: 'I bought a flat before 23 July 2024 - do I pay 12.5% or 20% on the sale?', a: 'If you are a resident individual or HUF and sell land or a building acquired before 23 July 2024, you pay the lower of 12.5% without indexation and 20% with indexation using the Cost Inflation Index (FY 2026-27 CII is 384). Non-residents and properties acquired on or after that date get only the 12.5% no-indexation route. Section 54 (new residential house, exemption capped at ₹10 crore) and section 54EC bonds (₹50 lakh within six months, five-year lock-in) can reduce the taxable gain further.' },
+      { q: 'How are ESOPs and RSUs taxed at vest and at sale?', a: 'Two stages. At vest or exercise, the difference between fair market value and your exercise price is a perquisite taxed at your income-tax slab rate - for RSUs this shows in your Form 16 and the employer deducts TDS. At sale, the gain over the vest-date FMV is a capital gain: Indian listed shares get 12 months to reach the 12.5% LTCG rate (20% STCG before that, sharing the ₹1.25L exemption), while unlisted and foreign shares need 24 months for 12.5% and are taxed at slab rates before that. Selling just enough shares to cover both taxes is standard practice.' }
+    ];
+    function injectSgSchema() {
+      if (document.getElementById('sh-sg-jsonld')) return;
+      var graph = [
+        { '@type': 'WebApplication', name: 'Salary & Gains Suite - SaralHelp', url: 'https://saralhelp.com/finance/#tax/salary-gains', applicationCategory: 'FinanceApplication', operatingSystem: 'Web', isAccessibleForFree: true, offers: { '@type': 'Offer', price: 0, priceCurrency: 'INR' }, description: 'Eight FY 2026-27 salary and capital-gains tools: CTC-to-monthly-in-hand decoder for both regimes, job offer comparator, Rule 279 eight-city HRA optimizer, gratuity and leave-encashment exit calculator with the 80CCD(2) NPS shield, section 112A LTCG harvester, property grandfathering comparator (12.5% vs 20% with CII), ESOP/RSU two-stage tax visualizer and a multi-asset holding-period matrix. Runs entirely in the browser.' },
+        { '@type': 'FAQPage', mainEntity: SG_FAQ.map(function (x) { return { '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } }; }) }
+      ];
+      var s = document.createElement('script');
+      s.id = 'sh-sg-jsonld'; s.type = 'application/ld+json';
+      s.textContent = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
+      document.head.appendChild(s);
+    }
+    function renderSalary() {
+      $('#txBody').innerHTML = sgNav();
+      showSgTool('ctc');
+      injectSgSchema(); injectFaqCss();
+      var faq = document.createElement('section');
+      faq.className = 'ab-section'; faq.setAttribute('aria-labelledby', 'sgFaqTitle');
+      faq.innerHTML = '<div class="ab-between"><h3 class="ab-card-title" id="sgFaqTitle">Salary &amp; gains rules, in plain terms</h3><span class="ab-small ab-muted">Rule 279 · 80CCD(2) · 112A · 112 · ESOP</span></div><div class="ab-faq" id="sgFaq"></div>';
+      $('#txBody').appendChild(faq);
+      $('#sgFaq').innerHTML = SG_FAQ.map(function (x) { return '<details class="ab-faq-item"><summary>' + esc(x.q) + '</summary><p>' + esc(x.a) + '</p></details>'; }).join('');
     }
 
     function gstInput(e) {
@@ -1465,7 +1872,7 @@
 
     function renderSub(sub) {
       activeSub = sub;
-      var titles = { 'income-tax': ['Income Tax', 'Compare the old and new regimes with slab-wise tax, 87A rebate, surcharge, charts and advance-tax planning.'], 'form-16-helper': ['Form 16 Helper', 'Enter Form 16 figures for regime analysis, TDS reconciliation and rent-receipt PDFs.'], 'gst-tools': ['GST Tools', 'Add or remove GST and check the current rate slabs.'], 'salary-gains': ['Salary & Gains', 'HRA, gratuity and capital gains (LTCG/STCG) calculators.'] };
+      var titles = { 'income-tax': ['Income Tax', 'Compare the old and new regimes with slab-wise tax, 87A rebate, surcharge, charts and advance-tax planning.'], 'form-16-helper': ['Form 16 Helper', 'Enter Form 16 figures for regime analysis, TDS reconciliation and rent-receipt PDFs.'], 'gst-tools': ['GST Tools', 'Add or remove GST and check the current rate slabs.'], 'salary-gains': ['Salary & Gains', 'CTC-to-in-hand decoder, offer comparator, Rule 279 HRA, gratuity & leave, 112A harvester, property grandfathering, ESOP and asset matrix.'] };
       $('#txTitle').textContent = titles[sub][0]; $('#txSub').textContent = titles[sub][1];
       Object.keys(charts).forEach(killChart);
       if (sub === 'gst-tools') withRules(renderGst);
@@ -1476,10 +1883,10 @@
 
     el.addEventListener('input', function (e) {
       if (activeSub === 'gst-tools') { gstInput(e); return; }
+      if (activeSub === 'salary-gains') { sgInput(e); return; }
       var id = e.target.id;
       if (id === 'txGross' || id === 'txOther' || id === 'txDed') updateIncomeTax();
       else if (e.target.getAttribute && e.target.getAttribute('data-f16')) updateF16();
-      else if (id.indexOf('txHra') === 0 || id.indexOf('txGrat') === 0 || id.indexOf('txCg') === 0) updSalary();
       else if (id === 'advLiab' || id === 'advTds' || id === 'advPaid') updateAdv();
       else if (id === 'wifCtc' || id === 'wifHike' || id === 'wifBonus') updateWif();
       else if (id === 'gapGross' || id === 'gapC80' || id === 'gapD80' || id === 'gapNps' || id === 'gapHome') updateGap();
@@ -1492,7 +1899,6 @@
       if (activeSub === 'gst-tools') { gstChange(e); return; }
       var id = e.target.id;
       if (id === 'txMetro') updateF16();
-      else if (id === 'txHraMetro' || id === 'txCgType') updSalary();
       else if (id === 'txAge') updateIncomeTax();
       else if (id === 'rrStart') updateRr();
       else if (id === 'itrSal' || id === 'itrHP2' || id === 'itrHPmore' || id === 'itrCG' || id === 'itrBiz' || id === 'itrPres' || id === 'itrLo') updateItr();
@@ -1500,6 +1906,7 @@
     });
     el.addEventListener('click', function (e) {
       if (activeSub === 'gst-tools' && gstClick(e)) return;
+      if (activeSub === 'salary-gains' && sgClick(e)) return;
       if (e.target.closest && e.target.closest('#txCompPdf')) { exportCompPdf(); return; }
       if (e.target.closest && e.target.closest('#rrPdf')) { exportRentReceipts(); return; }
       if (e.target.closest && e.target.closest('#f16Pdf')) { exportPreFilingPdf(); return; }
@@ -1509,6 +1916,7 @@
       if (!rules) return;
       if (activeSub === 'income-tax' && $('#txGross')) updateIncomeTax();
       if (activeSub === 'form-16-helper' && $('#f16Gross')) updateF16();
+      if (activeSub === 'salary-gains' && $('#sgBox')) showSgTool();
     });
 
     function show(sub) { renderSub(sub || 'income-tax'); }
