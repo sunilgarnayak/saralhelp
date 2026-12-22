@@ -1923,3 +1923,8 @@ Claim: wp/find-routes.css (-> live find-routes.v18.css). JS unchanged (find-rout
 - Phase 5 Bank Directory: live ifsc.razorpay.com lookup (validated, skeleton, error states, copy buttons, rail badges, sample chips), 5-pillar carousel, 87-institution explorer (search name/city/state/sponsor, category/pagination 10/page), profile drawer with netbanking + FD/EMI deep links.
 - Verified live: all four views render, calculators compute (EMI 500000@8.35 240m = 30042, FD 500000@7.50 3y = 624858, RD, TDS, BT, FOIR); CSV+PDF download event; drawer/modal/escape; cards 30 ranked/filtered; IFSC SBIN0000300 live; 0 overflow 1440 & 375; dark theme; axe WCAG 2A/AA 0 violations on all 4 views + cards 375. Only console error: one Clearbit DNS failure probe per page load (fallback to Google favicon -> monogram works; logo requests verified 200).
 - Rollback: remove finance-dashboards block + #bankingDash from page 17 (keep masthead+menu from .ai/backups/2026-12-22-finance-studios/page17-before.html); snippet #29 unchanged since v29.
+
+## 2026-12-22 - schemes-menu session: Phase 2-4 COMPLETE (FINAL)
+- All four studios live and verified: schemes-studio.v8.js + aurora-schemes.v3.css + schemes-menu.v2.js + gov-badge.v2.js; page 18 loads exactly these (masthead/pill bar/sub-pills untouched byte-wise; only asset links appended/edited).
+- Page-18 current asset set (for future bumps): news-masthead block (untouched) + schemes-menu.v1.css + aurora-schemes.v3.css + schemes-menu.v2.js + gov-badge.v2.js + schemes-studio.v8.js.
+- 20/20 sub-views render with 0 console errors; central 5+8+11+12=36, state 8+10+13+5=36 all reachable; beneficiary groups 35/14/18/20; portals 12 rows. Full sweep + overflow 320 + dark + keyboard done. Screenshots in .ai/review/schemes-*.png.
