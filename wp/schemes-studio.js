@@ -1,10 +1,11 @@
 /* SaralHelp Schemes Studio — Government Schemes portal content (page 18, /schemes/).
-   Served from R2 at https://saralhelp.com/media/site/schemes-studio.v7.js (immutable; bump the version on every change).
+   Served from R2 at https://saralhelp.com/media/site/schemes-studio.v10.js (immutable; bump the version on every change).
    Phase 2: Studio 1 — Scheme Finder (Quick Match wizard + Benefit Value Stacker, By Ministry carousel,
    Subsidy & Loans estimator with /finance DPR deep-links, New Launches timeline).
    Phase 3: Central Schemes (4 themed collections covering all 36) + State Schemes (Odisha pinned + 3 regions).
    Phase 4: By Beneficiary (4 groups) + Apply & Track (checklist, DBT chain, official portals, CSC help).
-   Served from R2 at https://saralhelp.com/media/site/schemes-studio.v8.js (immutable; bump on every change).
+   Master-spec wave: command palette (Ctrl+K), compare (x/3), persistent bookmarks & checklist,
+   toasts, benefit-mix donut, flagship fan carousel, jsPDF checklist export, FAQ JSON-LD.
    Mounts strictly inside .sm-panel (below the menu's sub-pills). The masthead, the 5-tab capsule bar and
    the sub-pills are untouched. Data: /media/data/schemes/*.v1.json (owner-verified 2026; no fabricated
    figures — the few derived credit caps in LOAN_ACCESS come from published scheme rules, commented).
@@ -142,6 +143,10 @@
         '<button class="sx-btn" type="button" data-guide="' + esc(s.id) + '">View Full Guide</button>' +
         cardDpr(s) + cardOfficial(s) +
       '</div>' +
+      '<div class="sx-card-tools">' +
+        '<button class="sx-btn sx-btn--ghost" type="button" data-bookmark="' + esc(s.id) + '" aria-pressed="' + (saved.indexOf(s.id) >= 0) + '"><span class="sx-bm-label">' + (saved.indexOf(s.id) >= 0 ? '\u2605 Saved' : '\u2606 Save') + '</span></button>' +
+        '<button class="sx-btn sx-btn--ghost" type="button" data-compare="' + esc(s.id) + '" aria-pressed="' + (cmp.indexOf(s.id) >= 0) + '"><span class="sx-bm-label">Compare</span></button>' +
+      '</div>' +
     '</article>';
   }
   function gridHtml(list, scoreMap, emptyMsg) {
@@ -258,6 +263,7 @@
       '<p style="margin:2px 0 0;font:600 12px/1.3 var(--sx-ui);color:var(--sx-muted)">' + esc(s.ministry) + '</p></div>' +
       '<button class="sx-drawer-close" type="button" aria-label="Close">\u00D7</button>';
     $('.sx-drawer-close', dr.d).addEventListener('click', closeDrawer);
+    wireCards(dr.d);
     $('.sx-drawer-body', dr.d).innerHTML =
       '<div>' + badges(s, STACK_TAGS[s.id]) + '</div>' +
       '<p class="sx-card-benefit num">' + esc(s.benefitHeadline) + '</p>' +
@@ -269,6 +275,7 @@
       '<div class="sx-card-actions" style="margin-top:4px">' +
         '<a class="sx-btn sx-btn--primary" href="' + esc(s.officialUrl) + '" target="_blank" rel="noopener noreferrer">Open official portal \u2197</a>' +
         cardDpr(s) +
+        '<button class="sx-btn sx-btn--ghost" type="button" data-bookmark="' + esc(s.id) + '" aria-pressed="' + (saved.indexOf(s.id) >= 0) + '"><span class="sx-bm-label">' + (saved.indexOf(s.id) >= 0 ? '\u2605 Saved' : '\u2606 Save') + '</span></button>' +
       '</div>' +
       '<p style="margin:0;font:500 11.5px/1.4 var(--sx-ui);color:var(--sx-muted)">Verified official source: ' + esc(s.officialDomain) + '. SaralHelp links out only to official government portals.</p>';
     dr.back.classList.add('is-open'); dr.d.classList.add('is-open');
@@ -278,7 +285,7 @@
   function closeDrawer() {
     if (!drawer) return;
     drawer.back.classList.remove('is-open'); drawer.d.classList.remove('is-open');
-    document.body.style.overflow = '';
+    document.body.style.overflow = (cmpModal && cmpModal.m.classList.contains('is-open')) ? 'hidden' : '';
     if (drawerOpenTrigger && drawerOpenTrigger.focus) drawerOpenTrigger.focus();
   }
   function GovBadgeHtml(s) {
@@ -364,6 +371,33 @@
       '<div><dt class="sx-prism-label">Max loan/subsidy access</dt><dd class="sx-prism-value num" id="sx-count-loan">' + rupee(m.access) + '</dd></div>' +
     '</dl>';
   }
+  /* Benefit-mix donut (master spec): how the matched schemes pay — honest 3 buckets, no invented categories. */
+  function donutHtml(m) {
+    var cash = 0, loan = 0, other = 0;
+    m.list.forEach(function (x) {
+      if (CASH_ANNUAL[x.s.id]) cash++;
+      else if (x.s.isLoanOrSubsidy) loan++;
+      else other++;
+    });
+    var total = m.list.length || 1;
+    var segs = [
+      { n: cash, c: 'var(--sx-emerald)', label: 'Annual cash (DBT)' },
+      { n: loan, c: 'var(--sx-indigo)', label: 'Loan / subsidy' },
+      { n: other, c: 'var(--sx-amber)', label: 'Covers, one-time & services' }
+    ];
+    var r = 34, c = 2 * Math.PI * r, off = 0;
+    var rings = segs.filter(function (s) { return s.n > 0; }).map(function (s) {
+      var len = c * s.n / total;
+      var el = '<circle cx="45" cy="45" r="' + r + '" fill="none" stroke="' + s.c + '" stroke-width="13" stroke-dasharray="' + len.toFixed(1) + ' ' + (c - len).toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '" transform="rotate(-90 45 45)"></circle>';
+      off += len;
+      return el;
+    }).join('');
+    return '<div class="sx-donut"><svg width="90" height="90" viewBox="0 0 90 90" role="img" aria-label="Benefit type mix of your matches">' +
+      '<circle cx="45" cy="45" r="' + r + '" fill="none" stroke="var(--sx-line)" stroke-width="13"></circle>' + rings +
+      '</svg><dl class="sx-donut-legend">' + segs.map(function (s) {
+        return '<div><dt><i style="background:' + s.c + '"></i>' + s.label + '</dt><dd class="num">' + s.n + '</dd></div>';
+      }).join('') + '</dl></div>';
+  }
   function renderResults(el) {
     var box = $('#sx-results', el);
     if (!box) return;
@@ -374,7 +408,7 @@
       m.list.forEach(function (x) { scoreMap[x.s.id] = x.score; });
     }
     var list = m.list.map(function (x) { return x.s; });
-    box.innerHTML = prismHtml(m) +
+    box.innerHTML = prismHtml(m) + donutHtml(m) +
       '<div class="sx-head" style="margin-top:6px"><h3 style="font-size:19px">Your matches</h3><p>Tap a card for the full guide \u2014 eligibility, documents, step-by-step apply flow, verified portal.</p></div>' +
       gridHtml(list.slice(0, 10), scoreMap, 'Nothing matches these filters \u2014 try raising the income bracket or clearing a category.') +
       paginate(list.length, 1, 10, 'finder');
@@ -423,6 +457,14 @@
         var s = byId(b.getAttribute('data-guide'));
         if (s) { openDrawer(s); hydrateDrawerBadges(); }
       });
+    });
+    $all('[data-bookmark]', scope).forEach(function (b) {
+      if (b.__wired) return; b.__wired = true;
+      b.addEventListener('click', function () { toggleSave(b.getAttribute('data-bookmark')); });
+    });
+    $all('[data-compare]', scope).forEach(function (b) {
+      if (b.__wired) return; b.__wired = true;
+      b.addEventListener('click', function () { toggleCompare(b.getAttribute('data-compare')); });
     });
   }
   function byId(id) {
@@ -597,13 +639,15 @@
     var central = fresh.filter(function (s) { return s.level === 'Central'; });
     var state = fresh.filter(function (s) { return s.level !== 'Central'; });
 
+    /* flagship fan: the five biggest 2025–26 launches by headline value (annual figure or published loan cap) */
+    var fanList = fresh.slice().sort(function (a, b) {
+      return (b.benefitValueAnnual || LOAN_ACCESS[b.id] || 0) - (a.benefitValueAnnual || LOAN_ACCESS[a.id] || 0);
+    }).slice(0, 5);
+
     el.innerHTML =
       '<header class="sx-head"><p class="sx-kicker">Scheme Finder</p>' +
         '<h3>New Launches \u2014 2025\u201326</h3><p>Budget-year launches and upgraded schemes, Central and State. Figures verified against official portals.</p></header>' +
-      '<div class="sx-carousel" aria-label="Featured launches carousel">' +
-        '<button class="sx-carousel-nav sx-carousel-nav--prev" type="button" aria-label="Scroll launches left" disabled>\u2190</button>' +
-        '<button class="sx-carousel-nav sx-carousel-nav--next" type="button" aria-label="Scroll launches right">\u2192</button>' +
-        '<div class="sx-carousel-track">' + fresh.map(function (s) { return cardHtml(s, null); }).join('') + '</div></div>' +
+      fanHtml(fanList) +
       '<div class="sx-head" style="margin:10px 0 8px"><h3 style="font-size:19px">Launch timeline</h3></div>' +
       '<ul class="sx-timeline">' + fresh.map(function (s) {
         var label = s.level === 'Central' ? 'CENTRAL' : s.state.toUpperCase();
@@ -611,7 +655,7 @@
           '<div style="margin-top:6px"><button class="sx-btn" type="button" data-guide="' + esc(s.id) + '">View Full Guide</button></div></li>';
       }).join('') + '</ul>';
 
-    hydrateBadges(el); wireCards(el); wireCarousel(el); animateRings(el);
+    hydrateBadges(el); wireCards(el); wireFan(el); animateRings(el);
     return el;
   }
 
@@ -775,18 +819,21 @@
   function buildChecklist() {
     var el = document.createElement('div');
     el.className = 'sx sx-aurora sx-rise';
+    var stored = loadChecks();
     el.innerHTML =
       '<header class="sx-head"><p class="sx-kicker">Apply &amp; Track</p>' +
         '<h3>Document Checklist \u2014 one wallet for every scheme</h3>' +
-        '<p>Six items unlock nearly every Central and State scheme. Tick what you already have \u2014 nothing is stored, this stays on your screen.</p></header>' +
+        '<p>Six items unlock nearly every Central and State scheme. Tick what you already have \u2014 progress is saved on this device only, nothing is sent anywhere.</p></header>' +
       '<div class="sx-card">' +
         '<div class="sx-progress"><i id="sx-check-bar"></i></div>' +
         '<p class="sx-progress-label" id="sx-check-label"></p>' +
         '<div class="sx-check" id="sx-check-list" role="group" aria-label="Document checklist">' +
         CHECKLIST.map(function (c, i) {
-          return '<label><input type="checkbox" data-check="' + i + '"><span><b>' + esc(c.t) + '</b><br><span style="font-size:12.5px;color:var(--sx-muted)">' + esc(c.why) + '</span></span></label>';
+          return '<label><input type="checkbox" data-check="' + i + '"' + (stored[i] ? ' checked' : '') + '><span><b>' + esc(c.t) + '</b><br><span style="font-size:12.5px;color:var(--sx-muted)">' + esc(c.why) + '</span></span></label>';
         }).join('') +
         '</div>' +
+        '<div class="sx-card-actions" style="margin-top:14px"><button class="sx-btn sx-btn--primary" type="button" id="sx-check-pdf">Download PDF \u2193</button>' +
+        '<span class="sx-wizard-hint">Printable checklist + your \u2606 saved schemes, generated on your device.</span></div>' +
       '</div>' +
       '<p style="margin:12px 0 0;font-size:12.5px;color:var(--sx-muted)">Each scheme\u2019s <b>View Full Guide</b> drawer lists its exact additional documents. Missing something? CSC centres make Aadhaar corrections, certificates and bank linking in one visit.</p>';
     function refresh() {
@@ -795,8 +842,12 @@
       var bar = $('#sx-check-bar', el);
       bar.style.width = Math.round(done / boxes.length * 100) + '%';
       $('#sx-check-label', el).textContent = done + ' of ' + boxes.length + ' ready' + (done === boxes.length ? ' \u2014 you can apply to every scheme on this portal' : '');
+      var arr = [];
+      boxes.forEach(function (b) { arr.push(b.checked ? 1 : 0); });
+      try { localStorage.setItem(CHECK_KEY, JSON.stringify(arr)); } catch (e) {}
     }
     $all('[data-check]', el).forEach(function (b) { b.addEventListener('change', refresh); });
+    $('#sx-check-pdf', el).addEventListener('click', exportChecklistPdf);
     refresh();
     return el;
   }
@@ -893,6 +944,354 @@
     return el;
   }
 
+  /* ---------- master-spec wave: toast, bookmarks, compare, command palette, fan, PDF ---------- */
+  var CHECK_KEY = 'sx-checklist';
+  function loadChecks() {
+    try { var a = JSON.parse(localStorage.getItem(CHECK_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+
+  var saved = [];
+  try { saved = JSON.parse(localStorage.getItem('sx-bookmarks') || '[]'); if (!Array.isArray(saved)) saved = []; } catch (e) { saved = []; }
+  function persistSaved() { try { localStorage.setItem('sx-bookmarks', JSON.stringify(saved)); } catch (e) {} }
+
+  var toastRoot = null;
+  function toast(msg) {
+    if (!toastRoot) { toastRoot = document.createElement('div'); toastRoot.className = 'sx-toast'; toastRoot.setAttribute('role', 'status'); document.body.appendChild(toastRoot); }
+    toastRoot.textContent = msg;
+    toastRoot.classList.add('is-show');
+    clearTimeout(toast.__t);
+    toast.__t = setTimeout(function () { toastRoot.classList.remove('is-show'); }, 2400);
+  }
+
+  function refreshBookmarkButtons(id) {
+    var on = saved.indexOf(id) >= 0;
+    $all('[data-bookmark="' + id + '"]').forEach(function (b) {
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      var l = $('.sx-bm-label', b);
+      if (l) l.textContent = on ? '\u2605 Saved' : '\u2606 Save';
+    });
+  }
+  function toggleSave(id) {
+    var i = saved.indexOf(id);
+    if (i >= 0) { saved.splice(i, 1); toast('Removed from saved'); }
+    else { saved.push(id); toast('Saved \u2014 press Search (\u2318/Ctrl+K) to revisit'); }
+    persistSaved();
+    refreshBookmarkButtons(id);
+    if (paletteOpen) { palIdx = 0; renderPalette(); }
+  }
+
+  /* ---------- compare (up to 3) ---------- */
+  var cmp = [];
+  var cmpBar = null, cmpModal = null;
+  function refreshCompareButtons(id) {
+    var on = cmp.indexOf(id) >= 0;
+    $all('[data-compare="' + id + '"]').forEach(function (b) {
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      var l = $('.sx-bm-label', b);
+      if (l) l.textContent = on ? '\u2713 Comparing' : 'Compare';
+    });
+  }
+  function toggleCompare(id) {
+    var i = cmp.indexOf(id);
+    if (i >= 0) cmp.splice(i, 1);
+    else if (cmp.length >= 3) { toast('Compare holds 3 schemes \u2014 remove one first'); return; }
+    else cmp.push(id);
+    refreshCompareButtons(id);
+    renderCompareBar();
+  }
+  function renderCompareBar() {
+    if (!cmpBar) {
+      cmpBar = document.createElement('div');
+      cmpBar.className = 'sx-cmp-bar';
+      cmpBar.setAttribute('role', 'region'); cmpBar.setAttribute('aria-label', 'Compare selection');
+      document.body.appendChild(cmpBar);
+    }
+    if (!cmp.length) { cmpBar.classList.remove('is-show'); return; }
+    cmpBar.innerHTML = '<span class="sx-cmp-count num">Compare ' + cmp.length + '/3</span>' +
+      cmp.map(function (id) {
+        var s = byId(id);
+        return s ? '<button type="button" class="sx-cmp-chip" data-cmp-rm="' + esc(id) + '">' + esc(s.shortName || s.name) + ' \u00D7</button>' : '';
+      }).join('') +
+      '<button type="button" class="sx-btn sx-btn--primary" data-cmp-open>Compare \u2192</button>';
+    cmpBar.classList.add('is-show');
+    $all('[data-cmp-rm]', cmpBar).forEach(function (b) {
+      b.addEventListener('click', function () { toggleCompare(b.getAttribute('data-cmp-rm')); });
+    });
+    $('[data-cmp-open]', cmpBar).addEventListener('click', openCompare);
+  }
+  function openCompare() {
+    if (!cmp.length) return;
+    if (!cmpModal) {
+      var back = document.createElement('div'); back.className = 'sx-drawer-backdrop sx-cmp-backdrop';
+      var m = document.createElement('div'); m.className = 'sx-drawer sx-cmp';
+      m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'sx-cmp-title');
+      document.body.appendChild(back); document.body.appendChild(m);
+      cmpModal = { back: back, m: m };
+      back.addEventListener('click', closeCompare);
+      document.addEventListener('keydown', function (e) {
+        if (cmpModal.m.classList.contains('is-open') && e.key === 'Escape') closeCompare();
+      });
+    }
+    var list = cmp.map(byId).filter(Boolean);
+    var best = 0;
+    list.forEach(function (s) { best = Math.max(best, s.benefitValueAnnual || 0); });
+    var m = cmpModal.m;
+    m.innerHTML =
+      '<div class="sx-drawer-head"><div><h3 id="sx-cmp-title" style="margin:0;font:700 20px/1.3 var(--sx-serif)">Side-by-side comparison</h3>' +
+        '<p style="margin:2px 0 0;font:600 12px/1.3 var(--sx-ui);color:var(--sx-muted)">Highest annual figure is outlined \u2014 schemes pay differently (annual vs one-off vs cover), so read the benefit line.</p></div>' +
+        '<button class="sx-drawer-close" type="button" aria-label="Close">\u00D7</button></div>' +
+      '<div class="sx-drawer-body"><div class="sx-cmp-grid">' + list.map(function (s) {
+        var isTop = best > 0 && s.benefitValueAnnual === best;
+        return '<div class="sx-cmp-col' + (isTop ? ' sx-cmp-col--top' : '') + '">' +
+          '<div class="sx-card-top"><span data-govbadge="' + esc(s.officialDomain) + '" data-name="' + esc(s.shortName || s.name) + '"></span>' +
+          '<div><h4 class="sx-card-name" style="font-size:15px">' + esc(s.name) + '</h4><p class="sx-card-min">' + esc(s.ministry) + '</p></div></div>' +
+          badgesNode(s) +
+          '<p class="sx-card-benefit num" style="font-size:13px">' + esc(s.benefitHeadline) + '</p>' +
+          '<dl class="sx-cmp-rows">' +
+            '<div><dt>Level</dt><dd>' + esc(s.level === 'Central' ? 'Central' : s.state) + '</dd></div>' +
+            '<div><dt>Annual figure</dt><dd class="num">' + (s.benefitValueAnnual ? fmt(s.benefitValueAnnual) + '/yr' : '\u2014') + '</dd></div>' +
+            '<div><dt>Income cap</dt><dd class="num">' + (s.eligibility.maxIncome != null ? fmt(s.eligibility.maxIncome) + '/yr' : 'None in dataset') + '</dd></div>' +
+            '<div><dt>Documents</dt><dd class="num">' + s.documents.length + ' listed</dd></div>' +
+            (s.helpline ? '<div><dt>Helpline</dt><dd class="num">' + esc(s.helpline) + '</dd></div>' : '') +
+          '</dl>' +
+          '<div class="sx-card-actions"><button class="sx-btn" type="button" data-guide="' + esc(s.id) + '">Full guide</button>' + cardOfficial(s) + '</div>' +
+        '</div>';
+      }).join('') + '</div></div>';
+    hydrateBadges(m); wireCards(m);
+    $('.sx-drawer-close', m).addEventListener('click', closeCompare);
+    cmpModal.back.classList.add('is-open'); m.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
+    $('.sx-drawer-close', m).focus();
+  }
+  function closeCompare() {
+    if (!cmpModal) return;
+    cmpModal.back.classList.remove('is-open'); cmpModal.m.classList.remove('is-open');
+    document.body.style.overflow = '';
+  }
+
+  /* ---------- command palette (Ctrl/Cmd + K) ---------- */
+  var palette = null, paletteOpen = false, palIdx = 0, palItems = [];
+  function ensurePalette() {
+    if (palette) return palette;
+    var back = document.createElement('div'); back.className = 'sx-drawer-backdrop sx-pal-backdrop';
+    var p = document.createElement('div'); p.className = 'sx-drawer sx-palette';
+    p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); p.setAttribute('aria-label', 'Search schemes and portals');
+    document.body.appendChild(back); document.body.appendChild(p);
+    palette = { back: back, p: p };
+    back.addEventListener('click', closePalette);
+    return palette;
+  }
+  function registerPaletteKeys() {
+    document.addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
+        e.preventDefault();
+        if (paletteOpen) closePalette(); else openPalette();
+        return;
+      }
+      if (!paletteOpen) return;
+      if (e.key === 'Escape') closePalette();
+      else if (e.key === 'ArrowDown') { e.preventDefault(); palIdx = Math.min(palItems.length - 1, palIdx + 1); paintPalette(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); palIdx = Math.max(0, palIdx - 1); paintPalette(); }
+      else if (e.key === 'Enter' && palItems[palIdx]) { e.preventDefault(); runPaletteItem(palItems[palIdx]); }
+    });
+  }
+  function openPalette() {
+    var pl = ensurePalette();
+    paletteOpen = true;
+    pl.back.classList.add('is-open'); pl.p.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
+    pl.p.innerHTML =
+      '<div class="sx-pal-head"><input id="sx-pal-input" type="search" autocomplete="off" placeholder="Search schemes, ministries, benefits, portals\u2026" aria-label="Search schemes and portals"></div>' +
+      '<div class="sx-pal-list" id="sx-pal-list" role="listbox" aria-label="Results"></div>' +
+      '<p class="sx-pal-hint">\u2191\u2193 navigate \u00B7 Enter opens the full guide \u00B7 Esc closes</p>';
+    $('#sx-pal-input', pl.p).addEventListener('input', function () { palIdx = 0; renderPalette(); });
+    palIdx = 0;
+    renderPalette();
+    $('#sx-pal-input', pl.p).focus();
+  }
+  function closePalette() {
+    if (!palette || !paletteOpen) return;
+    paletteOpen = false;
+    palette.back.classList.remove('is-open'); palette.p.classList.remove('is-open');
+    if (!(cmpModal && cmpModal.m.classList.contains('is-open'))) document.body.style.overflow = '';
+  }
+  function renderPalette() {
+    if (!paletteOpen || !DATA.portals) return;
+    var q = ($('#sx-pal-input', palette.p).value || '').trim().toLowerCase();
+    var out = [];
+    saved.forEach(function (id) { var s = byId(id); if (s) out.push({ kind: 'saved', s: s }); });
+    if (q) {
+      allSchemes().forEach(function (s) {
+        var hay = (s.name + ' ' + (s.shortName || '') + ' ' + s.ministry + ' ' + s.beneficiaries.join(' ') + ' ' + s.benefitHeadline).toLowerCase();
+        if (hay.indexOf(q) >= 0 && saved.indexOf(s.id) < 0) out.push({ kind: 'scheme', s: s });
+      });
+      DATA.portals.portals.forEach(function (p) {
+        if ((p.name + ' ' + p.description).toLowerCase().indexOf(q) >= 0) out.push({ kind: 'portal', p: p });
+      });
+    } else {
+      allSchemes().forEach(function (s) { if (out.length < 12 && saved.indexOf(s.id) < 0) out.push({ kind: 'scheme', s: s }); });
+      DATA.portals.portals.slice(0, 5).forEach(function (p) { out.push({ kind: 'portal', p: p }); });
+    }
+    palItems = out.slice(0, 14);
+    palIdx = Math.min(palIdx, Math.max(0, palItems.length - 1));
+    paintPalette();
+  }
+  function paintPalette() {
+    var box = $('#sx-pal-list', palette.p);
+    if (!box) return;
+    if (!palItems.length) {
+      box.innerHTML = '<p class="sx-pal-empty"><b>No matches.</b> Try a scheme name, ministry, or a benefit like \u201Crooftop solar\u201D.</p>';
+      return;
+    }
+    box.innerHTML = palItems.map(function (it, i) {
+      var sel = i === palIdx;
+      if (it.kind === 'portal') {
+        return '<button type="button" class="sx-pal-item' + (sel ? ' is-sel' : '') + '" data-pal-i="' + i + '" role="option" aria-selected="' + sel + '">' +
+          '<span class="sx-pal-kind">Portal</span><span class="sx-pal-txt"><b>' + esc(it.p.name) + '</b><span class="sx-pal-sub">' + esc(it.p.domain) + '</span></span></button>';
+      }
+      return '<button type="button" class="sx-pal-item' + (sel ? ' is-sel' : '') + '" data-pal-i="' + i + '" role="option" aria-selected="' + sel + '">' +
+        '<span class="sx-pal-kind' + (it.kind === 'saved' ? ' sx-pal-kind--saved' : '') + '">' + (it.kind === 'saved' ? 'Saved' : 'Scheme') + '</span>' +
+        '<span class="sx-pal-txt"><b>' + esc(it.s.name) + '</b><span class="sx-pal-sub num">' + esc(it.s.benefitHeadline) + '</span></span></button>';
+    }).join('');
+    $all('[data-pal-i]', box).forEach(function (b) {
+      b.addEventListener('click', function () { runPaletteItem(palItems[+b.getAttribute('data-pal-i')]); });
+      b.addEventListener('mousemove', function () {
+        var n = +b.getAttribute('data-pal-i');
+        if (n !== palIdx) { palIdx = n; paintPalette(); }
+      });
+    });
+    var selEl = $('.sx-pal-item.is-sel', box);
+    if (selEl) selEl.scrollIntoView({ block: 'nearest' });
+  }
+  function runPaletteItem(it) {
+    if (!it) return;
+    closePalette();
+    if (it.kind === 'portal') { window.open(it.p.url, '_blank', 'noopener'); return; }
+    openDrawer(it.s);
+    hydrateDrawerBadges();
+  }
+
+  /* ---------- flagship 3D fan carousel ---------- */
+  function fanHtml(list) {
+    return '<section aria-label="Flagship launches fan carousel">' +
+      '<div class="sx-head" style="margin:4px 0 4px"><h3 style="font-size:19px">Flagship fan</h3>' +
+      '<p>The five biggest 2025\u201326 launches by headline value. Tap the centre card for its full guide; arrows flip the fan.</p></div>' +
+      '<div class="sx-fan" id="sx-fan">' +
+        list.map(function (s, i) {
+          return '<button type="button" class="sx-fan-card" data-fan-i="' + i + '" data-guide="' + esc(s.id) + '">' +
+            '<span style="--sx-squircle:var(--sx-teal)" data-govbadge="' + esc(s.officialDomain) + '" data-name="' + esc(s.shortName || s.name) + '"></span>' +
+            '<b>' + esc(s.shortName || s.name) + '</b>' +
+            '<span class="num sx-fan-benefit">' + esc(s.benefitHeadline) + '</span>' +
+            '<i>Tap for full guide</i></button>';
+        }).join('') +
+        '<button type="button" class="sx-fan-nav" data-fan-prev aria-label="Previous flagship">\u2190</button>' +
+        '<button type="button" class="sx-fan-nav" data-fan-next aria-label="Next flagship">\u2192</button>' +
+      '</div></section>';
+  }
+  function wireFan(el) {
+    var fan = $('#sx-fan', el);
+    if (!fan) return;
+    var cards = $all('.sx-fan-card', fan);
+    var i = 0, n = cards.length;
+    function layout() {
+      cards.forEach(function (card, idx) {
+        var k = idx - i;
+        /* pivot sits below the card so rotation arcs sideways like a hand of playing cards */
+        card.style.transform = 'translate(-50%,-50%) rotate(' + (k * 9) + 'deg) scale(' + (k === 0 ? 1 : 0.94) + ')';
+        card.style.zIndex = String(10 - Math.abs(k));
+        card.style.opacity = Math.abs(k) > 2 ? '0' : '1';
+        card.style.pointerEvents = Math.abs(k) > 2 ? 'none' : 'auto';
+      });
+    }
+    $('[data-fan-prev]', fan).addEventListener('click', function () { i = (i - 1 + n) % n; layout(); });
+    $('[data-fan-next]', fan).addEventListener('click', function () { i = (i + 1) % n; layout(); });
+    layout();
+  }
+
+  /* ---------- checklist PDF export (self-hosted jsPDF, lazy-loaded on click) ---------- */
+  var jsPdfLoading = false;
+  function exportChecklistPdf() {
+    function run() {
+      try {
+        var JsPDF = window.jspdf && window.jspdf.jsPDF;
+        if (!JsPDF) throw new Error('no lib');
+        var doc = new JsPDF({ unit: 'pt', format: 'a4' });
+        var y = 54;
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(18);
+        doc.text('My Schemes & Documents Checklist', 48, y); y += 20;
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+        doc.text('saralhelp.com/schemes  \u00B7  generated ' + new Date().toLocaleDateString('en-IN'), 48, y); y += 26;
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(13);
+        doc.text('Documents to keep ready', 48, y); y += 18;
+        var checks = loadChecks();
+        CHECKLIST.forEach(function (c, i) {
+          var lines = doc.splitTextToSize((checks[i] ? '[x] ' : '[ ] ') + c.t, 490);
+          doc.setFont('helvetica', 'normal'); doc.setFontSize(11);
+          if (y + lines.length * 14 > 780) { doc.addPage(); y = 60; }
+          doc.text(lines, 48, y);
+          y += lines.length * 14 + 6;
+        });
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(13); y += 10;
+        if (y > 720) { doc.addPage(); y = 60; }
+        doc.text('Saved schemes (' + saved.length + ')', 48, y); y += 18;
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5);
+        if (!saved.length) { doc.text('Tap \u2606 Save on any scheme card to list it here for your CSC visit.', 48, y); y += 16; }
+        saved.forEach(function (id) {
+          var s = byId(id);
+          if (!s) return;
+          var lines = doc.splitTextToSize('\u2022 ' + s.name + ' \u2014 ' + s.benefitHeadline, 490) .concat(doc.splitTextToSize('   Apply at: ' + s.officialUrl, 490));
+          if (y + lines.length * 13 > 780) { doc.addPage(); y = 60; }
+          doc.text(lines, 48, y);
+          y += lines.length * 13 + 6;
+        });
+        if (y > 760) { doc.addPage(); y = 60; }
+        doc.setFontSize(9);
+        doc.text(doc.splitTextToSize('Figures from the owner-verified 2026 dataset. Apply only on official .gov.in portals; no government scheme charges an agent fee for DBT.', 490), 48, y);
+        doc.save('saralhelp-schemes-checklist.pdf');
+        toast('PDF downloaded');
+      } catch (e) {
+        toast('PDF library failed \u2014 print this page instead (Ctrl+P)');
+      }
+    }
+    if (window.jspdf && window.jspdf.jsPDF) { run(); return; }
+    if (jsPdfLoading) { toast('PDF library is loading \u2014 try again in a moment'); return; }
+    jsPdfLoading = true;
+    var sc = document.createElement('script');
+    sc.src = 'https://saralhelp.com/media/site/jspdf.umd.min.v1.js';
+    sc.onload = function () { jsPdfLoading = false; run(); };
+    sc.onerror = function () { jsPdfLoading = false; toast('PDF library failed to load \u2014 check your connection'); };
+    document.head.appendChild(sc);
+  }
+
+  /* ---------- boot chrome: floating search button + FAQ JSON-LD (real dataset figures only) ---------- */
+  var chromeMounted = false;
+  function mountChrome() {
+    if (chromeMounted) return;
+    chromeMounted = true;
+    var fab = document.createElement('button');
+    fab.type = 'button';
+    fab.className = 'sx-kbd-fab';
+    fab.setAttribute('aria-label', 'Search schemes and portals (Control+K)');
+    fab.innerHTML = 'Search <b>Ctrl K</b>';
+    fab.addEventListener('click', openPalette);
+    document.body.appendChild(fab);
+    /* FAQ schema mirrors visible drawer content; every answer is a dataset line, nothing authored. */
+    try {
+      if (!document.getElementById('sx-faq-ld')) {
+        var pick = function (id) { var s = byId(id); return s ? { '@type': 'Question', name: s.name, acceptedAnswer: { '@type': 'Answer', text: s.benefitHeadline + ' Official portal: ' + s.officialUrl + '. SaralHelp source: 2026 verified dataset.' } } : null; };
+        var faqs = [];
+        ['subhadra', 'pm-kisan', 'pm-jay', 'pm-surya-ghar', 'pmegp'].forEach(function (id) { var q = pick(id); if (q) faqs.push(q); });
+        if (faqs.length) {
+          var ld = document.createElement('script');
+          ld.type = 'application/ld+json';
+          ld.id = 'sx-faq-ld';
+          ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs });
+          document.head.appendChild(ld);
+        }
+      }
+    } catch (e) {}
+  }
+
   /* ---------- render pipeline ---------- */
   var BUILDERS = {
     'quick-match': buildQuickMatch,
@@ -948,6 +1347,7 @@
     ]).then(function (res) {
       DATA.central = res[0]; DATA.state = res[1]; DATA.portals = res[2];
       loaded = true;
+      mountChrome();
       currentKey = null;
       route();
     }).catch(function () {
@@ -960,6 +1360,7 @@
   ['sm:navigate', 'hashchange', 'popstate'].forEach(function (ev) {
     window.addEventListener(ev, function () { setTimeout(route, 0); });
   });
+  registerPaletteKeys();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load);
   else load();
 })();
