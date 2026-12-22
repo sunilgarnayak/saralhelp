@@ -1,5 +1,5 @@
 /* SaralHelp Schemes Studio design system ("Aurora") — Phase 1 of the Government Schemes portal.
-   Served from R2 at https://saralhelp.com/media/site/aurora-schemes.v1.css (immutable; bump on every change).
+   Served from R2 at https://saralhelp.com/media/site/aurora-schemes.v2.css (immutable; bump on every change).
    Scope: everything mounts strictly INSIDE .sm-panel (below the schemes-menu sub-pills); the masthead,
    the 5-tab capsule bar and the sub-pills are untouched. Dual-theme follows the site toggle
    (html[data-theme="dark"]). Type follows the site stacks: Source Serif 4 (headings) + Selawik/Segoe (UI).
@@ -121,6 +121,7 @@ html[data-theme="dark"] .sx {
 }
 .sx-btn:hover { background: color-mix(in srgb, var(--sx-indigo) 8%, var(--sx-glass)); border-color: color-mix(in srgb, var(--sx-indigo) 30%, var(--sx-line)); }
 .sx-btn:active { transform: scale(0.97); }
+.sx a.sx-btn { text-decoration: none; }
 .sx-btn--primary { background: var(--sx-indigo); border-color: var(--sx-indigo); color: #fff; }
 html[data-theme="dark"] .sx-btn--primary { color: #0b0f1a; }
 .sx-btn--primary:hover { background: color-mix(in srgb, var(--sx-indigo) 86%, #000); }
