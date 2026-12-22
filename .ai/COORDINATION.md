@@ -2084,3 +2084,8 @@ RESULT 2026-12-22 travel desk lane (live: media/site/travel-desk-premium.v3.css 
 - Departures board rebuilt as a printed timetable: paper, hairline rows, tabular ink times, hairline train-number and seat chips, quiet Track Live button; no glow, no amber.
 - Live status: pills are hairline chips, the schedule header/typography is paper, radar pulses and the rail sheen are off.
 STILL OPEN (see .ai/TRAVEL-REDESIGN-PLAN.md): live-status timeline dots + lateness chips, the coach illustration, PNR panel, find-routes result internals, the floating chip dock (wp/travel-desk-row.v1.css, other session), quick-select row.
+
+RESULT 2026-12-22 fund-compare v7 SHIPPED (live: media/site/dash-mf.v7.js, page-17 ref bumped v4->v5->v6->v7 during the session; v5 burnt by a runtime bug found in QA: renderMatrix read HIST.rf pre-load which aborted renderCompare inside withData's catch, v6 added Ctrl+K on document + plan/option in result rows, v7 final. Dash-mf next free version: v8).
+- 41/41 QA (qa-mfc.mjs): 0 console errors, 0 page errors, overflow 0 at 1440/768/375/320, dark theme ok, regression checks on sip-xirr/top-categories/amc-directory/tax/dpr pass. 3Y CAGR cross-verified against an independent in-page computation from mf-history.v1.json.
+- New R2 data asset: media/site/data/mf-history.v1.json (2.9MB, NAV history for 43 flagship Direct-Growth schemes, generated server-side from api.mfapi.in because that API sends no ACAO header and /mf/search returns 0 results - see claim above for the full rationale). Regen cadence: static, dated; client splices daily amfi-nav.json newest NAV.
+- Constraint for other sessions: do NOT re-upload dash-mf.v7.js or mf-history.v1.json in place; dash-mf next free = v8, mf-history next free = v2.

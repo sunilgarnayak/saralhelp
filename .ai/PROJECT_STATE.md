@@ -500,3 +500,12 @@ Credit Cards now uses real product artwork for 49 real cards across 25 issuers (
 - Not yet verified live: 768, 320, dark theme, PNR state (no real PNR available - do not invent one).
 - Remaining: .ai/TRAVEL-REDESIGN-PLAN.md (coach visualisation, PNR panel, flight/bus result ledgers,
   floating chip dock in the contended travel-desk-row.v1.css, find-routes internals).
+
+## 2026-12-22 - Mutual Funds studio #1 fund-compare SHIPPED as dash-mf.v7
+- Master spec: mutual-funds-studio-1-fund-compare-master-prompt.md. Live on /finance/#mutual-funds/fund-compare (page 17). 41/41 QA (qa-mfc.mjs), 0 console/page errors.
+- wp/dash-mf.js v5->v7: fund-compare sub = 4-slot compare dock (AMFI autocomplete over daily R2 index, Ctrl+K, Direct-Growth filter, plan/option shown), 5 curated preset trios (no ranking language), 5-mode Chart.js terminal (Rs1L lumpsum base-100, Rs10k/mo SIP backtest with bisection XIRR, underwater drawdown, 3Y rolling min/median/max windows, risk-return scatter), timeframe pills 1Y/MAX, quant matrix (1Y/3Y/5Y CAGR, SIP XIRR, sigma, maxDD, Sharpe/Sortino vs RBI repo 6.00%, winner badges, 6-tier indicative Riskometer SVG gauge), Direct-vs-Regular 1% trail drag widget (default Rs15k/mo x 15y = ~9.0% erosion, FY 2026-27 tax note), jsPDF tearsheet, JSON-LD WebApplication+FinancialProduct+FAQPage(5 Q&A), localStorage sh-mf-slots-v5.
+- New R2: media/site/data/mf-history.v1.json (43 flagship Direct-Growth schemes, full NAV history; api.mfapi.in has no CORS + broken search so history is bundled server-side; client splices daily amfi-nav.json).
+- Verified facts: FY 2026-27 equity MF tax STCG 20% <=12m, LTCG 12.5% > Rs1.25L/yr (+4% cess), debt at slab; RBI repo 6.00% (4 Dec 2026 MPC). Riskometer here = volatility-derived indicative; official one is set by the AMC (labelled).
+- Deviations: Chart.js not ECharts, no React/framer-motion/lucide, no jspdf-autotable, bisection not Newton-Raphson XIRR, no NVIDIA cron, no CF Worker proxy, curated 43-fund history bundle (named in UI), mobile matrix keeps horizontal-scroll table.
+- Files touched: wp/dash-mf.js (v7), .ai/records. Deployed refs verified: dpr.v10, tax.v11, cards.v5, loans.v5, fd.v2, directory.v2, markets.v5 intact.
+- Next free versions: dash-mf v8; mf-history v2. Next spec awaits.
