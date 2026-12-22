@@ -1942,4 +1942,4 @@ Owner: "see how it looks ordinary... a 1000 billion dollar page" (screenshots of
 - ALL MODES 4 skinny cards (blank half under each, "spreadsheet") -> 2-up >=720px, 1-up below.
 - Results meta line uses text-wrap: balance (it wrapped "data" alone); the fuel sub-line no longer prints the same figure twice ("Rs 9,055 fuel total - Rs 9,055 per person" at 1 traveller).
 - Verified live (Delhi -> Mumbai, 4 plans): camera frames the corridor at 1440/768/375/320, pins and callouts inside the canvas, 0 horizontal overflow at all four widths, 0 console errors, dark theme checked, carousel/dock unchanged on phone.
-Rollback: page-20 refs -> find-routes.v19.css + find-routes.v23.js.
+Rollback: page-20 refs -> find-routes.v19.css + find-routes.v23.js.- Fluent dialog redesign DONE (3c8f6e9): aurora-schemes.v5.css + schemes-studio.v9.js live on page 18 (masthead byte-kept; LS+CF purged; verified). Tokens now also scoped to .sx-drawer-backdrop/.sx-drawer (body-appended elements had no --sx-* vars before - root cause of the ghost look). New live asset set: schemes-menu.v1.css + aurora-schemes.v5.css + schemes-menu.v2.js + gov-badge.v2.js + schemes-studio.v9.js.
