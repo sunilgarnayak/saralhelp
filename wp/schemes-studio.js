@@ -231,7 +231,7 @@
     var back = document.createElement('div');
     back.className = 'sx-drawer-backdrop';
     var d = document.createElement('aside');
-    d.className = 'sx-drawer'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Scheme guide');
+    d.className = 'sx-drawer'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'sx-drawer-title');
     d.innerHTML = '<div class="sx-drawer-head"></div><div class="sx-drawer-body"></div>';
     document.body.appendChild(back); document.body.appendChild(d);
     drawer = { back: back, d: d };
@@ -254,7 +254,7 @@
     drawerOpenTrigger = document.activeElement;
     var g = GovBadgeHtml(s);
     $('.sx-drawer-head', dr.d).innerHTML = g +
-      '<div><h3 style="margin:0;font:700 18px/1.25 var(--sx-serif)">' + esc(s.name) + '</h3>' +
+      '<div><h3 id="sx-drawer-title" style="margin:0;font:700 20px/1.3 var(--sx-serif)">' + esc(s.name) + '</h3>' +
       '<p style="margin:2px 0 0;font:600 12px/1.3 var(--sx-ui);color:var(--sx-muted)">' + esc(s.ministry) + '</p></div>' +
       '<button class="sx-drawer-close" type="button" aria-label="Close">\u00D7</button>';
     $('.sx-drawer-close', dr.d).addEventListener('click', closeDrawer);
