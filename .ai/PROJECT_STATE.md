@@ -490,3 +490,13 @@ Credit Cards now uses real product artwork for 49 real cards across 25 issuers (
 - QA qa-msme.mjs (temp): 53/53 PASS, 0 console errors, 0 page errors; 1440/768/375/320 overflow clean; dark theme charts redraw; pmegp/mudra/tax regressions clean. Rupee-exact assertions on CNC preset (TPC 13.2Cr, TL 9.06Cr, CC 1.5Cr), CGTMSE 50L->37.5L@0.550%=27500, SFB cap 2Cr, PM-FME 20L->7L subsidy. Two page errors found in first QA run (v9): change-handler full renderMsTool() rebuild raced the browser's blur removal (NotFoundError) and orphaned Chart.js canvas (ownerDocument null) - fixed v10 with targeted updateMs2Out/3Out/4Out; re-QA clean.
 - Commits: wp/dash-dpr.js + .ai records. Deploy protocol followed: COORDINATION claim -> bump guard edited v9->v10 + backup name -> R2 put with sha256 verify -> LiteSpeed purge -> CF purge -> served-HTML verify (v10 present, v9 gone, all sibling refs intact).
 - Next free dash-dpr version: v11. Next: await next EXECUTE.
+
+## 2026-12-22 travel redesign (latest)
+- Live: masthead lane media/site/travel-masthead-hero.v4.css (first-light split, real CC BY-SA photo) and
+  desk lane media/site/travel-desk-premium.v5.css (paper desk for train, rail-tools, flight, bus, find-routes;
+  printed departures board; live-status schedule with hairline chips and quiet station dots).
+- Both linked on page 20; both caches purged after each bump. Verified live at 1440 and 375, light theme,
+  overflow 0, departures board and live status exercised with a real NDLS-AGC search.
+- Not yet verified live: 768, 320, dark theme, PNR state (no real PNR available - do not invent one).
+- Remaining: .ai/TRAVEL-REDESIGN-PLAN.md (coach visualisation, PNR panel, flight/bus result ledgers,
+  floating chip dock in the contended travel-desk-row.v1.css, find-routes internals).

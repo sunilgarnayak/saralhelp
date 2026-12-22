@@ -411,7 +411,8 @@ html body :is(#flight, #bus) :is(.sfl-refine, .shb-refine) {
 }
 html body :is(#flight, #bus) :is(.sfl-refine, .shb-refine) select {
   height: 32px;
-  padding: 0 8px 0 10px;
+  min-width: 84px;
+  padding: 0 26px 0 10px;
   border: 1px solid var(--td-hair);
   border-radius: 8px;
   background-color: var(--td-field);
@@ -617,6 +618,18 @@ html body :is(#train, #rail-tools) .trvg-tl-h-col-halt {
   text-transform: uppercase;
   color: var(--td-muted);
 }
+/* the schedule's column heads are .trvg-micro cells too: never let them break mid-word */
+html body :is(#train, #rail-tools) .trvg-tl-grid .trvg-micro { white-space: nowrap; }
+/* the station marker: a quiet dot on the line, not a 30px pulsing lamp */
+html body :is(#train, #rail-tools) .trvg-tl-node {
+  width: 11px;
+  height: 11px;
+  min-width: 11px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--td-accent);
+  box-shadow: 0 0 0 3px var(--td-accent-soft);
+}
 html body :is(#train, #rail-tools) :is(.trvg-tl-sticky, .trvg-tl-card) {
   border: 0;
   border-top: 1px solid var(--td-hair);
@@ -627,6 +640,7 @@ html body :is(#train, #rail-tools) :is(.trvg-tl-sticky, .trvg-tl-card) {
   box-shadow: none;
 }
 html body :is(#train, #rail-tools) .trvg-tl-item { border-top: 1px solid var(--td-hair); }
+html body :is(#train, #rail-tools) .trvg-tl-item :is(.trvg-mini-tag, .trvg-tl-tag, .trvg-tl-dval, .trvg-tl-halt) { white-space: nowrap; }
 html body :is(#train, #rail-tools) .trvg-tl-time {
   font: 600 12.5px/1.3 var(--td-ui);
   font-variant-numeric: tabular-nums;
@@ -639,3 +653,28 @@ html body :is(#train, #rail-tools) .trvg-tl-stname {
 }
 html body :is(#train, #rail-tools) .trvg-tl-sub { font: 400 12.5px/1.4 var(--td-ui); color: var(--td-muted); }
 html body :is(#train, #rail-tools) .trvg-train-heading { font: 700 1.05rem/1.25 var(--td-serif); letter-spacing: -0.01em; color: var(--td-ink); }
+/* the two status stickers ("IN TRANSIT", "NEXT STOP") and "Locate train": hairline chips, not filled slabs */
+html body :is(#train, #rail-tools) :is(.trvg-beacon-tag, .trvg-tl-nextbadge) {
+  margin-left: 8px;
+  padding: 3px 8px;
+  border: 1px solid rgba(14, 91, 87, 0.3);
+  border-radius: 5px;
+  background: var(--td-accent-soft);
+  color: var(--td-accent-ink);
+  font: 700 9.5px/1 var(--td-ui);
+  letter-spacing: 0.1em;
+  box-shadow: none;
+}
+html body :is(#train, #rail-tools) .trvg-locate {
+  border: 1px solid var(--td-hair-strong);
+  border-radius: 8px;
+  background: none;
+  color: var(--td-ink);
+  box-shadow: none;
+}
+html body :is(#train, #rail-tools) .trvg-locate-lb {
+  font: 600 12.5px/1 var(--td-ui);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--td-ink);
+}
