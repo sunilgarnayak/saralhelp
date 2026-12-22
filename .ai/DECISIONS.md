@@ -1510,3 +1510,19 @@ Consequences: adding an airline is a data change in CODES in wp/travel-flights.j
 **Rejected.** Rotating the camera to fill a short map with a north-south route (MapLibre `fitBounds` rotation is a bearing hack; text becomes unreadable); hiding the attribution outright; drawing rail geometry we do not have (see D-116).
 
 **Consequences.** Long routes are framed correctly at every viewport. The camera constraints encode a fact about the product (India travel) that a future multi-country expansion must revisit.
+## D-1xx (2026-12-22) Loans studio master-spec execution = gap-fill, not rebuild
+- Context: owner's autonomous master spec for /finance/#banking/loans arrived hours after Aurora Banking had already shipped the same studio live.
+- Decision: audit live build vs spec, close only real gaps. Shipped: FAQ + JSON-LD (dash-loans.v3.js, commit 872528e).
+- Rejected: (1) AI weekly rate-cron writing banks-master.json — fabrication risk on YMYL rates; rates stay human-verified indicative. (2) React/framer-motion/ECharts port — stack is WP+vanilla; Chart.js/jsPDF already in place.
+- Consequence: spec items 'Fluent 2 Mica', banks data, engines, cron-excepted are already served; future sessions should extend dash-loans.vN not rewrite.
+
+## D-auto-rates (2026-12-22) Loan rates run autonomously as an EXTRACTIVE pipeline, not AI generation
+- Context: owner overrode the earlier no-cron decision and wants rates fully automatic (plenty of NVIDIA keys).
+- Decision: agent/finance/update-loan-rates.mjs - fetch real RBI/bank pages, NIM extracts only verbatim-present numbers, code-side validators (range clamps, RBI corridor, delta guards, hub keyword guard, junk-label list), merge to banks-master.json, R2 publish + purge. Failed source = keep previous verified value. Weekly cron + manual dispatch.
+- Consequence: no fabricated rates on a YMYL page; lender coverage grows by editing data/finance/rate-sources.json, never by trusting model output. Verified rows are tagged 'auto-verified <date>' on the page; unverified rows stay explicitly indicative.
+
+## D-fd-v2 (2026-12-22) FD/RD spec executed as gap-fill; deposit extraction is deterministic parsing, not NIM
+- Context: second master spec (fd-rd-rates) arrived after Aurora Banking had shipped the same studio. Sec 194A thresholds in the spec itself were outdated (pre-Budget-2025).
+- Decision: same gap-fill policy as loans (D-1xx). Shipped v2 of deposit-engine + dash-fd: statutory 194A fix (50k general/1L senior, effective 1 Apr 2025, verified via websearch), post-tax slab selector, FD laddering, visible FAQ + WebApplication/FAQPage JSON-LD (loans pattern), compare-PDF export.
+- Decision (rates): FD extraction in the weekly pipeline uses a deterministic tenure-table row parser (regex + year-anchored labels + range clamps + verbatim check), NOT the LLM: NIM reliably copied the wrong table column in testing (returned 5.65/5.20 day-row values as 3y/5y). LLM stays for loan kinds where label grammar is messier.
+- Consequence: dash-fd.vN/deposit-engine.vN are the extension points for deposit features; DICGC 5 lakh kept as the real statutory limit (spec said 15 lakh - rejected); SBI FD rates now auto-verified weekly like loans.
