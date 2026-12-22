@@ -255,19 +255,30 @@
 
   var ARROW = '<span class="sfl-dep-arrow" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10h13m0 0-5-5m5 5-5 5"></path></svg></span>';
 
-  /* IATA designator per airline - a published fact, unlike the airline's artwork.
-     Indian carrier logos (IndiGo, Air India, SpiceJet, Alliance) are non-free: Wikipedia holds them
-     as fair use only, so they are not self-hosted here. An airline not listed gets no mark, not a guess. */
+  /* Airline identity: the logos the owner supplied (2026-12-22), downscaled to 64x64 and served from
+     our own R2 bucket - their call on the marks, ours on the bytes. An airline with no entry gets no
+     mark at all (never a guessed logo, never a neighbouring airline's). The IATA code stays as the
+     fallback mark for a carrier we know but have no artwork for. */
   var CODES = {
-    'IndiGo': '6E', 'Air India': 'AI', 'Air India Express': 'IX', 'AIX Connect': 'IX',
-    'Akasa Air': 'QP', 'SpiceJet': 'SG', 'Vistara': 'UK', 'Alliance Air': '9I', 'AirAsia India': 'I5'
+    'IndiGo': { code: '6E', logo: '/media/site/airlines/indigo.png' },
+    'Air India': { code: 'AI', logo: '/media/site/airlines/airindia.png' },
+    'Air India Express': { code: 'IX', logo: '/media/site/airlines/airindiaexpress.png' },
+    'AIX Connect': { code: 'IX', logo: '/media/site/airlines/airindiaexpress.png' },
+    'Akasa Air': { code: 'QP', logo: '/media/site/airlines/akasa.png?v=2' }, /* ?v=2: the first upload is immutable-cached with its white plate */
+    'SpiceJet': { code: 'SG', logo: '/media/site/airlines/spicejet.png' },
+    'Vistara': { code: 'UK' },
+    'Alliance Air': { code: '9I' },
+    'AirAsia India': { code: 'I5' }
   };
 
   /* Google Flights joins codeshares as "Air India Express and Air India" - one mark per carrier */
   function marks(name) {
     return String(name).split(/\s+and\s+/).map(function (n) {
-      var code = CODES[n.trim()];
-      return code ? '<i class="sfl-mark" aria-hidden="true">' + code + '</i>' : '';
+      var a = CODES[n.trim()];
+      if (!a) return '';
+      return a.logo
+        ? '<img class="sfl-mark-img" src="' + esc(a.logo) + '" alt="" width="22" height="22" decoding="async">'
+        : '<i class="sfl-mark" aria-hidden="true">' + esc(a.code) + '</i>';
     }).join('');
   }
 
@@ -492,6 +503,8 @@
     eq('no chip, no fare', flightRow({ dep: '7:05 AM', arr: '9:35 AM', price: null }, false).replace(/\n/g, ' ').indexOf('sfl-chip') > -1, false);
     eq('one mark per carrier', (flightRow({ airline: 'Air India Express and Air India' }).match(/sfl-mark/g) || []).length, 2);
     eq('unknown carrier gets none', flightRow({ airline: 'Some Charter' }).indexOf('sfl-mark'), -1);
+    eq('logo where we have one', /<img class="sfl-mark-img"[^>]*airlines\/indigo\.png/.test(flightRow({ airline: 'IndiGo' })), true);
+    eq('code tile where we have no artwork', /<i class="sfl-mark"[^>]*>UK</.test(flightRow({ airline: 'Vistara' })), true);
     eq('offset label', utcOffsetLabel(330 * 60000), 'UTC+05:30');
     eq('shift label', shiftLabel(-90), '1h 30m');
     if (fails.length) console.error('[fltTest] FAIL', fails); else console.log('[fltTest] all checks passed');
