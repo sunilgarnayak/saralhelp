@@ -33,7 +33,7 @@
     var p = raw.split('/').filter(Boolean);
     var studio = p[0] || 'banking';
     if (!SUBS[studio]) return null;
-    var sub = p[1] || SUBS[studio][0];
+    var sub = String(p[1] || '').split('?')[0] || SUBS[studio][0];
     if (ALIAS[studio] && ALIAS[studio][sub]) sub = ALIAS[studio][sub];
     if (SUBS[studio].indexOf(sub) < 0) sub = SUBS[studio][0];
     return { studio: studio, sub: sub };

@@ -32,7 +32,9 @@
     if (!bar) return null;
     var btns = $all('.fm-sub', bar);
     if (!btns.length) return null;
-    var btn = btns.filter(function (b) { return b.getAttribute('data-sub') === sub; })[0] || btns[0];
+    /* query-tolerant: '#mutual-funds/sip-xirr?rate=14.5' must match the 'sip-xirr' pill, not fall back to btns[0] */
+    var base = String(sub || '').split('?')[0];
+    var btn = btns.filter(function (b) { return b.getAttribute('data-sub') === base; })[0] || btns[0];
     sub = btn.getAttribute('data-sub');
     setPressed(btns, btn);
     bar.setAttribute('aria-label', studioName(studio) + ' sub-menus');

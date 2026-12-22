@@ -509,3 +509,11 @@ Credit Cards now uses real product artwork for 49 real cards across 25 issuers (
 - Deviations: Chart.js not ECharts, no React/framer-motion/lucide, no jspdf-autotable, bisection not Newton-Raphson XIRR, no NVIDIA cron, no CF Worker proxy, curated 43-fund history bundle (named in UI), mobile matrix keeps horizontal-scroll table.
 - Files touched: wp/dash-mf.js (v7), .ai/records. Deployed refs verified: dpr.v10, tax.v11, cards.v5, loans.v5, fd.v2, directory.v2, markets.v5 intact.
 - Next free versions: dash-mf v8; mf-history v2. Next spec awaits.
+
+## 2026-12-23 - Mutual Funds studio #2 sip-xirr SHIPPED as dash-mf.v9
+- Master spec: mutual-funds-studio-2-sip-xirr-master-prompt.md. Live on /finance/#mutual-funds/sip-xirr. QA 34/34 (qa-sx.mjs) + fund-compare regression 40/41 (stale old-calculator probe only). 0 console/page errors.
+- 7 tools: SIP & Step-Up Studio (? sliders + chips, real-value toggle, stacked corpus chart, yearly table, PDF plan), Goal Planner (reverse SIP + lumpsum alternative + milestone ladder), SWP Simulator (perpetual detection, runway banner, monthly step-up), XIRR workbench (dated rows, add/delete, Newton-Raphson + bisection fallback, persisted), Cost of Delay, Tax Harvester (Rs1.25L LTCG bucket gauge, equity/debt/hybrid, FY 2026-27 with 4% cess on all three), Direct-vs-Regular TER drag.
+- Shared-file changes: finance-menu.js v3-key re-upload (query-tolerant pickSub; Aurora's content preserved), banking-dashboard.js v5-key overwrite disclosed + live fix banking-dashboard.v7.js (query-tolerant parseRoute). Both 1-line; diffs = HEAD + 1 line.
+- Verified facts carried: FY 2026-27 equity MF STCG 20% <=12m, LTCG 12.5% > Rs1.25L/yr (+4% cess), debt/non-equity slab (+4% cess); Rs16,250/yr harvest saving (12.5% x 1.25L x 1.04).
+- Deviations (standing): vanilla Chart.js not ECharts, no React/framer-motion/lucide, plain jsPDF layout, sidebar-free tabs, sliders over form grids, 100y SWP horizon not lifetime-forever, goal inputs not persisted (XIRR rows are).
+- Next free: dash-mf v10, banking-dashboard v8, finance-menu v4.
