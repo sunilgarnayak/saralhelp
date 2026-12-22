@@ -3,6 +3,8 @@
    Phase 2: Studio 1 — Scheme Finder (Quick Match wizard + Benefit Value Stacker, By Ministry carousel,
    Subsidy & Loans estimator with /finance DPR deep-links, New Launches timeline).
    Phase 3: Central Schemes (4 themed collections covering all 36) + State Schemes (Odisha pinned + 3 regions).
+   Phase 4: By Beneficiary (4 groups) + Apply & Track (checklist, DBT chain, official portals, CSC help).
+   Served from R2 at https://saralhelp.com/media/site/schemes-studio.v8.js (immutable; bump on every change).
    Mounts strictly inside .sm-panel (below the menu's sub-pills). The masthead, the 5-tab capsule bar and
    the sub-pills are untouched. Data: /media/data/schemes/*.v1.json (owner-verified 2026; no fabricated
    figures — the few derived credit caps in LOAN_ACCESS come from published scheme rules, commented).
@@ -698,12 +700,209 @@
     return el;
   }
 
+  /* ---------- Phase 4a: By Beneficiary ---------- */
+  var BEN_VIEWS = {
+    'women-child': {
+      title: 'Women & Child',
+      desc: 'Monthly and annual cash support, girl-child savings, maternity grants, safety services and converged health covers \u2014 Central and State in one list.',
+      match: ['women', 'girl child', 'pregnant women', 'mothers', 'shg members', 'widows', 'women & child']
+    },
+    'students-youth': {
+      title: 'Students & Youth',
+      desc: 'Scholarships, collateral-free education loans, skilling and apprenticeships, first-business credit for young entrepreneurs.',
+      match: ['students & youth', 'obc/ebc/dnt students', 'iti trainees', 'job seekers', 'rural youth']
+    },
+    'farmers-workers': {
+      title: 'Farmers & Workers',
+      desc: 'Income support and crop insurance, solar pumps, credit cards, pensions, street-vendor loans and artisan credit.',
+      match: ['farmers', 'dairy/fisheries farmers', 'fishers', 'landless agricultural labourers', 'producer groups', 'street vendors', 'artisans', 'craftsmen', 'farmers & workers', 'workers']
+    },
+    'seniors-scst-obc': {
+      title: 'Senior Citizens & SC/ST/OBC',
+      desc: 'Pensions, 70+ health cover, scholarships and village-development grants for SC, ST and OBC families.',
+      match: ['senior citizens', 'sc/st/obc', 'tribal communities', 'sc communities', 'secc families', 'poor & vulnerable families', 'bpl/rural households']
+    }
+  };
+
+  function benMatches(cfg, s) {
+    var ben = s.beneficiaries.map(function (b) { return b.toLowerCase(); });
+    for (var i = 0; i < cfg.match.length; i++) {
+      for (var j = 0; j < ben.length; j++) {
+        if (ben[j].indexOf(cfg.match[i]) >= 0 || cfg.match[i].indexOf(ben[j]) >= 0) return true;
+      }
+    }
+    return false;
+  }
+
+  function statStrip(list) {
+    var topCash = 0, maxLoan = 0;
+    list.forEach(function (s) {
+      if (CASH_ANNUAL[s.id] && (s.benefitValueAnnual || 0) > topCash) topCash = s.benefitValueAnnual;
+      if (LOAN_ACCESS[s.id] > maxLoan) maxLoan = LOAN_ACCESS[s.id];
+    });
+    return '<dl class="sx-prism">' +
+      '<div><dt class="sx-prism-label">Schemes listed</dt><dd class="sx-prism-value num">' + list.length + '</dd></div>' +
+      '<div><dt class="sx-prism-label">Top annual cash benefit</dt><dd class="sx-prism-value num">' + rupee(topCash) + '</dd></div>' +
+      '<div><dt class="sx-prism-label">Max loan / subsidy access</dt><dd class="sx-prism-value num">' + rupee(maxLoan) + '</dd></div>' +
+    '</dl>';
+  }
+
+  function buildBeneficiaryView(key) {
+    var cfg = BEN_VIEWS[key];
+    var el = document.createElement('div');
+    el.className = 'sx sx-aurora sx-rise';
+    var list = allSchemes().filter(function (s) { return benMatches(cfg, s); });
+    el.innerHTML =
+      '<header class="sx-head"><p class="sx-kicker">By Beneficiary</p>' +
+        '<h3>' + esc(cfg.title) + '</h3><p>' + esc(cfg.desc) + '</p></header>' +
+      statStrip(list) +
+      gridHtml(list, null, 'No schemes match this group yet.') +
+      '<p style="margin:14px 0 0;font-size:12.5px;color:var(--sx-muted)">Schemes that serve everyone (like PM-JAY or Jal Jeevan Mission) appear under their primary group. A scheme can appear in more than one list when it serves both.</p>';
+    hydrateBadges(el); wireCards(el); animateRings(el);
+    return el;
+  }
+
+  /* ---------- Phase 4b: Apply & Track ---------- */
+  var CHECKLIST = [
+    { t: 'Aadhaar card \u2014 with your bank account Aadhaar-seeded', why: 'DBT credits only reach Aadhaar-seeded accounts; seed it at the bank or on the NPCI portal.' },
+    { t: 'One active bank account in your name', why: 'Multiple accounts can break DBT routing \u2014 keep the one you use.' },
+    { t: 'Aadhaar-linked mobile number', why: 'Every portal OTPs to this number; link it at the bank or CSC if it isn\u2019t.' },
+    { t: 'Ration card / SECC or income-proof record', why: 'Eligibility lists (SECC/BPL) and state databases match on these.' },
+    { t: 'Income, caste or domicile certificate in your state\u2019s format', why: 'Needed by most state schemes; get it from e-district or CSC.' },
+    { t: 'Bank passbook / cancelled cheque + recent photograph', why: 'Standard attachments for application forms.' }
+  ];
+
+  function buildChecklist() {
+    var el = document.createElement('div');
+    el.className = 'sx sx-aurora sx-rise';
+    el.innerHTML =
+      '<header class="sx-head"><p class="sx-kicker">Apply &amp; Track</p>' +
+        '<h3>Document Checklist \u2014 one wallet for every scheme</h3>' +
+        '<p>Six items unlock nearly every Central and State scheme. Tick what you already have \u2014 nothing is stored, this stays on your screen.</p></header>' +
+      '<div class="sx-card">' +
+        '<div class="sx-progress"><i id="sx-check-bar"></i></div>' +
+        '<p class="sx-progress-label" id="sx-check-label"></p>' +
+        '<div class="sx-check" id="sx-check-list" role="group" aria-label="Document checklist">' +
+        CHECKLIST.map(function (c, i) {
+          return '<label><input type="checkbox" data-check="' + i + '"><span><b>' + esc(c.t) + '</b><br><span style="font-size:12.5px;color:var(--sx-muted)">' + esc(c.why) + '</span></span></label>';
+        }).join('') +
+        '</div>' +
+      '</div>' +
+      '<p style="margin:12px 0 0;font-size:12.5px;color:var(--sx-muted)">Each scheme\u2019s <b>View Full Guide</b> drawer lists its exact additional documents. Missing something? CSC centres make Aadhaar corrections, certificates and bank linking in one visit.</p>';
+    function refresh() {
+      var boxes = $all('[data-check]', el);
+      var done = boxes.filter(function (b) { return b.checked; }).length;
+      var bar = $('#sx-check-bar', el);
+      bar.style.width = Math.round(done / boxes.length * 100) + '%';
+      $('#sx-check-label', el).textContent = done + ' of ' + boxes.length + ' ready' + (done === boxes.length ? ' \u2014 you can apply to every scheme on this portal' : '');
+    }
+    $all('[data-check]', el).forEach(function (b) { b.addEventListener('change', refresh); });
+    refresh();
+    return el;
+  }
+
+  function buildDbt() {
+    var el = document.createElement('div');
+    el.className = 'sx sx-aurora sx-rise';
+    var steps = [
+      { n: '1', name: 'Aadhaar-seeded account', desc: 'Seed your Aadhaar at the bank; it\u2019s the DBT address.' },
+      { n: '2', name: 'Scheme approval', desc: 'Your application is verified against the scheme\u2019s database.' },
+      { n: '3', name: 'DBT transfer', desc: 'Money moves from the ministry/state straight to that account.' },
+      { n: '4', name: 'Track & confirm', desc: 'Check the credit on PFMS or in your bank SMS.' }
+    ];
+    el.innerHTML =
+      '<header class="sx-head"><p class="sx-kicker">Apply &amp; Track</p>' +
+        '<h3>How the money reaches you \u2014 the DBT chain</h3>' +
+        '<p>Nearly every scheme on this portal pays through Direct Benefit Transfer. Tap each step to mark where you are.</p></header>' +
+      '<div class="sx-card">' +
+        '<div class="sx-dbt" id="sx-dbt-flow">' +
+        steps.map(function (st) {
+          return '<button type="button" class="sx-dbt-step" data-step="' + st.n + '" style="appearance:none;border:0;background:transparent;cursor:pointer;font:inherit">' +
+            '<span class="sx-dbt-dot">' + st.n + '</span>' +
+            '<span class="sx-dbt-name">' + esc(st.name) + '</span>' +
+            '<span class="sx-dbt-desc">' + esc(st.desc) + '</span></button>';
+        }).join('') +
+        '</div>' +
+        '<p id="sx-dbt-note" style="margin:10px 0 0;font-size:13px;color:var(--sx-ink-2)"></p>' +
+      '</div>' +
+      '<div class="sx-grid" style="margin-top:14px">' +
+        '<a class="sx-portal" href="https://pfms.nic.in" target="_blank" rel="noopener noreferrer"><span data-govbadge="pfms.nic.in" data-name="PFMS"></span><span><span class="sx-portal-name">PFMS \u2014 track your payment</span><span class="sx-portal-desc" style="display:block">Public Financial Management System: search your name/bank for every DBT credit.</span></span><span class="sx-portal-launch">Track \u2192</span></a>' +
+        '<a class="sx-portal" href="https://umang.gov.in" target="_blank" rel="noopener noreferrer"><span data-govbadge="umang.gov.in" data-name="UMANG"></span><span><span class="sx-portal-name">UMANG app</span><span class="sx-portal-desc" style="display:block">Track EPFO, pension and scheme applications from one government app.</span></span><span class="sx-portal-launch">Open \u2192</span></a>' +
+      '</div>' +
+      '<div class="sx-card" style="margin-top:14px;border-left:3px solid var(--sx-amber)">' +
+        '<p style="margin:0;font-size:13.5px"><b>Warning:</b> no government scheme charges an agent fee for DBT, and no official asks for your OTP or PIN. Anyone promising \u201Cguaranteed approval for a fee\u201D is a fraud \u2014 report on the scheme\u2019s official helpline.</p>' +
+      '</div>';
+    var notes = {
+      1: 'Good start \u2014 every DBT scheme needs this. If your account isn\u2019t seeded, your money bounces.',
+      2: 'Once approved, the department pushes the payment instruction to the bank.',
+      3: 'DBT usually lands in 1\u201315 days of approval, per the scheme\u2019s instalment calendar.',
+      4: 'Confirm the credit amount matches the scheme\u2019s published figure \u2014 if not, raise it on the scheme helpline.'
+    };
+    $all('[data-step]', el).forEach(function (b) {
+      b.addEventListener('click', function () {
+        b.classList.toggle('is-done');
+        var done = $all('[data-step].is-done', el).length;
+        $('#sx-dbt-note', el).textContent = done ? notes[$all('[data-step]', el).filter(function (x) { return x.classList.contains('is-done'); }).length] : '';
+      });
+    });
+    hydrateBadges(el);
+    return el;
+  }
+
+  function buildPortals() {
+    var el = document.createElement('div');
+    el.className = 'sx sx-aurora sx-rise';
+    var rows = DATA.portals.portals.map(function (p) {
+      return '<a class="sx-portal" href="' + esc(p.url) + '" target="_blank" rel="noopener noreferrer">' +
+        '<span data-govbadge="' + esc(p.domain) + '" data-name="' + esc(p.name.split(' \u2014 ')[0]) + '"></span>' +
+        '<span><span class="sx-portal-name">' + esc(p.name) + '</span>' +
+        '<span class="sx-portal-desc" style="display:block">' + esc(p.description) + '</span></span>' +
+        '<span class="sx-verified">Official</span><span class="sx-portal-launch">Open \u2192</span></a>';
+    }).join('');
+    el.innerHTML =
+      '<header class="sx-head"><p class="sx-kicker">Apply &amp; Track</p>' +
+        '<h3>Official Portals \u2014 go to the source</h3>' +
+        '<p>Every portal below is a genuine government service, verified on .gov.in domains. SaralHelp never stands between you and the official site.</p></header>' +
+      '<div class="sx-grid" style="grid-template-columns:1fr">' + rows + '</div>';
+    hydrateBadges(el);
+    return el;
+  }
+
+  function buildCsc() {
+    var el = document.createElement('div');
+    el.className = 'sx sx-aurora sx-rise';
+    el.innerHTML =
+      '<header class="sx-head"><p class="sx-kicker">Apply &amp; Track</p>' +
+        '<h3>CSC &amp; Offline Help</h3>' +
+        '<p>No internet, no smartphone, or stuck mid-application? Government-run Common Services Centres do it with you \u2014 for the government\u2019s printed fee, not more.</p></header>' +
+      '<div class="sx-grid" style="grid-template-columns:1fr">' +
+        '<a class="sx-portal" href="https://locator.csccloud.in/" target="_blank" rel="noopener noreferrer"><span data-govbadge="csc.gov.in" data-name="CSC"></span><span><span class="sx-portal-name">Find your nearest CSC</span><span class="sx-portal-desc" style="display:block">Official locator \u2014 search by state, district or PIN. VLEs help with applications, certificates, Aadhaar corrections and bank linking.</span></span><span class="sx-verified">Official</span><span class="sx-portal-launch">Locate \u2192</span></a>' +
+        '<a class="sx-portal" href="https://www.digilocker.gov.in" target="_blank" rel="noopener noreferrer"><span data-govbadge="digilocker.gov.in" data-name="DigiLocker"></span><span><span class="sx-portal-name">DigiLocker \u2014 your documents, always ready</span><span class="sx-portal-desc" style="display:block">Store Aadhaar, marksheets and certificates in the government\u2019s own wallet; accepted by every portal on this page.</span></span><span class="sx-verified">Official</span><span class="sx-portal-launch">Open \u2192</span></a>' +
+        '<a class="sx-portal" href="https://umang.gov.in" target="_blank" rel="noopener noreferrer"><span data-govbadge="umang.gov.in" data-name="UMANG"></span><span><span class="sx-portal-name">UMANG \u2014 2,000+ services on your phone</span><span class="sx-portal-desc" style="display:block">Apply and track from one government app, in 13 languages.</span></span><span class="sx-verified">Official</span><span class="sx-portal-launch">Open \u2192</span></a>' +
+      '</div>' +
+      '<div class="sx-card" style="margin-top:14px">' +
+        '<h4 class="sx-card-name">What to expect at a CSC</h4>' +
+        '<ul style="margin:8px 0 0;padding-left:18px;color:var(--sx-ink-2);font-size:13.5px;display:grid;gap:5px">' +
+        '<li>Carry Aadhaar, bank passbook and your mobile \u2014 the VLE fills forms with you.</li>' +
+        '<li>Digitisation fees are small and printed (typically \u20B810\u201330 per service); ask for the receipt.</li>' +
+        '<li>Scheme money is never handed over by the CSC \u2014 it lands in your bank account via DBT.</li>' +
+        '<li>CSC helpdesk: 011 4975 4975 (published on the official locator).</li>' +
+        '</ul>' +
+      '</div>';
+    hydrateBadges(el);
+    return el;
+  }
+
   /* ---------- render pipeline ---------- */
   var BUILDERS = {
     'quick-match': buildQuickMatch,
     'by-ministry': buildByMinistry,
     'subsidy-loans': buildSubsidyLoans,
-    'new-launches': buildNewLaunches
+    'new-launches': buildNewLaunches,
+    'document-checklist': buildChecklist,
+    'status-dbt': buildDbt,
+    'official-portals': buildPortals,
+    'csc-offline': buildCsc
   };
 
   function route() {
@@ -716,7 +915,7 @@
     var key = t + '/' + s;
     if (key === currentKey) return;
     currentKey = key;
-    if (t !== 'scheme-finder' && t !== 'central-schemes' && t !== 'state-schemes') return; /* later phases */
+    if (t !== 'scheme-finder' && t !== 'central-schemes' && t !== 'state-schemes' && t !== 'by-beneficiary' && t !== 'apply-track') return;
     var panel = view ? $('.sm-panel', view) : null;
     if (!panel) return;
     if (loadFailed) {
@@ -732,7 +931,9 @@
     if (t === 'scheme-finder') build = BUILDERS[s];
     else if (t === 'central-schemes' && CENTRAL_VIEWS[s]) build = function () { return buildCollectionView('central', s); };
     else if (t === 'state-schemes' && STATE_VIEWS[s]) build = function () { return buildCollectionView('state', s); };
-    if (!build) { panel.innerHTML = '<div class="sx sx-empty"><b>Coming in the next phase</b>This desk is next in the build queue.</div>'; return; }
+    else if (t === 'by-beneficiary' && BEN_VIEWS[s]) build = function () { return buildBeneficiaryView(s); };
+    else if (t === 'apply-track' && BUILDERS[s]) build = BUILDERS[s];
+    if (!build) { panel.innerHTML = '<div class="sx sx-empty"><b>Coming soon</b>This desk is next in the build queue.</div>'; return; }
     panel.innerHTML = '';
     panel.appendChild(build());
   }
