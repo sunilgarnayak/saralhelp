@@ -28,16 +28,40 @@
     nbfc: { y1: 7.20, y3: 7.60, y5: 7.50, special: 8.10 },
   };
   var CAT_SHORT = { psb: 'PSU', private: 'Private', sfb: 'SFB', rrb: 'RRB', nbfc: 'NBFC' };
+  // v2: auto-updated rates layer. meta.lender_rates = { id: { loan: {...}, fd: {...}, verified_on, source_url } }
+  // written by agent/finance/update-loan-rates.mjs (extraction from lender pages, verbatim-validated).
+  // Lenders without a verified rate keep the deterministic indicative model; nothing is invented here.
+  var RATES = {};
+  function applyRates(meta) {
+    RATES = (meta && meta.lender_rates) || {};
+    var schemeRates = (meta && meta.scheme_rates) || {};
+    LOAN_SCHEMES.forEach(function (s) { if (typeof schemeRates[s.id] === 'number') s.rate = schemeRates[s.id]; });
+  }
+  function verifiedOn(inst) { return (RATES[inst.id] || {}).verified_on || null; }
 
   function hash(str) { var h = 2166136261; for (var i = 0; i < String(str).length; i++) { h ^= String(str).charCodeAt(i); h = Math.imul(h, 16777619); } return Math.abs(h); }
   function r2(n) { return Math.round(n * 100) / 100; }
 
   function loanRate(inst, schemeId) {
+    var ov = (RATES[inst.id] || {}).loan;
+    if (ov && typeof ov[schemeId] === 'number') return r2(ov[schemeId]);
     var base = (LOAN_BASE[inst.category] || LOAN_BASE.psb)[schemeId] || LOAN_BASE.psb.home;
     var jitter = ((hash(inst.id + ':' + schemeId) % 7) - 3) * 0.05; // -0.15 .. +0.15
     return r2(base + jitter);
   }
   function fdRates(inst, tier) {
+    var ov = (RATES[inst.id] || {}).fd;
+    if (ov) {
+      var o = { y1: ov.y1, y3: ov.y3, y5: ov.y5, special: ov.special };
+      var bonus2 = tier === 'super' ? 0.65 : tier === 'senior' ? 0.50 : 0;
+      ['y1', 'y3', 'y5', 'special'].forEach(function (k) { if (typeof o[k] !== 'number') return; o[k] = r2(o[k] + bonus2); });
+      o.seniorBonus = bonus2;
+      if (typeof o.y1 === 'number') {
+        ['y3', 'y5', 'special'].forEach(function (k) { if (typeof o[k] !== 'number') o[k] = o.y1; });
+        o.max = Math.max(o.y1, o.y3, o.y5, o.special);
+        return o;
+      }
+    }
     var base = FD_BASE[inst.category] || FD_BASE.psb;
     var jitter = (hash(inst.id + ':fd') % 6) * 0.05; // 0 .. 0.25
     var bonus = tier === 'super' ? 0.65 : tier === 'senior' ? 0.50 : 0;
@@ -48,6 +72,6 @@
   function fdEffectiveYield(rate) { return r2((Math.pow(1 + rate / 400, 4) - 1) * 100); }
   function scheme(id) { return LOAN_SCHEMES.filter(function (s) { return s.id === id; })[0] || LOAN_SCHEMES[0]; }
 
-  root.SHFinanceModel = { LOAN_SCHEMES: LOAN_SCHEMES, CAT_SHORT: CAT_SHORT, loanRate: loanRate, fdRates: fdRates, fdEffectiveYield: fdEffectiveYield, scheme: scheme, hash: hash };
+  root.SHFinanceModel = { LOAN_SCHEMES: LOAN_SCHEMES, CAT_SHORT: CAT_SHORT, loanRate: loanRate, fdRates: fdRates, fdEffectiveYield: fdEffectiveYield, scheme: scheme, hash: hash, applyRates: applyRates, verifiedOn: verifiedOn };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.SHFinanceModel;
 })(typeof window !== 'undefined' ? window : globalThis);

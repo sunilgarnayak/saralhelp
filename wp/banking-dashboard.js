@@ -1,5 +1,6 @@
 /* Finance dashboards boot: data loader, RBI ticker, route handler for all 5 studios, lazy view mount.
-   Source: wp/banking-dashboard.js. R2: media/site/finance-dashboard.vN.js.
+   Source: wp/banking-dashboard.js. R2: media/site/banking-dashboard.v6.js.
+   v6: applies auto-verified rate overrides (meta.lender_rates) to the finance model after data load.
    Mounts only inside [data-banking-dash] below the finance sub-pills; never touches the masthead or menu. */
 (function (root) {
   'use strict';
@@ -76,6 +77,7 @@
       var meta = Object.assign({}, rs[0].meta || {});
       meta.cards = rs[1].meta || {};
       state.data = { banks: rs[0].institutions || [], meta: meta, cards: rs[1].cards || [] };
+      try { if (root.SHFinanceModel && root.SHFinanceModel.applyRates) root.SHFinanceModel.applyRates(meta); } catch (e) {}
       return state.data;
     }).catch(function (e) { state.loading = null; throw e; });
     return state.loading;

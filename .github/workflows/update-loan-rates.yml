@@ -1,0 +1,51 @@
+name: Auto loan rates
+
+# Autonomous rate refresh: fetches RBI + lender rate pages, extracts rates with NVIDIA NIM
+# (extraction only - every committed number must appear verbatim in the fetched page text),
+# validates (corridor + delta guards), commits to banks-master.v1.json on R2, purges CDN.
+# A failed source keeps its previous verified value, so the site can never show an invented rate.
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"   # Mondays 03:00 UTC (08:30 IST)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+  R2_ACCESS_KEY: ${{ secrets.R2_ACCESS_KEY }}
+  R2_SECRET_KEY: ${{ secrets.R2_SECRET_KEY }}
+  R2_BUCKET: ${{ secrets.R2_BUCKET }}
+  CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+  CF_ZONE_ID: ${{ secrets.CF_ZONE_ID }}
+
+jobs:
+  rates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Offline validator selftest
+        run: node agent/finance/update-loan-rates.mjs --selftest
+      - name: Fetch sources, extract, validate, publish
+        env:
+          NVIDIA_KEY_1: ${{ secrets.NVIDIA_KEY_1 }}
+          NVIDIA_KEY_2: ${{ secrets.NVIDIA_KEY_2 }}
+          NVIDIA_KEY_3: ${{ secrets.NVIDIA_KEY_3 }}
+          NVIDIA_KEY_4: ${{ secrets.NVIDIA_KEY_4 }}
+          NVIDIA_KEY_5: ${{ secrets.NVIDIA_KEY_5 }}
+          NVIDIA_KEY_6: ${{ secrets.NVIDIA_KEY_6 }}
+          NVIDIA_KEY_7: ${{ secrets.NVIDIA_KEY_7 }}
+          NVIDIA_KEY_8: ${{ secrets.NVIDIA_KEY_8 }}
+          NVIDIA_KEY_9: ${{ secrets.NVIDIA_KEY_9 }}
+          NVIDIA_KEY_10: ${{ secrets.NVIDIA_KEY_10 }}
+          NVIDIA_KEY_11: ${{ secrets.NVIDIA_KEY_11 }}
+          NVIDIA_KEY_12: ${{ secrets.NVIDIA_KEY_12 }}
+          NVIDIA_KEY_13: ${{ secrets.NVIDIA_KEY_13 }}
+          CF_ZONE_ID_IN: ${{ secrets.CF_ZONE_ID_IN }}
+        run: node agent/finance/update-loan-rates.mjs

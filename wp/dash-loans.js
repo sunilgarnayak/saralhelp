@@ -1,7 +1,9 @@
-/* Dashboard 1 — Loans & EMI studio.
-   Source: wp/dash-loans.js. Deploy to R2 as media/site/dash-loans.v3.js. Mounted inside .ab on #banking/loans-emi.
+/* Dashboard 1 - Loans & EMI studio.
+   Source: wp/dash-loans.js. Deploy to R2 as media/site/dash-loans.v4.js. Mounted inside .ab on #banking/loans-emi.
    v3: visible FAQ (native <details>) + WebApplication/FAQPage JSON-LD injected once (SEO/GEO); text of the
-   schema mirrors the rendered FAQ verbatim so they cannot drift. */
+   schema mirrors the rendered FAQ verbatim so they cannot drift.
+   v4: comparator labels which rates came from the auto-verified feed (meta.lender_rates).
+   v5: scheme-card "from" rate = lowest rate across all lenders (auto-verified minimums win). */
 (function (root) {
   'use strict';
   root.SHDashboards = root.SHDashboards || {};
@@ -90,10 +92,11 @@
 
     function schemeCards() {
       $('#lnSchemes').innerHTML = M.LOAN_SCHEMES.map(function (s) {
-        var inst = banks[0];
+        // "from" rate = lowest across all lenders (auto-verified rates win naturally as the minimum)
+        var from = Math.min.apply(null, banks.map(function (b) { return M.loanRate(b, s.id); }));
         return '<button type="button" class="ab-card ab-rail-card ab-scheme-card' + (st.scheme === s.id ? ' is-picked' : '') + '" data-scheme="' + s.id + '" aria-pressed="' + (st.scheme === s.id) + '">' +
           '<div class="ab-row" style="justify-content:space-between"><span class="ab-idx ab-small ab-muted">' + esc(s.name) + '</span><span class="ab-badge ab-badge-teal">' + esc(s.tag) + '</span></div>' +
-          '<div class="ab-scheme-rate">' + C.pct(M.loanRate(inst, s.id), 2) + '<span class="ab-small ab-muted" style="font-weight:600"> p.a. from</span></div>' +
+          '<div class="ab-scheme-rate">' + C.pct(from, 2) + '<span class="ab-small ab-muted" style="font-weight:600"> p.a. from</span></div>' +
           '<span class="ab-small ab-muted">' + esc(s.note) + '</span>' +
           '<div class="ab-scheme-meta"><span class="ab-badge ab-badge-neutral">' + esc(s.ltv) + '</span><span class="ab-badge ab-badge-neutral">' + esc(s.years) + ' yrs</span></div></button>';
       }).join('');
@@ -258,7 +261,9 @@
       $('#lnBankRows').innerHTML = slice.map(function (x) {
         var emi = E.emi(st.amount, x.rate, months);
         var logo = B ? B.html({ domain: x.bank.logo_domain || x.bank.domain, name: x.bank.name, color: x.bank.brand_color, size: 32 }) : '';
-        return '<div class="ab-bank-row"><span class="ab-row" style="gap:0">' + logo + '</span><div class="ab-bank-name"><strong>' + esc(x.bank.name) + '</strong><span>' + esc(M.CAT_SHORT[x.bank.category] || x.bank.category) + ' · ' + C.pct(x.rate, 2) + ' p.a. · EMI ' + inr(emi) + ' for ' + inr(st.amount) + '</span></div><button class="ab-btn ab-btn-sm" type="button" data-use-rate="' + x.rate + '">Load rate</button></div>';
+        var vo = M.verifiedOn(x.bank);
+        var tag = vo ? ' · <em style="font-style:normal;color:var(--ab-teal)">auto-verified ' + esc(vo) + '</em>' : '';
+        return '<div class="ab-bank-row"><span class="ab-row" style="gap:0">' + logo + '</span><div class="ab-bank-name"><strong>' + esc(x.bank.name) + '</strong><span>' + esc(M.CAT_SHORT[x.bank.category] || x.bank.category) + ' · ' + C.pct(x.rate, 2) + ' p.a. · EMI ' + inr(emi) + ' for ' + inr(st.amount) + tag + '</span></div><button class="ab-btn ab-btn-sm" type="button" data-use-rate="' + x.rate + '">Load rate</button></div>';
       }).join('');
       $('#lnBankCount').textContent = list.length + ' lenders · sorted by rate';
       var pager = $('#lnBankPager'); pager.innerHTML = '';
