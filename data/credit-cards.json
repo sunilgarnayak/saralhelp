@@ -1,0 +1,1175 @@
+{
+  "meta": {
+    "title": "SaralHelp Indian Credit Cards Master",
+    "as_of": "2026-12-22",
+    "count": 30,
+    "issuers": {
+      "HDFC Bank": 6,
+      "ICICI Bank": 5,
+      "Axis Bank": 5,
+      "SBI Card": 4,
+      "Kotak Mahindra Bank": 3,
+      "IDFC FIRST Bank": 3,
+      "IndusInd Bank": 2,
+      "Federal Bank": 1,
+      "YES Bank": 1
+    },
+    "note": "Real Indian credit cards. Fees, lounge counts and reward structures are published headline terms and can change; issuer terms and monthly reward caps prevail. reward_rates_pct are effective percentage estimates used only by the Spend-to-Reward optimizer (rewards minus annual fee), not a promise of returns.",
+    "optimizer_formula": "Estimated Annual Net Value = (annual rewards from monthly spends) - (annual fee)"
+  },
+  "cards": [
+    {
+      "id": "hdfc-infinia-metal",
+      "name": "HDFC Bank Infinia Metal Edition",
+      "issuer": "HDFC Bank",
+      "issuer_id": "hdfc-bank",
+      "network": "Visa",
+      "category_tags": [
+        "ultra-premium",
+        "travel-lounges"
+      ],
+      "joining_fee_inr": 12500,
+      "annual_fee_inr": 12500,
+      "fee_waiver_spend_inr": null,
+      "lifetime_free": false,
+      "reward_currency": "Reward Points",
+      "reward_rates_pct": {
+        "online": 6.67,
+        "dining": 3.33,
+        "travel": 6.67,
+        "fuel": 0,
+        "upi": 0,
+        "other": 3.33
+      },
+      "reward_caps_note": "5 Reward Points per ₹150 on most spends; 10 RP per ₹150 on SmartBuy (monthly bonus caps apply).",
+      "lounge_domestic": "unlimited",
+      "lounge_international": 10,
+      "lounge_unlimited": true,
+      "forex_markup_pct": 2,
+      "fuel_surcharge_waiver": true,
+      "milestone_note": null,
+      "who_should_get": "High annual spenders who route travel and shopping through SmartBuy and value unlimited domestic lounge access.",
+      "who_should_skip": "Low spenders — the ₹12,500 fee is not waived on this card.",
+      "card_style": {
+        "base": "#17181c",
+        "accent": "#c9a227",
+        "metal": true
+      },
+      "data_confidence": "published-headline"
+    },
+    {
+      "id": "hdfc-diners-black-metal",
+      "name": "HDFC Bank Diners Club Black Metal Edition",
+      "issuer": "HDFC Bank",
+      "issuer_id": "hdfc-bank",
+      "network": "Diners Club",
+      "category_tags": [
+        "ultra-premium",
+        "travel-lounges"
+      ],
+      "joining_fee_inr": 10000,
+      "annual_fee_inr": 10000,
+      "fee_waiver_spend_inr": null,
+      "lifetime_free": false,
+      "reward_currency": "Reward Points",
+      "reward_rates_pct": {
+        "online": 6.67,
+        "dining": 3.33,
+        "travel": 6.67,
+        "fuel": 0,
+        "upi": 0,
+        "other": 3.33
+      },
+      "reward_caps_note": "5 Reward Points per ₹150 base; 10 RP per ₹150 on SmartBuy.",
+      "lounge_domestic": "unlimited",
+      "lounge_international": 10,
+      "lounge_unlimited": true,
+      "forex_markup_pct": 2,
+      "fuel_surcharge_waiver": true,
+      "milestone_note": null,
+      "who_should_get": "Frequent flyers and hotel bookers who use SmartBuy and want Diners acceptance abroad.",
+      "who_should_skip": "If your spending is mostly UPI or small merchants where Diners acceptance is patchy.",
+      "card_style": {
+        "base": "#10131a",
+        "accent": "#8e9bb3",
+        "metal": true
+      },
+      "data_confidence": "published-headline"
+    },
+    {
+      "id": "hdfc-regalia-gold",
+      "name": "HDFC Bank Regalia Gold",
+      "issuer": "HDFC Bank",
+      "issuer_id": "hdfc-bank",
+      "network": "Visa",
+      "category_tags": [
+        "travel-lounges"
+      ],
+      "joining_fee_inr": 2500,
+      "annual_fee_inr": 2500,
+      "fee_waiver_spend_inr": 400000,
+      "lifetime_free": false,
+      "reward_currency": "Reward Points",
+      "reward_rates_pct": {
+        "online": 2.67,
+        "dining": 2.67,
+        "travel": 2.67,
+        "fuel": 0,
+        "upi": 0,
+        "other": 2.67
+      },
+      "reward_caps_note": "4 Reward Points per ₹150 on eligible spends.",
+      "lounge_domestic": 8,
+      "lounge_international": 4,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 2,
+      "fuel_surcharge_waiver": true,
+      "milestone_note": null,
+      "who_should_get": "Mid-to-high earners spending above ₹4 lakh a year who want a fee-waiver threshold and lounge visits.",
+      "who_should_skip": "If you do not expect ₹4 lakh annual spend — the effective reward rate drops against a ₹2,500 fee.",
+      "card_style": {
+        "base": "#1b2433",
+        "accent": "#c8a45d",
+        "metal": false
+      },
+      "data_confidence": "published-headline"
+    },
+    {
+      "id": "hdfc-millennia",
+      "name": "HDFC Bank Millennia",
+      "issuer": "HDFC Bank",
+      "issuer_id": "hdfc-bank",
+      "network": "Visa",
+      "category_tags": [
+        "cashback",
+        "travel-lounges"
+      ],
+      "joining_fee_inr": 1000,
+      "annual_fee_inr": 1000,
+      "fee_waiver_spend_inr": 100000,
+      "lifetime_free": false,
+      "reward_currency": "Cashback",
+      "reward_rates_pct": {
+        "online": 5,
+        "dining": 5,
+        "travel": 1,
+        "fuel": 0,
+        "upi": 1,
+        "other": 1
+      },
+      "reward_caps_note": "5% cashback on select online merchants (Amazon, Flipkart, Myntra, Swiggy, Zomato and others), capped monthly; 1% elsewhere.",
+      "lounge_domestic": 4,
+      "lounge_international": 0,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 3.5,
+      "fuel_surcharge_waiver": false,
+      "milestone_note": null,
+      "who_should_get": "Young salaried users with heavy online shopping and food delivery spends.",
+      "who_should_skip": "If most spending is offline or fuel — the base 1% is thin after the fee.",
+      "card_style": {
+        "base": "#0f172a",
+        "accent": "#6366f1",
+        "metal": false
+      },
+      "data_confidence": "published-headline"
+    },
+    {
+      "id": "hdfc-tata-neu-infinity",
+      "name": "Tata Neu Infinity HDFC Bank Credit Card",
+      "issuer": "HDFC Bank",
+      "issuer_id": "hdfc-bank",
+      "network": "RuPay",
+      "category_tags": [
+        "upi-rupay",
+        "travel-lounges"
+      ],
+      "joining_fee_inr": 1499,
+      "annual_fee_inr": 1499,
+      "fee_waiver_spend_inr": 300000,
+      "lifetime_free": false,
+      "reward_currency": "NeuCoins",
+      "reward_rates_pct": {
+        "online": 5,
+        "dining": 5,
+        "travel": 5,
+        "fuel": 0,
+        "upi": 1.5,
+        "other": 1.5
+      },
+      "reward_caps_note": "5% NeuCoins on Tata Neu apps and partner brands; 1.5% on other spends.",
+      "lounge_domestic": 4,
+      "lounge_international": 0,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 3.5,
+      "fuel_surcharge_waiver": false,
+      "milestone_note": null,
+      "who_should_get": "Households that already shop on Tata Neu (BigBasket, Croma, Tata CLiQ, Air India) and want RuPay UPI.",
+      "who_should_skip": "If you rarely use Tata brands — the 1.5% base is below dedicated cashback cards.",
+      "card_style": {
+        "base": "#2b1b4d",
+        "accent": "#22c55e",
+        "metal": false
+      },
+      "data_confidence": "published-headline"
+    },
+    {
+      "id": "hdfc-swiggy",
+      "name": "Swiggy HDFC Bank Credit Card",
+      "issuer": "HDFC Bank",
+      "issuer_id": "hdfc-bank",
+      "network": "Mastercard",
+      "category_tags": [
+        "cashback"
+      ],
+      "joining_fee_inr": 500,
+      "annual_fee_inr": 500,
+      "fee_waiver_spend_inr": 200000,
+      "lifetime_free": false,
+      "reward_currency": "Cashback",
+      "reward_rates_pct": {
+        "online": 5,
+        "dining": 10,
+        "travel": 1,
+        "fuel": 0,
+        "upi": 1,
+        "other": 1
+      },
+      "reward_caps_note": "Up to 10% cashback on Swiggy; 5% on select online spends; monthly cashback cap applies.",
+      "lounge_domestic": 0,
+      "lounge_international": 0,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 3.5,
+      "fuel_surcharge_waiver": false,
+      "milestone_note": null,
+      "who_should_get": "Frequent Swiggy users who want the fee back quickly from food delivery alone.",
+      "who_should_skip": "If you order out rarely and want lounge access — this card has none.",
+      "card_style": {
+        "base": "#0b1f16",
+        "accent": "#fc8019",
+        "metal": false
+      },
+      "data_confidence": "published-headline"
+    },
+    {
+      "id": "icici-emeralde-private-metal",
+      "name": "ICICI Bank Emeralde Private Metal Credit Card",
+      "issuer": "ICICI Bank",
+      "issuer_id": "icici-bank",
+      "network": "Visa",
+      "category_tags": [
+        "ultra-premium",
+        "travel-lounges"
+      ],
+      "joining_fee_inr": 12500,
+      "annual_fee_inr": 12500,
+      "fee_waiver_spend_inr": null,
+      "lifetime_free": false,
+      "reward_currency": "Reward Points",
+      "reward_rates_pct": {
+        "online": 6,
+        "dining": 6,
+        "travel": 6,
+        "fuel": 0,
+        "upi": 0,
+        "other": 3
+      },
+      "reward_caps_note": "Accelerated rewards on eligible categories; base reward rate applies elsewhere.",
+      "lounge_domestic": "unlimited",
+      "lounge_international": "unlimited",
+      "lounge_unlimited": true,
+      "forex_markup_pct": 1.5,
+      "fuel_surcharge_waiver": true,
+      "milestone_note": null,
+      "who_should_get": "Premium customers who want unlimited lounge access and strong travel rewards with a metal card.",
+      "who_should_skip": "If you will not extract at least the annual fee in lounge and travel value.",
+      "card_style": {
+        "base": "#0d1117",
+        "accent": "#b48a3c",
+        "metal": true
+      },
+      "data_confidence": "published-headline"
+    },
+    {
+      "id": "icici-sapphiro",
+      "name": "ICICI Bank Sapphiro Credit Card",
+      "issuer": "ICICI Bank",
+      "issuer_id": "icici-bank",
+      "network": "Mastercard",
+      "category_tags": [
+        "travel-lounges"
+      ],
+      "joining_fee_inr": 6500,
+      "annual_fee_inr": 6500,
+      "fee_waiver_spend_inr": 600000,
+      "lifetime_free": false,
+      "reward_currency": "Reward Points",
+      "reward_rates_pct": {
+        "online": 2,
+        "dining": 2,
+        "travel": 2,
+        "fuel": 0,
+        "upi": 0,
+        "other": 2
+      },
+      "reward_caps_note": "2 Reward Points per ₹100 on eligible spends.",
+      "lounge_domestic": 4,
+      "lounge_international": 2,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 3.5,
+      "fuel_surcharge_waiver": true,
+      "milestone_note": null,
+      "who_should_get": "Existing ICICI salary or wealth customers who get the card on a fee-waiver offer.",
+      "who_should_skip": "Paying ₹6,500 for a 2% base reward is poor value unless your relationship manager waives it.",
+      "card_style": {
+        "base": "#141926",
+        "accent": "#3b82f6",
+        "metal": false
+      },
+      "data_confidence": "published-headline"
+    },
+    {
+      "id": "icici-amazon-pay",
+      "name": "Amazon Pay ICICI Bank Credit Card",
+      "issuer": "ICICI Bank",
+      "issuer_id": "icici-bank",
+      "network": "Visa",
+      "category_tags": [
+        "lifetime-free",
+        "cashback"
+      ],
+      "joining_fee_inr": 0,
+      "annual_fee_inr": 0,
+      "fee_waiver_spend_inr": null,
+      "lifetime_free": true,
+      "reward_currency": "Amazon Pay Cashback",
+      "reward_rates_pct": {
+        "online": 5,
+        "dining": 1,
+        "travel": 1,
+        "fuel": 0,
+        "upi": 0,
+        "other": 1
+      },
+      "reward_caps_note": "5% for Prime members on Amazon (3% non-Prime); 2% on select bill payments; 1% elsewhere.",
+      "lounge_domestic": 0,
+      "lounge_international": 0,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 3.5,
+      "fuel_surcharge_waiver": false,
+      "milestone_note": null,
+      "who_should_get": "Anyone who shops regularly on Amazon and wants a no-fee, no-nonsense cashback card.",
+      "who_should_skip": "If your spend is mostly outside Amazon — the 1% base is no better than a basic card.",
+      "card_style": {
+        "base": "#0f172a",
+        "accent": "#f59e0b",
+        "metal": false
+      },
+      "data_confidence": "published-headline"
+    },
+    {
+      "id": "icici-coral",
+      "name": "ICICI Bank Coral Credit Card",
+      "issuer": "ICICI Bank",
+      "issuer_id": "icici-bank",
+      "network": "Visa",
+      "category_tags": [
+        "travel-lounges"
+      ],
+      "joining_fee_inr": 500,
+      "annual_fee_inr": 500,
+      "fee_waiver_spend_inr": 150000,
+      "lifetime_free": false,
+      "reward_currency": "Reward Points",
+      "reward_rates_pct": {
+        "online": 2,
+        "dining": 2,
+        "travel": 2,
+        "fuel": 0,
+        "upi": 0,
+        "other": 2
+      },
+      "reward_caps_note": "2 Reward Points per ₹100.",
+      "lounge_domestic": 4,
+      "lounge_international": 0,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 3.5,
+      "fuel_surcharge_waiver": true,
+      "milestone_note": null,
+      "who_should_get": "Entry-level users who want lounge access at a low fee and clear spend waiver.",
+      "who_should_skip": "If you want cashback or high rewards — Coral is a modest points card.",
+      "card_style": {
+        "base": "#1e1b4b",
+        "accent": "#f472b6",
+        "metal": false
+      },
+      "data_confidence": "published-headline"
+    },
+    {
+      "id": "icici-rubyx",
+      "name": "ICICI Bank Rubyx Credit Card",
+      "issuer": "ICICI Bank",
+      "issuer_id": "icici-bank",
+      "network": "Mastercard",
+      "category_tags": [
+        "travel-lounges"
+      ],
+      "joining_fee_inr": 3000,
+      "annual_fee_inr": 3000,
+      "fee_waiver_spend_inr": 300000,
+      "lifetime_free": false,
+      "reward_currency": "Reward Points",
+      "reward_rates_pct": {
+        "online": 2,
+        "dining": 2,
+        "travel": 2,
+        "fuel": 0,
+        "upi": 0,
+        "other": 2
+      },
+      "reward_caps_note": "2 Reward Points per ₹100.",
+      "lounge_domestic": 4,
+      "lounge_international": 2,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 3.5,
+      "fuel_surcharge_waiver": true,
+      "milestone_note": null,
+      "who_should_get": "Users who want domestic and international lounge access below Sapphiro’s fee.",
+      "who_should_skip": "If you do not travel enough to use the lounge visits.",
+      "card_style": {
+        "base": "#3b0a1e",
+        "accent": "#ef4444",
+        "metal": false
+      },
+      "data_confidence": "published-headline"
+    },
+    {
+      "id": "axis-atlas",
+      "name": "Axis Bank Atlas Credit Card",
+      "issuer": "Axis Bank",
+      "issuer_id": "axis-bank",
+      "network": "Visa",
+      "category_tags": [
+        "travel-lounges"
+      ],
+      "joining_fee_inr": 5000,
+      "annual_fee_inr": 5000,
+      "fee_waiver_spend_inr": 750000,
+      "lifetime_free": false,
+      "reward_currency": "EDGE Miles",
+      "reward_rates_pct": {
+        "online": 2,
+        "dining": 2,
+        "travel": 5,
+        "fuel": 0,
+        "upi": 0,
+        "other": 2
+      },
+      "reward_caps_note": "5 EDGE Miles per ₹100 on travel spends; 2 EDGE Miles per ₹100 elsewhere.",
+      "lounge_domestic": 8,
+      "lounge_international": 4,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 1.5,
+      "fuel_surcharge_waiver": true,
+      "milestone_note": null,
+      "who_should_get": "Frequent travellers who book flights and hotels directly and can use EDGE Miles for transfers.",
+      "who_should_skip": "If you rarely travel — the high fee needs travel spend to justify it.",
+      "card_style": {
+        "base": "#0b1324",
+        "accent": "#0ea5e9",
+        "metal": false
+      },
+      "data_confidence": "published-headline"
+    },
+    {
+      "id": "axis-magnus",
+      "name": "Axis Bank Magnus Credit Card",
+      "issuer": "Axis Bank",
+      "issuer_id": "axis-bank",
+      "network": "Visa",
+      "category_tags": [
+        "ultra-premium",
+        "travel-lounges"
+      ],
+      "joining_fee_inr": 12500,
+      "annual_fee_inr": 12500,
+      "fee_waiver_spend_inr": null,
+      "lifetime_free": false,
+      "reward_currency": "EDGE Miles",
+      "reward_rates_pct": {
+        "online": 6,
+        "dining": 6,
+        "travel": 6,
+        "fuel": 0,
+        "upi": 0,
+        "other": 6
+      },
+      "reward_caps_note": "12 EDGE Miles per ₹200 on eligible spends; milestone benefits as per issuer.",
+      "lounge_domestic": 25,
+      "lounge_international": 8,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 2,
+      "fuel_surcharge_waiver": true,
+      "milestone_note": null,
+      "who_should_get": "High spenders who can hit milestone thresholds and use airport lounges heavily.",
+      "who_should_skip": "If you will not hit the milestone spends — the annual fee is steep without them.",
+      "card_style": {
+        "base": "#090d17",
+        "accent": "#d4a017",
+        "metal": false
+      },
+      "data_confidence": "published-headline"
+    },
+    {
+      "id": "flipkart-axis",
+      "name": "Flipkart Axis Bank Credit Card",
+      "issuer": "Axis Bank",
+      "issuer_id": "axis-bank",
+      "network": "Visa",
+      "category_tags": [
+        "cashback"
+      ],
+      "joining_fee_inr": 999,
+      "annual_fee_inr": 999,
+      "fee_waiver_spend_inr": 350000,
+      "lifetime_free": false,
+      "reward_currency": "Cashback",
+      "reward_rates_pct": {
+        "online": 5,
+        "dining": 1.5,
+        "travel": 1.5,
+        "fuel": 0,
+        "upi": 0,
+        "other": 1.5
+      },
+      "reward_caps_note": "5% cashback on Flipkart spends; 1.5% on other eligible spends.",
+      "lounge_domestic": 0,
+      "lounge_international": 0,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 3.5,
+      "fuel_surcharge_waiver": false,
+      "milestone_note": null,
+      "who_should_get": "Regular Flipkart shoppers who want a simple cashback structure.",
+      "who_should_skip": "If you seldom shop on Flipkart; the 1.5% elsewhere is ordinary.",
+      "card_style": {
+        "base": "#0f1a3d",
+        "accent": "#2874f0",
+        "metal": false
+      },
+      "data_confidence": "published-headline"
+    },
+    {
+      "id": "axis-neo",
+      "name": "Axis Bank Neo Credit Card",
+      "issuer": "Axis Bank",
+      "issuer_id": "axis-bank",
+      "network": "RuPay",
+      "category_tags": [
+        "upi-rupay",
+        "lifetime-free"
+      ],
+      "joining_fee_inr": 0,
+      "annual_fee_inr": 250,
+      "fee_waiver_spend_inr": null,
+      "lifetime_free": false,
+      "reward_currency": "Reward Points",
+      "reward_rates_pct": {
+        "online": 1,
+        "dining": 1,
+        "travel": 1,
+        "fuel": 0,
+        "upi": 1,
+        "other": 1
+      },
+      "reward_caps_note": "1% equivalent rewards on eligible spends.",
+      "lounge_domestic": 0,
+      "lounge_international": 0,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 3.5,
+      "fuel_surcharge_waiver": false,
+      "milestone_note": null,
+      "who_should_get": "Low-spend RuPay UPI users who want a very cheap card; lifetime-free offers are common.",
+      "who_should_skip": "If you pay the fee and want meaningful rewards — 1% is minimal.",
+      "card_style": {
+        "base": "#111827",
+        "accent": "#8b5cf6",
+        "metal": false
+      },
+      "data_confidence": "published-headline"
+    },
+    {
+      "id": "axis-rewards",
+      "name": "Axis Bank Rewards Credit Card",
+      "issuer": "Axis Bank",
+      "issuer_id": "axis-bank",
+      "network": "Visa",
+      "category_tags": [
+        "travel-lounges"
+      ],
+      "joining_fee_inr": 1000,
+      "annual_fee_inr": 1000,
+      "fee_waiver_spend_inr": 200000,
+      "lifetime_free": false,
+      "reward_currency": "Reward Points",
+      "reward_rates_pct": {
+        "online": 2,
+        "dining": 2,
+        "travel": 2,
+        "fuel": 0,
+        "upi": 0,
+        "other": 2
+      },
+      "reward_caps_note": "2 Reward Points per ₹100 on eligible spends.",
+      "lounge_domestic": 0,
+      "lounge_international": 0,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 3.5,
+      "fuel_surcharge_waiver": false,
+      "milestone_note": null,
+      "who_should_get": "Entry card with a low fee for Axis customers building credit history.",
+      "who_should_skip": "If you want cashback or lounge access — look at Axis Atlas or a cashback card.",
+      "card_style": {
+        "base": "#1e293b",
+        "accent": "#f59e0b",
+        "metal": false
+      },
+      "data_confidence": "published-headline"
+    },
+    {
+      "id": "sbi-card-elite",
+      "name": "SBI Card ELITE",
+      "issuer": "SBI Card",
+      "issuer_id": "sbi",
+      "network": "Visa",
+      "category_tags": [
+        "travel-lounges"
+      ],
+      "joining_fee_inr": 4999,
+      "annual_fee_inr": 4999,
+      "fee_waiver_spend_inr": 1000000,
+      "lifetime_free": false,
+      "reward_currency": "Reward Points",
+      "reward_rates_pct": {
+        "online": 0.5,
+        "dining": 0.5,
+        "travel": 0.5,
+        "fuel": 0,
+        "upi": 0,
+        "other": 0.5
+      },
+      "reward_caps_note": "2 Reward Points per ₹100; milestone vouchers as per SBI Card schedule.",
+      "lounge_domestic": 10,
+      "lounge_international": 4,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 2,
+      "fuel_surcharge_waiver": true,
+      "milestone_note": null,
+      "who_should_get": "SBI relationship customers who spend above ₹10 lakh for the fee waiver and use lounges.",
+      "who_should_skip": "If you judge purely by reward rate — base points are low against a ₹4,999 fee.",
+      "card_style": {
+        "base": "#0b1220",
+        "accent": "#c8a24a",
+        "metal": false
+      },
+      "data_confidence": "published-headline"
+    },
+    {
+      "id": "sbi-card-prime",
+      "name": "SBI Card PRIME",
+      "issuer": "SBI Card",
+      "issuer_id": "sbi",
+      "network": "Mastercard",
+      "category_tags": [
+        "travel-lounges"
+      ],
+      "joining_fee_inr": 2999,
+      "annual_fee_inr": 2999,
+      "fee_waiver_spend_inr": 600000,
+      "lifetime_free": false,
+      "reward_currency": "Reward Points",
+      "reward_rates_pct": {
+        "online": 0.5,
+        "dining": 0.5,
+        "travel": 0.5,
+        "fuel": 0,
+        "upi": 0,
+        "other": 0.5
+      },
+      "reward_caps_note": "2 Reward Points per ₹100; milestone vouchers as per SBI Card schedule.",
+      "lounge_domestic": 8,
+      "lounge_international": 4,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 3.5,
+      "fuel_surcharge_waiver": true,
+      "milestone_note": null,
+      "who_should_get": "Users who want lounge access and milestone vouchers at a mid-tier fee.",
+      "who_should_skip": "If you want strong cashback — SBI Cashback is a better fit.",
+      "card_style": {
+        "base": "#101828",
+        "accent": "#2563eb",
+        "metal": false
+      },
+      "data_confidence": "published-headline"
+    },
+    {
+      "id": "sbi-cashback",
+      "name": "SBI Cashback Card",
+      "issuer": "SBI Card",
+      "issuer_id": "sbi",
+      "network": "Visa",
+      "category_tags": [
+        "cashback"
+      ],
+      "joining_fee_inr": 999,
+      "annual_fee_inr": 999,
+      "fee_waiver_spend_inr": 200000,
+      "lifetime_free": false,
+      "reward_currency": "Cashback",
+      "reward_rates_pct": {
+        "online": 5,
+        "dining": 5,
+        "travel": 5,
+        "fuel": 0,
+        "upi": 0,
+        "other": 1
+      },
+      "reward_caps_note": "5% cashback on online spends up to the issuer’s monthly cashback cap; 1% on offline spends.",
+      "lounge_domestic": 0,
+      "lounge_international": 0,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 3.5,
+      "fuel_surcharge_waiver": false,
+      "milestone_note": null,
+      "who_should_get": "Online shoppers who want a flat 5% on most online spends without merchant restrictions.",
+      "who_should_skip": "If you mostly swipe offline or use UPI — cashback drops to 1% or nil.",
+      "card_style": {
+        "base": "#0b1324",
+        "accent": "#22c55e",
+        "metal": false
+      },
+      "data_confidence": "published-headline"
+    },
+    {
+      "id": "sbi-simplyclick",
+      "name": "SBI SimplyCLICK Credit Card",
+      "issuer": "SBI Card",
+      "issuer_id": "sbi",
+      "network": "Visa",
+      "category_tags": [
+        "cashback"
+      ],
+      "joining_fee_inr": 499,
+      "annual_fee_inr": 499,
+      "fee_waiver_spend_inr": 100000,
+      "lifetime_free": false,
+      "reward_currency": "Reward Points",
+      "reward_rates_pct": {
+        "online": 2,
+        "dining": 1,
+        "travel": 1,
+        "fuel": 0,
+        "upi": 0,
+        "other": 0.25
+      },
+      "reward_caps_note": "Accelerated rewards on select online partners; base points elsewhere.",
+      "lounge_domestic": 0,
+      "lounge_international": 0,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 3.5,
+      "fuel_surcharge_waiver": false,
+      "milestone_note": null,
+      "who_should_get": "Low-fee online shoppers who use SBI Card’s partner merchants.",
+      "who_should_skip": "If you rarely use the partner list; a flat cashback card pays more.",
+      "card_style": {
+        "base": "#21263a",
+        "accent": "#f97316",
+        "metal": false
+      },
+      "data_confidence": "published-headline"
+    },
+    {
+      "id": "kotak-white-reserve",
+      "name": "Kotak White Reserve Credit Card",
+      "issuer": "Kotak Mahindra Bank",
+      "issuer_id": "kotak-mahindra-bank",
+      "network": "Visa",
+      "category_tags": [
+        "ultra-premium",
+        "travel-lounges"
+      ],
+      "joining_fee_inr": 5000,
+      "annual_fee_inr": 5000,
+      "fee_waiver_spend_inr": 500000,
+      "lifetime_free": false,
+      "reward_currency": "Reward Points",
+      "reward_rates_pct": {
+        "online": 2,
+        "dining": 2,
+        "travel": 2,
+        "fuel": 0,
+        "upi": 0,
+        "other": 2
+      },
+      "reward_caps_note": "2 Reward Points per ₹100 on eligible spends.",
+      "lounge_domestic": 8,
+      "lounge_international": 4,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 2,
+      "fuel_surcharge_waiver": true,
+      "milestone_note": null,
+      "who_should_get": "Kotak premium customers who want a metal-style card with lounge access.",
+      "who_should_skip": "If you want high reward rates; the value is in travel perks, not points.",
+      "card_style": {
+        "base": "#0f172a",
+        "accent": "#e5e7eb",
+        "metal": false
+      },
+      "data_confidence": "published-headline"
+    },
+    {
+      "id": "kotak-white",
+      "name": "Kotak White Credit Card",
+      "issuer": "Kotak Mahindra Bank",
+      "issuer_id": "kotak-mahindra-bank",
+      "network": "Visa",
+      "category_tags": [
+        "travel-lounges"
+      ],
+      "joining_fee_inr": 3000,
+      "annual_fee_inr": 3000,
+      "fee_waiver_spend_inr": 400000,
+      "lifetime_free": false,
+      "reward_currency": "Reward Points",
+      "reward_rates_pct": {
+        "online": 1.5,
+        "dining": 1.5,
+        "travel": 1.5,
+        "fuel": 0,
+        "upi": 0,
+        "other": 1.5
+      },
+      "reward_caps_note": "Reward points on eligible spends as per Kotak schedule.",
+      "lounge_domestic": 4,
+      "lounge_international": 2,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 3.5,
+      "fuel_surcharge_waiver": true,
+      "milestone_note": null,
+      "who_should_get": "Kotak customers who want a premium-looking card and lounge access.",
+      "who_should_skip": "If you expect a 5%+ cashback card — this is a lifestyle card.",
+      "card_style": {
+        "base": "#e5e7eb",
+        "accent": "#0f172a",
+        "metal": false
+      },
+      "data_confidence": "published-headline"
+    },
+    {
+      "id": "kotak-league-platinum",
+      "name": "Kotak League Platinum Credit Card",
+      "issuer": "Kotak Mahindra Bank",
+      "issuer_id": "kotak-mahindra-bank",
+      "network": "Visa",
+      "category_tags": [
+        "rewards"
+      ],
+      "joining_fee_inr": 1000,
+      "annual_fee_inr": 1000,
+      "fee_waiver_spend_inr": 100000,
+      "lifetime_free": false,
+      "reward_currency": "Reward Points",
+      "reward_rates_pct": {
+        "online": 1,
+        "dining": 1,
+        "travel": 1,
+        "fuel": 0,
+        "upi": 0,
+        "other": 1
+      },
+      "reward_caps_note": "Reward points on eligible spends.",
+      "lounge_domestic": 0,
+      "lounge_international": 0,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 3.5,
+      "fuel_surcharge_waiver": false,
+      "milestone_note": null,
+      "who_should_get": "Kotak customers wanting a low-fee points card.",
+      "who_should_skip": "If you need lounge access or high rewards.",
+      "card_style": {
+        "base": "#1e293b",
+        "accent": "#eab308",
+        "metal": false
+      },
+      "data_confidence": "published-headline"
+    },
+    {
+      "id": "idfc-first-wealth",
+      "name": "IDFC FIRST Bank Wealth Credit Card",
+      "issuer": "IDFC FIRST Bank",
+      "issuer_id": "idfc-first-bank",
+      "network": "Visa",
+      "category_tags": [
+        "lifetime-free",
+        "travel-lounges"
+      ],
+      "joining_fee_inr": 0,
+      "annual_fee_inr": 0,
+      "fee_waiver_spend_inr": null,
+      "lifetime_free": true,
+      "reward_currency": "Reward Points",
+      "reward_rates_pct": {
+        "online": 3,
+        "dining": 3,
+        "travel": 3,
+        "fuel": 0,
+        "upi": 1.5,
+        "other": 1.5
+      },
+      "reward_caps_note": "Up to 10X rewards on spends above the monthly threshold; 3X below it (as per issuer).",
+      "lounge_domestic": 4,
+      "lounge_international": 2,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 0,
+      "fuel_surcharge_waiver": true,
+      "milestone_note": null,
+      "who_should_get": "Salaried users who want a lifetime-free card with 0% forex markup and cruise/airport perks.",
+      "who_should_skip": "If your monthly spend is low — accelerated rewards need the threshold spend.",
+      "card_style": {
+        "base": "#0b1426",
+        "accent": "#ef4444",
+        "metal": false
+      },
+      "data_confidence": "published-headline"
+    },
+    {
+      "id": "idfc-first-select",
+      "name": "IDFC FIRST Bank Select Credit Card",
+      "issuer": "IDFC FIRST Bank",
+      "issuer_id": "idfc-first-bank",
+      "network": "Visa",
+      "category_tags": [
+        "travel-lounges"
+      ],
+      "joining_fee_inr": 3000,
+      "annual_fee_inr": 3000,
+      "fee_waiver_spend_inr": 300000,
+      "lifetime_free": false,
+      "reward_currency": "Reward Points",
+      "reward_rates_pct": {
+        "online": 2,
+        "dining": 2,
+        "travel": 2,
+        "fuel": 0,
+        "upi": 1,
+        "other": 1
+      },
+      "reward_caps_note": "Up to 10X rewards above the monthly spend threshold (as per issuer).",
+      "lounge_domestic": 4,
+      "lounge_international": 0,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 0,
+      "fuel_surcharge_waiver": true,
+      "milestone_note": null,
+      "who_should_get": "Users who qualify for an LTF/fee-waiver offer and want low forex markup.",
+      "who_should_skip": "Paying full fee for an ordinary reward rate.",
+      "card_style": {
+        "base": "#111827",
+        "accent": "#64748b",
+        "metal": false
+      },
+      "data_confidence": "published-headline"
+    },
+    {
+      "id": "idfc-first-wow",
+      "name": "IDFC FIRST Bank WOW Credit Card",
+      "issuer": "IDFC FIRST Bank",
+      "issuer_id": "idfc-first-bank",
+      "network": "RuPay",
+      "category_tags": [
+        "lifetime-free",
+        "upi-rupay"
+      ],
+      "joining_fee_inr": 0,
+      "annual_fee_inr": 0,
+      "fee_waiver_spend_inr": null,
+      "lifetime_free": true,
+      "reward_currency": "Reward Points",
+      "reward_rates_pct": {
+        "online": 0.5,
+        "dining": 0.5,
+        "travel": 0.5,
+        "fuel": 0,
+        "upi": 0.5,
+        "other": 0.5
+      },
+      "reward_caps_note": "Low base rewards; card is issued against a fixed deposit.",
+      "lounge_domestic": 0,
+      "lounge_international": 0,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 0,
+      "fuel_surcharge_waiver": false,
+      "milestone_note": null,
+      "who_should_get": "Anyone new to credit or wanting a RuPay UPI card with no fee, backed by an FD.",
+      "who_should_skip": "If you want meaningful rewards — WOW is a credit-builder, not a rewards card.",
+      "card_style": {
+        "base": "#141b2d",
+        "accent": "#38bdf8",
+        "metal": false
+      },
+      "data_confidence": "published-headline"
+    },
+    {
+      "id": "indusind-tiger",
+      "name": "IndusInd Bank Tiger Credit Card",
+      "issuer": "IndusInd Bank",
+      "issuer_id": "indusind-bank",
+      "network": "Mastercard",
+      "category_tags": [
+        "rewards"
+      ],
+      "joining_fee_inr": 500,
+      "annual_fee_inr": 500,
+      "fee_waiver_spend_inr": 100000,
+      "lifetime_free": false,
+      "reward_currency": "Reward Points",
+      "reward_rates_pct": {
+        "online": 2,
+        "dining": 2,
+        "travel": 2,
+        "fuel": 0,
+        "upi": 0,
+        "other": 1
+      },
+      "reward_caps_note": "2X rewards on online and select categories; base points elsewhere.",
+      "lounge_domestic": 0,
+      "lounge_international": 0,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 3.5,
+      "fuel_surcharge_waiver": false,
+      "milestone_note": null,
+      "who_should_get": "Online shoppers on a budget who want a low-fee card.",
+      "who_should_skip": "If you want lounge access or travel perks.",
+      "card_style": {
+        "base": "#1a1208",
+        "accent": "#f59e0b",
+        "metal": false
+      },
+      "data_confidence": "published-headline"
+    },
+    {
+      "id": "indusind-avios",
+      "name": "IndusInd Bank Avios Credit Card",
+      "issuer": "IndusInd Bank",
+      "issuer_id": "indusind-bank",
+      "network": "Visa",
+      "category_tags": [
+        "travel-lounges"
+      ],
+      "joining_fee_inr": 1500,
+      "annual_fee_inr": 1500,
+      "fee_waiver_spend_inr": null,
+      "lifetime_free": false,
+      "reward_currency": "Avios",
+      "reward_rates_pct": {
+        "online": 1.5,
+        "dining": 1.5,
+        "travel": 1.5,
+        "fuel": 0,
+        "upi": 0,
+        "other": 1.5
+      },
+      "reward_caps_note": "Avios earned per eligible spend as per issuer; co-branded with British Airways Executive Club.",
+      "lounge_domestic": 4,
+      "lounge_international": 2,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 2,
+      "fuel_surcharge_waiver": true,
+      "milestone_note": null,
+      "who_should_get": "Frequent British Airways or oneworld flyers who can redeem Avios for short-haul flights.",
+      "who_should_skip": "If you never fly British Airways or its partners.",
+      "card_style": {
+        "base": "#0b1d3a",
+        "accent": "#dc2626",
+        "metal": false
+      },
+      "data_confidence": "published-headline"
+    },
+    {
+      "id": "federal-scapia",
+      "name": "Federal Bank Scapia Credit Card",
+      "issuer": "Federal Bank",
+      "issuer_id": "federal-bank",
+      "network": "Visa",
+      "category_tags": [
+        "lifetime-free",
+        "travel-lounges"
+      ],
+      "joining_fee_inr": 0,
+      "annual_fee_inr": 0,
+      "fee_waiver_spend_inr": null,
+      "lifetime_free": true,
+      "reward_currency": "Scapia Coins",
+      "reward_rates_pct": {
+        "online": 1,
+        "dining": 1,
+        "travel": 10,
+        "fuel": 0,
+        "upi": 0,
+        "other": 1
+      },
+      "reward_caps_note": "10% Scapia Coins on travel bookings inside the Scapia app; ~1% base elsewhere.",
+      "lounge_domestic": 0,
+      "lounge_international": 0,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 0,
+      "fuel_surcharge_waiver": false,
+      "milestone_note": null,
+      "who_should_get": "Travellers who book flights and hotels through Scapia and want zero forex markup.",
+      "who_should_skip": "If you do not book travel through the Scapia app — rewards fall to the base rate.",
+      "card_style": {
+        "base": "#0f2a3a",
+        "accent": "#22d3ee",
+        "metal": false
+      },
+      "data_confidence": "published-headline"
+    },
+    {
+      "id": "yes-marquee",
+      "name": "YES Bank Marquee Credit Card",
+      "issuer": "YES Bank",
+      "issuer_id": "yes-bank",
+      "network": "Mastercard",
+      "category_tags": [
+        "ultra-premium",
+        "travel-lounges"
+      ],
+      "joining_fee_inr": 10000,
+      "annual_fee_inr": 10000,
+      "fee_waiver_spend_inr": 1000000,
+      "lifetime_free": false,
+      "reward_currency": "Reward Points",
+      "reward_rates_pct": {
+        "online": 2.5,
+        "dining": 2.5,
+        "travel": 2.5,
+        "fuel": 0,
+        "upi": 0,
+        "other": 2.5
+      },
+      "reward_caps_note": "Accelerated rewards on spend categories and milestone vouchers as per issuer.",
+      "lounge_domestic": 12,
+      "lounge_international": 8,
+      "lounge_unlimited": false,
+      "forex_markup_pct": 2,
+      "fuel_surcharge_waiver": true,
+      "milestone_note": null,
+      "who_should_get": "High spenders who want generous lounge access and premium travel privileges.",
+      "who_should_skip": "If you will not spend near ₹10 lakh to waive the ₹10,000 fee.",
+      "card_style": {
+        "base": "#0b1020",
+        "accent": "#d4af37",
+        "metal": false
+      },
+      "data_confidence": "published-headline"
+    }
+  ]
+}
