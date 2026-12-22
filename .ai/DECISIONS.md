@@ -1450,3 +1450,15 @@ Consequences: (1) Ranking is seats-first - a rail plan with confirmed seats is r
 Decision: the #flight rows show the airline's own mark as a 22px rounded tile (one per carrier on a codeshare), backed by 64px PNGs the owner supplied and we re-encode and host at media/site/airlines/. The IATA designator tile from D-113 remains the fallback for a carrier we name but have no file for, and an unrecognised carrier still gets no mark.
 Why: the owner handed over the airlines' own favicons, which moves the trademark/permission decision to them; re-encoding and self-hosting keeps the page free of third-party requests and keeps the bytes small.
 Consequences: adding an airline is a data change in CODES in wp/travel-flights.js plus one 64px PNG on R2 - no markup change. These URLs are served immutable for a year, so a replaced file MUST get a new name or a ?v= bump (the first akasa upload had to be re-pointed as ?v=2). IndiaOne Air is not wired: their supplied file is a photograph, not a logo tile.
+## D-115 - 2026-12-22 - Find Routes wears the desk dress code (CSS-only), and #flight gets its chip variables
+
+**Context.** The owner asked for the Find Routes dashboard to look like the Train, Flight and Bus desks. Those three share one skin: an opaque console card, aurora-ring capsule fields, the teal primary, hairline chips and rows, Inter with tabular figures. `#find-routes` was still the older "route board" look - a bare section rule, a glass form panel with two `backdrop-filter` blurs, a serif heading and a dark board strip.
+
+**Decision.**
+1. Re-skin `#find-routes` through `wp/find-routes.css` only. `find-routes.v21.js` is 132 KB of DOM hooks; moving markup to match the other desks would risk them. The stylesheet already exposed the needed class hooks, so tokens + targeted rules were enough: `.shfr` becomes the console card, `.shfr-form` loses its own card, `.shfr-input-box` becomes the aurora capsule, `.shfr-submit` the teal primary, and the profile/add-stop controls the shared chip look.
+2. Keep the desk's own semantic palette per mode (rail/road/air/bus left borders on plan cards) - it carries meaning there, unlike the flight rows.
+3. Map the `--trvg-*` variables on `#flight` inside `travel-flights.css` rather than editing shared `travel-desk-row.v1.css` (live as v5, styles `#flight` and `#bus`); the same per-desk mapping `#bus` already uses.
+
+**Alternatives rejected.** Replacing the Find Routes markup with the shared `.trvg-form` (breaks 132 KB of JS bindings, days of verification); editing the shared CSS file (two desks, other sessions, no need); a new JS-driven dashboard (no user value, more surface).
+
+**Consequences.** Find Routes now reads as one system with the other three desks. The aurora ring depends on `@property --trvg-ang` living in `travel-masthead.css` on `/travel/` - if that file ever loses it, the ring freezes (still renders as a static gradient border, no breakage). Rollback is a single page-20 ref change per file.

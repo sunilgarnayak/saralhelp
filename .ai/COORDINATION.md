@@ -1852,3 +1852,18 @@ Owner sent six logos ("logos") - the files were the airlines' own favicons (spic
 - Live: travel-flights.v15.css (14,221 B) + travel-flights.v12.js (24,941 B), R2 sha256 parity, page-20 refs swapped.
 - Verified live (DEL->BOM 27 Dec, 40 rows): 40 img marks, 0 broken naturalWidth, 0 overflow and no overflow beyond the viewport at 1440/375/320, dark mode parity, akasa tile transparent after purge; screenshots .ai/qa/flight-logos-*.png. node --check clean; self-check now asserts logo-where-we-have-one and code-tile-where-we-do-not.
 - Rollback: page-20 refs -> travel-flights.v14.css + travel-flights.v11.js (that pair draws the IATA tiles instead).
+## 2026-12-22 ~19:15 - find-routes skin: claiming wp/find-routes.css -> live find-routes.v16.css + page-20 find-routes CSS ref only
+Owner: "use all your skills make the dashboard of find routes like those of train, flight and bus".
+CSS-only re-skin of #find-routes to the desk dress code (no JS, no markup change): .shfr is now the opaque console card (hairline, radius 14, one soft shadow, no glass), the search fields are the shared aurora-ring capsules, the submit is the teal desk primary, chips/hairlines/Inter + tabular figures match #flight/#bus.
+Claim: wp/find-routes.css only. wp/find-routes.js, wp/find-routes.html and the shared travel-desk-row CSS are NOT touched. Rollback = page-20 find-routes CSS ref back to find-routes.v15.css.
+## 2026-12-22 ~19:30 - find-routes session: Find Routes now wears the desk dress code (live)
+Owner: "use all your skills make the dashboard of find routes like those of train, flight and bus".
+RESULT (live, verified):
+- `find-routes.v16.css` (39,739 B) - CSS-only re-skin of `#find-routes`. No JS, no markup edit: every hook `find-routes.v21.js` binds (`#frFrom`, `#frTo`, `#frSwap`, `#frDate`, `#frTravellers`, `#frFromList`, `#frToList`, `#frGeo`, `#frGo`, `.shfr-*`) is untouched.
+  - `.shfr` is now the console card (white/`#0C1A28`, 1px hairline, radius 14, one soft shadow, padding 20/14) instead of a bare section with a bottom rule.
+  - Search fields are the shared aurora-ring capsules (`@property --trvg-ang` + `trvgAuroraAngle` from travel-masthead.css); the form lost its own glass card and both `backdrop-filter` blurs are gone.
+  - Submit is the shared teal desk primary; travel-profile / add-stop are hairline capsules; board strip is a white summary with a hairline bottom; cards/badges/step numbers/map toolbar are hairline + radius 6-12; figures are Inter `tabular-nums` (the Cascadia mono is dropped via `--shfr-mono: var(--shfr-font)`).
+  - Phones stack from / swap / to / date / travellers like the Flight row.
+- `travel-flights.v16.css` (14,804 B) - fixes a live defect found while comparing desks: `#flight` never mapped the `--trvg-*` variables that the shared `.trvg-chip` reads (`#bus` does), so the four quick-route chips rendered as bare text with an ink-coloured `rgb(10,31,51)` border. Mapped to `--sfl-*` and set the chip font to Inter.
+- Page 20: only the two `<link>` refs changed (find-routes CSS, travel-flights CSS); markup and JS refs untouched (`find-routes.v21.js`, `travel-flights.v12.js`). LiteSpeed + Cloudflare purged.
+Rollback: page-20 find-routes CSS ref -> `find-routes.v15.css` and flight CSS ref -> `travel-flights.v15.css`.

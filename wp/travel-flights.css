@@ -41,6 +41,14 @@
   --trvr-ink: var(--sfl-ink);
   --trvr-line: var(--sfl-line);
   --trvr-muted: var(--sfl-muted);
+  /* the shared .trvg-chip (travel-masthead.css) reads these, as it does on #bus; undefined here
+     they left the four quick-route chips as bare text with an ink-coloured border */
+  --trvg-ink2: var(--sfl-ink2);
+  --trvg-glass-stroke: var(--sfl-line);
+  --trvg-bg-subtle: var(--sfl-s2);
+  --trvg-brand: var(--sfl-accent);
+  --trvg-brand-tint: var(--sfl-tone);
+  --trvg-brand-border: color-mix(in srgb, var(--sfl-accent) 38%, transparent);
   color-scheme: light;
   scroll-margin-top: var(--sh-cat-offset, 96px);
   margin-top: 26px;
@@ -306,6 +314,8 @@ html[data-theme="dark"] #flight {
 @media (max-width: 340px) {
   #flight .sfl-dep-fare { grid-area: 3 / 1 / 3 / -1; justify-self: end; }
 }
+/* the shared chip hardcodes Segoe UI 12px; the desk sets every other label in Inter */
+#flight .trvg-chip { font-family: var(--sfl-font); }
 @media (prefers-reduced-motion: reduce) {
   #flight .sfl-pan.is-on, #flight .sfl-ledger { animation: none; }
   #flight .sfl-skel.is-in { animation: none; }

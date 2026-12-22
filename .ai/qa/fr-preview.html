@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find Routes skin preview</title>
+<link rel="stylesheet" href="../../wp/find-routes.css">
+<style>
+@font-face { font-family: "InterVir"; src: url(https://saralhelp.com/media/site/fonts/inter-latin-var.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+body { margin: 0; background: #F7FAFD; font-family: "Segoe UI", system-ui, sans-serif; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 26px 20px 40px; }
+</style>
+</head>
+<body><div class="wrap"><section id="find-routes" class="shfr" tabindex="-1" aria-labelledby="find-routes-h">
+  <header class="shfr-head">
+    <p class="shfr-eyebrow">Route Board &middot; India</p>
+    <h2 id="find-routes-h">Find Routes</h2>
+    <p class="shfr-dek">Enter two places to compare real train and road options &mdash; ranked Fastest, Most economical and Balanced from live data. Fares come from Google Flights, with an indicative Travelpayouts fare and a plain duration estimate as fallbacks. No AI, no invented fares or tolls.</p>
+  </header>
+
+  <form id="frForm" class="shfr-form" novalidate autocomplete="off">
+    <div class="shfr-fields">
+      <div class="shfr-field shfr-field--from">
+        <label for="frFrom">From</label>
+        <div class="shfr-input-wrap">
+          <div class="shfr-input-box">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17s5.5-4.8 5.5-9.2a5.5 5.5 0 1 0-11 0C4.5 12.2 10 17 10 17Z"></path><circle cx="10" cy="7.8" r="2"></circle></svg>
+            <input id="frFrom" name="from" type="text" role="combobox" aria-expanded="false" aria-controls="frFromList" aria-autocomplete="list" aria-describedby="frFormNote" placeholder="City, station or PIN" maxlength="80">
+            <button type="button" id="frGeo" class="shfr-geo" aria-label="Use my location" title="Use my location">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6"></circle><path d="M10 1.5v3M10 15.5v3M1.5 10h3M15.5 10h3"></path><circle cx="10" cy="10" r="2.2"></circle></svg>
+            </button>
+          </div>
+          <ul id="frFromList" class="shfr-opts" role="listbox" aria-label="From suggestions" hidden></ul>
+        </div>
+      </div>
+
+      <button type="button" id="frSwap" class="shfr-swap" aria-label="Swap origin and destination" title="Swap origin and destination">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h12m0 0-3-3m3 3-3 3M16 13H4m0 0 3 3m-3-3 3-3"></path></svg>
+      </button>
+
+      <div class="shfr-field shfr-field--to">
+        <label for="frTo">To</label>
+        <div class="shfr-input-wrap">
+          <div class="shfr-input-box">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17s5.5-4.8 5.5-9.2a5.5 5.5 0 1 0-11 0C4.5 12.2 10 17 10 17Z"></path><circle cx="10" cy="7.8" r="2"></circle></svg>
+            <input id="frTo" name="to" type="text" role="combobox" aria-expanded="false" aria-controls="frToList" aria-autocomplete="list" aria-describedby="frFormNote" placeholder="City, station or PIN" maxlength="80">
+          </div>
+          <ul id="frToList" class="shfr-opts" role="listbox" aria-label="To suggestions" hidden></ul>
+        </div>
+      </div>
+
+      <div class="shfr-field shfr-field--date">
+        <label for="frDate">Journey date</label>
+        <div class="shfr-input-box shfr-input--plain">
+          <input id="frDate" name="date" type="date">
+        </div>
+      </div>
+
+      <div class="shfr-field shfr-field--pax">
+        <label for="frTravellers">Travellers</label>
+        <div class="shfr-input-box shfr-input--plain">
+          <select id="frTravellers" name="travellers">
+            <option value="1" selected>1 traveller</option>
+            <option value="2">2 travellers</option>
+            <option value="3">3 travellers</option>
+            <option value="4">4 travellers</option>
+            <option value="5">5 travellers</option>
+            <option value="6">6 travellers</option>
+            <option value="7">7 travellers</option>
+            <option value="8">8 travellers</option>
+            <option value="9">9 travellers</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Travel profile -->
+    <div class="shfr-profile" id="frProfileBar" role="group" aria-label="Travel profile">
+      <span class="shfr-profile-lbl" id="frProfileLbl">Travel by</span>
+      <div class="shfr-profile-chips" role="group" aria-labelledby="frProfileLbl">
+        <button type="button" class="shfr-profile-chip" data-profile="driving" aria-pressed="true">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h14M4.5 14V9.5l2-4.5h7l2 4.5V14M4.5 10h11"></path><circle cx="7" cy="14" r="1.3"></circle><circle cx="13" cy="14" r="1.3"></circle></svg>
+          <span>Car</span>
+        </button>
+        <button type="button" class="shfr-profile-chip" data-profile="bike" aria-pressed="false">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="15" r="2.5"></circle><circle cx="15" cy="15" r="2.5"></circle><path d="M5 15l4-8h4l2 8M9 7l3 4M12 7h4"></path></svg>
+          <span>Cycle</span>
+        </button>
+        <button type="button" class="shfr-profile-chip" data-profile="foot" aria-pressed="false">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="4" r="1.8"></circle><path d="M10 6v5l-3 7M10 11l3 7M7 9l3-3 3 3"></path></svg>
+          <span>Walk</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Multi-stop stops -->
+    <div class="shfr-stops" id="frStops" aria-label="Intermediate stops"></div>
+    <button type="button" id="frAddStop" class="shfr-add-stop">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"></path></svg>
+      <span>Add stop</span>
+    </button>
+
+    <details class="shfr-assume">
+      <summary>Road assumptions &mdash; fuel price &amp; mileage (editable)</summary>
+      <div class="shfr-assume-grid">
+        <div class="shfr-field">
+          <label for="frFuel">Petrol price (&#8377;/L)</label>
+          <div class="shfr-input-box shfr-input--plain">
+            <input id="frFuel" name="fuel" type="number" inputmode="decimal" min="1" max="300" step="0.01" placeholder="e.g. 105">
+          </div>
+        </div>
+        <div class="shfr-field">
+          <label for="frMileage">Mileage (km/L) &mdash; example 15</label>
+          <div class="shfr-input-box shfr-input--plain">
+            <input id="frMileage" name="mileage" type="number" inputmode="decimal" min="1" max="80" step="0.1" value="15" placeholder="15">
+          </div>
+        </div>
+        <p class="shfr-hint" id="frFuelHint">Fuel price loads from SaralHelp&rsquo;s price data (goodreturns.in) for the covered city nearest your origin, with its date. Enter your own figure any time.</p>
+      </div>
+    </details>
+
+    <div class="shfr-actions">
+      <button type="submit" id="frGo" class="shfr-submit">
+        <span class="shfr-submit-lbl">Find routes</span>
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h11m0 0-4-4m4 4-4 4"></path></svg>
+      </button>
+      <p class="shfr-form-note" id="frFormNote">Sources: Indian Railways timetable &amp; fares via erail.in &middot; road routing &amp; turn-by-turn by OSRM (OpenStreetMap) &middot; address search by Photon (OpenStreetMap) &middot; post offices &amp; PIN codes from the Department of Posts (data.gov.in) &middot; nearby places from Overpass (OpenStreetMap) &middot; map by MapLibre GL JS + OpenFreeMap &middot; fuel price from goodreturns.in via SaralHelp.</p>
+    </div>
+  </form>
+
+  <p id="frStatus" class="shfr-status" role="status" aria-live="polite"></p>
+
+  <div id="frError" class="shfr-error" role="alert" hidden>
+    <p id="frErrorMsg">Something went wrong while finding routes. Please try again.</p>
+    <button type="button" id="frRetry">Try again</button>
+  </div>
+
+  <div id="frResults" hidden>
+    <div class="shfr-board">
+      <div class="shfr-board-route">
+        <span id="frResFrom">From</span>
+        <span class="shfr-board-arrow" aria-hidden="true">&rarr;</span>
+        <span id="frResTo">To</span>
+      </div>
+      <span id="frResMeta"></span>
+    </div>
+
+    <h3 id="frResTitle" class="shfr-options-label" tabindex="-1">Ranked options</h3>
+    <div id="frCards" class="shfr-cards"></div>
+    <p id="frEmpty" class="shfr-empty" hidden>No direct train and no road route was found for this pair. Try nearby cities or a different station.</p>
+
+    <!-- Prominent map: shows as soon as search returns -->
+    <section id="frPlan" class="shfr-plan" hidden aria-labelledby="frPlanTitle">
+      <div class="shfr-plan-toolbar">
+        <div class="shfr-layers" id="frLayerBar" role="group" aria-label="Map layers">
+          <button type="button" class="shfr-layer-btn" data-layer="vector" aria-pressed="true">Map</button>
+          <button type="button" class="shfr-layer-btn" data-layer="satellite" aria-pressed="false">Satellite</button>
+          <button type="button" class="shfr-layer-btn" data-layer="terrain" aria-pressed="false">3D</button>
+        </div>
+        <span id="frRouteInfo" class="shfr-route-info"></span>
+        <div class="shfr-map-actions">
+          <button type="button" id="frStreetToggle" class="shfr-action-btn" aria-pressed="false" title="Street view">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="3"></circle><path d="M3 17c1.5-3 4-4 7-4s5.5 1 7 4"></path></svg>
+            <span>Street</span>
+          </button>
+          <button type="button" id="frShare" class="shfr-action-btn" title="Copy share link">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12l4-4M10 6l4-4c1-1 2.5-1 3.5 0s1 2.5 0 3.5l-4 4M10 14l-4 4c-1 1-2.5 1-3.5 0s-1-2.5 0-3.5l4-4"></path></svg>
+            <span>Share</span>
+          </button>
+          <button type="button" id="frSave" class="shfr-action-btn" title="Save route">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10v14l-5-4-5 4V3z"></path></svg>
+            <span>Save</span>
+          </button>
+          <button type="button" id="frExport" class="shfr-action-btn" title="Download GPX">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10m0 0-4-4m4 4 4-4M4 17h12"></path></svg>
+            <span>GPX</span>
+          </button>
+        </div>
+      </div>
+      <div id="frMapWrap" class="shfr-map-wrap">
+        <div id="frMap" class="shfr-map" role="group" aria-label="Route map"></div>
+        <div id="frNearbyChips" class="shfr-nearby-chips" role="group" aria-label="Nearby places">
+          <button type="button" class="shfr-nearby-chip" data-nearby="fuel" aria-pressed="false">Fuel / EV</button>
+          <button type="button" class="shfr-nearby-chip" data-nearby="restaurant" aria-pressed="false">Food</button>
+          <button type="button" class="shfr-nearby-chip" data-nearby="cafe" aria-pressed="false">CafÃ©s</button>
+          <button type="button" class="shfr-nearby-chip" data-nearby="hospital" aria-pressed="false">Hospitals</button>
+          <button type="button" class="shfr-nearby-chip" data-nearby="atm" aria-pressed="false">ATMs</button>
+          <button type="button" class="shfr-nearby-chip" data-nearby="parking" aria-pressed="false">Parking</button>
+        </div>
+        <p id="frMapFallback" class="shfr-map-fallback" hidden>The map preview could not load right now. Every step of the plan is listed below.</p>
+      </div>
+      <div class="shfr-plan-side">
+        <details class="shfr-steps" id="frStepsDetails" open>
+          <summary>Turn-by-turn directions</summary>
+          <ol id="frTimeline" class="shfr-timeline"></ol>
+        </details>
+        <details class="shfr-nearby-panel" id="frNearbyDetails">
+          <summary>Nearby along the route</summary>
+          <p class="shfr-nearby-hint">Tap a chip above the map to see matching OpenStreetMap places along your route. Tap a result to fly there, or use &ldquo;Add as stop&rdquo; to insert it into your journey.</p>
+          <div id="frNearbyList" class="shfr-nearby-list"></div>
+        </details>
+        <div id="frStreetPanel" class="shfr-street" hidden>
+          <div id="frStreetViewer" class="shfr-street-viewer"></div>
+          <p id="frStreetFallback" class="shfr-street-fallback" hidden></p>
+        </div>
+        <div id="frBefore"></div>
+      </div>
+    </section>
+
+    <div id="frAllModes" class="shfr-all"></div>
+
+    <details class="shfr-how">
+      <summary>How we rank these options</summary>
+      <div class="shfr-how-body">
+        <p>Every option is computed from the data sources named on this page &mdash; no AI and no guessed figures. Candidates are the direct trains found for your date plus one self-drive road route. Flights are not ranked because a one-way fare is not comparable with a train fare; the flight row quotes the cheapest fare the server can prove &mdash; Google Flights first, a Travelpayouts indicative fare second, and a great-circle duration estimate when neither answers &mdash; and links to the booking site that quoted it. Under 400 km no fare is looked up.</p>
+        <ul>
+          <li><strong>Fastest</strong> &mdash; lowest total time: train time + 30 minutes station buffer; road drive time from OSRM with no buffer.</li>
+          <li><strong>Most economical</strong> &mdash; lowest known cost per person: the cheapest fare class the train carries (from erail.in), or road fuel cost (km &divide; mileage &times; fuel price) split between travellers. Tolls, parking, food and stays are excluded; trains without a returned fare stay eligible for Fastest but are left out of cost ranking.</li>
+          <li><strong>Balanced</strong> &mdash; lowest <code>0.5 &times; normalised time + 0.5 &times; normalised cost</code> across options that have both values; ties go to the fastest.</li>
+        </ul>
+        <p>Cards are recomputed when you change travellers, fuel price or mileage. An option that wins several badges appears once with all its badges; when fewer than three candidates exist, remaining slots show the next-best option as Runner-up. Trains are filtered by the running days for the chosen date; if none run that day, the fastest listed train is shown with its next running day.</p>
+      </div>
+    </details>
+  </div>
+
+  <!-- Toast for network/loading feedback -->
+  <div id="frToast" class="shfr-toast" role="status" aria-live="polite" hidden></div>
+</section>
+</div></body></html>

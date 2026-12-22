@@ -1,33 +1,37 @@
-/* SaralHelp Find Routes - find-routes.v1.css (page-level asset for /travel/ #find-routes).
-   Route Board: ticket-stub option cards + glass plan stage with MapLibre map + itinerary
-   timeline, in the house /travel/ tokens (light + dark). Scoped to .shfr. */
+/* SaralHelp Find Routes - find-routes.v16.css (page-level asset for /travel/ #find-routes).
+   Dress code 2026-12-22 (owner: "make the dashboard of find routes like those of train,
+   flight and bus"): the desk now wears the same skin as the other three - one opaque console
+   card (hairline border, radius 14, a single soft shadow, no glass), the shared aurora-ring
+   capsule fields, the teal desk primary button, hairline chips and rows, and Inter with
+   tabular figures. Scoped to .shfr; light + dark from one token set.
+   --shfr-font names InterVir, whose @font-face lives in travel-flights.css on this page. */
 
 .shfr {
-  --shfr-font: var(--ui, 'Selawik', 'Segoe UI Variable', 'Segoe UI', system-ui, 'Noto Sans', 'Noto Sans Devanagari', sans-serif);
-  --shfr-mono: 'Cascadia Mono', 'Consolas', ui-monospace, SFMono-Regular, monospace;
+  --shfr-font: 'InterVir', 'Segoe UI Variable', 'Segoe UI', system-ui, 'Noto Sans', 'Noto Sans Devanagari', sans-serif;
+  --shfr-mono: var(--shfr-font); /* figures are Inter + tabular-nums now, not a mono face */
   --shfr-ink: #0A1F33;
-  --shfr-ink2: #34485C;
-  --shfr-muted: #566A7F;
+  --shfr-ink2: #2E4356;
+  --shfr-muted: #5B6E82;
   --shfr-surface: #ffffff;
-  --shfr-s2: #EEF3FA;
-  --shfr-line: #D3DEEB;
-  --shfr-accent: #0A4FD6;
+  --shfr-s2: #F4F7FB;
+  --shfr-line: #E2E9F2;
+  --shfr-accent: #0B5FFF;
   --shfr-on-accent: #ffffff;
-  --shfr-tone: rgba(11, 95, 255, .1);
-  --shfr-ring: rgba(11, 95, 255, .4);
-  --shfr-field: rgba(255, 255, 255, .86);
-  --shfr-panel: linear-gradient(155deg, rgba(255, 255, 255, .92) 0%, rgba(244, 249, 255, .82) 60%, rgba(236, 245, 255, .88) 100%);
-  --shfr-glass-line: rgba(255, 255, 255, .85);
-  --shfr-shadow: 0 18px 40px -28px rgba(10, 31, 51, .38);
-  --shfr-board: #0A1F33;
-  --shfr-board-ink: #F2F7FC;
-  --shfr-board-muted: #BFD0E0;
+  --shfr-tone: color-mix(in srgb, var(--shfr-accent) 8%, var(--shfr-surface));
+  --shfr-ring: color-mix(in srgb, var(--shfr-accent) 45%, transparent);
+  --shfr-field: #ffffff;
+  --shfr-panel: var(--shfr-surface);
+  --shfr-glass-line: var(--shfr-line);
+  --shfr-shadow: 0 1px 2px rgba(10, 31, 51, .05), 0 18px 40px -22px rgba(10, 31, 51, .28);
+  --shfr-board: var(--shfr-surface);
+  --shfr-board-ink: #0A1F33;
+  --shfr-board-muted: #5B6E82;
   --shfr-rail: #0F766E;
   --shfr-rail-soft: rgba(15, 118, 110, .12);
   --shfr-road: #92400E;
   --shfr-road-soft: rgba(146, 64, 14, .12);
-  --shfr-air: #0A4FD6;
-  --shfr-air-soft: rgba(10, 79, 214, .1);
+  --shfr-air: #0B5FFF;
+  --shfr-air-soft: rgba(11, 95, 255, .1);
   --shfr-bus: #476F0B;
   --shfr-bus-soft: rgba(77, 124, 15, .12);
   --shfr-pos: #0B6B31;
@@ -36,9 +40,12 @@
   --shfr-e1: cubic-bezier(.2, 0, 0, 1);
   --shfr-d2: 180ms;
   position: relative;
-  padding: 26px 0 22px;
+  padding: 20px;
   margin-bottom: 4px;
-  border-bottom: 1px solid var(--shfr-line);
+  border: 1px solid var(--shfr-line);
+  border-radius: 14px;
+  background: var(--shfr-surface);
+  box-shadow: var(--shfr-shadow);
   font-family: var(--shfr-font);
   color: var(--shfr-ink);
   color-scheme: light;
@@ -46,22 +53,20 @@
 }
 html[data-theme="dark"] .shfr {
   --shfr-ink: #F2F7FC;
-  --shfr-ink2: #BFD0E0;
-  --shfr-muted: #8DA3B8;
-  --shfr-surface: #0E1D2E;
-  --shfr-s2: #142638;
-  --shfr-line: #223850;
+  --shfr-ink2: #C3D2E1;
+  --shfr-muted: #93A7BC;
+  --shfr-surface: #0C1A28;
+  --shfr-s2: #122336;
+  --shfr-line: #1E3450;
   --shfr-accent: #5B9BFF;
   --shfr-on-accent: #06182E;
-  --shfr-tone: rgba(91, 155, 255, .16);
-  --shfr-ring: rgba(91, 155, 255, .5);
-  --shfr-field: rgba(10, 25, 42, .72);
-  --shfr-panel: linear-gradient(155deg, rgba(20, 38, 58, .9) 0%, rgba(12, 27, 44, .86) 55%, rgba(16, 35, 56, .9) 100%);
-  --shfr-glass-line: rgba(120, 160, 205, .22);
-  --shfr-shadow: 0 22px 44px -28px rgba(0, 0, 0, .7);
-  --shfr-board: #07182A;
+  --shfr-tone: color-mix(in srgb, var(--shfr-accent) 16%, var(--shfr-surface));
+  --shfr-ring: color-mix(in srgb, var(--shfr-accent) 50%, transparent);
+  --shfr-field: #0C1A28;
+  --shfr-shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 18px 40px -22px rgba(0, 0, 0, .6);
+  --shfr-board: var(--shfr-surface);
   --shfr-board-ink: #F2F7FC;
-  --shfr-board-muted: #BFD0E0;
+  --shfr-board-muted: #93A7BC;
   --shfr-rail: #5FD8E0;
   --shfr-rail-soft: rgba(95, 216, 224, .14);
   --shfr-road: #FFC53D;
@@ -83,34 +88,32 @@ html[data-theme="dark"] .shfr {
 .shfr-head { margin: 0 0 14px; }
 .shfr-eyebrow {
   margin: 0 0 4px;
-  font: 700 11px/1.2 var(--shfr-font);
-  letter-spacing: .09em;
+  font: 600 11px/1.2 var(--shfr-font);
+  letter-spacing: .07em;
   text-transform: uppercase;
-  color: var(--shfr-rail);
+  color: var(--shfr-accent);
 }
 .shfr-head h2 {
   margin: 0 0 6px;
-  font-family: 'Source Serif 4', Georgia, serif;
-  font-size: clamp(24px, 3vw, 30px);
+  font-family: var(--shfr-font);
+  font-size: clamp(22px, 2.4vw, 26px);
   font-weight: 700;
+  letter-spacing: -.02em;
   line-height: 1.15;
   color: var(--shfr-ink);
 }
-.shfr-dek { margin: 0; max-width: 66ch; font-size: 15px; line-height: 1.55; color: var(--shfr-ink2); }
+.shfr-dek { margin: 0; max-width: 66ch; font-family: var(--shfr-font); font-size: 14.5px; line-height: 1.55; color: var(--shfr-muted); }
 
-/* ---------- form panel ---------- */
+/* ---------- form panel: no card of its own - the console (.shfr) is the card ---------- */
 .shfr-form {
   position: relative;
-  margin: 0 0 12px;
-  padding: 16px 16px 14px;
-  border-radius: 8px;
-  border: 1px solid var(--shfr-glass-line);
-  background: var(--shfr-panel);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  backdrop-filter: blur(20px) saturate(160%);
-  box-shadow: var(--shfr-shadow), inset 0 1px 0 rgba(255, 255, 255, .45);
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
 }
-html[data-theme="dark"] .shfr-form { box-shadow: var(--shfr-shadow), inset 0 1px 0 rgba(255, 255, 255, .06); }
 .shfr-fields {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr) 172px 150px;
@@ -130,19 +133,29 @@ html[data-theme="dark"] .shfr-form { box-shadow: var(--shfr-shadow), inset 0 1px
   color: var(--shfr-muted);
 }
 .shfr-input-wrap { position: relative; min-width: 0; }
+/* the shared desk field: an aurora ring around a white capsule (travel-desk-row.v5.css does this
+   for #train/#bus/#flight; @property --trvg-ang and its keyframes live in travel-masthead.css) */
 .shfr-input-box {
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 10px;
-  border: 1px solid var(--shfr-line);
-  border-radius: 8px;
-  background: var(--shfr-field);
-  transition: border-color var(--shfr-d2) var(--shfr-e1), box-shadow var(--shfr-d2) var(--shfr-e1);
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 16px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background:
+    linear-gradient(var(--shfr-field), var(--shfr-field)) padding-box,
+    conic-gradient(from var(--trvg-ang, 0deg), #0B5FFF, #00808F, #0B8F3E, #FFB000, #FF7A00, #0B5FFF) border-box;
+  animation: trvgAuroraAngle 6s linear infinite;
+  transition: box-shadow var(--shfr-d2) var(--shfr-e1);
 }
-.shfr-input-box:focus-within { border-color: var(--shfr-accent); box-shadow: 0 0 0 3px var(--shfr-ring); }
-.shfr-input-box:has(input[aria-invalid="true"]) { border-color: var(--shfr-neg); }
+html[data-theme="dark"] .shfr-input-box {
+  background:
+    linear-gradient(var(--shfr-field), var(--shfr-field)) padding-box,
+    conic-gradient(from var(--trvg-ang, 0deg), #5B9BFF, #2FD0DE, #35C46B, #FFC53D, #FF9A3D, #5B9BFF) border-box;
+}
+.shfr-input-box:focus-within { box-shadow: 0 0 0 3px var(--shfr-ring); }
+.shfr-input-box:has(input[aria-invalid="true"]) { box-shadow: 0 0 0 2px var(--shfr-neg); }
 .shfr-input-box > svg { flex: 0 0 auto; width: 18px; height: 18px; color: var(--shfr-muted); }
 .shfr-input-box input,
 .shfr-input-box select {
@@ -160,7 +173,7 @@ html[data-theme="dark"] .shfr-form { box-shadow: var(--shfr-shadow), inset 0 1px
 .shfr-input-box input::placeholder { color: var(--shfr-muted); font-weight: 500; opacity: 1; }
 .shfr-input-box select { cursor: pointer; }
 .shfr-input-box select option { color: #0A1F33; background: #ffffff; }
-.shfr-input--plain { min-height: 44px; padding: 0 10px; border: 1px solid var(--shfr-line); border-radius: 8px; background: var(--shfr-field); }
+.shfr-input--plain { /* same capsule as .shfr-input-box - nothing to override */ }
 .shfr-field--date .shfr-input-box,
 .shfr-field--pax .shfr-input-box { padding-right: 8px; }
 
@@ -168,16 +181,16 @@ html[data-theme="dark"] .shfr-form { box-shadow: var(--shfr-shadow), inset 0 1px
   grid-area: swap;
   align-self: end;
   width: 40px;
-  height: 44px;
+  height: 46px;
   display: grid;
   place-items: center;
   padding: 0;
-  border: 1px solid var(--shfr-line);
-  border-radius: 8px;
-  background: var(--shfr-field);
-  color: var(--shfr-ink2);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--shfr-muted);
   cursor: pointer;
-  transition: background var(--shfr-d2) var(--shfr-e1), color var(--shfr-d2) var(--shfr-e1), border-color var(--shfr-d2) var(--shfr-e1);
+  transition: background var(--shfr-d2) var(--shfr-e1), color var(--shfr-d2) var(--shfr-e1);
 }
 .shfr-swap svg { width: 18px; height: 18px; transition: transform 260ms var(--shfr-e1); }
 .shfr-swap:hover { background: var(--shfr-tone); color: var(--shfr-accent); border-color: transparent; }
@@ -240,7 +253,7 @@ html[data-theme="dark"] .shfr-opts { box-shadow: 0 18px 36px -14px rgba(0, 0, 0,
   place-items: center;
   padding: 0;
   border: 1px solid var(--shfr-line);
-  border-radius: 6px;
+  border-radius: 999px;
   background: var(--shfr-surface);
   color: var(--shfr-ink2);
   cursor: pointer;
@@ -292,6 +305,7 @@ html[data-theme="dark"] .shfr-opts { box-shadow: 0 18px 36px -14px rgba(0, 0, 0,
   gap: 10px 14px;
   margin-top: 12px;
 }
+/* the desk primary: the same teal button the Train, Flight and Bus rows use */
 .shfr-submit {
   display: inline-flex;
   align-items: center;
@@ -299,15 +313,16 @@ html[data-theme="dark"] .shfr-opts { box-shadow: 0 18px 36px -14px rgba(0, 0, 0,
   gap: 8px;
   min-height: 46px;
   padding: 0 22px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--shfr-accent);
-  color: var(--shfr-on-accent);
-  font: 700 15px/1 var(--shfr-font);
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #22706F 0%, #1F5F63 100%);
+  color: #ffffff;
+  font: 600 14px/1 var(--shfr-font);
   cursor: pointer;
-  box-shadow: 0 10px 22px -14px var(--shfr-accent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 4px 14px -2px rgba(31, 95, 99, .4);
   transition: transform var(--shfr-d2) var(--shfr-e1), filter var(--shfr-d2) var(--shfr-e1);
 }
+html[data-theme="dark"] .shfr-submit { background: linear-gradient(180deg, #8FC2C5 0%, #7FB8BB 100%); color: #07121e; }
 .shfr-submit svg { width: 18px; height: 18px; }
 .shfr-submit:hover { filter: brightness(1.06); }
 .shfr-submit:active { transform: translateY(1px); }
@@ -339,16 +354,16 @@ html[data-theme="dark"] .shfr-opts { box-shadow: 0 18px 36px -14px rgba(0, 0, 0,
 }
 .shfr-error button:hover { background: var(--shfr-tone); }
 
-/* ---------- results board ---------- */
+/* ---------- results board: the ticket header, on the console surface ---------- */
 .shfr-board {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: 4px 16px;
-  padding: 11px 14px;
-  border-radius: 8px;
-  background: var(--shfr-board);
+  padding: 0 0 12px;
+  border-bottom: 1px solid var(--shfr-line);
+  background: none;
   color: var(--shfr-board-ink);
 }
 .shfr-board-route {
@@ -356,11 +371,13 @@ html[data-theme="dark"] .shfr-opts { box-shadow: 0 18px 36px -14px rgba(0, 0, 0,
   flex-wrap: wrap;
   align-items: baseline;
   gap: 8px;
-  font: 700 17px/1.25 var(--shfr-font);
+  font: 700 19px/1.25 var(--shfr-font);
+  letter-spacing: -.01em;
+  font-variant-numeric: tabular-nums;
   min-width: 0;
 }
-.shfr-board-route .shfr-board-arrow { color: #FFC53D; font-family: var(--shfr-mono); font-weight: 700; }
-#frResMeta { font: 600 11.5px/1.4 var(--shfr-mono); color: var(--shfr-board-muted); }
+.shfr-board-route .shfr-board-arrow { color: var(--shfr-muted); font-weight: 400; }
+#frResMeta { font: 500 11.5px/1.4 var(--shfr-font); color: var(--shfr-board-muted); }
 .shfr-res-title {
   position: absolute;
   width: 1px;
@@ -394,8 +411,8 @@ html[data-theme="dark"] .shfr-opts { box-shadow: 0 18px 36px -14px rgba(0, 0, 0,
   margin: 0;
   padding: 13px 14px 12px 13px;
   border: 1px solid var(--shfr-line);
-  border-left: 4px solid var(--shfr-mode);
-  border-radius: 8px;
+  border-left: 3px solid var(--shfr-mode);
+  border-radius: 10px;
   background: var(--shfr-surface);
   color: var(--shfr-ink);
   font-family: var(--shfr-font);
@@ -408,11 +425,11 @@ html[data-theme="dark"] .shfr-opts { box-shadow: 0 18px 36px -14px rgba(0, 0, 0,
 .shfr-card--road { --shfr-mode: var(--shfr-road); --shfr-mode-soft: var(--shfr-road-soft); }
 .shfr-card--flight, .shfr-card--multi { --shfr-mode: var(--shfr-air); --shfr-mode-soft: var(--shfr-air-soft); }
 .shfr-card--bus { --shfr-mode: var(--shfr-bus); --shfr-mode-soft: var(--shfr-bus-soft); }
-.shfr-card:hover { border-color: var(--shfr-mode); box-shadow: 0 12px 26px -20px rgba(10, 31, 51, .5); }
+.shfr-card:hover { border-color: var(--shfr-mode); }
 .shfr-card[aria-pressed="true"] {
   border-color: var(--shfr-mode);
-  background: linear-gradient(180deg, var(--shfr-mode-soft), transparent 74%), var(--shfr-surface);
-  box-shadow: 0 0 0 2px var(--shfr-mode) inset, 0 14px 28px -22px rgba(10, 31, 51, .55);
+  background: var(--shfr-tone);
+  box-shadow: 0 0 0 1px var(--shfr-mode) inset;
 }
 .shfr-card-top { grid-area: top; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px 8px; }
 .shfr-badges { display: flex; flex-wrap: wrap; gap: 5px; }
@@ -420,7 +437,7 @@ html[data-theme="dark"] .shfr-opts { box-shadow: 0 18px 36px -14px rgba(0, 0, 0,
   display: inline-flex;
   align-items: center;
   padding: 3px 7px;
-  border-radius: 999px;
+  border-radius: 6px;
   font: 700 10.5px/1.2 var(--shfr-font);
   letter-spacing: .04em;
   text-transform: uppercase;
@@ -454,9 +471,10 @@ html[data-theme="dark"] .shfr-opts { box-shadow: 0 18px 36px -14px rgba(0, 0, 0,
 .shfr-card-time, .shfr-card-cost {
   display: block;
   min-width: 0;
-  font: 700 21px/1.1 var(--shfr-mono);
+  font: 700 22px/1.1 var(--shfr-font);
+  font-variant-numeric: tabular-nums;
   color: var(--shfr-ink);
-  letter-spacing: -.01em;
+  letter-spacing: -.015em;
 }
 .shfr-card-time { grid-area: time; }
 .shfr-card-cost { grid-area: cost; }
@@ -471,7 +489,7 @@ html[data-theme="dark"] .shfr-opts { box-shadow: 0 18px 36px -14px rgba(0, 0, 0,
   grid-area: reason;
   margin-top: 3px;
   padding-top: 8px;
-  border-top: 1px dashed var(--shfr-line);
+  border-top: 1px solid var(--shfr-line);
   font: 500 12.5px/1.45 var(--shfr-font);
   color: var(--shfr-ink2);
 }
@@ -480,8 +498,8 @@ html[data-theme="dark"] .shfr-opts { box-shadow: 0 18px 36px -14px rgba(0, 0, 0,
 .shfr-empty {
   margin: 12px 0 0;
   padding: 14px 16px;
-  border: 1px dashed var(--shfr-line);
-  border-radius: 8px;
+  border: 1px solid var(--shfr-line);
+  border-radius: 10px;
   background: var(--shfr-s2);
   font: 500 13.5px/1.55 var(--shfr-font);
   color: var(--shfr-ink2);
@@ -491,7 +509,7 @@ html[data-theme="dark"] .shfr-opts { box-shadow: 0 18px 36px -14px rgba(0, 0, 0,
 .shfr-plan {
   margin-top: 16px;
   border: 1px solid var(--shfr-line);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--shfr-surface);
   overflow: hidden;
 }
@@ -525,7 +543,8 @@ html[data-theme="dark"] .shfr-opts { box-shadow: 0 18px 36px -14px rgba(0, 0, 0,
 .shfr-layer-btn[aria-pressed="true"] { background: var(--shfr-accent); color: var(--shfr-on-accent); }
 .shfr-layer-btn:hover:not([aria-pressed="true"]) { background: var(--shfr-tone); color: var(--shfr-accent); }
 .shfr-route-info {
-  font: 600 12.5px/1.35 var(--shfr-mono);
+  font: 600 12.5px/1.35 var(--shfr-font);
+  font-variant-numeric: tabular-nums;
   color: var(--shfr-ink2);
   min-width: 0;
   overflow-wrap: anywhere;
@@ -538,7 +557,7 @@ html[data-theme="dark"] .shfr-opts { box-shadow: 0 18px 36px -14px rgba(0, 0, 0,
   padding: 5px 10px;
   min-height: 34px;
   border: 1px solid var(--shfr-line);
-  border-radius: 8px;
+  border-radius: 6px;
   background: var(--shfr-surface);
   color: var(--shfr-ink2);
   font: 600 12px/1 var(--shfr-font);
@@ -611,7 +630,8 @@ html[data-theme="dark"] .shfr-pin--stop .shfr-pin-dot { background: #C4B5FD; }
 .shfr-route-info {
   display: block;
   margin: 0 0 10px;
-  font: 600 14px/1.4 var(--shfr-mono);
+  font: 600 14px/1.4 var(--shfr-font);
+  font-variant-numeric: tabular-nums;
   color: var(--shfr-ink);
 }
 .shfr-steps { margin: 0 0 12px; border: 1px solid var(--shfr-line); border-radius: 8px; background: var(--shfr-surface); }
@@ -649,11 +669,12 @@ html[data-theme="dark"] .shfr-pin--stop .shfr-pin-dot { background: #C4B5FD; }
   place-items: center;
   width: 24px;
   height: 24px;
-  border-radius: 999px;
+  border-radius: 6px;
   border: 1px solid var(--shfr-line);
-  background: var(--shfr-surface);
+  background: var(--shfr-s2);
   color: var(--shfr-accent);
-  font: 700 11.5px/1 var(--shfr-mono);
+  font: 700 11.5px/1 var(--shfr-font);
+  font-variant-numeric: tabular-nums;
 }
 .shfr-step-body { min-width: 0; padding-top: 2px; }
 .shfr-step-title { margin: 0 0 4px; font: 700 14.5px/1.35 var(--shfr-font); color: var(--shfr-ink); overflow-wrap: anywhere; }
@@ -708,7 +729,7 @@ html[data-theme="dark"] .shfr-pin--stop .shfr-pin-dot { background: #C4B5FD; }
 .shfr-turns > summary::before { content: "+"; display: inline-grid; place-items: center; width: 16px; height: 16px; margin-right: 5px; border-radius: 4px; background: var(--shfr-tone); color: var(--shfr-accent); font: 700 12px/1 var(--shfr-mono); }
 .shfr-turns[open] > summary::before { content: "\2212"; }
 .shfr-turns-list { list-style: none; margin: 0; padding: 0 10px 8px; max-height: 240px; overflow-y: auto; }
-.shfr-turn { padding: 4px 0; border-top: 1px dashed var(--shfr-line); font: 500 12px/1.45 var(--shfr-font); color: var(--shfr-ink2); }
+.shfr-turn { padding: 4px 0; border-top: 1px solid var(--shfr-line); font: 500 12px/1.45 var(--shfr-font); color: var(--shfr-ink2); }
 .shfr-turn:first-child { border-top: 0; }
 .shfr-turn-text { display: block; font-weight: 700; color: var(--shfr-ink); overflow-wrap: anywhere; }
 .shfr-turn-name { display: block; font-size: 11px; color: var(--shfr-muted); overflow-wrap: anywhere; }
@@ -794,24 +815,24 @@ html[data-theme="dark"] .shfr-pin--stop .shfr-pin-dot { background: #C4B5FD; }
   text-transform: uppercase;
   color: var(--shfr-muted);
 }
-.shfr-profile-chips { display: inline-flex; gap: 5px; flex-wrap: wrap; }
+.shfr-profile-chips { display: inline-flex; gap: 6px; flex-wrap: wrap; }
 .shfr-profile-chip {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 4px 11px;
-  min-height: 32px;
+  gap: 6px;
+  padding: 0 12px;
+  min-height: 30px;
   border: 1px solid var(--shfr-line);
   border-radius: 999px;
-  background: var(--shfr-surface);
+  background: var(--shfr-s2);
   color: var(--shfr-ink2);
-  font: 600 12.5px/1 var(--shfr-font);
+  font: 500 12px/1 var(--shfr-font);
   cursor: pointer;
   transition: background var(--shfr-d2) var(--shfr-e1), color var(--shfr-d2) var(--shfr-e1), border-color var(--shfr-d2) var(--shfr-e1);
 }
 .shfr-profile-chip svg { width: 15px; height: 15px; flex: 0 0 auto; }
-.shfr-profile-chip[aria-pressed="true"] { background: var(--shfr-accent); color: var(--shfr-on-accent); border-color: transparent; }
-.shfr-profile-chip:hover:not([aria-pressed="true"]) { background: var(--shfr-tone); color: var(--shfr-accent); border-color: transparent; }
+.shfr-profile-chip[aria-pressed="true"] { background: var(--shfr-tone); color: var(--shfr-accent); border-color: var(--shfr-accent); }
+.shfr-profile-chip:hover:not([aria-pressed="true"]) { background: var(--shfr-tone); color: var(--shfr-accent); border-color: color-mix(in srgb, var(--shfr-accent) 38%, transparent); }
 
 /* ---------- multi-stop ---------- */
 .shfr-stops { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 0; }
@@ -855,20 +876,20 @@ html[data-theme="dark"] .shfr-pin--stop .shfr-pin-dot { background: #C4B5FD; }
 .shfr-add-stop {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   margin: 6px 0 0;
-  padding: 5px 12px;
-  min-height: 32px;
-  border: 1px dashed var(--shfr-line);
-  border-radius: 8px;
-  background: transparent;
-  color: var(--shfr-muted);
-  font: 600 12.5px/1 var(--shfr-font);
+  padding: 0 12px;
+  min-height: 30px;
+  border: 1px solid var(--shfr-line);
+  border-radius: 999px;
+  background: var(--shfr-s2);
+  color: var(--shfr-ink2);
+  font: 500 12px/1 var(--shfr-font);
   cursor: pointer;
   transition: background var(--shfr-d2) var(--shfr-e1), color var(--shfr-d2) var(--shfr-e1), border-color var(--shfr-d2) var(--shfr-e1);
 }
 .shfr-add-stop svg { width: 13px; height: 13px; flex: 0 0 auto; }
-.shfr-add-stop:hover { background: var(--shfr-tone); color: var(--shfr-accent); border-color: var(--shfr-accent); }
+.shfr-add-stop:hover { background: var(--shfr-tone); color: var(--shfr-accent); border-color: color-mix(in srgb, var(--shfr-accent) 38%, transparent); }
 
 /* ---------- nearby panel ---------- */
 .shfr-nearby-panel { margin: 0 0 12px; border: 1px solid var(--shfr-line); border-radius: 8px; background: var(--shfr-surface); }
@@ -992,17 +1013,19 @@ html[data-theme="dark"] .shfr-pin--stop .shfr-pin-dot { background: #C4B5FD; }
   .shfr-plan-side { padding: 12px 12px; }
 }
 @media (max-width: 600px) {
-  .shfr { padding-top: 22px; }
-  .shfr-form { padding: 13px 12px 12px; }
+  .shfr { padding: 14px; }
+  /* phones stack the row the way the Flight desk does: field, swap, field, date, button */
   .shfr-fields {
-    grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
-      "from swap to"
-      "date date date"
-      "pax pax pax";
+      "from"
+      "swap"
+      "to"
+      "date"
+      "pax";
     gap: 8px;
   }
-  .shfr-swap { width: 36px; }
+  .shfr-swap { width: 36px; height: 32px; justify-self: center; }
   .shfr-input-box { padding: 0 8px; gap: 6px; }
   .shfr-input-box > svg { width: 16px; height: 16px; }
   .shfr-input-box input, .shfr-input-box select { font-size: 16px; }

@@ -369,3 +369,8 @@ Owner asked for airline logos; IndiGo/Air India/SpiceJet logo files are non-free
 
 ## 2026-12-22 - /travel/ #flight rows show real airline logos (v15 css + v12 js)
 Owner supplied the airlines' own logo files, which supersedes D-113's no-artwork stance: IndiGo, Air India, Air India Express, Akasa Air and SpiceJet now render as 22px logo tiles in the board rows, from 64px PNGs re-encoded and hosted on R2 (media/site/airlines/, 1.1-6.0 KB each). Codeshares get one tile per carrier; Vistara/Alliance Air/AirAsia India fall back to the IATA tile; unknown carriers get nothing. IndiaOne Air not wired (their file is a photo). Verified live DEL->BOM 27 Dec: 40 rows, 40 marks, none broken, 0 overflow at 1440/375/320, dark parity, screenshots .ai/qa/flight-logos-*.png. Rollback: page-20 refs -> travel-flights.v14.css + v11.js.
+## 2026-12-22 ~19:30 - Travel desks all on one skin
+- /travel/ Find Routes desk re-skinned to the Train/Flight/Bus dress code: live `find-routes.v16.css` (CSS-only, JS untouched).
+- /travel/ Flight quick-route chips fixed (were bare text): live `travel-flights.v16.css`.
+- Verified live at 1440 / 375 / 320 / dark: 0 horizontal overflow, 40 flight rows with logos intact, Find Routes returns 4 ranked plans for DEL->BOM. Screenshots in `.ai/qa/fr-live-*.png` and `.ai/qa/flight-final-1440.png`.
+- Open, not fixed: the Find Routes desk can render a `Something went wrong while finding routes.` panel even when a plan succeeds (a rail/flight leg fails while the road leg still renders). Pre-existing, needs a JS session.
