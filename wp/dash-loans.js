@@ -1,5 +1,7 @@
 /* Dashboard 1 — Loans & EMI studio.
-   Source: wp/dash-loans.js. Deploy to R2 as media/site/dash-loans.vN.js. Mounted inside .ab on #banking/loans-emi. */
+   Source: wp/dash-loans.js. Deploy to R2 as media/site/dash-loans.v3.js. Mounted inside .ab on #banking/loans-emi.
+   v3: visible FAQ (native <details>) + WebApplication/FAQPage JSON-LD injected once (SEO/GEO); text of the
+   schema mirrors the rendered FAQ verbatim so they cannot drift. */
 (function (root) {
   'use strict';
   root.SHDashboards = root.SHDashboards || {};
@@ -79,7 +81,9 @@
       '<section class="ab-section" aria-labelledby="lnBankTitle"><div class="ab-between"><div><h3 class="ab-card-title" id="lnBankTitle">Loan rate comparator</h3><span class="ab-card-note">Indicative starting rates by lender category · EMI calculated for your current amount and tenure</span></div><span class="ab-badge ab-badge-neutral" id="lnBankCount"></span></div>' +
         '<div class="ab-pills" id="lnBankPills" style="margin-top:12px"></div>' +
         '<div class="ab-bank-rows" id="lnBankRows" style="margin-top:12px"></div>' +
-        '<div class="ab-pager" id="lnBankPager"></div></section>';
+        '<div class="ab-pager" id="lnBankPager"></div></section>' +
+
+      '<section class="ab-section" aria-labelledby="lnFaqTitle"><div class="ab-card"><h3 class="ab-card-title" id="lnFaqTitle">Loan rules, in plain terms</h3><span class="ab-card-note">Statutory rules these tools model</span><div class="ab-faq" id="lnFaq"></div></div></section>';
 
     var $ = function (s) { return el.querySelector(s); };
     var $$ = function (s) { return Array.prototype.slice.call(el.querySelectorAll(s)); };
@@ -293,6 +297,55 @@
       setControls(); update(); C.toast(s.name + ' loaded');
     }
 
+    // Statutory/factual FAQ - visible Q&A and the FAQPage schema below must stay verbatim-identical.
+    var FAQ_QA = [
+      { q: 'How is the EMI on a reducing-balance loan calculated?',
+        a: 'EMI = P × r × (1 + r)^n / ((1 + r)^n − 1), where P is the principal, r is the annual rate ÷ 12 ÷ 100 and n is the tenure in months. Interest is charged each month on the outstanding balance, so early EMIs are mostly interest; the calculator above applies exactly this formula.' },
+      { q: 'How often do floating-rate loan interest rates reset?',
+        a: 'Floating-rate loans linked to an external benchmark (repo-linked EBLR) must reset at least once every three months under RBI guidelines; MCLR-linked loans reset on the annual reset date stated in the sanction letter.' },
+      { q: 'Do banks charge a foreclosure or prepayment penalty?',
+        a: 'RBI rules bar banks from levying prepayment or foreclosure charges on floating-rate loans taken by individual borrowers for purposes other than business. Fixed-rate loans can carry such charges as per the lender’s sanction terms, so check your document.' },
+      { q: 'Should a prepayment reduce the tenure or the EMI?',
+        a: 'A prepayment reduces the outstanding principal. Keeping the EMI unchanged and shortening the tenure saves the most total interest because the principal is retired faster; reducing the EMI eases monthly cash flow but saves less. The prepayment tool above shows both side by side.' },
+      { q: 'What is FOIR and how much loan can I get?',
+        a: 'FOIR (Fixed Obligation to Income Ratio) is total monthly obligations — all existing EMIs plus the proposed EMI — divided by net monthly income. Most Indian lenders keep total obligations at about 50% of net income; the FOIR gauge above reverse-solves the maximum eligible loan at your chosen rate and tenure.' }
+    ];
+    function renderFaq() {
+      var host = $('#lnFaq'); if (!host) return;
+      host.innerHTML = FAQ_QA.map(function (x) {
+        return '<details class="ab-faq-item"><summary>' + esc(x.q) + '</summary><p>' + esc(x.a) + '</p></details>';
+      }).join('');
+    }
+    function injectFaqCss() {
+      if (document.getElementById('sh-loans-faq-css')) return;
+      var st = document.createElement('style'); st.id = 'sh-loans-faq-css';
+      st.textContent = '#bankingDash .ab-faq{display:grid;margin-top:8px}' +
+        '#bankingDash .ab-faq-item{border-bottom:1px solid var(--ab-border)}' +
+        '#bankingDash .ab-faq-item:first-child{border-top:1px solid var(--ab-border)}' +
+        '#bankingDash .ab-faq-item summary{cursor:pointer;padding:12px 4px;padding-right:28px;font-weight:600;color:var(--ab-text);list-style:none;position:relative;font-size:14px}' +
+        '#bankingDash .ab-faq-item summary::-webkit-details-marker{display:none}' +
+        '#bankingDash .ab-faq-item summary::after{content:"+";position:absolute;right:4px;top:50%;transform:translateY(-50%);color:var(--ab-muted);font-weight:600}' +
+        '#bankingDash .ab-faq-item[open] summary::after{content:"−"}' +
+        '#bankingDash .ab-faq-item p{margin:0 0 12px;padding:0 4px;color:var(--ab-muted);font-size:13px;line-height:1.6}';
+      document.head.appendChild(st);
+    }
+    function injectSchema() {
+      if (document.getElementById('sh-loans-jsonld')) return;
+      var graph = [
+        { '@type': 'WebApplication', name: 'Loan EMI & Prepayment Studio — SaralHelp', url: 'https://saralhelp.com/finance/#banking/loans',
+          applicationCategory: 'FinanceApplication', operatingSystem: 'Web', isAccessibleForFree: true,
+          offers: { '@type': 'Offer', price: 0, priceCurrency: 'INR' },
+          description: 'Reducing-balance loan EMI calculator with prepayment, balance-transfer and FOIR eligibility tools plus an indicative rate comparator for ' + banks.length + ' Indian banks and NBFCs.' },
+        { '@type': 'FAQPage', mainEntity: FAQ_QA.map(function (x) {
+            return { '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } };
+          }) }
+      ];
+      var s = document.createElement('script');
+      s.id = 'sh-loans-jsonld'; s.type = 'application/ld+json';
+      s.textContent = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
+      document.head.appendChild(s);
+    }
+
     // wiring
     el.addEventListener('click', function (e) {
       var t = e.target.closest ? e.target : null;
@@ -356,6 +409,7 @@
     C.initCarousels(el);
     C.onThemeChange(function () { initCharts(); });
     renderPills(); setControls(); schemeCards(); renderTool();
+    renderFaq(); injectFaqCss(); injectSchema();
     initCharts();
     update();
   }
