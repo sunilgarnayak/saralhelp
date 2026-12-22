@@ -1867,3 +1867,26 @@ RESULT (live, verified):
 - `travel-flights.v16.css` (14,804 B) - fixes a live defect found while comparing desks: `#flight` never mapped the `--trvg-*` variables that the shared `.trvg-chip` reads (`#bus` does), so the four quick-route chips rendered as bare text with an ink-coloured `rgb(10,31,51)` border. Mapped to `--sfl-*` and set the chip font to Inter.
 - Page 20: only the two `<link>` refs changed (find-routes CSS, travel-flights CSS); markup and JS refs untouched (`find-routes.v21.js`, `travel-flights.v12.js`). LiteSpeed + Cloudflare purged.
 Rollback: page-20 find-routes CSS ref -> `find-routes.v15.css` and flight CSS ref -> `travel-flights.v15.css`.
+## 2026-12-22 - finance-studios session: claiming wp/section-nav.js -> section-nav.v29.js (no category bar on /finance/), new wp/finance-studios.{css,js,html} -> R2 media/site/finance-studios.v1.css + .v1.js, page 17 (finance) content replace (new Overview + 5 studios page), snippet #29 v28->v29.
+
+## 2026-12-22 - finance-studios FINAL (menu only + masthead restored)
+- Live: page 17 restored to the original masthead block (backup `.ai/backups/2026-12-22-finance-studios/page17-before.html`) + the finance menu only: `media/site/finance-menu.v1.css` + `.v1.js`, markup `wp/finance-menu.html`. Overview tab has no sub-pills; Banking / Markets / Mutual Funds / Tax / Project Reports each carry their 4 compact sub-pills in the view header (exact labels only, no invented panels/calculators).
+- `wp/section-nav.js` -> `media/site/section-nav.v29.js` (R2 sha256 parity; snippet #29 post + wpcode_snippets + rebuild_cache; LS + CF purged): `/finance/` gets no news category bar; every other page's bar verified unchanged (/news/ 11 chips, /local/ 11, /travel/ 5, 0 errors).
+- Earlier over-built finance-studios.v1-v3 CSS keys are orphaned on R2 (unreferenced; safe to delete later).
+- Verified live (Playwright, cache-busted): masthead + widgets row present, menu 6 tabs / 0+4+4+4+4+4 sub-pills, tab + sub-pill click updates hash and aria-selected, deep link #project-reports/mudra-dpr, 1440/375 light+dark, 0 overflow, 0 console errors, 0 failed requests.
+- Rollback: restore page 17 content from `.ai/backups/2026-12-22-finance-studios/page17-before.html`; snippet #29 section-nav.v29.js -> v28.js + rebuild_cache; drop finance-menu.* R2 refs.
+
+## 2026-12-22 ~20:10 - find-routes session (continued): map + results pass, claiming wp/find-routes.css -> v17 and wp/find-routes.js -> v22
+Owner, after searching: "see how pathetic it is, and look at the map, it shows always straight line, not like google. the results, it substandard looking, not premium like others".
+Diagnosed live: rail/bus legs were drawn as a ruler-straight dashed chord across the whole country (segmentsFor pushed [a,b] for every non-cab leg), endpoints were bare dots, the nearby-filter pills floated over the map covering the scale bar and OSM attribution, and a 4th plan wrapped alone into a 3-column grid leaving two empty cells.
+Claim: wp/find-routes.css (-> live find-routes.v17.css) and wp/find-routes.js (-> live find-routes.v22.js). No HTML change. travel-desk-row CSS still untouched.
+## 2026-12-22 - finance menu v2 (news capsule design, Overview removed)
+- `/finance/` masthead restored; below it only two centred glass capsules matching news `section-nav.v26.css`: row 1 = Banking / Markets / Mutual Funds / Tax / Project Reports (Overview removed); row 2 = the active studio's 4 compact sub-pills, swapping on studio change. No sticky white strip, no headings/panels/content.
+- Live assets `media/site/finance-menu.v2.css` + `v2.js` (wp/finance-menu.{css,js} parity), page-17 content = masthead backup + new menu.
+- Verified live 1440/375 light+dark: both capsules centred at 720/720 (1440), widths 426/434, no page overflow, 0 console errors, 0 failed requests; hash/back/deep-link + mobile scroll work.
+## 2026-12-22 - schemes-menu session: claiming wp/section-nav.js -> section-nav.v30.js (no news category bar on /schemes/), new wp/schemes-menu.{css,js,html} -> R2 media/site/schemes-menu.v1.css + .v1.js, page 18 content append (existing masthead block untouched), snippet #29 v29->v30. Phase 2 of the owner's Government Schemes portal brief: 5 tabs + 4 sub-pills, hash routing, placeholder panels.
+
+## 2026-12-22 - schemes-menu session: D-116 Phase 2 LIVE (section-nav v30, schemes-menu.v1, page 18)
+- Live: page 18 = masthead block (untouched) + schemes-menu.v1.css/.v1.js block (5 tabs x 4 sub-pills, hash #tab/sub, placeholder panels). Snippet #29 section-nav v29->v30 ('/schemes/': false; rebuild_cache done; LS + CF purged). /news/ (11 chips + feed + region) and /travel/ (5 chips) regression-verified on v30.
+- NOTE for the finance-studios owner: /finance/ currently serves the plain news replica - the finance-menu.v1 markup is NOT on page 17 right now (pre-existing; v30 did not touch /finance/; byte-diff v29->v30 = schemes line only). Check your page-17 deploy before your next bump.
+- Rollback: page-18 content -> .ai/backups/2026-12-22-schemes-menu/page18-before.html; snippet v30->v29; drop the schemes-menu block.

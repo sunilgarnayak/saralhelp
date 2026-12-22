@@ -36,7 +36,9 @@
         line leaves the chip alone instead of snapping back to Train.
    v29: /finance/ carries its own studios page (Overview + Banking / Markets / Mutual Funds /
         Tax / Project Reports) with its own tab bar, so the news category bar is suppressed
-        there; every other page keeps its existing bar. */
+        there; every other page keeps its existing bar.
+   v30: /schemes/ carries its own Government Schemes portal menu (schemes-menu.v1.css|.js, page 18),
+        so the news category bar is suppressed there too; every other page keeps its existing bar. */
 (function () {
   var C = function (t, h) { return { t: t, h: h }; };
   var TOP = C('Top Stories', '/category/top-stories/');
@@ -63,7 +65,7 @@
     '/news/': { regions: NEWS_REGIONS },
     '/finance/': false,   // v29: finance has its own studios tab bar + workspaces
     '/local/': { regions: NEWS_REGIONS },
-    '/schemes/': { regions: NEWS_REGIONS },
+    '/schemes/': false,   // v30: schemes has its own Government Schemes portal menu
     '/education/': { regions: NEWS_REGIONS },
     '/travel/': { items: [C('Train', '#train'), C('Flight', '#flight'), C('Bus', '#bus'),
       C('Find Routes', '#find-routes'), C('Destinations', '#train')] }

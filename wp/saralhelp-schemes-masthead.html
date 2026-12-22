@@ -1,9 +1,16 @@
-<!-- SaralHelp schemes page content (page 18) — since 2026-12-20 this is the NEWS masthead markup, identical to /news/,
-     per the owner's request to replicate the news page exactly on the pillar pages (D-050).
-     The category bar + feed come from site-wide section-nav.v14.js (same News region config as /news/)
-     and news-feed.vN.js. The previous schemes masthead is backed up at
-     .ai/backups/2026-12-20-section-replica/page18-schemes-before.html (R2 assets untouched). -->
-<link rel="stylesheet" href="https://saralhelp.com/media/site/news-masthead.v11.css">
+<!-- SaralHelp schemes page content (page 18, /schemes/) � mirror of the live page content (2026-12-22):
+     the news masthead block (kept per owner rule: masthead untouched) + the Government Schemes portal
+     menu block (schemes-menu.v1.*) appended below it. Phase 2 of the schemes portal brief.
+     Previous schemes masthead backup: .ai/backups/2026-12-20-section-replica/page18-schemes-before.html -->
+
+<!-- wp:html -->
+<!-- SaralHelp News masthead (page content of /news/ — AND, since 2026-12-20, the identical content
+     of /local/, /finance/, /schemes/ and /education/ per the owner's "replicate the news page exactly"
+     request. WordPress Custom HTML block, one per page.
+     Assets are versioned on R2 (media/site/news-masthead.vN.css|.js); bump the version in both URLs on every change.
+     The arc cards are built by the JS from the latest post in each news category via the WP REST API (data-api);
+     the news feed (site-wide news-feed.vN.js) removes #arcStage and renders itself under the category bar. -->
+<link rel="stylesheet" href="https://saralhelp.com/media/site/news-masthead.v12.css">
 <link rel="stylesheet" href="https://saralhelp.com/media/site/masthead-search.v1.css">
 <script src="https://saralhelp.com/media/site/news-masthead.v10.js" defer></script>
 <script src="https://saralhelp.com/media/site/masthead-search.v1.js" defer></script>
@@ -49,5 +56,103 @@
         <input class="arc-range" id="arcSlider" type="range" min="0" max="0" step="1" value="0" aria-label="Latest news card position">
       </div>
     </div>
+  </div>
+</section>
+<!-- /wp:html -->
+
+<!-- SaralHelp Schemes portal menu (page content of /schemes/, page 18 — appended AFTER the existing masthead
+     block, which stays untouched). Assets are versioned on R2 (media/site/schemes-menu.vN.css|.js);
+     bump the version in both URLs on every change. 5 primary tabs + 4 sub-pills per tab, hash routing
+     #tab/sub (e.g. #scheme-finder/quick-match). Phase 2: placeholder panels — no fabricated scheme data. -->
+<link rel="stylesheet" href="https://saralhelp.com/media/site/schemes-menu.v1.css">
+<script src="https://saralhelp.com/media/site/schemes-menu.v1.js" defer></script>
+<section class="sm sh-page-shell alignfull" aria-label="Government schemes" data-status="placeholder">
+  <div class="sm-wrap">
+    <div class="sm-bar">
+      <div class="sm-tabs-scroll">
+        <div class="sm-tabs" role="tablist" aria-label="Schemes desks">
+          <button class="sm-tab" type="button" role="tab" id="sm-tab-scheme-finder" aria-controls="sm-view-scheme-finder" aria-selected="true" data-tab="scheme-finder" tabindex="0">Scheme Finder</button>
+          <button class="sm-tab" type="button" role="tab" id="sm-tab-central-schemes" aria-controls="sm-view-central-schemes" aria-selected="false" data-tab="central-schemes" tabindex="-1">Central Schemes</button>
+          <button class="sm-tab" type="button" role="tab" id="sm-tab-state-schemes" aria-controls="sm-view-state-schemes" aria-selected="false" data-tab="state-schemes" tabindex="-1">State Schemes</button>
+          <button class="sm-tab" type="button" role="tab" id="sm-tab-by-beneficiary" aria-controls="sm-view-by-beneficiary" aria-selected="false" data-tab="by-beneficiary" tabindex="-1">By Beneficiary</button>
+          <button class="sm-tab" type="button" role="tab" id="sm-tab-apply-track" aria-controls="sm-view-apply-track" aria-selected="false" data-tab="apply-track" tabindex="-1">Apply &amp; Track</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="sm-view" id="sm-view-scheme-finder" data-tab="scheme-finder" role="tabpanel" aria-labelledby="sm-tab-scheme-finder" tabindex="0">
+      <header class="sm-head">
+        <h2>Scheme Finder</h2>
+        <div class="sm-subtabs" role="tablist" aria-label="Scheme Finder menus">
+          <button class="sm-subtab" type="button" role="tab" id="sm-sub-scheme-finder-quick-match" aria-controls="sm-panel-scheme-finder" aria-selected="true" data-sub="quick-match" tabindex="0">Quick Match</button>
+          <button class="sm-subtab" type="button" role="tab" id="sm-sub-scheme-finder-by-ministry" aria-controls="sm-panel-scheme-finder" aria-selected="false" data-sub="by-ministry" tabindex="-1">By Ministry</button>
+          <button class="sm-subtab" type="button" role="tab" id="sm-sub-scheme-finder-subsidy-loans" aria-controls="sm-panel-scheme-finder" aria-selected="false" data-sub="subsidy-loans" tabindex="-1">Subsidy &amp; Loans</button>
+          <button class="sm-subtab" type="button" role="tab" id="sm-sub-scheme-finder-new-launches" aria-controls="sm-panel-scheme-finder" aria-selected="false" data-sub="new-launches" tabindex="-1">New Launches</button>
+        </div>
+      </header>
+      <div class="sm-panel" id="sm-panel-scheme-finder" role="tabpanel" tabindex="0" aria-labelledby="sm-sub-scheme-finder-quick-match">
+        <p class="sm-note">Content for this desk is being prepared — the menu, hash routing and deep links are already live.</p>
+      </div>
+    </section>
+
+    <section class="sm-view" id="sm-view-central-schemes" data-tab="central-schemes" role="tabpanel" aria-labelledby="sm-tab-central-schemes" tabindex="0" hidden>
+      <header class="sm-head">
+        <h2>Central Schemes</h2>
+        <div class="sm-subtabs" role="tablist" aria-label="Central Schemes menus">
+          <button class="sm-subtab" type="button" role="tab" id="sm-sub-central-schemes-housing-energy" aria-controls="sm-panel-central-schemes" aria-selected="true" data-sub="housing-energy" tabindex="0">Housing &amp; Energy</button>
+          <button class="sm-subtab" type="button" role="tab" id="sm-sub-central-schemes-health-insurance" aria-controls="sm-panel-central-schemes" aria-selected="false" data-sub="health-insurance" tabindex="-1">Health &amp; Insurance</button>
+          <button class="sm-subtab" type="button" role="tab" id="sm-sub-central-schemes-business-skills" aria-controls="sm-panel-central-schemes" aria-selected="false" data-sub="business-skills" tabindex="-1">Business &amp; Skills</button>
+          <button class="sm-subtab" type="button" role="tab" id="sm-sub-central-schemes-agriculture-rural" aria-controls="sm-panel-central-schemes" aria-selected="false" data-sub="agriculture-rural" tabindex="-1">Agriculture &amp; Rural</button>
+        </div>
+      </header>
+      <div class="sm-panel" id="sm-panel-central-schemes" role="tabpanel" tabindex="0" aria-labelledby="sm-sub-central-schemes-housing-energy">
+        <p class="sm-note">Content for this desk is being prepared — the menu, hash routing and deep links are already live.</p>
+      </div>
+    </section>
+
+    <section class="sm-view" id="sm-view-state-schemes" data-tab="state-schemes" role="tabpanel" aria-labelledby="sm-tab-state-schemes" tabindex="0" hidden>
+      <header class="sm-head">
+        <h2>State Schemes</h2>
+        <div class="sm-subtabs" role="tablist" aria-label="State Schemes menus">
+          <button class="sm-subtab" type="button" role="tab" id="sm-sub-state-schemes-odisha" aria-controls="sm-panel-state-schemes" aria-selected="true" data-sub="odisha" tabindex="0">Odisha</button>
+          <button class="sm-subtab" type="button" role="tab" id="sm-sub-state-schemes-north-central" aria-controls="sm-panel-state-schemes" aria-selected="false" data-sub="north-central" tabindex="-1">North &amp; Central</button>
+          <button class="sm-subtab" type="button" role="tab" id="sm-sub-state-schemes-west-south" aria-controls="sm-panel-state-schemes" aria-selected="false" data-sub="west-south" tabindex="-1">West &amp; South</button>
+          <button class="sm-subtab" type="button" role="tab" id="sm-sub-state-schemes-east-northeast" aria-controls="sm-panel-state-schemes" aria-selected="false" data-sub="east-northeast" tabindex="-1">East &amp; North-East</button>
+        </div>
+      </header>
+      <div class="sm-panel" id="sm-panel-state-schemes" role="tabpanel" tabindex="0" aria-labelledby="sm-sub-state-schemes-odisha">
+        <p class="sm-note">Content for this desk is being prepared — the menu, hash routing and deep links are already live.</p>
+      </div>
+    </section>
+
+    <section class="sm-view" id="sm-view-by-beneficiary" data-tab="by-beneficiary" role="tabpanel" aria-labelledby="sm-tab-by-beneficiary" tabindex="0" hidden>
+      <header class="sm-head">
+        <h2>By Beneficiary</h2>
+        <div class="sm-subtabs" role="tablist" aria-label="By Beneficiary menus">
+          <button class="sm-subtab" type="button" role="tab" id="sm-sub-by-beneficiary-women-child" aria-controls="sm-panel-by-beneficiary" aria-selected="true" data-sub="women-child" tabindex="0">Women &amp; Child</button>
+          <button class="sm-subtab" type="button" role="tab" id="sm-sub-by-beneficiary-students-youth" aria-controls="sm-panel-by-beneficiary" aria-selected="false" data-sub="students-youth" tabindex="-1">Students &amp; Youth</button>
+          <button class="sm-subtab" type="button" role="tab" id="sm-sub-by-beneficiary-farmers-workers" aria-controls="sm-panel-by-beneficiary" aria-selected="false" data-sub="farmers-workers" tabindex="-1">Farmers &amp; Workers</button>
+          <button class="sm-subtab" type="button" role="tab" id="sm-sub-by-beneficiary-seniors-scst-obc" aria-controls="sm-panel-by-beneficiary" aria-selected="false" data-sub="seniors-scst-obc" tabindex="-1">Senior Citizens &amp; SC/ST/OBC</button>
+        </div>
+      </header>
+      <div class="sm-panel" id="sm-panel-by-beneficiary" role="tabpanel" tabindex="0" aria-labelledby="sm-sub-by-beneficiary-women-child">
+        <p class="sm-note">Content for this desk is being prepared — the menu, hash routing and deep links are already live.</p>
+      </div>
+    </section>
+
+    <section class="sm-view" id="sm-view-apply-track" data-tab="apply-track" role="tabpanel" aria-labelledby="sm-tab-apply-track" tabindex="0" hidden>
+      <header class="sm-head">
+        <h2>Apply &amp; Track</h2>
+        <div class="sm-subtabs" role="tablist" aria-label="Apply and Track menus">
+          <button class="sm-subtab" type="button" role="tab" id="sm-sub-apply-track-document-checklist" aria-controls="sm-panel-apply-track" aria-selected="true" data-sub="document-checklist" tabindex="0">Document Checklist</button>
+          <button class="sm-subtab" type="button" role="tab" id="sm-sub-apply-track-status-dbt" aria-controls="sm-panel-apply-track" aria-selected="false" data-sub="status-dbt" tabindex="-1">Status &amp; DBT Trackers</button>
+          <button class="sm-subtab" type="button" role="tab" id="sm-sub-apply-track-official-portals" aria-controls="sm-panel-apply-track" aria-selected="false" data-sub="official-portals" tabindex="-1">Official Portals</button>
+          <button class="sm-subtab" type="button" role="tab" id="sm-sub-apply-track-csc-offline" aria-controls="sm-panel-apply-track" aria-selected="false" data-sub="csc-offline" tabindex="-1">CSC &amp; Offline Help</button>
+        </div>
+      </header>
+      <div class="sm-panel" id="sm-panel-apply-track" role="tabpanel" tabindex="0" aria-labelledby="sm-sub-apply-track-document-checklist">
+        <p class="sm-note">Content for this desk is being prepared — the menu, hash routing and deep links are already live.</p>
+      </div>
+    </section>
   </div>
 </section>
