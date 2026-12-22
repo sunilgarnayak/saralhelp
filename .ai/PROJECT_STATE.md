@@ -457,3 +457,5 @@ Credit Cards now uses real product artwork for 49 real cards across 25 issuers (
 - v7 intermediate had invoice header/POS fields not re-rendering preview (caught by QA) -> fixed, shipped as v8 per same-URL rule. Backup page17-gst-v8-bump-backup.html.
 - QA 70/70 (Playwright 1440/768/375/320 light+dark, console clean). Deviations: 43 curated HSN codes not 120+, no Dataset JSON-LD, Chart.js not ECharts, no NVIDIA cron.
 - Next: await EXECUTE (likely Tax #4 Salary & Gains) - dash-tax v8 is current, take v9.
+
+- 2026-12-22 /travel/ masthead redesigned ("First light on the line"): new CSS lane travel-masthead-hero.v3.css + art travel-horizon.v1.webp + rewritten page-20 masthead block (source wp/travel-masthead.hero.html). Live and QA'd at 1440/768/375/320 light + 1440 dark: 0 overflow, 0 console errors, search lift/suggestions, tel: links, IVRS toast, carousel dots all verified.
