@@ -33,7 +33,10 @@
         switched off is display:none and reports top 0, so once the open desk scrolled past
         the reading line the hidden Train section won the tick and the bar read "Train" over
         the Bus desk; hidden desks are skipped now, and a tick with nothing above the reading
-        line leaves the chip alone instead of snapping back to Train. */
+        line leaves the chip alone instead of snapping back to Train.
+   v29: /finance/ carries its own studios page (Overview + Banking / Markets / Mutual Funds /
+        Tax / Project Reports) with its own tab bar, so the news category bar is suppressed
+        there; every other page keeps its existing bar. */
 (function () {
   var C = function (t, h) { return { t: t, h: h }; };
   var TOP = C('Top Stories', '/category/top-stories/');
@@ -58,7 +61,7 @@
 
   var PAGES = {
     '/news/': { regions: NEWS_REGIONS },
-    '/finance/': { regions: NEWS_REGIONS },
+    '/finance/': false,   // v29: finance has its own studios tab bar + workspaces
     '/local/': { regions: NEWS_REGIONS },
     '/schemes/': { regions: NEWS_REGIONS },
     '/education/': { regions: NEWS_REGIONS },
@@ -68,7 +71,8 @@
 
   var path = location.pathname.replace(/index\.php$/, '');
   if (path.slice(-1) !== '/') path += '/';
-  var cfg = PAGES[path] || { regions: NEWS_REGIONS };
+  var cfg = Object.prototype.hasOwnProperty.call(PAGES, path) ? PAGES[path] : { regions: NEWS_REGIONS };
+  if (!cfg) return;
   var masthead = document.querySelector('.sh-masthead');
   var host = masthead || document.querySelector('main') || document.querySelector('.wp-site-blocks');
   if (!host) return;

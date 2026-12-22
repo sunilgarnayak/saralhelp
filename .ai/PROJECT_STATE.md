@@ -374,3 +374,5 @@ Owner supplied the airlines' own logo files, which supersedes D-113's no-artwork
 - /travel/ Flight quick-route chips fixed (were bare text): live `travel-flights.v16.css`.
 - Verified live at 1440 / 375 / 320 / dark: 0 horizontal overflow, 40 flight rows with logos intact, Find Routes returns 4 ranked plans for DEL->BOM. Screenshots in `.ai/qa/fr-live-*.png` and `.ai/qa/flight-final-1440.png`.
 - Open, not fixed: the Find Routes desk can render a `Something went wrong while finding routes.` panel even when a plan succeeds (a rail/flight leg fails while the road leg still renders). Pre-existing, needs a JS session.
+## 2026-12-22 - /finance/ masthead restored + finance menu live
+Masthead + widgets row restored on page 17; below it only the finance menu (`finance-menu.v1.css/js`): Overview (no sub-pills) + Banking / Markets / Mutual Funds / Tax / Project Reports, each with 4 compact sub-pills in its view header. Section-nav v29 suppresses the news category bar on /finance/ only. Details in COORDINATION.md.

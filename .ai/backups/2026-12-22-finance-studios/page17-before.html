@@ -1,0 +1,56 @@
+<!-- wp:html -->
+<!-- SaralHelp News masthead (page content of /news/ — AND, since 2026-12-20, the identical content
+     of /local/, /finance/, /schemes/ and /education/ per the owner's "replicate the news page exactly"
+     request. WordPress Custom HTML block, one per page.
+     Assets are versioned on R2 (media/site/news-masthead.vN.css|.js); bump the version in both URLs on every change.
+     The arc cards are built by the JS from the latest post in each news category via the WP REST API (data-api);
+     the news feed (site-wide news-feed.vN.js) removes #arcStage and renders itself under the category bar. -->
+<link rel="stylesheet" href="https://saralhelp.com/media/site/news-masthead.v12.css">
+<link rel="stylesheet" href="https://saralhelp.com/media/site/masthead-search.v1.css">
+<script src="https://saralhelp.com/media/site/news-masthead.v10.js" defer></script>
+<script src="https://saralhelp.com/media/site/masthead-search.v1.js" defer></script>
+<section class="sh-masthead alignfull" aria-label="SaralHelp masthead">
+  <div class="unified-plate">
+    <div class="plate-art" aria-hidden="true">
+      <span class="plate-shot a is-on"></span>
+      <span class="plate-shot b"></span>
+      <span class="plate-veil"></span>
+    </div>
+    <div class="local-aurora" aria-hidden="true">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+      <div class="orb orb-4"></div>
+    </div>
+
+    <div class="v2-top">
+      <h1 class="hero-h1">
+        <span class="h1-line-1">India News, Explained Simply</span>
+        <span class="h1-line-2" id="heroLead">Verified from official sources.</span>
+      </h1>
+      <p class="hero-line-3" id="heroDek">Latest headlines from every news desk.</p>
+
+      <div class="search-wrap" id="srWrap">
+        <form class="sr-beam" action="/" method="get" role="search">
+          <input type="hidden" name="post_type" value="post">
+          <div class="sr-beam-inner">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+            <label class="sh-sr-only" for="srInput">Search news</label>
+            <input id="srInput" name="s" type="text" role="combobox" aria-expanded="false" aria-controls="srDropdown" aria-autocomplete="list" placeholder="Search news..." autocomplete="off" enterkeyhint="search">
+            <button class="sr-clear" id="srClear" type="button" aria-label="Clear search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+          </div>
+        </form>
+        <div class="sr-dropdown" id="srDropdown" role="listbox" aria-label="Search suggestions"></div>
+      </div>
+    </div>
+
+    <h2 class="sh-sr-only">Latest news by category</h2>
+    <div class="arc-stage" id="arcStage" data-api="https://saralhelp.com/wp-json/wp/v2"></div>
+    <div class="arc-ctrl" id="arcCtrl">
+      <div class="arc-slider" id="arcSliderWrap">
+        <input class="arc-range" id="arcSlider" type="range" min="0" max="0" step="1" value="0" aria-label="Latest news card position">
+      </div>
+    </div>
+  </div>
+</section>
+<!-- /wp:html -->
