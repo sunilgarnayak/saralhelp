@@ -1,6 +1,5 @@
 /* Tax studio — FY 2026-27 old vs new regime, Form 16 helper, GST tools, salary & capital gains calculators.
-   Rules loaded from R2 data/tax-fy-2026-27.v2.json. Source: wp/dash-tax.js. R2: media/site/dash-tax.vN.js.
-   v4: surcharge (10/15/25 both regimes, 37% >5cr old only) + surcharge marginal relief, age-based old-regime
+   Rules loaded from R2 data/tax-fy-2026-27.v2.json. Source: wp/dash-tax.js. R2: media/site/dash-tax.vN.js.   v4: surcharge (10/15/25 both regimes, 37% >5cr old only) + surcharge marginal relief, age-based old-regime
    exemption slabs, KPI verdict strip + effective rate + take-home, CA computation-sheet PDF, Chart.js slab
    staircase + break-even deduction curve, advance-tax 234B/234C scheduler, hike what-if simulator,
    deduction-gap planner (income-tax sub), TDS refund reconciler + rent-receipt PDF generator (form-16 sub),
@@ -703,25 +702,669 @@
         (annual > 100000 ? ' Landlord PAN is mandatory above ₹1,00,000 annual rent.' : '') + (needPan ? ' Enter a valid PAN (ABCDE1234F) to enable the download.' : '') + '</p>';
     }
 
-    // ---- GST Tools ----
-    function renderGst() {
-      var b = $('#txBody');
-      b.innerHTML = '<div class="ab-card"><h3 class="ab-card-title">GST inclusive / exclusive calculator</h3><div class="ab-tool-grid" style="margin-top:12px">' +
-        '<div class="ab-field"><label for="txGstAmt">Amount (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="txGstAmt" type="number" min="1" step="100" value="10000"></div></div>' +
+    // ---- GST Tools (v7: 10-tool suite, 2 tracks) ----
+    var GST_STATES = { '01': 'Jammu & Kashmir', '02': 'Himachal Pradesh', '03': 'Punjab', '04': 'Chandigarh', '05': 'Uttarakhand', '06': 'Haryana', '07': 'Delhi', '08': 'Rajasthan', '09': 'Uttar Pradesh', '10': 'Bihar', '11': 'Sikkim', '12': 'Arunachal Pradesh', '13': 'Nagaland', '14': 'Manipur', '15': 'Mizoram', '16': 'Tripura', '17': 'Meghalaya', '18': 'Assam', '19': 'West Bengal', '20': 'Jharkhand', '21': 'Odisha', '22': 'Chhattisgarh', '23': 'Madhya Pradesh', '24': 'Gujarat', '26': 'Dadra & Nagar Haveli and Daman & Diu', '27': 'Maharashtra', '29': 'Karnataka', '30': 'Goa', '31': 'Lakshadweep', '32': 'Kerala', '33': 'Tamil Nadu', '34': 'Puducherry', '35': 'Andaman & Nicobar', '36': 'Telangana', '37': 'Andhra Pradesh', '38': 'Ladakh' };
+    var GST_ENTITIES = { P: 'Individual / proprietorship', C: 'Company', H: 'Hindu undivided family', F: 'Partnership firm / LLP', A: 'Association of persons', T: 'Trust', B: 'Body of individuals', L: 'Local authority', J: 'Artificial juridical person', G: 'Government' };
+    // Curated common HSN/SAC codes with GST 2.0 rates (as of 22 Dec 2025) — verify every code on cbic-gst.gov.in before invoicing.
+    var HSN_DATA = [
+      ['1006', 'Rice (packaged, branded)', 'HSN', 5], ['0401', 'Milk (loose and packaged)', 'HSN', 0], ['1101', 'Wheat / atta flour', 'HSN', 0],
+      ['1701', 'Sugar', 'HSN', 5], ['1905', 'Bread, biscuits, packaged bakery', 'HSN', 5], ['2101', 'Tea and coffee', 'HSN', 5],
+      ['3004', 'Medicines (most formulations)', 'HSN', 5], ['3006', 'Medical devices, diagnostics', 'HSN', 5],
+      ['3304', 'Cosmetics, skincare, make-up', 'HSN', 18], ['3305', 'Shampoo, hair care', 'HSN', 18], ['3401', 'Soaps, toothpaste, hygiene', 'HSN', 18],
+      ['6109', 'T-shirts, knitted apparel', 'HSN', 5], ['6203', 'Trousers, tailored garments', 'HSN', 5], ['6403', 'Footwear', 'HSN', 18],
+      ['7113', 'Jewellery (gold)', 'HSN', 3], ['8413', 'Pumps and water pumps', 'HSN', 18], ['8443', 'Printers, copiers', 'HSN', 18],
+      ['8471', 'Computers, laptops (automatic data processing)', 'HSN', 0], ['8509', 'Small domestic appliances', 'HSN', 18],
+      ['8517', 'Mobile phones', 'HSN', 18], ['8528', 'Televisions', 'HSN', 18], ['8544', 'Electric wires, cables', 'HSN', 18],
+      ['8703', 'Cars (petrol/CNG up to 1500cc, diesel up to 1499cc)', 'HSN', 18], ['8703', 'Large cars / SUVs above engine caps', 'HSN', 40],
+      ['8711', 'Motorcycles up to 350cc', 'HSN', 18], ['8711', 'Motorcycles above 350cc', 'HSN', 40], ['8708', 'Auto parts and components', 'HSN', 18],
+      ['9403', 'Furniture', 'HSN', 18], ['9503', 'Toys and games', 'HSN', 18], ['9405', 'Lamps and lighting', 'HSN', 18],
+      ['2402', 'Cigarettes and tobacco products', 'HSN', 40], ['2202', 'Carbonated / caffeinated drinks', 'HSN', 40],
+      ['9964', 'Passenger transport services', 'SAC', 5], ['9965', 'Goods transport services (road freight)', 'SAC', 5],
+      ['9971', 'Life insurance (individual policies)', 'SAC', 0], ['9972', 'Health insurance (individual policies)', 'SAC', 0],
+      ['9973', 'Other insurance services', 'SAC', 18], ['9983', 'Legal services', 'SAC', 18], ['9985', 'Advertising services', 'SAC', 18],
+      ['9987', 'Maintenance and repair services', 'SAC', 18], ['9992', 'Professional / consulting services', 'SAC', 18],
+      ['9963', 'Hotel accommodation', 'SAC', 5], ['9963', 'Restaurants (non-alcohol)', 'SAC', 5]
+    ];
+    // Verified RCM entries (sec 9(3)/9(4)); rates as notified — verify on cbic-gst.gov.in.
+    var RCM_DATA = [
+      ['Goods transport agency (GTA) — road freight', '5% RCM, no ITC to the GTA (GTA may instead opt forward charge 5%/12% with ITC)', 'Recipient: factory, society, co-op, company, body corporate, partnership, registered person. Casual non-registered recipients exempt below ₹750/consignee.'],
+      ['Legal services by an advocate / firm of advocates', '18% RCM', 'Recipient: any business entity. If the advocate is an employee or provides to a non-business person, no RCM.'],
+      ["Services by a director to the company (incl. sitting fees, other than employment)", '18% RCM', 'Recipient company must self-invoice where the director does not issue one.'],
+      ['Sponsorship services by a body corporate / partnership to another body corporate', '18% RCM', 'Recipient: body corporate or partnership firm located in the taxable territory.'],
+      ['Security services by a non-body-corporate to a body corporate / registered person', '18% RCM', 'Pure agents and government-related exemptions may apply.'],
+      ['Import of services', 'IGST at the rate of the like domestic service (typically 18%)', 'Consideration paid in foreign exchange; recipient must self-invoice and pay IGST + interest; ITC usually available.'],
+      ['Renting of motor vehicles (to a body corporate, transport of passengers)', '5% RCM (no ITC to supplier)', 'Applies where supplier is a non-body-corporate renting vehicles with fuel to a body corporate.'],
+      ['Government / local authority services (notified: rents, e-services etc.)', '18% RCM on notified services', 'Only the notified list attracts RCM — check notification 11/2017 as amended.']
+    ];
+    var BLOCK_175 = [
+      ['Motor vehicles for personal use (≤13 seats)', 'Blocked u/s 17(5)(a)', 'Exception: vehicles used for transport of passengers, driving training, or further supply; or renting. Seating capacity excluding driver.'],
+      ['Food, beverages, outdoor catering', 'Blocked u/s 17(5)(b)', 'Exceptions: statutory employer obligation; or made totally unalterable and intended for further supply.'],
+      ['Club, health and fitness centre membership', 'Blocked u/s 17(5)(b)', 'No exception for individuals; corporate memberships for employee benefit remain blocked.'],
+      ['Works contract for immovable property', 'Blocked u/s 17(5)(c)', 'Exception: plant, machinery or equipment (except furniture and fittings), or where input service of works contract is used for further supply of works contract.'],
+      ['Construction of immovable property on own account', 'Blocked u/s 17(5)(d)', 'Exception: plant and machinery; or construction used for further supply of works contract service.'],
+      ['Goods / services for personal consumption', 'Blocked u/s 17(5)(g)', 'Nothing attributable to business purposes can be claimed on personal use.'],
+      ['Goods lost, stolen, destroyed or written off', 'Blocked u/s 17(5)(h)', 'Exception: goods destroyed by fire, flood, natural calamity or other prescribed reasons are NOT blocked.'],
+      ['Free gifts and free samples', 'Blocked u/s 17(5)(h)', 'No ITC on goods distributed as free gifts or samples — they are neither supply nor excluded destruction.']
+    ];
+    var gstTool = 'calc', invLines = null, invLogo = null, rec2b = null, recBooks = null;
+
+    var GST_TIPS = 'style="font-variant-numeric:tabular-nums;font-feature-settings:\'tnum\' 1"';
+    function gstNav() {
+      var T = [['calc', 'Calculator + GSTIN'], ['invoice', 'Invoice builder'], ['hsn', 'HSN / SAC finder'], ['comp', 'Composition vs Regular'], ['eway', 'E-way & e-invoice'], ['itc', 'Rule 88A ITC set-off'], ['rec', 'GSTR-2B reconciler'], ['late', 'Late fee & Sec 50'], ['block', 'Blocked credits & Rule 42'], ['rcm', 'RCM & calendar']];
+      return '<div class="ab-card"><div class="ab-between"><div><h3 class="ab-card-title">GST 2.0 suite — 10 tools</h3><span class="ab-card-note">Daily &amp; billing (1–5) · CA audit &amp; compliance (6–10)</span></div><span class="ab-badge ab-badge-teal">100% browser-computed · files never leave your device</span></div>' +
+        '<div class="ab-row" style="gap:8px;flex-wrap:wrap;margin-top:12px">' + T.map(function (t, i) {
+          var track = i === 0 ? '<span class="ab-small ab-muted" style="font-weight:600">Daily &amp; billing</span>' : i === 5 ? '<span class="ab-small ab-muted" style="font-weight:600">CA audit</span>' : '';
+          return track + '<button class="ab-btn ab-btn-sm' + (gstTool === t[0] ? ' ab-btn-primary' : '') + '" data-gt="' + t[0] + '">' + esc(t[1]) + '</button>';
+        }).join('') + '</div></div><div id="gstBox" style="margin-top:14px"></div>';
+    }
+    function showGstTool(t) {
+      gstTool = t || gstTool;
+      $('#gstBox').innerHTML = '<div class="ab-card" aria-busy="true"><div class="ab-skel" style="height:100px"></div></div>';
+      var map = { calc: gCalc, invoice: gInvoice, hsn: gHsn, comp: gComp, eway: gEway, itc: gItc, rec: gRec, late: gLate, block: gBlock, rcm: gRcm };
+      Object.keys(charts).forEach(function (k) { if (k.indexOf('gst') === 0) killChart(k); });
+      map[gstTool]();
+    }
+    function gstField(id, label, val, step, tip) {
+      return '<div class="ab-field"><label for="' + id + '">' + (tip ? '<span title="' + esc(tip) + '" style="cursor:help">' + esc(label) + ' <span aria-hidden="true" style="color:var(--ab-muted)">?</span></span>' : esc(label)) + '</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="' + id + '" type="number" min="0" step="' + (step || 1000) + '" value="' + val + '"></div></div>';
+    }
+    function gstCard(title, note, body) { return '<div class="ab-card" style="margin-top:14px"><div class="ab-between"><h3 class="ab-card-title">' + title + '</h3>' + (note ? '<span class="ab-card-note">' + note + '</span>' : '') + '</div>' + body + '</div>'; }
+
+    // Tool 1 — calculator + GSTIN
+    function gCalc() {
+      $('#gstBox').innerHTML = gstCard('GST inclusive / exclusive calculator', 'GST 2.0 slabs', '<div class="ab-tool-grid" style="margin-top:12px">' +
+        gstField('txGstAmt', 'Amount (₹)', 10000) +
         '<div class="ab-field"><label for="txGstRate">GST rate</label><select class="ab-select" id="txGstRate">' + rules.gst.slabs_pct.map(function (r) { return '<option value="' + r + '"' + (r === 18 ? ' selected' : '') + '>' + r + '%</option>'; }).join('') + '</select></div>' +
-        '<div class="ab-field"><label for="txGstMode">Amount is</label><select class="ab-select" id="txGstMode"><option value="exclusive">Before GST (add GST)</option><option value="inclusive">Including GST (remove GST)</option></select></div></div>' +
-        '<div id="txGstOut" class="ab-result-rows"></div></div>' +
-        '<div class="ab-card" style="margin-top:14px"><h3 class="ab-card-title">Rate slab quick reference</h3><div class="ab-row" style="margin-top:10px">' + rules.gst.slabs_pct.map(function (r) { return '<span class="ab-badge ab-badge-neutral" style="font-size:13px;padding:8px 12px">' + r + '%</span>'; }).join('') + '</div><p class="ab-small ab-muted" style="margin-top:10px">' + esc(rules.gst.note) + '</p><p class="ab-small ab-muted" style="margin-top:6px">Intra-state supply splits GST equally into CGST + SGST; inter-state supply is charged as IGST.</p></div>';
-      updateGst();
+        '<div class="ab-field"><label for="txGstMode">Amount is</label><select class="ab-select" id="txGstMode"><option value="exclusive">Before GST (add GST)</option><option value="inclusive">Including GST (remove GST)</option></select></div>' +
+        '<div class="ab-field"><label for="txGstSupply">Supply type</label><select class="ab-select" id="txGstSupply"><option value="intra">Intra-state (CGST + SGST)</option><option value="inter">Inter-state (IGST)</option></select></div></div>' +
+        '<div id="txGstOut" class="ab-result-rows" style="margin-top:12px"></div>' +
+        '<div class="ab-grid-2" style="margin-top:12px"><div class="ab-chart" style="height:170px"><canvas id="gstDonut" role="img" aria-label="Split of the GST amount between CGST, SGST or IGST"></canvas></div>' +
+        '<div id="gstQuick" class="ab-stack" style="gap:8px;align-items:flex-start"></div></div>' +
+        '<p class="ab-small ab-muted" style="margin-top:8px">' + esc(rules.gst.note) + '</p>') +
+        gstCard('GSTIN validator & decoder', '15-char checksum + state + PAN', '<div class="ab-tool-grid" style="margin-top:12px"><div class="ab-field" style="grid-column:1/-1"><label for="gstGstin">Paste any GSTIN</label><input class="ab-input" id="gstGstin" type="text" maxlength="15" style="text-transform:uppercase" placeholder="e.g. 27ABCDE1234F1Z5" spellcheck="false"></div></div><div id="gstGstinOut" style="margin-top:10px"></div>');
+      $('#gstQuick').innerHTML = [10000, 50000, 100000, 500000].map(function (v) { return '<button class="ab-btn ab-btn-sm" data-gamt="' + v + '">₹' + (v >= 100000 ? v / 100000 + 'L' : v / 1000 + 'k') + '</button>'; }).join('');
+      updateGst(); gstDecode('');
+    }
+    function gstCheckDigit(g) {
+      // Luhn-style mod-36 per GSTN spec: alternating factors 1,2 with base-36 digit-sum overflow.
+      var sum = 0;
+      for (var i = 0; i < 14; i++) {
+        var c = g.charAt(i), v = c >= '0' && c <= '9' ? +c : c.charCodeAt(0) - 55;
+        var p = v * ((i % 2) + 1);
+        sum += Math.floor(p / 36) + (p % 36);
+      }
+      var check = (36 - (sum % 36)) % 36;
+      return check < 10 ? String(check) : String.fromCharCode(55 + check);
+    }
+    function gstDecode(raw) {
+      var out = $('#gstGstinOut'); if (!out) return;
+      var g = (raw != null ? raw : $('#gstGstin').value).toUpperCase().trim();
+      if (!g) { out.innerHTML = '<p class="ab-small ab-muted">State code 01–38 · PAN inside chars 3–12 · entity type in char 6 · check digit in char 15.</p>'; return; }
+      var valid = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][A-Z\d]Z[A-Z\d]$/.test(g) && gstCheckDigit(g) === g.charAt(14);
+      var rows = '<div class="ab-verdict" style="border-color:' + (valid ? 'var(--ab-teal)' : 'var(--ab-rose)') + '"><strong>' + (valid ? 'Valid GSTIN ✓' : 'Invalid GSTIN — checksum fails') + '</strong></div>';
+      if (/^[0-9]{2}/.test(g)) {
+        rows += '<div class="ab-result-rows" style="margin-top:10px"' + GST_TIPS + '>' +
+          (GST_STATES[g.slice(0, 2)] ? '<div><span>State code ' + g.slice(0, 2) + '</span><span>' + esc(GST_STATES[g.slice(0, 2)]) + '</span></div>' : '<div><span>State code ' + esc(g.slice(0, 2)) + '</span><span class="ab-neg">unknown</span></div>') +
+          (g.length >= 12 ? '<div><span>Embedded PAN</span><span>' + esc(g.slice(2, 12)) + '</span></div><div><span>Entity type (PAN char 3)</span><span>' + esc(GST_ENTITIES[g.charAt(4)] || 'other / verify') + '</span></div>' : '') +
+          '<div><span>Check digit (char 15)</span><span>' + (valid ? esc(g.charAt(14)) + ' ✓' : 'expected ' + gstCheckDigit(g)) + '</span></div></div>';
+      }
+      out.innerHTML = rows;
     }
     function updateGst() {
-      var amt = C.num($('#txGstAmt').value), rate = C.num($('#txGstRate').value), inc = $('#txGstMode').value === 'inclusive';
+      if (!$('#txGstAmt')) return;
+      var amt = C.num($('#txGstAmt').value), rate = C.num($('#txGstRate').value), inc = $('#txGstMode').value === 'inclusive', inter = $('#txGstSupply').value === 'inter';
       var base, gst, total;
       if (inc) { base = amt * 100 / (100 + rate); gst = amt - base; total = amt; } else { base = amt; gst = amt * rate / 100; total = amt + gst; }
-      $('#txGstOut').innerHTML = '<div><span>' + (inc ? 'Base amount before GST' : 'Total including GST') + '</span><span><strong>' + money(inc ? base : total) + '</strong></span></div><div><span>GST (' + rate + '%)</span><span>' + money(gst) + '</span></div><div><span>' + (inc ? 'Total you pay' : 'Base amount') + '</span><span>' + money(inc ? total : base) + '</span></div>';
+      var half = gst / 2;
+      $('#txGstOut').innerHTML = '<div><span>' + (inc ? 'Base amount before GST' : 'Total including GST') + '</span><span><strong>' + money(inc ? base : total) + '</strong></span></div>' +
+        (inter ? '<div><span>IGST (' + rate + '%)</span><span>' + money(gst) + '</span></div>' : '<div><span>CGST (' + (rate / 2) + '%)</span><span>' + money(half) + '</span></div><div><span>SGST (' + (rate / 2) + '%)</span><span>' + money(half) + '</span></div>') +
+        '<div><span>' + (inc ? 'Total you pay' : 'Base amount') + '</span><span>' + money(inc ? total : base) + '</span></div>';
+      var cv = document.getElementById('gstDonut');
+      if (root.Chart && cv) {
+        killChart('gstdonut');
+        var col = themeColors();
+        var labels = inter ? ['IGST', 'Base'] : ['CGST', 'SGST', 'Base'];
+        var data = inter ? [Math.round(gst), Math.round(base)] : [Math.round(half), Math.round(half), Math.round(base)];
+        charts.gstdonut = new root.Chart(cv, { type: 'doughnut', data: { labels: labels, datasets: [{ data: data, backgroundColor: inter ? [col.indigo, col.grid] : [col.indigo, col.teal, col.grid], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'right', labels: { color: col.muted, boxWidth: 10, font: { size: 10 } } }, tooltip: { callbacks: { label: function (c) { return c.label + ': ' + money(c.raw); } } } } } });
+      }
+    }
+    // Tool 2 — invoice builder
+    function defaultLines() {
+      return [{ d: 'Consulting services', h: '9992', q: 1, r: 100000, g: 18 }, { d: '', h: '', q: 1, r: 0, g: 18 }, { d: '', h: '', q: 1, r: 0, g: 18 }];
+    }
+    function gInvoice() {
+      if (!invLines) invLines = defaultLines();
+      function gstd(s) { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+      $('#gstBox').innerHTML = gstCard('Tax invoice builder — live A4 preview', 'nothing is uploaded; PDF renders in your browser', '<div class="ab-grid-2" style="margin-top:12px;grid-template-columns:5fr 7fr">' +
+        '<div class="ab-stack" style="gap:10px">' +
+        '<div class="ab-row" style="gap:8px;flex-wrap:wrap"><button class="ab-btn ab-btn-sm" type="button" id="invAddLine">+ Line item</button><button class="ab-btn ab-btn-sm" type="button" id="invPdf">Download invoice (PDF)</button></div>' +
+        '<div class="ab-tool-grid" style="grid-template-columns:1fr 1fr">' +
+        '<div class="ab-field"><label for="invNo">Invoice no.</label><input class="ab-input" id="invNo" value="INV-001"></div>' +
+        '<div class="ab-field"><label for="invDate">Date</label><input class="ab-input" id="invDate" type="date" value="' + gstd() + '"></div>' +
+        '<div class="ab-field"><label for="invSup">Supplier name</label><input class="ab-input" id="invSup" placeholder="Your business name"></div>' +
+        '<div class="ab-field"><label for="invSupGst">Supplier GSTIN</label><input class="ab-input" id="invSupGst" maxlength="15" style="text-transform:uppercase" placeholder="27ABCDE1234F1Z5"></div>' +
+        '<div class="ab-field" style="grid-column:1/-1"><label for="invSupAddr">Supplier address</label><input class="ab-input" id="invSupAddr"></div>' +
+        '<div class="ab-field"><label for="invBuy">Buyer name</label><input class="ab-input" id="invBuy" placeholder="Customer / company"></div>' +
+        '<div class="ab-field"><label for="invBuyGst">Buyer GSTIN (blank = B2C)</label><input class="ab-input" id="invBuyGst" maxlength="15" style="text-transform:uppercase"></div>' +
+        '<div class="ab-field" style="grid-column:1/-1"><label for="invBuyAddr">Buyer address (Place of Supply)</label><input class="ab-input" id="invBuyAddr"></div>' +
+        '<div class="ab-field"><label for="invPos">Place of supply state</label><select class="ab-select" id="invPos">' + Object.keys(GST_STATES).map(function (k) { return '<option value="' + k + '">' + k + ' — ' + esc(GST_STATES[k]) + '</option>'; }).join('') + '</select></div>' +
+        '<div class="ab-field"><label for="invLogo">Logo (stays on device)</label><input class="ab-input" id="invLogo" type="file" accept="image/*"></div>' +
+        '<div class="ab-field" style="grid-column:1/-1"><label for="invBank">Bank footer (name · A/c · IFSC)</label><input class="ab-input" id="invBank" placeholder="HDFC Bank · 50100XXXXXX · HDFC0000123"></div>' +
+        '</div>' +
+        '<div id="invLines" class="ab-stack" style="gap:8px"></div></div>' +
+        '<div><div id="invPrev" style="background:#fff;color:#111;border:1px solid var(--ab-border);border-radius:8px;padding:22px;min-height:420px;font-size:12.5px;line-height:1.5"></div></div></div>');
+      renderInvLines(); invUpdate();
+      $('#invLogo').addEventListener('change', function (e) {
+        var f = e.target.files && e.target.files[0]; if (!f) return;
+        var rd = new FileReader(); rd.onload = function () { invLogo = rd.result; invUpdate(); }; rd.readAsDataURL(f);
+      });
+    }
+    function renderInvLines() {
+      $('#invLines').innerHTML = invLines.map(function (L, i) {
+        return '<div class="ab-tool-grid" style="grid-template-columns:2fr 1fr .6fr 1fr .8fr auto;gap:6px;align-items:end">' +
+          '<div class="ab-field"><input class="ab-input" data-li="' + i + '" data-f="d" value="' + esc(L.d) + '" placeholder="Description"></div>' +
+          '<div class="ab-field"><input class="ab-input" data-li="' + i + '" data-f="h" value="' + esc(L.h) + '" placeholder="HSN/SAC" style="text-transform:uppercase"></div>' +
+          '<div class="ab-field"><input class="ab-input" data-li="' + i + '" data-f="q" type="number" min="0" step="1" value="' + L.q + '"></div>' +
+          '<div class="ab-field"><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" data-li="' + i + '" data-f="r" type="number" min="0" value="' + L.r + '"></div></div>' +
+          '<div class="ab-field"><select class="ab-select" data-li="' + i + '" data-f="g">' + rules.gst.slabs_pct.map(function (r) { return '<option value="' + r + '"' + (L.g === r ? ' selected' : '') + '>' + r + '%</option>'; }).join('') + '</select></div>' +
+          '<button class="ab-btn ab-btn-sm" type="button" data-del="' + i + '" aria-label="Remove line" ' + (invLines.length <= 1 ? 'disabled' : '') + '>✕</button></div>';
+      }).join('');
+    }
+    function numWords(n) {
+      // Indian numbering: crore / lakh / thousand for the invoice footer.
+      n = Math.round(n);
+      var ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+      var tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+      function two(x) { return x < 20 ? ones[x] : tens[Math.floor(x / 10)] + (x % 10 ? ' ' + ones[x % 10] : ''); }
+      function three(x) { return (x >= 100 ? ones[Math.floor(x / 100)] + ' Hundred' + (x % 100 ? ' ' + two(x % 100) : '') : two(x)); }
+      if (n === 0) return 'Zero';
+      var out = '';
+      var cr = Math.floor(n / 10000000); n %= 10000000;
+      var lk = Math.floor(n / 100000); n %= 100000;
+      var th = Math.floor(n / 1000); n %= 1000;
+      if (cr) out += three(cr) + ' Crore ';
+      if (lk) out += three(lk) + ' Lakh ';
+      if (th) out += three(th) + ' Thousand ';
+      if (n) out += three(n);
+      return out.trim();
+    }
+    function invTotals() {
+      var supGst = ($('#invSupGst').value || '').toUpperCase().trim(), pos = $('#invPos').value;
+      var inter = supGst && GST_STATES[supGst.slice(0, 2)] && supGst.slice(0, 2) !== pos;
+      var rows = invLines.filter(function (L) { return L.d && L.r > 0; }).map(function (L) {
+        var tx = L.q * L.r, g = tx * L.g / 100;
+        return { d: L.d, h: L.h, q: L.q, r: L.r, tx: tx, g: g, pct: L.g };
+      });
+      var txT = 0, gT = 0;
+      rows.forEach(function (r) { txT += r.tx; gT += r.g; });
+      return { rows: rows, txT: txT, gT: gT, total: txT + gT, inter: inter, cg: gT / 2, sg: gT / 2 };
+    }
+    function invUpdate() {
+      if (!$('#invPrev')) return;
+      var t = invTotals();
+      var valid = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][A-Z\d]Z[A-Z\d]$/.test(($('#invSupGst').value || '').toUpperCase());
+      var head = '<div style="display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid #111;padding-bottom:8px">' +
+        (invLogo ? '<img src="' + invLogo + '" alt="" style="height:38px">' : '') +
+        '<div><div style="font-weight:700;font-size:15px">' + esc($('#invSup').value || 'Supplier name') + '</div><div style="color:#444">GSTIN: <b>' + esc(($('#invSupGst').value || '—').toUpperCase()) + (valid ? ' ✓' : '') + '</b></div><div style="color:#444;white-space:pre-line">' + esc($('#invSupAddr').value || '') + '</div></div>' +
+        '<div style="text-align:right"><div style="font-weight:700;letter-spacing:1px">TAX INVOICE</div><div style="color:#444">' + esc($('#invNo').value || '') + '<br>' + ($('#invDate').value || '') + '</div></div></div>';
+      var body = '<div style="margin:10px 0"><b>Bill to:</b> ' + esc($('#invBuy').value || 'Buyer name') +
+        ' · GSTIN: ' + esc(($('#invBuyGst').value || 'B2C — unregistered').toUpperCase()) +
+        '<br><span style="color:#444">Place of supply: ' + esc(GST_STATES[$('#invPos').value] || '') + ' (' + $('#invPos').value + ') — ' + (t.inter ? 'IGST applies' : 'CGST + SGST apply') + '</span></div>';
+      var tbl = '<table style="width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums"><thead><tr style="border-bottom:1.5px solid #111;text-align:left">' +
+        '<th style="padding:4px 2px">Description</th><th>HSN/SAC</th><th style="text-align:right">Qty</th><th style="text-align:right">Rate</th><th style="text-align:right">Taxable</th><th style="text-align:right">' + (t.inter ? 'IGST' : 'CGST+SGST') + '</th></tr></thead><tbody>' +
+        t.rows.map(function (r) { return '<tr style="border-bottom:1px solid #ddd"><td style="padding:4px 2px">' + esc(r.d) + '</td><td>' + esc(r.h || '—') + '</td><td style="text-align:right">' + r.q + '</td><td style="text-align:right">' + money(r.r) + '</td><td style="text-align:right">' + money(r.tx) + '</td><td style="text-align:right">' + money(r.g) + ' (' + r.pct + '%)</td></tr>'; }).join('') +
+        '</tbody></table>';
+      var foot = '<div style="margin-top:10px;text-align:right;font-variant-numeric:tabular-nums">' +
+        '<div>Taxable value: <b>' + money(t.txT) + '</b></div>' +
+        (t.inter ? '<div>IGST: <b>' + money(t.gT) + '</b></div>' : '<div>CGST: <b>' + money(t.cg) + '</b> · SGST: <b>' + money(t.sg) + '</b></div>') +
+        '<div style="border-top:2px solid #111;margin-top:4px;padding-top:4px;font-size:14px">Total: <b>' + money(t.total) + '</b></div></div>' +
+        '<div style="margin-top:8px;color:#333"><b>Amount in words:</b> Rupees ' + esc(numWords(t.total)) + ' Only</div>' +
+        '<div style="margin-top:12px;border-top:1px dashed #999;padding-top:8px;color:#444;font-size:11px">' + esc($('#invBank').value || '') + '<br>Declaration: We declare that this invoice shows the actual price of the goods/services described and that all particulars are true and correct. This is a computer-generated layout preview — verify particulars before issuing.</div>';
+      $('#invPrev').innerHTML = head + body + tbl + foot;
+    }
+    function invPdf() {
+      var J = root.jspdf && root.jspdf.jsPDF;
+      if (!J) { C.toast('PDF library unavailable'); return; }
+      var t = invTotals();
+      if (!t.rows.length) { C.toast('Add at least one line item with description and rate'); return; }
+      var doc = new J({ unit: 'pt', format: 'a4' });
+      var y = 46;
+      if (invLogo) { try { doc.addImage(invLogo, 'JPEG', 40, y - 10, 90, 32); } catch (e) { } }
+      doc.setFontSize(14); doc.text(($('#invSup').value || 'Supplier name'), 150, y); doc.setFontSize(9);
+      doc.text('TAX INVOICE', 470, y); doc.text(($('#invNo').value || '') + '  ·  ' + ($('#invDate').value || ''), 470, y + 14);
+      y += 16; doc.setFontSize(9); doc.text('GSTIN: ' + (($('#invSupGst').value || '—').toUpperCase()), 150, y); y += 12;
+      doc.text(doc.splitTextToSize($('#invSupAddr').value || '', 260), 150, y); y += 26;
+      doc.text('Bill to: ' + ($('#invBuy').value || 'Buyer') + '  ·  GSTIN: ' + (($('#invBuyGst').value || 'B2C').toUpperCase()), 40, y); y += 12;
+      doc.text('Place of supply: ' + (GST_STATES[$('#invPos').value] || '') + ' (' + $('#invPos').value + ') — ' + (t.inter ? 'IGST' : 'CGST + SGST'), 40, y); y += 16;
+      doc.setFontSize(9); doc.line(40, y, 570, y); y += 12;
+      doc.text('Description', 40, y); doc.text('HSN', 250, y); doc.text('Qty', 300, y); doc.text('Rate', 360, y); doc.text('Taxable', 440, y); doc.text(t.inter ? 'IGST' : 'CGST+SGST', 540, y); y += 4; doc.line(40, y, 570, y); y += 14;
+      t.rows.forEach(function (r, i) {
+        if (y > 700) { doc.addPage(); y = 60; }
+        doc.text(doc.splitTextToSize(r.d, 200)[0], 40, y); doc.text(r.h || '—', 250, y); doc.text(String(r.q), 300, y); doc.text(money(r.r), 360, y); doc.text(money(r.tx), 440, y); doc.text(money(r.g) + ' (' + r.pct + '%)', 540, y); y += 14;
+      });
+      doc.line(40, y, 570, y); y += 16;
+      doc.text('Taxable value', 360, y); doc.text(money(t.txT), 570, y, { align: 'right' }); y += 14;
+      if (t.inter) { doc.text('IGST', 360, y); doc.text(money(t.gT), 570, y, { align: 'right' }); y += 14; }
+      else { doc.text('CGST', 360, y); doc.text(money(t.cg), 570, y, { align: 'right' }); y += 14; doc.text('SGST', 360, y); doc.text(money(t.sg), 570, y, { align: 'right' }); y += 14; }
+      doc.setFont('helvetica', 'bold'); doc.text('Total', 360, y); doc.text(money(t.total), 570, y, { align: 'right' }); doc.setFont('helvetica', 'normal'); y += 18;
+      doc.setFontSize(8); doc.text(doc.splitTextToSize('Amount in words: Rupees ' + numWords(t.total) + ' Only', 530), 40, y); y += 28;
+      doc.text(doc.splitTextToSize(($('#invBank').value || ''), 530), 40, y); y += 24;
+      doc.text('Computer-generated preview built in-browser on saralhelp.com — verify all particulars before issuing.', 40, y);
+      doc.save('tax-invoice.pdf');
+      C.toast('PDF downloaded');
+    }
+    // Tool 3 — HSN/SAC finder
+    function gHsn() {
+      $('#gstBox').innerHTML = gstCard('HSN &amp; SAC rate finder', 'curated common codes · GST 2.0 rates as of 22 Dec 2025', '<div class="ab-tool-grid" style="margin-top:12px;grid-template-columns:2fr 1fr">' +
+        '<div class="ab-field"><label for="hsnQ">Search description or code</label><input class="ab-input" id="hsnQ" type="text" placeholder="e.g. laptop, 8471, legal"></div>' +
+        '<div class="ab-field"><label for="hsnRate">Rate filter</label><select class="ab-select" id="hsnRate"><option value="">All rates</option><option>0</option><option>3</option><option>5</option><option>18</option><option>40</option></select></div></div>' +
+        '<div class="ab-table-wrap" style="margin-top:10px;max-height:420px;overflow:auto"><table class="ab-table"><thead><tr><th>Code</th><th>Type</th><th>Description</th><th class="ab-right">Rate</th><th></th></tr></thead><tbody id="hsnRows"></tbody></table></div>' +
+        '<p class="ab-small ab-muted" style="margin-top:8px">Curated reference of common codes — rates reflect the GST 2.0 rationalisation effective 22 September 2025. Always verify the exact code and rate on cbic-gst.gov.in before invoicing; classification depends on the exact goods.</p>');
+      hsnRender();
+    }
+    function hsnRender() {
+      var q = ($('#hsnQ').value || '').toLowerCase(), fr = $('#hsnRate').value;
+      var rows = HSN_DATA.filter(function (r) { return (!q || r[1].toLowerCase().indexOf(q) !== -1 || r[0].indexOf(q) !== -1) && (!fr || String(r[3]) === fr); });
+      $('#hsnRows').innerHTML = rows.map(function (r) {
+        return '<tr><td style="font-weight:600"' + GST_TIPS + '>' + esc(r[0]) + '</td><td>' + r[2] + '</td><td>' + esc(r[1]) + '</td><td class="ab-right"><span class="ab-badge ' + (r[3] === 40 ? 'ab-badge-amber' : 'ab-badge-neutral') + '">' + r[3] + '%</span></td><td><button class="ab-btn ab-btn-sm" data-hsn="' + r[0] + '" data-rate="' + r[3] + '" title="Copy code">Copy</button></td></tr>';
+      }).join('') || '<tr><td colspan="5" class="ab-muted">No code matches — search cbic-gst.gov.in for the full tariff.</td></tr>';
+    }
+    // Tool 4 — composition vs regular
+    function gComp() {
+      $('#gstBox').innerHTML = gstCard('Composition vs Regular scheme comparator', 'sec 10 · annual view', '<div class="ab-tool-grid" style="margin-top:12px">' +
+        '<div class="ab-field"><label for="gstCompType">Business type</label><select class="ab-select" id="gstCompType"><option value="1">Trader / manufacturer — 1%</option><option value="5">Restaurant (no alcohol) — 5%</option><option value="6">Service provider — 6%</option></select></div>' +
+        gstField('gstCompTno', 'Annual turnover (₹)', 9000000) +
+        gstField('gstCompItc', 'Input GST paid on purchases (₹)', 800000) +
+        '<div class="ab-field"><label for="gstCompRate" title="Average GST rate you would charge on sales under the regular scheme">Avg output GST rate if regular (%)</label><div class="ab-input-group"><input class="ab-input" id="gstCompRate" type="number" min="0" max="40" step="0.5" value="18"><span class="ab-suffix">%</span></div></div></div>' +
+        '<div id="gstCompOut" style="margin-top:12px"></div>' +
+        '<div class="ab-chart" style="height:190px;margin-top:8px"><canvas id="gstCompChart" role="img" aria-label="Annual tax cost under composition versus regular scheme"></canvas></div>') +
+        '<p class="ab-card-note" style="margin-top:8px">Composition facts: turnover cap ₹1.5 crore (₹75 lakh special-category states; services capped at ₹50 lakh), no inter-state outward supplies, no sales through e-commerce operators, no ITC, and no tax collected on invoices — buyers get no credit, which some B2B customers will not accept.</p>';
+      updateComp();
+    }
+    function updateComp() {
+      if (!$('#gstCompTno')) return;
+      var type = C.num($('#gstCompType').value), tno = C.num($('#gstCompTno').value), itc = C.num($('#gstCompItc').value), rate = C.num($('#gstCompRate').value);
+      var comp = tno * type / 100;
+      var out = tno * rate / 100, net = Math.max(0, out - itc);
+      var winner = comp <= net ? 'Composition' : 'Regular';
+      var save = Math.abs(comp - net);
+      var eligible = tno <= 15000000 && !(type === 6 && tno > 5000000);
+      $('#gstCompOut').innerHTML = '<div class="ab-grid-3">' +
+        '<div class="ab-kpi" data-accent="amber"><div class="ab-kpi-k">Composition cost / yr</div><div class="ab-kpi-v">' + money(comp) + '</div><div class="ab-kpi-sub">' + type + '% of turnover · zero ITC</div></div>' +
+        '<div class="ab-kpi" data-accent="indigo"><div class="ab-kpi-k">Regular net cost / yr</div><div class="ab-kpi-v">' + money(net) + '</div><div class="ab-kpi-sub">' + money(out) + ' output − ' + money(Math.min(out, itc)) + ' ITC</div></div>' +
+        '<div class="ab-kpi" data-accent="teal"><div class="ab-kpi-k">Winner</div><div class="ab-kpi-v">' + winner + '</div><div class="ab-kpi-sub">' + money(save) + ' cheaper / yr' + (eligible ? '' : ' · cap exceeded') + '</div></div></div>' +
+        '<div class="ab-verdict ab-mt">' + (winner === 'Composition' ? 'Composition wins by ' + money(save) + '/yr — viable if your customers do not need input credit and you sell only intra-state.' : 'Regular wins by ' + money(save) + '/yr — your ITC load outweighs the higher output rate, and B2B customers get creditable invoices.') + (eligible ? '' : ' Turnover exceeds the section 10 caps — regular scheme is mandatory at this size.') + '</div>';
+      var cv = document.getElementById('gstCompChart');
+      if (root.Chart && cv) {
+        killChart('gstcomp');
+        var col = themeColors();
+        charts.gstcomp = new root.Chart(cv, { type: 'bar', data: { labels: ['Composition', 'Regular (net of ITC)'], datasets: [{ data: [Math.round(comp), Math.round(net)], backgroundColor: [col.amber, col.indigo], borderRadius: 4, maxBarThickness: 60 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return money(c.raw) + ' / yr'; } } } }, scales: { x: { ticks: { color: col.muted, font: { size: 11 } }, grid: { display: false } }, y: { ticks: { color: col.muted, callback: function (v) { return '₹' + (v / 100000) + 'L'; }, font: { size: 10 } }, grid: { color: col.grid } } } } });
+      }
+    }
+    // Tool 5 — e-way / e-invoice
+    function gEway() {
+      $('#gstBox').innerHTML = gstCard('E-way bill &amp; e-invoice compliance checker', 'rule 138 · e-invoice threshold', '<div class="ab-tool-grid" style="margin-top:12px">' +
+        gstField('gstEwVal', 'Consignment value (₹)', 120000) +
+        '<div class="ab-field"><label for="gstEwDist">Distance (km)</label><div class="ab-input-group"><input class="ab-input" id="gstEwDist" type="number" min="0" step="10" value="450"><span class="ab-suffix">km</span></div></div>' +
+        '<div class="ab-field"><label for="gstEwCargo">Cargo type</label><select class="ab-select" id="gstEwCargo"><option value="normal">Normal cargo</option><option value="odc">Over-dimensional cargo (ODC)</option></select></div>' +
+        '<div class="ab-field"><label for="gstEwTno" title="Aggregate turnover of the current FY (₹ crore)">Your annual turnover (₹ crore)</label><div class="ab-input-group"><input class="ab-input" id="gstEwTno" type="number" min="0" step="0.5" value="6"><span class="ab-suffix">Cr</span></div></div>' +
+        '<div class="ab-field"><label for="gstEwDate">Movement starts</label><input class="ab-input" id="gstEwDate" type="datetime-local"></div></div>' +
+        '<div id="gstEwOut" style="margin-top:12px"></div>');
+      var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+      $('#gstEwDate').value = d.toISOString().slice(0, 16);
+      updateEway();
+    }
+    function updateEway() {
+      if (!$('#gstEwVal')) return;
+      var val = C.num($('#gstEwVal').value), dist = Math.max(0, C.num($('#gstEwDist').value)), odc = $('#gstEwCargo').value === 'odc', cr = C.num($('#gstEwTno').value);
+      var need = val > 50000;
+      var km = odc ? 20 : 200;
+      var days = Math.max(1, Math.ceil(dist / km));
+      var start = $('#gstEwDate').value ? new Date($('#gstEwDate').value) : new Date();
+      var exp = new Date(start.getTime()); exp.setDate(exp.getDate() + days); exp.setHours(23, 59, 0, 0);
+      var einv = cr >= 5;
+      $('#gstEwOut').innerHTML = '<div class="ab-verdict" style="border-color:' + (need ? 'var(--ab-amber)' : 'var(--ab-teal)') + '"><strong>' + (need ? 'E-way bill is mandatory' : 'E-way bill not required at this value') + '</strong> — ' + money(val) + ' consignment' + (need ? ' exceeds the ₹50,000 threshold (₹10,000 for inter-state movement from special-category states).' : ' is within the ₹50,000 threshold; some states also require it for intra-state supply — check your state.') + '</div>' +
+        '<div class="ab-result-rows" style="margin-top:10px"' + GST_TIPS + '>' +
+        '<div><span>Validity (' + (odc ? 'ODC, 1 day / 20 km' : 'normal, 1 day / 200 km') + ')</span><span><strong>' + days + ' day' + (days > 1 ? 's' : '') + '</strong></span></div>' +
+        '<div><span>Expires (ends midnight of the last day)</span><span>' + exp.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '</span></div>' +
+        '<div><span>E-invoicing (IRN) applicable</span><span>' + (einv ? '<strong class="ab-neg">Yes — ₹5 Cr+ turnover: IRN mandatory</strong>' : 'No — below ₹5 Cr aggregate turnover') + '</span></div></div>' +
+        '<p class="ab-small ab-muted" style="margin-top:8px">Validity counts from the time of generation (or first Part-B entry). Extend before expiry if still in transit. Verdicts assume standard goods — check exemptions (nil-rated, specified transporters) separately.</p>';
+    }
+
+
+    // Tool 6 — Rule 88A ITC set-off
+    function gItc() {
+      $('#gstBox').innerHTML = gstCard('Rule 88A ITC set-off visualiser', 'IGST exhausted first · no CGST ↔ SGST cross', '<div class="ab-tool-grid" style="margin-top:12px">' +
+        '<div class="ab-field"><label for="itcOutI" title="IGST payable in GSTR-3B Table 3.1(a)">Output IGST (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="itcOutI" type="number" min="0" step="1000" value="300000"></div></div>' +
+        '<div class="ab-field"><label for="itcOutC">Output CGST (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="itcOutC" type="number" min="0" step="1000" value="150000"></div></div>' +
+        '<div class="ab-field"><label for="itcOutS">Output SGST (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="itcOutS" type="number" min="0" step="1000" value="150000"></div></div>' +
+        '<div class="ab-field"><label for="itcCredI" title="Electronic credit ledger balance — IGST">Credit ledger IGST (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="itcCredI" type="number" min="0" step="1000" value="200000"></div></div>' +
+        '<div class="ab-field"><label for="itcCredC">Credit ledger CGST (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="itcCredC" type="number" min="0" step="1000" value="250000"></div></div>' +
+        '<div class="ab-field"><label for="itcCredS">Credit ledger SGST (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="itcCredS" type="number" min="0" step="1000" value="200000"></div></div></div>' +
+        '<div id="gstItcOut" style="margin-top:12px"></div>' +
+        '<div class="ab-chart" style="height:170px;margin-top:8px"><canvas id="gstItcChart" role="img" aria-label="How each output tax head is met by available credit and cash"></canvas></div>') +
+        '<p class="ab-card-note" style="margin-top:8px">Rule 88A: IGST credit must first be utilised against IGST liability; the balance may then be used against CGST or SGST in any order or proportion. CGST credit can pay only CGST (plus IGST), SGST only SGST (plus IGST) — CGST and SGST can never cross-utilise. Sec 49(9)/(10) order applies within each head.</p>';
+      updateItc();
+    }
+    function itcAlloc(outI, outC, outS, cI, cC, cS) {
+      // Rule 88A + sec 49(5): IGST credit first to IGST, leftover to CGST/SGST (choice — CGST first here);
+      // remaining IGST liability is met by CGST/SGST credit (cross to IGST allowed, CGST↔SGST never).
+      var m = { iToI: 0, iToC: 0, iToS: 0, cToI: 0, cToC: 0, sToI: 0, sToS: 0 };
+      m.iToI = Math.min(outI, cI); cI -= m.iToI;
+      var remI = outI - m.iToI;
+      // leftover IGST credit → CGST (then SGST)
+      m.iToC = Math.min(cI, Math.max(0, outC)); cC -= m.iToC; cI -= m.iToC;
+      m.iToS = Math.min(cI, Math.max(0, outS)); cS -= m.iToS; cI -= m.iToS;
+      // remaining IGST liability ← CGST credit, then SGST credit
+      m.cToI = Math.min(remI, cC); cC -= m.cToI; remI -= m.cToI;
+      m.sToI = Math.min(remI, cS); cS -= m.sToI; remI -= m.sToI;
+      m.cToC = Math.min(outC - m.iToC, cC); cC -= m.cToC;
+      m.sToS = Math.min(outS - m.iToS, cS); cS -= m.sToS;
+      return { m: m, cashI: outI - m.iToI - m.cToI - m.sToI, cashC: outC - m.iToC - m.cToC, cashS: outS - m.iToS - m.sToS, leftI: cI, leftC: cC, leftS: cS };
+    }
+    function updateItc() {
+      var out = $('#gstItcOut'); if (!out) return;
+      var r = itcAlloc(C.num($('#itcOutI').value), C.num($('#itcOutC').value), C.num($('#itcOutS').value), C.num($('#itcCredI').value), C.num($('#itcCredC').value), C.num($('#itcCredS').value));
+      var cash = r.cashI + r.cashC + r.cashS, carry = r.leftI + r.leftC + r.leftS;
+      out.innerHTML = '<div class="ab-grid-3">' +
+        '<div class="ab-kpi" data-accent="rose"><div class="ab-kpi-k">Cash payable (PMT-06)</div><div class="ab-kpi-v">' + money(cash) + '</div><div class="ab-kpi-sub">IGST ' + money(r.cashI) + ' · CGST ' + money(r.cashC) + ' · SGST ' + money(r.cashS) + '</div></div>' +
+        '<div class="ab-kpi" data-accent="teal"><div class="ab-kpi-k">ITC carried forward</div><div class="ab-kpi-v">' + money(carry) + '</div><div class="ab-kpi-sub">IGST ' + money(r.leftI) + ' · CGST ' + money(r.leftC) + ' · SGST ' + money(r.leftS) + '</div></div>' +
+        '<div class="ab-kpi" data-accent="indigo"><div class="ab-kpi-k">IGST credit used</div><div class="ab-kpi-v">' + money(r.m.iToI + r.m.iToC + r.m.iToS) + '</div><div class="ab-kpi-sub">' + money(r.m.iToI) + ' → IGST · ' + money(r.m.iToC) + ' → CGST · ' + money(r.m.iToS) + ' → SGST</div></div></div>' +
+        '<div class="ab-result-rows ab-mt"' + GST_TIPS + '>' +
+        '<div><span>IGST credit → IGST liability (mandatory first)</span><span>' + money(r.m.iToI) + '</span></div>' +
+        '<div><span>IGST credit balance → CGST</span><span>' + money(r.m.iToC) + '</span></div>' +
+        '<div><span>IGST credit balance → SGST</span><span>' + money(r.m.iToS) + '</span></div>' +
+        '<div><span>CGST credit → IGST liability</span><span>' + money(r.m.cToI) + '</span></div>' +
+        '<div><span>CGST credit → CGST liability</span><span>' + money(r.m.cToC) + '</span></div>' +
+        '<div><span>SGST credit → IGST liability</span><span>' + money(r.m.sToI) + '</span></div>' +
+        '<div><span>SGST credit → SGST liability</span><span>' + money(r.m.sToS) + '</span></div></div>';
+      var cv = document.getElementById('gstItcChart');
+      if (root.Chart && cv) {
+        killChart('gstitc');
+        var col = themeColors();
+        charts.gstitc = new root.Chart(cv, {
+          type: 'bar',
+          data: { labels: ['IGST liab', 'CGST liab', 'SGST liab'], datasets: [
+            { label: 'From IGST credit', data: [r.m.iToI, r.m.iToC, r.m.iToS].map(Math.round), backgroundColor: col.indigo },
+            { label: 'From CGST credit', data: [r.m.cToI, r.m.cToC, 0].map(Math.round), backgroundColor: col.teal },
+            { label: 'From SGST credit', data: [r.m.sToI, 0, r.m.sToS].map(Math.round), backgroundColor: col.amber },
+            { label: 'Cash payable', data: [r.cashI, r.cashC, r.cashS].map(Math.round), backgroundColor: col.rose }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: col.muted, boxWidth: 10, font: { size: 10 } } } }, scales: { x: { stacked: true, grid: { display: false }, ticks: { color: col.muted, font: { size: 10 } } }, y: { stacked: true, ticks: { color: col.muted, callback: function (v) { return '₹' + (v / 1000) + 'k'; }, font: { size: 10 } }, grid: { color: col.grid } } } }
+        });
+      }
+    }
+    // Tool 7 — GSTR-2B vs purchase register
+    var SAMPLE_2B = { gstin: '27ABCDE1234F1Z5', fp: '2026-11', b2b: [{ ctin: '29AAACR5055K1Z2', inv: [{ inum: 'INV/2026/101', val: 118000, itms: [{ itm_det: { txval: 100000, iamt: 18000, camt: 0, samt: 0 } }] }, { inum: 'INV-2026-102', val: 59000, itms: [{ itm_det: { txval: 50000, iamt: 0, camt: 4500, samt: 4500 } }] }] }] };
+    var SAMPLE_BOOKS = 'invoice_no,gstin,taxable_value,igst,cgst,sgst\nINV/2026/101,29AAACR5055K1Z2,100000,18000,0,0\nINV-2026-102,29AAACR5055K1Z2,50000,0,4500,4500\nPO-77,27AAECS1234H1Z9,24000,0,1200,1200\n';
+    function csvSplit(line) {
+      var out = [], cur = '', q = false;
+      for (var i = 0; i < line.length; i++) {
+        var c = line[i];
+        if (q) { if (c === '"' && line[i + 1] === '"') { cur += '"'; i++; } else if (c === '"') q = false; else cur += c; }
+        else if (c === '"') q = true;
+        else if (c === ',') { out.push(cur); cur = ''; }
+        else cur += c;
+      }
+      out.push(cur);
+      return out;
+    }
+    function normInv(s) { return String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^0+/, ''); }
+    function invFrom2B(j) {
+      // Official GSTR-2B JSON nests invoices under sections; walk for objects with an invoice number.
+      var out = [];
+      (function walk(node) {
+        if (!node || typeof node !== 'object') return;
+        if (Array.isArray(node)) { node.forEach(walk); return; }
+        if (node.inum != null) {
+          var tx = 0, tax = 0;
+          if (Array.isArray(node.itms)) node.itms.forEach(function (it) { var d = it.itm_det || it; tx += C.num(d.txval); tax += C.num(d.iamt) + C.num(d.camt) + C.num(d.samt) + C.num(d.csamt); });
+          tx = tx || C.num(node.val) - C.num(node.iamt) - C.num(node.camt) - C.num(node.samt) || 0;
+          tax = tax || C.num(node.iamt) + C.num(node.camt) + C.num(node.samt);
+          out.push({ inum: node.inum, tx: tx, tax: tax, gstin: node.ctin || node.gstin || '' });
+          return;
+        }
+        Object.keys(node).forEach(function (k) { walk(node[k]); });
+      })(j);
+      return out;
+    }
+    function booksFromCsv(text) {
+      var lines = text.split(/\r?\n/).filter(function (l) { return l.trim(); });
+      if (lines.length < 2) return null;
+      var head = csvSplit(lines[0]).map(function (h) { return h.toLowerCase().replace(/[^a-z0-9]/g, ''); });
+      function col(names) { for (var i = 0; i < head.length; i++) for (var j = 0; j < names.length; j++) if (head[i].indexOf(names[j]) !== -1) return i; return -1; }
+      var ci = { inum: col(['invoiceno', 'invoice', 'invno', 'billno', 'vchno']), gstin: col(['gstin', 'gstno']), tx: col(['taxable', 'txval', 'assessable']), ig: col(['igst']), cg: col(['cgst']), sg: col(['sgst']) };
+      if (ci.inum < 0 || ci.tx < 0 || (ci.ig < 0 && ci.cg < 0)) return { error: 'Could not detect the invoice / taxable / GST columns. Expected a header like: invoice_no, gstin, taxable_value, igst, cgst, sgst' };
+      return lines.slice(1).map(function (l) {
+        var c = csvSplit(l);
+        var g = C.num(ci.ig >= 0 ? c[ci.ig] : 0) + C.num(ci.cg >= 0 ? c[ci.cg] : 0) + C.num(ci.sg >= 0 ? c[ci.sg] : 0);
+        return { inum: c[ci.inum], gstin: (ci.gstin >= 0 ? c[ci.gstin] : ''), tx: C.num(ci.tx >= 0 ? c[ci.tx] : 0), tax: g };
+      }).filter(function (r) { return r.inum; });
+    }
+    function gRec() {
+      $('#gstBox').innerHTML = gstCard('GSTR-2B vs purchase register reconciler', 'JSON.parse + local CSV — zero upload', '<div class="ab-grid-2" style="margin-top:12px">' +
+        '<div class="ab-card" style="box-shadow:none;background:var(--ab-canvas)"><h4 class="ab-card-title" style="font-size:13px">1 · GSTR-2B (JSON from the portal)</h4><input class="ab-input" id="rec2bFile" type="file" accept=".json,application/json" style="margin-top:8px"><div class="ab-row" style="gap:8px;margin-top:8px"><button class="ab-btn ab-btn-sm" type="button" id="recSample">Load sample GSTR-2B + books</button><span class="ab-small ab-muted" id="rec2bStat">no file</span></div></div>' +
+        '<div class="ab-card" style="box-shadow:none;background:var(--ab-canvas)"><h4 class="ab-card-title" style="font-size:13px">2 · Purchase register (CSV from your books)</h4><input class="ab-input" id="recCsvFile" type="file" accept=".csv,text/csv" style="margin-top:8px"><p class="ab-small ab-muted" style="margin-top:8px">Header row must include invoice number, taxable value and at least one tax column: <code>invoice_no, gstin, taxable_value, igst, cgst, sgst</code></p></div></div>' +
+        '<div id="gstRecOut" style="margin-top:12px"></div>');
+      updateRec();
+    }
+    function recLoadSample() {
+      rec2b = invFrom2B(SAMPLE_2B); recBooks = booksFromCsv(SAMPLE_BOOKS);
+      $('#rec2bStat').textContent = 'sample loaded';
+      updateRec();
+    }
+    function updateRec() {
+      var out = $('#gstRecOut'); if (!out) return;
+      if (!rec2b && !recBooks) { out.innerHTML = '<p class="ab-small ab-muted">Load your GSTR-2B JSON and purchase-register CSV, or press “Load sample” to see the match logic. Files are parsed with FileReader in this tab only — nothing is transmitted.</p>'; return; }
+      var b = rec2b || [], k = recBooks || [], by2b = {}, byBook = {};
+      b.forEach(function (r) { by2b[normInv(r.inum)] = r; });
+      var matched = 0, valMis = [], onlyBooks = [], only2b = [];
+      k.forEach(function (r) {
+        var m = by2b[normInv(r.inum)];
+        if (!m) { onlyBooks.push(r); return; }
+        if (Math.abs(m.tax - r.tax) <= 2) matched += r.tax; else valMis.push({ inum: r.inum, a: r.tax, b: m.tax });
+      });
+      b.forEach(function (r) { if (!k.some(function (x) { return normInv(x.inum) === normInv(r.inum); })) only2b.push(r); });
+      var total2bTax = b.reduce(function (s, r) { return s + r.tax; }, 0);
+      var rate = b.length ? Math.round((b.length - only2b.length - valMis.length) / b.length * 100) : 0;
+      out.innerHTML = '<div class="ab-grid-4" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">' +
+        '<div class="ab-kpi" data-accent="teal"><div class="ab-kpi-k">Matched ITC (safe)</div><div class="ab-kpi-v">' + money(matched) + '</div><div class="ab-kpi-sub">±₹2 tolerance</div></div>' +
+        '<div class="ab-kpi" data-accent="amber"><div class="ab-kpi-k">Value mismatches</div><div class="ab-kpi-v">' + valMis.length + '</div><div class="ab-kpi-sub">books vs 2B figures differ</div></div>' +
+        '<div class="ab-kpi" data-accent="rose"><div class="ab-kpi-k">In books, missing in 2B</div><div class="ab-kpi-v">' + onlyBooks.length + '</div><div class="ab-kpi-sub">ITC cannot be claimed now</div></div>' +
+        '<div class="ab-kpi" data-accent="indigo"><div class="ab-kpi-k">Match rate</div><div class="ab-kpi-v">' + rate + '%</div><div class="ab-kpi-sub">' + b.length + ' invoices in 2B · ' + money(total2bTax) + ' tax</div></div></div>' +
+        (only2b.length ? '<div class="ab-alert ab-alert-amber" style="margin-top:10px"><div><strong>' + only2b.length + ' invoice(s) in GSTR-2B not found in your books</strong> — check whether the supplier billed you twice, you skipped an entry, or the invoice number differs in format.</div></div>' : '') +
+        '<div class="ab-chart" style="height:150px;margin-top:10px"><canvas id="gstRecChart" role="img" aria-label="Reconciliation buckets"></canvas></div>' +
+        '<div class="ab-between" style="margin-top:10px"><h4 class="ab-card-title" style="font-size:13px">Non-exact invoices</h4><button class="ab-btn ab-btn-sm" type="button" id="recExport">Export mismatch CSV</button></div>' +
+        '<div class="ab-table-wrap" style="margin-top:6px;max-height:260px;overflow:auto"><table class="ab-table"' + GST_TIPS + '><thead><tr><th>Invoice</th><th>Bucket</th><th class="ab-right">Books tax</th><th class="ab-right">2B tax</th></tr></thead><tbody>' +
+        valMis.map(function (r) { return '<tr><td>' + esc(r.inum) + '</td><td><span class="ab-badge ab-badge-amber">value mismatch</span></td><td class="ab-right">' + money(r.a) + '</td><td class="ab-right">' + money(r.b) + '</td></tr>'; }).join('') +
+        onlyBooks.map(function (r) { return '<tr><td>' + esc(r.inum) + '</td><td><span class="ab-badge ab-badge-rose">missing in 2B</span></td><td class="ab-right">' + money(r.tax) + '</td><td class="ab-right">—</td></tr>'; }).join('') +
+        only2b.map(function (r) { return '<tr><td>' + esc(r.inum) + '</td><td><span class="ab-badge ab-badge-neutral">missing in books</span></td><td class="ab-right">—</td><td class="ab-right">' + money(r.tax) + '</td></tr>'; }).join('') +
+        (valMis.length + onlyBooks.length + only2b.length ? '' : '<tr><td colspan="4" class="ab-muted">Everything matches — clean reconciliation ✓</td></tr>') + '</tbody></table></div>';
+      var cv = document.getElementById('gstRecChart');
+      if (root.Chart && cv) {
+        killChart('gstrec');
+        var col = themeColors();
+        charts.gstrec = new root.Chart(cv, { type: 'bar', data: { labels: ['Matched', 'Value mismatch', 'Missing in 2B', 'Missing in books'], datasets: [{ data: [matched, valMis.reduce(function (s, r) { return s + r.a; }, 0), onlyBooks.reduce(function (s, r) { return s + r.tax; }, 0), only2b.reduce(function (s, r) { return s + r.tax; }, 0)], backgroundColor: [col.teal, col.amber, col.rose, col.muted], borderRadius: 4 }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return money(c.raw); } } } }, scales: { x: { ticks: { color: col.muted, font: { size: 9 }, callback: function (v) { return '₹' + (v / 1000) + 'k'; } }, grid: { color: col.grid } }, y: { ticks: { color: col.muted, font: { size: 10 } }, grid: { display: false } } } } });
+      }
+    }
+    function recExportCsv() {
+      var rows = [['invoice', 'books_tax', 'gstr2b_tax', 'bucket']];
+      var t = $('#gstRecOut').textContent, tbl = document.querySelector('#gstRecOut table tbody');
+      if (!tbl) return;
+      tbl.querySelectorAll('tr').forEach(function (tr) {
+        var cells = tr.querySelectorAll('td');
+        if (cells.length === 4) rows.push([cells[0].textContent, cells[2].textContent, cells[3].textContent, cells[1].textContent]);
+      });
+      var csv = rows.map(function (r) { return r.map(function (x) { return '"' + x.replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      a.download = 'gstr2b-mismatches.csv'; a.click();
+      C.toast('CSV downloaded');
+    }
+    // Tool 8 — late fee + sec 50
+    function gLate() {
+      $('#gstBox').innerHTML = gstCard('Late fee &amp; Section 50 interest', 'sec 47 caps · sec 50 interest', '<div class="ab-tool-grid" style="margin-top:12px">' +
+        '<div class="ab-field"><label for="lfType">Return</label><select class="ab-select" id="lfType"><option value="3b">GSTR-3B (monthly)</option><option value="1">GSTR-1 (monthly)</option></select></div>' +
+        '<div class="ab-field"><label for="lfBracket">Aggregate turnover (prev. FY)</label><select class="ab-select" id="lfBracket"><option value="15000000">Up to ₹1.5 crore</option><option value="50000000">₹1.5 – 5 crore</option><option value="51000000">Above ₹5 crore</option></select></div>' +
+        '<div class="ab-field"><label for="lfDue">Due date</label><input class="ab-input" id="lfDue" type="date"></div>' +
+        '<div class="ab-field"><label for="lfFiled">Filed on</label><input class="ab-input" id="lfFiled" type="date"></div>' +
+        gstField('lfTax', 'Net cash tax payable (₹)', 50000) +
+        gstField('lfItc', 'Wrongly availed &amp; utilised ITC (₹, 0 if none)', 0) +
+        '</div><div id="lfOut" style="margin-top:12px"></div>' +
+        '<label class="ab-compare-toggle" style="margin-top:10px"><input type="checkbox" id="lfNil"> Nil return (no tax liability)</label>' +
+        '<p class="ab-small ab-muted" style="margin-top:8px">Late fee ₹50/day (₹25 CGST + ₹25 SGST), ₹20/day for nil returns, capped per sec 47: ₹500 nil · ₹2,000 up to ₹1.5 Cr · ₹5,000 ₹1.5–5 Cr · ₹10,000 above. Interest u/s 50: 18% p.a. on the net cash liability in cash, computed to the filing date; 24% p.a. (statutory cap; applied rate as notified) on wrongly availed and utilised ITC until reversal (rule 88B). GSTR-9 late fee follows a separate turnover-based cap — not modelled.</p>');
+      var d = new Date(); var due = new Date(d.getFullYear(), d.getMonth(), 20); if (due > d) due.setMonth(due.getMonth() - 1);
+      $('#lfDue').value = due.toISOString().slice(0, 10);
+      $('#lfFiled').value = d.toISOString().slice(0, 10);
+      updateLate();
+    }
+    function updateLate() {
+      var out = $('#lfOut'); if (!out || !$('#lfDue').value || !$('#lfFiled').value) return;
+      var nil = $('#lfNil').checked, bracket = C.num($('#lfBracket').value);
+      var due = new Date($('#lfDue').value), filed = new Date($('#lfFiled').value);
+      var days = Math.max(0, Math.round((filed - due) / 86400000));
+      var perDay = nil ? 20 : 50;
+      var cap = nil ? 500 : bracket === 15000000 ? 2000 : bracket === 50000000 ? 5000 : 10000;
+      var fee = Math.min(days * perDay, cap);
+      var tax = C.num($('#lfTax').value), itc = C.num($('#lfItc').value);
+      var i18 = tax * 0.18 * (days / 365);
+      var i24 = itc * 0.24 * (days / 365);
+      out.innerHTML = '<div class="ab-result-rows"' + GST_TIPS + '>' +
+        '<div><span>Days late (due ' + due.toLocaleDateString('en-IN') + ' → filed ' + filed.toLocaleDateString('en-IN') + ')</span><span>' + days + '</span></div>' +
+        '<div><span>Late fee @ ₹' + perDay + '/day (₹' + (perDay / 2) + ' CGST + ₹' + (perDay / 2) + ' SGST)</span><span>' + money(days * perDay) + (days * perDay > fee ? ' → capped' : '') + '</span></div>' +
+        '<div><span>Late fee payable (CGST + SGST ₹' + fee / 2 + ' each)</span><span><strong>' + money(fee) + '</strong></span></div>' +
+        '<div><span>Interest u/s 50 @ 18% on cash tax ' + money(tax) + '</span><span>' + money(i18) + '</span></div>' +
+        (itc > 0 ? '<div><span>Interest @ 24% on wrongly utilised ITC ' + money(itc) + '</span><span>' + money(i24) + '</span></div>' : '') +
+        '<div style="border-top:2px solid var(--ab-border-strong)"><span>Total outflow beyond tax</span><span class="ab-neg"><strong>' + money(fee + i18 + i24) + '</strong></span></div></div>' +
+        (days === 0 ? '<div class="ab-verdict ab-mt">Filed on or before the due date — no late fee, no interest.</div>' : '');
+    }
+    // Tool 9 — 17(5) blocked credits + Rule 42
+    function gBlock() {
+      $('#gstBox').innerHTML = gstCard('Sec 17(5) blocked credit checker', 'tap an expense', '<div class="ab-grid-4" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px">' +
+        BLOCK_175.map(function (x, i) { return '<button class="ab-btn ab-btn-sm" type="button" data-b175="' + i + '" style="text-align:left;padding:10px;min-height:44px">' + esc(x[0]) + '</button>'; }).join('') + '</div>' +
+        '<div id="b175Out" style="margin-top:12px"></div>') +
+        gstCard('Rule 42 proportionate ITC reversal', 'GSTR-3B Table 4(B)', '<div class="ab-tool-grid" style="margin-top:12px">' +
+        gstField('r42T', 'Total common ITC for the period (₹)', 300000) +
+        gstField('r42E', 'Exempt / nil-rated turnover (₹)', 200000) +
+        gstField('r42F', 'Total turnover (₹)', 2000000) +
+        '</div><label class="ab-compare-toggle" style="margin-top:10px"><input type="checkbox" id="r42D2"> Part of the common ITC relates to non-business / personal use (D2 = 5%)</label>' +
+        '<div id="r42Out" style="margin-top:12px"></div>' +
+        '<div class="ab-chart" style="height:170px;margin-top:8px"><canvas id="gst42Chart" role="img" aria-label="Share of common ITC eligible versus reversed"></canvas></div>');
+      update175(0); update42();
+    }
+    function update175(i) {
+      var x = BLOCK_175[i]; if (!x) return;
+      $('#b175Out').innerHTML = '<div class="ab-verdict" style="border-color:var(--ab-rose)"><strong>' + esc(x[1]) + '</strong> — ITC on ' + esc(x[0].toLowerCase()) + ' cannot be claimed.</div><p class="ab-small ab-muted" style="margin-top:8px">' + esc(x[2]) + '</p>';
+    }
+    function update42() {
+      var out = $('#r42Out'); if (!out) return;
+      var T = C.num($('#r42T').value), E = C.num($('#r42E').value), F = C.num($('#r42F').value);
+      var D1 = F > 0 ? E / F * T : 0;
+      var D2 = $('#r42D2').checked ? T * 0.05 : 0;
+      var eligible = Math.max(0, T - D1 - D2);
+      out.innerHTML = '<div class="ab-result-rows"' + GST_TIPS + '>' +
+        '<div><span>D1 = exempt turnover ÷ total turnover × common ITC (' + (F > 0 ? (E / F * 100).toFixed(1) : '0') + '%)</span><span class="ab-neg">− ' + money(D1) + '</span></div>' +
+        (D2 ? '<div><span>D2 = 5% of common ITC (non-business use)</span><span class="ab-neg">− ' + money(D2) + '</span></div>' : '') +
+        '<div style="border-top:2px solid var(--ab-border-strong)"><span>Net eligible ITC</span><span class="ab-pos"><strong>' + money(eligible) + '</strong></span></div>' +
+        '<div><span>Reversal to report in GSTR-3B Table 4(B)(1)</span><span>' + money(D1 + D2) + '</span></div></div>' +
+        '<p class="ab-small ab-muted" style="margin-top:8px">Rule 42 applies to mixed credits; exempt supply of land/buildings on rent and reverse-charge supplies count as exempt turnover here. Reversal is re-worked each period — no cumulative compounding under the post-2019 proviso.</p>';
+      var cv = document.getElementById('gst42Chart');
+      if (root.Chart && cv) {
+        killChart('gst42');
+        var col = themeColors();
+        charts.gst42 = new root.Chart(cv, { type: 'doughnut', data: { labels: ['Eligible ITC', 'D1 exempt-share reversal', 'D2 non-business reversal'], datasets: [{ data: [Math.round(eligible), Math.round(D1), Math.round(D2)], backgroundColor: [col.teal, col.rose, col.amber], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'right', labels: { color: col.muted, boxWidth: 10, font: { size: 10 } } }, tooltip: { callbacks: { label: function (c) { return c.label + ': ' + money(c.raw); } } } } } });
+      }
+    }
+    // Tool 10 — RCM matrix + calendar
+    function gRcm() {
+      $('#gstBox').innerHTML = gstCard('RCM quick lookup', 'sec 9(3) / 9(4) · verified entries', '<div class="ab-field" style="margin-top:12px"><label for="rcmQ">Search service</label><input class="ab-input" id="rcmQ" type="text" placeholder="e.g. transport, advocate, director"></div>' +
+        '<div class="ab-table-wrap" style="margin-top:10px"><table class="ab-table"><thead><tr><th>Service</th><th>Rate &amp; treatment</th><th>Who pays &amp; conditions</th></tr></thead><tbody id="rcmRows"></tbody></table></div>') +
+        gstCard('Compliance calendar — FY 2026-27', 'your filing frequency', '<div class="ab-tool-grid" style="margin-top:12px"><div class="ab-field"><label for="calFreq">Filing frequency</label><select class="ab-select" id="calFreq"><option value="monthly">Monthly (GSTR-1 11th · GSTR-3B 20th)</option><option value="qrmp">QRMP quarterly (IFF 13th · GSTR-3B 22nd/24th · PMT-06 25th)</option><option value="comp">Composition (CMP-08 18th quarterly · GSTR-4 annual)</option></select></div></div>' +
+        '<div id="calOut" class="ab-table-wrap" style="margin-top:10px;max-height:360px;overflow:auto"></div>' +
+        '<div class="ab-row" style="margin-top:10px;justify-content:flex-end"><button class="ab-btn ab-btn-sm" type="button" id="calIcs">Add reminders to calendar (.ics)</button></div>');
+      rcmRender(); renderCal();
+    }
+    function rcmRender() {
+      var q = ($('#rcmQ').value || '').toLowerCase();
+      $('#rcmRows').innerHTML = RCM_DATA.filter(function (r) { return !q || r[0].toLowerCase().indexOf(q) !== -1; }).map(function (r) {
+        return '<tr><td style="font-weight:600">' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td class="ab-muted">' + esc(r[2]) + '</td></tr>';
+      }).join('') || '<tr><td colspan="3" class="ab-muted">No entry — verify the sec 9(3)/9(4) notification list.</td></tr>';
+    }
+    function calDates() {
+      var freq = $('#calFreq').value, out = [], today = new Date();
+      var mNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      for (var m = 4; m <= 15; m++) { // Apr 2026 .. Mar 2027
+        var y = 2026 + (m > 12 ? 1 : 0), mm = m > 12 ? m - 12 : m;
+        var supply = mNames[(mm + 10) % 12] + ' ' + (mm === 1 ? y : y - (mm <= 3 ? 1 : 0)); // supply month
+        function mk(day, label) {
+          var d = new Date(y, mm - 1, day);
+          return { d: d, label: label + ' — ' + supply };
+        }
+        if (freq === 'monthly') {
+          out.push(mk(11, 'GSTR-1')); out.push(mk(20, 'GSTR-3B'));
+        } else if (freq === 'qrmp') {
+          var qr = [4, 7, 10, 1].indexOf(mm) !== -1;
+          if (qr) out.push(mk(13, 'IFF / GSTR-1 (quarter)'));
+          out.push(mk(24, 'GSTR-3B (QRMP)'));
+          if (qr) out.push(mk(25, 'PMT-06'));
+        } else {
+          if ([4, 7, 10, 1].indexOf(mm) !== -1) out.push(mk(18, 'CMP-08 (quarter)'));
+        }
+      }
+      if (freq === 'comp') out.push({ d: new Date(2027, 5, 30), label: 'GSTR-4 (annual) — FY 2026-27' });
+      else out.push({ d: new Date(2027, 11, 31), label: 'GSTR-9 / 9C (annual) — FY 2026-27' });
+      return out.sort(function (a, b) { return a.d - b.d; });
+    }
+    function renderCal() {
+      var rows = calDates().map(function (x) {
+        var past = x.d < new Date();
+        return '<tr style="' + (past ? 'opacity:.55' : '') + '"><td>' + x.d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) + '</td><td>' + esc(x.label) + '</td><td class="ab-right"><span class="ab-badge ' + (past ? 'ab-badge-neutral' : 'ab-badge-teal') + '">' + (past ? 'done / passed' : 'upcoming') + '</span></td></tr>';
+      }).join('');
+      $('#calOut').innerHTML = '<table class="ab-table"' + GST_TIPS + '><thead><tr><th>Due date</th><th>Obligation</th><th class="ab-right">Status today</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+        '<p class="ab-small ab-muted" style="margin-top:8px">Standard calendar under the chosen frequency; QRMP GSTR-3B day varies 22nd–24th by state — shown as the 24th, verify your state slab. GSTR-2B auto-generates on the 14th (no filing).</p>';
+    }
+    function calIcs() {
+      var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//saralhelp//GST calendar//EN'];
+      calDates().forEach(function (x) {
+        if (x.d < new Date()) return;
+        var ds = x.d.toISOString().slice(0, 10).replace(/-/g, '');
+        lines.push('BEGIN:VEVENT', 'UID:gst-' + ds + '-' + Math.random().toString(36).slice(2, 8) + '@saralhelp.com', 'DTSTAMP:' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + 'T000000Z', 'DTSTART;VALUE=DATE:' + ds, 'SUMMARY:' + x.label, 'DESCRIPTION:GST compliance due date — generated by saralhelp.com GST tools', 'END:VEVENT');
+      });
+      lines.push('END:VCALENDAR');
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/calendar' }));
+      a.download = 'gst-compliance-fy2026-27.ics'; a.click();
+      C.toast('Calendar file downloaded');
+    }
+    var GST_FAQ = [
+      { q: 'What are the GST rates after the GST 2.0 rationalisation?', a: 'Since 22 September 2025 the main slabs are 5% and 18%, with 40% for luxury and sin goods (cars above the small-car engine caps, motorcycles above 350cc, cigarettes, carbonated drinks) and a nil/exempt list covering items like loose milk, bread, and most fresh food. The old 12% and 28% slabs were merged away — most 12% items moved to 5% and most 28% items to 18%. Special rates with compensation cess survive for a notified few; verify each item on cbic-gst.gov.in.' },
+      { q: 'In what order must I use my input tax credit under Rule 88A?', a: 'IGST credit must first be applied against IGST liability. Whatever IGST credit remains can then pay CGST or SGST in any order or proportion you choose. CGST credit can pay only CGST (plus IGST) and SGST credit only SGST (plus IGST) — CGST and SGST can never cross-utilise against each other. Only the leftover cash portion is paid in cash through PMT-06.' },
+      { q: 'What interest does GST charge for late filing or wrong ITC?', a: 'Section 50 charges 18% per annum interest on the net cash liability (tax after ITC set-off) from the due date to the date of payment — computed in cash, not on the gross tax. On input tax credit that was wrongly availed and utilised, section 50(3) prescribes interest up to 24% per annum, applied only to the extent the credit was actually utilised, until it is reversed (rule 88B).' },
+      { q: 'Which expenses are blocked from input tax credit under section 17(5)?', a: 'Motor vehicles with seating under 13 for personal use, food and beverages including outdoor catering, club and fitness memberships, works contracts and construction of immovable property on your own account, goods for personal consumption, goods lost or stolen or written off, and free gifts or samples. Each block has narrow exceptions — plant and machinery, statutory employer food obligations, or destruction by fire or natural calamity.' },
+      { q: 'When must I pay GST under reverse charge (RCM)?', a: 'For notified supplies under section 9(3) — goods transport agency freight for registered recipients, legal services from advocates to business entities, director services including sitting fees, sponsorship between bodies corporate, security services from non-corporate suppliers, and renting of motor vehicles in specified cases — and for imports of services under 9(4)/IGST. The recipient pays the tax in cash through self-invoicing and reports it in GSTR-3B Tables 3.1(d)/4(A)(3); the tax is paid in cash, not from ITC.' }
+    ];
+    function injectGstSchema() {
+      if (document.getElementById('sh-gst-jsonld')) return;
+      var graph = [
+        { '@type': 'SoftwareApplication', name: 'GST 2.0 Tools & CA Practice Suite — SaralHelp', url: 'https://saralhelp.com/finance/#tax/gst-tools', applicationCategory: 'FinanceApplication', operatingSystem: 'Web', isAccessibleForFree: true, offers: { '@type': 'Offer', price: 0, priceCurrency: 'INR' }, description: 'Ten GST tools for MSMEs and CAs: inclusive/exclusive GST calculator with GSTIN checksum validator, A4 tax invoice builder with PDF export, HSN/SAC rate finder, composition vs regular comparator, e-way bill and e-invoice checker, Rule 88A ITC set-off visualiser, GSTR-2B vs purchase-register reconciler, late fee and section 50 interest calculator, section 17(5) blocked credits with Rule 42 reversal, and a reverse-charge lookup with a compliance calendar. Everything runs in the browser.' },
+        { '@type': 'FAQPage', mainEntity: GST_FAQ.map(function (x) { return { '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } }; }) }
+      ];
+      var s = document.createElement('script');
+      s.id = 'sh-gst-jsonld'; s.type = 'application/ld+json';
+      s.textContent = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
+      document.head.appendChild(s);
+    }
+    function renderGst() {
+      var faq = document.createElement('section');
+      $('#txBody').innerHTML = gstNav();
+      showGstTool('calc');
+      injectGstSchema(); injectFaqCss();
+      faq.className = 'ab-section'; faq.setAttribute('aria-labelledby', 'gstFaqTitle');
+      faq.innerHTML = '<div class="ab-between"><h3 class="ab-card-title" id="gstFaqTitle">GST rules, in plain terms</h3><span class="ab-small ab-muted">Slabs · Rule 88A · Sec 50 · 17(5) · RCM</span></div><div class="ab-faq" id="gstFaq"></div>';
+      $('#txBody').appendChild(faq);
+      $('#gstFaq').innerHTML = GST_FAQ.map(function (x) { return '<details class="ab-faq-item"><summary>' + esc(x.q) + '</summary><p>' + esc(x.a) + '</p></details>'; }).join('');
     }
 
     // ---- Salary & Gains ----
+
     function renderSalary() {
       var b = $('#txBody');
       b.innerHTML = '<div class="ab-grid-2">' +
@@ -757,6 +1400,69 @@
       $('#txCgOut').innerHTML = '<div><span>Capital gain</span><span>' + money(gain) + '</span></div><div><span>' + (type === 'ltcg' ? 'LTCG exemption' : 'STCG exemption') + '</span><span>' + (type === 'ltcg' ? money(cgr.ltcg_exemption) : '—') + '</span></div><div><span>Taxable gain</span><span>' + money(taxable) + '</span></div><div><span>Estimated tax @ ' + rate + '%</span><span><strong>' + money(taxable * rate / 100) + '</strong></span></div>';
     }
 
+    function gstInput(e) {
+      var id = e.target.id, t = e.target;
+      if (id === 'txGstAmt' || id === 'txGstRate' || id === 'txGstMode' || id === 'txGstSupply') updateGst();
+      else if (id === 'gstGstin') gstDecode();
+      else if (id.indexOf('inv') === 0 && id !== 'invLogo') invUpdate();
+      else if (t.getAttribute && t.getAttribute('data-li') != null) {
+        var i = +t.getAttribute('data-li'), f = t.getAttribute('data-f');
+        invLines[i][f] = (f === 'd' || f === 'h') ? t.value : C.num(t.value);
+        invUpdate();
+      }
+      else if (id === 'hsnQ' || id === 'hsnRate') hsnRender();
+      else if (id === 'gstCompType' || id === 'gstCompTno' || id === 'gstCompItc' || id === 'gstCompRate') updateComp();
+      else if (id.indexOf('gstEw') === 0) updateEway();
+      else if (id === 'itcOutI' || id === 'itcOutC' || id === 'itcOutS' || id === 'itcCredI' || id === 'itcCredC' || id === 'itcCredS') updateItc();
+      else if (id === 'r42T' || id === 'r42E' || id === 'r42F') update42();
+      else if (id === 'lfTax' || id === 'lfItc') updateLate();
+      else if (id === 'rcmQ') rcmRender();
+    }
+    function gstChange(e) {
+      var id = e.target.id;
+      if (id === 'lfType' || id === 'lfBracket' || id === 'lfDue' || id === 'lfFiled' || id === 'lfNil') updateLate();
+      else if (id === 'r42D2') update42();
+      else if (id === 'calFreq') renderCal();
+      else if (id === 'rec2bFile') {
+        var f = e.target.files && e.target.files[0];
+        if (!f) return;
+        var rd = new FileReader();
+        rd.onload = function () {
+          try { rec2b = invFrom2B(JSON.parse(rd.result)); $('#rec2bStat').textContent = f.name + ' · ' + rec2b.length + ' invoices'; updateRec(); }
+          catch (err) { $('#rec2bStat').textContent = 'could not parse JSON'; C.toast('That file is not valid GSTR-2B JSON'); }
+        };
+        rd.readAsText(f);
+      } else if (id === 'recCsvFile') {
+        var f2 = e.target.files && e.target.files[0];
+        if (!f2) return;
+        var rd2 = new FileReader();
+        rd2.onload = function () {
+          var res = booksFromCsv(rd2.result);
+          if (res && res.error) { recBooks = null; C.toast(res.error); }
+          else { recBooks = res || []; }
+          updateRec();
+        };
+        rd2.readAsText(f2);
+      }
+    }
+    function gstClick(e) {
+      var t = e.target.closest ? e.target.closest('[data-gt],[data-gamt],[data-li-del],[data-b175],[data-hsn]') : null;
+      if (t) {
+        if (t.getAttribute('data-gt')) { showGstTool(t.getAttribute('data-gt')); return true; }
+        if (t.getAttribute('data-gamt')) { $('#txGstAmt').value = t.getAttribute('data-gamt'); updateGst(); return true; }
+        if (t.getAttribute('data-b175') != null) { update175(C.num(t.getAttribute('data-b175'))); return true; }
+        if (t.getAttribute('data-hsn')) { C.copyText(t.getAttribute('data-hsn')); C.toast('Code copied'); return true; }
+      }
+      if (e.target.closest && e.target.closest('#invAddLine')) { invLines.push({ d: '', h: '', q: 1, r: 0, g: 18 }); renderInvLines(); invUpdate(); return true; }
+      var del = e.target.closest ? e.target.closest('[data-del]') : null;
+      if (del) { invLines.splice(C.num(del.getAttribute('data-del')), 1); renderInvLines(); invUpdate(); return true; }
+      if (e.target.closest && e.target.closest('#invPdf')) { invPdf(); return true; }
+      if (e.target.closest && e.target.closest('#recSample')) { recLoadSample(); return true; }
+      if (e.target.closest && e.target.closest('#recExport')) { recExportCsv(); return true; }
+      if (e.target.closest && e.target.closest('#calIcs')) { calIcs(); return true; }
+      return false;
+    }
+
     function renderSub(sub) {
       activeSub = sub;
       var titles = { 'income-tax': ['Income Tax', 'Compare the old and new regimes with slab-wise tax, 87A rebate, surcharge, charts and advance-tax planning.'], 'form-16-helper': ['Form 16 Helper', 'Enter Form 16 figures for regime analysis, TDS reconciliation and rent-receipt PDFs.'], 'gst-tools': ['GST Tools', 'Add or remove GST and check the current rate slabs.'], 'salary-gains': ['Salary & Gains', 'HRA, gratuity and capital gains (LTCG/STCG) calculators.'] };
@@ -769,10 +1475,10 @@
     }
 
     el.addEventListener('input', function (e) {
+      if (activeSub === 'gst-tools') { gstInput(e); return; }
       var id = e.target.id;
       if (id === 'txGross' || id === 'txOther' || id === 'txDed') updateIncomeTax();
       else if (e.target.getAttribute && e.target.getAttribute('data-f16')) updateF16();
-      else if (id.indexOf('txGst') === 0) updateGst();
       else if (id.indexOf('txHra') === 0 || id.indexOf('txGrat') === 0 || id.indexOf('txCg') === 0) updSalary();
       else if (id === 'advLiab' || id === 'advTds' || id === 'advPaid') updateAdv();
       else if (id === 'wifCtc' || id === 'wifHike' || id === 'wifBonus') updateWif();
@@ -783,16 +1489,17 @@
       else if (id === 'jsG1' || id === 'jsT1' || id === 'jsG2' || id === 'jsT2') { updateConsol(); if ($('#f16MismatchOut')) updateMismatch(); }
     });
     el.addEventListener('change', function (e) {
+      if (activeSub === 'gst-tools') { gstChange(e); return; }
       var id = e.target.id;
       if (id === 'txMetro') updateF16();
       else if (id === 'txHraMetro' || id === 'txCgType') updSalary();
-      else if (id === 'txGstRate' || id === 'txGstMode') updateGst();
       else if (id === 'txAge') updateIncomeTax();
       else if (id === 'rrStart') updateRr();
       else if (id === 'itrSal' || id === 'itrHP2' || id === 'itrHPmore' || id === 'itrCG' || id === 'itrBiz' || id === 'itrPres' || id === 'itrLo') updateItr();
       else if (e.target.getAttribute && e.target.getAttribute('data-chk') != null) saveChecklist(C.num(e.target.getAttribute('data-chk')), e.target.checked);
     });
     el.addEventListener('click', function (e) {
+      if (activeSub === 'gst-tools' && gstClick(e)) return;
       if (e.target.closest && e.target.closest('#txCompPdf')) { exportCompPdf(); return; }
       if (e.target.closest && e.target.closest('#rrPdf')) { exportRentReceipts(); return; }
       if (e.target.closest && e.target.closest('#f16Pdf')) { exportPreFilingPdf(); return; }
