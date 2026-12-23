@@ -1,5 +1,9 @@
 /* Dashboard 1 - Loans & EMI studio.
    Source: wp/dash-loans.js. Deploy to R2 as media/site/dash-loans.vN.js. Mounted inside .ab on #banking/loans-emi.
+   v35: rate sync — input rate initialises from the model's scheme rate (auto-verified) instead of
+   the hardcoded 8.35, and the hero rate shows the live working rate (st.rate) with caption
+   'current model rate' (was the static lowest-lender from-rate) — input slider, hero and comparator
+   now agree and the hero follows rate edits.
    v34: bugfix — picking a scheme (carousel card) now re-renders the Loan rate comparator
    (applyScheme calls renderBanks + resets bankPage) so its rates/EMIs match the picked scheme.
    v33: FAQ ported to the Bank Directory's glass FAQ shell (sidebar category tabs + search + animated
@@ -77,6 +81,8 @@
       income: 150000, existingEmi: 25000,
       schedMode: 'yearly', schedPage: 1, bankCat: 'all', bankPage: 1,
     };
+    // start from the model's scheme rate (auto-verified when available) so input and hero always agree
+    st.rate = M.scheme(st.scheme).rate;
     var charts = { area: null }, lastSummary = null, lastRows = [];
 
     function themeColors() {
@@ -102,7 +108,7 @@
           '<div class="ln-tile ln-t-hero" id="lnBentoHero">' +
             '<div class="ln-hero-head"><span class="ln-hero-name" id="lnBentoName">Home Loan</span><span class="ln-hero-badge" id="lnBentoBadge"></span></div>' +
             '<img class="ln-hero-art" id="lnBentoArt" alt="" decoding="async">' +
-            '<div class="ln-hero-rate"><b id="lnBentoRate">—</b><span class="ln-hero-rate-cap">p.a. · indicative from-rate</span></div>' +
+            '<div class="ln-hero-rate"><b id="lnBentoRate">—</b><span class="ln-hero-rate-cap">p.a. · current model rate</span></div>' +
             '<p class="ln-hero-note" id="lnBentoNote"></p></div>' +
           '<div class="ln-tile ln-t-inputs"><div class="ln-tile-head"><h3 class="ln-k">Loan inputs</h3><span class="ab-badge ab-badge-neutral" id="lnSchemeTag">Home Loan</span></div>' +
             '<div class="ab-sliders">' +
@@ -370,7 +376,7 @@
       if (src && art.getAttribute('src') !== src) { art.src = src; art.alt = s.name + ' — clay illustration'; }
       $('#lnBentoName').textContent = s.name;
       $('#lnBentoBadge').textContent = s.tag;
-      $('#lnBentoRate').textContent = C.pct(Math.min.apply(null, banks.map(function (b) { return M.loanRate(b, s.id); })), 2);
+      $('#lnBentoRate').textContent = C.pct(st.rate, 2);
       $('#lnBentoNote').textContent = s.note;
       var box = el.querySelector('.ln-bento');
       if (box) box.style.setProperty('--ln-accent', a.accent || '#4F46E5');
