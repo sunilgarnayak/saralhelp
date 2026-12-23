@@ -4,6 +4,16 @@
    centre card + 2 stacked above/below, grayscale side logos, arrows / counter / keys / vertical swipe).
    Cards are white; the bank/NBFC logo fills the top 33% of the card; centre card opens the dossier,
    side cards centre themselves. Logos hydrated lazily (5 visible slots only).
+   v6: owner ask — bigger cards (440x250, logo 80px on the white 33% band) and a SIDE DOSSIER POP:
+   the showcase becomes 2-col (carousel left, dossier right ~700px); whenever the centre card changes
+   the same dossier markup as the modal (dossierInner extracted from openBank) fades/slides in from
+   the right (.bcar-pop.is-swap, 450ms ease-out-quart; reduced-motion off). Pop actions (copy,
+   IFSC prefix, PDF, links) reuse the delegated click handlers.
+   v8: transparent stack cards (glass centre).
+   v9: owner pass - SOLID white cards again (opaque, no glass/blur), cards enlarged to 460x300 with
+   the logo band still 33.33% (=100px) and card logos bumped to 96px (mobile 64px); stack offsets
+   -150/-275, .bcar height 640, left column 500px; MD/CEO leadership block slot wired in the dossier
+   (BANK_LEADERS map, hidden until owner-supplied entries exist).
    v4: dossier opens as a CENTERED modal (C.openModal + modalShell) with a 2-col grid:
    colourful fact tiles (Founded/Regulator/Cover/IFSC/helpline/website), an indicative
    rate-snapshot bar block (FD 3Y / FD special / home loan from — same modelled rates the
@@ -38,29 +48,47 @@
       '.dir-bar b{font-size:12px;text-align:right}' +
       '.dir-bars{margin-bottom:12px}' +
       /* Institution showcase - 3D stack carousel (Team Carousel layout), white cards, logo = top 33% */
-      '.bcar{position:relative;height:540px;display:flex;flex-direction:column;align-items:center;perspective:1200px;overflow:hidden;margin-top:6px;outline:none}' +
+      '.bcar-wrap{display:grid;grid-template-columns:1fr;gap:18px;align-items:center}' +
+      '@media(min-width:1080px){.bcar-wrap{grid-template-columns:minmax(0,500px) minmax(0,1fr)}}' +
+      '.bcar{position:relative;height:640px;display:flex;flex-direction:column;align-items:center;perspective:1200px;overflow:hidden;outline:none}' +
       '.bcar:focus-visible{outline:2px solid var(--ab-indigo,#4F46E5);outline-offset:4px;border-radius:20px}' +
       '.bcar-track{position:relative;flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;transform-style:preserve-3d}' +
-      '.bcar .bcard{position:absolute;width:410px;height:235px;background:#fff;border:1px solid rgba(15,23,42,.06);border-radius:20px;overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,.15);display:flex;flex-direction:column;padding:0;cursor:pointer;font-family:inherit;text-align:center;transition:transform .8s cubic-bezier(.25,.46,.45,.94),opacity .8s cubic-bezier(.25,.46,.45,.94)}' +
-      '.bcar .bcard.center{z-index:10;transform:scale(1.06);box-shadow:0 26px 54px rgba(0,0,0,.22)}' +
-      '.bcar .bcard.up-1{z-index:5;transform:translateY(-118px) scale(.9) translateZ(-100px);opacity:.9}' +
-      '.bcar .bcard.down-1{z-index:5;transform:translateY(118px) scale(.9) translateZ(-100px);opacity:.9}' +
-      '.bcar .bcard.up-2{z-index:1;transform:translateY(-215px) scale(.8) translateZ(-260px);opacity:.65}' +
-      '.bcar .bcard.down-2{z-index:1;transform:translateY(215px) scale(.8) translateZ(-260px);opacity:.65}' +
+      '.bcar .bcard{position:absolute;width:460px;height:300px;background:#fff;border:1px solid rgba(15,23,42,.06);border-radius:20px;overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,.15);display:flex;flex-direction:column;padding:0;cursor:pointer;font-family:inherit;text-align:center;transition:transform .8s cubic-bezier(.25,.46,.45,.94),opacity .8s cubic-bezier(.25,.46,.45,.94)}' +
+      '.bcar .bcard.center{z-index:10;transform:scale(1.06);background:#fff;box-shadow:0 26px 54px rgba(0,0,0,.22)}' +
+      '.bcar .bcard.up-1{z-index:5;transform:translateY(-150px) scale(.9) translateZ(-100px);opacity:.9}' +
+      '.bcar .bcard.down-1{z-index:5;transform:translateY(150px) scale(.9) translateZ(-100px);opacity:.9}' +
+      '.bcar .bcard.up-2{z-index:1;transform:translateY(-275px) scale(.8) translateZ(-260px);opacity:.65}' +
+      '.bcar .bcard.down-2{z-index:1;transform:translateY(275px) scale(.8) translateZ(-260px);opacity:.65}' +
       '.bcar .bcard.hidden{z-index:0;opacity:0;transform:scale(.72);pointer-events:none}' +
       '.bcar .bcard:not(.center):not(.hidden) .bcard-logo{filter:grayscale(1);opacity:.8}' +
-      '.bcard-logo{flex:0 0 33.33%;height:33.33%;display:flex;align-items:center;justify-content:center;background:#fff;border-bottom:1px solid #EEF2F7}' +
+      '.bcard-logo{flex:0 0 33.33%;height:33.33%;display:flex;align-items:center;justify-content:center;background:#fff;border-bottom:1px solid #EEF2F7;padding:0 10px}' +
       '.bcard-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 16px 10px;background:#FBFCFF}' +
-      '.bcard-name{font-size:17px;font-weight:800;color:#0F172A;line-height:1.2}' +
-      '.bcard-meta{font-size:12px;color:#64748B}' +
+      '.bcard-name{font-size:18px;font-weight:800;color:#0F172A;line-height:1.2}' +
+      '.bcard-meta{font-size:12.5px;color:#64748B}' +
       '.bcard-tags{display:flex;gap:6px;margin-top:3px}' +
       '.bcar-nav{position:relative;z-index:20;display:flex;align-items:center;gap:14px;padding:2px 0 4px}' +
       '.bcar-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--ab-border,rgba(15,23,42,.12));background:#fff;color:#0F172A;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease}' +
       '.bcar-btn:hover{transform:scale(1.08);box-shadow:0 6px 16px rgba(15,23,42,.14)}' +
       '.bcar-btn:focus-visible{outline:2px solid var(--ab-indigo,#4F46E5);outline-offset:2px}' +
       '.bcar-count{font-size:12.5px;font-weight:700;color:var(--ab-muted,#64748B);font-variant-numeric:tabular-nums;min-width:74px;text-align:center}' +
-      '@media(max-width:640px){.bcar{height:470px}.bcar .bcard{width:300px;height:212px}.bcar .bcard.up-1{transform:translateY(-92px) scale(.9) translateZ(-100px)}.bcar .bcard.down-1{transform:translateY(92px) scale(.9) translateZ(-100px)}.bcar .bcard.up-2{transform:translateY(-168px) scale(.8) translateZ(-260px)}.bcar .bcard.down-2{transform:translateY(168px) scale(.8) translateZ(-260px)}}' +
-      '@media (prefers-reduced-motion:reduce){.bcar .bcard,.bcar-btn{transition:none}}';
+      /* Side dossier pop: slides/fades in from the right each time the centre card changes */
+      '.bcar-pop{background:#fff;border:1px solid rgba(15,23,42,.08);border-radius:20px;padding:18px 20px;box-shadow:0 14px 34px rgba(15,23,42,.10);min-width:0}' +
+      '.bcar-pop.is-swap{animation:bcarPop .45s cubic-bezier(.22,1,.36,1)}' +
+      '@keyframes bcarPop{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}' +
+      '.bcar-pop-title{font-size:21px;font-weight:800;margin:0 0 10px;color:var(--ab-text,#0F172A)}' +
+      '.bcar-pop .dir-grid{grid-template-columns:1fr;gap:12px}' +
+      '.bcar-pop .dir-tiles{grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}' +
+      '.bcar-pop .dir-tile b{font-size:12.5px}' +
+      '.bcar-pop .ab-dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}' +
+      '.bcar-pop .ab-dl dd{margin:0;text-align:right}' +
+      '.bcar-pop .ab-profile-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}' +
+      '.bcar-pop .ab-profile-actions .ab-btn{justify-content:center}' +
+      '.bcar-leader{display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:10px 12px;border-radius:14px;background:var(--ab-canvas,#F8FAFC);border:1px solid var(--ab-border,rgba(15,23,42,.08))}' +
+      '.bcar-leader-photo{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:0 0 64px;background:#E2E8F0;display:block}' +
+      '.bcar-leader-role{display:block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ab-muted,#64748B);font-weight:700;margin-bottom:2px}' +
+      '.bcar-leader b{font-size:14px;color:var(--ab-text,#0F172A)}' +
+      '@media(max-width:640px){.bcar{height:470px}.bcar .bcard{width:300px;height:212px}.bcar .bcard-logo .bl,.bcar .bcard-logo img.wvlogo{width:64px!important;height:64px!important}.bcar .bcard.up-1{transform:translateY(-92px) scale(.9) translateZ(-100px)}.bcar .bcard.down-1{transform:translateY(92px) scale(.9) translateZ(-100px)}.bcar .bcard.up-2{transform:translateY(-168px) scale(.8) translateZ(-260px)}.bcar .bcard.down-2{transform:translateY(168px) scale(.8) translateZ(-260px)}}' +
+      '@media (prefers-reduced-motion:reduce){.bcar .bcard,.bcar-btn{transition:none}.bcar-pop.is-swap{animation:none}}';
     doc.head.appendChild(dirCss);
   }
   root.SHDashboards = root.SHDashboards || {};
@@ -68,6 +96,16 @@
   var ICON_R = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>';
   var ICON_U = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>';
   var ICON_D = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
+  // Vector brand logos mined from worldvectorlogo.com (verified CDN SVGs), keyed by institution id.
+  // Anything missing or failing to load falls back to the BankLogo chain (clearbit / favicon / monogram).
+  var WVL_LOGOS = {"axis-bank":"https://cdn.worldvectorlogo.com/logos/axis-bank-logo-1.svg","bank-of-baroda":"https://cdn.worldvectorlogo.com/logos/bank-of-baroda-1.svg","csb-bank":"https://cdn.worldvectorlogo.com/logos/csb-2.svg","hdfc-bank":"https://cdn.worldvectorlogo.com/logos/hdfc-bank-logo.svg","icici-bank":"https://cdn.worldvectorlogo.com/logos/icici-1.svg","idbi-bank":"https://cdn.worldvectorlogo.com/logos/idbi-bank-logo-1.svg","indian-bank":"https://cdn.worldvectorlogo.com/logos/indian-bank.svg","pnb":"https://cdn.worldvectorlogo.com/logos/154944df-6b9f-453a-97f3-2bd4852ea4e6/punjab-national-bank-2.svg","rbl-bank":"https://cdn.worldvectorlogo.com/logos/rbl-bank-svg-logo.svg","sbi":"https://cdn.worldvectorlogo.com/logos/state-bank-of-india-logo.svg","uco-bank":"https://cdn.worldvectorlogo.com/logos/uco.svg","union-bank-of-india":"https://cdn.worldvectorlogo.com/logos/union-bank-of-india.svg","yes-bank":"https://cdn.worldvectorlogo.com/logos/yes-bank-2.svg"};
+  // Per-bank MD/CEO entries supplied by the owner (id -> { name, role, photo }); empty = no leader block.
+  var BANK_LEADERS = {};
+  function bankLogo(b, size) {
+    var url = WVL_LOGOS[b.id];
+    if (url) return '<img class="wvlogo" data-wv="' + b.id + '" data-size="' + size + '" src="' + url + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:' + size + 'px;height:' + size + 'px;max-width:100%;object-fit:contain;display:block">';
+    return (typeof BankLogo !== 'undefined' && BankLogo) ? BankLogo.html({ domain: b.logo_domain || b.domain, name: b.short_name || b.name, color: b.brand_color, size: size }) : '';
+  }
   var PILLAR_DESC = { psb: 'Public sector banks', private: 'Private sector banks', sfb: 'Small finance banks', rrb: 'One State One RRB', nbfc: 'NBFCs & housing finance' };
 
   function mount(el, ctx) {
@@ -97,10 +135,13 @@
       '<section class="ab-section" aria-labelledby="dirPillarTitle"><div class="ab-between"><h3 class="ab-card-title" id="dirPillarTitle">Five banking pillars</h3><span class="ab-small ab-muted">Tap a pillar to filter the explorer below</span></div>' +
       '<div class="ab-rail-wrap" style="margin-top:10px"><button class="ab-rail-btn prev" type="button" aria-label="Previous pillars">' + ICON_L + '</button><div class="ab-rail" id="dirPillars"></div><button class="ab-rail-btn next" type="button" aria-label="Next pillars">' + ICON_R + '</button></div></section>' +
 
-      '<section class="ab-section" aria-labelledby="dirShowTitle"><div class="ab-between"><div><h3 class="ab-card-title" id="dirShowTitle">Institution showcase</h3><span class="ab-card-note">Browse banks and NBFCs as cards — tap the centre card to open its dossier</span></div><span class="ab-badge ab-badge-neutral" id="dirShowCount"></span></div>' +
-        '<div class="bcar" id="dirShowCar" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Institution carousel — use arrow keys to browse">' +
-          '<div class="bcar-track" id="dirShowTrack"></div>' +
-          '<div class="bcar-nav"><button class="bcar-btn" type="button" data-carprev aria-label="Previous institution">' + ICON_U + '</button><span class="bcar-count" id="dirShowNum" aria-live="polite"></span><button class="bcar-btn" type="button" data-carnext aria-label="Next institution">' + ICON_D + '</button></div>' +
+      '<section class="ab-section" aria-labelledby="dirShowTitle"><div class="ab-between"><div><h3 class="ab-card-title" id="dirShowTitle">Institution showcase</h3><span class="ab-card-note">Browse banks and NBFCs as cards — the dossier appears beside the centre card</span></div><span class="ab-badge ab-badge-neutral" id="dirShowCount"></span></div>' +
+        '<div class="bcar-wrap">' +
+          '<div class="bcar" id="dirShowCar" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Institution carousel — use arrow keys to browse">' +
+            '<div class="bcar-track" id="dirShowTrack"></div>' +
+            '<div class="bcar-nav"><button class="bcar-btn" type="button" data-carprev aria-label="Previous institution">' + ICON_U + '</button><span class="bcar-count" id="dirShowNum" aria-live="polite"></span><button class="bcar-btn" type="button" data-carnext aria-label="Next institution">' + ICON_D + '</button></div>' +
+          '</div>' +
+          '<div class="bcar-pop" id="dirShowPop" aria-live="polite"></div>' +
         '</div></section>' +
 
       '<section class="ab-section" aria-labelledby="dirExpTitle"><div class="ab-between"><div><h3 class="ab-card-title" id="dirExpTitle">Institution explorer</h3><span class="ab-card-note">Search by bank name, HQ city, state, sponsor bank or category</span></div><span class="ab-badge ab-badge-neutral" id="dirCount"></span></div>' +
@@ -211,6 +252,16 @@
     /* Institution showcase: 3D stack carousel (Team Carousel layout). Cards are white; the bank /
        NBFC logo occupies the top 33% of the card. Centre card opens the dossier, side cards centre. */
     var carList = [], carCards = [], carIdx = 0;
+    function renderPop(b) {
+      var pop = $('#dirShowPop'); if (!pop || !b) return;
+      if (pop.getAttribute('data-pop-id') === b.id) return;
+      pop.setAttribute('data-pop-id', b.id);
+      pop.innerHTML = '<h4 class="bcar-pop-title">' + esc(b.name) + '</h4>' + dossierInner(b);
+      if (B) B.hydrate(pop);
+      pop.classList.remove('is-swap');
+      void pop.offsetWidth;
+      pop.classList.add('is-swap');
+    }
     function carPos() {
       var n = carCards.length; if (!n) return;
       carIdx = ((carIdx % n) + n) % n;
@@ -225,13 +276,14 @@
       for (var k = -2; k <= 2; k++) { var ci = ((carIdx + k) % n + n) % n; if (B && carCards[ci]) B.hydrate(carCards[ci]); }
       var num = $('#dirShowNum'); if (num) num.textContent = (carIdx + 1) + ' / ' + n;
       var cnt = $('#dirShowCount'); if (cnt) cnt.textContent = (carIdx + 1) + ' / ' + n + ' institutions';
+      renderPop(carList[carIdx]);
     }
     function renderShow() {
       var order = { psb: 0, private: 1, sfb: 2, rrb: 3, nbfc: 4 };
       carList = banks.slice().sort(function (a, b) { return (order[a.category] - order[b.category]) || a.name.localeCompare(b.name); });
       var track = $('#dirShowTrack'); if (!track) return;
       track.innerHTML = carList.map(function (b, i) {
-        var logo = B ? B.html({ domain: b.logo_domain || b.domain, name: b.short_name || b.name, color: b.brand_color, size: 60 }) : '';
+        var logo = bankLogo(b, 96);
         var dc = b.category === 'nbfc' ? '<span class="ab-badge ab-badge-amber">NBFC \u2014 not DICGC</span>' : '<span class="ab-badge ab-badge-teal">DICGC \u20b95L</span>';
         return '<button type="button" class="bcard" data-bci="' + i + '" data-bank="' + b.id + '">' +
           '<span class="bcard-logo">' + logo + '</span>' +
@@ -244,9 +296,8 @@
       carPos();
     }
 
-    function openBank(id) {
-      var b = banks.filter(function (x) { return x.id === id; })[0]; if (!b) return;
-      var logo = B ? B.html({ domain: b.logo_domain || b.domain, name: b.short_name || b.name, color: b.brand_color, size: 52 }) : '';
+    function dossierInner(b) {
+      var logo = bankLogo(b, 58);
       var hasCards = cardIssuers[b.name] || (b.short_name && b.short_name.length > 2 && Object.keys(cardIssuers).some(function (i) { return i.indexOf(b.short_name) > -1; }));
       var tiles = [];
       function tile(lbl, val, bg) { if (val && val !== '—') tiles.push('<div class="dir-tile" style="background:' + bg + '"><span>' + esc(lbl) + '</span><b>' + esc(val) + '</b></div>'); }
@@ -264,6 +315,7 @@
       var dl = '<dl class="ab-dl"><dt>Category</dt><dd>' + esc(b.category_label) + '</dd><dt>Headquarters</dt><dd>' + esc(b.hq ? b.hq + ', ' + b.state : (b.state || '—')) + '</dd>' +
         (b.sponsor ? '<dt>Sponsor bank</dt><dd>' + esc(b.sponsor) + '</dd>' : '') + '</dl>';
       var inner = '<div class="ab-profile-logo">' + logo + '<div><span class="ab-kicker" style="display:block;margin:0 0 2px">' + esc(b.category_label) + '</span><span class="ab-small ab-muted">' + esc(b.state || '') + '</span></div></div>' +
+        (function () { var ld = BANK_LEADERS[b.id]; return ld ? '<div class="bcar-leader"><img class="bcar-leader-photo" src="' + esc(ld.photo) + '" alt="' + esc(ld.name) + ', ' + esc(ld.role) + '" loading="lazy" width="64" height="64"><div><span class="bcar-leader-role">' + esc(ld.role) + '</span><b>' + esc(ld.name) + '</b></div></div>' : ''; })() +
         '<div class="ab-row" style="gap:6px;margin-bottom:12px">' + (b.category === 'nbfc' ? '<span class="ab-badge ab-badge-amber">NBFC · not DICGC</span>' : '<span class="ab-badge ab-badge-teal">DICGC ₹5L cover</span>') + '<span class="ab-badge ab-badge-neutral">RBI regulated</span></div>' +
         '<div class="dir-grid">' +
           '<div><div class="dir-tiles">' + tiles.join('') + '</div>' + dl + '</div>' +
@@ -276,7 +328,11 @@
             '<button class="ab-btn ab-btn-sm" type="button" data-dossier-pdf="' + esc(b.id) + '">Download dossier (PDF)</button></div>' +
           '</div>' +
         '</div>';
-      C.openModal(el, C.modalShell(b.name, inner,
+      return inner;
+    }
+    function openBank(id) {
+      var b = banks.filter(function (x) { return x.id === id; })[0]; if (!b) return;
+      C.openModal(el, C.modalShell(b.name, dossierInner(b),
         'Rates shown are indicative category-model rates, not quotes. Confirm current rates and charges on the official bank website or branch.'));
       C.wireCloseButtons(el);
     }
@@ -410,6 +466,18 @@
         if (Math.abs(dy) > 40) { carIdx += dy > 0 ? 1 : -1; carPos(); }
       }, { passive: true });
     })();
+
+    // worldvectorlogo logo fallback: any failed wvlogo img swaps to the BankLogo chain
+    el.addEventListener('error', function (e) {
+      var img = e.target;
+      if (!img || !img.classList || !img.classList.contains('wvlogo') || !B) return;
+      var b = banks.filter(function (x) { return x.id === img.getAttribute('data-wv'); })[0]; if (!b) return;
+      var size = +(img.getAttribute('data-size') || 80);
+      var span = document.createElement('span');
+      span.innerHTML = B.html({ domain: b.logo_domain || b.domain, name: b.short_name || b.name, color: b.brand_color, size: size });
+      if (img.parentNode) img.parentNode.replaceChild(span.firstChild, img);
+      B.hydrate(img.parentNode || el);
+    }, true);
 
     C.initCarousels(el); renderPillars(); renderPills(); renderShow(); renderGrid(); renderFaq(); injectFaqCss(); injectSchema();
   }
