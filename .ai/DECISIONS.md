@@ -1672,3 +1672,8 @@ Owner asked for the /local/ black-hole treatment on every page, each with its ow
 - **Decision:** inside the loans bento, `--ab-indigo` is remapped to `--ln-accent`, so every shared `.ab-*` control (range sliders, input focus rings, pager) takes the picked loan colour.
 - **Why:** the shared components were built against one brand indigo; per-scheme accents would otherwise leave purple controls on a green card (owner report).
 - **Consequence:** do not hard-code a control colour inside the bento; set `--ln-accent` (already done per loan) and the shared component follows.
+
+## D-cards-v4-fan-renders (2026-12-23 18:37)
+- Card art source priority (revised): 1. clean solo render (PB listing thumbs for ~14 cards) 2. cardexpert.in WP uploads (clean pro shots, blurred desk scenes) 3. PB detail pages (460px marketing illustrations - rejected) 4. issuer sites (scapia.cards = in-hand tilted render, kept as fallback).
+- New keys (cards/v4) instead of overwriting v3: v3 URLs already cached 1yr immutable in visitor browsers; data JSON max-age=300 points at new URLs.
+- Fan featured 7 hardcoded in dash-cards.js: infinia, emeralde, atlas, amazon-pay, tata-neu, scapia, cashback - art quality matters there most.
