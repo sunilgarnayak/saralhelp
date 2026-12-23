@@ -1605,3 +1605,9 @@ Owner asked for the /local/ black-hole treatment on every page, each with its ow
 - **Why:** owner marked the strip and asked for it to span the horizontal length, "Latest news" / "All news" removed, and the saralhelp-bot avatar card removed.
 - **Accessibility:** the deleted h2 was the region label, so the section carries aria-label="More from the newsroom" and the eyebrow keeps that name visible.
 - **Scope:** author-card hiding is `body:has(.sh-article-art)` only - other templates (if any) keep their author block.
+
+## 2026-12-23 - D-schemes-fluent-tabs: Scheme Finder main tab bar goes Fluent 2 liquid glass with a bubble glide (owner-approved)
+- **Decision:** the /schemes/ primary 6-tab bar is restyled to Fluent 2 (acrylic noise, 8px bar / 4px tab radii, shadow2/shadow4 soft elevation, Segoe UI 14px/20px Semibold labels) and the per-tab active fill is replaced by one JS-moved selection bubble (.sm-bubble) that glides between tabs (200ms curveDecelerateMid, slight scaleX stretch). Colours stay SaralHelp (ink pill, saffron) - Fluent blue deliberately not imported. Live: schemes-menu.v3.css + schemes-menu.v4.js.
+- **Why:** owner picked "fuller Fluent look" for Scheme Finder and a hand-built glass bubble (no Annnimate subscription, no GSAP). Annnimate Bubble Tabs is paid/locked - inspired-by only, never copied.
+- **Trade-off (deliberate):** breaks schemes-menu.css v2's visual parity with the /news/ + /finance/ capsule bar. Sub-pills stay in the old capsule language until the owner asks.
+- **Robustness rule the JS encodes:** end state is committed to inline styles before the animation runs (commit-first + cancel stale animations) - animation is paint-only, so frozen/throttled tabs can never leave the bubble on the wrong tab.
