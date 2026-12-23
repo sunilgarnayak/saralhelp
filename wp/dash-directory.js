@@ -60,6 +60,11 @@
    two stacked lockups (source artwork) — cropped viewBox to the single top lockup, uploaded as
    bank-of-baroda.v2.svg and pointed the map at it. All 87 logos visually audited via contact
    sheets; no other duplicate-artwork files found.
+   v25: owner polish — filter toolbar redesigned to a premium glass capsule: search with magnifier
+   icon (borderless, focus-tint), hairline dividers, minimal state select with custom chevron, and
+   an ink segmented tab track (dark active tab matching the site pill bars, muted tabular counts)
+   replacing the loud purple pills; dark-theme variants; wraps cleanly under 820px (pills scroll
+   horizontally).
    v4: dossier opens as a CENTERED modal (C.openModal + modalShell) with a 2-col grid:
    colourful fact tiles (Founded/Regulator/Cover/IFSC/helpline/website), an indicative
    rate-snapshot bar block (FD 3Y / FD special / home loan from — same modelled rates the
@@ -170,7 +175,33 @@
       '.bcar-leader-role{display:block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ab-muted,#64748B);font-weight:700;margin-bottom:2px}' +
       '.bcar-leader b{font-size:14px;color:var(--ab-text,#0F172A)}' +
       '@media(max-width:640px){.bcar{height:470px}.bcar .bcard{width:300px;height:212px}.bcar .bcard-body{padding-top:22px}.bcar .bcard-logo .bl{width:64px!important;height:64px!important}.bcar .bcard-logo img.wvlogo{max-height:64px!important;max-width:220px!important}.bcar .bcard.up-1{transform:translateY(-92px)}.bcar .bcard.down-1{transform:translateY(92px)}.bcar .bcard.up-2{transform:translateY(-168px)}.bcar .bcard.down-2{transform:translateY(168px)}}' +
-      '@media (prefers-reduced-motion:reduce){.bcar .bcard,.bcar-btn{transition:none}.bcar-pop.is-swap{animation:none}}';
+      '@media (prefers-reduced-motion:reduce){.bcar .bcard,.bcar-btn{transition:none}.bcar-pop.is-swap{animation:none}}' +
+      /* Premium filter toolbar: one glass capsule, muted ink segmented tabs, hairline dividers */
+      '#bankingDash #dirControls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(255,255,255,.74);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(15,23,42,.08);border-radius:16px;padding:7px 8px;margin:0 0 20px;box-shadow:0 12px 30px -18px rgba(15,23,42,.35),inset 0 1px 0 rgba(255,255,255,.9)}' +
+      'html[data-theme="dark"] #bankingDash #dirControls{background:rgba(15,23,42,.6);border-color:rgba(255,255,255,.12)}' +
+      '#bankingDash #dirControls .dfr-search{flex:1 1 260px;min-width:200px;display:flex;align-items:center;gap:9px;padding:0 12px;height:40px;border-radius:11px;transition:background .18s ease,box-shadow .18s ease;cursor:text}' +
+      '#bankingDash #dirControls .dfr-search svg{width:16px;height:16px;flex:0 0 16px;color:var(--ab-muted,#64748B)}' +
+      '#bankingDash #dirControls .dfr-search input{flex:1;min-width:0;border:0;outline:none;background:transparent;font:inherit;font-size:14px;font-weight:500;color:var(--ab-text,#0F172A);height:100%;letter-spacing:-.005em}' +
+      '#bankingDash #dirControls .dfr-search input::placeholder{color:var(--ab-muted,#64748B);font-weight:400}' +
+      '#bankingDash #dirControls .dfr-search:focus-within{background:rgba(15,23,42,.045);box-shadow:inset 0 0 0 1px rgba(15,23,42,.12)}' +
+      '#bankingDash #dirControls .dfr-search input::-webkit-search-cancel-button{-webkit-appearance:none}' +
+      '#bankingDash #dirControls .dfr-sep{width:1px;height:22px;background:rgba(15,23,42,.10);flex:0 0 1px}' +
+      'html[data-theme="dark"] #bankingDash #dirControls .dfr-sep{background:rgba(255,255,255,.14)}' +
+      '#bankingDash #dirControls .dfr-select{position:relative;display:inline-flex;align-items:center;height:40px;border-radius:11px;transition:background .18s ease}' +
+      '#bankingDash #dirControls .dfr-select:hover{background:rgba(15,23,42,.04)}' +
+      '#bankingDash #dirControls .dfr-select select{appearance:none;-webkit-appearance:none;border:0;outline:none;background:transparent;font:inherit;font-size:13.5px;font-weight:600;color:var(--ab-text,#0F172A);padding:0 30px 0 12px;height:100%;cursor:pointer}' +
+      '#bankingDash #dirControls .dfr-select svg{position:absolute;right:9px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--ab-muted,#64748B);pointer-events:none}' +
+      '#bankingDash #dirControls .dfr-pills{display:flex;align-items:center;gap:2px;background:rgba(15,23,42,.05);border-radius:12px;padding:3px;flex-wrap:wrap}' +
+      'html[data-theme="dark"] #bankingDash #dirControls .dfr-pills{background:rgba(255,255,255,.07)}' +
+      '#bankingDash #dirControls .dfr-tab{appearance:none;border:0;background:transparent;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:9px;font:inherit;font-size:12.5px;font-weight:600;letter-spacing:.005em;color:#475569;cursor:pointer;white-space:nowrap;transition:background .18s ease,color .18s ease,box-shadow .18s ease}' +
+      '#bankingDash #dirControls .dfr-tab em{font-style:normal;font-size:11px;font-weight:600;color:#94A3B8;font-variant-numeric:tabular-nums}' +
+      '#bankingDash #dirControls .dfr-tab:hover{color:#0F172A;background:rgba(255,255,255,.65)}' +
+      '#bankingDash #dirControls .dfr-tab[aria-pressed="true"]{background:#0F172A;color:#fff;box-shadow:0 6px 14px -6px rgba(15,23,42,.45)}' +
+      '#bankingDash #dirControls .dfr-tab[aria-pressed="true"] em{color:rgba(255,255,255,.62)}' +
+      'html[data-theme="dark"] #bankingDash #dirControls .dfr-tab[aria-pressed="true"]{background:#fff;color:#0F172A}' +
+      'html[data-theme="dark"] #bankingDash #dirControls .dfr-tab[aria-pressed="true"] em{color:rgba(15,23,42,.55)}' +
+      '#bankingDash #dirControls .dfr-tab:focus-visible,#bankingDash #dirControls .dfr-select select:focus-visible{outline:2px solid var(--ab-indigo,#4F46E5);outline-offset:2px}' +
+      '@media(max-width:820px){#bankingDash #dirControls{padding:8px;gap:8px}#bankingDash #dirControls .dfr-sep{display:none}#bankingDash #dirControls .dfr-search{flex-basis:100%}#bankingDash #dirControls .dfr-pills{width:100%;overflow-x:auto;flex-wrap:nowrap}}';
     doc.head.appendChild(dirCss);
   }
   root.SHDashboards = root.SHDashboards || {};
@@ -218,7 +249,13 @@
       '<div class="ab-rail-wrap" style="margin-top:10px"><button class="ab-rail-btn prev" type="button" aria-label="Previous pillars">' + ICON_L + '</button><div class="ab-rail" id="dirPillars"></div><button class="ab-rail-btn next" type="button" aria-label="Next pillars">' + ICON_R + '</button></div></section>' +
 
       '<section class="ab-section" id="dirShowSec" aria-label="Institution showcase">' +
-        '<div class="ab-explorer-controls" id="dirControls"><input class="ab-input" id="dirSearch" type="search" placeholder="Search banks, states, sponsor banks…  (Ctrl+K)" aria-label="Search institutions"><select class="ab-select" id="dirStateSel" aria-label="Filter by state" style="max-width:200px"><option value="all">All states</option>' + STATES.map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join('') + '</select><div class="ab-pills" id="dirPills"></div></div>' +
+        '<div class="ab-explorer-controls" id="dirControls">' +
+          '<label class="dfr-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg><input id="dirSearch" type="search" placeholder="Search banks, states, sponsor banks…" aria-label="Search institutions"></label>' +
+          '<span class="dfr-sep" aria-hidden="true"></span>' +
+          '<span class="dfr-select"><select id="dirStateSel" aria-label="Filter by state"><option value="all">All states</option>' + STATES.map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join('') + '</select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span>' +
+          '<span class="dfr-sep" aria-hidden="true"></span>' +
+          '<div class="dfr-pills" id="dirPills"></div>' +
+        '</div>' +
         '<div class="bcar-wrap">' +
           '<div class="bcar" id="dirShowCar" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Institution carousel — use arrow keys to browse">' +
             '<div class="bcar-track" id="dirShowTrack"></div>' +
@@ -290,7 +327,10 @@
 
     function renderPills() {
       var cats = meta.categories || [];
-      $('#dirPills').innerHTML = '<button class="ab-pill" type="button" data-dircat="all" aria-pressed="' + (st.cat === 'all') + '">All (' + banks.length + ')</button>' + cats.map(function (c) { return '<button class="ab-pill" type="button" data-dircat="' + c.id + '" aria-pressed="' + (st.cat === c.id) + '">' + esc(c.short) + ' (' + c.count + ')</button>'; }).join('');
+      function tab(id, label, count) {
+        return '<button class="dfr-tab" type="button" data-dircat="' + id + '" aria-pressed="' + (st.cat === id) + '"><span>' + esc(label) + '</span><em>' + count + '</em></button>';
+      }
+      $('#dirPills').innerHTML = tab('all', 'All', banks.length) + cats.map(function (c) { return tab(c.id, c.short, c.count); }).join('');
     }
 
     function filtered() {
