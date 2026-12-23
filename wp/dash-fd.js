@@ -1,5 +1,12 @@
 /* Dashboard 2 — FD & RD Rates studio.
    Source: wp/dash-fd.js. Deploy to R2 as media/site/dash-fd.vN.js. Mounted inside .ab on #banking/fd-rd-rates.
+   v42: owner "boring, full of AI slop, improve 10000x" pass — Vault & Ledger direction: warm paper
+   ledger sheet for parameters (serif title, 2px ink top rule, underline inputs, 30px serif amount,
+   2px sliders, full-width segmented), deep pine-ink vault card as the one bold moment (58px serif
+   maturity figure, cream palette, emerald-bright interest, hairline stats), hand-built stacked SVG
+   growth ledger (ink principal + emerald interest bars per year, dashed grid, last-bar value tag,
+   hover titles, grow-in animation) replacing the stock Chart.js line; ladder retinted into the same
+   pine/ivory/emerald world (pine inspector strip, serif section title, 26px serif KPI figures).
    v35: calculator rebuilt on owner reference (Maturity & TDS Calculator (1).html) in the private-bank
    style: left Deposit parameters card (segmented type/tier/slab, amount input + slider + presets,
    tenure/rate inputs + sliders + tenure chips, what-if rate override, payout select), right stack:
@@ -255,99 +262,118 @@
       apply();
     }
 
-    // Maturity & TDS calculator (owner reference: Maturity & TDS Calculator (1).html), adapted to the
-    // site's quiet private-bank language (hairlines, serif figures, emerald accent, ink selection).
+    // Maturity & TDS calculator — "Vault & Ledger": warm paper sheet for parameters, one deep pine
+    // ink vault card holding the oversized maturity figure, and a hand-built stacked SVG growth
+    // ledger (ink principal + emerald interest per year). No default chart look, no glass, no glow.
     function injectCalcCss() {
       if (document.getElementById('sh-fd-calc-css')) return;
       var s = document.createElement('style'); s.id = 'sh-fd-calc-css';
       s.textContent =
-        '#fdCalc .fdc-grid{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}' +
-        '@media(min-width:980px){#fdCalc .fdc-grid{grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:20px}}' +
-        '#fdCalc .fdc-card,#fdCalc .fdc-posttax{--c-ink:#141414;--c-muted:#6b6b6b;--c-line:#e7e7e3;--c-surface:#ffffff;--c-soft:#f6f6f4;--c-em:#059669;--c-em-ink:#047857;--c-amber-ink:#b45309;--c-warn-bg:#fdf6e7;--c-warn-line:#f0d9a8;--c-serif:var(--ab-serif,Georgia,"Times New Roman",serif)}' +
-        '#fdCalc .fdc-card{background:var(--c-surface);border:1px solid var(--c-line);border-radius:18px;padding:22px 24px;box-shadow:0 18px 44px -30px rgba(15,23,42,.18);color:var(--c-ink)}' +
-        'html[data-theme="dark"] #fdCalc .fdc-card,html[data-theme="dark"] #fdCalc .fdc-posttax{--c-ink:#f1f5f9;--c-muted:#94a3b8;--c-line:rgba(255,255,255,.12);--c-surface:#12151c;--c-soft:#181c25;--c-em:#34d399;--c-em-ink:#6ee7b7;--c-amber-ink:#fcd34d;--c-warn-bg:rgba(252,211,77,.08);--c-warn-line:rgba(252,211,77,.3)}' +
-        'html[data-theme="dark"] #fdCalc .fdc-card{box-shadow:none}' +
+        '#fdCalc{--c-ink:#15201B;--c-muted:#6E6A5E;--c-line:#E7E2D6;--c-surface:#FCFBF6;--c-soft:#F3F0E7;--c-em:#0E8A66;--c-em-ink:#0A6B50;--c-amber-ink:#A16207;--c-warn-bg:#FBF3E2;--c-warn-line:#EAD9B0;--c-vault:#12211C;--c-vault-hi:#1B342B;--c-cream:#F4F0E4;--c-cream-dim:rgba(244,240,228,.62);--c-vault-line:rgba(244,240,228,.15);--c-em-bright:#7FE0BC;--c-serif:var(--ab-serif,Georgia,"Times New Roman",serif)}' +
+        'html[data-theme="dark"] #fdCalc{--c-ink:#F2EEE3;--c-muted:#A6A192;--c-line:rgba(244,240,228,.13);--c-surface:#121814;--c-soft:#171F1A;--c-em:#39D39A;--c-em-ink:#7FE0BC;--c-amber-ink:#FCD34D;--c-warn-bg:rgba(252,211,77,.08);--c-warn-line:rgba(252,211,77,.3);--c-vault:#0C1713;--c-vault-hi:#13231D;--c-vault-line:rgba(244,240,228,.12);--c-em-bright:#86EFC5}' +
+        '#fdCalc .fdc-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}#fdCalc .fdc-grid>*{min-width:0}' +
+        '@media(min-width:980px){#fdCalc .fdc-grid{grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:22px}}' +
+        '#fdCalc .fdc-sheet{background:var(--c-surface);border:1px solid var(--c-line);border-top:2px solid var(--c-ink);border-radius:14px;padding:24px 26px;box-shadow:0 24px 50px -34px rgba(21,32,27,.32);color:var(--c-ink)}' +
+        'html[data-theme="dark"] #fdCalc .fdc-sheet{box-shadow:none}' +
         '#fdCalc .fdc-right{display:flex;flex-direction:column;gap:16px;min-width:0}' +
-        '#fdCalc .fdc-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}' +
-        '#fdCalc .fdc-title{margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em;line-height:1.25}' +
-        '#fdCalc .fdc-rate{font-size:11.5px;font-weight:500;color:var(--c-em-ink);white-space:nowrap;font-variant-numeric:tabular-nums}' +
-        '#fdCalc .fdc-group{margin-bottom:14px}' +
+        '#fdCalc .fdc-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:18px}' +
+        '#fdCalc .fdc-title{margin:0;font-family:var(--c-serif);font-size:24px;font-weight:600;letter-spacing:-.015em;line-height:1.2}' +
+        '#fdCalc .fdc-rate{font-size:12px;font-weight:500;color:var(--c-em-ink);white-space:nowrap;font-variant-numeric:tabular-nums}' +
+        '#fdCalc .fdc-group{margin-bottom:16px}' +
         '#fdCalc .fdc-lrow{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}' +
         '#fdCalc .fdc-label{display:block;font-size:12px;font-weight:500;color:var(--c-muted);margin-bottom:6px}' +
         '#fdCalc .fdc-lrow .fdc-label{margin-bottom:0}' +
         '#fdCalc .fdc-hint{font-size:11.5px;color:var(--c-muted);font-variant-numeric:tabular-nums}' +
-        '#fdCalc .fdc-seg{display:flex;flex-wrap:wrap;gap:2px;background:var(--c-soft);border:1px solid var(--c-line);border-radius:10px;padding:3px}' +
-        '#fdCalc .fdc-segbtn{appearance:none;border:0;background:transparent;padding:7px 12px;border-radius:7px;font:inherit;font-size:12.5px;font-weight:500;color:var(--c-muted);cursor:pointer;white-space:nowrap;transition:background .18s ease,color .18s ease}' +
+        '#fdCalc .fdc-seg{display:flex;gap:2px;background:var(--c-soft);border:1px solid var(--c-line);border-radius:9px;padding:3px}' +
+        '#fdCalc .fdc-segbtn{flex:1 1 auto;appearance:none;border:0;background:transparent;padding:7px 10px;border-radius:6px;font:inherit;font-size:12.5px;font-weight:500;color:var(--c-muted);cursor:pointer;white-space:nowrap;text-align:center;transition:background .18s ease,color .18s ease}' +
         '#fdCalc .fdc-segbtn:hover{color:var(--c-ink)}' +
         '#fdCalc .fdc-segbtn[aria-pressed="true"]{background:var(--c-ink);color:var(--c-surface)}' +
-        '#fdCalc .fdc-div{border:0;border-top:1px solid var(--c-line);margin:16px 0}' +
-        '#fdCalc .fdc-inbox{display:flex;align-items:center;border:1px solid var(--c-line);border-radius:10px;background:var(--c-surface);height:40px;overflow:hidden;transition:border-color .18s ease}' +
+        '#fdCalc .fdc-div{border:0;border-top:1px solid var(--c-line);margin:18px 0}' +
+        /* ledger-style underline inputs */
+        '#fdCalc .fdc-inbox{display:flex;align-items:center;border:0;border-bottom:1px solid var(--c-line);border-radius:0;background:transparent;height:42px;padding:0;transition:border-color .18s ease}' +
         '#fdCalc .fdc-inbox:focus-within{border-color:var(--c-ink)}' +
-        '#fdCalc .fdc-affix{padding:0 10px 0 12px;font-size:13px;color:var(--c-muted)}' +
-        '#fdCalc .fdc-suffix{padding:0 12px 0 4px}' +
-        '#fdCalc .fdc-input{flex:1;min-width:0;border:0;outline:none;background:transparent;font:inherit;font-size:14px;font-weight:500;color:var(--c-ink);height:100%;font-variant-numeric:tabular-nums}' +
+        '#fdCalc .fdc-affix{padding:0 8px 0 0;font-size:13px;color:var(--c-muted)}' +
+        '#fdCalc .fdc-suffix{padding:0 0 0 6px}' +
+        '#fdCalc .fdc-input{flex:1;min-width:0;border:0;outline:none;background:transparent;font:inherit;font-size:15px;font-weight:500;color:var(--c-ink);height:100%;font-variant-numeric:tabular-nums;padding:0}' +
         '#fdCalc .fdc-input:disabled{color:var(--c-muted)}' +
-        '#fdCalc .fdc-range{-webkit-appearance:none;appearance:none;width:100%;height:3px;border-radius:999px;background:var(--c-line);outline:none;cursor:pointer;margin:10px 0 9px}' +
-        '#fdCalc .fdc-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;background:var(--c-ink);border:2px solid var(--c-surface);box-shadow:0 1px 4px rgba(0,0,0,.22);transition:transform .16s ease}' +
-        '#fdCalc .fdc-range::-webkit-slider-thumb:hover{transform:scale(1.12)}' +
-        '#fdCalc .fdc-range::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--c-ink);border:2px solid var(--c-surface);box-shadow:0 1px 4px rgba(0,0,0,.22)}' +
+        '#fdCalc #fdcFields>.fdc-group:first-child>.fdc-inbox{height:52px}' +
+        '#fdCalc #fdcFields>.fdc-group:first-child>.fdc-inbox .fdc-input{font-family:var(--c-serif);font-size:30px;font-weight:600;letter-spacing:-.01em}' +
+        '#fdCalc #fdcFields>.fdc-group:first-child>.fdc-inbox .fdc-affix{font-family:var(--c-serif);font-size:22px;padding-right:6px}' +
+        '#fdCalc .fdc-range{-webkit-appearance:none;appearance:none;width:100%;height:2px;border-radius:999px;background:var(--c-line);outline:none;cursor:pointer;margin:14px 0 10px}' +
+        '#fdCalc .fdc-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;background:var(--c-ink);border:3px solid var(--c-surface);box-shadow:0 0 0 1px var(--c-ink);transition:transform .16s ease}' +
+        '#fdCalc .fdc-range::-webkit-slider-thumb:hover{transform:scale(1.15)}' +
+        '#fdCalc .fdc-range::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--c-ink);border:2px solid var(--c-surface);box-shadow:0 0 0 1px var(--c-ink)}' +
         '#fdCalc .fdc-chips{display:flex;flex-wrap:wrap;gap:6px}' +
-        '#fdCalc .fdc-chip{appearance:none;background:transparent;border:1px solid var(--c-line);padding:4px 10px;border-radius:8px;font:inherit;font-size:11.5px;font-weight:500;color:var(--c-muted);cursor:pointer;font-variant-numeric:tabular-nums;transition:border-color .18s,color .18s,background .18s}' +
+        '#fdCalc .fdc-chip{appearance:none;background:transparent;border:1px solid var(--c-line);padding:4px 10px;border-radius:7px;font:inherit;font-size:11.5px;font-weight:500;color:var(--c-muted);cursor:pointer;font-variant-numeric:tabular-nums;transition:border-color .18s,color .18s,background .18s}' +
         '#fdCalc .fdc-chip:hover{border-color:var(--c-ink);color:var(--c-ink)}' +
         '#fdCalc .fdc-chip[aria-pressed="true"]{background:var(--c-ink);border-color:var(--c-ink);color:var(--c-surface)}' +
-        '#fdCalc .fdc-twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px}' +
-        '#fdCalc .fdc-select{position:relative;display:flex;align-items:center;border:1px solid var(--c-line);border-radius:10px;height:40px;background:var(--c-surface)}' +
+        '#fdCalc .fdc-twocol{display:grid;grid-template-columns:1fr 1fr;gap:16px}' +
+        '#fdCalc .fdc-select{position:relative;display:flex;align-items:center;border:0;border-bottom:1px solid var(--c-line);border-radius:0;height:42px;background:transparent}' +
         '#fdCalc .fdc-select:focus-within{border-color:var(--c-ink)}' +
-        '#fdCalc .fdc-select select{appearance:none;-webkit-appearance:none;border:0;outline:none;background:transparent;font:inherit;font-size:13px;font-weight:500;color:var(--c-ink);padding:0 32px 0 12px;height:100%;width:100%;cursor:pointer}' +
-        '#fdCalc .fdc-select svg{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--c-muted);pointer-events:none}' +
-        '#fdCalc .fdc-select select:disabled{color:var(--c-muted);cursor:default;opacity:.7}' +
-        '#fdCalc .fdc-note{margin:6px 0 0;font-size:11.5px;line-height:1.55;color:var(--c-muted)}' +
-        '#fdCalc .fdc-cap{margin:0;font-size:12px;font-weight:500;color:var(--c-muted)}' +
-        '#fdCalc .fdc-big{margin:4px 0 0;font-family:var(--c-serif);font-size:44px;font-weight:600;letter-spacing:-.015em;line-height:1.05;font-variant-numeric:tabular-nums}' +
-        '#fdCalc .fdc-stats{display:flex;flex-wrap:wrap;gap:10px 30px;margin-top:14px;padding-bottom:14px;border-bottom:1px solid var(--c-line)}' +
-        '#fdCalc .fdc-stats span{display:block;font-size:11.5px;color:var(--c-muted)}' +
-        '#fdCalc .fdc-stats strong{display:block;margin-top:2px;font-family:var(--c-serif);font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}' +
-        '#fdCalc .fdc-stats .fdc-em{color:var(--c-em-ink)}' +
-        '#fdCalc .fdc-meta{display:flex;gap:14px;flex-wrap:wrap;align-items:baseline;margin-top:10px;font-size:12px}' +
-        '#fdCalc .fdc-meta:empty{display:none}' +
-        '#fdCalc .fdc-meta span{color:var(--c-muted)}' +
-        '#fdCalc .fdc-meta strong{font-weight:600;font-variant-numeric:tabular-nums}' +
-        '#fdCalc .fdc-hero-meta{margin:10px 0 0;font-size:12px;color:var(--c-muted)}' +
-        '#fdCalc .fdc-charthead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:20px 0 8px}' +
-        '#fdCalc .fdc-h4{margin:0;font-size:13.5px;font-weight:600}' +
-        '#fdCalc .fdc-h4-meta{font-size:11.5px;color:var(--c-muted);font-variant-numeric:tabular-nums}' +
-        '#fdCalc .fdc-chart{position:relative;height:200px}' +
-        '#fdCalc .fdc-legend{display:flex;gap:16px;font-size:11.5px;color:var(--c-muted);margin-top:8px}' +
+        '#fdCalc .fdc-select select{appearance:none;-webkit-appearance:none;border:0;outline:none;background:transparent;font:inherit;font-size:14px;font-weight:500;color:var(--c-ink);padding:0 30px 0 0;height:100%;width:100%;cursor:pointer}' +
+        '#fdCalc .fdc-select svg{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--c-muted);pointer-events:none}' +
+        '#fdCalc .fdc-select select:disabled{color:var(--c-muted);cursor:default;opacity:.75}' +
+        '#fdCalc .fdc-note{margin:6px 0 0;font-size:11.5px;line-height:1.6;color:var(--c-muted)}' +
+        /* THE vault card */
+        '#fdCalc .fdc-vault{position:relative;overflow:hidden;background:radial-gradient(120% 150% at 0% 0%,var(--c-vault-hi) 0%,var(--c-vault) 58%);color:var(--c-cream);border:1px solid rgba(244,240,228,.08);border-radius:18px;padding:24px 28px 22px;box-shadow:0 34px 70px -38px rgba(9,20,16,.62)}' +
+        'html[data-theme="dark"] #fdCalc .fdc-vault{box-shadow:none}' +
+        '#fdCalc .fvc-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}' +
+        '#fdCalc .fvc-label{font-size:12px;font-weight:500;color:var(--c-cream-dim)}' +
+        '#fdCalc .fvc-meta{font-size:11.5px;color:var(--c-cream-dim);font-variant-numeric:tabular-nums}' +
+        '#fdCalc .fvc-big{margin:8px 0 0;font-family:var(--c-serif);font-size:58px;font-weight:600;letter-spacing:-.02em;line-height:1.02;font-variant-numeric:tabular-nums;color:var(--c-cream)}' +
+        '#fdCalc .fvc-stats{display:flex;flex-wrap:wrap;gap:12px 34px;margin-top:20px;padding-top:16px;border-top:1px solid var(--c-vault-line)}' +
+        '#fdCalc .fvc-stats span{display:block;font-size:11.5px;color:var(--c-cream-dim)}' +
+        '#fdCalc .fvc-stats strong{display:block;margin-top:3px;font-family:var(--c-serif);font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:var(--c-cream)}' +
+        '#fdCalc .fvc-stats .fvc-em{color:var(--c-em-bright)}' +
+        '#fdCalc .fvc-extra{display:flex;gap:12px;flex-wrap:wrap;align-items:baseline;margin-top:10px;font-size:12px;color:var(--c-cream-dim)}' +
+        '#fdCalc .fvc-extra:empty{display:none}' +
+        '#fdCalc .fvc-extra strong{font-weight:600;color:var(--c-em-bright);font-variant-numeric:tabular-nums}' +
+        '#fdCalc .fvc-herometa{margin:12px 0 0;font-size:12px;line-height:1.5;color:var(--c-cream-dim)}' +
+        /* growth ledger card */
+        '#fdCalc .fdc-card{background:var(--c-surface);border:1px solid var(--c-line);border-radius:14px;padding:20px 24px;color:var(--c-ink)}' +
+        '#fdCalc .fdc-charthead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}' +
+        '#fdCalc .fdc-h4{margin:0;font-size:13px;font-weight:600}' +
+        '#fdCalc .fdc-legend{display:flex;gap:14px;font-size:11.5px;color:var(--c-muted)}' +
         '#fdCalc .fdc-legend span{display:inline-flex;align-items:center;gap:6px}' +
-        '#fdCalc .fdc-legend i{width:7px;height:7px;border-radius:50%;display:inline-block}' +
+        '#fdCalc .fdc-legend i{width:8px;height:8px;border-radius:2px;display:inline-block}' +
         '#fdCalc .fdc-dot-em{background:var(--c-em)}' +
         '#fdCalc .fdc-dot-ink{background:var(--c-ink)}' +
-        '#fdCalc .fdc-posttax{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border:1px solid var(--c-line);border-left:3px solid var(--c-em);border-radius:12px;padding:12px 16px;background:var(--c-soft);color:var(--c-ink)}' +
+        '#fdCalc .fdc-viz{width:100%;min-width:0;overflow:hidden}' +
+        '#fdCalc .fdc-svg{width:100%;max-width:100%;min-width:0;height:auto;display:block}' +
+        '#fdCalc .fdc-svg-grid{stroke:var(--c-line);stroke-width:1;stroke-dasharray:2 4}' +
+        '#fdCalc .fdc-svg-tick{fill:var(--c-muted);font-size:9.5px;font-family:inherit;font-variant-numeric:tabular-nums}' +
+        '#fdCalc .fdc-svg-val{fill:var(--c-ink);font-family:var(--c-serif);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}' +
+        '#fdCalc .fdc-svg-princ{fill:var(--c-ink);transform-box:fill-box;transform-origin:50% 100%;animation:fdcBar .5s cubic-bezier(.22,1,.36,1) both}' +
+        '#fdCalc .fdc-svg-int{fill:var(--c-em);transform-box:fill-box;transform-origin:50% 100%;animation:fdcBar .5s cubic-bezier(.22,1,.36,1) both;animation-delay:.06s}' +
+        '@keyframes fdcBar{from{transform:scaleY(0)}to{transform:scaleY(1)}}' +
+        /* post-tax strip */
+        '#fdCalc .fdc-posttax{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border:1px solid var(--c-line);border-left:3px solid var(--c-em);border-radius:10px;padding:12px 16px;background:var(--c-surface);color:var(--c-ink)}' +
         '#fdCalc .fdc-posttax[hidden]{display:none}' +
         '#fdCalc .fdc-pt-title{margin:0;font-size:12.5px;font-weight:600}' +
         '#fdCalc .fdc-pt-sub{margin:2px 0 0;font-size:11.5px;color:var(--c-muted)}' +
-        '#fdCalc .fdc-pt-val{font-family:var(--c-serif);font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}' +
-        '#fdCalc .fdc-tds-title{margin:0;font-size:15px;font-weight:600}' +
+        '#fdCalc .fdc-pt-val{font-family:var(--c-serif);font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}' +
+        /* TDS card */
+        '#fdCalc .fdc-tds-title{margin:0;font-family:var(--c-serif);font-size:19px;font-weight:600;letter-spacing:-.01em}' +
         '#fdCalc .fdc-tag{font-size:11.5px;color:var(--c-muted);white-space:nowrap}' +
         '#fdCalc .fdc-tdsgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--c-line);border-bottom:1px solid var(--c-line);margin-top:14px}' +
-        '#fdCalc .fdc-metric{padding:12px 14px;border-left:1px solid var(--c-line);min-width:0}' +
+        '#fdCalc .fdc-metric{padding:14px 16px;border-left:1px solid var(--c-line);min-width:0}' +
         '#fdCalc .fdc-metric:first-child{border-left:0;padding-left:0}' +
         '#fdCalc .fdc-metric span{display:block;font-size:11.5px;color:var(--c-muted)}' +
-        '#fdCalc .fdc-metric strong{display:block;margin-top:2px;font-family:var(--c-serif);font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}' +
+        '#fdCalc .fdc-metric strong{display:block;margin-top:3px;font-family:var(--c-serif);font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}' +
         '#fdCalc .fdc-metric .fdc-warn{color:var(--c-amber-ink)}' +
-        '#fdCalc .fdc-banner{display:flex;align-items:flex-start;gap:9px;margin-top:12px;font-size:12px;line-height:1.5;color:var(--c-muted)}' +
+        '#fdCalc .fdc-banner{display:flex;align-items:flex-start;gap:9px;margin-top:12px;font-size:12px;line-height:1.55;color:var(--c-muted)}' +
         '#fdCalc .fdc-banner svg{width:15px;height:15px;flex:0 0 15px;margin-top:2px;color:var(--c-em)}' +
-        '#fdCalc .fdc-banner.is-warn{padding:10px 12px;border-radius:10px;background:var(--c-warn-bg);border:1px solid var(--c-warn-line);color:var(--c-ink)}' +
+        '#fdCalc .fdc-banner.is-warn{padding:10px 12px;border-radius:8px;background:var(--c-warn-bg);border:1px solid var(--c-warn-line);color:var(--c-ink)}' +
         '#fdCalc .fdc-banner.is-warn svg{color:var(--c-amber-ink)}' +
-        '#fdCalc .fdc-segbtn:focus-visible,#fdCalc .fdc-chip:focus-visible,#fdCalc .fdc-range:focus-visible,#fdCalc .fdc-select select:focus-visible{outline:2px solid var(--c-em);outline-offset:2px}' +
-        '@media(max-width:640px){#fdCalc .fdc-card{padding:18px 16px;border-radius:16px}#fdCalc .fdc-big{font-size:34px}#fdCalc .fdc-tdsgrid{grid-template-columns:1fr}#fdCalc .fdc-metric{border-left:0;padding:10px 0}#fdCalc .fdc-metric+.fdc-metric{border-top:1px solid var(--c-line)}}' +
-        '@media (prefers-reduced-motion:reduce){#fdCalc .fdc-range::-webkit-slider-thumb{transition:none}}';
+        '#fdCalc .fdc-segbtn:focus-visible,#fdCalc .fdc-chip:focus-visible,#fdCalc .fdc-range:focus-visible,#fdCalc .fdc-select select:focus-visible,#fdCalc .fdc-input:focus-visible{outline:2px solid var(--c-em);outline-offset:2px}' +
+        '@media(max-width:640px){#fdCalc .fdc-seg{flex-wrap:wrap}#fdCalc .fdc-segbtn{flex:1 1 28%}#fdCalc .fdc-sheet{padding:18px 16px;border-radius:12px}#fdCalc .fdc-card{padding:16px;border-radius:12px}#fdCalc .fdc-vault{padding:18px 18px 16px;border-radius:14px}#fdCalc .fvc-big{font-size:42px}#fdCalc .fdc-title{font-size:21px}#fdCalc #fdcFields>.fdc-group:first-child>.fdc-inbox .fdc-input{font-size:25px}#fdCalc .fdc-tdsgrid{grid-template-columns:1fr}#fdCalc .fdc-metric{border-left:0;padding:10px 0}#fdCalc .fdc-metric+.fdc-metric{border-top:1px solid var(--c-line)}}' +
+        '@media (prefers-reduced-motion:reduce){#fdCalc .fdc-svg-princ,#fdCalc .fdc-svg-int{animation:none}#fdCalc .fdc-range::-webkit-slider-thumb{transition:none}}';
       document.head.appendChild(s);
     }
     function buildCalcShell() {
       var host = $('#fdCalc'); if (!host) return;
       host.innerHTML = '<div class="fdc-grid">' +
-        '<section class="fdc-card" aria-label="Deposit parameters">' +
+        '<section class="fdc-sheet" aria-label="Deposit parameters">' +
           '<div class="fdc-head"><h3 class="fdc-title">Maturity &amp; TDS calculator</h3><span class="fdc-rate" id="fdRateTag">—</span></div>' +
           '<div class="fdc-group"><span class="fdc-label" id="fdcLblType">Deposit type</span><div class="fdc-seg" role="group" aria-labelledby="fdcLblType">' +
             '<button type="button" class="fdc-segbtn" data-prod="fd" aria-pressed="true">Fixed deposit</button>' +
@@ -368,19 +394,21 @@
           '<p class="fdc-note" id="fdProductNote"></p>' +
         '</section>' +
         '<div class="fdc-right">' +
-          '<section class="fdc-card" aria-label="Maturity value">' +
-            '<p class="fdc-cap">Maturity value</p>' +
-            '<p class="fdc-big" id="fdResultBig">—</p>' +
-            '<div class="fdc-stats">' +
-              '<div><span>Interest earned</span><strong class="fdc-em" id="fdPillInterest">—</strong></div>' +
+          '<section class="fdc-vault" aria-label="Maturity value">' +
+            '<div class="fvc-top"><span class="fvc-label">Maturity value</span><span class="fvc-meta" id="fdGrowthNote">—</span></div>' +
+            '<p class="fvc-big" id="fdResultBig">—</p>' +
+            '<div class="fvc-stats">' +
+              '<div><span>Interest earned</span><strong class="fvc-em" id="fdPillInterest">—</strong></div>' +
               '<div><span>Effective yield</span><strong id="fdPillYield">—</strong></div>' +
               '<div><span>Invested</span><strong id="fdPillPrincipal">—</strong></div></div>' +
-            '<div class="fdc-meta" id="fdResultRows"></div>' +
-            '<p class="fdc-hero-meta" id="fdHeroMeta">—</p>' +
-            '<div class="fdc-charthead"><h4 class="fdc-h4">Year-by-year growth</h4><span class="fdc-h4-meta" id="fdGrowthNote"></span></div>' +
-            '<div class="fdc-chart"><canvas id="fdGrowth" role="img" aria-label="Deposit growth over tenure"></canvas></div>' +
-            '<div class="fdc-legend"><span><i class="fdc-dot-em"></i>Maturity value</span><span><i class="fdc-dot-ink"></i>Principal invested</span></div>' +
-            '<p class="fdc-note">Cumulative FDs and RDs compound quarterly at rate ÷ 4. Monthly and quarterly payouts pay simple interest and return the principal at maturity.</p>' +
+            '<div class="fvc-extra" id="fdResultRows"></div>' +
+            '<p class="fvc-herometa" id="fdHeroMeta">—</p>' +
+          '</section>' +
+          '<section class="fdc-card" aria-label="Year-by-year growth">' +
+            '<div class="fdc-charthead"><h4 class="fdc-h4">Year-by-year growth</h4>' +
+              '<div class="fdc-legend"><span><i class="fdc-dot-em"></i>Interest</span><span><i class="fdc-dot-ink"></i>Principal</span></div></div>' +
+            '<div class="fdc-viz" id="fdGrowthChart" role="img" aria-label="Stacked bars of principal and interest by year"></div>' +
+            '<p class="fdc-note">Each column stacks your principal with the interest it has earned by that year. Cumulative deposits compound quarterly at rate ÷ 4; payout modes pay simple interest.</p>' +
           '</section>' +
           '<section class="fdc-posttax" id="fdPostTax" aria-label="Post-tax maturity estimate" hidden></section>' +
           '<section class="fdc-card" aria-label="Section 194A TDS estimator">' +
@@ -446,31 +474,56 @@
     }
 
     function updateGrowth(res) {
-      var col = themeColors();
+      var box = document.getElementById('fdGrowthChart'); if (!box) return;
       var labels = [], vals = [], principal = [];
       if (st.product === 'rd') {
         var months = st.rdMonths, maxY = Math.max(1, Math.ceil(months / 12));
         for (var y = 1; y <= maxY; y++) {
           var m = Math.min(months, y * 12);
           var r = D.rdMaturity(st.rdMonthly, res.rate, m);
-          labels.push('Year ' + y); vals.push(Math.round(r.maturity)); principal.push(Math.round(r.invested));
+          labels.push('Y' + y); vals.push(Math.round(r.maturity)); principal.push(Math.round(r.invested));
         }
       } else {
         var yrs = res.years, rate = res.rate;
         var maxYr = Math.max(1, Math.round(yrs));
         for (var yy = 1; yy <= maxYr; yy++) {
           var f = D.fdMaturity(st.amount, rate, yy);
-          labels.push('Year ' + yy); vals.push(Math.round(f.maturity)); principal.push(st.amount);
+          labels.push('Y' + yy); vals.push(Math.round(f.maturity)); principal.push(st.amount);
         }
       }
-      if (!root.Chart) return;
-      if (growthChart) growthChart.destroy();
-      var cv = document.getElementById('fdGrowth');
-      if (!cv) return;
-      growthChart = new root.Chart(cv, { type: 'line', data: { labels: labels, datasets: [
-        { label: 'Maturity value', data: vals, borderColor: col.teal, backgroundColor: 'rgba(13,148,136,.16)', fill: true, tension: .3, pointRadius: 2, borderWidth: 2 },
-        { label: 'Principal invested', data: principal, borderColor: col.indigo, borderDash: [5, 4], fill: false, tension: .2, pointRadius: 0, borderWidth: 1.5 }
-      ] }, options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return c.dataset.label + ': ' + inr(c.raw); } } } }, scales: { x: { grid: { display: false }, ticks: { color: col.muted, font: { size: 10 } } }, y: { grid: { color: col.grid }, ticks: { color: col.muted, font: { size: 10 }, callback: function (v) { return '₹' + (v >= 100000 ? (v / 100000).toFixed(1) + 'L' : (v / 1000).toFixed(0) + 'k'); } } } } } });
+      // keep the chart readable for long tenures: max 10 columns, evenly sampled
+      if (labels.length > 10) {
+        var step = Math.ceil(labels.length / 10), nl = [], nv = [], np = [];
+        for (var i = 0; i < labels.length; i += step) { nl.push(labels[i]); nv.push(vals[i]); np.push(principal[i]); }
+        if (nl[nl.length - 1] !== labels[labels.length - 1]) { nl.push(labels[labels.length - 1]); nv.push(vals[vals.length - 1]); np.push(principal[principal.length - 1]); }
+        labels = nl; vals = nv; principal = np;
+      }
+      var n = labels.length, W = 560, H = 200, padL = 40, padR = 14, padT = 28, padB = 26;
+      var max = Math.max.apply(null, vals) * 1.04 || 1;
+      var innerW = W - padL - padR, innerH = H - padT - padB;
+      function yOf(v) { return padT + innerH - (v / max) * innerH; }
+      function shortInr(v) { return v >= 100000 ? '₹' + (v / 100000).toFixed(1).replace(/\.0$/, '') + 'L' : '₹' + Math.round(v / 1000) + 'k'; }
+      var colW = innerW / n, barW = Math.min(44, Math.max(10, colW * 0.46));
+      var svg = '<svg class="fdc-svg" viewBox="0 0 ' + W + ' ' + H + '" role="presentation" focusable="false">';
+      for (var g = 0; g <= 3; g++) {
+        var gv = (max * g) / 3, gy = yOf(gv);
+        svg += '<line class="fdc-svg-grid" x1="' + padL + '" x2="' + (W - padR) + '" y1="' + gy.toFixed(1) + '" y2="' + gy.toFixed(1) + '"></line>' +
+          '<text class="fdc-svg-tick" x="' + (padL - 6) + '" y="' + (gy + 3).toFixed(1) + '" text-anchor="end">' + shortInr(gv) + '</text>';
+      }
+      for (var c = 0; c < n; c++) {
+        var cx = padL + c * colW + colW / 2, bx = cx - barW / 2;
+        var base = padT + innerH;
+        var yTot = yOf(vals[c]), yPr = yOf(principal[c]);
+        var intH = Math.max(1.5, yPr - yTot), prH = Math.max(1.5, base - yPr);
+        svg += '<g><title>' + esc('Year ' + labels[c].replace('Y', '') + ': ' + inr(vals[c]) + ' (' + inr(principal[c]) + ' principal + ' + inr(vals[c] - principal[c]) + ' interest)') + '</title>' +
+          '<rect class="fdc-svg-int" x="' + bx.toFixed(1) + '" y="' + yTot.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + intH.toFixed(1) + '" rx="3"></rect>' +
+          '<rect class="fdc-svg-princ" x="' + bx.toFixed(1) + '" y="' + yPr.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + prH.toFixed(1) + '" rx="2"></rect>' +
+          '<text class="fdc-svg-tick" x="' + cx.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + esc(labels[c]) + '</text></g>';
+      }
+      var lx = padL + (n - 1) * colW + colW / 2;
+      svg += '<text class="fdc-svg-val" x="' + lx.toFixed(1) + '" y="' + (yOf(vals[n - 1]) - 9).toFixed(1) + '" text-anchor="middle">' + esc(inr(vals[n - 1])) + '</text>';
+      svg += '</svg>';
+      box.innerHTML = svg;
     }
 
     function syncCalcUi(res) {
@@ -552,10 +605,10 @@
       if (document.getElementById('sh-fd-lad-css')) return;
       var s = document.createElement('style'); s.id = 'sh-fd-lad-css';
       s.textContent =
-        '#fdLadder .fdl-shell{--l-ink:#141414;--l-muted:#6b6b6b;--l-line:#e7e7e3;--l-surface:#ffffff;--l-soft:#f6f6f4;--l-em:#059669;--l-em-ink:#047857;--l-em-bright:#6ee7b7;--l-serif:var(--ab-serif,Georgia,"Times New Roman",serif);background:var(--l-surface);border:1px solid var(--l-line);border-radius:18px;padding:24px 28px;box-shadow:0 18px 44px -30px rgba(15,23,42,.18);display:flex;flex-direction:column;gap:22px;color:var(--l-ink)}' +
-        'html[data-theme="dark"] #fdLadder .fdl-shell{--l-ink:#f1f5f9;--l-muted:#94a3b8;--l-line:rgba(255,255,255,.12);--l-surface:#12151c;--l-soft:#181c25;--l-em:#34d399;--l-em-ink:#6ee7b7;box-shadow:none}' +
+        '#fdLadder .fdl-shell{--l-ink:#15201B;--l-muted:#6E6A5E;--l-line:#E7E2D6;--l-surface:#FCFBF6;--l-soft:#F3F0E7;--l-em:#0E8A66;--l-em-ink:#0A6B50;--l-em-bright:#6ee7b7;--l-serif:var(--ab-serif,Georgia,"Times New Roman",serif);background:var(--l-surface);border:1px solid var(--l-line);border-top:2px solid var(--l-ink);border-radius:14px;padding:24px 28px;box-shadow:0 24px 50px -34px rgba(21,32,27,.32);display:flex;flex-direction:column;gap:22px;color:var(--l-ink)}' +
+        'html[data-theme="dark"] #fdLadder .fdl-shell{--l-ink:#F2EEE3;--l-muted:#A6A192;--l-line:rgba(244,240,228,.13);--l-surface:#121814;--l-soft:#171F1A;--l-em:#39D39A;--l-em-ink:#7FE0BC;box-shadow:none}' +
         '#fdLadder .fdl-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}' +
-        '#fdLadder .fdl-title{margin:0;font-size:24px;font-weight:600;letter-spacing:-.015em;line-height:1.2}' +
+        '#fdLadder .fdl-title{margin:0;font-family:var(--l-serif);font-size:26px;font-weight:600;letter-spacing:-.015em;line-height:1.2}' +
         '#fdLadder .fdl-sub{margin:6px 0 0;font-size:13.5px;color:var(--l-muted);max-width:560px;line-height:1.5}' +
         '#fdLadder .fdl-modes{display:inline-flex;align-items:center;padding:3px;border-radius:10px;background:var(--l-soft);border:1px solid var(--l-line)}' +
         '#fdLadder .fdl-mode{appearance:none;border:0;background:transparent;padding:7px 14px;border-radius:7px;font:inherit;font-size:12.5px;font-weight:500;color:var(--l-muted);cursor:pointer;white-space:nowrap;transition:background .18s ease,color .18s ease}' +
@@ -590,7 +643,7 @@
         '#fdLadder .fdl-kpi:nth-child(n+3){border-top:1px solid var(--l-line)}' +
         '@media(min-width:920px){#fdLadder .fdl-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}#fdLadder .fdl-kpi,#fdLadder .fdl-kpi:nth-child(odd){border-left:1px solid var(--l-line);padding:16px 20px}#fdLadder .fdl-kpi:first-child{border-left:0;padding-left:0}#fdLadder .fdl-kpi:nth-child(n+3){border-top:0}}' +
         '#fdLadder .fdl-kpi p{margin:0;font-size:12px;font-weight:500;color:var(--l-muted)}' +
-        '#fdLadder .fdl-kpi strong{display:block;margin-top:4px;font-family:var(--l-serif);font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1.15}' +
+        '#fdLadder .fdl-kpi strong{display:block;margin-top:4px;font-family:var(--l-serif);font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.015em;line-height:1.12}' +
         '#fdLadder .fdl-kpi>span,#fdLadder .fdl-kpi>em{display:block;margin-top:3px;font-style:normal;font-size:11.5px;color:var(--l-muted);font-variant-numeric:tabular-nums}' +
         '#fdLadder .fdl-kpi-em{color:var(--l-em-ink)}' +
         '#fdLadder .fdl-sched-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}' +
@@ -616,14 +669,14 @@
         '#fdLadder .fdl-rung-bar i{display:block;height:100%;transition:width .5s cubic-bezier(.22,1,.36,1)}' +
         '#fdLadder .fdl-bp{background:var(--l-ink)}' +
         '#fdLadder .fdl-bi{background:var(--l-em)}' +
-        '#fdLadder .fdl-inspector{display:flex;align-items:center;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;background:#141414;color:#fff;border-radius:12px;padding:16px 20px}' +
-        'html[data-theme="dark"] #fdLadder .fdl-inspector{background:#0b0d12;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}' +
+        '#fdLadder .fdl-inspector{display:flex;align-items:center;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;background:radial-gradient(120% 150% at 0% 0%,#1B342B 0%,#12211C 58%);color:#F4F0E4;border-radius:14px;padding:18px 22px}' +
+        'html[data-theme="dark"] #fdLadder .fdl-inspector{background:#0C1713;box-shadow:inset 0 0 0 1px rgba(244,240,228,.1)}' +
         '#fdLadder .fdl-insp-title{margin:0;font-size:13.5px;font-weight:600;letter-spacing:-.005em}' +
-        '#fdLadder .fdl-insp-sub{margin:3px 0 0;font-size:12px;color:#9a9a9a}' +
+        '#fdLadder .fdl-insp-sub{margin:3px 0 0;font-size:12px;color:rgba(244,240,228,.62)}' +
         '#fdLadder .fdl-insp-stats{display:flex;gap:28px;flex-wrap:wrap}' +
-        '#fdLadder .fdl-insp-stats span{display:block;font-size:11px;color:#9a9a9a}' +
+        '#fdLadder .fdl-insp-stats span{display:block;font-size:11px;color:rgba(244,240,228,.62)}' +
         '#fdLadder .fdl-insp-stats strong{display:block;margin-top:2px;font-family:var(--l-serif);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}' +
-        '#fdLadder .fdl-insp-stats .fdl-insp-em{color:#6ee7b7}' +
+        '#fdLadder .fdl-insp-stats .fdl-insp-em{color:#7FE0BC}' +
         '#fdLadder .fdl-insp-stats .fdl-insp-pay{font-size:17px}' +
         '#fdLadder .fdl-note{margin:0;font-size:11.5px;line-height:1.6;color:var(--l-muted)}' +
         '#fdLadder .fdl-note strong{color:var(--l-ink);font-weight:600;font-variant-numeric:tabular-nums}' +
