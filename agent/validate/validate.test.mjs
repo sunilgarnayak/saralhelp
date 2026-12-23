@@ -165,3 +165,49 @@ test('renderUpscBits uses a dynamic count and renderArticleHtml uses the new tem
   assert.match(renderArticleHtml(legacy), /sh-diag-steps/);
   assert.equal(deskFor('stock-market'), 'market');
 });
+
+test('the shared template serves news and opinion: takeaway, FAQ and sources cards are conditional', () => {
+  const news = renderArticleHtml(baseArticle({ category_slug: 'politics', category_label: 'Politics', _related: [] }));
+  assert.match(news, /id="sha-take-h">Key takeaways</);
+  assert.match(news, /href="#sha-take-h"/);
+  assert.match(news, /id="sha-faq-h">Frequently asked questions</);
+  assert.equal(/sha-sources/.test(news), false); // news keeps its sources in JSON-LD only
+  const op = renderArticleHtml({
+    title: 'Test editorial on a public question', slug: 'opinion-test', category_slug: 'opinion',
+    category_label: 'Opinion & Editorial', direct_answer: wordsN(50, 'lead'),
+    what_to_watch: ['Watch the debate', 'Watch the numbers', 'Watch the record'],
+    body_sections: [
+      { heading: 'Background', paragraphs: [wordsN(30, 'bg')] },
+      { heading: 'The case for', paragraphs: [wordsN(30, 'pro')] },
+      { heading: 'The counter-view', paragraphs: [wordsN(30, 'con')] },
+      { heading: 'The trade-off', paragraphs: [], table_html: '<table class="sh-table"><tbody><tr><td>One</td><td>Two</td></tr></tbody></table>' },
+    ],
+    sources: [{ name: 'Example outlet', url: 'https://example.com/a' }],
+  });
+  assert.equal(/\{\{[A-Z0-9_]+\}\}/.test(op), false);
+  assert.match(op, /id="sha-take-h">What to watch</);
+  assert.match(op, /href="#sha-take-h"/);
+  assert.equal(/sha-faqcard/.test(op), false); // no faqs => no empty FAQ card
+  assert.match(op, /class="sha-card sha-sources"/); // analysis keeps its sources visible
+  assert.match(op, /rel="noopener nofollow"/);
+  const tradeoffAt = op.lastIndexOf('The trade-off');
+  assert.match(op.slice(tradeoffAt, op.indexOf('</section>', tradeoffAt)), /sh-table-wrap/);
+  assert.equal(/sh-upsc-widget/.test(op), false); // no bits => no empty widget
+});
+
+test('the daily editorial maps onto the shared template shape', async () => {
+  const { opinionDraft } = await import('../editorial/run.mjs');
+  const d = opinionDraft({
+    title: 'A test editorial', meta_description: 'Preview.', topic_slug: 'test-topic', lead_thesis: wordsN(50, 'lead'),
+    background: 'Bg.', case_for: ['Pro one.', 'Pro two.'], counter_view: ['Con one.', 'Con two.'], common_ground: 'Ground.',
+    tradeoff_table_html: '<table class="sh-table"><tbody><tr><td>One</td><td>Two</td></tr></tbody></table>',
+    what_to_watch: ['One', 'Two', 'Three'], verdict: 'Verdict.', sources_consulted: [{ name: 'Outlet', url: 'https://example.com/a' }],
+    upsc_bits: [],
+  }, { url_hero: 'https://example.com/hero.webp', width: 1280, height: 720, caption: 'Illustration (AI-generated)' });
+  assert.equal(d.slug, 'opinion-test-topic');
+  assert.equal(d.category_slug, 'opinion');
+  assert.deepEqual(d.body_sections.map((s) => s.heading), ['Background', 'The case for', 'The counter-view', 'Common ground', 'The trade-off', 'Verdict']);
+  const html = renderArticleHtml(d);
+  ['The case for', 'The counter-view', 'The trade-off', 'id="sha-take-h">What to watch</', 'class="sha-card sha-sources"', 'sha-hero__cap'].forEach((k) => assert.equal(html.includes(k), true, k));
+  assert.equal(/\{\{[A-Z0-9_]+\}\}/.test(html), false);
+});

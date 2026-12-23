@@ -152,6 +152,8 @@ body.single article.sh-article-art {
 }
 .sh-article-art .sha-grid > .sha-hero { max-width: none; }
 .sh-article-art .sha-hero img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 42%; background: var(--sha-surface-2); }
+/* AI-illustration / credit line, read against the hero's bottom scrim */
+.sh-article-art .sha-hero__cap { position: absolute; z-index: 2; right: 18px; bottom: 10px; margin: 0; font: 400 0.75rem/1.2 var(--sha-font-ui); color: rgba(255, 255, 255, .8); text-shadow: 0 1px 2px rgba(4, 12, 22, .55); }
 .sh-article-art .sha-hero::after {
   content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit;
   background: linear-gradient(180deg, rgba(7, 18, 30, 0) 62%, rgba(7, 18, 30, .28) 100%);
@@ -197,9 +199,10 @@ body.single article.sh-article-art {
 .sh-article-art .sha-lead__rest { display: block; margin-top: 10px; }
 .sh-article-art[data-desk="opinion"] .sha-answer { border-color: color-mix(in srgb, var(--sha-desk) 32%, transparent); }
 
-/* ---------- paired TOC + Key Takeaways row ---------- */
-.sh-article-art .sha-duo { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; min-width: 0; }
-.sh-article-art .sha-duo > * { min-width: 0; height: 100%; margin: 0; }
+/* ---------- paired TOC + takeaways row ---------- */
+.sh-article-art .sha-duo { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; min-width: 0; }
+.sh-article-art .sha-duo > * { min-width: 0; margin: 0; }
+.sh-article-art .sha-duo > :only-child { grid-column: 1 / -1; }
 
 /* TOC (glass card; desktop panel, fixed left drawer <=900 with JS) */
 .sh-article-art .sha-toc { display: flex; flex-direction: column; border-radius: 18px; padding: 20px 16px 16px; color: var(--sha-ink); background: var(--sha-card-surface, var(--sha-surface)); border: 1px solid var(--sha-card-border, var(--sha-line)); box-shadow: var(--sha-card-elev, none); -webkit-backdrop-filter: var(--sha-card-backdrop, none); backdrop-filter: var(--sha-card-backdrop, none); }
@@ -416,6 +419,15 @@ html[data-theme="dark"] .sh-article-art .sha-faqs .sh-faq-item:not([open]) summa
 .sh-article-art .sh-upsc-widget .sh-upsc-bit-title { flex: 1; min-width: 0; }
 .sh-article-art .sh-upsc-widget .sh-upsc-tag { flex: none; font: 600 11px/1 var(--sha-font-ui); color: var(--sha-muted); }
 .sh-article-art .sh-upsc-widget .sh-upsc-panel { margin-top: 6px; }
+
+/* ---------- sources (opinion rail card: the links the old opinion markup listed) ---------- */
+.sh-article-art .sha-sources { padding: 20px 22px 10px; border-radius: 18px; background: var(--sha-card-surface, var(--sha-surface)); border: 1px solid var(--sha-card-border, var(--sha-line)); box-shadow: var(--sha-card-elev, none); -webkit-backdrop-filter: var(--sha-card-backdrop, none); backdrop-filter: var(--sha-card-backdrop, none); }
+.sh-article-art .sha-sources ul { list-style: none; margin: 0; padding: 0; }
+.sh-article-art .sha-sources li { padding: 9px 0; border-top: 1px solid var(--sha-line); font: 400 14.5px/1.45 var(--sha-font-ui); color: var(--sha-ink); }
+.sh-article-art .sha-sources li:first-child { border-top: 0; padding-top: 2px; }
+.sh-article-art .sha-sources a { color: var(--sha-desk-hi); text-decoration: none; }
+.sh-article-art .sha-sources a:hover { text-decoration: underline; }
+.sh-article-art .sha-sources a:focus-visible { outline: 2px solid var(--sha-desk-hi); outline-offset: 2px; border-radius: 4px; }
 
 /* ---------- What this means for you (full-width ink card; CTA only with a real tool) ---------- */
 .sh-article-art .sha-impact { grid-column: 1 / -1; padding: 26px 32px; border-radius: 18px; background: var(--sha-impact-bg); color: var(--sha-impact-fg); border: 1px solid var(--sha-impact-border, transparent); }

@@ -9,7 +9,7 @@ import { chatJson } from '../lib/ai.mjs';
 import { wpConfig, wpAuthHeader, uploadWpMedia, setFeaturedMedia } from '../publish/wp-media.mjs';
 import { createOpinionHero } from '../images/opinion-hero.mjs';
 import { createBobbleheadHero, isPublicFigureStory } from '../images/bobblehead-hero.mjs';
-import { renderUpscBits, humanIst } from '../publish/publish.mjs';
+import { renderArticleHtml } from '../publish/publish.mjs';
 import { words, stripHtml } from '../validate/validate.mjs';
 
 loadEnv();
@@ -17,24 +17,26 @@ const readP = (f) => readFileSync(join(REPO_ROOT, 'agent', 'prompts', f), 'utf8'
 function tokens(s) { return new Set(String(s || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter((w) => w.length > 3)); }
 function overlap(a, b) { const A = tokens(a), B = tokens(b); if (!A.size || !B.size) return 0; let n = 0; for (const x of A) if (B.has(x)) n++; return n / (A.size + B.size - n); }
 
-const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-function renderOpinionHtml(o, categoryLabel = 'Opinion & Editorial', hero = null) {
-  const paras = (arr) => (arr || []).map((p) => `<p>${esc(p)}</p>`).join('\n');
-  const sources = (o.sources_consulted || []).map((s) => `<a href="${esc(s.url)}" rel="noopener nofollow" target="_blank">${esc(s.name)}</a>`).join(', ');
-  const heroHtml = hero?.url_hero ? `<figure class="sh-hero">\n<img src="${esc(hero.url_hero)}" width="${hero.width || 1280}" height="${hero.height || 720}" alt="${esc(hero.alt || o.title)}" fetchpriority="high" decoding="async" srcset="${esc(hero.url_thumb)} 400w, ${esc(hero.url_hero)} ${hero.width || 1280}w" sizes="(max-width: 720px) 100vw, 720px">\n<figcaption>${esc(hero.caption || 'Illustration (AI-generated)')}</figcaption>\n</figure>\n` : '';
-  return `<article class="sh-article" data-pillar="news" data-category="opinion" data-cluster="editorial-${esc(o.topic_slug || 'daily')}">
-  ${heroHtml}<nav class="sh-crumbs" aria-label="Breadcrumb">Home / News / ${esc(categoryLabel)}</nav>
-  <div class="sh-answer-box"><span class="sh-badge">${esc(categoryLabel)} · <time datetime="${esc(istNow())}">${humanIst(istNow())}</time></span><p class="sh-lead">${esc(o.lead_thesis || '')}</p></div>
-  ${renderUpscBits(o.upsc_bits || [])}
-  <h2>Background</h2><p>${esc(o.background || '')}</p>
-  <h2>The case for</h2>${paras(o.case_for)}
-  <h2>The counter-view</h2>${paras(o.counter_view)}
-  <h2>Common ground</h2><p>${esc(o.common_ground || '')}</p>
-  ${o.tradeoff_table_html || ''}
-  <h2>What to watch</h2><ul class="sh-bullets">${(o.what_to_watch || []).map((w) => `<li>${esc(w)}</li>`).join('')}</ul>
-  <h2>Verdict</h2><p>${esc(o.verdict || '')}</p>
-  <p class="sh-sources">Sources consulted: ${sources}</p>
-</article>`;
+// The daily opinion renders through the shared article template (renderArticleHtml): a new
+// editorial gets the same markup, schema and skin as a news article. Only the desk, the answer
+// label, the notice, the "What to watch" card and the sources card come from the opinion shape.
+export function opinionDraft(o, hero) {
+  const topic = String(o.topic_slug || 'daily').replace(/[^a-z0-9-]/g, '-').slice(0, 60);
+  const sections = [
+    { heading: 'Background', paragraphs: [o.background] },
+    { heading: 'The case for', paragraphs: o.case_for || [] },
+    { heading: 'The counter-view', paragraphs: o.counter_view || [] },
+    { heading: 'Common ground', paragraphs: [o.common_ground] },
+    { heading: 'The trade-off', paragraphs: [], table_html: o.tradeoff_table_html || '' },
+    { heading: 'Verdict', paragraphs: [o.verdict] },
+  ].filter((s) => (s.paragraphs || []).some(Boolean) || s.table_html);
+  return {
+    slug: `opinion-${topic}`, category_slug: 'opinion', category_label: 'Opinion & Editorial',
+    cluster_id: `editorial-${topic}`, title: o.title, meta_description: o.meta_description,
+    publish_date_ist: istNow(), hero_image: hero || null, direct_answer: o.lead_thesis,
+    what_to_watch: o.what_to_watch || [], body_sections: sections,
+    sources: o.sources_consulted || [], upsc_bits: o.upsc_bits || [],
+  };
 }
 
 function checkOpinion(o) {
@@ -88,7 +90,8 @@ export async function runEditorial(opts = {}) {
     let hero = null;
     if (isPublicFigureStory(heroArticle)) hero = await createBobbleheadHero(heroArticle).catch(() => null);
     if (!hero) hero = await createOpinionHero(heroArticle).catch(() => null);
-    const html = renderOpinionHtml(op, 'Opinion & Editorial', hero);
+    const draft = opinionDraft(op, hero);
+    const html = renderArticleHtml(draft);
     writeFileSync(join(draftDir, `${slug}.html`), html, 'utf8');
     writeFileSync(join(draftDir, `${slug}.json`), JSON.stringify(op, null, 2) + '\n', 'utf8');
     if (opts.dryRun) { writeState('editorial-lock.json', { date: today, status: 'published', at: istNow(), topic: op.topic_slug, dry_run: true }); return { ok: true, dry_run: true, html: join(draftDir, `${slug}.html`) }; }

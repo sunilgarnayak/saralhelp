@@ -234,6 +234,10 @@ export function renderArticleHtml(d) {
   const categoryLabel = esc(d.category_label || cat.label || 'News');
   const isOpinion = OPINION_CATS.has(d.category_slug);
   const faqHtml = (d.faqs || []).map((f) => `<details class="sh-faq-item"><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('\n');
+  const faqCard = faqHtml ? `<section class="sha-card sha-faqcard" aria-labelledby="sha-faq-h">
+  <h2 class="sha-card__label" id="sha-faq-h">Frequently asked questions</h2>
+  <div class="sha-faqs">${faqHtml}</div>
+</section>` : '';
   const sec = d.body_sections || [];
   // Drafts written before the disclaimer-dedupe fix may carry the YMYL sentence as a body
   // paragraph; the template renders it in a styled box, so skip in-body copies at render time.
@@ -244,26 +248,38 @@ export function renderArticleHtml(d) {
   // The article embeds the hero itself; the article-skin mu-plugin adds body class sh-art-v2
   // on posts carrying sh-article-art, which hides the theme's own title/featured-image blocks.
   const hero = d.hero_image && d.hero_image.url_hero
-    ? `<figure class="sha-hero"><img src="${esc(d.hero_image.url_hero)}" alt="${esc(d.hero_image.alt || d.title)}" width="${esc(d.hero_image.width || 1280)}" height="${esc(d.hero_image.height || 720)}" decoding="async" fetchpriority="high"></figure>`
+    ? `<figure class="sha-hero"><img src="${esc(d.hero_image.url_hero)}" alt="${esc(d.hero_image.alt || d.title)}" width="${esc(d.hero_image.width || 1280)}" height="${esc(d.hero_image.height || 720)}" decoding="async" fetchpriority="high">${d.hero_image.caption ? `<figcaption class="sha-hero__cap">${esc(d.hero_image.caption)}</figcaption>` : ''}</figure>`
     : '';
+  // Opinion is analysis, not a report: the "What to watch" points take the takeaways card and the
+  // sources the old opinion markup listed stay visible in the rail. News keeps its own takeaways.
+  const takeLabel = isOpinion ? 'What to watch' : 'Key takeaways';
+  const takeItems = ((isOpinion ? d.what_to_watch : d.key_takeaways) || []).filter(Boolean);
+  const takeawaysCard = takeItems.length ? `<section class="sha-card sha-take" aria-labelledby="sha-take-h">
+  <h2 class="sha-card__label" id="sha-take-h">${takeLabel}</h2>
+  <ul>${takeItems.map((t) => `<li><span>${esc(t)}</span></li>`).join('')}</ul>
+</section>` : '';
+  const sourceList = isOpinion ? (d.sources || []).filter((s) => s && s.url) : [];
+  const sourcesHtml = sourceList.length ? `<section class="sha-card sha-sources" aria-labelledby="sha-sources-h">
+  <h2 class="sha-card__label" id="sha-sources-h">Sources</h2>
+  <ul>${sourceList.map((s) => `<li><a href="${esc(s.url)}" rel="noopener nofollow" target="_blank">${esc(s.name || s.url)}</a></li>`).join('')}</ul>
+</section>` : '';
   const extraSections = sec.slice(2).filter((s) => s.heading);
   const tocEntries = [
-    ['sha-take-h', 'Key takeaways'],
+    ...(takeItems.length ? [['sha-take-h', takeLabel]] : []),
     ...(s2.heading ? [['sha-s2', s2.heading]] : []),
     ...(s3.heading ? [['sha-s3', s3.heading]] : []),
     ...extraSections.map((s, j) => [`sha-s${j + 4}`, s.heading]),
-    ...((Array.isArray(d.faqs) && d.faqs.length) ? [['sha-faq-h', 'Frequently Asked Questions']] : []),
+    ...(faqHtml ? [['sha-faq-h', 'Frequently Asked Questions']] : []),
   ];
   const tocHtml = tocEntries.length > 1 ? `<nav class="sha-toc" aria-labelledby="sha-toc-h">
   <div class="sha-toc__head"><h2 class="sha-toc__title" id="sha-toc-h">In this story</h2><span class="sha-toc__count" aria-hidden="true"><span class="sha-toc__now">01</span> / ${String(tocEntries.length).padStart(2, '0')}</span></div>
   <div class="sha-toc__bar" aria-hidden="true"><span class="sha-toc__fill"></span></div>
   <ol class="sha-toc__list">${tocEntries.map(([id, label]) => `<li><a class="sha-toc__link" href="#${id}">${esc(label)}</a></li>`).join('')}</ol>
 </nav>` : '';
-  const takeawaysHtml = (d.key_takeaways || []).map((t) => `<li><span>${esc(t)}</span></li>`).join('');
   const related = Array.isArray(d._related) ? d._related : [];
   // Single line: wpautop turns newlines inside the card markup into <br> (huge flex gaps).
   const relatedHtml = related.length ? `<section class="sha-rel" aria-labelledby="sha-rel-h"><h2 class="sha-rel__h" id="sha-rel-h">Related News</h2><div class="sha-rel__list">${related.map((r) => `<article class="sha-rel-card"><a class="sha-rel-card__link" href="${esc(r.link)}">${r.img ? `<img class="sha-rel-card__img" src="${esc(r.img)}" alt="" width="768" height="480" loading="lazy" decoding="async">` : ''}<span class="sha-rel-card__body"><span class="sha-rel-card__top"><span class="sha-rel-card__cat">${esc(r.cat || 'News')}</span><span class="sha-rel-card__sep" aria-hidden="true">&middot;</span><time class="sha-rel-card__date" datetime="${esc(r.iso || '')}">${esc(r.dateHuman || '')}</time></span><span class="sha-rel-card__title">${esc(r.title || '')}</span>${r.ex ? `<span class="sha-rel-card__ex">${esc(r.ex)}</span>` : ''}</span></a></article>`).join('')}</div></section>` : '';
-  const extraHtml = extraSections.map((s, j) => `<section class="sha-card sha-sec"><h2 id="sha-s${j + 4}">${esc(s.heading)}</h2>\n${(s.paragraphs || []).filter(clean).map((p) => `<p>${esc(p)}</p>`).join('\n')}</section>`).join('\n');
+  const extraHtml = extraSections.map((s, j) => `<section class="sha-card sha-sec"><h2 id="sha-s${j + 4}">${esc(s.heading)}</h2>\n${(s.paragraphs || []).filter(clean).map((p) => `<p>${esc(p)}</p>`).join('\n')}${s.table_html ? '\n<div class="sh-table-wrap" role="region" tabindex="0" aria-label="Data table">' + s.table_html + '</div>' : ''}</section>`).join('\n');
   const diagramSpec = d.diagram || diagramFromLegacySvg(d.svg_diagram_html);
   const diagramHtml = renderDiagram(diagramSpec);
   const upscHtml = d.category_slug && NO_UPSC_CATS.has(d.category_slug) ? '' : renderUpscBits(d.upsc_bits || []);
@@ -274,12 +290,12 @@ export function renderArticleHtml(d) {
   const map = {
     CATEGORY_SLUG: esc(d.category_slug), CLUSTER_ID: esc(d.cluster_id), CATEGORY_LABEL: categoryLabel, DESK_KEY: deskFor(d.category_slug), PUBLISHED_ISO: esc(d.publish_date_ist || istNow()), PUBLISHED_HUMAN: humanIst(d.publish_date_ist || istNow()),
     POST_TITLE: esc(d.title), DESK_BYLINE: 'SaralHelp News Bureau', UPDATED_HTML: d.updated_line ? `<p class="sha-updated">${esc(d.updated_line)}</p>` : '', OPINION_NOTICE_HTML: opinionNotice,
-    HERO_HTML: hero, TOC_HTML: tocHtml, TAKEAWAYS_HTML: takeawaysHtml, RELATED_HTML: relatedHtml, EXTRA_SECTIONS_HTML: extraHtml, UPSC_BITS_HTML: upscHtml, IMPACT_HTML: impactHtml,
+    HERO_HTML: hero, TOC_HTML: tocHtml, TAKEAWAYS_CARD_HTML: takeawaysCard, RELATED_HTML: relatedHtml, SOURCES_HTML: sourcesHtml, EXTRA_SECTIONS_HTML: extraHtml, UPSC_BITS_HTML: upscHtml, IMPACT_HTML: impactHtml,
     ANSWER_LABEL: isOpinion ? 'The argument' : 'The short answer',
     DIRECT_ANSWER_45_TO_60_WORDS: splitLeadSpan(d2),
     SECTION_2_HEADING: esc(s2.heading), SECTION_2_PROSE: (s2.paragraphs || []).filter(clean).map((p) => `<p>${esc(p)}</p>`).join('\n'),
     COMPARISON_TABLE_HTML: d.table_html ? '<div class="sh-table-wrap" role="region" tabindex="0" aria-label="Data table">' + d.table_html + '</div>' : '', VISUALS_HTML: renderVisuals(d.visuals), SECTION_3_HEADING: esc(s3.heading), SECTION_3_PROSE: (s3.paragraphs || []).filter(clean).map((p) => `<p>${esc(p)}</p>`).join('\n'), DIAGRAM_HTML: diagramHtml,
-    FAQ_ITEMS_HTML: faqHtml, JSON_LD_SCHEMA: buildJsonLd(d),
+    FAQ_CARD_HTML: faqCard, JSON_LD_SCHEMA: buildJsonLd(d),
   };
   for (const [k, v] of Object.entries(map)) tpl = tpl.replaceAll(`{{${k}}}`, v);
   const left = tpl.match(/\{\{[A-Z0-9_]+\}\}/g);
