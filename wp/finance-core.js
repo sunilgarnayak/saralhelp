@@ -9,7 +9,9 @@
    forever, making the ab-view section the containing block for position:fixed, so drawer/modal/
    scrim anchored to the studio view instead of the viewport (blank drawer on mobile, content
    slices, site nav over the overlay). Injected rule releases fill-mode (end state identical) and
-   raises overlay z-index above site chrome. */
+   raises overlay z-index above site chrome.
+   v6: openOverlay hydrates/carousel-inits the container actually opened (drawer OR modal
+   panel) — v5 only hydrated the drawer, so BankLogo logos never rendered inside modals. */
 (function (root) {
   'use strict';
   var doc = root.document;
@@ -179,8 +181,9 @@
     }
     o.scrim.classList.add('is-open');
     doc.documentElement.style.overflow = 'hidden';
-    if (root.SHCore && root.SHCore.initCarousels) root.SHCore.initCarousels(o.drawer);
-    if (root.BankLogo && root.BankLogo.hydrate) root.BankLogo.hydrate(o.drawer);
+    var host = kind === 'drawer' ? o.drawer : o.modal.querySelector('.ab-modal-panel');
+    if (root.SHCore && root.SHCore.initCarousels) root.SHCore.initCarousels(host);
+    if (root.BankLogo && root.BankLogo.hydrate) root.BankLogo.hydrate(host);
     return o;
   }
   function closeOverlay() {

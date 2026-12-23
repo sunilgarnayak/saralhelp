@@ -1,5 +1,9 @@
 /* Dashboard 4 — Bank Directory & Live IFSC lookup.
    Source: wp/dash-directory.js. Deploy to R2 as media/site/dash-directory.vN.js. Mounted on #banking/bank-directory.
+   v4: dossier opens as a CENTERED modal (C.openModal + modalShell) with a 2-col grid:
+   colourful fact tiles (Founded/Regulator/Cover/IFSC/helpline/website), an indicative
+   rate-snapshot bar block (FD 3Y / FD special / home loan from — same modelled rates the
+   dl already showed), and remaining facts in the dl. Scoped CSS injected as #sh-dir-css.
    v3: openBank() dossier now uses C.drawerShell (proper head, close button, scroll body,
    provenance foot) — v2 hand-rolled the HTML, so the drawer had no close path and no scroll.
    v2: state filter dropdown (28 RRB states), IOBA sample chip, Ctrl/Cmd+K search focus,
@@ -11,6 +15,26 @@
    AI data cron (same extractive-only rule as every other studio). */
 (function (root) {
   'use strict';
+  var doc = root.document;
+  // Scoped modal-pop styles (aurora-banking.css is an owner file — not edited).
+  if (doc.head && !doc.getElementById('sh-dir-css')) {
+    var dirCss = doc.createElement('style');
+    dirCss.id = 'sh-dir-css';
+    dirCss.textContent =
+      '.dir-grid{display:grid;grid-template-columns:1fr;gap:16px}' +
+      '@media(min-width:760px){.dir-grid{grid-template-columns:1fr 1fr;align-items:start}}' +
+      '.dir-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}' +
+      '.dir-tile{border-radius:12px;padding:9px 12px;border:1px solid var(--ab-border)}' +
+      '.dir-tile span{display:block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ab-muted);margin-bottom:2px}' +
+      '.dir-tile b{font-size:13px;font-weight:700;line-height:1.3;word-break:break-word}' +
+      '.dir-bar{display:grid;grid-template-columns:minmax(72px,96px) 1fr 58px;gap:8px;align-items:center;margin-bottom:8px}' +
+      '.dir-bar-l{font-size:12px;color:var(--ab-muted)}' +
+      '.dir-bar-t{height:10px;border-radius:6px;background:var(--ab-indigo-soft);overflow:hidden;display:block}' +
+      '.dir-bar-t i{display:block;height:100%;border-radius:6px}' +
+      '.dir-bar b{font-size:12px;text-align:right}' +
+      '.dir-bars{margin-bottom:12px}';
+    doc.head.appendChild(dirCss);
+  }
   root.SHDashboards = root.SHDashboards || {};
   var ICON_L = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>';
   var ICON_R = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>';
@@ -151,30 +175,38 @@
     function openBank(id) {
       var b = banks.filter(function (x) { return x.id === id; })[0]; if (!b) return;
       var logo = B ? B.html({ domain: b.logo_domain || b.domain, name: b.short_name || b.name, color: b.brand_color, size: 52 }) : '';
-      var hl = C.pct(M.loanRate(b, 'home'), 2), fd = C.pct(M.fdRates(b, 'general').special, 2), fd3 = C.pct(M.fdRates(b, 'general').y3, 2);
-      var rows = [
-        ['Category', b.category_label], ['Regulator', b.regulator || 'RBI'], ['Deposit cover', b.category === 'nbfc' ? 'Not DICGC insured' : 'DICGC up to ₹5 lakh'],
-        ['Headquarters', b.hq ? b.hq + ', ' + b.state : '—'], ['State', b.state || '—'], ['Founded', b.founded || '—'],
-      ];
-      if (b.sponsor) rows.push(['Sponsor bank', b.sponsor]);
-      if (b.ifsc_prefix) rows.push(['IFSC prefix', b.ifsc_prefix]);
-      if (b.helpline) rows.push(['Customer care', b.helpline]);
-      rows.push(['Website', b.domain || '—']);
-      rows.push(['Indicative home loan', 'from ' + hl + ' p.a.']);
-      rows.push(['Indicative FD (3Y / special)', C.pct(M.fdRates(b, 'general').y3, 2) + ' / ' + fd]);
       var hasCards = cardIssuers[b.name] || (b.short_name && b.short_name.length > 2 && Object.keys(cardIssuers).some(function (i) { return i.indexOf(b.short_name) > -1; }));
+      var tiles = [];
+      function tile(lbl, val, bg) { if (val && val !== '—') tiles.push('<div class="dir-tile" style="background:' + bg + '"><span>' + esc(lbl) + '</span><b>' + esc(val) + '</b></div>'); }
+      tile('Founded', b.founded, 'var(--ab-indigo-soft)');
+      tile('Regulator', b.regulator || 'RBI', 'var(--ab-teal-soft)');
+      tile('Deposit cover', b.category === 'nbfc' ? 'Not DICGC insured' : 'DICGC ₹5 lakh', 'var(--ab-amber-soft)');
+      tile('IFSC prefix', b.ifsc_prefix, 'var(--ab-rose-soft)');
+      tile('Customer care', b.helpline, 'var(--ab-teal-soft)');
+      tile('Website', b.domain, 'var(--ab-indigo-soft)');
+      function bar(lbl, rate, color) { var w = Math.max(4, Math.min(100, ((rate || 0) - 5) / 5 * 100)); return '<div class="dir-bar"><span class="dir-bar-l">' + esc(lbl) + '</span><span class="dir-bar-t"><i style="width:' + w.toFixed(0) + '%;background:' + color + '"></i></span><b>' + C.pct(rate, 2) + '</b></div>'; }
+      var fdr = M.fdRates(b, 'general');
+      var rates = '<div class="dir-bars"><div class="ab-small" style="font-weight:700;margin-bottom:8px">Indicative rate snapshot (% p.a.)</div>' +
+        bar('FD · 3 year', fdr.y3, 'var(--ab-teal)') + bar('FD · special', fdr.special, 'var(--ab-indigo)') + bar('Home loan · from', M.loanRate(b, 'home'), 'var(--ab-amber)') +
+        '<div class="ab-small ab-muted" style="margin-top:6px">Indicative category-model rates — confirm with the bank before acting.</div></div>';
+      var dl = '<dl class="ab-dl"><dt>Category</dt><dd>' + esc(b.category_label) + '</dd><dt>Headquarters</dt><dd>' + esc(b.hq ? b.hq + ', ' + b.state : (b.state || '—')) + '</dd>' +
+        (b.sponsor ? '<dt>Sponsor bank</dt><dd>' + esc(b.sponsor) + '</dd>' : '') + '</dl>';
       var inner = '<div class="ab-profile-logo">' + logo + '<div><span class="ab-kicker" style="display:block;margin:0 0 2px">' + esc(b.category_label) + '</span><span class="ab-small ab-muted">' + esc(b.state || '') + '</span></div></div>' +
-        '<div class="ab-row" style="gap:6px">' + (b.category === 'nbfc' ? '<span class="ab-badge ab-badge-amber">NBFC · not DICGC</span>' : '<span class="ab-badge ab-badge-teal">DICGC ₹5L cover</span>') + '<span class="ab-badge ab-badge-neutral">RBI regulated</span></div>' +
-        '<dl class="ab-dl">' + rows.map(function (r) { return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1] == null ? '—' : r[1]) + '</dd>'; }).join('') + '</dl>' +
-        '<div class="ab-profile-actions"><a class="ab-btn ab-btn-sm ab-btn-primary" href="#banking/fd-rd-rates" data-close-on-nav>Check FD rates →</a><a class="ab-btn ab-btn-sm" href="#banking/loans-emi" data-close-on-nav>Calculate EMI →</a>' +
-        (hasCards ? '<a class="ab-btn ab-btn-sm" href="#banking/credit-cards" data-close-on-nav>View credit cards →</a>' : '') +
-        (b.netbanking ? '<a class="ab-btn ab-btn-sm" href="' + esc(b.netbanking) + '" target="_blank" rel="noopener noreferrer">NetBanking ↗</a>' : '') +
-        (b.helpline ? '<button class="ab-btn ab-btn-sm" type="button" data-copy="' + esc(b.helpline) + '">Copy helpline</button>' : '') +
-        (b.ifsc_prefix ? '<button class="ab-btn ab-btn-sm" type="button" data-ifsc-prefix="' + esc(b.ifsc_prefix) + '">Look up a branch (' + esc(b.ifsc_prefix) + '…)</button>' : '') +
-        '<button class="ab-btn ab-btn-sm" type="button" data-dossier-pdf="' + esc(b.id) + '">Download dossier (PDF)</button></div>';
-      C.openDrawer(el, C.drawerShell(b.name, inner, 'Bank dossier · ' + (b.hq ? b.hq + ', ' : '') + (b.state || 'India'),
+        '<div class="ab-row" style="gap:6px;margin-bottom:12px">' + (b.category === 'nbfc' ? '<span class="ab-badge ab-badge-amber">NBFC · not DICGC</span>' : '<span class="ab-badge ab-badge-teal">DICGC ₹5L cover</span>') + '<span class="ab-badge ab-badge-neutral">RBI regulated</span></div>' +
+        '<div class="dir-grid">' +
+          '<div><div class="dir-tiles">' + tiles.join('') + '</div>' + dl + '</div>' +
+          '<div>' + rates +
+            '<div class="ab-profile-actions"><a class="ab-btn ab-btn-sm ab-btn-primary" href="#banking/fd-rd-rates" data-close-on-nav>Check FD rates →</a><a class="ab-btn ab-btn-sm" href="#banking/loans-emi" data-close-on-nav>Calculate EMI →</a>' +
+            (hasCards ? '<a class="ab-btn ab-btn-sm" href="#banking/credit-cards" data-close-on-nav>View credit cards →</a>' : '') +
+            (b.netbanking ? '<a class="ab-btn ab-btn-sm" href="' + esc(b.netbanking) + '" target="_blank" rel="noopener noreferrer">NetBanking ↗</a>' : '') +
+            (b.helpline ? '<button class="ab-btn ab-btn-sm" type="button" data-copy="' + esc(b.helpline) + '">Copy helpline</button>' : '') +
+            (b.ifsc_prefix ? '<button class="ab-btn ab-btn-sm" type="button" data-ifsc-prefix="' + esc(b.ifsc_prefix) + '">Look up a branch (' + esc(b.ifsc_prefix) + '…)</button>' : '') +
+            '<button class="ab-btn ab-btn-sm" type="button" data-dossier-pdf="' + esc(b.id) + '">Download dossier (PDF)</button></div>' +
+          '</div>' +
+        '</div>';
+      C.openModal(el, C.modalShell(b.name, inner,
         'Rates shown are indicative category-model rates, not quotes. Confirm current rates and charges on the official bank website or branch.'));
-      C.wireCloseButtons(el); if (B) B.hydrate(el);
+      C.wireCloseButtons(el);
     }
 
     var FAQ_QA = [

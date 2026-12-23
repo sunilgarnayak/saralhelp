@@ -1,5 +1,9 @@
 /* Dashboard 3 — Credit Cards studio: 3D card carousel, Spend-to-Reward optimizer, filterable grid,
    slide-over detail drawer, 3-card compare modal. Source: wp/dash-cards.js. R2: media/site/dash-cards.vN.js.
+   v7: card detail opens as a CENTERED modal (C.openModal + modalShell) with a 2-col grid:
+   fees as colourful tiles, effective reward-rate bar block next to the rewards donut,
+   who-should alerts left, facts dl right; disclaimer in the shell foot. Scoped CSS in
+   #sh-cc-css (same .dir-* classes the bank-directory dossier injects).
    v6: compare-modal PDF rebuilt on the shared SHCore PDF chrome (pdfOpen/pdfSection/pdfTable/pdfLine/pdfFoot).
    v4: fee math per CA method (18% GST on fees, spend-threshold waiver check), effective-return output strip,
    sort select (net value / lowest fee / most lounges / lowest forex), zero-forex filter pill, fee-waived badges,
@@ -7,6 +11,27 @@
    visible statutory-style FAQ + WebApplication/FAQPage + CreditCard ItemList JSON-LD (mirrors rendered text). */
 (function (root) {
   'use strict';
+  var doc = root.document;
+  // Scoped modal-pop styles — shared with dash-directory's dossier (aurora-banking.css is an owner file).
+  if (doc.head && !doc.getElementById('sh-cc-css')) {
+    var ccCss = doc.createElement('style');
+    ccCss.id = 'sh-cc-css';
+    ccCss.textContent =
+      '.dir-grid{display:grid;grid-template-columns:1fr;gap:16px}' +
+      '@media(min-width:760px){.dir-grid{grid-template-columns:1fr 1fr;align-items:start}}' +
+      '.dir-tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}' +
+      '.dir-tile{border-radius:12px;padding:9px 12px;border:1px solid var(--ab-border)}' +
+      '.dir-tile span{display:block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ab-muted);margin-bottom:2px}' +
+      '.dir-tile b{font-size:13px;font-weight:700;line-height:1.3;word-break:break-word}' +
+      '.dir-bar{display:grid;grid-template-columns:minmax(72px,96px) 1fr 58px;gap:8px;align-items:center;margin-bottom:8px}' +
+      '.dir-bar-l{font-size:12px;color:var(--ab-muted)}' +
+      '.dir-bar-t{height:10px;border-radius:6px;background:var(--ab-indigo-soft);overflow:hidden;display:block}' +
+      '.dir-bar-t i{display:block;height:100%;border-radius:6px}' +
+      '.dir-bar b{font-size:12px;text-align:right}' +
+      '.dir-bars{margin-bottom:12px}' +
+      '.ab-modal-panel .ab-cc-scene{max-width:380px;margin-inline:auto}';
+    doc.head.appendChild(ccCss);
+  }
   root.SHDashboards = root.SHDashboards || {};
   var ICON_L = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>';
   var ICON_R = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>';
@@ -202,26 +227,40 @@
     function openDrawer(card) {
       var inst = bankById[card.issuer_id] || {};
       var rp = card.reward_rates_pct || {};
+      var rwMax = Math.max(rp.online || 0, rp.dining || 0, rp.travel || 0, rp.fuel || 0, rp.upi || 0, rp.other || 0) || 1;
+      function rwBar(lbl, val, color) { var w = Math.max(3, (val || 0) / rwMax * 100); return '<div class="dir-bar"><span class="dir-bar-l">' + esc(lbl) + '</span><span class="dir-bar-t"><i style="width:' + w.toFixed(0) + '%;background:' + color + '"></i></span><b>' + C.pct(val, 2) + '</b></div>'; }
+      var feeTiles = '<div class="dir-tiles" style="margin-bottom:12px">' +
+        '<div class="dir-tile" style="background:var(--ab-indigo-soft)"><span>Joining fee</span><b>' + (card.joining_fee_inr ? inr(card.joining_fee_inr) : 'Free') + '</b></div>' +
+        '<div class="dir-tile" style="background:var(--ab-teal-soft)"><span>Annual fee</span><b>' + (card.lifetime_free ? 'Lifetime free' : inr(card.annual_fee_inr)) + '</b></div>' +
+        (card.fee_waiver_spend_inr ? '<div class="dir-tile" style="background:var(--ab-amber-soft)"><span>Fee waived at</span><b>' + inr(card.fee_waiver_spend_inr) + ' / yr</b></div>' : '') +
+        '</div>';
+      var rwBars = '<div class="dir-bars"><div class="ab-small" style="font-weight:700;margin-bottom:8px">Effective reward rate by spend</div>' +
+        rwBar('Online', rp.online, 'var(--ab-indigo)') + rwBar('Dining', rp.dining, 'var(--ab-amber)') + rwBar('Travel', rp.travel, 'var(--ab-teal)') + rwBar('Fuel', rp.fuel, 'var(--ab-rose)') + rwBar('UPI', rp.upi, '#64748B') + rwBar('Other', rp.other, '#94A3B8') + '</div>';
       var html = '<div style="margin-bottom:14px">' + ccArt(card) + '</div>' +
-        '<div class="ab-row" style="gap:6px;margin-bottom:10px">' + (card.category_tags || []).map(function (t) { return '<span class="ab-badge ab-badge-neutral">' + esc(t.replace(/-/g, ' ')) + '</span>'; }).join('') + '</div>' +
-        '<div class="ab-card ab-chart-card" style="margin-bottom:12px"><div class="ab-between"><span class="ab-small" style="font-weight:700">Estimated rewards on your current sliders</span><span class="ab-small ab-muted">' + inr(annualRewards(card)) + ' / yr</span></div>' +
-          '<div class="ab-chart" style="height:168px;margin-top:6px"><canvas id="ccDonut" role="img" aria-label="Breakdown of estimated yearly rewards by spend category"></canvas></div>' +
-          '<div class="ab-legend"><span><i style="background:var(--ab-indigo)"></i>Online</span><span><i style="background:var(--ab-amber)"></i>Dining</span><span><i style="background:var(--ab-teal)"></i>Travel</span><span><i style="background:var(--ab-rose)"></i>Fuel</span><span><i style="background:var(--ab-muted)"></i>UPI</span></div></div>' +
-        '<dl class="ab-dl"><dt>Issuer</dt><dd>' + esc(card.issuer) + '</dd><dt>Network</dt><dd>' + esc(card.network) + '</dd>' +
-        '<dt>Joining fee</dt><dd>' + (card.joining_fee_inr ? inr(card.joining_fee_inr) : 'Free') + '</dd><dt>Annual fee</dt><dd>' + (card.lifetime_free ? 'Lifetime free' : inr(card.annual_fee_inr)) + '</dd>' +
-        '<dt>Fee waiver spend</dt><dd>' + (card.fee_waiver_spend_inr ? inr(card.fee_waiver_spend_inr) + ' / yr' : '—') + '</dd>' +
-        '<dt>Rewards</dt><dd>' + esc(card.reward_currency) + '</dd>' +
-        '<dt>Effective rewards</dt><dd>Online ' + C.pct(rp.online, 2) + ' · Dining ' + C.pct(rp.dining, 2) + ' · Travel ' + C.pct(rp.travel, 2) + ' · Fuel ' + C.pct(rp.fuel, 2) + ' · UPI ' + C.pct(rp.upi, 2) + ' · Other ' + C.pct(rp.other, 2) + '</dd>' +
-        '<dt>Lounge access</dt><dd>Domestic ' + lounge(card.lounge_domestic) + ' · International ' + lounge(card.lounge_international) + '</dd>' +
-        '<dt>Forex markup</dt><dd>' + C.pct(card.forex_markup_pct, 2) + '</dd><dt>Fuel surcharge waiver</dt><dd>' + (card.fuel_surcharge_waiver ? 'Yes' : 'No') + '</dd>' +
-        '<dt>Reward caps</dt><dd style="font-weight:500">' + esc(card.reward_caps_note || '—') + '</dd>' + (card.milestone_note ? '<dt>Milestones</dt><dd style="font-weight:500">' + esc(card.milestone_note) + '</dd>' : '') + '</dl>' +
-        '<div class="ab-alert ab-alert-teal" style="margin-top:14px"><div><strong>Who should get this:</strong> ' + esc(card.who_should_get) + '</div></div>' +
-        '<div class="ab-alert ab-alert-rose" style="margin-top:8px"><div><strong>Who should skip:</strong> ' + esc(card.who_should_skip) + '</div></div>' +
-        '<p class="ab-disclaimer">Published-headline terms as of Dec 2026. Confirm the current fee, reward cap and lounge rules with ' + esc(card.issuer) + ' before applying.</p>';
-      C.openDrawer(el, C.drawerShell(card.name, html, card.issuer + ' · ' + card.network));
+        '<div class="ab-row" style="gap:6px;margin-bottom:12px">' + (card.category_tags || []).map(function (t) { return '<span class="ab-badge ab-badge-neutral">' + esc(t.replace(/-/g, ' ')) + '</span>'; }).join('') + '</div>' +
+        feeTiles +
+        '<div class="dir-grid">' +
+          '<div>' +
+            '<div class="ab-card ab-chart-card" style="margin-bottom:12px"><div class="ab-between"><span class="ab-small" style="font-weight:700">Estimated rewards on your current sliders</span><span class="ab-small ab-muted">' + inr(annualRewards(card)) + ' / yr</span></div>' +
+              '<div class="ab-chart" style="height:168px;margin-top:6px"><canvas id="ccDonut" role="img" aria-label="Breakdown of estimated yearly rewards by spend category"></canvas></div>' +
+              '<div class="ab-legend"><span><i style="background:var(--ab-indigo)"></i>Online</span><span><i style="background:var(--ab-amber)"></i>Dining</span><span><i style="background:var(--ab-teal)"></i>Travel</span><span><i style="background:var(--ab-rose)"></i>Fuel</span><span><i style="background:var(--ab-muted)"></i>UPI</span></div></div>' +
+            rwBars +
+            '<div class="ab-alert ab-alert-teal"><div><strong>Who should get this:</strong> ' + esc(card.who_should_get) + '</div></div>' +
+            '<div class="ab-alert ab-alert-rose" style="margin-top:8px"><div><strong>Who should skip:</strong> ' + esc(card.who_should_skip) + '</div></div>' +
+          '</div>' +
+          '<div>' +
+            '<dl class="ab-dl"><dt>Issuer</dt><dd>' + esc(card.issuer) + '</dd><dt>Network</dt><dd>' + esc(card.network) + '</dd>' +
+            '<dt>Rewards</dt><dd>' + esc(card.reward_currency) + '</dd>' +
+            '<dt>Lounge access</dt><dd>Domestic ' + lounge(card.lounge_domestic) + ' · International ' + lounge(card.lounge_international) + '</dd>' +
+            '<dt>Forex markup</dt><dd>' + C.pct(card.forex_markup_pct, 2) + '</dd><dt>Fuel surcharge waiver</dt><dd>' + (card.fuel_surcharge_waiver ? 'Yes' : 'No') + '</dd>' +
+            '<dt>Reward caps</dt><dd style="font-weight:500">' + esc(card.reward_caps_note || '—') + '</dd>' + (card.milestone_note ? '<dt>Milestones</dt><dd style="font-weight:500">' + esc(card.milestone_note) + '</dd>' : '') + '</dl>' +
+          '</div>' +
+        '</div>';
+      var ov = C.openModal(el, C.modalShell(card.name, html,
+        'Published-headline terms as of Dec 2026. Confirm the current fee, reward cap and lounge rules with ' + esc(card.issuer) + ' before applying.'));
       C.wireCloseButtons(el);
       drawDonut(card);
-      wireTilt(el.querySelector('.ab-drawer')); if (B) B.hydrate(el);
+      wireTilt(ov.modal.querySelector('.ab-modal-panel')); if (B) B.hydrate(el);
     }
 
     function openCompare() {
