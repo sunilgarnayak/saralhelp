@@ -51,6 +51,9 @@
    carousel cards are now MOUSE-DRAG scrollable (pointer events: drag up/left = next, down/right =
    prev, 70px per step, grab/grabbing cursor, dragstart suppressed, click after drag suppressed;
    touch keeps its swipe handler).
+   v23: owner polish — card corner radius reduced 22 -> 14px (stacked-card corners looked odd),
+   logos forced dead-centre in the 33% band (img/.bl margin auto), name/meta/DICGC block moved
+   down inside the card body (flex-start, 40px top padding; 22px on mobile).
    v4: dossier opens as a CENTERED modal (C.openModal + modalShell) with a 2-col grid:
    colourful fact tiles (Founded/Regulator/Cover/IFSC/helpline/website), an indicative
    rate-snapshot bar block (FD 3Y / FD special / home loan from — same modelled rates the
@@ -91,7 +94,7 @@
       '.bcar.is-dragging{cursor:grabbing}' +
       '.bcar:focus-visible{outline:2px solid var(--ab-indigo,#4F46E5);outline-offset:4px;border-radius:20px}' +
       '.bcar-track{position:relative;flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;transform-style:preserve-3d}' +
-      '.bcar .bcard{position:absolute;width:500px;height:330px;background:#fff;border:1px solid rgba(15,23,42,.06);border-radius:22px;overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,.15);display:flex;flex-direction:column;padding:0;cursor:pointer;font-family:inherit;text-align:center;transition:transform .8s cubic-bezier(.25,.46,.45,.94),opacity .8s cubic-bezier(.25,.46,.45,.94)}' +
+      '.bcar .bcard{position:absolute;width:500px;height:330px;background:#fff;border:1px solid rgba(15,23,42,.06);border-radius:14px;overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,.15);display:flex;flex-direction:column;padding:0;cursor:pointer;font-family:inherit;text-align:center;transition:transform .8s cubic-bezier(.25,.46,.45,.94),opacity .8s cubic-bezier(.25,.46,.45,.94)}' +
       '.bcar .bcard.center{z-index:10;transform:scale(1.05);background:#fff;box-shadow:0 26px 54px rgba(0,0,0,.22)}' +
       '.bcar .bcard.up-1{z-index:5;transform:translateY(-168px) scale(.9) translateZ(-100px);opacity:.9}' +
       '.bcar .bcard.down-1{z-index:5;transform:translateY(168px) scale(.9) translateZ(-100px);opacity:.9}' +
@@ -100,7 +103,8 @@
       '.bcar .bcard.hidden{z-index:0;opacity:0;transform:scale(.72);pointer-events:none}' +
       '.bcar .bcard:not(.center):not(.hidden) .bcard-logo{filter:grayscale(1);opacity:.8}' +
       '.bcard-logo{flex:0 0 33.33%;height:33.33%;display:flex;align-items:center;justify-content:center;background:#fff;padding:0 10px}' +
-      '.bcard-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 16px 10px;background:#fff}' +
+      '.bcard-logo img,.bcard-logo .bl{margin:0 auto}' +
+      '.bcard-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:40px 16px 10px;background:#fff}' +
       '.bcard-name{font-size:18px;font-weight:800;color:#0F172A;line-height:1.2}' +
       '.bcard-meta{font-size:12.5px;color:#64748B}' +
       '.bcard-tags{display:flex;gap:6px;margin-top:3px}' +
@@ -159,7 +163,7 @@
       '.bcar-leader-photo{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:0 0 64px;background:#E2E8F0;display:block}' +
       '.bcar-leader-role{display:block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ab-muted,#64748B);font-weight:700;margin-bottom:2px}' +
       '.bcar-leader b{font-size:14px;color:var(--ab-text,#0F172A)}' +
-      '@media(max-width:640px){.bcar{height:470px}.bcar .bcard{width:300px;height:212px}.bcar .bcard-logo .bl{width:64px!important;height:64px!important}.bcar .bcard-logo img.wvlogo{max-height:64px!important;max-width:220px!important}.bcar .bcard.up-1{transform:translateY(-92px) scale(.9) translateZ(-100px)}.bcar .bcard.down-1{transform:translateY(92px) scale(.9) translateZ(-100px)}.bcar .bcard.up-2{transform:translateY(-168px) scale(.8) translateZ(-260px)}.bcar .bcard.down-2{transform:translateY(168px) scale(.8) translateZ(-260px)}}' +
+      '@media(max-width:640px){.bcar{height:470px}.bcar .bcard{width:300px;height:212px}.bcar .bcard-body{padding-top:22px}.bcar .bcard-logo .bl{width:64px!important;height:64px!important}.bcar .bcard-logo img.wvlogo{max-height:64px!important;max-width:220px!important}.bcar .bcard.up-1{transform:translateY(-92px) scale(.9) translateZ(-100px)}.bcar .bcard.down-1{transform:translateY(92px) scale(.9) translateZ(-100px)}.bcar .bcard.up-2{transform:translateY(-168px) scale(.8) translateZ(-260px)}.bcar .bcard.down-2{transform:translateY(168px) scale(.8) translateZ(-260px)}}' +
       '@media (prefers-reduced-motion:reduce){.bcar .bcard,.bcar-btn{transition:none}.bcar-pop.is-swap{animation:none}}';
     doc.head.appendChild(dirCss);
   }
