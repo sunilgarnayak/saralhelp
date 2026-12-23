@@ -3,7 +3,10 @@
    NOTE: lender-specific rates are NOT a live feed. Rates below are deterministic indicative
    starting rates by lender category (anchored to the 6.00% repo) for modelling only; every
    screen that shows them labels them Indicative and tells the user to verify with the lender.
-   v3: kcc scheme added (Kisan Credit Card - short-cycle crop credit, indicative repo-linked rate). */
+   v3: kcc scheme added (Kisan Credit Card - short-cycle crop credit, indicative repo-linked rate). 
+   v4: kcc note/tag corrected by owner - KCC is a cash-credit limit (no EMI), yearly renewal by
+   paying principal + interest in full, interest subvention possible on early payment before the
+   due date. */
 (function (root) {
   'use strict';
   var LOAN_SCHEMES = [
@@ -13,7 +16,7 @@
     { id: 'education', name: 'Education Loan', rate: 8.55, ltv: 'Up to 100% LTV', tag: 'EBLR linked', amount: 1500000, years: 15, note: 'Moratorium during course is not modelled.' },
     { id: 'gold', name: 'Gold Loan', rate: 9.10, ltv: 'Up to 75% LTV', tag: 'Fixed / bullet', amount: 300000, years: 3, note: 'RBI LTV cap up to 75%.' },
     { id: 'msme', name: 'MSME / Business', rate: 9.25, ltv: 'Up to 75% LTV', tag: 'EBLR linked', amount: 1000000, years: 7, note: 'Working capital and term loan blended.' },
-    { id: 'kcc', name: 'KCC / Crop Loan', rate: 7.00, ltv: 'Cropping limit', tag: 'EBLR linked', amount: 250000, years: 1, note: 'Short-cycle crop credit; annual renewal, interest on the drawn amount.' },
+    { id: 'kcc', name: 'KCC / Crop Loan', rate: 7.00, ltv: 'Cropping limit', tag: 'Cash credit', amount: 250000, years: 1, note: 'Cash-credit limit — no EMI. Interest accrues on the drawn amount; renew yearly by paying principal + interest in full. Repay before the due date and you may earn an interest subvention if eligible.' },
   ];
   var LOAN_BASE = {
     psb: { home: 8.35, personal: 10.80, car: 8.70, education: 8.55, gold: 9.10, msme: 9.25, kcc: 7.00 },

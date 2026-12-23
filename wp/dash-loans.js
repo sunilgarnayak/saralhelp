@@ -19,6 +19,11 @@
    10 tiles -> 8; stacked year-by-year chart replaced by one animated "balance over time" line;
    segmented dark pill tabs for the tools, denser schedule rows, tighter paddings/gaps, shorter copy
    (scheme-note paragraph dropped - hero note is the single home for it). Element ids unchanged.
+   v16: KCC modelled as what it is - a cash-credit limit, not an EMI loan. update() builds a CC
+   summary for kcc (interest = drawn amount x rate for the crop year; one renewal row: principal +
+   interest paid in full, closing 0) instead of calling the EMI engine; EMI tile label flips to
+   "Interest per year"; monthly schedule tab + EMI tools disabled with an explanatory line (early
+   repayment before the due date may earn an interest subvention); PDF intro gets a KCC-correct line.
    v3: visible FAQ (native <details>) + WebApplication/FAQPage JSON-LD injected once (SEO/GEO); text of the
    schema mirrors the rendered FAQ verbatim so they cannot drift.
    v4: comparator labels which rates came from the auto-verified feed (meta.lender_rates).
@@ -56,7 +61,7 @@
 
       '<section class="ab-section" aria-label="Loan dashboard at a glance">' +
         '<div class="ln-bento" role="group" aria-label="Loan dashboard at a glance">' +
-          '<div class="ln-tile ln-t-emi"><h3 class="ln-k">Monthly EMI</h3><span class="ln-v" id="lnKEmi">—</span><span class="ln-sub"><b id="lnPerLakh">—</b> per lakh borrowed</span></div>' +
+          '<div class="ln-tile ln-t-emi"><h3 class="ln-k" id="lnKEmiLabel">Monthly EMI</h3><span class="ln-v" id="lnKEmi">—</span><span class="ln-sub"><b id="lnPerLakh">—</b> per lakh borrowed</span></div>' +
           '<div class="ln-tile ln-t-gauge"><h3 class="ln-k">Interest share</h3>' +
             '<div class="ln-ring"><svg viewBox="0 0 100 100" role="img" aria-label="Interest as a share of total payable">' +
               '<circle class="ln-ring-track" cx="50" cy="50" r="44"></circle>' +
@@ -194,7 +199,7 @@
 
     function renderSchedule() {
       var s = lastSummary; if (!s) return;
-      var rows = st.schedMode === 'yearly' ? s.yearly : s.rows;
+      var rows = st.schedMode === 'yearly' ? s.yearly : (s.rows || s.yearly);
       lastRows = rows;
       var per = 10, pages = Math.max(1, Math.ceil(rows.length / per)); st.schedPage = Math.min(st.schedPage, pages);
       var slice = rows.slice((st.schedPage - 1) * per, st.schedPage * per);
@@ -220,6 +225,10 @@
 
     function renderTool() {
       var p = $('#lnToolPanel');
+      if (st.scheme === 'kcc') {
+        p.innerHTML = '<p class="ab-small ab-muted" style="margin:2px 0 0">KCC is a cash-credit limit — there is no EMI. Interest accrues on the drawn amount and the limit is renewed yearly by paying principal and interest in full. Repaying before the due date may earn an interest subvention if you are eligible — confirm with your lender.</p>';
+        return;
+      }
       if (st.tool === 'prepay') {
         p.innerHTML = '<div class="ab-tool-grid"><div class="ab-field"><label for="lnPreMode">Prepayment type</label><select class="ab-select" id="lnPreMode">' +
           '<option value="lumpsum"' + (st.prepayMode === 'lumpsum' ? ' selected' : '') + '>Lumpsum (after 12 months)</option>' +
@@ -315,6 +324,13 @@
 
     function updateBento(summary) {
       var s = M.scheme(st.scheme), a = LOAN_ART[st.scheme] || {};
+      var isKcc = st.scheme === 'kcc';
+      var lab = $('#lnKEmiLabel');
+      if (lab) lab.textContent = isKcc ? 'Interest per year' : 'Monthly EMI';
+      var mb = el.querySelector('[data-sched="monthly"]');
+      if (mb) mb.disabled = isKcc;
+      var toolTabs = el.querySelector('.ln-t-tools .ab-tooltabs');
+      if (toolTabs) toolTabs.style.display = isKcc ? 'none' : '';
       var art = $('#lnBentoArt'), src = a.img || '';
       if (src && art.getAttribute('src') !== src) { art.src = src; art.alt = s.name + ' — clay illustration'; }
       $('#lnBentoName').textContent = s.name;
@@ -332,11 +348,19 @@
         var pctEl = $('#lnRingPct');
         if (pctEl) pctEl.textContent = (share * 100).toFixed(1) + '%';
       }
-      $('#lnPerLakh').textContent = inr(summary.emi / Math.max(1000, st.amount / 100000));
+      $('#lnPerLakh').textContent = inr(summary.emi / Math.max(0.5, st.amount / 100000));
     }
 
     function update() {
-      var summary = E.summary(st.amount, st.rate, st.years * 12);
+      var summary;
+      if (st.scheme === 'kcc') {
+        // KCC is a cash-credit limit, not an EMI loan: interest accrues on the drawn amount for the
+        // crop year, then the limit is renewed by paying principal + interest in full (no EMI).
+        var kI = st.amount * st.rate / 100;
+        summary = { emi: kI, totalInterest: kI, totalPayment: st.amount + kI, months: 12, yearly: [{ year: 1, principal: st.amount, interest: kI, emi: st.amount + kI, closing: 0 }] };
+      } else {
+        summary = E.summary(st.amount, st.rate, st.years * 12);
+      }
       lastSummary = summary;
       C.animateNumber($('#lnKEmi'), summary.emi, function (v) { return inr(v); });
       C.animateNumber($('#lnKInt'), summary.totalInterest, function (v) { return inr(v); });
@@ -351,8 +375,9 @@
 
     function applyScheme(id) {
       var s = M.scheme(id); st.scheme = s.id; st.amount = s.amount; st.rate = s.defaultRate || s.rate; st.years = s.years;
+      if (id === 'kcc' && st.schedMode !== 'yearly') st.schedMode = 'yearly';
       st.btOut = Math.round(st.amount * 0.85 / 10000) * 10000 || st.amount; st.btYears = s.years;
-      setControls(); update(); C.toast(s.name + ' loaded');
+      setControls(); renderTool(); update(); C.toast(s.name + ' loaded');
     }
 
     // Statutory/factual FAQ - visible Q&A and the FAQPage schema below must stay verbatim-identical.
@@ -492,7 +517,10 @@
       } else if (e.target.id === 'lnPdf') {
         var perYear = st.schedMode === 'yearly';
         var rowsP = (perYear ? lastSummary.yearly : lastSummary.rows).slice(0, 60);
-        var t = C.pdfOpen('Loan EMI Schedule — ' + st.scheme, 'Loan ' + inr(st.amount) + ' · Rate ' + C.pct(st.rate) + ' p.a. · Tenure ' + st.years + ' years. Monthly EMI ' + inr(lastSummary.emi) + ' · total interest ' + inr(lastSummary.totalInterest) + ' · total payable ' + inr(lastSummary.totalPayment) + '. Indicative model only — verify final terms with your lender.');
+        var intro = st.scheme === 'kcc'
+          ? 'Cash-credit limit ' + inr(st.amount) + ' · Rate ' + C.pct(st.rate) + ' p.a. · Interest per year ' + inr(lastSummary.emi) + ' · limit renewed yearly by paying principal + interest in full. Indicative model only — verify final terms with your lender.'
+          : 'Loan ' + inr(st.amount) + ' · Rate ' + C.pct(st.rate) + ' p.a. · Tenure ' + st.years + ' years. Monthly EMI ' + inr(lastSummary.emi) + ' · total interest ' + inr(lastSummary.totalInterest) + ' · total payable ' + inr(lastSummary.totalPayment) + '. Indicative model only — verify final terms with your lender.';
+        var t = C.pdfOpen('Loan EMI Schedule — ' + st.scheme, intro);
         if (!t) { C.toast('PDF library unavailable — use Export CSV'); return; }
         C.pdfSection(t, perYear ? 'Yearly schedule (first ' + rowsP.length + ')' : 'Monthly schedule (first ' + rowsP.length + ')');
         C.pdfTable(t,
