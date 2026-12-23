@@ -90,6 +90,10 @@
    v32: animated accent ring on the centre card - rotating conic gradient (indigo/sky/emerald,
    matching the aurora wash) masked to a 2.5px border edge; static gradient fallback where
    @property isn't supported, frozen under prefers-reduced-motion.
+   v34: side-panel dossier rebuilt from the owner-supplied "Bank of India Profile Card" design —
+   flat institutional layout (identity header with leader pill, hairline key-facts grid with
+   copy buttons, stacked rate bars, quick-actions split). The separate centred pop title was
+   folded into the header; the modal dossierInner and empty-state title are untouched.
    v33: front-card logo vertically centred - the fixed top-33% logo band becomes a growing
    band (logo centres in the space above the text), name/meta/badge anchor at the card bottom;
    mobile body padding updated to match.
@@ -205,6 +209,64 @@
       '.bcar-pop .pop-note{font-size:11.5px;line-height:1.5;color:var(--ab-muted,#64748B);margin:10px 0 0}' +
       '.bcar-pop .pop-col-actions .ab-btn{justify-content:center;font-size:12.5px;padding:8px 10px;height:38px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
       '@media(max-width:1079px){.bcar-pop .pop-cols{grid-template-columns:1fr;grid-template-areas:"facts" "rates" "actions"}}' +
+      /* v34 dossier rebuild - flat institutional panel (owner-supplied design), namespaced dp-* */
+      '.bcar-pop .dp-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--ab-border,rgba(15,23,42,.08));margin-bottom:14px}' +
+      '.bcar-pop .dp-id{display:flex;align-items:center;gap:12px;min-width:0}' +
+      '.bcar-pop .dp-id .wvlogo,.bcar-pop .dp-id .bl{flex-shrink:0}' +
+      '.bcar-pop .dp-name{margin:0;font-size:21px;font-weight:800;letter-spacing:-.02em;line-height:1.15;color:var(--ab-text,#0F172A);word-break:break-word}' +
+      '.bcar-pop .dp-sub{margin:3px 0 0;font-size:12.5px;color:var(--ab-muted,#64748B)}' +
+      '.bcar-pop .dp-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}' +
+      '.bcar-pop .dp-badge{display:inline-flex;align-items:center;font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;border:1px solid;white-space:nowrap}' +
+      '.bcar-pop .dp-badge-pos{background:rgba(16,185,129,.08);color:#065f46;border-color:rgba(16,185,129,.28)}' +
+      '.bcar-pop .dp-badge-amber{background:rgba(245,158,11,.1);color:#9a3412;border-color:rgba(245,158,11,.32);border-style:dashed}' +
+      '.bcar-pop .dp-badge-neu{background:var(--ab-canvas,#F1F5F9);color:#334155;border-color:var(--ab-border,rgba(15,23,42,.1))}' +
+      '.bcar-pop .dp-leader{display:inline-flex;align-items:center;gap:10px;padding:8px 14px 8px 10px;border-radius:12px;background:var(--ab-canvas,#F8FAFC);border:1px solid var(--ab-border,rgba(15,23,42,.08))}' +
+      '.bcar-pop .dp-leader-photo{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 40px;background:#E2E8F0;display:block}' +
+      '.bcar-pop .dp-leader-initials{width:40px;height:40px;border-radius:50%;flex:0 0 40px;display:inline-flex;align-items:center;justify-content:center;background:var(--ab-indigo,#4F46E5);color:#fff;font-size:13px;font-weight:700}' +
+      '.bcar-pop .dp-leader-role{display:block;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ab-muted,#64748B)}' +
+      '.bcar-pop .dp-leader-name{display:block;font-size:13.5px;font-weight:600;color:var(--ab-text,#0F172A);line-height:1.25}' +
+      '.bcar-pop .dp-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--ab-border,rgba(15,23,42,.08));border:1px solid var(--ab-border,rgba(15,23,42,.08));border-radius:10px;overflow:hidden;margin-bottom:14px}' +
+      '.bcar-pop .dp-cell{background:#fff;padding:11px 13px;min-width:0;display:block;color:inherit;text-decoration:none}' +
+      '.bcar-pop a.dp-cell:hover{background:var(--ab-canvas,#F8FAFC)}' +
+      '.bcar-pop .dp-cell-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}' +
+      '.bcar-pop .dp-cell-main{min-width:0}' +
+      '.bcar-pop .dp-cell-l{font-size:10.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ab-muted,#64748B);margin:0}' +
+      '.bcar-pop .dp-cell-v{margin:4px 0 0;font-size:15px;font-weight:700;color:var(--ab-text,#0F172A);word-break:break-word}' +
+      '.bcar-pop .dp-copy{width:28px;height:28px;border-radius:6px;border:1px solid var(--ab-border,rgba(15,23,42,.1));background:var(--ab-canvas,#F8FAFC);color:var(--ab-muted,#64748B);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;padding:0;appearance:none}' +
+      '.bcar-pop .dp-copy:hover{color:var(--ab-indigo,#4F46E5);background:#fff}' +
+      '.bcar-pop .dp-split{display:grid;grid-template-columns:1fr 1fr;gap:16px;flex:1;min-height:0;align-content:start}' +
+      '.bcar-pop .dp-actions{border-left:1px solid var(--ab-border,rgba(15,23,42,.08));padding-left:16px}' +
+      '.bcar-pop .dp-h{font-size:13.5px;font-weight:700;color:var(--ab-text,#0F172A);margin:0 0 10px}' +
+      '.bcar-pop .dp-h span{font-weight:500;color:var(--ab-muted,#64748B)}' +
+      '.bcar-pop .dp-rate{margin-bottom:12px}' +
+      '.bcar-pop .dp-rate-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:5px}' +
+      '.bcar-pop .dp-rate-l{font-size:12.5px;color:var(--ab-text-2,#475569)}' +
+      '.bcar-pop .dp-rate-v{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ab-text,#0F172A)}' +
+      '.bcar-pop .dp-track{height:8px;border-radius:4px;background:var(--ab-indigo-soft,rgba(79,70,229,.12));overflow:hidden}' +
+      '.bcar-pop .dp-track i{display:block;height:100%;border-radius:4px;background:var(--ab-indigo,#4F46E5)}' +
+      '.bcar-pop .dp-track.is-loan i{background:#ea580c}' +
+      '.bcar-pop .dp-note{font-size:11.5px;line-height:1.5;color:var(--ab-muted,#64748B);margin:10px 0 0}' +
+      '.bcar-pop .dp-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}' +
+      '.bcar-pop .dp-btn{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:38px;padding:0 12px;border-radius:8px;font-size:12.5px;font-weight:600;border:1px solid var(--ab-border,rgba(15,23,42,.12));background:#fff;color:var(--ab-text,#0F172A);cursor:pointer;text-decoration:none;white-space:nowrap;overflow:hidden;font-family:inherit}' +
+      '.bcar-pop .dp-btn>span:first-child{overflow:hidden;text-overflow:ellipsis}' +
+      '.bcar-pop .dp-btn:hover{background:var(--ab-canvas,#F8FAFC)}' +
+      '.bcar-pop .dp-btn-primary{background:var(--ab-indigo,#4F46E5);border-color:var(--ab-indigo,#4F46E5);color:#fff}' +
+      '.bcar-pop .dp-btn-primary:hover{background:var(--ab-indigo,#4F46E5)}' +
+      '.bcar-pop .dp-arr{color:var(--ab-muted,#64748B);flex-shrink:0}' +
+      '.bcar-pop .dp-btn-primary .dp-arr{color:rgba(255,255,255,.85)}' +
+      '.bcar-pop .dp-pdf{margin-top:10px;width:100%;justify-content:center;gap:8px;background:var(--ab-canvas,#F8FAFC)}' +
+      'html[data-theme="dark"] .bcar-pop .dp-cell{background:rgba(255,255,255,.04)}' +
+      'html[data-theme="dark"] .bcar-pop a.dp-cell:hover{background:rgba(255,255,255,.09)}' +
+      'html[data-theme="dark"] .bcar-pop .dp-badge-pos{background:rgba(16,185,129,.14);color:#6ee7b7;border-color:rgba(52,211,153,.3)}' +
+      'html[data-theme="dark"] .bcar-pop .dp-badge-amber{background:rgba(245,158,11,.14);color:#fcd34d;border-color:rgba(251,191,36,.34)}' +
+      'html[data-theme="dark"] .bcar-pop .dp-badge-neu{background:rgba(255,255,255,.07);color:#cbd5e1}' +
+      'html[data-theme="dark"] .bcar-pop .dp-leader{background:rgba(255,255,255,.05)}' +
+      'html[data-theme="dark"] .bcar-pop .dp-copy{background:rgba(255,255,255,.06)}' +
+      'html[data-theme="dark"] .bcar-pop .dp-copy:hover{background:rgba(255,255,255,.12)}' +
+      'html[data-theme="dark"] .bcar-pop .dp-btn{background:rgba(255,255,255,.05)}' +
+      'html[data-theme="dark"] .bcar-pop .dp-btn:hover{background:rgba(255,255,255,.1)}' +
+      'html[data-theme="dark"] .bcar-pop .dp-pdf{background:rgba(255,255,255,.06)}' +
+      '@media(max-width:520px){.bcar-pop .dp-facts{grid-template-columns:1fr 1fr}.bcar-pop .dp-split{grid-template-columns:1fr}.bcar-pop .dp-actions{border-left:none;padding-left:0;border-top:1px solid var(--ab-border,rgba(15,23,42,.08));padding-top:14px}}' +
       '.bcar-leader{display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:10px 12px;border-radius:14px;background:var(--ab-canvas,#F8FAFC);border:1px solid var(--ab-border,rgba(15,23,42,.08))}' +
       '.bcar-leader-photo{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:0 0 64px;background:#E2E8F0;display:block}' +
       '.bcar-leader-role{display:block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ab-muted,#64748B);font-weight:700;margin-bottom:2px}' +
@@ -595,7 +657,7 @@
       var pop = $('#dirShowPop'); if (!pop || !b) return;
       if (pop.getAttribute('data-pop-id') === b.id) return;
       pop.setAttribute('data-pop-id', b.id);
-      pop.innerHTML = '<h4 class="bcar-pop-title">' + esc(b.name) + '</h4>' + dossierPop(b);
+      pop.innerHTML = dossierPop(b);
       if (B) B.hydrate(pop);
       pop.classList.remove('is-swap');
       void pop.offsetWidth;
@@ -679,43 +741,56 @@
         '</div>';
       return inner;
     }
-    /* Pop-only dossier: purpose-built for the 640px side panel. Header row (logo left, name +
-       badges right), then a 3-column flow that fills the full panel height: facts (2-col tiles +
-       dl) | rates | actions. Uses the same data + action hooks as the modal dossier. */
+    /* Pop-only dossier (v34): rebuilt from the owner-supplied "Bank of India Profile Card" design —
+       flat institutional layout. Header: logo + name + category/badges left, leader pill right.
+       Then a hairline 3-col key-facts grid (copy buttons on IFSC/helpline, website as a link),
+       then rates (stacked label/value + flat 8px tracks) and quick actions split with a divider.
+       Same data + action hooks as before (data-copy / data-ifsc-prefix / data-close-on-nav /
+       data-dossier-pdf); modal dossierInner is untouched. */
     function dossierPop(b) {
-      var logo = bankLogo(b, 76);
+      var logo = bankLogo(b, 56);
       var hasCards = cardIssuers[b.name] || (b.short_name && b.short_name.length > 2 && Object.keys(cardIssuers).some(function (i) { return i.indexOf(b.short_name) > -1; }));
-      var tiles = [];
-      function tile(lbl, val) { if (val && val !== '—') tiles.push('<div class="dir-tile"><span>' + esc(lbl) + '</span><b>' + esc(val) + '</b></div>'); }
-      tile('Founded', b.founded, 'var(--ab-indigo-soft)');
-      tile('Regulator', b.regulator || 'RBI', 'var(--ab-teal-soft)');
-      tile('Deposit cover', b.category === 'nbfc' ? 'Not DICGC insured' : 'DICGC ₹5 lakh', 'var(--ab-amber-soft)');
-      tile('IFSC prefix', b.ifsc_prefix, 'var(--ab-rose-soft)');
-      tile('Customer care', b.helpline, 'var(--ab-teal-soft)');
-      tile('Website', b.domain, 'var(--ab-indigo-soft)');
-      // v26: single indigo accent — the teal/indigo/amber traffic-light bars carried no meaning.
-      function bar(lbl, rate) { var w = Math.max(4, Math.min(100, ((rate || 0) - 5) / 5 * 100)); return '<div class="dir-bar"><span class="dir-bar-l">' + esc(lbl) + '</span><span class="dir-bar-t"><i style="width:' + w.toFixed(0) + '%;background:var(--ab-indigo)"></i></span><b>' + C.pct(rate, 2) + '</b></div>'; }
-      var fdr = M.fdRates(b, 'general');
+      var dicgcBadge = b.category === 'nbfc'
+        ? '<span class="dp-badge dp-badge-amber">Not DICGC insured</span>'
+        : '<span class="dp-badge dp-badge-pos">DICGC ₹5L cover</span>';
       var ld = BANK_LEADERS[b.id];
-      return '<div class="pop-head">' + logo +
-          '<div class="pop-head-txt"><span class="pop-cat">' + esc(b.category_label) + '</span>' +
-            '<span class="pop-state">' + esc(b.hq ? b.hq + ', ' + b.state : (b.state || '')) + '</span>' +
-            '<div class="pop-badges">' + (b.category === 'nbfc' ? '<span class="ab-badge ab-badge-amber">NBFC · not DICGC</span>' : '<span class="ab-badge ab-badge-teal">DICGC ₹5L cover</span>') + '<span class="ab-badge ab-badge-neutral">RBI regulated</span></div></div>' +
-          (ld ? '<div class="bcar-leader"><img class="bcar-leader-photo" src="' + esc(ld.photo) + '" alt="' + esc(ld.name) + ', ' + esc(ld.role) + '" decoding="async" width="72" height="72"><div><span class="bcar-leader-role">' + esc(ld.role) + '</span><b>' + esc(ld.name) + '</b></div></div>' : '') +
+      var leader = '';
+      if (ld) {
+        var avatar = ld.photo
+          ? '<img class="dp-leader-photo" src="' + esc(ld.photo) + '" alt="" decoding="async" width="40" height="40">'
+          : '<span class="dp-leader-initials" aria-hidden="true">' + esc(ld.name.trim().split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('')) + '</span>';
+        leader = '<div class="dp-leader">' + avatar + '<div><span class="dp-leader-role">' + esc(ld.role) + '</span><span class="dp-leader-name">' + esc(ld.name) + '</span></div></div>';
+      }
+      var COPY_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+      var cells = [];
+      function cell(lbl, val, extra) { if (val && val !== '—') cells.push('<div class="dp-cell' + (extra ? ' dp-cell-row' : '') + '"><div class="dp-cell-main"><p class="dp-cell-l">' + esc(lbl) + '</p><p class="dp-cell-v">' + esc(val) + '</p></div>' + (extra || '') + '</div>'); }
+      cell('Founded', b.founded);
+      cell('Regulator', b.regulator || 'RBI');
+      cell('Deposit cover', b.category === 'nbfc' ? 'Not DICGC insured' : 'DICGC ₹5 lakh');
+      cell('IFSC prefix', b.ifsc_prefix, b.ifsc_prefix ? '<button type="button" class="dp-copy" data-copy="' + esc(b.ifsc_prefix) + '" aria-label="Copy IFSC prefix ' + esc(b.ifsc_prefix) + '">' + COPY_SVG + '</button>' : '');
+      cell('Customer care', b.helpline, b.helpline ? '<button type="button" class="dp-copy" data-copy="' + esc(b.helpline) + '" aria-label="Copy customer care number">' + COPY_SVG + '</button>' : '');
+      if (b.domain) cells.push('<a class="dp-cell dp-cell-row" href="https://' + esc(String(b.domain).replace(/^https?:\/\//, '')) + '" target="_blank" rel="noopener noreferrer"><div class="dp-cell-main"><p class="dp-cell-l">Website</p><p class="dp-cell-v">' + esc(b.domain) + '</p></div><span class="dp-copy" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M7 7h10v10"/></svg></span></a>');
+      var fdr = M.fdRates(b, 'general');
+      var lr = M.loanRate(b, 'home');
+      function dpBar(lbl, rate, loan) {
+        var w = Math.max(4, Math.min(100, ((rate || 0) - 5) / 5 * 100));
+        return '<div class="dp-rate"><div class="dp-rate-top"><span class="dp-rate-l">' + esc(lbl) + '</span><span class="dp-rate-v">' + C.pct(rate, 2) + '</span></div><div class="dp-track' + (loan ? ' is-loan' : '') + '" role="progressbar" aria-valuenow="' + (rate || 0) + '" aria-valuemin="0" aria-valuemax="10" aria-label="' + esc(lbl) + ' rate"><i style="width:' + w.toFixed(0) + '%"></i></div></div>';
+      }
+      var btns =
+        '<a class="dp-btn dp-btn-primary" href="#banking/fd-rd-rates" data-close-on-nav><span>Check FD rates</span><span class="dp-arr">→</span></a>' +
+        '<a class="dp-btn" href="#banking/loans-emi" data-close-on-nav><span>Calculate EMI</span><span class="dp-arr">→</span></a>' +
+        (hasCards ? '<a class="dp-btn" href="#banking/credit-cards" data-close-on-nav><span>Credit cards</span><span class="dp-arr">→</span></a>' : '') +
+        (b.netbanking ? '<a class="dp-btn" href="' + esc(b.netbanking) + '" target="_blank" rel="noopener noreferrer"><span>NetBanking</span><span class="dp-arr">↗</span></a>' : '') +
+        (b.helpline ? '<button type="button" class="dp-btn" data-copy="' + esc(b.helpline) + '"><span>Copy helpline</span>' + COPY_SVG.replace('<svg ', '<svg class="dp-arr" ') + '</button>' : '') +
+        (b.ifsc_prefix ? '<button type="button" class="dp-btn" data-ifsc-prefix="' + esc(b.ifsc_prefix) + '"><span>Find ' + esc(b.ifsc_prefix) + ' branch</span><span class="dp-arr">→</span></button>' : '');
+      return '<div class="dp-head">' +
+          '<div class="dp-id">' + logo + '<div class="dp-id-txt"><h3 class="dp-name">' + esc(b.name) + '</h3><p class="dp-sub">' + esc(b.category_label) + ' · ' + esc(b.hq ? b.hq + ', ' + b.state : (b.state || '')) + '</p><div class="dp-badges">' + dicgcBadge + '<span class="dp-badge dp-badge-neu">RBI regulated</span></div></div></div>' +
+          leader +
         '</div>' +
-        '<div class="pop-cols">' +
-          '<div class="pop-col pop-col-facts"><div class="dir-tiles">' + tiles.join('') + '</div>' +
-            '<dl class="ab-dl"><dt>Category</dt><dd>' + esc(b.category_label) + '</dd><dt>Headquarters</dt><dd>' + esc(b.hq ? b.hq + ', ' + b.state : (b.state || '—')) + '</dd>' + (b.sponsor ? '<dt>Sponsor bank</dt><dd>' + esc(b.sponsor) + '</dd>' : '') + '</dl></div>' +
-          '<div class="pop-col pop-col-rates"><div class="pop-h">Indicative rates <span>% p.a.</span></div>' +
-            bar('FD · 3 year', fdr.y3) + bar('FD · special', fdr.special) + bar('Home loan · from', M.loanRate(b, 'home')) +
-            '<p class="pop-note">Indicative category-model rates — confirm with the bank before acting.</p></div>' +
-          '<div class="pop-col pop-col-actions"><div class="pop-h">Actions</div>' +
-            '<a class="ab-btn ab-btn-sm ab-btn-primary" href="#banking/fd-rd-rates" data-close-on-nav>Check FD rates →</a><a class="ab-btn ab-btn-sm" href="#banking/loans-emi" data-close-on-nav>Calculate EMI →</a>' +
-            (hasCards ? '<a class="ab-btn ab-btn-sm" href="#banking/credit-cards" data-close-on-nav>Credit cards →</a>' : '') +
-            (b.netbanking ? '<a class="ab-btn ab-btn-sm" href="' + esc(b.netbanking) + '" target="_blank" rel="noopener noreferrer">NetBanking ↗</a>' : '') +
-            (b.helpline ? '<button class="ab-btn ab-btn-sm" type="button" data-copy="' + esc(b.helpline) + '">Copy helpline</button>' : '') +
-            (b.ifsc_prefix ? '<button class="ab-btn ab-btn-sm" type="button" data-ifsc-prefix="' + esc(b.ifsc_prefix) + '">Branch ' + esc(b.ifsc_prefix) + '…</button>' : '') +
-            '<button class="ab-btn ab-btn-sm" type="button" data-dossier-pdf="' + esc(b.id) + '">Download PDF</button></div>' +
+        '<div class="dp-facts">' + cells.join('') + '</div>' +
+        '<div class="dp-split">' +
+          '<div class="dp-rates"><div class="dp-h">Indicative rates <span>% p.a.</span></div>' + dpBar('FD · 3 year', fdr.y3) + dpBar('FD · special', fdr.special) + dpBar('Home loan · from', lr, true) + '<p class="dp-note">Indicative category-model rates — confirm with the bank before acting.</p></div>' +
+          '<div class="dp-actions"><div class="dp-h">Quick actions</div><div class="dp-btns">' + btns + '</div><button type="button" class="dp-btn dp-pdf" data-dossier-pdf="' + esc(b.id) + '"><span>Download summary PDF</span><span class="dp-arr">↓</span></button></div>' +
         '</div>';
     }
     function openBank(id) {
