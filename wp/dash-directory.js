@@ -46,6 +46,11 @@
    'How the directory works' FAQ rebuilt as the uploaded glass FAQ reference: sidebar category tabs
    (General / IFSC & branches / Deposit safety), search, animated +/- accordion (grid-rows expand),
    dark-theme vars, mobile collapse.
+   v22: owner polish — FAQ note ("RBI structure · DICGC rules · live IFSC") and the sidebar
+   "CATEGORIES" label removed; FAQ section centred (title centred, #dirFaq max-width 1000px auto);
+   carousel cards are now MOUSE-DRAG scrollable (pointer events: drag up/left = next, down/right =
+   prev, 70px per step, grab/grabbing cursor, dragstart suppressed, click after drag suppressed;
+   touch keeps its swipe handler).
    v4: dossier opens as a CENTERED modal (C.openModal + modalShell) with a 2-col grid:
    colourful fact tiles (Founded/Regulator/Cover/IFSC/helpline/website), an indicative
    rate-snapshot bar block (FD 3Y / FD special / home loan from — same modelled rates the
@@ -82,7 +87,8 @@
       /* Institution showcase - 3D stack carousel (Team Carousel layout), white cards, logo = top 33% */
       '.bcar-wrap{display:grid;grid-template-columns:1fr;gap:24px;align-items:stretch}' +
       '@media(min-width:1080px){.bcar-wrap{grid-template-columns:minmax(0,560px) minmax(0,1fr)}}' +
-      '.bcar{position:relative;height:760px;display:flex;flex-direction:column;align-items:center;perspective:1200px;overflow:hidden;outline:none}' +
+      '.bcar{position:relative;height:760px;display:flex;flex-direction:column;align-items:center;perspective:1200px;overflow:hidden;outline:none;cursor:grab;-webkit-user-select:none;user-select:none;touch-action:pan-y}' +
+      '.bcar.is-dragging{cursor:grabbing}' +
       '.bcar:focus-visible{outline:2px solid var(--ab-indigo,#4F46E5);outline-offset:4px;border-radius:20px}' +
       '.bcar-track{position:relative;flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;transform-style:preserve-3d}' +
       '.bcar .bcard{position:absolute;width:500px;height:330px;background:#fff;border:1px solid rgba(15,23,42,.06);border-radius:22px;overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,.15);display:flex;flex-direction:column;padding:0;cursor:pointer;font-family:inherit;text-align:center;transition:transform .8s cubic-bezier(.25,.46,.45,.94),opacity .8s cubic-bezier(.25,.46,.45,.94)}' +
@@ -211,7 +217,7 @@
           '<div class="bcar-pop" id="dirShowPop" aria-live="polite"></div>' +
         '</div></section>' +
 
-      '<section class="ab-section" aria-labelledby="dirFaqTitle"><div class="ab-between"><h3 class="ab-card-title" id="dirFaqTitle">How the directory works</h3><span class="ab-small ab-muted">RBI structure · DICGC rules · live IFSC</span></div><div class="ab-faq" id="dirFaq"></div></section>' +
+      '<section class="ab-section" id="dirFaqSec" aria-labelledby="dirFaqTitle"><h3 class="ab-card-title" id="dirFaqTitle" style="text-align:center">How the directory works</h3><div class="ab-faq" id="dirFaq"></div></section>' +
       '<p class="ab-disclaimer">Institution list is compiled from public banking sources; RRB sponsor banks reflect the One State One RRB structure. Loan and FD rates shown in cards are indicative category models, not live quotes. IFSC results come from ifsc.razorpay.com.</p>';
 
     var $ = function (s) { return el.querySelector(s); };
@@ -466,7 +472,7 @@
       var host = $('#dirFaq'); if (!host) return;
       host.innerHTML =
         '<div class="dfq-shell">' +
-          '<aside class="dfq-side"><div class="dfq-label">Categories</div><nav class="dfq-nav" role="tablist" aria-label="Directory FAQ categories">' +
+          '<aside class="dfq-side"><nav class="dfq-nav" role="tablist" aria-label="Directory FAQ categories">' +
             DFQ_CATS.map(function (c) { return '<button class="dfq-tab" type="button" role="tab" data-dfqcat="' + c.id + '">' + esc(c.label) + '</button>'; }).join('') +
           '</nav></aside>' +
           '<section class="dfq-main"><header class="dfq-head"><h4 class="dfq-title" id="dfqTitle">General</h4><input type="search" class="dfq-search" id="dfqSearch" placeholder="Search questions" aria-label="Search directory questions"></header><div class="dfq-list" id="dfqList" role="region" aria-live="polite"></div></section>' +
@@ -524,11 +530,11 @@
       var s = document.createElement('style'); s.id = 'sh-dir-faq-css';
       s.textContent =
         /* Glass FAQ shell — adapted from the owner-supplied FAQ reference (sidebar tabs + search + animated accordion) */
-        '#bankingDash #dirFaq .dfq-shell{display:grid;grid-template-columns:250px 1fr;border-radius:24px;background:rgba(255,255,255,.62);backdrop-filter:blur(28px) saturate(175%);-webkit-backdrop-filter:blur(28px) saturate(175%);border:1px solid rgba(255,255,255,.85);box-shadow:0 20px 50px -20px rgba(15,23,42,.14),inset 0 1px 0 rgba(255,255,255,.9);overflow:hidden;margin-top:12px;color:#0f172a;--dfq-text:#0f172a;--dfq-muted:#526071;--dfq-card:rgba(255,255,255,.52);--dfq-card-open:rgba(255,255,255,.85);--dfq-active:rgba(255,255,255,.9);--dfq-border:rgba(15,23,42,.08);--dfq-border-strong:rgba(255,255,255,.9);--dfq-focus:#2563eb}' +
+        '#bankingDash #dirFaq{max-width:1000px;margin:14px auto 0}' +
+        '#bankingDash #dirFaq .dfq-shell{display:grid;grid-template-columns:250px 1fr;border-radius:24px;background:rgba(255,255,255,.62);backdrop-filter:blur(28px) saturate(175%);-webkit-backdrop-filter:blur(28px) saturate(175%);border:1px solid rgba(255,255,255,.85);box-shadow:0 20px 50px -20px rgba(15,23,42,.14),inset 0 1px 0 rgba(255,255,255,.9);overflow:hidden;margin-top:0;color:#0f172a;--dfq-text:#0f172a;--dfq-muted:#526071;--dfq-card:rgba(255,255,255,.52);--dfq-card-open:rgba(255,255,255,.85);--dfq-active:rgba(255,255,255,.9);--dfq-border:rgba(15,23,42,.08);--dfq-border-strong:rgba(255,255,255,.9);--dfq-focus:#2563eb}' +
         'html[data-theme="dark"] #bankingDash #dirFaq .dfq-shell{background:rgba(22,26,35,.58);border-color:rgba(255,255,255,.14);color:#f1f5f9;--dfq-text:#f1f5f9;--dfq-muted:#94a3b8;--dfq-card:rgba(255,255,255,.035);--dfq-card-open:rgba(255,255,255,.075);--dfq-active:rgba(255,255,255,.11);--dfq-border:rgba(255,255,255,.09);--dfq-border-strong:rgba(255,255,255,.14);--dfq-focus:#60a5fa;box-shadow:0 24px 60px -20px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.12)}' +
-        '#bankingDash #dirFaq .dfq-side{padding:28px 18px;background:rgba(255,255,255,.36);border-right:1px solid var(--dfq-border)}' +
         'html[data-theme="dark"] #bankingDash #dirFaq .dfq-side{background:rgba(14,17,24,.42)}' +
-        '#bankingDash #dirFaq .dfq-label{font-size:11px;font-weight:600;color:var(--dfq-muted);letter-spacing:.08em;text-transform:uppercase;padding:0 12px 14px}' +
+        '#bankingDash #dirFaq .dfq-side{padding:28px 18px;background:rgba(255,255,255,.36);border-right:1px solid var(--dfq-border)}' +
         '#bankingDash #dirFaq .dfq-nav{display:flex;flex-direction:column;gap:4px}' +
         '#bankingDash #dirFaq .dfq-tab{appearance:none;background:transparent;border:1px solid transparent;text-align:left;font:inherit;font-size:14px;font-weight:500;color:var(--dfq-muted);padding:10px 14px;border-radius:12px;cursor:pointer;transition:background-color .16s ease,color .16s ease,box-shadow .16s ease,border-color .16s ease}' +
         '#bankingDash #dirFaq .dfq-tab:hover{color:var(--dfq-text);background:rgba(128,128,128,.08)}' +
@@ -642,7 +648,8 @@
       }
     });
 
-    // Showcase carousel: keyboard (when focus is inside) and vertical swipe
+    // Showcase carousel: keyboard (when focus is inside), vertical swipe, and MOUSE DRAG:
+    // drag the card stack up/left for next, down/right for previous — every 70px of travel steps a card.
     (function () {
       var box = $('#dirShowCar'); if (!box) return;
       box.addEventListener('keydown', function (e) {
@@ -655,6 +662,38 @@
         var dy = tY - e.changedTouches[0].screenY;
         if (Math.abs(dy) > 40) { carIdx += dy > 0 ? 1 : -1; carPos(); }
       }, { passive: true });
+      // mouse drag scroll
+      var drag = null, suppressClick = false, resetTimer = 0;
+      box.addEventListener('pointerdown', function (e) {
+        if (e.pointerType === 'touch') return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        drag = { x: e.clientX, y: e.clientY, acc: 0, moved: false, id: e.pointerId };
+        try { box.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      box.addEventListener('pointermove', function (e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        if (!drag.moved && (Math.abs(dx) + Math.abs(dy)) < 8) return;
+        drag.moved = true;
+        box.classList.add('is-dragging');
+        var total = Math.abs(dx) > Math.abs(dy) ? -dx : -dy; // drag up / left => next
+        var steps = Math.trunc((total - drag.acc) / 70);
+        if (steps) { drag.acc += steps * 70; carIdx += steps; carPos(); }
+      });
+      function endDrag(e) {
+        if (!drag || (e && e.pointerId !== drag.id)) return;
+        suppressClick = drag.moved;
+        drag = null;
+        box.classList.remove('is-dragging');
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(function () { suppressClick = false; }, 60);
+      }
+      box.addEventListener('pointerup', endDrag);
+      box.addEventListener('pointercancel', endDrag);
+      box.addEventListener('click', function (e) {
+        if (suppressClick) { e.preventDefault(); e.stopPropagation(); suppressClick = false; }
+      }, true);
+      box.addEventListener('dragstart', function (e) { e.preventDefault(); });
     })();
 
     // worldvectorlogo logo fallback: any failed wvlogo img swaps to the BankLogo chain
