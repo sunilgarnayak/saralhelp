@@ -89,11 +89,19 @@
       '@media (prefers-reduced-motion: reduce){.cc-fan-card,.cc-fan-details{transition:none}}';
     doc.head.appendChild(ccCss);
   }
+  // v13 Spend-to-reward optimizer (owner-supplied design): summary, presets, sliders + inline amounts,
+  // #1 spotlight and the vertical depth carousel. Scoped #ccOpt so the shared aurora-banking sheet is untouched.
+  if (doc.head && !doc.getElementById('sh-cc-opt-css')) {
+    var ccOptCss = doc.createElement('style');
+    ccOptCss.id = 'sh-cc-opt-css';
+    ccOptCss.textContent = "#ccOpt.cc-opt-card{padding:22px 24px 24px}\n#ccOpt .cc-opt-head{padding-bottom:16px;margin-bottom:20px;border-bottom:1px solid var(--ab-border);align-items:flex-start}\n#ccOpt .cc-opt-count::before{content:\"\";width:7px;height:7px;border-radius:50%;background:var(--ab-teal);flex:none}\n#ccOpt .cc-opt-grid{display:grid;grid-template-columns:348px minmax(0,1fr);gap:28px;align-items:start}\n#ccOpt .cc-opt-left{display:flex;flex-direction:column;gap:20px;min-width:0}\n#ccOpt .cc-opt-sum{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px;border:1px solid var(--ab-border);border-radius:10px;background:color-mix(in srgb,var(--ab-muted) 7%,transparent)}\n#ccOpt .cc-opt-sum>div+div{padding-left:12px;border-left:1px solid var(--ab-border)}\n#ccOpt .cc-opt-lab{display:block;font-size:11px;font-weight:600;color:var(--ab-muted)}\n#ccOpt .cc-opt-sum b{display:block;margin-top:3px;font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--ab-text)}\n#ccOpt .cc-opt-sum>div+div b{color:var(--ab-indigo)}\n#ccOpt .cc-opt-h{font-size:14px;font-weight:700;letter-spacing:-.01em;margin:0 0 12px}\n#ccOpt .cc-opt-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:18px}\n#ccOpt .cc-opt-preset{appearance:none;border:1px solid var(--ab-border);border-radius:6px;background:var(--ab-card);color:var(--ab-muted);padding:8px 6px;font:600 11.5px/1.3 var(--ab-sans);font-variant-numeric:tabular-nums;cursor:pointer;transition:background-color .14s ease,border-color .14s ease,color .14s ease,transform .14s cubic-bezier(.34,1.56,.64,1)}\n#ccOpt .cc-opt-preset:hover{border-color:var(--ab-border-strong);color:var(--ab-text);background:color-mix(in srgb,var(--ab-muted) 7%,transparent)}\n#ccOpt .cc-opt-preset:active{transform:scale(.97)}\n#ccOpt .cc-opt-preset.is-active{background:var(--ab-indigo);border-color:var(--ab-indigo);color:#fff}\nhtml[data-theme=\"dark\"] #ccOpt .cc-opt-preset.is-active{color:#0B1020}\n#ccOpt .cc-opt-preset:focus-visible{outline:2px solid var(--ab-indigo);outline-offset:2px}\n#ccOpt .cc-opt-sliders{display:flex;flex-direction:column;gap:16px}\n#ccOpt .cc-opt-field{min-width:0}\n#ccOpt .cc-opt-field-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}\n#ccOpt .cc-opt-field-lab{min-width:0}\n#ccOpt .cc-opt-field-lab label{display:block;font-size:13px;font-weight:600;line-height:1.3;color:var(--ab-text)}\n#ccOpt .cc-opt-helper{display:block;font-size:11px;line-height:1.35;margin-top:2px;color:var(--ab-muted)}\n#ccOpt .cc-opt-amt{display:inline-flex;align-items:center;gap:2px;flex:none;padding:3px 7px;border:1px solid var(--ab-border);border-radius:6px;background:var(--ab-card);color:var(--ab-muted);font-size:11.5px;font-weight:600;transition:border-color .15s ease,box-shadow .15s ease}\n#ccOpt .cc-opt-amt:focus-within{border-color:var(--ab-indigo);box-shadow:0 0 0 2px var(--ab-indigo-soft)}\n#ccOpt .cc-opt-num{width:62px;border:0;outline:0;background:transparent;text-align:right;font:600 12.5px/1.3 var(--ab-sans);font-variant-numeric:tabular-nums;color:var(--ab-text);padding:0}\n#ccOpt .cc-opt-mo{font-size:11px;font-weight:500;margin-left:2px}\n#ccOpt .cc-opt-range{-webkit-appearance:none;appearance:none;width:100%;height:4px;margin:10px 0 0;border-radius:999px;background-color:color-mix(in srgb,var(--ab-muted) 22%,transparent);background-image:linear-gradient(var(--ab-indigo),var(--ab-indigo));background-size:var(--co-pct,50%) 100%;background-repeat:no-repeat;outline:none;cursor:pointer}\n#ccOpt .cc-opt-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:17px;height:17px;border-radius:50%;background:#fff;border:2px solid var(--ab-indigo);box-shadow:0 1px 2px rgba(15,23,42,.14);cursor:grab;transition:transform .14s cubic-bezier(.34,1.56,.64,1),background-color .12s ease}\n#ccOpt .cc-opt-range::-webkit-slider-thumb:hover{transform:scale(1.14)}\n#ccOpt .cc-opt-range::-webkit-slider-thumb:active{background:var(--ab-indigo);cursor:grabbing;transform:scale(1.06)}\n#ccOpt .cc-opt-range::-moz-range-track{height:4px;border-radius:999px;background:color-mix(in srgb,var(--ab-muted) 22%,transparent)}\n#ccOpt .cc-opt-range::-moz-range-progress{height:4px;border-radius:999px;background:var(--ab-indigo)}\n#ccOpt .cc-opt-range::-moz-range-thumb{width:17px;height:17px;border-radius:50%;background:#fff;border:2px solid var(--ab-indigo);box-shadow:0 1px 2px rgba(15,23,42,.14);cursor:grab}\n#ccOpt .cc-opt-range:focus-visible{outline:2px solid var(--ab-indigo);outline-offset:4px}\n#ccOpt .cc-opt-spot{padding:14px;border-radius:10px;background:var(--ab-teal-soft);border:1px solid color-mix(in srgb,var(--ab-teal) 34%,transparent)}\n#ccOpt .cc-opt-spot.is-pulse{animation:ccOptPulse .45s var(--ab-ease)}\n@keyframes ccOptPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ab-teal) 30%,transparent);transform:scale(1)}45%{box-shadow:0 0 0 6px transparent;transform:scale(1.008)}100%{box-shadow:0 0 0 0 transparent;transform:scale(1)}}\n#ccOpt .cc-opt-spot-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}\n#ccOpt .cc-opt-chip{display:inline-flex;align-items:center;padding:3px 8px;border-radius:4px;background:var(--ab-ink-teal);color:#fff;font-size:10.5px;font-weight:700;line-height:1.35}\nhtml[data-theme=\"dark\"] #ccOpt .cc-opt-chip{color:#062a28}\n#ccOpt .cc-opt-pct{display:inline-flex;align-items:center;padding:2px 6px;border-radius:4px;background:var(--ab-card);border:1px solid color-mix(in srgb,var(--ab-teal) 35%,transparent);color:var(--ab-ink-teal);font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}\n#ccOpt .cc-opt-spot-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}\n#ccOpt .cc-opt-spot-row strong{font-size:13.5px;font-weight:700;line-height:1.3;color:var(--ab-text);min-width:0;overflow-wrap:anywhere}\n#ccOpt .cc-opt-spot-row b{font-size:17px;font-weight:700;letter-spacing:-.02em;color:var(--ab-ink-teal);font-variant-numeric:tabular-nums;flex:none}\n#ccOpt .cc-opt-spot p{margin:5px 0 0;font-size:11.5px;line-height:1.45;color:var(--ab-ink-teal)}\n#ccOpt .cc-opt-right{min-width:0}\n#ccOpt .cc-opt-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 2px;margin-bottom:10px;font-size:12px;color:var(--ab-muted)}\n#ccOpt .cc-opt-hint{font-weight:500}\n#ccOpt .cc-opt-counter{font-weight:700;font-variant-numeric:tabular-nums;padding:2px 8px;border-radius:6px;background:color-mix(in srgb,var(--ab-muted) 8%,transparent);border:1px solid var(--ab-border);color:var(--ab-muted)}\n#ccOpt .cc-opt-shell{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:10px;align-items:center}\n#ccOpt .cc-opt-stage{position:relative;height:520px;overflow:hidden;border-radius:14px;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:pan-y;outline:none}\n#ccOpt .cc-opt-stage:active{cursor:grabbing}\n#ccOpt .cc-opt-stage:focus-visible{box-shadow:0 0 0 2px var(--ab-indigo)}\n#ccOpt .cc-opt-row{position:absolute;left:8px;right:8px;top:50%;background:var(--ab-card);border:1px solid var(--ab-border);border-radius:12px;padding:18px 20px 12px;box-shadow:0 1px 3px rgba(15,23,42,.05);transform-origin:center center;transition:transform .46s cubic-bezier(.22,1,.36,1),opacity .38s ease,filter .38s ease,border-color .2s ease,box-shadow .28s ease;will-change:transform,opacity,filter}\n#ccOpt .cc-opt-row.is-active{border-color:var(--ab-indigo);box-shadow:0 14px 32px -12px rgba(15,23,42,.16),0 2px 6px rgba(15,23,42,.05);cursor:default}\n#ccOpt .cc-opt-row.is-active.is-top{border-color:var(--ab-teal)}\n#ccOpt .cc-opt-row.is-peek{cursor:pointer}\n#ccOpt .cc-opt-row.is-peek:hover{border-color:var(--ab-border-strong)}\n#ccOpt .cc-opt-rowtop{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}\n#ccOpt .cc-opt-id{display:flex;align-items:center;gap:12px;min-width:0}\n#ccOpt .cc-opt-logo{width:40px;height:40px;border-radius:10px;overflow:hidden;flex:none;background:#fff;box-shadow:0 0 0 1px var(--ab-border)}\n#ccOpt .cc-opt-logo .bl{width:40px;height:40px;border-radius:10px}\n#ccOpt .cc-opt-idtxt{min-width:0}\n#ccOpt .cc-opt-tags{display:flex;flex-wrap:wrap;align-items:center;gap:5px}\n#ccOpt .cc-opt-rank,#ccOpt .cc-opt-fee{display:inline-flex;align-items:center;padding:2px 7px;border-radius:4px;font-size:10.5px;font-weight:600;line-height:1.35;white-space:nowrap}\n#ccOpt .cc-opt-rank{background:color-mix(in srgb,var(--ab-muted) 12%,transparent);color:var(--ab-muted);font-variant-numeric:tabular-nums}\n#ccOpt .cc-opt-row.is-top .cc-opt-rank{background:var(--ab-teal-soft);color:var(--ab-ink-teal)}\n#ccOpt .cc-opt-fee{background:color-mix(in srgb,var(--ab-muted) 10%,transparent);color:var(--ab-muted)}\n#ccOpt .cc-opt-fee.is-free{background:var(--ab-teal-soft);color:var(--ab-ink-teal)}\n#ccOpt .cc-opt-row.is-top .cc-opt-fee.is-free{background:var(--ab-teal-soft);color:var(--ab-ink-teal)}\n#ccOpt .cc-opt-name{margin:5px 0 1px;font-size:16px;font-weight:700;letter-spacing:-.015em;line-height:1.25;color:var(--ab-text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}\n#ccOpt .cc-opt-issuer{margin:0;font-size:11.5px;font-weight:500;line-height:1.35;color:var(--ab-muted)}\n#ccOpt .cc-opt-metric{margin-top:14px;padding-top:12px;border-top:1px solid var(--ab-border)}\n#ccOpt .cc-opt-metric-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}\n#ccOpt .cc-opt-val{display:flex;align-items:baseline;gap:8px;margin-top:3px}\n#ccOpt .cc-opt-net{font-size:28px;font-weight:700;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;color:var(--ab-ink-teal)}\n#ccOpt .cc-opt-row.is-neg .cc-opt-net{color:var(--ab-neg)}\n#ccOpt .cc-opt-ret{display:inline-flex;align-items:center;padding:2px 6px;border-radius:4px;background:color-mix(in srgb,var(--ab-muted) 8%,transparent);border:1px solid var(--ab-border);color:var(--ab-muted);font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}\n#ccOpt .cc-opt-break{margin:4px 0 0;max-width:48%;text-align:right;font-size:11.5px;line-height:1.4;font-variant-numeric:tabular-nums;color:var(--ab-muted)}\n#ccOpt .cc-opt-track{margin-top:12px;height:6px;border-radius:3px;background:color-mix(in srgb,var(--ab-muted) 14%,transparent);overflow:hidden}\n#ccOpt .cc-opt-fill{display:block;height:100%;width:100%;border-radius:3px;transform-origin:left center;transform:scaleX(0);background:var(--ab-teal);transition:transform .62s cubic-bezier(.34,1.56,.64,1),background-color .2s ease;will-change:transform}\n#ccOpt .cc-opt-row.is-top .cc-opt-fill{background:var(--ab-pos)}\n#ccOpt .cc-opt-breaksec{margin-top:14px;padding-top:12px;border-top:1px solid var(--ab-border)}\n#ccOpt .cc-opt-catgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:8px}\n#ccOpt .cc-opt-cat{min-width:0}\n#ccOpt .cc-opt-cat-l{display:block;font-size:10.5px;font-weight:500;line-height:1.3;color:var(--ab-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n#ccOpt .cc-opt-cat-track{display:block;height:5px;margin:5px 0;border-radius:999px;background:color-mix(in srgb,var(--ab-muted) 16%,transparent);overflow:hidden}\n#ccOpt .cc-opt-cat-fill{display:block;height:100%;width:100%;border-radius:999px;background:var(--ab-indigo);transform-origin:left center;transform:scaleX(0);transition:transform .45s cubic-bezier(.34,1.56,.64,1)}\n#ccOpt .cc-opt-cat b{display:block;font-size:11.5px;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums;color:var(--ab-text);white-space:nowrap}\n#ccOpt .cc-opt-cat-rate{display:block;font-size:9.5px;line-height:1.3;color:var(--ab-muted);font-variant-numeric:tabular-nums;white-space:nowrap}\n#ccOpt .cc-opt-waiver{margin:10px 0 0;font-size:11.5px;line-height:1.45;color:var(--ab-muted)}\n#ccOpt .cc-opt-rowfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}\n#ccOpt .cc-opt-link{appearance:none;border:0;background:transparent;padding:0;min-height:32px;display:inline-flex;align-items:center;gap:4px;font:600 12px/1 var(--ab-sans);color:var(--ab-indigo);cursor:pointer}\n#ccOpt .cc-opt-link svg{width:13px;height:13px;flex:none}\n#ccOpt .cc-opt-link:hover{text-decoration:underline;text-underline-offset:3px}\n#ccOpt .cc-opt-link:focus-visible{outline:2px solid var(--ab-indigo);outline-offset:2px;border-radius:4px}\n#ccOpt .cc-opt-cur{font-size:10.5px;color:var(--ab-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:50%}\n#ccOpt .cc-opt-rail{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}\n#ccOpt .cc-opt-arrow{width:36px;height:36px;border-radius:999px;border:1px solid var(--ab-border-strong);background:var(--ab-card);color:var(--ab-text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background-color .14s ease,border-color .14s ease,color .14s ease,opacity .14s ease,transform .14s cubic-bezier(.34,1.56,.64,1)}\n#ccOpt .cc-opt-arrow svg{width:16px;height:16px;display:block}\n#ccOpt .cc-opt-arrow:hover:not(:disabled){border-color:var(--ab-indigo);color:var(--ab-indigo);background:color-mix(in srgb,var(--ab-muted) 6%,transparent)}\n#ccOpt .cc-opt-arrow:active:not(:disabled){transform:scale(.92)}\n#ccOpt .cc-opt-arrow:disabled{opacity:.35;cursor:not-allowed}\n#ccOpt .cc-opt-arrow:focus-visible{outline:2px solid var(--ab-indigo);outline-offset:2px}\n#ccOpt .cc-opt-dots{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 6px;max-height:372px;overflow-y:auto;scrollbar-width:none}\n#ccOpt .cc-opt-dots::-webkit-scrollbar{display:none}\n#ccOpt .cc-opt-dot{width:5px;height:5px;flex:none;border-radius:999px;border:0;padding:0;background:color-mix(in srgb,var(--ab-muted) 35%,transparent);cursor:pointer;transition:height .22s cubic-bezier(.34,1.56,.64,1),width .22s cubic-bezier(.34,1.56,.64,1),background-color .18s ease}\n#ccOpt .cc-opt-dot:hover{background:var(--ab-muted)}\n#ccOpt .cc-opt-dot.is-active{height:16px;background:var(--ab-indigo)}\n#ccOpt .cc-opt-dot:focus-visible{outline:2px solid var(--ab-indigo);outline-offset:2px}\n@media (max-width:1023px){\n#ccOpt.cc-opt-card{padding:20px 18px 22px}\n#ccOpt .cc-opt-grid{grid-template-columns:1fr;gap:24px}\n#ccOpt .cc-opt-stage{height:520px}\n}\n@media (max-width:760px){\n#ccOpt.cc-opt-card{padding:16px 14px 18px}\n#ccOpt .cc-opt-head{padding-bottom:12px;margin-bottom:16px}\n#ccOpt .cc-opt-shell{grid-template-columns:1fr;gap:10px}\n#ccOpt .cc-opt-rail{flex-direction:row;justify-content:space-between;gap:8px;padding:0 4px}\n#ccOpt .cc-opt-dots{flex-direction:row;max-height:none;overflow-x:auto;overflow-y:hidden;flex:1 1 auto;align-items:center;min-width:0}\n#ccOpt .cc-opt-dot.is-active{height:5px;width:16px}\n#ccOpt .cc-opt-arrow-prev svg{transform:rotate(-90deg)}\n#ccOpt .cc-opt-arrow-next svg{transform:rotate(90deg)}\n#ccOpt .cc-opt-stage{height:560px}\n#ccOpt .cc-opt-row{left:6px;right:6px;padding:16px 16px 10px}\n#ccOpt .cc-opt-name{font-size:15px}\n#ccOpt .cc-opt-net{font-size:26px}\n#ccOpt .cc-opt-catgrid{gap:6px}\n#ccOpt .cc-opt-cat b{font-size:10.5px}\n#ccOpt .cc-opt-cat-rate{font-size:9px}\n#ccOpt .cc-opt-break{max-width:46%;font-size:11px}\n#ccOpt .cc-opt-spot-row strong{font-size:13px}\n}\n@media (max-width:400px){\n#ccOpt .cc-opt-stage{height:580px}\n#ccOpt .cc-opt-sum b{font-size:17px}\n#ccOpt .cc-opt-catgrid{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:8px}\n#ccOpt .cc-opt-break{max-width:44%;font-size:10.5px}\n}\n@media (prefers-reduced-motion:reduce){\n#ccOpt .cc-opt-row,#ccOpt .cc-opt-fill,#ccOpt .cc-opt-cat-fill,#ccOpt .cc-opt-dot,#ccOpt .cc-opt-arrow,#ccOpt .cc-opt-preset,#ccOpt .cc-opt-spot,#ccOpt .cc-opt-range::-webkit-slider-thumb{animation:none !important;transition:none !important}\n}\n";
+    doc.head.appendChild(ccOptCss);
+  }
   root.SHDashboards = root.SHDashboards || {};
   var ICON_L = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>';
   var ICON_R = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>';
   var FEATURED = ['hdfc-infinia-metal', 'icici-emeralde-private-metal', 'axis-atlas', 'icici-amazon-pay', 'hdfc-tata-neu-infinity', 'federal-scapia', 'sbi-cashback'];
-  var SPENDS = [['online', 'Online shopping', 15000, 100000, 1000], ['dining', 'Dining & food', 6000, 50000, 500], ['travel', 'Travel', 5000, 100000, 1000], ['fuel', 'Fuel', 4000, 30000, 500], ['upi', 'UPI spends', 5000, 50000, 500]];
+  var SPENDS = [['online', 'Online shopping', 15000, 100000, 500, 'Online', 'Amazon, Flipkart, Myntra & apps'], ['dining', 'Dining & food', 6000, 50000, 500, 'Dining', 'Restaurants, Swiggy & Zomato'], ['travel', 'Travel', 5000, 100000, 500, 'Travel', 'Flights, hotels & train bookings'], ['fuel', 'Fuel', 4000, 30000, 500, 'Fuel', 'Petrol & diesel pumps'], ['upi', 'UPI spends', 5000, 50000, 500, 'UPI', 'Merchant QR payments']];
 
   function mount(el, ctx) {
     var C = root.SHCore, B = root.BankLogo;
@@ -152,11 +160,34 @@
         '<div class="cc-fan-details" id="ccFanDetails" aria-live="polite"></div>' +
       '</section>' +
 
-      '<section class="ab-section" aria-labelledby="ccOptTitle"><div class="ab-card"><div class="ab-between"><div><h3 class="ab-card-title" id="ccOptTitle">Spend-to-reward optimizer</h3><span class="ab-card-note">Estimated Annual Net Value = annual rewards on your spends − annual fee. Issuer reward caps are not modelled.</span></div><span class="ab-badge ab-badge-neutral" id="ccOptCount"></span></div>' +
-        '<div class="ab-optimizer" style="margin-top:14px">' +
-          '<div class="ab-spend-sliders" id="ccSliders"></div>' +
-          '<div><div class="ab-between" style="margin-bottom:8px"><span class="ab-small ab-muted" id="ccTop1"></span><span class="ab-small ab-muted" id="ccTotalSpend"></span></div><div class="ab-rank-list" id="ccRankList" style="max-height:520px;overflow:auto;padding-right:2px"></div></div>' +
-        '</div></div></section>' +
+      '<section class="ab-section" aria-labelledby="ccOptTitle"><div class="ab-card cc-opt-card" id="ccOpt">' +
+        '<header class="cc-opt-head ab-between"><div><h3 class="ab-card-title" id="ccOptTitle">Spend-to-reward optimizer</h3><span class="ab-card-note">Estimated Annual Net Value = annual rewards on your spends − annual fee. Issuer reward caps are not modelled.</span></div><span class="ab-badge ab-badge-neutral cc-opt-count" id="ccOptCount"></span></header>' +
+        '<div class="cc-opt-grid">' +
+          '<aside class="cc-opt-left" aria-label="Your monthly spends">' +
+            '<div class="cc-opt-sum"><div><span class="cc-opt-lab">Monthly spend</span><b id="ccOptMo">₹35,000</b></div><div><span class="cc-opt-lab">Annual spend</span><b id="ccOptYr">₹4,20,000</b></div></div>' +
+            '<div><h4 class="cc-opt-h">Your monthly spends</h4>' +
+              '<div class="cc-opt-presets" role="group" aria-label="Spend presets">' +
+                '<button type="button" class="cc-opt-preset" data-cc-preset="starter" aria-pressed="false">Everyday ₹25k</button>' +
+                '<button type="button" class="cc-opt-preset is-active" data-cc-preset="everyday" aria-pressed="true">Balanced ₹35k</button>' +
+                '<button type="button" class="cc-opt-preset" data-cc-preset="frequent" aria-pressed="false">High ₹75k</button>' +
+              '</div>' +
+              '<div class="cc-opt-sliders" id="ccSliders"></div>' +
+            '</div>' +
+            '<div class="cc-opt-spot" id="ccSpot" aria-live="polite"><div class="cc-opt-spot-top"><span class="cc-opt-chip">#1 Best for you</span><span class="cc-opt-pct" id="ccSpotPct"></span></div><div class="cc-opt-spot-row"><strong id="ccSpotName"></strong><b id="ccSpotVal"></b></div><p id="ccSpotNote"></p></div>' +
+          '</aside>' +
+          '<section class="cc-opt-right" aria-label="Ranked credit cards carousel">' +
+            '<div class="cc-opt-bar"><span class="cc-opt-hint">Drag, scroll, or use arrow keys to browse</span><span class="cc-opt-counter" id="ccOptCounter">1 / ' + cards.length + '</span></div>' +
+            '<div class="cc-opt-shell">' +
+              '<div class="cc-opt-stage" id="ccStage" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Credit card rankings vertical carousel"></div>' +
+              '<div class="cc-opt-rail" aria-label="Carousel navigation">' +
+                '<button type="button" class="cc-opt-arrow cc-opt-arrow-prev" id="ccPrev" aria-label="Previous card"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 12.5l-5-5-5 5"/></svg></button>' +
+                '<div class="cc-opt-dots" id="ccDots" role="tablist" aria-label="Card rank indicators"></div>' +
+                '<button type="button" class="cc-opt-arrow cc-opt-arrow-next" id="ccNext" aria-label="Next card"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7.5l5 5 5-5"/></svg></button>' +
+              '</div>' +
+            '</div>' +
+          '</section>' +
+        '</div>' +
+      '</div></section>' +
 
       '<section class="ab-section" aria-labelledby="ccGridTitle"><div class="ab-between"><div><h3 class="ab-card-title" id="ccGridTitle">All cards</h3><span class="ab-card-note" id="ccGridCount"></span></div></div>' +
         '<div class="ab-explorer-controls"><input class="ab-input" id="ccSearch" type="search" placeholder="Search cards, banks, networks, tags…" aria-label="Search credit cards" style="flex:1 1 240px;max-width:340px"><div class="ab-pills" id="ccFilterPills"></div><select class="ab-select" id="ccBankSel" aria-label="Filter by bank" style="max-width:190px"></select><select class="ab-select" id="ccFeeSel" aria-label="Filter by fee tier" style="max-width:190px"><option value="all">All fee tiers</option><option value="ltf">Lifetime free</option><option value="lt1000">Under ₹1,000</option><option value="1000-5000">₹1,000 – ₹5,000</option><option value="gt5000">Above ₹5,000</option></select><select class="ab-select" id="ccSortSel" aria-label="Sort cards" style="max-width:200px"><option value="net">Highest net value</option><option value="fee">Lowest fee</option><option value="lounge">Most lounges</option><option value="forex">Lowest forex markup</option></select></div>' +
@@ -297,33 +328,353 @@
       wireFan();
     }
 
-    function renderSliders() {
-      $('#ccSliders').innerHTML = SPENDS.map(function (s) {
-        var v = st.spends[s[0]];
-        return '<div class="ab-field"><div class="ab-between"><label for="ccSp_' + s[0] + '">' + esc(s[1]) + '</label><span class="ab-small" style="font-weight:700" id="ccSpv_' + s[0] + '">' + inr(v) + ' / mo</span></div>' +
-          '<input class="ab-range" id="ccSp_' + s[0] + '" type="range" min="0" max="' + s[3] + '" step="' + s[4] + '" value="' + v + '" data-spend="' + s[0] + '" aria-label="' + esc(s[1]) + ' monthly spend"></div>';
-      }).join('');
-      $$('#ccSliders .ab-range').forEach(function (r) { fillRange(r); });
+    var OPT_PRESETS = {
+      starter: { online: 10000, dining: 4000, travel: 3000, fuel: 3000, upi: 5000 },
+      everyday: { online: 15000, dining: 6000, travel: 5000, fuel: 4000, upi: 5000 },
+      frequent: { online: 30000, dining: 12000, travel: 18000, fuel: 6000, upi: 9000 }
+    };
+    var opt = { built: false, active: 0, order: [], nodes: {}, dots: [], drag: null, didDrag: false, wheelLock: 0, winner: null };
+    var optReducedMq = root.matchMedia ? root.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    function optReduced() { return !!(optReducedMq && optReducedMq.matches); }
+    function plainInr(v) { try { return new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 }).format(Math.round(v || 0)); } catch (e) { return String(Math.round(v || 0)); } }
+    function optVerdict(top, totalAnnual) {
+      var contribs = SPENDS.map(function (s) {
+        var rate = (top.c.reward_rates_pct && top.c.reward_rates_pct[s[0]]) || 0;
+        return { label: s[1].toLowerCase().replace(/ spends$/, ''), monthly: st.spends[s[0]] || 0, reward: (st.spends[s[0]] || 0) * rate * 12 / 100 };
+      }).filter(function (x) { return x.monthly > 0 && x.reward > 0; }).sort(function (a, b) { return b.reward - a.reward; });
+      var feeText = (top.c.lifetime_free || !top.c.annual_fee_inr) ? 'no annual fee' : (top.waived ? 'annual fee waived at your spend' : 'includes the ' + inr(top.fee) + ' annual fee with 18% GST');
+      if (contribs.length >= 2) return 'Strongest estimated match for your ' + inr(contribs[0].monthly) + '/mo ' + contribs[0].label + ' & ' + inr(contribs[1].monthly) + '/mo ' + contribs[1].label + ' spend — ' + feeText + '.';
+      if (contribs.length === 1) return 'Top estimated pick for your ' + inr(contribs[0].monthly) + '/mo ' + contribs[0].label + ' spend — ' + feeText + '.';
+      return totalAnnual === 0 ? 'Move any spend slider to see which card maximizes your estimated annual rewards.' : 'Highest estimated net value across your ' + inr(totalAnnual) + '/yr spend — ' + feeText + '.';
     }
-    function fillRange(r) { var p = ((+r.value - +r.min) / (+r.max - +r.min)) * 100; r.style.setProperty('--ab-fill', C.clamp(p, 0, 100) + '%'); }
+    function optWaiver(x, totalAnnual) {
+      if (x.c.lifetime_free) return 'Lifetime free card — no annual spend threshold required.';
+      if (!x.c.annual_fee_inr) return 'No annual fee on this card.';
+      if (x.waived) return 'Fee waived: your ' + inr(totalAnnual) + '/yr spend meets the ' + inr(x.c.fee_waiver_spend_inr) + ' waiver threshold.';
+      if (x.c.fee_waiver_spend_inr) return 'Spend ' + inr(x.c.fee_waiver_spend_inr - totalAnnual) + ' more per year to reach the ' + inr(x.c.fee_waiver_spend_inr) + ' fee waiver threshold.';
+      return 'Fixed ' + inr(x.fee) + ' annual fee (incl. 18% GST; no spend-based waiver).';
+    }
 
-    function renderRank() {
-      var ranked = cards.map(function (c) { return { c: c, net: netValue(c), rew: annualRewards(c), waived: isFeeWaived(c), fee: effectiveFee(c) }; }).sort(function (a, b) { return b.net - a.net; });
-      var maxNet = Math.max(1, ranked[0] ? ranked[0].net : 1);
-      $('#ccOptCount').textContent = ranked.length + ' cards ranked';
-      $('#ccTotalSpend').textContent = inr(annualSpendTotal()) + ' / year total';
-      var top = ranked[0];
-      $('#ccTop1').innerHTML = top ? '#1 <strong>' + esc(top.c.name) + '</strong> · net ' + inr(top.net) + ' · ' + C.pct(effectiveReturnPct(top.c), 2) + ' net back' : '';
-      $('#ccRankList').innerHTML = ranked.map(function (x, i) {
-        var b = bankById[x.c.issuer_id] || {};
-        var w = Math.max(3, Math.round((Math.max(0, x.net) / maxNet) * 100));
-        var feeTxt = (x.c.lifetime_free || !x.c.annual_fee_inr) ? 'no fee' : (x.waived ? 'fee waived' : 'fee ' + inr(x.fee));
-        return '<div class="ab-rank-row" data-card="' + x.c.id + '" role="button" tabindex="0"><span class="ab-rank-no">' + (i + 1) + '</span>' + (B ? B.html({ domain: b.logo_domain || b.domain, name: b.short_name || b.name, color: b.brand_color, size: 26 }) : '') +
-          '<div class="ab-rank-main"><strong>' + esc(x.c.name) + '</strong><div class="ab-bar-track"><div class="ab-bar-fill" style="width:' + w + '%;background:' + (x.net >= 0 ? 'var(--ab-teal)' : 'var(--ab-rose)') + '"></div></div></div>' +
-          '<div class="ab-rank-val ' + (x.net >= 0 ? 'ab-pos' : 'ab-neg') + '">' + inr(x.net) + '<small>rewards ' + inr(x.rew) + ' − ' + feeTxt + '</small></div></div>';
+    function renderSliders() {
+      var wrap = $('#ccSliders');
+      if (!wrap) return;
+      wrap.innerHTML = SPENDS.map(function (s) {
+        var v = st.spends[s[0]] || 0;
+        return '<div class="cc-opt-field"><div class="cc-opt-field-top"><div class="cc-opt-field-lab"><label for="ccSp_' + s[0] + '">' + esc(s[1]) + '</label><span class="cc-opt-helper" id="ccHlp_' + s[0] + '">' + esc(s[6]) + '</span></div>' +
+          '<span class="cc-opt-amt"><span aria-hidden="true">₹</span><input id="ccSpIn_' + s[0] + '" class="cc-opt-num" type="text" inputmode="numeric" autocomplete="off" value="' + plainInr(v) + '" aria-label="' + esc(s[1]) + ' monthly spend in rupees"><span class="cc-opt-mo">/mo</span></span></div>' +
+          '<input class="cc-opt-range" id="ccSp_' + s[0] + '" type="range" min="0" max="' + s[3] + '" step="' + s[4] + '" value="' + v + '" aria-label="' + esc(s[1]) + ' slider" aria-describedby="ccHlp_' + s[0] + '"></div>';
       }).join('');
+      SPENDS.forEach(function (s) {
+        var key = s[0], range = $('#ccSp_' + key), input = $('#ccSpIn_' + key);
+        if (!range || !input) return;
+        fillRange(range);
+        range.addEventListener('input', function () {
+          var v = Math.max(0, Math.min(+range.max, C.num(range.value, 0)));
+          st.spends[key] = v;
+          input.value = plainInr(v);
+          fillRange(range);
+          updateOptimizer();
+        });
+        input.addEventListener('input', function () {
+          var digits = input.value.replace(/[^0-9]/g, '');
+          var v = digits ? Math.min(+range.max, parseInt(digits, 10)) : 0;
+          st.spends[key] = v;
+          range.value = v;
+          fillRange(range);
+          updateOptimizer();
+        });
+        input.addEventListener('blur', function () { input.value = plainInr(st.spends[key] || 0); });
+      });
+    }
+    function fillRange(r) {
+      var min = +r.min, max = +r.max, val = +r.value;
+      var p = max > min ? ((val - min) / (max - min)) * 100 : 0;
+      r.style.setProperty('--co-pct', C.clamp(p, 0, 100) + '%');
+    }
+    function syncSliderControls() {
+      SPENDS.forEach(function (s) {
+        var key = s[0], range = $('#ccSp_' + key), input = $('#ccSpIn_' + key);
+        if (range && input) { range.value = st.spends[key]; input.value = plainInr(st.spends[key]); fillRange(range); }
+      });
+    }
+    function activePreset() {
+      var hit = null;
+      Object.keys(OPT_PRESETS).forEach(function (k) {
+        if (hit) return;
+        if (SPENDS.every(function (s) { return (st.spends[s[0]] || 0) === OPT_PRESETS[k][s[0]]; })) hit = k;
+      });
+      return hit;
+    }
+    function applyPreset(name) {
+      var p = OPT_PRESETS[name];
+      if (!p) return;
+      Object.assign(st.spends, p);
+      syncSliderControls();
+      updateOptimizer();
+    }
+
+    function buildOptCards(ranked) {
+      var stage = $('#ccStage'), dotsWrap = $('#ccDots');
+      if (!stage || !dotsWrap) return;
+      stage.innerHTML = '';
+      dotsWrap.innerHTML = '';
+      opt.nodes = {}; opt.dots = [];
+      ranked.forEach(function (x, i) {
+        var c = x.c;
+        var row = document.createElement('article');
+        row.className = 'cc-opt-row';
+        row.setAttribute('aria-roledescription', 'slide');
+        row.setAttribute('data-opt-card', c.id);
+        row.innerHTML =
+          '<div class="cc-opt-rowtop"><div class="cc-opt-id"><span class="cc-opt-logo">' + cardLogo(c, 40) + '</span>' +
+          '<div class="cc-opt-idtxt"><div class="cc-opt-tags"><span class="cc-opt-rank" data-el="rank"></span><span class="cc-opt-fee" data-el="fee"></span></div>' +
+          '<h4 class="cc-opt-name">' + esc(c.name) + '</h4><p class="cc-opt-issuer">' + esc(c.issuer) + (c.network ? ' · ' + esc(c.network) : '') + '</p></div></div></div>' +
+          '<div class="cc-opt-metric"><div class="cc-opt-metric-top"><div><span class="cc-opt-lab">Est. annual net value</span><div class="cc-opt-val"><b class="cc-opt-net" data-el="net">₹0</b><span class="cc-opt-ret" data-el="pct"></span></div></div>' +
+          '<p class="cc-opt-break" data-el="breakdown"></p></div><div class="cc-opt-track"><span class="cc-opt-fill" data-el="bar"></span></div></div>' +
+          '<div class="cc-opt-breaksec"><span class="cc-opt-lab">Annual reward breakdown</span><div class="cc-opt-catgrid">' +
+          SPENDS.map(function (s) {
+            return '<div class="cc-opt-cat"><span class="cc-opt-cat-l">' + esc(s[5]) + '</span><span class="cc-opt-cat-track"><i class="cc-opt-cat-fill" data-cat-fill="' + s[0] + '"></i></span><b data-cat-val="' + s[0] + '"></b><span class="cc-opt-cat-rate" data-cat-rate="' + s[0] + '"></span></div>';
+          }).join('') +
+          '</div><p class="cc-opt-waiver" data-el="waiver"></p></div>' +
+          '<div class="cc-opt-rowfoot"><button type="button" class="cc-opt-link" data-card="' + esc(c.id) + '">Full card details<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 5l5 5-5 5"/></svg></button><span class="cc-opt-cur">' + esc(c.reward_currency || '') + '</span></div>';
+        row.addEventListener('click', function (e) {
+          if (e.target.closest && e.target.closest('[data-card],button,a')) return;
+          if (opt.didDrag) return;
+          var ri = opt.order.indexOf(c.id);
+          if (ri >= 0 && ri !== opt.active) goToIndex(ri);
+        });
+        stage.appendChild(row);
+        var refs = {
+          row: row, rank: row.querySelector('[data-el="rank"]'), fee: row.querySelector('[data-el="fee"]'),
+          net: row.querySelector('[data-el="net"]'), pct: row.querySelector('[data-el="pct"]'),
+          breakdown: row.querySelector('[data-el="breakdown"]'), bar: row.querySelector('[data-el="bar"]'),
+          waiver: row.querySelector('[data-el="waiver"]'), cats: {}
+        };
+        SPENDS.forEach(function (s) {
+          var k = s[0];
+          refs.cats[k] = { fill: row.querySelector('[data-cat-fill="' + k + '"]'), val: row.querySelector('[data-cat-val="' + k + '"]'), rate: row.querySelector('[data-cat-rate="' + k + '"]') };
+        });
+        opt.nodes[c.id] = refs;
+        var dot = document.createElement('button');
+        dot.type = 'button'; dot.className = 'cc-opt-dot';
+        dot.setAttribute('role', 'tab'); dot.setAttribute('aria-label', 'Go to card rank ' + (i + 1));
+        dot.tabIndex = i === 0 ? 0 : -1;
+        dot.addEventListener('click', function () { goToIndex(opt.dots.indexOf(dot)); });
+        dotsWrap.appendChild(dot);
+        opt.dots.push(dot);
+      });
+      wireOptInteractions();
+      opt.built = true;
       if (B) B.hydrate(el);
     }
+
+    function layoutOpt(extraDragY) {
+      var stage = $('#ccStage'), dotsWrap = $('#ccDots'), counter = $('#ccOptCounter'), prev = $('#ccPrev'), next = $('#ccNext');
+      if (!stage || !opt.order.length) return;
+      var dragRatio = (extraDragY || 0) / 150;
+      var maxIdx = opt.order.length - 1;
+      opt.order.forEach(function (cid, rankIdx) {
+        var refs = opt.nodes[cid];
+        if (!refs) return;
+        var row = refs.row;
+        var off = rankIdx - opt.active + dragRatio;
+        var abs = Math.abs(off);
+        var ty = 0, sc = 1, op = 1, bl = 0, z = 30;
+        if (abs >= 0.001) {
+          var sign = off < 0 ? -1 : 1;
+          if (abs <= 1) { ty = sign * 108 * abs; sc = 1 - 0.10 * abs; op = 1 - 0.28 * abs; bl = 2.5 * abs; z = 24; }
+          else if (abs <= 2) { var t1 = abs - 1; ty = sign * (108 + 72 * t1); sc = 0.90 - 0.09 * t1; op = 0.72 - 0.30 * t1; bl = 2.5 + 2.5 * t1; z = 16; }
+          else if (abs <= 3) { var t2 = abs - 2; ty = sign * (180 + 54 * t2); sc = 0.81 - 0.08 * t2; op = 0.42 - 0.24 * t2; bl = 5 + 3 * t2; z = 10; }
+          else { ty = sign * 252; sc = 0.68; op = 0; bl = 10; z = 1; }
+        }
+        var centered = rankIdx === opt.active;
+        var visible = abs < 3.6;
+        row.classList.toggle('is-active', centered);
+        row.classList.toggle('is-top', rankIdx === 0);
+        row.classList.toggle('is-peek', !centered && visible);
+        if (opt.drag && opt.drag.touch === false) row.classList.add('is-dragging');
+        else row.classList.remove('is-dragging');
+        row.style.transform = 'translateY(calc(-50% + ' + ty.toFixed(1) + 'px)) scale(' + sc.toFixed(3) + ')';
+        row.style.opacity = op.toFixed(3);
+        row.style.filter = bl > 0.05 ? 'blur(' + bl.toFixed(2) + 'px)' : 'blur(0px)';
+        row.style.zIndex = String(z);
+        row.style.pointerEvents = visible ? 'auto' : 'none';
+        row.setAttribute('aria-hidden', centered ? 'false' : 'true');
+      });
+      if (counter) counter.textContent = (opt.active + 1) + ' / ' + opt.order.length;
+      if (prev) prev.disabled = opt.active <= 0;
+      if (next) next.disabled = opt.active >= maxIdx;
+      opt.dots.forEach(function (d, i) {
+        var on = i === opt.active;
+        d.classList.toggle('is-active', on);
+        d.classList.toggle('is-top', i === 0 && on);
+        d.setAttribute('aria-selected', on ? 'true' : 'false');
+        d.tabIndex = on ? 0 : -1;
+      });
+      if (dotsWrap && opt.dots[opt.active]) {
+        var ad = opt.dots[opt.active];
+        if (dotsWrap.scrollHeight > dotsWrap.clientHeight + 1) {
+          var top = ad.offsetTop - (dotsWrap.clientHeight - ad.offsetHeight) / 2;
+          dotsWrap.scrollTop = Math.max(0, top);
+        } else if (dotsWrap.scrollWidth > dotsWrap.clientWidth + 1) {
+          var left = ad.offsetLeft - (dotsWrap.clientWidth - ad.offsetWidth) / 2;
+          dotsWrap.scrollLeft = Math.max(0, left);
+        }
+      }
+    }
+    function goToIndex(i) {
+      opt.active = Math.max(0, Math.min(opt.order.length - 1, i));
+      layoutOpt(0);
+    }
+
+    function updateOptimizer() {
+      var totalMonthly = 0;
+      SPENDS.forEach(function (s) { totalMonthly += st.spends[s[0]] || 0; });
+      var totalAnnual = totalMonthly * 12;
+      var moEl = $('#ccOptMo'), yrEl = $('#ccOptYr');
+      if (moEl) moEl.textContent = inr(totalMonthly);
+      if (yrEl) yrEl.textContent = inr(totalAnnual);
+      var ap = activePreset();
+      $$('#ccOpt [data-cc-preset]').forEach(function (b) {
+        var on = b.getAttribute('data-cc-preset') === ap;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      var ranked = cards.map(function (c) { return { c: c, net: netValue(c), rew: annualRewards(c), waived: isFeeWaived(c), fee: effectiveFee(c) }; }).sort(function (a, b) { return b.net - a.net; });
+      var maxNet = Math.max(1, ranked[0] ? ranked[0].net : 1);
+      if (!opt.built) buildOptCards(ranked);
+      opt.order = ranked.map(function (x) { return x.c.id; });
+      if (opt.active > ranked.length - 1) opt.active = Math.max(0, ranked.length - 1);
+      var top = ranked[0];
+      var spot = $('#ccSpot');
+      if (top && spot) {
+        if (opt.winner && opt.winner !== top.c.id && !optReduced()) {
+          spot.classList.remove('is-pulse'); void spot.offsetWidth; spot.classList.add('is-pulse');
+        }
+        opt.winner = top.c.id;
+        var sn = $('#ccSpotName'), sp = $('#ccSpotPct'), sv = $('#ccSpotVal'), stx = $('#ccSpotNote');
+        if (sn) sn.textContent = top.c.name;
+        if (sp) sp.textContent = C.pct(effectiveReturnPct(top.c), 2);
+        if (sv) sv.textContent = inr(top.net);
+        if (stx) stx.textContent = optVerdict(top, totalAnnual);
+      }
+      var countEl = $('#ccOptCount');
+      if (countEl) countEl.textContent = ranked.length + ' cards ranked';
+      ranked.forEach(function (x, i) {
+        var refs = opt.nodes[x.c.id];
+        if (!refs) return;
+        var noFee = x.c.lifetime_free || !x.c.annual_fee_inr;
+        refs.row.classList.toggle('is-top', i === 0);
+        refs.row.classList.toggle('is-neg', x.net < 0);
+        refs.rank.textContent = i === 0 ? '#1 Best match' : '#' + (i + 1);
+        refs.fee.textContent = noFee ? (x.c.lifetime_free ? 'Lifetime free' : 'No annual fee') : (x.waived ? 'Fee waived' : 'Fee ' + inr(x.fee));
+        refs.fee.className = 'cc-opt-fee' + ((noFee || x.waived) ? ' is-free' : '');
+        refs.net.textContent = inr(x.net);
+        refs.pct.textContent = C.pct(effectiveReturnPct(x.c), 2);
+        refs.breakdown.textContent = 'Rewards ' + inr(x.rew) + ' − ' + (noFee ? 'no fee' : (x.waived ? 'fee waived' : 'fee ' + inr(x.fee)));
+        var ratio = x.net > 0 ? Math.max(0.02, x.net / maxNet) : 0;
+        refs.bar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+        var maxCat = 1, vals = {};
+        SPENDS.forEach(function (s) {
+          var rate = (x.c.reward_rates_pct && x.c.reward_rates_pct[s[0]]) || 0;
+          var v = Math.round((st.spends[s[0]] || 0) * 12 * rate / 100);
+          vals[s[0]] = { v: v, rate: rate };
+          if (v > maxCat) maxCat = v;
+        });
+        SPENDS.forEach(function (s) {
+          var k = s[0], ref = refs.cats[k], cd = vals[k];
+          if (!ref) return;
+          var p = cd.v > 0 ? Math.max(0.04, cd.v / maxCat) : 0;
+          ref.fill.style.transform = 'scaleX(' + p.toFixed(3) + ')';
+          ref.val.textContent = inr(cd.v);
+          ref.rate.textContent = (Math.round(cd.rate * 10) / 10) + '% rate';
+        });
+        refs.waiver.textContent = optWaiver(x, totalAnnual);
+      });
+      layoutOpt(0);
+    }
+
+    function wireOptInteractions() {
+      var stage = $('#ccStage');
+      if (!stage) return;
+      var prev = $('#ccPrev'), next = $('#ccNext');
+      if (prev) prev.addEventListener('click', function () { goToIndex(opt.active - 1); });
+      if (next) next.addEventListener('click', function () { goToIndex(opt.active + 1); });
+      stage.addEventListener('keydown', function (e) {
+        var k = e.key, d = 0;
+        if (k === 'ArrowUp' || k === 'ArrowLeft' || k === 'PageUp') d = -1;
+        else if (k === 'ArrowDown' || k === 'ArrowRight' || k === 'PageDown') d = 1;
+        else if (k === 'Home') { e.preventDefault(); goToIndex(0); return; }
+        else if (k === 'End') { e.preventDefault(); goToIndex(opt.order.length - 1); return; }
+        if (!d) return;
+        e.preventDefault();
+        goToIndex(opt.active + d);
+      });
+      var dotsWrap = $('#ccDots');
+      if (dotsWrap) dotsWrap.addEventListener('keydown', function (e) {
+        var cur = opt.dots.indexOf(document.activeElement);
+        if (cur < 0) return;
+        var k = e.key, nxt = -1;
+        if (k === 'ArrowUp' || k === 'ArrowLeft') nxt = Math.max(0, cur - 1);
+        else if (k === 'ArrowDown' || k === 'ArrowRight') nxt = Math.min(opt.dots.length - 1, cur + 1);
+        else if (k === 'Home') nxt = 0;
+        else if (k === 'End') nxt = opt.dots.length - 1;
+        if (nxt < 0) return;
+        e.preventDefault();
+        goToIndex(nxt);
+        if (opt.dots[nxt]) opt.dots[nxt].focus();
+      });
+      stage.addEventListener('wheel', function (e) {
+        if (Math.abs(e.deltaY) < 12) return;
+        var dir = e.deltaY > 0 ? 1 : -1;
+        var nxt = opt.active + dir;
+        if (nxt < 0 || nxt >= opt.order.length) return; // let the page scroll at either end
+        e.preventDefault();
+        if (opt.wheelLock) return;
+        opt.wheelLock = 1;
+        goToIndex(nxt);
+        setTimeout(function () { opt.wheelLock = 0; }, 200);
+      }, { passive: false });
+
+      var lastY = 0, lastT = 0, vel = 0, pid = null;
+      stage.addEventListener('pointerdown', function (e) {
+        if (e.button !== undefined && e.button !== 0) return;
+        if (e.target.closest && e.target.closest('button,a,[data-card]')) return;
+        pid = e.pointerId;
+        lastY = e.clientY; lastT = Date.now(); vel = 0; opt.didDrag = false;
+        opt.drag = { x: e.clientX, y: e.clientY, touch: e.pointerType === 'touch', dy: 0, dx: 0 };
+      });
+      root.addEventListener('pointermove', function (e) {
+        if (!opt.drag || e.pointerId !== pid) return;
+        var dy = e.clientY - opt.drag.y, dx = e.clientX - opt.drag.x;
+        opt.drag.dy = dy; opt.drag.dx = dx;
+        if (Math.abs(dy) > 6 || Math.abs(dx) > 6) opt.didDrag = true;
+        if (opt.drag.touch) return;
+        var now = Date.now();
+        vel = (e.clientY - lastY) / Math.max(1, now - lastT);
+        lastY = e.clientY; lastT = now;
+        var res = dy;
+        if ((opt.active === 0 && dy > 0) || (opt.active === opt.order.length - 1 && dy < 0)) res = dy * 0.35;
+        layoutOpt(res);
+      });
+      function endDrag() {
+        if (!opt.drag) return;
+        var d = opt.drag;
+        opt.drag = null; pid = null;
+        if (d.touch) {
+          if (Math.abs(d.dx) > 40 && Math.abs(d.dx) > Math.abs(d.dy)) goToIndex(opt.active + (d.dx < 0 ? 1 : -1));
+          setTimeout(function () { opt.didDrag = false; }, 60);
+          return;
+        }
+        if (d.dy < -48 || vel < -0.45) goToIndex(opt.active + 1);
+        else if (d.dy > 48 || vel > 0.45) goToIndex(opt.active - 1);
+        else layoutOpt(0);
+        setTimeout(function () { opt.didDrag = false; }, 60);
+      }
+      root.addEventListener('pointerup', endDrag);
+      root.addEventListener('pointercancel', endDrag);
+    }
+
 
     function renderFills() {
       var tags = [['all', 'All'], ['lifetime-free', 'Lifetime Free'], ['cashback', 'Cashback'], ['travel-lounges', 'Travel & Lounges'], ['upi-rupay', 'UPI / RuPay'], ['fuel', 'Fuel'], ['zero-forex', 'Zero Forex'], ['ultra-premium', 'Ultra-Premium'], ['nbfc', 'NBFC co-brand']];
@@ -582,12 +933,6 @@
 
     // wiring
     el.addEventListener('input', function (e) {
-      var key = e.target.getAttribute && e.target.getAttribute('data-spend');
-      if (key) {
-        st.spends[key] = C.num(e.target.value, 0);
-        fillRange(e.target); var out = document.getElementById('ccSpv_' + key); if (out) out.textContent = inr(st.spends[key]) + ' / mo';
-        renderRank(); renderGrid(); return;
-      }
       if (e.target.id === 'ccSearch') { st.search = e.target.value.trim(); renderGrid(); }
     });
     el.addEventListener('change', function (e) {
@@ -603,6 +948,7 @@
     });
     el.addEventListener('click', function (e) {
       if (e.target.closest && e.target.closest('[data-stop]')) { e.stopPropagation(); return; }
+      var pbtn = e.target.closest && e.target.closest('[data-cc-preset]'); if (pbtn) { applyPreset(pbtn.getAttribute('data-cc-preset')); return; }
       var anchor = e.target.closest && e.target.closest('.ab-drawer a, .ab-modal a'); if (anchor) { C.closeOverlay(); return; }
       if (e.target.closest && e.target.closest('[data-ab-close]')) { C.closeOverlay(); return; }
       var open = e.target.closest && e.target.closest('[data-card]');
@@ -621,7 +967,7 @@
     });
 
     C.initCarousels(el); if (B) B.hydrate(el);
-    renderFan(); renderSliders(); renderRank(); renderFills(); renderSelects(); renderGrid(); renderFaq(); injectFaqCss(); injectSchema();
+    renderFan(); renderSliders(); updateOptimizer(); renderFills(); renderSelects(); renderGrid(); renderFaq(); injectFaqCss(); injectSchema();
     C.onThemeChange(function () { var dn = document.getElementById('ccDonut'); if (drawerChart && dn && dn.isConnected && donutCard) drawDonut(donutCard); });
   }
 
