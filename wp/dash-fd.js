@@ -1,5 +1,9 @@
 /* Dashboard 2 — FD & RD Rates studio.
    Source: wp/dash-fd.js. Deploy to R2 as media/site/dash-fd.vN.js. Mounted inside .ab on #banking/fd-rd-rates.
+   v15: owner ask — fan cards bigger (320x400 desktop, 262x356 mobile, larger type and 124x84 logo
+   slot), side cards now show their logo/label/rate/footer instead of blank backs (blank rule
+   removed; tighter spacing 0.36W, 8deg, arc 14 to keep the bigger deck in frame), and logos use
+   the downloaded R2 set (FD_LOGOS map, media/site/logos) with BankLogo fallback on error.
    v2: income-tax-slab post-tax yield, FD laddering simulator (3/5 rungs), visible statutory FAQ +
    WebApplication/FAQPage JSON-LD (mirrors rendered text), PDF export in the compare modal.
    v3: compare PDF rebuilt on the shared SHCore PDF chrome (pdfOpen/pdfSection/pdfTable/pdfLine/pdfFoot).
@@ -10,6 +14,8 @@
   root.SHDashboards = root.SHDashboards || {};
   var ICON_L = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>';
   var ICON_R = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>';
+  // Institution logos already downloaded to R2 (media/site/logos/), keyed by bank id (same map as Bank Directory).
+  var FD_LOGOS = {"aditya-birla-capital":"https://saralhelp.com/media/site/logos/aditya-birla-capital.svg","andhra-pradesh-grameena-bank":"https://saralhelp.com/media/site/logos/andhra-pradesh-grameena-bank.svg","arunachal-pradesh-rural-bank":"https://saralhelp.com/media/site/logos/arunachal-pradesh-rural-bank.svg","assam-gramin-bank":"https://saralhelp.com/media/site/logos/assam-gramin-bank.png","au-small-finance-bank":"https://saralhelp.com/media/site/logos/au-small-finance-bank.svg","axis-bank":"https://saralhelp.com/media/site/logos/axis-bank.svg","bajaj-finance":"https://saralhelp.com/media/site/logos/bajaj-finance.svg","bandhan-bank":"https://saralhelp.com/media/site/logos/bandhan-bank.svg","bank-of-baroda":"https://saralhelp.com/media/site/logos/bank-of-baroda.svg","bank-of-india":"https://saralhelp.com/media/site/logos/bank-of-india.svg","bank-of-maharashtra":"https://saralhelp.com/media/site/logos/bank-of-maharashtra.svg","bihar-gramin-bank":"https://saralhelp.com/media/site/logos/bihar-gramin-bank.png","canara-bank":"https://saralhelp.com/media/site/logos/canara-bank.svg","capital-small-finance-bank":"https://saralhelp.com/media/site/logos/capital-small-finance-bank.svg","central-bank-of-india":"https://saralhelp.com/media/site/logos/central-bank-of-india.svg","chhattisgarh-gramin-bank":"https://saralhelp.com/media/site/logos/chhattisgarh-gramin-bank.png","cholamandalam-finance":"https://saralhelp.com/media/site/logos/cholamandalam-finance.svg","city-union-bank":"https://saralhelp.com/media/site/logos/city-union-bank.svg","csb-bank":"https://saralhelp.com/media/site/logos/csb-bank.svg","dcb-bank":"https://saralhelp.com/media/site/logos/dcb-bank.svg","dhanlaxmi-bank":"https://saralhelp.com/media/site/logos/dhanlaxmi-bank.svg","equitas-small-finance-bank":"https://saralhelp.com/media/site/logos/equitas-small-finance-bank.svg","esaf-small-finance-bank":"https://saralhelp.com/media/site/logos/esaf-small-finance-bank.svg","federal-bank":"https://saralhelp.com/media/site/logos/federal-bank.svg","gujarat-gramin-bank":"https://saralhelp.com/media/site/logos/gujarat-gramin-bank.png","haryana-gramin-bank":"https://saralhelp.com/media/site/logos/haryana-gramin-bank.png","hdb-financial-services":"https://saralhelp.com/media/site/logos/hdb-financial-services.svg","hdfc-bank":"https://saralhelp.com/media/site/logos/hdfc-bank.svg","himachal-pradesh-gramin-bank":"https://saralhelp.com/media/site/logos/himachal-pradesh-gramin-bank.png","icici-bank":"https://saralhelp.com/media/site/logos/icici-bank.svg","idbi-bank":"https://saralhelp.com/media/site/logos/idbi-bank.svg","idfc-first-bank":"https://saralhelp.com/media/site/logos/idfc-first-bank.svg","indian-bank":"https://saralhelp.com/media/site/logos/indian-bank.svg","indian-overseas-bank":"https://saralhelp.com/media/site/logos/indian-overseas-bank.svg","indusind-bank":"https://saralhelp.com/media/site/logos/indusind-bank.svg","jammu-kashmir-grameen-bank":"https://saralhelp.com/media/site/logos/jammu-kashmir-grameen-bank.png","jana-small-finance-bank":"https://saralhelp.com/media/site/logos/jana-small-finance-bank.svg","jharkhand-gramin-bank":"https://saralhelp.com/media/site/logos/jharkhand-gramin-bank.png","jk-bank":"https://saralhelp.com/media/site/logos/jk-bank.svg","karnataka-bank":"https://saralhelp.com/media/site/logos/karnataka-bank.svg","karnataka-grameena-bank":"https://saralhelp.com/media/site/logos/karnataka-grameena-bank.png","karur-vysya-bank":"https://saralhelp.com/media/site/logos/karur-vysya-bank.svg","kerala-grameena-bank":"https://saralhelp.com/media/site/logos/kerala-grameena-bank.png","kotak-mahindra-bank":"https://saralhelp.com/media/site/logos/kotak-mahindra-bank.svg","lic-housing-finance":"https://saralhelp.com/media/site/logos/lic-housing-finance.svg","lt-finance":"https://saralhelp.com/media/site/logos/lt-finance.svg","madhya-pradesh-gramin-bank":"https://saralhelp.com/media/site/logos/madhya-pradesh-gramin-bank.png","maharashtra-gramin-bank":"https://saralhelp.com/media/site/logos/maharashtra-gramin-bank.svg","mahindra-finance":"https://saralhelp.com/media/site/logos/mahindra-finance.svg","manappuram-finance":"https://saralhelp.com/media/site/logos/manappuram-finance.png","manipur-rural-bank":"https://saralhelp.com/media/site/logos/manipur-rural-bank.png","meghalaya-rural-bank":"https://saralhelp.com/media/site/logos/meghalaya-rural-bank.svg","mizoram-rural-bank":"https://saralhelp.com/media/site/logos/mizoram-rural-bank.png","muthoot-finance":"https://saralhelp.com/media/site/logos/muthoot-finance.svg","nagaland-rural-bank":"https://saralhelp.com/media/site/logos/nagaland-rural-bank.svg","nainital-bank":"https://saralhelp.com/media/site/logos/nainital-bank.svg","north-east-small-finance-bank":"https://saralhelp.com/media/site/logos/north-east-small-finance-bank.png","odisha-grameen-bank":"https://saralhelp.com/media/site/logos/odisha-grameen-bank.png","piramal-finance":"https://saralhelp.com/media/site/logos/piramal-finance.svg","pnb":"https://saralhelp.com/media/site/logos/pnb.svg","pnb-housing-finance":"https://saralhelp.com/media/site/logos/pnb-housing-finance.png","poonawalla-fincorp":"https://saralhelp.com/media/site/logos/poonawalla-fincorp.svg","puducherry-grama-bank":"https://saralhelp.com/media/site/logos/puducherry-grama-bank.svg","punjab-and-sind-bank":"https://saralhelp.com/media/site/logos/punjab-and-sind-bank.svg","punjab-gramin-bank":"https://saralhelp.com/media/site/logos/punjab-gramin-bank.png","rajasthan-gramin-bank":"https://saralhelp.com/media/site/logos/rajasthan-gramin-bank.png","rbl-bank":"https://saralhelp.com/media/site/logos/rbl-bank.svg","sbi":"https://saralhelp.com/media/site/logos/sbi.svg","shivalik-small-finance-bank":"https://saralhelp.com/media/site/logos/shivalik-small-finance-bank.png","shriram-finance":"https://saralhelp.com/media/site/logos/shriram-finance.svg","south-indian-bank":"https://saralhelp.com/media/site/logos/south-indian-bank.svg","sundaram-finance":"https://saralhelp.com/media/site/logos/sundaram-finance.svg","suryoday-small-finance-bank":"https://saralhelp.com/media/site/logos/suryoday-small-finance-bank.svg","tamil-nadu-grama-bank":"https://saralhelp.com/media/site/logos/tamil-nadu-grama-bank.svg","tamilnad-mercantile-bank":"https://saralhelp.com/media/site/logos/tamilnad-mercantile-bank.svg","tata-capital":"https://saralhelp.com/media/site/logos/tata-capital.svg","telangana-grameena-bank":"https://saralhelp.com/media/site/logos/telangana-grameena-bank.png","tripura-gramin-bank":"https://saralhelp.com/media/site/logos/tripura-gramin-bank.png","uco-bank":"https://saralhelp.com/media/site/logos/uco-bank.svg","ujjivan-small-finance-bank":"https://saralhelp.com/media/site/logos/ujjivan-small-finance-bank.svg","union-bank-of-india":"https://saralhelp.com/media/site/logos/union-bank-of-india.svg","unity-small-finance-bank":"https://saralhelp.com/media/site/logos/unity-small-finance-bank.svg","utkarsh-small-finance-bank":"https://saralhelp.com/media/site/logos/utkarsh-small-finance-bank.svg","uttar-pradesh-gramin-bank":"https://saralhelp.com/media/site/logos/uttar-pradesh-gramin-bank.png","uttarakhand-gramin-bank":"https://saralhelp.com/media/site/logos/uttarakhand-gramin-bank.svg","west-bengal-gramin-bank":"https://saralhelp.com/media/site/logos/west-bengal-gramin-bank.png","yes-bank":"https://saralhelp.com/media/site/logos/yes-bank.svg"};
 
   function mount(el, ctx) {
     var C = root.SHCore, D = root.SHDepositEngine, M = root.SHFinanceModel, B = root.BankLogo;
@@ -119,7 +125,7 @@
         return list.slice().sort(function (a, b) { return (b.r[key] || 0) - (a.r[key] || 0); })[0];
       }
       function cat(c) { return all.filter(function (x) { return x.b.category === c; }); }
-      function logo(x) { return B ? B.html({ domain: x.b.logo_domain || x.b.domain, name: x.b.name, color: x.b.brand_color, size: 34 }) : ''; }
+      function logo(x) { var u = FD_LOGOS[x.b.id]; if (u) return '<img class="fd-fan-logo" src="' + u + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-b="' + esc(x.b.id) + '">'; return B ? B.html({ domain: x.b.logo_domain || x.b.domain, name: x.b.name, color: x.b.brand_color, size: 72 }) : ''; }
       // One card per record the model can actually rank — no card claims a best-of that another card already holds.
       var picks = [
         { label: 'Highest special-tenure rate', x: best(all, 'special'), key: 'special', foot: 'Special tenure' },
@@ -131,8 +137,8 @@
       ].filter(function (p) { return p.x; }).map(function (p) {
         return {
           label: p.label, bank: p.x.b.name, metric: C.pct(p.x.r[p.key], 2), unit: 'p.a.',
-          sub: M.CAT_SHORT[p.x.b.category] || p.x.b.category, foot: p.foot,
-          badge: p.badge || 'DICGC ₹5L', acc: p.x.b.brand_color || '#1E3A8A', logo: logo(p.x)
+          sub: '', foot: p.foot,
+          badge: p.badge || M.CAT_SHORT[p.x.b.category] || 'Bank', acc: p.x.b.brand_color || '#1E3A8A', logo: logo(p.x)
         };
       });
       picks.push({ label: 'DICGC insurance shield', bank: '₹5 lakh cover', metric: '₹5,00,000', unit: 'per depositor', sub: 'Per depositor, per bank — NBFC deposits are not covered', foot: 'DICGC · banks only', badge: 'Safety', acc: '#0F766E', logo: '' });
@@ -140,15 +146,51 @@
       $('#fdHighlights').innerHTML = picks.map(function (c, i) {
         return '<article class="fd-fan-card" data-i="' + i + '" style="--fd-acc:' + esc(c.acc) + '" role="group" aria-roledescription="pick" aria-label="' +
           esc(c.label + ' — ' + c.bank + ', ' + c.metric + ' ' + c.unit) + '">' +
-          '<span class="fd-fan-sheen" aria-hidden="true"></span>' +
-          '<div class="fd-fan-top"><span class="fd-fan-badge">' + esc(c.badge) + '</span>' + (c.logo ? '<span class="fd-fan-mark">' + c.logo + '</span>' : '') + '</div>' +
-          '<div class="fd-fan-mid"><p class="fd-fan-label">' + esc(c.label) + '</p>' +
+          '<div class="fd-fan-top"><span class="fd-fan-badge">' + esc(c.badge) + '</span></div>' +
+          '<div class="fd-fan-mid">' + (c.logo ? '<span class="fd-fan-mark">' + c.logo + '</span>' : '') +
+            '<p class="fd-fan-label">' + esc(c.label) + '</p>' +
             '<div class="fd-fan-metric">' + esc(c.metric) + '<span>' + esc(c.unit) + '</span></div>' +
             '<strong class="fd-fan-name">' + esc(c.bank) + '</strong>' +
-            '<p class="fd-fan-sub">' + esc(c.sub) + '</p></div>' +
+            (c.sub ? '<p class="fd-fan-sub">' + esc(c.sub) + '</p>' : '') + '</div>' +
           '<div class="fd-fan-foot"><span>' + esc(c.foot) + '</span></div></article>';
       }).join('');
-      if (B) B.hydrate(el);
+      if (B) {
+        B.hydrate(el);
+        // any failed R2 logo image swaps to the BankLogo monogram chain
+        $$('#fdHighlights img.fd-fan-logo').forEach(function (img) {
+          img.addEventListener('error', function () {
+            var b = banks.filter(function (x) { return x.id === img.getAttribute('data-b'); })[0]; if (!b) return;
+            var sp = document.createElement('span');
+            sp.innerHTML = B.html({ domain: b.logo_domain || b.domain, name: b.name, color: b.brand_color, size: 72 });
+            if (img.parentNode) img.parentNode.replaceChild(sp.firstChild, img);
+            B.hydrate(img.parentNode || el);
+          });
+        });
+      }
+      // Square-canvas logos (e.g. a 250x250 SVG with a thin wordmark band) render tiny under object-fit,
+      // so each mark is cropped to its own ink bounding box. Same-origin assets only; any failure is silent.
+      $$('#fdHighlights img.fd-fan-logo').forEach(function (img) {
+        function fit() {
+          var w = img.naturalWidth, h = img.naturalHeight;
+          if (!w || !h || w > 1400 || h > 1400) return;
+          try {
+            var c = document.createElement('canvas'); c.width = w; c.height = h;
+            var cx = c.getContext('2d'); cx.drawImage(img, 0, 0);
+            var px = cx.getImageData(0, 0, w, h).data, x0 = w, y0 = h, x1 = -1, y1 = -1;
+            for (var y = 0; y < h; y++) {
+              for (var x = 0; x < w; x++) {
+                if (px[(y * w + x) * 4 + 3] < 12) continue;
+                if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+              }
+            }
+            if (x1 < 0) return;
+            var t = y0 / h, b = (h - 1 - y1) / h, l = x0 / w, r = (w - 1 - x1) / w;
+            if (t + b + l + r < 0.08) return; // barely padded: leave the asset as drawn
+            img.style.setProperty('object-view-box', 'inset(' + (t * 100).toFixed(1) + '% ' + (r * 100).toFixed(1) + '% ' + (b * 100).toFixed(1) + '% ' + (l * 100).toFixed(1) + '%)');
+          } catch (e) {}
+        }
+        if (img.complete && img.naturalWidth) fit(); else img.addEventListener('load', fit, { once: true });
+      });
       mountFan(picks);
     }
 
@@ -166,20 +208,17 @@
       var dotEls = Array.prototype.slice.call(dots.children);
 
       function apply() {
-        var W = cardEls[0].offsetWidth || 250, H = cardEls[0].offsetHeight || 320, TOP = 16;
+        var W = cardEls[0].offsetWidth || 320, H = cardEls[0].offsetHeight || 400, TOP = 16;
         var tight = stage.offsetWidth < 720;
-        var spacing = Math.round(W * (tight ? 0.34 : 0.42));
-        var angle = tight ? 7 : 9, arc = tight ? 11 : 15;
+        var spacing = Math.round(W * (tight ? 0.30 : 0.36));
+        var angle = tight ? 6 : 8, arc = tight ? 10 : 14;
         var bottom = 0;
         cardEls.forEach(function (cardEl, i) {
           var d = ((i - idx) % n + n) % n;
           if (d > n / 2) d -= n;
           var ad = Math.abs(d);
-          var blur = ad === 0 ? 0 : Math.min(1.4, (ad - 0.5) * 0.5);
           var scale = Math.max(0.78, 1 - ad * 0.072), ty = Math.pow(ad, 1.45) * arc;
           cardEl.style.zIndex = String(50 - Math.round(ad * 10));
-          cardEl.style.opacity = String(Math.max(0.86, 1 - ad * 0.045));
-          cardEl.style.filter = blur > 0.05 ? 'blur(' + blur.toFixed(2) + 'px) saturate(' + Math.max(0.8, 1 - ad * 0.08).toFixed(2) + ')' : 'none';
           cardEl.style.transform = 'translate3d(' + (d * spacing) + 'px,' + ty.toFixed(1) + 'px,0) rotate(' + (d * angle) + 'deg) scale(' + scale.toFixed(3) + ')';
           cardEl.classList.toggle('is-active', d === 0);
           // Stage height from the target geometry: measuring the DOM
@@ -404,28 +443,28 @@
     function injectFanCss() {
       if (document.getElementById('sh-fd-fan-css')) return;
       var st = document.createElement('style'); st.id = 'sh-fd-fan-css';
-      // Deck of ink cards, each washed with its own institution's brand colour; white text always sits on near-black.
+      // White deck: the card face stays paper-white in both themes, the institution's brand colour lives in the
+      // rim and the badge tint only, so every text pair is ink-on-white and nothing depends on the brand hue.
       st.textContent = '#bankingDash .fd-fan{position:relative;margin-top:14px}' +
         '#bankingDash .fd-fan-stage{position:relative;height:400px;overflow-x:clip}' +
         '#bankingDash .fd-fan-stage:focus-visible{outline:2px solid var(--ab-indigo);outline-offset:6px;border-radius:20px}' +
-        '#bankingDash .fd-fan-card{position:absolute;top:16px;left:0;right:0;margin:0 auto;width:250px;height:320px;display:flex;flex-direction:column;justify-content:space-between;padding:18px;border-radius:20px;overflow:hidden;cursor:pointer;color:#fff;transform-origin:50% 125%;will-change:transform,opacity,filter;' +
-          'background:radial-gradient(70% 60% at 4% 12%,color-mix(in srgb,var(--fd-acc,#1E3A8A) 46%,transparent) 0%,transparent 70%),radial-gradient(120% 92% at 94% 2%,color-mix(in srgb,var(--fd-acc,#1E3A8A) 92%,transparent) 0%,transparent 56%),linear-gradient(0deg,color-mix(in srgb,var(--fd-acc,#1E3A8A) 56%,#070A12) 0%,#0A101C 44%,#070A12 100%);' +
-          'box-shadow:0 22px 40px -26px rgba(6,10,20,.7),inset 0 0 0 1px color-mix(in srgb,var(--fd-acc,#1E3A8A) 55%,transparent);' +
-          'transition:transform .6s cubic-bezier(.22,1.15,.36,1),opacity .4s ease,filter .4s ease,box-shadow .4s ease}' +
-        '#bankingDash .fd-fan-card.is-active{cursor:default;box-shadow:0 28px 54px -28px rgba(6,10,20,.85),inset 0 0 0 1px color-mix(in srgb,var(--fd-acc,#1E3A8A) 78%,transparent)}' +
-        '#bankingDash .fd-fan-sheen{position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.15) 0%,rgba(255,255,255,.04) 30%,transparent 58%,rgba(255,255,255,.05) 100%)}' +
-        '#bankingDash .fd-fan-top{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}' +
-        '#bankingDash .fd-fan-badge{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:rgba(255,255,255,.94)}' +
-        '#bankingDash .fd-fan-mark{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:13px;background:#fff;box-shadow:0 4px 14px -4px rgba(0,0,0,.5)}' +
-        '#bankingDash .fd-fan-mid{position:relative}' +
-        '#bankingDash .fd-fan-label{margin:0 0 7px;font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.6)}' +
-        '#bankingDash .fd-fan-metric{font-family:var(--ab-serif);font-size:32px;font-weight:700;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}' +
-        '#bankingDash .fd-fan-metric span{margin-left:7px;font-family:var(--ab-sans);font-size:12px;font-weight:600;letter-spacing:0;color:rgba(255,255,255,.66)}' +
-        '#bankingDash .fd-fan-name{display:block;margin-top:12px;font-size:15px;font-weight:700;line-height:1.25}' +
-        '#bankingDash .fd-fan-sub{margin:4px 0 0;font-size:11.5px;line-height:1.45;color:rgba(255,255,255,.7)}' +
-        '#bankingDash .fd-fan-foot{position:relative;padding-top:12px;border-top:1px solid rgba(255,255,255,.22);font-size:11px;font-weight:600;letter-spacing:.02em;color:rgba(255,255,255,.95)}' +
-        // Side cards are card backs: only the tinted edge shows, so no half-cut text is left behind them.
-        '#bankingDash .fd-fan-card:not(.is-active) .fd-fan-top,#bankingDash .fd-fan-card:not(.is-active) .fd-fan-mid,#bankingDash .fd-fan-card:not(.is-active) .fd-fan-foot{visibility:hidden}' +
+        '#bankingDash .fd-fan-card{position:absolute;top:16px;left:0;right:0;margin:0 auto;width:320px;height:400px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:22px;border-radius:24px;overflow:hidden;cursor:pointer;text-align:center;color:#0F172A;transform-origin:50% 125%;will-change:transform;' +
+          'background:#fff;' +
+          'box-shadow:0 10px 22px -14px rgba(15,23,42,.4),0 0 18px -10px rgba(15,23,42,.34),inset 0 0 0 1px #B7C5D6;' +
+          'transition:transform .6s cubic-bezier(.22,1.15,.36,1),box-shadow .4s ease}' +
+        '#bankingDash .fd-fan-card.is-active{cursor:default;box-shadow:0 24px 44px -22px rgba(15,23,42,.46),inset 0 0 0 1px color-mix(in srgb,var(--fd-acc,#1E3A8A) 46%,#D3DCE8)}' +
+        '#bankingDash .fd-fan-top{position:relative;display:flex;justify-content:center}' +
+        '#bankingDash .fd-fan-badge{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:5px 11px;border-radius:999px;background:color-mix(in srgb,var(--fd-acc,#1E3A8A) 10%,#fff);border:1px solid color-mix(in srgb,var(--fd-acc,#1E3A8A) 26%,#fff);color:#0F172A}' +
+        '#bankingDash .fd-fan-mark{display:flex;align-items:center;justify-content:center;width:124px;height:84px;margin:8px auto 10px}' +
+        '#bankingDash .fd-fan-logo{width:100%;height:100%;object-fit:contain;display:block}' +
+        '#bankingDash .fd-fan-mid{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}' +
+        '#bankingDash .fd-fan-label{margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#64748B}' +
+        '#bankingDash .fd-fan-metric{font-family:var(--ab-serif);font-size:44px;font-weight:700;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}' +
+        '#bankingDash .fd-fan-metric span{margin-left:6px;font-family:var(--ab-sans);font-size:13px;font-weight:600;letter-spacing:0;color:#64748B}' +
+        '#bankingDash .fd-fan-name{display:block;margin-top:14px;font-size:18px;font-weight:700;line-height:1.25}' +
+        '#bankingDash .fd-fan-sub{margin:4px 0 0;font-size:12.5px;line-height:1.45;color:#475569}' +
+        '#bankingDash .fd-fan-foot{position:relative;width:100%;padding-top:14px;border-top:1px solid #E6EBF2;font-size:12px;font-weight:600;letter-spacing:.02em;color:#475569}' +
+        // Side cards stay readable (no blank backs): their logo/label/rate/footer remain visible.
         '#bankingDash .fd-fan-ctl{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:20px}' +
         '#bankingDash .fd-fan-btn{width:42px;height:42px;border-radius:50%;border:1px solid var(--ab-border-strong);background:var(--ab-card);color:var(--ab-text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color .2s,color .2s}' +
         '#bankingDash .fd-fan-btn:hover{border-color:var(--ab-indigo);color:var(--ab-indigo)}' +
@@ -435,9 +474,10 @@
         '#bankingDash .fd-fan-dot:hover::after{background:var(--ab-muted)}' +
         '#bankingDash .fd-fan-dot[aria-current]::after{width:22px;background:var(--ab-text)}' +
         '#bankingDash .fd-fan-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}' +
-        '@media (max-width:640px){#bankingDash .fd-fan-card{width:min(226px,72vw);height:300px;padding:16px}' +
-          '#bankingDash .fd-fan-metric{font-size:29px}' +
-          '#bankingDash .fd-fan-mark{width:38px;height:38px}}' +
+        '@media (max-width:640px){#bankingDash .fd-fan-card{width:min(262px,74vw);height:356px;padding:18px}' +
+          '#bankingDash .fd-fan-metric{font-size:34px}' +
+          '#bankingDash .fd-fan-name{font-size:16px}' +
+          '#bankingDash .fd-fan-mark{width:96px;height:66px;margin:6px auto 8px}}' +
         '@media (prefers-reduced-motion:reduce){#bankingDash .fd-fan-card{transition:none}}';
       document.head.appendChild(st);
     }
