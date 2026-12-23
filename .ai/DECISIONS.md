@@ -1683,3 +1683,16 @@ Owner asked for the /local/ black-hole treatment on every page, each with its ow
 - **Why:** owner asked to make the pop elegant and professional using the Microsoft Fluent 2 design system.
 - **How:** CSS-only in wp/article-skin.css (--shf-* semantic tokens on dialog, dark remap via html[data-theme="dark"]); selectors prefixed body dialog.sh-upsc-dialog so the later news-rewrite.v1.css cannot override them. Markup/JS unchanged.
 - **Scope:** no React/@fluentui install; values follow the Fluent 2 token reference (captured from @fluentui/tokens@1.0.0-alpha.25 in the bundled skill) mapped onto SaralHelp ink/brand/navy surfaces.
+
+## 2026-12-24 - E-fd-fan-deck: Top yield picks uses the Card Fan Carousel reference
+- Owner supplied the 21st.dev Card Fan Carousel and said use it for the FD section. Adopted its physics (pivot at 125%, 0.42W spacing, 9deg/step, arc 15*|d|^1.45, scale 1-0.072|d|) and its card anatomy (badge, oversized metric, name, footer), not its dark/glass page skin.
+- Cards are ink (#070A12) washed with each institution brand_color so the deck reads as one SaralHelp family with real per-bank identity. Text stays on the dark band for contrast; side cards show no text.
+- Deck content is one card per record the model can rank (special tenure, 1y, 3y, 5y tax-saver, SFB, NBFC) plus the DICGC shield - no card repeats a best-of claim held by another.
+- Rejected: glassmorphism/backdrop-filter, aurora blobs and the reference gradient palette (banned AI-slop surfaces).
+
+- 2026-12-24 (dir v29/v30): Five banking pillars rebuilt from owner-supplied standalone HTML as the section itself (rail cards removed); counts/ticks/largest tag always computed from meta.categories, never hardcoded. Owner then stripped it to essentials: no drop-style switcher/slider/replay/footnote - one bounce drop on mount, centred title. Carousel: card logos 64px for band air; centre card aurora wash; drag pointerdown must skip .bcar-nav or real arrow clicks die (pointer capture retargets clicks). Cards stay white in dark mode (pre-existing design, kept).
+
+## 2026-12-24 - FD fan deck: white faces, logo crop
+- The owner asked for white cards and bigger, centred logos. Card face is solid #fff; the institution brand colour is kept to the active rim and the badge tint so no text contrast depends on a brand hue.
+- Padded square logo assets are cropped at runtime to their ink bounding box (canvas alpha scan -> object-view-box). Chosen over a per-file override list because any bank can become a pick; the scan is skipped when padding is small or the canvas fails.
+- Side cards stay card backs. Showing their faces made the overlap cut text mid-word, which reads as damage rather than depth.

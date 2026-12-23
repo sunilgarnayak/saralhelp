@@ -464,6 +464,8 @@
         '#bankingDash .fd-fan-name{display:block;margin-top:14px;font-size:18px;font-weight:700;line-height:1.25}' +
         '#bankingDash .fd-fan-sub{margin:4px 0 0;font-size:12.5px;line-height:1.45;color:#475569}' +
         '#bankingDash .fd-fan-foot{position:relative;width:100%;padding-top:14px;border-top:1px solid #E6EBF2;font-size:12px;font-weight:600;letter-spacing:.02em;color:#475569}' +
+        // Side cards are card backs: the fan only shows the white face and its rim, never half-cut text.
+        '#bankingDash .fd-fan-card:not(.is-active) .fd-fan-top,#bankingDash .fd-fan-card:not(.is-active) .fd-fan-mid,#bankingDash .fd-fan-card:not(.is-active) .fd-fan-foot{visibility:hidden}' +
         // Side cards stay readable (no blank backs): their logo/label/rate/footer remain visible.
         '#bankingDash .fd-fan-ctl{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:20px}' +
         '#bankingDash .fd-fan-btn{width:42px;height:42px;border-radius:50%;border:1px solid var(--ab-border-strong);background:var(--ab-card);color:var(--ab-text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color .2s,color .2s}' +
