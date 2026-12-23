@@ -102,6 +102,8 @@
    scroll inside the panel (is-tall) instead of flex children shrinking and overlapping.
    v37: is-tall children keep natural size (flex-shrink:0) and height is measured with the panel
    momentarily set to auto — shrinking scrollHeight never exceeded clientHeight.
+   v39: mix entries are label-aware and NBFC-ready — depLabel/advLabel/advMixLabel overrides,
+   deposits row optional (NBFCs without a deposit book), aumCr accepted as the advances figure.
    v33: front-card logo vertically centred - the fixed top-33% logo band becomes a growing
    band (logo centres in the space above the text), name/meta/badge anchor at the card bottom;
    mobile body padding updated to match.
@@ -835,7 +837,7 @@
         var pop = host2.closest('.bcar-pop');
         if (pop && pop.getAttribute('data-pop-id') !== b.id) return;
         var m = j && j.banks && j.banks[b.id];
-        if (!m || !m.depositsCr) { host2.hidden = true; return; }
+        if (!m || (!m.depositsCr && !m.advancesCr && !m.aumCr)) { host2.hidden = true; return; }
         dpMixRender(host2, m, j.sourceNote);
         requestAnimationFrame(function () {
           // flex children shrink to the fixed height, so scrollHeight lies; measure natural height instead
@@ -854,7 +856,11 @@
       return p.length === 3 ? (+p[2]) + ' ' + MO[+p[1] - 1] + ' ' + p[0] : String(iso || '');
     }
     function dpMixRender(host, m, srcNote) {
-      var max = Math.max(m.depositsCr || 0, m.advancesCr || 0) || 1;
+      /* NBFCs/HFCs: loan book (aumCr) stands in for advances; deposits row only when the
+         institution actually reports a deposit book. Labels overridable per entry. */
+      var depVal = m.depositsCr || 0, advVal = m.advancesCr || m.aumCr || 0;
+      if (!depVal && !advVal) { host.hidden = true; return; }
+      var max = Math.max(depVal, advVal) || 1;
       function segbar(mix, cls) {
         if (!mix || !mix.length) return '';
         return '<div class="dp-mixbar">' + mix.map(function (s, i) { return '<i class="' + cls + '" style="width:' + s.pct + '%;opacity:' + (MIX_OPS[i] || 1) + '" title="' + esc(s.label) + ' ' + s.pct + '%"></i>'; }).join('') + '</div>' +
@@ -862,10 +868,10 @@
       }
       host.innerHTML =
         '<div class="dp-h dp-mix-h">Business mix <span>as of ' + esc(dpMixDate(m.asOf)) + (m.status ? ' · ' + esc(m.status) : '') + '</span></div>' +
-        '<div class="dp-mixrow"><span class="dp-rate-l">Deposits</span><span class="dp-track"><i style="width:' + Math.round((m.depositsCr / max) * 100) + '%"></i></span><span class="dp-rate-v">' + inr(m.depositsCr) + ' Cr</span></div>' +
-        '<div class="dp-mixrow"><span class="dp-rate-l">Advances</span><span class="dp-track is-loan"><i style="width:' + Math.round((m.advancesCr / max) * 100) + '%"></i></span><span class="dp-rate-v">' + inr(m.advancesCr) + ' Cr</span></div>' +
+        (depVal ? '<div class="dp-mixrow"><span class="dp-rate-l">' + esc(m.depLabel || 'Deposits') + '</span><span class="dp-track"><i style="width:' + Math.round((depVal / max) * 100) + '%"></i></span><span class="dp-rate-v">' + inr(depVal) + ' Cr</span></div>' : '') +
+        (advVal ? '<div class="dp-mixrow"><span class="dp-rate-l">' + esc(m.advLabel || 'Advances') + '</span><span class="dp-track is-loan"><i style="width:' + Math.round((advVal / max) * 100) + '%"></i></span><span class="dp-rate-v">' + inr(advVal) + ' Cr</span></div>' : '') +
         (m.depositMix ? '<div class="dp-mixlbl">Deposit composition</div>' + segbar(m.depositMix, 'dp-dep') : '') +
-        (m.advanceMix ? '<div class="dp-mixlbl">Advances composition</div>' + segbar(m.advanceMix, 'dp-adv') : '') +
+        (m.advanceMix ? '<div class="dp-mixlbl">' + esc(m.advMixLabel || 'Advances composition') + '</div>' + segbar(m.advanceMix, 'dp-adv') : '') +
         '<p class="dp-note">' + esc(srcNote || 'Source: bank exchange filings / investor presentations') + ' — ' + esc(m.source || '') + '. Percentages are from, or derived from, the published figures.</p>';
       host.hidden = false;
     }

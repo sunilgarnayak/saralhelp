@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24",
+  "updated": "2026-12-23",
   "note": "Deposits and advances as reported in banks' exchange filings, provisional business updates and investor presentations (amounts in ₹ crore, global). Percentages are taken from, or derived by simple division of, the published figures. Banks without an entry here are shown without the business-mix panel - nothing is estimated.",
   "sourceNote": "Source: bank exchange filings / investor presentations",
   "banks": {
@@ -9,12 +9,24 @@
       "depositsCr": 1500012,
       "advancesCr": 1278847,
       "depositMix": [
-        { "label": "CASA (domestic)", "pct": 38 },
-        { "label": "Term & other deposits", "pct": 62 }
+        {
+          "label": "CASA (domestic)",
+          "pct": 38
+        },
+        {
+          "label": "Term & other deposits",
+          "pct": 62
+        }
       ],
       "advanceMix": [
-        { "label": "Retail (organic)", "pct": 21 },
-        { "label": "Corporate & others", "pct": 79 }
+        {
+          "label": "Retail (organic)",
+          "pct": 21
+        },
+        {
+          "label": "Corporate & others",
+          "pct": 79
+        }
       ],
       "source": "Bank of Baroda Q2 FY26 press release / investor presentation (domestic CASA ₹4,88,660 Cr of domestic deposits ₹12,71,992 Cr; organic retail advances ₹2,73,116 Cr of global advances ₹12,78,847 Cr)"
     },
@@ -24,8 +36,14 @@
       "depositsCr": 5591700,
       "advancesCr": 4419674,
       "depositMix": [
-        { "label": "CASA", "pct": 38 },
-        { "label": "Term & other deposits", "pct": 62 }
+        {
+          "label": "CASA",
+          "pct": 38
+        },
+        {
+          "label": "Term & other deposits",
+          "pct": 62
+        }
       ],
       "source": "SBI Q2 FY26 press release / analyst presentation"
     },
@@ -35,12 +53,24 @@
       "depositsCr": 1617080,
       "advancesCr": 1169592,
       "depositMix": [
-        { "label": "CASA", "pct": 36 },
-        { "label": "Term & other deposits", "pct": 64 }
+        {
+          "label": "CASA",
+          "pct": 36
+        },
+        {
+          "label": "Term & other deposits",
+          "pct": 64
+        }
       ],
       "advanceMix": [
-        { "label": "RAM (retail, agri, MSME)", "pct": 54 },
-        { "label": "Corporate & others", "pct": 46 }
+        {
+          "label": "RAM (retail, agri, MSME)",
+          "pct": 54
+        },
+        {
+          "label": "Corporate & others",
+          "pct": 46
+        }
       ],
       "source": "PNB Q2 FY26 press release (RAM advances ₹6,35,417 Cr)"
     },
@@ -50,12 +80,24 @@
       "depositsCr": 1527922,
       "advancesCr": 1151041,
       "depositMix": [
-        { "label": "CASA", "pct": 28 },
-        { "label": "Term & other deposits", "pct": 72 }
+        {
+          "label": "CASA",
+          "pct": 28
+        },
+        {
+          "label": "Term & other deposits",
+          "pct": 72
+        }
       ],
       "advanceMix": [
-        { "label": "RAM (retail, agri, MSME)", "pct": 58 },
-        { "label": "Corporate & others", "pct": 42 }
+        {
+          "label": "RAM (retail, agri, MSME)",
+          "pct": 58
+        },
+        {
+          "label": "Corporate & others",
+          "pct": 42
+        }
       ],
       "source": "Canara Bank Q2 FY26 press release / financial results"
     },
@@ -65,8 +107,14 @@
       "depositsCr": 1234621,
       "advancesCr": 975207,
       "depositMix": [
-        { "label": "CASA", "pct": 33 },
-        { "label": "Term & other deposits", "pct": 67 }
+        {
+          "label": "CASA",
+          "pct": 33
+        },
+        {
+          "label": "Term & other deposits",
+          "pct": 67
+        }
       ],
       "source": "Union Bank Q2 FY26 press release (advances = total business ₹22,09,828 Cr minus deposits)"
     },
@@ -76,15 +124,1194 @@
       "depositsCr": 853301,
       "advancesCr": 708587,
       "depositMix": [
-        { "label": "CASA", "pct": 40 },
-        { "label": "Retail term deposits", "pct": 47 },
-        { "label": "Bulk term deposits", "pct": 13 }
+        {
+          "label": "CASA",
+          "pct": 40
+        },
+        {
+          "label": "Retail term deposits",
+          "pct": 47
+        },
+        {
+          "label": "Bulk term deposits",
+          "pct": 13
+        }
       ],
       "advanceMix": [
-        { "label": "RAM (retail, agri, MSME)", "pct": 49 },
-        { "label": "Corporate & others", "pct": 51 }
+        {
+          "label": "RAM (retail, agri, MSME)",
+          "pct": 49
+        },
+        {
+          "label": "Corporate & others",
+          "pct": 51
+        }
       ],
       "source": "Bank of India Q2 FY26 provisional business update / investor presentation (RAM advances ₹3.47 lakh Cr)"
+    },
+    "hdfc-bank": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "source": "HDFC Bank Q2 FY26 press release (Indian GAAP) + earnings presentation",
+      "notes": "Global/period-end figures (deposits ₹28,018 bn, gross advances ₹27,692 bn, converted from published ₹ billion). CASA 33.9% published; Retail:Wholesale 56:44 as published in earnings presentation. Gross advances gross of IBPC/BRDS/securitisation.",
+      "depositsCr": 2801800,
+      "advancesCr": 2769200,
+      "depositMix": [
+        {
+          "label": "CASA",
+          "pct": 33.9
+        },
+        {
+          "label": "Term & other deposits",
+          "pct": 66.1
+        }
+      ],
+      "advanceMix": [
+        {
+          "label": "Retail",
+          "pct": 56
+        },
+        {
+          "label": "Wholesale",
+          "pct": 44
+        }
+      ]
+    },
+    "icici-bank": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "source": "ICICI Bank Performance Review Q2-2026 press release",
+      "notes": "Period-end total deposits and advances. CASA 39.2% is the bank-published quarterly AVERAGE ratio, not period-end. Retail 52.1% of total loan portfolio as published.",
+      "depositsCr": 1612825,
+      "advancesCr": 1408456,
+      "depositMix": [
+        {
+          "label": "CASA (quarterly average ratio)",
+          "pct": 39.2
+        },
+        {
+          "label": "Term & other deposits",
+          "pct": 60.8
+        }
+      ],
+      "advanceMix": [
+        {
+          "label": "Retail (of total loan portfolio)",
+          "pct": 52.1
+        },
+        {
+          "label": "Non-retail",
+          "pct": 47.9
+        }
+      ]
+    },
+    "axis-bank": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "source": "Axis Bank Q2 FY26 press release + investor presentation",
+      "notes": "Period-end deposits (CASA ₹4,79,007 Cr) and net advances per results. CASA 40% is month-end balance (MEB) as published. Segment mix 57/12/31 from investor presentation snapshot.",
+      "depositsCr": 1203487,
+      "advancesCr": 1116703,
+      "depositMix": [
+        {
+          "label": "CASA (MEB)",
+          "pct": 40
+        },
+        {
+          "label": "Term & other deposits",
+          "pct": 60
+        }
+      ],
+      "advanceMix": [
+        {
+          "label": "Retail",
+          "pct": 57
+        },
+        {
+          "label": "SME",
+          "pct": 12
+        },
+        {
+          "label": "Corporate",
+          "pct": 31
+        }
+      ]
+    },
+    "kotak-mahindra-bank": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "source": "Kotak Mahindra Bank Q2 FY26 press release + investor presentation",
+      "notes": "Period-end deposits (CASA ₹2,23,791 Cr) from investor presentation balance sheet; net advances per press release (gross of IBPC & BRDS; credit substitutes excluded). No verified advances-mix percentages published.",
+      "depositsCr": 528776,
+      "advancesCr": 462688,
+      "depositMix": [
+        {
+          "label": "CASA",
+          "pct": 42.3
+        },
+        {
+          "label": "Term & other deposits",
+          "pct": 57.7
+        }
+      ]
+    },
+    "indusind-bank": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "source": "IndusInd Bank Q2 FY26 press release + investor presentation",
+      "notes": "Deposits (CASA ₹1,19,771 Cr) and advances as published. CASA 31% published; Retail:Wholesale 60:40 as published.",
+      "depositsCr": 389600,
+      "advancesCr": 325881,
+      "depositMix": [
+        {
+          "label": "CASA",
+          "pct": 31
+        },
+        {
+          "label": "Term & other deposits",
+          "pct": 69
+        }
+      ],
+      "advanceMix": [
+        {
+          "label": "Retail",
+          "pct": 60
+        },
+        {
+          "label": "Wholesale",
+          "pct": 40
+        }
+      ]
+    },
+    "yes-bank": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "source": "YES Bank Q2 FY26 press release",
+      "notes": "Total deposits (CASA ₹99,708 Cr); net advances. CASA 33.7% published. Final press-release figures used (provisional update differed slightly). No verified advances-mix percentages.",
+      "depositsCr": 296276,
+      "advancesCr": 250212,
+      "depositMix": [
+        {
+          "label": "CASA",
+          "pct": 33.7
+        },
+        {
+          "label": "Term & other deposits",
+          "pct": 66.3
+        }
+      ]
+    },
+    "idfc-first-bank": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "source": "IDFC FIRST Bank Q2 FY26 press release",
+      "notes": "Customer deposits (CASA ₹1,38,583 Cr) and loans & advances. CASA ratio 50.07% published. No published mix percentages beyond CASA.",
+      "depositsCr": 269094,
+      "advancesCr": 266579,
+      "depositMix": [
+        {
+          "label": "CASA",
+          "pct": 50.07
+        },
+        {
+          "label": "Term & other deposits",
+          "pct": 49.93
+        }
+      ]
+    },
+    "federal-bank": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "source": "Federal Bank Q2 FY26 exchange filing (working results), as reported by Business Standard",
+      "notes": "Global figures from exchange filing. CASA 31.01% published. No published advances-mix percentages verified.",
+      "depositsCr": 288919.58,
+      "advancesCr": 244657.06,
+      "depositMix": [
+        {
+          "label": "CASA",
+          "pct": 31.01
+        },
+        {
+          "label": "Term & other deposits",
+          "pct": 68.99
+        }
+      ]
+    },
+    "rbl-bank": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "source": "RBL Bank Q2 FY26 earnings press release",
+      "notes": "Deposits (CASA ₹37,169 Cr) and net advances (provisional update showed gross ₹1,02,350 Cr). CASA 31.9% published; Retail:Wholesale 60:40 as published.",
+      "depositsCr": 116667,
+      "advancesCr": 100529,
+      "depositMix": [
+        {
+          "label": "CASA",
+          "pct": 31.9
+        },
+        {
+          "label": "Term & other deposits",
+          "pct": 68.1
+        }
+      ],
+      "advanceMix": [
+        {
+          "label": "Retail",
+          "pct": 60
+        },
+        {
+          "label": "Wholesale & commercial",
+          "pct": 40
+        }
+      ]
+    },
+    "bandhan-bank": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "source": "Bandhan Bank Q2 FY26 press release",
+      "notes": "Total deposits (CASA ₹44,211 Cr); gross advances per press-release table. CASA 28% published; secured advances 'nearly 55%' as published. Final press-release figures used.",
+      "depositsCr": 158075,
+      "advancesCr": 140041,
+      "depositMix": [
+        {
+          "label": "CASA",
+          "pct": 28
+        },
+        {
+          "label": "Term & other deposits",
+          "pct": 72
+        }
+      ],
+      "advanceMix": [
+        {
+          "label": "Secured",
+          "pct": 55
+        },
+        {
+          "label": "Unsecured & others",
+          "pct": 45
+        }
+      ]
+    },
+    "idbi-bank": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "source": "IDBI Bank Q2 FY26 press release (unaudited results)",
+      "notes": "Total deposits (CASA ₹1,39,036 Cr); net advances. CASA 45.81% published. Retail:Corporate 71:29 is published for the GROSS advances portfolio.",
+      "depositsCr": 303510,
+      "advancesCr": 230220,
+      "depositMix": [
+        {
+          "label": "CASA",
+          "pct": 45.81
+        },
+        {
+          "label": "Term & other deposits",
+          "pct": 54.19
+        }
+      ],
+      "advanceMix": [
+        {
+          "label": "Retail (gross advances)",
+          "pct": 71
+        },
+        {
+          "label": "Corporate (gross advances)",
+          "pct": 29
+        }
+      ]
+    },
+    "south-indian-bank": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "source": "South Indian Bank Q2 FY26 press release (16 Oct 2025) and business update exchange filing",
+      "notes": "Advances = gross advances as published. CASA ratio 31.86% published; term share derived by division of published absolutes. No advance-mix percentages published.",
+      "depositsCr": 115635,
+      "advancesCr": 92286,
+      "depositMix": [
+        {
+          "label": "CASA",
+          "pct": 31.86
+        },
+        {
+          "label": "Term & other deposits",
+          "pct": 68.14
+        }
+      ]
+    },
+    "karur-vysya-bank": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "source": "Karur Vysya Bank Q2 FY26 results / investor presentation and NSE intimation",
+      "notes": "Advances = gross advances. CASA and term absolutes published; RAM 86% / Corporate 14% published in Q2 FY26 concall.",
+      "depositsCr": 110492,
+      "advancesCr": 92724,
+      "depositMix": [
+        {
+          "label": "CASA",
+          "pct": 27.65
+        },
+        {
+          "label": "Term deposits",
+          "pct": 72.35
+        }
+      ],
+      "advanceMix": [
+        {
+          "label": "RAM (Retail, Agri, MSME)",
+          "pct": 86
+        },
+        {
+          "label": "Corporate",
+          "pct": 14
+        }
+      ]
+    },
+    "city-union-bank": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "source": "City Union Bank Q2 FY26 press release (Nov 2025)",
+      "notes": "Bank-published shares: CASA 27% of deposits; MSME around 40% of advances; gold 28% of loan book. Labels are not exhaustive of total advances.",
+      "depositsCr": 69486,
+      "advancesCr": 57561,
+      "depositMix": [
+        {
+          "label": "CASA",
+          "pct": 27
+        },
+        {
+          "label": "Term & other deposits",
+          "pct": 73
+        }
+      ],
+      "advanceMix": [
+        {
+          "label": "MSME",
+          "pct": 40
+        },
+        {
+          "label": "Gold loans (within retail)",
+          "pct": 28
+        }
+      ]
+    },
+    "karnataka-bank": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "source": "Karnataka Bank Q2 FY26 press release and investor presentation (8 Nov 2025)",
+      "notes": "Advances = gross advances. CASA 31.01% published; retail term 63.74% derived from published absolutes (residual ~5% not separately published); retail advances 53.5% derived by division.",
+      "depositsCr": 102817,
+      "advancesCr": 73644,
+      "depositMix": [
+        {
+          "label": "CASA",
+          "pct": 31.01
+        },
+        {
+          "label": "Retail term deposit",
+          "pct": 63.74
+        }
+      ],
+      "advanceMix": [
+        {
+          "label": "Retail advances (RBI definition)",
+          "pct": 53.5
+        }
+      ]
+    },
+    "csb-bank": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "source": "CSB Bank Q2 FY26 press release and investor presentation (5 Nov 2025)",
+      "notes": "advancesCr = net advances per press release (gross ₹34,712 Cr per presentation); advanceMix is the bank's published mix of gross advances.",
+      "depositsCr": 39651,
+      "advancesCr": 34262,
+      "depositMix": [
+        {
+          "label": "CASA",
+          "pct": 21
+        },
+        {
+          "label": "Term deposits",
+          "pct": 79
+        }
+      ],
+      "advanceMix": [
+        {
+          "label": "Gold",
+          "pct": 47
+        },
+        {
+          "label": "Wholesale",
+          "pct": 23
+        },
+        {
+          "label": "Business Lending Group (BLG)",
+          "pct": 13
+        },
+        {
+          "label": "Retail",
+          "pct": 17
+        }
+      ]
+    },
+    "tamilnad-mercantile-bank": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "source": "Tamilnad Mercantile Bank Q2 FY26 results press release (28 Oct 2025), via CNBC TV18",
+      "notes": "CASA ₹15,163 Cr published; split derived by division. RAM 94.59% published.",
+      "depositsCr": 55421,
+      "advancesCr": 46930,
+      "depositMix": [
+        {
+          "label": "CASA",
+          "pct": 27.4
+        },
+        {
+          "label": "Term & other deposits",
+          "pct": 72.6
+        }
+      ],
+      "advanceMix": [
+        {
+          "label": "RAM (Retail, Agriculture, Microfinance)",
+          "pct": 94.59
+        }
+      ]
+    },
+    "dhanlaxmi-bank": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 business update",
+      "source": "Dhanlaxmi Bank Q2 FY26 provisional business update (3 Oct 2025), via CNBC TV18; H1 press release via The Hindu",
+      "notes": "Provisional figures; CASA % derived by division of published absolutes. No advance-mix published.",
+      "depositsCr": 17103,
+      "advancesCr": 13044,
+      "depositMix": [
+        {
+          "label": "CASA",
+          "pct": 28.9
+        },
+        {
+          "label": "Term & other deposits",
+          "pct": 71.1
+        }
+      ]
+    },
+    "dcb-bank": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "source": "DCB Bank Q2 FY26 results press release (17 Oct 2025)",
+      "notes": "advancesCr = net advances as published. CASA 23.52% published; term share residual. No advance-mix percentages published.",
+      "depositsCr": 64777,
+      "advancesCr": 52975,
+      "depositMix": [
+        {
+          "label": "CASA",
+          "pct": 23.52
+        },
+        {
+          "label": "Term & other deposits",
+          "pct": 76.48
+        }
+      ]
+    },
+    "jk-bank": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "source": "J&K Bank Q2 FY26 results and provisional business update (Oct 2025), via CNBC TV18",
+      "notes": "advancesCr = net advances from reviewed results (gross was ₹1,07,945 Cr in provisional update). CASA 45.90% published; term residual.",
+      "depositsCr": 152030,
+      "advancesCr": 105153,
+      "depositMix": [
+        {
+          "label": "CASA",
+          "pct": 45.9
+        },
+        {
+          "label": "Term & other deposits",
+          "pct": 54.1
+        }
+      ]
+    },
+    "nainital-bank": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 figures published on bank website",
+      "source": "Nainital Bank website — Performance page (figures as on 30.09.2025)",
+      "notes": "Advances = gross advances. CASA % derived by division (Savings+Demand = CASA, published absolutes). No advance-mix published.",
+      "depositsCr": 8071.16,
+      "advancesCr": 4864.35,
+      "depositMix": [
+        {
+          "label": "CASA",
+          "pct": 40
+        },
+        {
+          "label": "Term deposits",
+          "pct": 60
+        }
+      ]
+    },
+    "indian-bank": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results (reviewed)",
+      "source": "Indian Bank Q2 FY26 press release + investor presentation (NSE/BSE filings); provisional business figures filing dated 01.10.2025",
+      "notes": "Global reviewed figures. CASA global % derived by division (CASA ₹288,842 Cr); RAM 65.5% of gross domestic advances bank-published; overseas advances not split by segment.",
+      "depositsCr": 776946,
+      "advancesCr": 620324,
+      "depositMix": [
+        {
+          "label": "CASA (global)",
+          "pct": 37.18
+        },
+        {
+          "label": "Term & other deposits (global)",
+          "pct": 62.82
+        }
+      ],
+      "advanceMix": [
+        {
+          "label": "RAM (retail, agri, MSME) - domestic",
+          "pct": 65.5
+        },
+        {
+          "label": "Corporate & others - domestic",
+          "pct": 34.5
+        }
+      ]
+    },
+    "central-bank-of-india": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "source": "Central Bank of India press release on financial results for quarter ended 30 Sep 2025 (BSE filing) + results presentation",
+      "notes": "Deposits include inter-bank ₹1,085 Cr. CASA 46.83% bank-published; RAM ₹209,948 Cr and Corporate ₹83,540 Cr published absolutes, percentages derived by division. No overseas advances.",
+      "depositsCr": 444450,
+      "advancesCr": 293488,
+      "depositMix": [
+        {
+          "label": "CASA",
+          "pct": 46.83
+        },
+        {
+          "label": "Core time deposits",
+          "pct": 53.05
+        },
+        {
+          "label": "Inter-bank deposits",
+          "pct": 0.24
+        }
+      ],
+      "advanceMix": [
+        {
+          "label": "RAM (retail, agri, MSME)",
+          "pct": 71.56
+        },
+        {
+          "label": "Corporate",
+          "pct": 28.46
+        }
+      ]
+    },
+    "indian-overseas-bank": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "source": "Indian Overseas Bank press release, financial results for quarter and half year ended 30 Sep 2025 (NSE filing)",
+      "notes": "Global figures; CASA 40.52% bank-published. Advance mix derived by division from the bank's own December 2025 corporate presentation domestic portfolio (RAM ₹210,282 Cr of domestic ₹260,416 Cr).",
+      "depositsCr": 339066,
+      "advancesCr": 277968,
+      "depositMix": [
+        {
+          "label": "CASA",
+          "pct": 40.52
+        },
+        {
+          "label": "Term & other deposits",
+          "pct": 59.48
+        }
+      ],
+      "advanceMix": [
+        {
+          "label": "RAM (retail, agri, MSME) - domestic",
+          "pct": 80.7
+        },
+        {
+          "label": "Corporate & others - domestic",
+          "pct": 19.3
+        }
+      ]
+    },
+    "uco-bank": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "source": "UCO Bank press release on reviewed financial results for Q2 & H1 FY2025-26 (NSE filing) + results presentation",
+      "notes": "Global figures. Published CASA % is on domestic deposits (CASA domestic ₹110,555 Cr); global CASA not derivable (overseas CASA not disclosed). Advance mix omitted: RAM ₹132,946 Cr published but no reliable percentage derivable.",
+      "depositsCr": 305697,
+      "advancesCr": 230702,
+      "depositMix": [
+        {
+          "label": "CASA (share of domestic deposits)",
+          "pct": 38.11
+        },
+        {
+          "label": "Term deposits (share of domestic deposits)",
+          "pct": 61.89
+        }
+      ]
+    },
+    "bank-of-maharashtra": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results (reviewed)",
+      "source": "Bank of Maharashtra press release, financial results for quarter and half year ended 30 Sep 2025 + provisional business figures filing dated 06.10.2025 (NSE)",
+      "notes": "Global reviewed figures. CASA 50.35% bank-published; advance-mix percentages derived by division of published presentation absolutes (RAM ₹158,028 Cr, Corporate & others ₹95,201 Cr, Overseas ₹888 Cr).",
+      "depositsCr": 309791,
+      "advancesCr": 254118,
+      "depositMix": [
+        {
+          "label": "CASA",
+          "pct": 50.35
+        },
+        {
+          "label": "Term & other deposits",
+          "pct": 49.65
+        }
+      ],
+      "advanceMix": [
+        {
+          "label": "RAM (retail, agri, MSME)",
+          "pct": 62.19
+        },
+        {
+          "label": "Corporate, others & overseas",
+          "pct": 37.81
+        }
+      ]
+    },
+    "punjab-and-sind-bank": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "source": "Punjab & Sind Bank press release on performance for quarter & half year ended 30 Sep 2025 + analyst presentation",
+      "notes": "Domestic-only book (no overseas operations). CASA 30.31% bank-published; all advance-mix percentages bank-published in analyst presentation (RAM ₹58,953 Cr, Corporate ₹46,614 Cr).",
+      "depositsCr": 135706,
+      "advancesCr": 105566,
+      "depositMix": [
+        {
+          "label": "CASA",
+          "pct": 30.31
+        },
+        {
+          "label": "Term deposits",
+          "pct": 69.69
+        }
+      ],
+      "advanceMix": [
+        {
+          "label": "RAM (retail, agri, MSME)",
+          "pct": 55.84
+        },
+        {
+          "label": "Corporate",
+          "pct": 44.16
+        }
+      ]
+    },
+    "au-small-finance-bank": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "source": "AU SFB Q2 FY26/H1 FY26 press release + investor presentation",
+      "notes": "Advances = gross advances per final investor presentation (gross loan portfolio incl. securitised/assigned book ₹1,22,870 Cr). CASA 29.4% published.",
+      "depositsCr": 132509,
+      "advancesCr": 117525,
+      "depositMix": [
+        {
+          "label": "CASA",
+          "pct": 29.4
+        },
+        {
+          "label": "Term & other deposits",
+          "pct": 70.6
+        }
+      ]
+    },
+    "equitas-small-finance-bank": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "source": "Equitas SFB Q2 FY26 press release, investor presentation and earnings call",
+      "notes": "Advances = gross advances per MD on earnings call (net advances per results filing ₹36,352 Cr). CASA ₹13,622 Cr; retail TD ₹19,272 Cr.",
+      "depositsCr": 44094,
+      "advancesCr": 39123,
+      "depositMix": [
+        {
+          "label": "CASA",
+          "pct": 31
+        },
+        {
+          "label": "Term deposits",
+          "pct": 69
+        }
+      ]
+    },
+    "ujjivan-small-finance-bank": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "source": "Ujjivan SFB Q2 FY26 press release (NSE filing)",
+      "notes": "Advances = gross loan book incl. IBPC & securitisation of ₹174 Cr. CASA 27.5% published; secured book share 46.8% published.",
+      "depositsCr": 39211,
+      "advancesCr": 34588,
+      "depositMix": [
+        {
+          "label": "CASA",
+          "pct": 27.5
+        },
+        {
+          "label": "Term & other deposits",
+          "pct": 72.5
+        }
+      ],
+      "advanceMix": [
+        {
+          "label": "Secured",
+          "pct": 46.8
+        },
+        {
+          "label": "Unsecured",
+          "pct": 53.2
+        }
+      ]
+    },
+    "jana-small-finance-bank": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "source": "Jana SFB Q2 FY26 press release + investor presentation",
+      "notes": "Advances = gross loan portfolio (GLP) incl. IBPC & securitisation book; net advances ₹29,743 Cr. CASA 18.3% published.",
+      "depositsCr": 32532,
+      "advancesCr": 31655,
+      "depositMix": [
+        {
+          "label": "CASA",
+          "pct": 18.3
+        },
+        {
+          "label": "Term deposits",
+          "pct": 81.7
+        }
+      ],
+      "advanceMix": [
+        {
+          "label": "Secured",
+          "pct": 73
+        },
+        {
+          "label": "Unsecured",
+          "pct": 27
+        }
+      ]
+    },
+    "suryoday-small-finance-bank": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "source": "Suryoday SFB Q2 FY26 results press release + investor presentation",
+      "notes": "Advances = gross advances (final results). CASA 20.7%, retail:bulk 86:14 and non-IF asset mix 55% all published.",
+      "depositsCr": 11991,
+      "advancesCr": 11124,
+      "depositMix": [
+        {
+          "label": "CASA",
+          "pct": 20.7
+        },
+        {
+          "label": "Non-CASA",
+          "pct": 79.3
+        },
+        {
+          "label": "Retail deposits",
+          "pct": 86
+        },
+        {
+          "label": "Bulk deposits",
+          "pct": 14
+        }
+      ],
+      "advanceMix": [
+        {
+          "label": "Non-IF (inclusion finance)",
+          "pct": 55
+        }
+      ]
+    },
+    "esaf-small-finance-bank": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "source": "ESAF SFB Q2 FY26 earnings release (exchange filing) + investor presentation",
+      "notes": "Advances = gross advances (total loan book incl. securitisation/assignment ₹20,703 Cr). CASA 26.4% published; micro/gold/other split published.",
+      "depositsCr": 22894,
+      "advancesCr": 19137,
+      "depositMix": [
+        {
+          "label": "CASA",
+          "pct": 26.4
+        },
+        {
+          "label": "Term deposits",
+          "pct": 73.6
+        }
+      ],
+      "advanceMix": [
+        {
+          "label": "Micro loans",
+          "pct": 39
+        },
+        {
+          "label": "Gold loans",
+          "pct": 39
+        },
+        {
+          "label": "Other retail & other loans",
+          "pct": 22
+        }
+      ]
+    },
+    "utkarsh-small-finance-bank": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "source": "Utkarsh SFB Q2 FY26 press release + investor presentation",
+      "notes": "Advances = gross loan portfolio. CASA 20.9% and institutional TD 21.9% published; secured 47% published.",
+      "depositsCr": 21447,
+      "advancesCr": 18655,
+      "depositMix": [
+        {
+          "label": "CASA",
+          "pct": 20.9
+        },
+        {
+          "label": "Retail term deposits",
+          "pct": 57.1
+        },
+        {
+          "label": "Institutional/bulk term deposits",
+          "pct": 21.9
+        }
+      ],
+      "advanceMix": [
+        {
+          "label": "Secured",
+          "pct": 47
+        },
+        {
+          "label": "Unsecured (incl. JLG)",
+          "pct": 53
+        }
+      ]
+    },
+    "capital-small-finance-bank": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "source": "Capital SFB Q2 FY26 press release + investor presentation",
+      "notes": "Advances = gross advances. CASA 33.9% published; advance-mix percentages published in investor presentation.",
+      "depositsCr": 9317,
+      "advancesCr": 7907,
+      "depositMix": [
+        {
+          "label": "CASA",
+          "pct": 33.9
+        },
+        {
+          "label": "Term & other deposits",
+          "pct": 66.1
+        }
+      ],
+      "advanceMix": [
+        {
+          "label": "Agriculture",
+          "pct": 30
+        },
+        {
+          "label": "Mortgage",
+          "pct": 26
+        },
+        {
+          "label": "MSME & Trading",
+          "pct": 23
+        },
+        {
+          "label": "Corporate",
+          "pct": 14
+        },
+        {
+          "label": "Consumption",
+          "pct": 7
+        }
+      ]
+    },
+    "north-east-small-finance-bank": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 regulatory disclosures (Pillar III)",
+      "source": "slice SFB (erstwhile NESFB) Basel Pillar III disclosure as on 30 Sep 2025; deposits/CASA per CARE Ratings rationale citing 30 Sep 2025 bank data",
+      "notes": "Advances = gross advances from the bank's own Pillar III filing (net ₹3,69,724 lakh). Deposits/CASA from rating-agency publications citing bank data — no bank business update found for the quarter.",
+      "depositsCr": 3896,
+      "advancesCr": 3759,
+      "depositMix": [
+        {
+          "label": "CASA",
+          "pct": 27.5
+        }
+      ]
+    },
+    "bajaj-finance": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "advLabel": "Loan book (AUM)",
+      "advMixLabel": "Loan book composition",
+      "source": "Bajaj Finance Q2 FY26 investor presentation & earnings release (10-11 Nov 2025)",
+      "notes": "Consolidated AUM ₹4,62,261 Cr (+24% YoY); deposits book ₹69,766 Cr (18% of consolidated borrowings). Segment percentages computed from the company's published 14-segment AUM amounts (sum ₹4,62,261 Cr).",
+      "depositsCr": 69766,
+      "aumCr": 462261,
+      "advanceMix": [
+        {
+          "label": "Mortgages",
+          "pct": 31.2
+        },
+        {
+          "label": "Urban B2C loans",
+          "pct": 20.9
+        },
+        {
+          "label": "Vehicles & sales finance",
+          "pct": 15.7
+        },
+        {
+          "label": "MSME",
+          "pct": 11.2
+        },
+        {
+          "label": "Commercial lending",
+          "pct": 6.8
+        },
+        {
+          "label": "Loan against securities",
+          "pct": 6.4
+        },
+        {
+          "label": "Rural B2C loans",
+          "pct": 4.9
+        },
+        {
+          "label": "Gold loans",
+          "pct": 2.5
+        },
+        {
+          "label": "MFI",
+          "pct": 0.4
+        }
+      ]
+    },
+    "shriram-finance": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "advLabel": "Loan book (AUM)",
+      "advMixLabel": "Loan book composition",
+      "source": "Shriram Finance Q2 FY26 investor update & press release (31 Oct 2025)",
+      "notes": "Standalone AUM ₹2,81,309 Cr (+15.74% YoY); public deposits ₹65,580 Cr (27.99% of standalone borrowings). All segment percentages published directly in the segment-wise AUM break-up.",
+      "depositsCr": 65580,
+      "aumCr": 281309,
+      "depositMix": [
+        {
+          "label": "Public deposits",
+          "pct": 100
+        }
+      ],
+      "advanceMix": [
+        {
+          "label": "Commercial Vehicles",
+          "pct": 45.55
+        },
+        {
+          "label": "Passenger Vehicles",
+          "pct": 21.17
+        },
+        {
+          "label": "MSME",
+          "pct": 14.44
+        },
+        {
+          "label": "Two Wheelers",
+          "pct": 5.53
+        },
+        {
+          "label": "Construction Equipments",
+          "pct": 5.46
+        },
+        {
+          "label": "Personal Loans",
+          "pct": 3.75
+        },
+        {
+          "label": "Farm Equipments",
+          "pct": 2.2
+        },
+        {
+          "label": "Gold",
+          "pct": 1.9
+        }
+      ]
+    },
+    "muthoot-finance": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "advLabel": "Loan book (AUM)",
+      "advMixLabel": "Loan book composition",
+      "source": "Muthoot Finance Q2 FY26 investor presentation & press release (13 Nov 2025)",
+      "notes": "Consolidated loan AUM ₹1,47,673 Cr (+42% YoY); group gold loan AUM ₹1,24,918 Cr. Gold share computed from published amounts. Parent is a non-deposit-taking NBFC (its ₹620 Cr deposits line pertains to subsidiaries), so no deposit row is shown.",
+      "aumCr": 147673,
+      "advanceMix": [
+        {
+          "label": "Gold loans",
+          "pct": 84.6
+        }
+      ]
+    },
+    "manappuram-finance": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "advLabel": "Loan book (AUM)",
+      "advMixLabel": "Loan book composition",
+      "source": "Manappuram Finance Q2 FY26 investor presentation (30 Oct 2025)",
+      "notes": "Consolidated AUM ₹45,789 Cr (net of ₹100 Cr intra-group); gold loan AUM ₹31,505 Cr (69% published). Other percentages derived from published segment amounts. No deposit book published for Q2 FY26.",
+      "aumCr": 45789,
+      "advanceMix": [
+        {
+          "label": "Gold",
+          "pct": 68.7
+        },
+        {
+          "label": "Microfinance (Asirvad)",
+          "pct": 10.6
+        },
+        {
+          "label": "Vehicle & Equipment Finance",
+          "pct": 8.8
+        },
+        {
+          "label": "MSME & Others",
+          "pct": 7.8
+        },
+        {
+          "label": "Housing (Mahome)",
+          "pct": 4.1
+        }
+      ]
+    },
+    "tata-capital": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "advLabel": "Loan book (AUM)",
+      "advMixLabel": "Loan book composition",
+      "source": "Tata Capital Q2 FY26 press release (28 Oct 2025)",
+      "notes": "Consolidated AUM incl. Motor Finance ₹2,43,896 Cr (Motor Finance acquired 8 May 2025); AUM excl. Motor Finance ₹2,15,574 Cr (+22% YoY). Mix percentages published by the company (categories overlap as published). No public deposit book.",
+      "aumCr": 243896,
+      "advanceMix": [
+        {
+          "label": "Retail + SME",
+          "pct": 88
+        },
+        {
+          "label": "Retail unsecured",
+          "pct": 11.6
+        },
+        {
+          "label": "Motor Finance",
+          "pct": 10
+        }
+      ]
+    },
+    "lt-finance": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "advLabel": "Loan book",
+      "advMixLabel": "Loan book composition",
+      "source": "L&T Finance Q2 FY26 press release (15 Oct 2025)",
+      "notes": "Company reports 'book size': consolidated book ₹1,07,096 Cr (+15% YoY); retail book ₹1,04,607 Cr. 'Retailisation stands at 98%' published; remainder derived. No deposit book.",
+      "aumCr": 107096,
+      "advanceMix": [
+        {
+          "label": "Retail",
+          "pct": 98
+        },
+        {
+          "label": "Wholesale & others",
+          "pct": 2
+        }
+      ]
+    },
+    "lic-housing-finance": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "advLabel": "Loan portfolio",
+      "advMixLabel": "Loan book composition",
+      "source": "LIC Housing Finance Q2 FY26 press release & investor update (29 Oct 2025)",
+      "notes": "Outstanding loan portfolio ₹3,11,816 Cr (+6% YoY); individual home loans ₹2,64,096 Cr. Composition percentages published in investor update. Deposit book as of 30 Sep 2025 could not be verified (only 31 Mar 2025 figure available), so no deposit row.",
+      "aumCr": 311816,
+      "advanceMix": [
+        {
+          "label": "Individual Home Loans",
+          "pct": 84.7
+        },
+        {
+          "label": "Non-Housing Individual",
+          "pct": 10.9
+        },
+        {
+          "label": "NHC-Project Loans",
+          "pct": 2.8
+        },
+        {
+          "label": "NHC-Others",
+          "pct": 1.6
+        }
+      ]
+    },
+    "pnb-housing-finance": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "source": "PNB Housing Finance Q2 FY26 press release & investor presentation (27 Oct 2025)",
+      "notes": "AUM ₹83,879 Cr and Loan Asset ₹79,771 Cr both published. Retail sub-splits computed from published amounts; Public 84% / ICD 16% of deposits published in investor presentation.",
+      "depositsCr": 18255,
+      "advancesCr": 79771,
+      "aumCr": 83879,
+      "depositMix": [
+        {
+          "label": "Public deposits",
+          "pct": 84
+        },
+        {
+          "label": "Inter-corporate deposits",
+          "pct": 16
+        }
+      ],
+      "advanceMix": [
+        {
+          "label": "Retail — Prime",
+          "pct": 61.4
+        },
+        {
+          "label": "Retail — Emerging Markets",
+          "pct": 30.1
+        },
+        {
+          "label": "Retail — Affordable",
+          "pct": 8.2
+        },
+        {
+          "label": "Corporate",
+          "pct": 0.4
+        }
+      ]
+    },
+    "mahindra-finance": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "advLabel": "Loan book (AUM)",
+      "source": "Mahindra & Mahindra Financial Services Q2 FY26 press release (28 Oct 2025)",
+      "notes": "Standalone gross loan book / AUM (business assets) ₹1,27,246 Cr (+13% YoY). No deposit book; no loan-book mix percentages published.",
+      "aumCr": 127246
     }
   }
 }
