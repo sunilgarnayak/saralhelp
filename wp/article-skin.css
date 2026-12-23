@@ -354,16 +354,17 @@ html[data-theme="dark"] .sh-article-art .sha-faqcard {
 .sh-article-art .sha-faqside {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  justify-content: center;
   min-width: 0;
   padding: 24px 12px;
   background: var(--sfq-side);
   border-right: 1px solid var(--sfq-border);
 }
-.sh-article-art .sha-faqside__label { margin: 0 0 12px; padding: 0 12px; font: 600 11px/1.3 var(--sha-font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--sfq-muted); }
-.sh-article-art .sha-faqtabs { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.sh-article-art .sha-faqtabs { display: flex; flex-direction: column; align-items: stretch; gap: 4px; width: 100%; min-width: 0; }
 .sh-article-art .sha-faqtab {
   appearance: none; width: 100%; min-height: 40px; padding: 10px 14px; border: 1px solid transparent; border-radius: 12px;
-  background: transparent; color: var(--sfq-muted); font: 600 14px/1.35 var(--sha-font-ui); text-align: left; cursor: pointer;
+  background: transparent; color: var(--sfq-muted); font: 600 14px/1.35 var(--sha-font-ui); text-align: center; cursor: pointer;
   transition: background-color .16s var(--sha-ease), color .16s var(--sha-ease), box-shadow .16s var(--sha-ease), border-color .16s var(--sha-ease);
 }
 .sh-article-art .sha-faqtab:hover { color: var(--sha-ink); background: color-mix(in srgb, var(--sha-ink) 7%, transparent); }
@@ -624,10 +625,9 @@ html[data-theme="dark"] dialog.sh-upsc-dialog .sh-dlg-close { color: #bfd0e0; }
   .sh-article-art .sha-impact { padding: 20px 16px; border-radius: 16px; }
   .sh-article-art .sha-faqcard { border-radius: 18px; }
   .sh-article-art .sha-faqcard--cats.is-faqjs { grid-template-columns: minmax(0, 1fr); }
-  .sh-article-art .sha-faqside { flex-direction: row; align-items: center; gap: 8px; padding: 12px 14px; border-right: 0; border-bottom: 1px solid var(--sfq-border); overflow-x: auto; scrollbar-width: none; }
+  .sh-article-art .sha-faqside { flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; padding: 12px 14px; border-right: 0; border-bottom: 1px solid var(--sfq-border); overflow-x: auto; scrollbar-width: none; }
   .sh-article-art .sha-faqside::-webkit-scrollbar { display: none; }
-  .sh-article-art .sha-faqside__label { display: none; }
-  .sh-article-art .sha-faqtabs { flex-direction: row; gap: 6px; }
+  .sh-article-art .sha-faqtabs { flex-direction: row; align-items: center; width: auto; gap: 6px; }
   .sh-article-art .sha-faqtab { width: auto; min-height: 44px; white-space: nowrap; padding: 10px 14px; }
   .sh-article-art .sha-faqmain { padding: 18px 16px 20px; }
   .sh-article-art .sha-faqhead { flex-direction: column; align-items: stretch; }

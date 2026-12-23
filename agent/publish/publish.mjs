@@ -242,8 +242,7 @@ export function renderFaqCard(faqs) {
   const useCats = cats.length > 1 && items.every((f) => String(f.cat || '').trim());
   const itemHtml = items.map((f) => `<details class="sh-faq-item"${useCats ? ` data-faqcat="${esc(String(f.cat).trim())}"` : ''}><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('\n');
   const sideHtml = useCats ? `<div class="sha-faqside">
-    <p class="sha-faqside__label" id="sha-faq-cats">Categories</p>
-    <div class="sha-faqtabs" role="tablist" aria-labelledby="sha-faq-cats" aria-orientation="vertical">
+    <div class="sha-faqtabs" role="tablist" aria-label="FAQ categories" aria-orientation="vertical">
       <button type="button" class="sha-faqtab" role="tab" id="sha-faqtab-all" aria-selected="true" aria-controls="sha-faqs" data-faqcat="*">All</button>
 ${cats.map((c, i) => `      <button type="button" class="sha-faqtab" role="tab" id="sha-faqtab-${i + 1}" aria-selected="false" aria-controls="sha-faqs" tabindex="-1" data-faqcat="${esc(c)}">${esc(c)}</button>`).join('\n')}
     </div>

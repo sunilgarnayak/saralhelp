@@ -613,3 +613,8 @@ Credit Cards now uses real product artwork for 49 real cards across 25 issuers (
 ### 2026-12-24 - Loans dashboard background (final)
 - Owner chose the blueprint-dot plate. #bankingDash .ln-bento paints nothing; a masked ::before carries a #E6EEF9 dotted plate that fades to nothing at the band top and bottom. EMI and interest-share tiles are centred both axes, the hero rate and note are centred. Live in dash-loans.v31.js.
 - Next free key: media/site/dash-loans.v32.js.
+2026-12-23 | Showcase enlarged + airy dossier + 72px MD/CEO photo + masked aurora + glass FAQ (dash-directory v21). Verified live + commit 032746c. Next free: dir v22.
+2026-12-24 | Directory FAQ centred/cleaned + mouse-drag carousel (dash-directory v22). Verified live + commit 01528a1. Next free: dir v23.
+
+### 2026-12-24 - Post-template FAQ follow-up: centred tabs, no Categories heading
+- Category tabs now sit in the middle of the sidebar (both axes on desktop) and the visible "Categories" heading is gone (aria-label kept). Live: article.v34.css, mu-plugin cssV 34; all 10 posts migrated via REST. Next free: article v35.
