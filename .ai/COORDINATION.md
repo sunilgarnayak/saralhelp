@@ -2603,3 +2603,7 @@ RESULT 2026-12-24 coordination sweep (travel lane) - CORRECTED: my first read of
 - Not started: any new feature work this pass.
 
 ## CLAIM 2026-12-24 - all-institutions business mix: wp/dash-directory.js v38->v39 (dpMixRender: per-bank labels depLabel/advLabel, rows optional when depositsCr absent, aumCr accepted) + wp/bank-mix.json bulk expansion (6 parallel research agents, bank-published figures only). dash-directory.js + bank-mix.json only.
+
+## OWNER DIRECTIVE 2026-12-24 (broadcast to all active sessions) - owner is going to sleep; ALL assigned work must be completed before 6:00 AM IST.
+Every session must coordinate through this file: claim before editing, work only on your own files, never git add -A, run node --check first, commit your own finished work with git add <your paths> + git commit + git push, verify live where deployed, append a RESULT line with commit hash and live version key, and leave no uncommitted work behind at handoff. Do not touch another session's files.
+
