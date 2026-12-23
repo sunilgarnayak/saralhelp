@@ -1,13 +1,11 @@
 /* SaralHelp Local — black-hole hero (page 16, /local/).
-   Served from R2 at https://saralhelp.com/media/site/local-blackhole.v2.js (immutable; bump on change).
-   v2: verbatim port of yura's BlackHoleHeroSection (21st.dev, MIT) — full GLSL
-   (scene + temporal blend + bloom + composite passes) and the accumulation loop,
-   with the React wrapper replaced by a vanilla IIFE. Owner supplied the source
-   2026-12-23 and asked for the reference look.
+   Served from R2 at https://saralhelp.com/media/site/local-blackhole.v4.js (immutable; bump on change).
+   v4: same verbatim yura (21st.dev, MIT) GLSL port as v2/v3; cfg retuned for the
+   left-aligned desktop hero layout (local-blackhole.v7.css): hole right
+   (focus 0.78), shader scrim 'left' behind the copy. Phones keep the centred
+   layout with scrim 'top' (hole low, copy high).
    Site adaptation: host = .sh-local-masthead .unified-plate, render surface =
-   .bh-canvas (already in the page-16 markup). Hero copy stays top-centred
-   (SaralHelp layout), so the CSS .plate-veil provides the top scrim and the
-   shader scrim stays "none". No-WebGL: .bh-fallback on the plate. */
+   .bh-canvas (already in the page-16 markup). No-WebGL: .bh-fallback on the plate. */
 (function () {
   'use strict';
   var host = document.querySelector('.sh-local-masthead .unified-plate');
@@ -27,8 +25,8 @@
   function cfg() {
     var narrow = !window.matchMedia || window.matchMedia('(max-width: 767px)').matches;
     return narrow
-      ? { distance: 24, elevation: -7, azimuth: 0, orbitSpeed: 0, roll: -20, fov: 58, diskInner: 3, diskOuter: 15, diskThickness: 0.26, diskDensity: 1, brightness: 1, spinSpeed: 0.06, grain: 0.48, doppler: 0.35, hotColor: '#FFF3DE', midColor: '#FF9838', coolColor: '#8E3A0B', starBrightness: 0, glow: 0.85, exposure: 0.9, vignette: 0.28, steps: 200, resolution: 0.6, maxDpr: 1.75, focus: [0.5, 0.76] }
-      : { distance: 24, elevation: -5.5, azimuth: 0, orbitSpeed: 0, roll: -20, fov: 42, diskInner: 3, diskOuter: 15, diskThickness: 0.26, diskDensity: 1, brightness: 1, spinSpeed: 0.06, grain: 0.48, doppler: 0.35, hotColor: '#FFF3DE', midColor: '#FF9838', coolColor: '#8E3A0B', starBrightness: 0, glow: 1, exposure: 0.9, vignette: 0.28, steps: 300, resolution: 0.7, maxDpr: 1.75, focus: [0.72, 0.46] };
+      ? { distance: 24, elevation: -7, azimuth: 0, orbitSpeed: 0, roll: -20, fov: 58, diskInner: 3, diskOuter: 15, diskThickness: 0.26, diskDensity: 1, brightness: 1, spinSpeed: 0.06, grain: 0.48, doppler: 0.35, hotColor: '#FFF3DE', midColor: '#FF9838', coolColor: '#8E3A0B', starBrightness: 0, glow: 0.85, exposure: 0.9, vignette: 0.28, steps: 200, resolution: 0.6, maxDpr: 1.75, focus: [0.5, 0.76], scrim: 'top', scrimStrength: 0.9 }
+      : { distance: 26, elevation: -5.5, azimuth: 0, orbitSpeed: 0, roll: -20, fov: 40, diskInner: 3, diskOuter: 15, diskThickness: 0.26, diskDensity: 1, brightness: 1, spinSpeed: 0.06, grain: 0.48, doppler: 0.35, hotColor: '#FFF3DE', midColor: '#FF9838', coolColor: '#8E3A0B', starBrightness: 0, glow: 1, exposure: 0.9, vignette: 0.28, steps: 300, resolution: 0.7, maxDpr: 1.75, focus: [0.78, 0.46], scrim: 'left', scrimStrength: 0.9 };
   }
 
   /* ---------------------------------------------------------------- shaders */
@@ -555,8 +553,8 @@
     gl.uniform1f(compProg.u.uGlow, Math.max(0, C.glow) * 0.26);
     gl.uniform1f(compProg.u.uExposure, Math.max(0.05, C.exposure));
     gl.uniform1f(compProg.u.uVignette, Math.max(0, Math.min(1, C.vignette)));
-    gl.uniform1f(compProg.u.uScrimDir, 0);
-    gl.uniform1f(compProg.u.uScrimAmt, 0);
+    gl.uniform1f(compProg.u.uScrimDir, C.scrim === 'left' ? 1 : C.scrim === 'right' ? 2 : C.scrim === 'top' ? 3 : C.scrim === 'bottom' ? 4 : 0);
+    gl.uniform1f(compProg.u.uScrimAmt, Math.max(0, Math.min(1, C.scrimStrength)));
     gl.uniform1f(compProg.u.uSeed, (t * 60) % 1000);
     draw();
   }

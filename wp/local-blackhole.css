@@ -50,10 +50,10 @@ html body .sh-local-masthead .plate-veil {
   inset: 0;
   z-index: 1;
   background: linear-gradient(180deg,
-    rgba(4, 6, 10, 0.88) 0%,
-    rgba(4, 6, 10, 0.52) 32%,
-    rgba(4, 6, 10, 0.1) 56%,
-    rgba(4, 6, 10, 0) 70%) !important;
+    rgba(4, 6, 10, 0.6) 0%,
+    rgba(4, 6, 10, 0.34) 30%,
+    rgba(4, 6, 10, 0.08) 50%,
+    rgba(4, 6, 10, 0) 64%) !important;
   pointer-events: none;
 }
 
@@ -154,4 +154,84 @@ html body #locSrDropdown .sr-item.active {
 html body .sh-local-masthead .sr-beam-inner input:focus-visible {
   outline: 2px solid #fb923c !important;
   outline-offset: 2px;
+}
+
+/* v4 (owner refs 2026-12-23: Jay Cole / Dominic hero stills):
+   1. The plate bleeds the full horizontal length — no inset box, no radius.
+   2. Hero type is a heavy tight grotesque sans spanning wide, not the serif. */
+
+/* Full-bleed band */
+html body .sh-local-masthead .unified-plate {
+  max-width: none !important;
+  width: 100% !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+}
+/* The section itself insets the plate on phones (media-query side padding) —
+   zero only the sides so the band bleeds edge-to-edge at every width. */
+html body .sh-local-masthead {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* Display type: grotesque sans, heavy, tight-tracked, viewport-scaled.
+   (Segoe UI Variable Display ≈ the Helvetica-Now look of the refs on Windows;
+   Helvetica Neue covers macOS; no webfont download.)
+   v6: the shader's own scrim (scrimStrength 0.9) does the heavy copy-edge darkening
+   after tonemap, so this CSS veil lightens to a support wash. */
+html body .sh-local-masthead .hero-h1 {
+  font-family: "Segoe UI Variable Display", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.035em !important;
+  line-height: 1.02 !important;
+}
+html body .sh-local-masthead .hero-h1 .h1-line-1,
+html body .sh-local-masthead .hero-h1 .h1-line-2 {
+  display: block;
+  font-family: "Segoe UI Variable Display", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif !important;
+  font-weight: 700 !important;
+  font-size: clamp(2.6rem, 8.2vw, 7.75rem) !important;
+  letter-spacing: -0.035em !important;
+  line-height: 1.04 !important;
+  text-shadow: 0 3px 28px rgba(0, 0, 0, 0.55) !important;
+}
+/* The display sizes eat the old spacing: keep the dek clear of the descenders. */
+html body .sh-local-masthead .hero-h1 {
+  margin-bottom: clamp(0.5rem, 1.4vw, 1.25rem) !important;
+}
+html body .sh-local-masthead .hero-line-3 {
+  margin-bottom: 1.4rem !important;
+}
+/* Dek and search keep their sizes; dek joins the sans for consistency. */
+html body .sh-local-masthead .hero-line-3 {
+  font-family: "Segoe UI Variable Display", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.01em !important;
+}
+
+/* v7 (owner refs 2026-12-23: left-aligned giant type like Jay Cole / Dominic):
+   desktop copy goes left over the dark field, hole owns the right — the shader's
+   left scrim (scrim: 'left' in local-blackhole.v4.js) darkens behind the copy.
+   Phones stay centred (hole sits below the copy there). */
+@media (min-width: 768px) {
+  html body .sh-local-masthead .v2-top {
+    text-align: left !important;
+    max-width: 62% !important;
+    padding-left: clamp(1.5rem, 5vw, 5.5rem) !important;
+  }
+  html body .sh-local-masthead .hero-h1 {
+    text-align: left !important;
+  }
+  html body .sh-local-masthead .hero-line-3 {
+    display: block !important;
+    width: auto !important;
+    max-width: 46ch !important;
+    text-align: left !important;
+    margin: 0 !important;
+    /* .v2-top is a centred flex column — opt the dek out of align-items */
+    align-self: flex-start !important;
+  }
+  html body .sh-local-masthead .search-wrap {
+    margin-left: 0 !important;
+  }
 }
