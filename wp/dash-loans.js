@@ -11,6 +11,10 @@
    gauge of interest share, scheme hero with clay art + from-rate, input snapshot, tool chips, statement
    tile); amortisation chart gets gradient fills, donut gets segment spacing/radius. Same ids (lnK*) so
    update() keeps driving the numbers.
+   v13: owner redesign - the whole workbench (loan inputs, CA tools, both charts, amortization schedule,
+   statement) merges INTO the bento as one full-bleed horizontal strip (dark frame spans the viewport,
+   tiles capped ~1240px); "Your inputs" chips and the tool chips tile dropped (real sliders + tabs live
+   in the grid now); tile labels are h3.ln-k to keep the heading outline. All element ids unchanged.
    v3: visible FAQ (native <details>) + WebApplication/FAQPage JSON-LD injected once (SEO/GEO); text of the
    schema mirrors the rendered FAQ verbatim so they cannot drift.
    v4: comparator labels which rates came from the auto-verified feed (meta.lender_rates).
@@ -48,69 +52,52 @@
 
       '<section class="ab-section" aria-label="Loan dashboard at a glance">' +
         '<div class="ln-bento" role="group" aria-label="Loan dashboard at a glance">' +
-          '<div class="ln-tile ln-t-emi"><span class="ln-k">Monthly EMI</span><span class="ln-v" id="lnKEmi">—</span><span class="ln-sub">Reducing balance · <b id="lnPerLakh">—</b> per lakh</span></div>' +
-          '<div class="ln-tile ln-t-total"><span class="ln-k">Total payable</span><span class="ln-v" id="lnKTot">—</span><span class="ln-sub">Principal + interest</span></div>' +
-          '<div class="ln-tile ln-t-hero" id="lnBentoHero">' +
-            '<div class="ln-hero-head"><span class="ln-hero-name" id="lnBentoName">Home Loan</span><span class="ln-hero-badge" id="lnBentoBadge"></span></div>' +
-            '<img class="ln-hero-art" id="lnBentoArt" alt="" decoding="async">' +
-            '<div class="ln-hero-rate"><b id="lnBentoRate">—</b> p.a. from</div>' +
-            '<p class="ln-hero-note" id="lnBentoNote"></p></div>' +
-          '<div class="ln-tile ln-t-gauge"><span class="ln-k">Interest share</span>' +
+          '<div class="ln-tile ln-t-emi"><h3 class="ln-k">Monthly EMI</h3><span class="ln-v" id="lnKEmi">—</span><span class="ln-sub">Reducing balance · <b id="lnPerLakh">—</b> per lakh</span></div>' +
+          '<div class="ln-tile ln-t-gauge"><h3 class="ln-k">Interest share</h3>' +
             '<div class="ln-ring"><svg viewBox="0 0 100 100" role="img" aria-label="Interest as a share of total payable">' +
               '<circle class="ln-ring-track" cx="50" cy="50" r="44"></circle>' +
               '<circle class="ln-ring-fill" id="lnRing" cx="50" cy="50" r="44"></circle>' +
             '</svg><span class="ln-ring-pct" id="lnRingPct">—</span></div>' +
             '<span class="ln-v ln-v-sm" id="lnKInt">—</span><span class="ln-sub">total interest over the tenure</span></div>' +
-          '<div class="ln-tile ln-t-snap"><span class="ln-k">Your inputs</span>' +
-            '<div class="ln-snap"><span class="ln-chip ln-chip-plain" id="lnSnapAmt">—</span><span class="ln-chip ln-chip-plain" id="lnSnapRate">—</span><span class="ln-chip ln-chip-plain" id="lnSnapYears">—</span></div>' +
-            '<span class="ln-sub">Amount · rate · tenure</span></div>' +
-          '<div class="ln-tile ln-t-tools"><span class="ln-k">Smart CA / banker tools</span>' +
-            '<div class="ln-snap">' +
-              '<button class="ln-chip" type="button" data-tool="prepay">Prepayment</button>' +
-              '<button class="ln-chip" type="button" data-tool="bt">Balance transfer</button>' +
-              '<button class="ln-chip" type="button" data-tool="foir">FOIR gauge</button>' +
-            '</div><span class="ln-sub">Opens in the workbench panel</span></div>' +
+          '<div class="ln-tile ln-t-hero" id="lnBentoHero">' +
+            '<div class="ln-hero-head"><span class="ln-hero-name" id="lnBentoName">Home Loan</span><span class="ln-hero-badge" id="lnBentoBadge"></span></div>' +
+            '<img class="ln-hero-art" id="lnBentoArt" alt="" decoding="async">' +
+            '<div class="ln-hero-rate"><b id="lnBentoRate">—</b> p.a. from</div>' +
+            '<p class="ln-hero-note" id="lnBentoNote"></p></div>' +
+          '<div class="ln-tile ln-t-total"><h3 class="ln-k">Total payable</h3><span class="ln-v" id="lnKTot">—</span><span class="ln-sub">Principal + interest</span></div>' +
+          '<div class="ln-tile ln-t-inputs"><div class="ln-tile-head"><h3 class="ln-k">Loan inputs</h3><span class="ab-badge ab-badge-neutral" id="lnSchemeTag">Home Loan</span></div>' +
+            '<div class="ab-sliders">' +
+              '<div class="ab-field"><div class="ab-between"><label for="lnAmt">Loan amount (₹)</label></div>' +
+                '<div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="lnAmt" type="number" min="50000" max="50000000" step="10000" value="3500000" inputmode="numeric"></div>' +
+                '<input class="ab-range" id="lnAmtR" type="range" min="50000" max="20000000" step="25000" value="3500000" aria-label="Loan amount slider"></div>' +
+              '<div class="ab-field"><label for="lnRate">Interest rate (% p.a.)</label>' +
+                '<div class="ab-input-group"><input class="ab-input" id="lnRate" type="number" min="1" max="30" step="0.05" value="8.35" inputmode="decimal"><span class="ab-suffix">%</span></div>' +
+                '<input class="ab-range" id="lnRateR" type="range" min="5" max="20" step="0.05" value="8.35" aria-label="Interest rate slider"></div>' +
+              '<div class="ab-field"><label for="lnYears">Tenure (years)</label>' +
+                '<div class="ab-input-group"><input class="ab-input" id="lnYears" type="number" min="1" max="30" step="1" value="20" inputmode="numeric"><span class="ab-suffix">yrs</span></div>' +
+                '<input class="ab-range" id="lnYearsR" type="range" min="1" max="30" step="1" value="20" aria-label="Tenure slider"></div>' +
+            '</div>' +
+            '<p class="ab-small ab-muted" id="lnSchemeNote"></p></div>' +
+          '<div class="ln-tile ln-t-donut"><h3 class="ln-k">Principal vs interest</h3><div class="ab-chart" style="height:170px"><canvas id="lnDonut" aria-label="Donut chart of principal versus interest" role="img"></canvas></div><div class="ab-legend"><span><i style="background:var(--ab-indigo)"></i>Principal</span><span><i style="background:var(--ab-amber)"></i>Interest</span></div></div>' +
+          '<div class="ln-tile ln-t-area"><div class="ln-tile-head"><h3 class="ln-k">Year-by-year amortization</h3><span class="ab-small ab-muted" id="lnAreaNote"></span></div><div class="ab-chart" style="height:200px"><canvas id="lnArea" aria-label="Stacked chart of yearly principal and interest paid" role="img"></canvas></div><div class="ab-legend"><span><i style="background:var(--ab-indigo)"></i>Principal paid</span><span><i style="background:var(--ab-amber)"></i>Interest paid</span></div></div>' +
+          '<div class="ln-tile ln-t-sched"><div class="ln-sched-head">' +
+              '<div><h3 class="ln-k">Amortization schedule</h3><span class="ab-small ab-muted" id="lnSchedNote"></span></div>' +
+              '<div class="ab-row"><div class="ab-tooltabs" role="group" aria-label="Schedule view" style="width:auto"><button class="ab-tooltab" type="button" data-sched="yearly" aria-pressed="true">Yearly</button><button class="ab-tooltab" type="button" data-sched="monthly" aria-pressed="false">Monthly</button></div>' +
+              '<button class="ab-btn ab-btn-sm" type="button" id="lnCsv">Export CSV</button><button class="ab-btn ab-btn-sm" type="button" id="lnPdf">PDF</button></div>' +
+            '</div>' +
+            '<div class="ab-table-wrap" style="margin-top:12px"><table class="ab-table" id="lnSched"><thead></thead><tbody></tbody></table></div>' +
+            '<div class="ab-pager" id="lnSchedPager"></div></div>' +
+          '<div class="ln-tile ln-t-tools"><h3 class="ln-k">Smart CA / banker tools</h3>' +
+            '<div class="ab-tooltabs" role="tablist" aria-label="Loan tools">' +
+              '<button class="ab-tooltab" type="button" role="tab" data-tool="prepay" aria-selected="true">Prepayment</button>' +
+              '<button class="ab-tooltab" type="button" role="tab" data-tool="bt" aria-selected="false">Balance transfer</button>' +
+              '<button class="ab-tooltab" type="button" role="tab" data-tool="foir" aria-selected="false">FOIR gauge</button>' +
+            '</div><div class="ab-toolpanel" id="lnToolPanel"></div></div>' +
           '<div class="ln-tile ln-t-note"><span class="ln-note-big">Indicative model — not a live feed.</span><span class="ln-note-sub">' + banks.length + ' lenders compared · verify final terms with your lender before you sign.</span></div>' +
         '</div>' +
       '</section>' +
 
-      '<section class="ab-section ab-loans-grid" aria-label="EMI workbench">' +
-        '<div class="ab-stack"><div class="ab-card ab-controls">' +
-          '<div class="ab-between"><h3 class="ab-card-title">Loan inputs</h3><span class="ab-badge ab-badge-neutral" id="lnSchemeTag">Home Loan</span></div>' +
-          '<div class="ab-sliders">' +
-            '<div class="ab-field"><div class="ab-between"><label for="lnAmt">Loan amount (₹)</label></div>' +
-              '<div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="lnAmt" type="number" min="50000" max="50000000" step="10000" value="3500000" inputmode="numeric"></div>' +
-              '<input class="ab-range" id="lnAmtR" type="range" min="50000" max="20000000" step="25000" value="3500000" aria-label="Loan amount slider"></div>' +
-            '<div class="ab-field"><label for="lnRate">Interest rate (% p.a.)</label>' +
-              '<div class="ab-input-group"><input class="ab-input" id="lnRate" type="number" min="1" max="30" step="0.05" value="8.35" inputmode="decimal"><span class="ab-suffix">%</span></div>' +
-              '<input class="ab-range" id="lnRateR" type="range" min="5" max="20" step="0.05" value="8.35" aria-label="Interest rate slider"></div>' +
-            '<div class="ab-field"><label for="lnYears">Tenure (years)</label>' +
-              '<div class="ab-input-group"><input class="ab-input" id="lnYears" type="number" min="1" max="30" step="1" value="20" inputmode="numeric"><span class="ab-suffix">yrs</span></div>' +
-              '<input class="ab-range" id="lnYearsR" type="range" min="1" max="30" step="1" value="20" aria-label="Tenure slider"></div>' +
-          '</div>' +
-          '<p class="ab-small ab-muted" id="lnSchemeNote"></p>' +
-        '</div>' +
-        '<div class="ab-card ab-toolcard"><h3 class="ab-card-title">Smart CA / banker tools</h3>' +
-          '<div class="ab-tooltabs" role="tablist" aria-label="Loan tools" style="margin-top:12px">' +
-            '<button class="ab-tooltab" type="button" role="tab" data-tool="prepay" aria-selected="true">Prepayment</button>' +
-            '<button class="ab-tooltab" type="button" role="tab" data-tool="bt" aria-selected="false">Balance transfer</button>' +
-            '<button class="ab-tooltab" type="button" role="tab" data-tool="foir" aria-selected="false">FOIR gauge</button>' +
-          '</div><div class="ab-toolpanel" id="lnToolPanel"></div>' +
-        '</div></div>' +
 
-        '<div class="ab-telemetry">' +
-          '<div class="ab-charts-row">' +
-            '<div class="ab-card ab-chart-card"><div class="ab-between"><h3 class="ab-card-title">Principal vs interest</h3></div><div class="ab-chart ab-chart-sm" style="height:172px"><canvas id="lnDonut" aria-label="Donut chart of principal versus interest" role="img"></canvas></div><div class="ab-legend"><span><i style="background:var(--ab-indigo)"></i>Principal</span><span><i style="background:var(--ab-amber)"></i>Interest</span></div></div>' +
-            '<div class="ab-card ab-chart-card"><div class="ab-between"><h3 class="ab-card-title">Year-by-year amortization</h3><span class="ab-small ab-muted" id="lnAreaNote"></span></div><div class="ab-chart" style="height:196px"><canvas id="lnArea" aria-label="Stacked chart of yearly principal and interest paid" role="img"></canvas></div><div class="ab-legend"><span><i style="background:var(--ab-indigo)"></i>Principal paid</span><span><i style="background:var(--ab-amber)"></i>Interest paid</span></div></div>' +
-          '</div>' +
-          '<div class="ab-card"><div class="ab-between"><div><h3 class="ab-card-title">Amortization schedule</h3><span class="ab-card-note" id="lnSchedNote"></span></div><div class="ab-row">' +
-            '<div class="ab-tooltabs" role="group" aria-label="Schedule view" style="width:auto"><button class="ab-tooltab" type="button" data-sched="yearly" aria-pressed="true">Yearly</button><button class="ab-tooltab" type="button" data-sched="monthly" aria-pressed="false">Monthly</button></div>' +
-            '<button class="ab-btn ab-btn-sm" type="button" id="lnCsv">Export CSV</button><button class="ab-btn ab-btn-sm" type="button" id="lnPdf">PDF</button></div></div>' +
-            '<div class="ab-table-wrap" style="margin-top:12px"><table class="ab-table" id="lnSched"><thead></thead><tbody></tbody></table></div>' +
-            '<div class="ab-pager" id="lnSchedPager"></div></div>' +
-          '<p class="ab-disclaimer">Indicative model only. Actual EMI, processing fees and eligibility depend on the lender’s reset date, credit assessment and terms.</p>' +
-        '</div>' +
-      '</section>' +
 
       '<section class="ab-section" aria-labelledby="lnBankTitle"><div class="ab-between"><div><h3 class="ab-card-title" id="lnBankTitle">Loan rate comparator</h3><span class="ab-card-note">Indicative starting rates by lender category · EMI calculated for your current amount and tenure</span></div><span class="ab-badge ab-badge-neutral" id="lnBankCount"></span></div>' +
         '<div class="ab-pills" id="lnBankPills" style="margin-top:12px"></div>' +
@@ -358,9 +345,6 @@
         if (pctEl) pctEl.textContent = (share * 100).toFixed(1) + '%';
       }
       $('#lnPerLakh').textContent = inr(summary.emi / Math.max(1000, st.amount / 100000));
-      $('#lnSnapAmt').textContent = inr(st.amount);
-      $('#lnSnapRate').textContent = C.pct(st.rate, 2);
-      $('#lnSnapYears').textContent = st.years === 1 ? '1 yr' : st.years + ' yrs';
     }
 
     function update() {
@@ -420,23 +404,30 @@
     function injectBentoCss() {
       if (document.getElementById('sh-loans-bento-css')) return;
       var b = document.createElement('style'); b.id = 'sh-loans-bento-css';
-      b.textContent = '#bankingDash .ln-bento{display:grid;gap:12px;grid-template-columns:repeat(4,1fr);grid-template-areas:"emi total hero hero" "gauge snap hero hero" "tools tools note note";background:#0F172A;padding:14px;border-radius:26px}' +
-        '#bankingDash .ln-tile{border-radius:20px;padding:18px 20px;display:flex;flex-direction:column;gap:5px;min-width:0}' +
-        '#bankingDash .ln-k{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#64748B}' +
+      b.textContent = '#bankingDash .ln-bento{display:grid;gap:12px;grid-template-columns:repeat(4,1fr);grid-template-areas:"emi gauge hero hero" "total inputs hero hero" "donut area area tools" "sched sched sched tools" "note note note note";background:#0F172A;padding-block:14px;border-radius:26px;margin-inline:calc(50% - 50vw);padding-inline:max(14px,calc(50vw - 620px))}' +
+        '#bankingDash .ln-tile{border-radius:20px;padding:18px 20px;display:flex;flex-direction:column;gap:6px;min-width:0}' +
+        '#bankingDash .ln-k{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#64748B;margin:0}' +
+        '#bankingDash .ln-tile-head{display:flex;align-items:center;justify-content:space-between;gap:10px}' +
         '#bankingDash .ln-v{font-size:26px;font-weight:800;letter-spacing:-.02em;color:#0F172A;font-variant-numeric:tabular-nums;white-space:nowrap}' +
         '#bankingDash .ln-v-sm{font-size:20px}' +
         '#bankingDash .ln-sub{font-size:12px;line-height:1.5;color:#475569}' +
         '#bankingDash .ln-sub b{color:#0F172A}' +
-        '#bankingDash .ln-t-emi{grid-area:emi;background:#fff;border:1px solid rgba(15,23,42,.06)}' +
-        '#bankingDash .ln-t-total{grid-area:total;background:#fff;border:1px solid rgba(15,23,42,.06)}' +
-        '#bankingDash .ln-t-gauge{grid-area:gauge;background:#fff;border:1px solid rgba(15,23,42,.06)}' +
-        '#bankingDash .ln-t-snap{grid-area:snap;background:#fff;border:1px solid rgba(15,23,42,.06)}' +
-        '#bankingDash .ln-t-tools{grid-area:tools;background:#fff;border:1px solid rgba(15,23,42,.06)}' +
+        '#bankingDash .ln-t-emi,#bankingDash .ln-t-gauge,#bankingDash .ln-t-total,#bankingDash .ln-t-inputs,#bankingDash .ln-t-donut,#bankingDash .ln-t-area,#bankingDash .ln-t-sched,#bankingDash .ln-t-tools{background:#fff;border:1px solid rgba(15,23,42,.06)}' +
+        '#bankingDash .ln-t-emi{grid-area:emi}' +
+        '#bankingDash .ln-t-gauge{grid-area:gauge}' +
+        '#bankingDash .ln-t-total{grid-area:total}' +
+        '#bankingDash .ln-t-inputs{grid-area:inputs}' +
+        '#bankingDash .ln-t-donut{grid-area:donut}' +
+        '#bankingDash .ln-t-area{grid-area:area}' +
+        '#bankingDash .ln-t-sched{grid-area:sched}' +
+        '#bankingDash .ln-t-tools{grid-area:tools}' +
+        '#bankingDash .ln-t-tools .ab-tooltabs{flex-wrap:wrap}' +
+        '#bankingDash .ln-sched-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}' +
         '#bankingDash .ln-t-hero{grid-area:hero;background:#F8FAFC;background:color-mix(in srgb,var(--ln-accent,#4F46E5) 10%,#fff);border:1px solid rgba(15,23,42,.06);border-radius:24px;padding:18px 22px}' +
         '#bankingDash .ln-hero-head{display:flex;align-items:center;justify-content:space-between;gap:10px}' +
         '#bankingDash .ln-hero-name{font-size:20px;font-weight:800;letter-spacing:-.01em;color:#0F172A}' +
         '#bankingDash .ln-hero-badge{font-size:10.5px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--ln-accent,#4F46E5) 40%,#fff);background:color-mix(in srgb,var(--ln-accent,#4F46E5) 10%,#fff);color:color-mix(in srgb,var(--ln-accent,#4F46E5) 78%,#000)}' +
-        '#bankingDash .ln-hero-art{width:100%;flex:1;min-height:0;object-fit:contain;max-height:290px;margin:6px 0;mix-blend-mode:multiply}' +
+        '#bankingDash .ln-hero-art{width:100%;flex:1;min-height:0;object-fit:contain;max-height:340px;margin:6px 0;mix-blend-mode:multiply}' +
         '#bankingDash .ln-hero-rate{font-size:13px;color:#475569}' +
         '#bankingDash .ln-hero-rate b{font-size:24px;font-weight:800;letter-spacing:-.02em;color:color-mix(in srgb,var(--ln-accent,#4F46E5) 88%,#000);font-variant-numeric:tabular-nums}' +
         '#bankingDash .ln-hero-note{margin:0;font-size:12px;line-height:1.5;color:#475569}' +
@@ -446,19 +437,12 @@
         '#bankingDash .ln-ring-track{stroke:rgba(15,23,42,.08)}' +
         '#bankingDash .ln-ring-fill{stroke-linecap:round;stroke-dasharray:276.46;transition:stroke-dashoffset .5s ease}' +
         '#bankingDash .ln-ring-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:800;color:#0F172A;font-variant-numeric:tabular-nums}' +
-        '#bankingDash .ln-snap{display:flex;flex-wrap:wrap;gap:8px}' +
-        '#bankingDash .ln-chip,#bankingDash .ln-chip-plain{font-size:12.5px;font-weight:600;color:#0F172A;padding:7px 12px;border-radius:999px;border:1px solid rgba(15,23,42,.12);background:#fff;font-variant-numeric:tabular-nums}' +
-        '#bankingDash button.ln-chip{cursor:pointer;font-family:inherit;transition:background-color 140ms ease,border-color 140ms ease,transform 100ms ease}' +
-        '#bankingDash button.ln-chip:hover{background:#F1F5F9;border-color:rgba(15,23,42,.2)}' +
-        '#bankingDash button.ln-chip:active{transform:scale(.96)}' +
-        '#bankingDash button.ln-chip:focus-visible{outline:2px solid var(--ab-indigo,#4F46E5);outline-offset:2px}' +
-        '#bankingDash button.ln-chip[aria-selected=true]{background:var(--ab-indigo,#4F46E5);border-color:var(--ab-indigo,#4F46E5);color:#fff}' +
-        '#bankingDash .ln-t-note{grid-area:note;background:#0F172A;border-radius:24px;justify-content:center;gap:8px}' +
+        '#bankingDash .ln-t-note{grid-area:note;background:#0F172A;border-radius:24px;flex-direction:row;align-items:center;justify-content:space-between;gap:16px;padding:20px 26px}' +
         '#bankingDash .ln-note-big{font-size:21px;font-weight:800;letter-spacing:-.01em;color:#fff;line-height:1.25}' +
-        '#bankingDash .ln-note-sub{font-size:12.5px;line-height:1.5;color:#94A3B8}' +
-        '@media (max-width:1024px){#bankingDash .ln-bento{grid-template-columns:repeat(2,1fr);grid-template-areas:"hero hero" "emi total" "gauge snap" "tools tools" "note note"}#bankingDash .ln-hero-art{max-height:220px}}' +
-        '@media (max-width:640px){#bankingDash .ln-bento{grid-template-columns:1fr;grid-template-areas:"hero" "emi" "gauge" "total" "snap" "tools" "note";padding:12px}}' +
-        '@media (prefers-reduced-motion:reduce){#bankingDash .ln-ring-fill,#bankingDash button.ln-chip{transition:none}}';
+        '#bankingDash .ln-note-sub{font-size:12.5px;line-height:1.5;color:#94A3B8;max-width:560px}' +
+        '@media (max-width:1024px){#bankingDash .ln-bento{grid-template-columns:repeat(2,1fr);grid-template-areas:"hero hero" "emi gauge" "total inputs" "donut area" "sched sched" "tools tools" "note note"}#bankingDash .ln-hero-art{max-height:220px}}' +
+        '@media (max-width:640px){#bankingDash .ln-bento{grid-template-columns:1fr;grid-template-areas:"hero" "emi" "gauge" "total" "inputs" "donut" "area" "sched" "tools" "note";padding-inline:14px}#bankingDash .ln-t-note{flex-direction:column;align-items:flex-start}}' +
+        '@media (prefers-reduced-motion:reduce){#bankingDash .ln-ring-fill{transition:none}}';
       document.head.appendChild(b);
     }
 
