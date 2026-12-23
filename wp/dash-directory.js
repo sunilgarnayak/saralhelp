@@ -1,5 +1,9 @@
 /* Dashboard 4 — Bank Directory & Live IFSC lookup.
    Source: wp/dash-directory.js. Deploy to R2 as media/site/dash-directory.vN.js. Mounted on #banking/bank-directory.
+   v5: owner ask — Institution showcase carousel above the explorer (Team Carousel vertical 3D stack:
+   centre card + 2 stacked above/below, grayscale side logos, arrows / counter / keys / vertical swipe).
+   Cards are white; the bank/NBFC logo fills the top 33% of the card; centre card opens the dossier,
+   side cards centre themselves. Logos hydrated lazily (5 visible slots only).
    v4: dossier opens as a CENTERED modal (C.openModal + modalShell) with a 2-col grid:
    colourful fact tiles (Founded/Regulator/Cover/IFSC/helpline/website), an indicative
    rate-snapshot bar block (FD 3Y / FD special / home loan from — same modelled rates the
@@ -32,12 +36,38 @@
       '.dir-bar-t{height:10px;border-radius:6px;background:var(--ab-indigo-soft);overflow:hidden;display:block}' +
       '.dir-bar-t i{display:block;height:100%;border-radius:6px}' +
       '.dir-bar b{font-size:12px;text-align:right}' +
-      '.dir-bars{margin-bottom:12px}';
+      '.dir-bars{margin-bottom:12px}' +
+      /* Institution showcase - 3D stack carousel (Team Carousel layout), white cards, logo = top 33% */
+      '.bcar{position:relative;height:540px;display:flex;flex-direction:column;align-items:center;perspective:1200px;overflow:hidden;margin-top:6px;outline:none}' +
+      '.bcar:focus-visible{outline:2px solid var(--ab-indigo,#4F46E5);outline-offset:4px;border-radius:20px}' +
+      '.bcar-track{position:relative;flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;transform-style:preserve-3d}' +
+      '.bcar .bcard{position:absolute;width:410px;height:235px;background:#fff;border:1px solid rgba(15,23,42,.06);border-radius:20px;overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,.15);display:flex;flex-direction:column;padding:0;cursor:pointer;font-family:inherit;text-align:center;transition:transform .8s cubic-bezier(.25,.46,.45,.94),opacity .8s cubic-bezier(.25,.46,.45,.94)}' +
+      '.bcar .bcard.center{z-index:10;transform:scale(1.06);box-shadow:0 26px 54px rgba(0,0,0,.22)}' +
+      '.bcar .bcard.up-1{z-index:5;transform:translateY(-118px) scale(.9) translateZ(-100px);opacity:.9}' +
+      '.bcar .bcard.down-1{z-index:5;transform:translateY(118px) scale(.9) translateZ(-100px);opacity:.9}' +
+      '.bcar .bcard.up-2{z-index:1;transform:translateY(-215px) scale(.8) translateZ(-260px);opacity:.65}' +
+      '.bcar .bcard.down-2{z-index:1;transform:translateY(215px) scale(.8) translateZ(-260px);opacity:.65}' +
+      '.bcar .bcard.hidden{z-index:0;opacity:0;transform:scale(.72);pointer-events:none}' +
+      '.bcar .bcard:not(.center):not(.hidden) .bcard-logo{filter:grayscale(1);opacity:.8}' +
+      '.bcard-logo{flex:0 0 33.33%;height:33.33%;display:flex;align-items:center;justify-content:center;background:#fff;border-bottom:1px solid #EEF2F7}' +
+      '.bcard-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 16px 10px;background:#FBFCFF}' +
+      '.bcard-name{font-size:17px;font-weight:800;color:#0F172A;line-height:1.2}' +
+      '.bcard-meta{font-size:12px;color:#64748B}' +
+      '.bcard-tags{display:flex;gap:6px;margin-top:3px}' +
+      '.bcar-nav{position:relative;z-index:20;display:flex;align-items:center;gap:14px;padding:2px 0 4px}' +
+      '.bcar-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--ab-border,rgba(15,23,42,.12));background:#fff;color:#0F172A;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease}' +
+      '.bcar-btn:hover{transform:scale(1.08);box-shadow:0 6px 16px rgba(15,23,42,.14)}' +
+      '.bcar-btn:focus-visible{outline:2px solid var(--ab-indigo,#4F46E5);outline-offset:2px}' +
+      '.bcar-count{font-size:12.5px;font-weight:700;color:var(--ab-muted,#64748B);font-variant-numeric:tabular-nums;min-width:74px;text-align:center}' +
+      '@media(max-width:640px){.bcar{height:470px}.bcar .bcard{width:300px;height:212px}.bcar .bcard.up-1{transform:translateY(-92px) scale(.9) translateZ(-100px)}.bcar .bcard.down-1{transform:translateY(92px) scale(.9) translateZ(-100px)}.bcar .bcard.up-2{transform:translateY(-168px) scale(.8) translateZ(-260px)}.bcar .bcard.down-2{transform:translateY(168px) scale(.8) translateZ(-260px)}}' +
+      '@media (prefers-reduced-motion:reduce){.bcar .bcard,.bcar-btn{transition:none}}';
     doc.head.appendChild(dirCss);
   }
   root.SHDashboards = root.SHDashboards || {};
   var ICON_L = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>';
   var ICON_R = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>';
+  var ICON_U = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>';
+  var ICON_D = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
   var PILLAR_DESC = { psb: 'Public sector banks', private: 'Private sector banks', sfb: 'Small finance banks', rrb: 'One State One RRB', nbfc: 'NBFCs & housing finance' };
 
   function mount(el, ctx) {
@@ -66,6 +96,12 @@
 
       '<section class="ab-section" aria-labelledby="dirPillarTitle"><div class="ab-between"><h3 class="ab-card-title" id="dirPillarTitle">Five banking pillars</h3><span class="ab-small ab-muted">Tap a pillar to filter the explorer below</span></div>' +
       '<div class="ab-rail-wrap" style="margin-top:10px"><button class="ab-rail-btn prev" type="button" aria-label="Previous pillars">' + ICON_L + '</button><div class="ab-rail" id="dirPillars"></div><button class="ab-rail-btn next" type="button" aria-label="Next pillars">' + ICON_R + '</button></div></section>' +
+
+      '<section class="ab-section" aria-labelledby="dirShowTitle"><div class="ab-between"><div><h3 class="ab-card-title" id="dirShowTitle">Institution showcase</h3><span class="ab-card-note">Browse banks and NBFCs as cards — tap the centre card to open its dossier</span></div><span class="ab-badge ab-badge-neutral" id="dirShowCount"></span></div>' +
+        '<div class="bcar" id="dirShowCar" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Institution carousel — use arrow keys to browse">' +
+          '<div class="bcar-track" id="dirShowTrack"></div>' +
+          '<div class="bcar-nav"><button class="bcar-btn" type="button" data-carprev aria-label="Previous institution">' + ICON_U + '</button><span class="bcar-count" id="dirShowNum" aria-live="polite"></span><button class="bcar-btn" type="button" data-carnext aria-label="Next institution">' + ICON_D + '</button></div>' +
+        '</div></section>' +
 
       '<section class="ab-section" aria-labelledby="dirExpTitle"><div class="ab-between"><div><h3 class="ab-card-title" id="dirExpTitle">Institution explorer</h3><span class="ab-card-note">Search by bank name, HQ city, state, sponsor bank or category</span></div><span class="ab-badge ab-badge-neutral" id="dirCount"></span></div>' +
         '<div class="ab-explorer-controls"><input class="ab-input" id="dirSearch" type="search" placeholder="Search banks, states, sponsor banks…  (Ctrl+K)" aria-label="Search institutions"><select class="ab-select" id="dirStateSel" aria-label="Filter by state" style="max-width:200px"><option value="all">All states</option>' + STATES.map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join('') + '</select><div class="ab-pills" id="dirPills"></div></div>' +
@@ -164,12 +200,48 @@
           '<div class="ab-bank-card-meta">' + esc(M.CAT_SHORT[b.category]) + (b.hq ? ' · ' + esc(b.hq) + ', ' + esc(b.state) : ' · ' + esc(b.state)) + (b.sponsor ? ' · Sponsor: ' + esc(b.sponsor) : '') + '</div>' +
           '<div class="ab-bank-card-stats">' + dc + '<span class="ab-badge ab-badge-neutral">RBI regulated</span><span class="ab-badge ab-badge-neutral">Home loan from ' + hl + '</span><span class="ab-badge ab-badge-neutral">FD up to ' + fd + '</span></div></div></button>';
       }).join('') : '<div class="ab-empty" style="grid-column:1/-1">No institutions match “' + esc(st.q) + '”. Try a state name, sponsor bank or clear the category filter.</div>';
-      if (B) B.hydrate(el);
+      if (B) B.hydrate($('#dirGrid'));
       var pager = $('#dirPager'); pager.innerHTML = '';
       function btn(label, page, cur, dis) { var b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (cur) b.setAttribute('aria-current', 'page'); b.disabled = !!dis; if (!dis && page !== st.page) b.addEventListener('click', function () { st.page = page; renderGrid(); window.scrollTo({ top: el.querySelector('#dirExpTitle').getBoundingClientRect().top + window.pageYOffset - 150, behavior: C.reduce.matches ? 'auto' : 'smooth' }); }); pager.appendChild(b); }
       btn('Prev', st.page - 1, false, st.page <= 1);
       for (var p = 1; p <= pages; p++) { if (p === 1 || p === pages || Math.abs(p - st.page) <= 1) btn(String(p), p, p === st.page, false); else if (p === 2 || p === pages - 1) { var sp = document.createElement('span'); sp.className = 'ab-muted'; sp.textContent = '…'; pager.appendChild(sp); } }
       btn('Next', st.page + 1, false, st.page >= pages);
+    }
+
+    /* Institution showcase: 3D stack carousel (Team Carousel layout). Cards are white; the bank /
+       NBFC logo occupies the top 33% of the card. Centre card opens the dossier, side cards centre. */
+    var carList = [], carCards = [], carIdx = 0;
+    function carPos() {
+      var n = carCards.length; if (!n) return;
+      carIdx = ((carIdx % n) + n) % n;
+      carCards.forEach(function (c, i) {
+        var off = (i - carIdx + n) % n;
+        var cls = off === 0 ? 'center' : off === 1 ? 'down-1' : off === 2 ? 'down-2' : off === n - 1 ? 'up-1' : off === n - 2 ? 'up-2' : 'hidden';
+        c.className = 'bcard ' + cls;
+        c.setAttribute('aria-hidden', cls === 'hidden' ? 'true' : 'false');
+        c.tabIndex = cls === 'center' ? 0 : -1;
+      });
+      // lazy-hydrate only the 5 visible logo slots so 80+ cards do not fire requests up front
+      for (var k = -2; k <= 2; k++) { var ci = ((carIdx + k) % n + n) % n; if (B && carCards[ci]) B.hydrate(carCards[ci]); }
+      var num = $('#dirShowNum'); if (num) num.textContent = (carIdx + 1) + ' / ' + n;
+      var cnt = $('#dirShowCount'); if (cnt) cnt.textContent = (carIdx + 1) + ' / ' + n + ' institutions';
+    }
+    function renderShow() {
+      var order = { psb: 0, private: 1, sfb: 2, rrb: 3, nbfc: 4 };
+      carList = banks.slice().sort(function (a, b) { return (order[a.category] - order[b.category]) || a.name.localeCompare(b.name); });
+      var track = $('#dirShowTrack'); if (!track) return;
+      track.innerHTML = carList.map(function (b, i) {
+        var logo = B ? B.html({ domain: b.logo_domain || b.domain, name: b.short_name || b.name, color: b.brand_color, size: 60 }) : '';
+        var dc = b.category === 'nbfc' ? '<span class="ab-badge ab-badge-amber">NBFC \u2014 not DICGC</span>' : '<span class="ab-badge ab-badge-teal">DICGC \u20b95L</span>';
+        return '<button type="button" class="bcard" data-bci="' + i + '" data-bank="' + b.id + '">' +
+          '<span class="bcard-logo">' + logo + '</span>' +
+          '<span class="bcard-body"><span class="bcard-name">' + esc(b.name) + '</span>' +
+          '<span class="bcard-meta">' + esc(M.CAT_SHORT[b.category]) + (b.hq ? ' \u00b7 ' + esc(b.hq) + ', ' + esc(b.state) : ' \u00b7 ' + esc(b.state)) + '</span>' +
+          '<span class="bcard-tags">' + dc + '</span></span></button>';
+      }).join('');
+      carCards = $$('#dirShowTrack .bcard');
+      carIdx = 0;
+      carPos();
     }
 
     function openBank(id) {
@@ -295,6 +367,10 @@
     // wiring
     $('#ifscForm').addEventListener('submit', function (e) { e.preventDefault(); ifscLookup($('#ifscInput').value); });
     el.addEventListener('click', function (e) {
+      var bcard = e.target.closest && e.target.closest('.bcard');
+      if (bcard && !bcard.classList.contains('center')) { carIdx = +bcard.getAttribute('data-bci'); carPos(); return; }
+      var carNext = e.target.closest && e.target.closest('[data-carnext]'); if (carNext) { carIdx += 1; carPos(); return; }
+      var carPrev = e.target.closest && e.target.closest('[data-carprev]'); if (carPrev) { carIdx -= 1; carPos(); return; }
       var sample = e.target.closest && e.target.closest('[data-ifsc-sample]'); if (sample) { ifscLookup(sample.getAttribute('data-ifsc-sample')); return; }
       var copy = e.target.closest && e.target.closest('[data-copy]'); if (copy) { C.copyText(copy.getAttribute('data-copy')); return; }
       var pillar = e.target.closest && e.target.closest('[data-pillar]'); if (pillar) { st.cat = pillar.getAttribute('data-pillar'); st.page = 1; renderPillars(); renderPills(); renderGrid(); var exp = $('#dirExpTitle'); if (exp) window.scrollTo({ top: exp.getBoundingClientRect().top + window.pageYOffset - 140, behavior: C.reduce.matches ? 'auto' : 'smooth' }); return; }
@@ -320,7 +396,22 @@
       }
     });
 
-    C.initCarousels(el); renderPillars(); renderPills(); renderGrid(); renderFaq(); injectFaqCss(); injectSchema();
+    // Showcase carousel: keyboard (when focus is inside) and vertical swipe
+    (function () {
+      var box = $('#dirShowCar'); if (!box) return;
+      box.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { carIdx += 1; carPos(); e.preventDefault(); }
+        else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { carIdx -= 1; carPos(); e.preventDefault(); }
+      });
+      var tY = 0;
+      box.addEventListener('touchstart', function (e) { tY = e.changedTouches[0].screenY; }, { passive: true });
+      box.addEventListener('touchend', function (e) {
+        var dy = tY - e.changedTouches[0].screenY;
+        if (Math.abs(dy) > 40) { carIdx += dy > 0 ? 1 : -1; carPos(); }
+      }, { passive: true });
+    })();
+
+    C.initCarousels(el); renderPillars(); renderPills(); renderShow(); renderGrid(); renderFaq(); injectFaqCss(); injectSchema();
   }
 
   root.SHDashboards.directory = { mount: mount };
