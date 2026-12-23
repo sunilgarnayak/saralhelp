@@ -1618,3 +1618,15 @@ Owner asked for the /local/ black-hole treatment on every page, each with its ow
 - **How:** `body.single article.sh-article-art { margin-block-start: calc(-1 * (stack + pad + wrap)) }` with the three parts as vars, because the article padding is a viewport clamp. Selector beats the theme's `:first-child` rule (0,2,0) without `!important`.
 - **Cost:** the pull is measured against the current header template. If the header spacer or the article paddings change, `--sha-hero-stack` / `--sha-hero-wrap` must be re-measured (article.v30 notes the values and their breakpoints).
 - **Mobile:** below 1024 the band height is `stack + pad + wrap + 200px` so the photo is not entirely hidden behind the chrome.
+
+## 2026-12-23 - E-opinion-on-shared-template
+- **Decision:** the daily Opinion & Editorial pipeline renders through the same `renderArticleHtml` + `wp/article-template.html` as news; the old hand-written opinion markup is deleted.
+- **Why:** owner asked that every new article, opinion or editorial use the redesigned post template; the editorial job was the one producer still emitting the pre-redesign markup.
+- **How:** `opinionDraft()` in `agent/editorial/run.mjs` maps the opinion JSON onto the draft shape (body sections, lead as the answer, what_to_watch as the takeaways card, sources as a rail card, trade-off table inside its own section). The template gained `{{TAKEAWAYS_CARD_HTML}}`, `{{FAQ_CARD_HTML}}`, `{{SOURCES_HTML}}` so empty data never renders an empty card.
+- **Consequence:** anything that changes the article shape now changes news and opinion together, which is the point; a new card needs a placeholder plus a mapping in `renderArticleHtml`, not a second renderer.
+
+## D-cards-fan-carousel (2026-12-23 17:25)
+- Featured-cards rail in Banking→Credit Cards replaced by full-bleed dark fan carousel (5 visible of 7 real FEATURED cards, infinite circular arc, drag 90px threshold / click-side-to-focus / roving-tabindex arrow keys / horizontal wheel only).
+- Details panel under fan: real network·issuer, feeLabel, lounge, forex pills; Full terms button opens existing v7 modal. Fan cards carry data-idx only (never data-card) so the global drawer delegate cannot fire from fan clicks.
+- Fixes found in QA: native img drag cancelled pointermove (dragstart prevented + -webkit-user-drag:none); .ab h3 specificity beat flat .cc-fan-title color (raised to .ab .cc-fan-band .cc-fan-title).
+- Dark display case in both themes (owner pick); ambient glow tinted by active card accent via --cc-fan-glow; reduced-motion = no transitions. Alternatives: keep rail (rejected — owner supplied fan design); WAAPI (rejected — CSS transitions enough).
