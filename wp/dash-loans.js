@@ -1,5 +1,7 @@
 /* Dashboard 1 - Loans & EMI studio.
    Source: wp/dash-loans.js. Deploy to R2 as media/site/dash-loans.vN.js. Mounted inside .ab on #banking/loans-emi.
+   v34: bugfix — picking a scheme (carousel card) now re-renders the Loan rate comparator
+   (applyScheme calls renderBanks + resets bankPage) so its rates/EMIs match the picked scheme.
    v33: FAQ ported to the Bank Directory's glass FAQ shell (sidebar category tabs + search + animated
    accordion, dfq-* classes with ln-namespaced ids so both dashboards can mount on page 17); FAQ_QA
    text + FAQPage JSON-LD untouched — categories and search are presentation only.
@@ -412,7 +414,7 @@
       var s = M.scheme(id); st.scheme = s.id; st.amount = s.amount; st.rate = s.defaultRate || s.rate; st.years = s.years;
       if (id === 'kcc' && st.schedMode !== 'yearly') st.schedMode = 'yearly';
       st.btOut = Math.round(st.amount * 0.85 / 10000) * 10000 || st.amount; st.btYears = s.years;
-      setControls(); renderTool(); update(); C.toast(s.name + ' loaded');
+      setControls(); renderTool(); st.bankPage = 1; renderBanks(); update(); C.toast(s.name + ' loaded');
     }
 
     // Statutory/factual FAQ - visible Q&A and the FAQPage schema below must stay verbatim-identical.
