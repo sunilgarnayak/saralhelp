@@ -72,8 +72,8 @@
     }
 
     el.innerHTML =
-      // The strip is gone at the owner's request; the desk name stays as a hidden heading so the page keeps
-      // a valid h2 before its h3 section titles.
+      // Owner 2026-12-24: the header strip is removed. Keep it out - the desk name stays as a hidden h2 so the
+      // page keeps a valid h2 before its h3 section titles. Do not restore .ab-head.
       '<h2 class="fd-sr">Deposits, TDS &amp; Yield Studio</h2>' +
 
       '<section class="ab-section" aria-labelledby="fdPickTitle"><div class="fd-fan-head"><h3 class="ab-card-title" id="fdPickTitle">Top yield picks</h3></div>' +
@@ -269,8 +269,8 @@
         'html[data-theme="dark"] #fdCalc .fdc-card{box-shadow:none}' +
         '#fdCalc .fdc-right{display:flex;flex-direction:column;gap:16px;min-width:0}' +
         '#fdCalc .fdc-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}' +
-        '#fdCalc .fdc-title{margin:0;font-size:17px;font-weight:600;letter-spacing:-.01em}' +
-        '#fdCalc .fdc-rate{font-size:12px;font-weight:500;color:var(--c-em-ink);white-space:nowrap;font-variant-numeric:tabular-nums}' +
+        '#fdCalc .fdc-title{margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em;line-height:1.25}' +
+        '#fdCalc .fdc-rate{font-size:11.5px;font-weight:500;color:var(--c-em-ink);white-space:nowrap;font-variant-numeric:tabular-nums}' +
         '#fdCalc .fdc-group{margin-bottom:14px}' +
         '#fdCalc .fdc-lrow{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}' +
         '#fdCalc .fdc-label{display:block;font-size:12px;font-weight:500;color:var(--c-muted);margin-bottom:6px}' +
@@ -957,9 +957,9 @@
 
     // wiring
     el.addEventListener('click', function (e) {
-      var prod = e.target.closest && e.target.closest('[data-prod]'); if (prod) { st.product = prod.getAttribute('data-prod'); st.rateAdj = null; if (st.product === 'taxsaver') st.amount = Math.min(150000, st.amount); $('[data-prod]').forEach(function (b) { b.setAttribute('aria-pressed', b === prod ? 'true' : 'false'); }); renderFields(); return; }
-      var cit = e.target.closest && e.target.closest('[data-citizen]'); if (cit) { st.citizen = cit.getAttribute('data-citizen'); st.rateAdj = null; $('[data-citizen]').forEach(function (b) { b.setAttribute('aria-pressed', b === cit ? 'true' : 'false'); }); renderMatrix(); $('#fdCalc .fdc-input').forEach(function (i) { if (i.id === 'fdRateInput' && document.activeElement === i) i.blur(); }); if (hostFieldsNeedRate()) renderFields(); updateCalc(); return; }
-      var slab = e.target.closest && e.target.closest('[data-slab]'); if (slab) { st.slab = Number(slab.getAttribute('data-slab')) || 0; $('[data-slab]').forEach(function (b) { b.setAttribute('aria-pressed', b === slab ? 'true' : 'false'); }); updateCalc(); return; }
+      var prod = e.target.closest && e.target.closest('[data-prod]'); if (prod) { st.product = prod.getAttribute('data-prod'); st.rateAdj = null; if (st.product === 'taxsaver') st.amount = Math.min(150000, st.amount); $$('[data-prod]').forEach(function (b) { b.setAttribute('aria-pressed', b === prod ? 'true' : 'false'); }); renderFields(); return; }
+      var cit = e.target.closest && e.target.closest('[data-citizen]'); if (cit) { st.citizen = cit.getAttribute('data-citizen'); st.rateAdj = null; $$('[data-citizen]').forEach(function (b) { b.setAttribute('aria-pressed', b === cit ? 'true' : 'false'); }); renderMatrix(); var ri = $('#fdRateInput'); if (ri && document.activeElement === ri) ri.blur(); updateCalc(); return; }
+      var slab = e.target.closest && e.target.closest('[data-slab]'); if (slab) { st.slab = Number(slab.getAttribute('data-slab')) || 0; $$('[data-slab]').forEach(function (b) { b.setAttribute('aria-pressed', b === slab ? 'true' : 'false'); }); updateCalc(); return; }
       var amtChip = e.target.closest && e.target.closest('[data-fdcamt]'); if (amtChip) { var av = Number(amtChip.getAttribute('data-fdcamt')); st.amount = st.product === 'taxsaver' ? Math.min(150000, av) : av; updateCalc(); return; }
       var yrChip = e.target.closest && e.target.closest('[data-fdcyrs]'); if (yrChip) { st.years = C.clamp(Number(yrChip.getAttribute('data-fdcyrs')) || st.years, 1, 20); updateCalc(); return; }
       var rdmChip = e.target.closest && e.target.closest('[data-fdcrdm]'); if (rdmChip) { st.rdMonthly = Number(rdmChip.getAttribute('data-fdcrdm')) || st.rdMonthly; updateCalc(); return; }
