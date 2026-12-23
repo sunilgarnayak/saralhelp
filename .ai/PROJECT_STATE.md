@@ -558,3 +558,12 @@ Credit Cards now uses real product artwork for 49 real cards across 25 issuers (
 - Live: media/site/article.v20.css (nimbus grammar ported to vanilla CSS in wp/article-skin.css), mu-plugin cssV 20.
 - Markup, publish pipeline and schema untouched; no JS added; reduced motion respected.
 - news-visuals.v5.css blanket !important on .sh-faq-item is why the lane re-asserts three transitions with !important.
+2026-12-23 | Loans premium pass (dash-loans v15): 8-tile bento, donut/total tiles cut, animated balance line with Y0 seed, pill tool tabs, density pass. Verified live + committed 6bdb8a4. Next free: loans v16, loopem v7, model v4.
+2026-12-23 | KCC corrected to cash-credit model (dash-loans v17, finance-model v4): no EMI, interest per year on drawn amount, yearly renewal row, tools/monthly disabled with subvention note. Verified live + committed 1ab2f0e. Next free: loans v18, loopem v7, model v5.
+2026-12-23 | Loans accent theming (dash-loans v19): bento-wide --ln-accent (bullets, chart, pills, ring, hero), label restyle, hero art fills. Verified live + committed 508d3f4. Next free: loans v20, loopem v7, model v5.
+
+### 2026-12-23 - Post template: full-bleed hero, content set on the page
+- Hero spans the full viewport width at every breakpoint (heights clamp 240-440px below 1024, 548px above).
+- Content panels are gone: prose, TOC, takeaways, FAQ, related cards and UPSC bits sit on the page with hairlines and grid gaps doing the structure.
+- Live: media/site/article.v23.css, mu-plugin cssV 23. Only the dark "What this means" block and the floating pills still carry a surface.
+- clip-margin gotcha: overflow-clip-margin needs overflow: clip on both axes in Chrome or the 1120 column clips the full-bleed band.

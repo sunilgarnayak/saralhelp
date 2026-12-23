@@ -1568,3 +1568,10 @@ Consequences: adding an airline is a data change in CODES in wp/travel-flights.j
 - **Alternatives rejected:** React/shadcn install (no build step, would ship a framework for one block); a decorative rainbow rim (the screenshot's refracting edge comes from the shader - faking it would be slop).
 - **Constraint:** news-visuals.v5.css styles the same summary::after and disables transitions inside .sh-faq-item with !important; the FAQ lane wins on specificity and re-asserts its own motion with !important.
 - **Reversible?** yes - revert the lane block in wp/article-skin.css and flip the mu-plugin cssV back.
+
+## 2026-12-23 - D-article-page-set: article content sits on the page, hero runs edge to edge
+- **Decision:** the post template is a page, not a stack of glass cards. The hero image is full-bleed viewport width; every content block (title, standfirst, TOC, takeaways, sections, FAQ, related, UPSC bits) has no surface, rim, blur or shadow; spacing and hairlines carry the structure.
+- **Why:** owner: "make sure the hero image is span across the horizontal lenth fully. and the content is written on page itself, no glass back".
+- **Kept as surfaces:** the opaque ink "What this means for you" block (a deliberate contrast band, not glass), the floating Contents / Key takeaways pills and the TOC drawer (floating chrome over the page), and figure/table frames (data, not text backdrops).
+- **Implementation notes:** `.sh-article-art` uses `overflow: clip` + `overflow-clip-margin: 100vw`; Chrome ignores the clip margin when only one axis is clipped, which silently re-cut the band to the 1120 column. Hero height below 1024 is `clamp(240px, 46vw, 440px)`.
+- **Reversible?** yes - the deleted surface declarations are recoverable from git; flip cssV back to v20 for the previous look.
