@@ -2,7 +2,9 @@
    Source: wp/dash-fd.js. Deploy to R2 as media/site/dash-fd.vN.js. Mounted inside .ab on #banking/fd-rd-rates.
    v2: income-tax-slab post-tax yield, FD laddering simulator (3/5 rungs), visible statutory FAQ +
    WebApplication/FAQPage JSON-LD (mirrors rendered text), PDF export in the compare modal.
-   v3: compare PDF rebuilt on the shared SHCore PDF chrome (pdfOpen/pdfSection/pdfTable/pdfLine/pdfFoot). */
+   v3: compare PDF rebuilt on the shared SHCore PDF chrome (pdfOpen/pdfSection/pdfTable/pdfLine/pdfFoot).
+   v8: fan cards stand upright (rotation removed — laid-back tilt made the rotated bottoms clip at the
+   stage edge); side-card drop arc reduced so nothing is cut and the stage hugs the cards. */
 (function (root) {
   'use strict';
   root.SHDashboards = root.SHDashboards || {};
@@ -49,7 +51,13 @@
       '<span class="ab-badge ab-badge-amber">Indicative rates — verify with bank / NBFC</span></div>' +
 
       '<section class="ab-section" aria-labelledby="fdPickTitle"><div class="ab-between"><h3 class="ab-card-title" id="fdPickTitle">Top yield picks</h3><span class="ab-small ab-muted">Indicative best-in-group rates · senior bonus +0.50% / super senior +0.65%</span></div>' +
-      '<div class="ab-rail-wrap" style="margin-top:10px"><button class="ab-rail-btn prev" type="button" aria-label="Previous highlights">' + ICON_L + '</button><div class="ab-rail" id="fdHighlights"></div><button class="ab-rail-btn next" type="button" aria-label="Next highlights">' + ICON_R + '</button></div></section>' +
+      '<div class="fd-fan" id="fdFan" role="group" aria-roledescription="carousel" aria-label="Top yield picks">' +
+        '<div class="fd-fan-stage" id="fdHighlights" tabindex="0" aria-label="Top yield picks — use the arrow keys to change pick"></div>' +
+        '<div class="fd-fan-ctl"><button class="fd-fan-btn" type="button" data-step="-1" aria-label="Previous pick">' + ICON_L + '</button>' +
+          '<div class="fd-fan-dots" id="fdFanDots"></div>' +
+          '<button class="fd-fan-btn" type="button" data-step="1" aria-label="Next pick">' + ICON_R + '</button></div>' +
+        '<p class="fd-fan-live" id="fdFanLive" aria-live="polite"></p>' +
+      '</div></section>' +
 
       '<section class="ab-section" aria-label="Deposit calculator"><div class="ab-fd-top">' +
         '<div class="ab-card"><div class="ab-between"><h3 class="ab-card-title">Maturity &amp; TDS calculator</h3><span class="ab-badge ab-badge-neutral" id="fdRateTag"></span></div>' +
@@ -106,27 +114,117 @@
     var $$ = function (s) { return Array.prototype.slice.call(el.querySelectorAll(s)); };
 
     function renderHighlights() {
-      var all = banks.map(function (b) { return { b: b, general: M.fdRates(b, 'general'), senior: M.fdRates(b, 'senior') }; });
-      var topGeneral = all.slice().sort(function (a, b) { return b.general.special - a.general.special; })[0];
-      var topSenior = all.slice().sort(function (a, b) { return b.senior.special - a.senior.special; })[0];
-      var topTax = all.filter(function (x) { return ['psb', 'private', 'sfb'].indexOf(x.b.category) > -1; }).sort(function (a, b) { return b.general.y5 - a.general.y5; })[0];
-      var bajaj = banks.filter(function (b) { return b.id === 'bajaj-finance'; })[0] || banks.filter(function (b) { return b.category === 'nbfc'; })[0];
-      var br = M.fdRates(bajaj, 'general');
-      function logo(b) { return B ? B.html({ domain: b.logo_domain || b.domain, name: b.name, color: b.brand_color, size: 36 }) : ''; }
-      var cards = [
-        { kicker: 'Highest general FD', title: topGeneral.b.name, rate: topGeneral.general.special, sub: 'Special tenure · ' + (M.CAT_SHORT[topGeneral.b.category] || topGeneral.b.category), badge: 'DICGC ₹5L', accent: 'indigo', logo: logo(topGeneral.b) },
-        { kicker: 'Highest senior citizen FD', title: topSenior.b.name, rate: topSenior.senior.special, sub: 'Includes +0.50% senior bonus', badge: 'DICGC ₹5L', accent: 'teal', logo: logo(topSenior.b) },
-        { kicker: 'Best 5-year tax-saver FD', title: topTax.b.name, rate: topTax.general.y5, sub: 'Sec 80C · 5-year lock-in · max ₹1.5L deduction', badge: '80C', accent: 'amber', logo: logo(topTax.b) },
-        { kicker: 'Top NBFC FD', title: bajaj.name, rate: br.special, sub: 'AAA-rated NBFC — verify current rating. Not DICGC insured.', badge: 'NBFC', accent: 'rose', logo: logo(bajaj) },
-        { kicker: 'DICGC insurance shield', title: '₹5 lakh cover', rate: null, sub: 'Per depositor, per bank — covers principal + interest for banks. NBFC and HFC deposits are not covered.', badge: 'Safety', accent: 'teal', logo: null },
-      ];
-      $('#fdHighlights').innerHTML = cards.map(function (c) {
-        return '<article class="ab-card ab-rail-card is-feature" style="display:flex;flex-direction:column;gap:8px"><div class="ab-between"><span class="ab-small ab-muted">' + esc(c.kicker) + '</span><span class="ab-badge ab-badge-' + c.accent + '">' + esc(c.badge) + '</span></div>' +
-          '<div class="ab-row" style="gap:8px">' + (c.logo || '') + '<strong style="font-size:13.5px;line-height:1.2">' + esc(c.title) + '</strong></div>' +
-          (c.rate != null ? '<div class="ab-scheme-rate">' + C.pct(c.rate, 2) + '<span class="ab-small ab-muted" style="font-weight:600"> p.a.</span></div>' : '<div class="ab-h3" style="font-family:var(--ab-serif);font-size:26px;font-weight:700">= ₹5,00,000</div>') +
-          '<span class="ab-small ab-muted">' + esc(c.sub) + '</span></article>';
+      var all = banks.map(function (b) { return { b: b, r: M.fdRates(b, 'general') }; });
+      function best(list, key) {
+        return list.slice().sort(function (a, b) { return (b.r[key] || 0) - (a.r[key] || 0); })[0];
+      }
+      function cat(c) { return all.filter(function (x) { return x.b.category === c; }); }
+      function logo(x) { return B ? B.html({ domain: x.b.logo_domain || x.b.domain, name: x.b.name, color: x.b.brand_color, size: 34 }) : ''; }
+      // One card per record the model can actually rank — no card claims a best-of that another card already holds.
+      var picks = [
+        { label: 'Highest special-tenure rate', x: best(all, 'special'), key: 'special', foot: 'Special tenure' },
+        { label: 'Best 1-year FD', x: best(all, 'y1'), key: 'y1', foot: '12-month maturity' },
+        { label: 'Best 3-year FD', x: best(all, 'y3'), key: 'y3', foot: '36-month maturity' },
+        { label: 'Best 5-year tax-saver FD', x: best(cat('psb').concat(cat('private'), cat('sfb')), 'y5'), key: 'y5', foot: 'Sec 80C · 5-year lock-in', badge: '80C' },
+        { label: 'Top small finance bank FD', x: best(cat('sfb'), 'special'), key: 'special', foot: 'Small finance bank' },
+        { label: 'Top NBFC deposit rate', x: best(cat('nbfc'), 'special'), key: 'special', foot: 'Not DICGC insured', badge: 'NBFC' }
+      ].filter(function (p) { return p.x; }).map(function (p) {
+        return {
+          label: p.label, bank: p.x.b.name, metric: C.pct(p.x.r[p.key], 2), unit: 'p.a.',
+          sub: M.CAT_SHORT[p.x.b.category] || p.x.b.category, foot: p.foot,
+          badge: p.badge || 'DICGC ₹5L', acc: p.x.b.brand_color || '#1E3A8A', logo: logo(p.x)
+        };
+      });
+      picks.push({ label: 'DICGC insurance shield', bank: '₹5 lakh cover', metric: '₹5,00,000', unit: 'per depositor', sub: 'Per depositor, per bank — NBFC deposits are not covered', foot: 'DICGC · banks only', badge: 'Safety', acc: '#0F766E', logo: '' });
+
+      $('#fdHighlights').innerHTML = picks.map(function (c, i) {
+        return '<article class="fd-fan-card" data-i="' + i + '" style="--fd-acc:' + esc(c.acc) + '" role="group" aria-roledescription="pick" aria-label="' +
+          esc(c.label + ' — ' + c.bank + ', ' + c.metric + ' ' + c.unit) + '">' +
+          '<span class="fd-fan-sheen" aria-hidden="true"></span>' +
+          '<div class="fd-fan-top"><span class="fd-fan-badge">' + esc(c.badge) + '</span>' + (c.logo ? '<span class="fd-fan-mark">' + c.logo + '</span>' : '') + '</div>' +
+          '<div class="fd-fan-mid"><p class="fd-fan-label">' + esc(c.label) + '</p>' +
+            '<div class="fd-fan-metric">' + esc(c.metric) + '<span>' + esc(c.unit) + '</span></div>' +
+            '<strong class="fd-fan-name">' + esc(c.bank) + '</strong>' +
+            '<p class="fd-fan-sub">' + esc(c.sub) + '</p></div>' +
+          '<div class="fd-fan-foot"><span>' + esc(c.foot) + '</span></div></article>';
       }).join('');
       if (B) B.hydrate(el);
+      mountFan(picks);
+    }
+
+    // Fan deck (reference: 21st.dev Card Fan Carousel): every card stays in the DOM and pivots around
+    // the centred pick — one step right un-centres the old pick and centres the next. Arrows, dots,
+    // side-card clicks, arrow keys and swipe all just move which card is upright.
+    function mountFan(cards) {
+      var stage = $('#fdHighlights'), wrap = $('#fdFan'), dots = $('#fdFanDots'), live = $('#fdFanLive');
+      var cardEls = Array.prototype.slice.call(stage.children);
+      var n = cards.length, idx = 0, lastSwipe = 0;
+
+      dots.innerHTML = cards.map(function (c, i) {
+        return '<button class="fd-fan-dot" type="button" data-i="' + i + '" aria-label="' + esc(c.label + ' — ' + c.bank + ', ' + c.metric + ' ' + c.unit) + '"></button>';
+      }).join('');
+      var dotEls = Array.prototype.slice.call(dots.children);
+
+      function apply() {
+        var W = cardEls[0].offsetWidth || 250, H = cardEls[0].offsetHeight || 320, TOP = 16;
+        var tight = stage.offsetWidth < 720;
+        var spacing = Math.round(W * (tight ? 0.34 : 0.42));
+        var angle = tight ? 7 : 9, arc = tight ? 11 : 15;
+        var bottom = 0;
+        cardEls.forEach(function (cardEl, i) {
+          var d = ((i - idx) % n + n) % n;
+          if (d > n / 2) d -= n;
+          var ad = Math.abs(d);
+          var blur = ad === 0 ? 0 : Math.min(1.4, (ad - 0.5) * 0.5);
+          var scale = Math.max(0.78, 1 - ad * 0.072), ty = Math.pow(ad, 1.45) * arc;
+          cardEl.style.zIndex = String(50 - Math.round(ad * 10));
+          cardEl.style.opacity = String(Math.max(0.86, 1 - ad * 0.045));
+          cardEl.style.filter = blur > 0.05 ? 'blur(' + blur.toFixed(2) + 'px) saturate(' + Math.max(0.8, 1 - ad * 0.08).toFixed(2) + ')' : 'none';
+          cardEl.style.transform = 'translate3d(' + (d * spacing) + 'px,' + ty.toFixed(1) + 'px,0) rotate(' + (d * angle) + 'deg) scale(' + scale.toFixed(3) + ')';
+          cardEl.classList.toggle('is-active', d === 0);
+          // Stage height from the target geometry: measuring the DOM
+          // mid-transition returns the previous frame, so it is computed instead.
+          var r = d * angle * Math.PI / 180, cy = Math.cos(r), sy = Math.sin(r), hw = W / 2;
+          bottom = Math.max(bottom, TOP + 1.25 * H + ty + scale * Math.max(hw * sy - 1.25 * H * cy, -hw * sy - 1.25 * H * cy, hw * sy - 0.25 * H * cy, -hw * sy - 0.25 * H * cy));
+        });
+        stage.style.height = Math.ceil(bottom + 4) + 'px';
+        dotEls.forEach(function (b, i) { if (i === idx) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+        var c = cards[idx];
+        live.textContent = 'Pick ' + (idx + 1) + ' of ' + n + ': ' + c.label + ' — ' + c.bank + ', ' + c.metric + ' ' + c.unit;
+      }
+      function go(step) { idx = ((idx + step) % n + n) % n; apply(); }
+      function show(i) { if (i !== idx) { idx = i; apply(); } }
+
+      Array.prototype.forEach.call(wrap.querySelectorAll('[data-step]'), function (b) {
+        b.addEventListener('click', function () { go(Number(b.getAttribute('data-step'))); });
+      });
+      dots.addEventListener('click', function (e) {
+        var b = e.target.closest('.fd-fan-dot');
+        if (b) show(Number(b.getAttribute('data-i')));
+      });
+      stage.addEventListener('click', function (e) {
+        if (Date.now() - lastSwipe < 250) return;
+        var card = e.target.closest('.fd-fan-card');
+        if (card) show(Number(card.getAttribute('data-i')));
+      });
+      stage.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowLeft') { go(-1); e.preventDefault(); }
+        else if (e.key === 'ArrowRight') { go(1); e.preventDefault(); }
+        else if (e.key === 'Home') { show(0); e.preventDefault(); }
+        else if (e.key === 'End') { show(n - 1); e.preventDefault(); }
+      });
+      // Swipe steps the deck; a tap without movement stays a card click.
+      var downX = null;
+      stage.addEventListener('pointerdown', function (e) { downX = e.clientX; });
+      stage.addEventListener('pointerup', function (e) {
+        if (downX === null) return;
+        var dx = e.clientX - downX; downX = null;
+        if (Math.abs(dx) > 40) { lastSwipe = Date.now(); go(dx < 0 ? 1 : -1); }
+      });
+      stage.addEventListener('pointercancel', function () { downX = null; });
+      var rz;
+      root.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(apply, 150); });
+      apply();
     }
 
     function renderFields() {
@@ -303,6 +401,47 @@
         return '<details class="ab-faq-item"><summary>' + esc(x.q) + '</summary><p>' + esc(x.a) + '</p></details>';
       }).join('');
     }
+    function injectFanCss() {
+      if (document.getElementById('sh-fd-fan-css')) return;
+      var st = document.createElement('style'); st.id = 'sh-fd-fan-css';
+      // Deck of ink cards, each washed with its own institution's brand colour; white text always sits on near-black.
+      st.textContent = '#bankingDash .fd-fan{position:relative;margin-top:14px}' +
+        '#bankingDash .fd-fan-stage{position:relative;height:400px;overflow-x:clip}' +
+        '#bankingDash .fd-fan-stage:focus-visible{outline:2px solid var(--ab-indigo);outline-offset:6px;border-radius:20px}' +
+        '#bankingDash .fd-fan-card{position:absolute;top:16px;left:0;right:0;margin:0 auto;width:250px;height:320px;display:flex;flex-direction:column;justify-content:space-between;padding:18px;border-radius:20px;overflow:hidden;cursor:pointer;color:#fff;transform-origin:50% 125%;will-change:transform,opacity,filter;' +
+          'background:radial-gradient(70% 60% at 4% 12%,color-mix(in srgb,var(--fd-acc,#1E3A8A) 46%,transparent) 0%,transparent 70%),radial-gradient(120% 92% at 94% 2%,color-mix(in srgb,var(--fd-acc,#1E3A8A) 92%,transparent) 0%,transparent 56%),linear-gradient(0deg,color-mix(in srgb,var(--fd-acc,#1E3A8A) 56%,#070A12) 0%,#0A101C 44%,#070A12 100%);' +
+          'box-shadow:0 22px 40px -26px rgba(6,10,20,.7),inset 0 0 0 1px color-mix(in srgb,var(--fd-acc,#1E3A8A) 55%,transparent);' +
+          'transition:transform .6s cubic-bezier(.22,1.15,.36,1),opacity .4s ease,filter .4s ease,box-shadow .4s ease}' +
+        '#bankingDash .fd-fan-card.is-active{cursor:default;box-shadow:0 28px 54px -28px rgba(6,10,20,.85),inset 0 0 0 1px color-mix(in srgb,var(--fd-acc,#1E3A8A) 78%,transparent)}' +
+        '#bankingDash .fd-fan-sheen{position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.15) 0%,rgba(255,255,255,.04) 30%,transparent 58%,rgba(255,255,255,.05) 100%)}' +
+        '#bankingDash .fd-fan-top{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}' +
+        '#bankingDash .fd-fan-badge{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:rgba(255,255,255,.94)}' +
+        '#bankingDash .fd-fan-mark{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:13px;background:#fff;box-shadow:0 4px 14px -4px rgba(0,0,0,.5)}' +
+        '#bankingDash .fd-fan-mid{position:relative}' +
+        '#bankingDash .fd-fan-label{margin:0 0 7px;font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.6)}' +
+        '#bankingDash .fd-fan-metric{font-family:var(--ab-serif);font-size:32px;font-weight:700;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}' +
+        '#bankingDash .fd-fan-metric span{margin-left:7px;font-family:var(--ab-sans);font-size:12px;font-weight:600;letter-spacing:0;color:rgba(255,255,255,.66)}' +
+        '#bankingDash .fd-fan-name{display:block;margin-top:12px;font-size:15px;font-weight:700;line-height:1.25}' +
+        '#bankingDash .fd-fan-sub{margin:4px 0 0;font-size:11.5px;line-height:1.45;color:rgba(255,255,255,.7)}' +
+        '#bankingDash .fd-fan-foot{position:relative;padding-top:12px;border-top:1px solid rgba(255,255,255,.22);font-size:11px;font-weight:600;letter-spacing:.02em;color:rgba(255,255,255,.95)}' +
+        // Side cards are card backs: only the tinted edge shows, so no half-cut text is left behind them.
+        '#bankingDash .fd-fan-card:not(.is-active) .fd-fan-top,#bankingDash .fd-fan-card:not(.is-active) .fd-fan-mid,#bankingDash .fd-fan-card:not(.is-active) .fd-fan-foot{visibility:hidden}' +
+        '#bankingDash .fd-fan-ctl{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:20px}' +
+        '#bankingDash .fd-fan-btn{width:42px;height:42px;border-radius:50%;border:1px solid var(--ab-border-strong);background:var(--ab-card);color:var(--ab-text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color .2s,color .2s}' +
+        '#bankingDash .fd-fan-btn:hover{border-color:var(--ab-indigo);color:var(--ab-indigo)}' +
+        '#bankingDash .fd-fan-dots{display:flex;align-items:center;gap:2px;padding:6px 10px;border-radius:999px;border:1px solid var(--ab-border);background:var(--ab-card)}' +
+        '#bankingDash .fd-fan-dot{position:relative;width:24px;height:24px;padding:0;border:0;background:transparent;cursor:pointer}' +
+        '#bankingDash .fd-fan-dot::after{content:"";position:absolute;inset:0;margin:auto;width:8px;height:8px;border-radius:999px;background:color-mix(in srgb,var(--ab-muted) 45%,transparent);transition:width .3s ease,background .2s}' +
+        '#bankingDash .fd-fan-dot:hover::after{background:var(--ab-muted)}' +
+        '#bankingDash .fd-fan-dot[aria-current]::after{width:22px;background:var(--ab-text)}' +
+        '#bankingDash .fd-fan-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}' +
+        '@media (max-width:640px){#bankingDash .fd-fan-card{width:min(226px,72vw);height:300px;padding:16px}' +
+          '#bankingDash .fd-fan-metric{font-size:29px}' +
+          '#bankingDash .fd-fan-mark{width:38px;height:38px}}' +
+        '@media (prefers-reduced-motion:reduce){#bankingDash .fd-fan-card{transition:none}}';
+      document.head.appendChild(st);
+    }
+
     function injectFaqCss() {
       if (document.getElementById('sh-fd-faq-css')) return;
       var st = document.createElement('style'); st.id = 'sh-fd-faq-css';
@@ -384,7 +523,7 @@
 
     C.initCarousels(el);
     C.onThemeChange(function () { updateCalc(); });
-    renderHighlights(); renderFields(); renderPills(); renderMatrix(); updateCalc(); renderFaq(); injectFaqCss(); injectSchema();
+    injectFanCss(); renderHighlights(); renderFields(); renderPills(); renderMatrix(); updateCalc(); renderFaq(); injectFaqCss(); injectSchema();
   }
 
   root.SHDashboards.fd = { mount: mount };
