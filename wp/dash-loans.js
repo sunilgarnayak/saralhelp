@@ -44,6 +44,11 @@
    every tile label replacing the square bullet; ring gauge stroke becomes an accent->soft gradient
    (linearGradient stops re-themed per scheme); schedule zebra rows + hover tint; prepay comparison
    bars themed (baseline slate, with-extra accent).
+   v25: owner pass - icon badges removed from tile labels (plain bold caps labels); everything else
+   from v24 (gradient ring, chips, zebra rows, themed bars) stays.
+   v26: owner pass - the studio header removed entirely (kicker, 'Loan EMI & Prepayment Studio'
+   title, sub line, indicative-rates badge) - the carousel is the section's entry point; disclaimer
+   remains on the comparator card note + hero note + PDF footer.
    v3: visible FAQ (native <details>) + WebApplication/FAQPage JSON-LD injected once (SEO/GEO); text of the
    schema mirrors the rendered FAQ verbatim so they cannot drift.
    v4: comparator labels which rates came from the auto-verified feed (meta.lender_rates).
@@ -52,15 +57,6 @@
   'use strict';
   root.SHDashboards = root.SHDashboards || {};
   var MEDIA = 'https://saralhelp.com/media/site/';
-  function ico(d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
-  var ICONS = {
-    emi: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',
-    gauge: '<path d="M21.2 15.9A10 10 0 1 1 8 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>',
-    chart: '<path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/>',
-    inputs: '<line x1="21" y1="4" x2="14" y2="4"/><line x1="10" y1="4" x2="3" y2="4"/><line x1="21" y1="12" x2="12" y2="12"/><line x1="8" y1="12" x2="3" y2="12"/><line x1="21" y1="20" x2="16" y2="20"/><line x1="12" y1="20" x2="3" y2="20"/><line x1="14" y1="2" x2="14" y2="6"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="16" y1="18" x2="16" y2="22"/>',
-    sched: '<rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="3" y1="15" x2="21" y2="15"/>',
-    tools: '<path d="M15 4V2"/><path d="M15 16v-2"/><path d="M8 9h2"/><path d="M20 9h2"/><path d="M17.8 11.8L19 13"/><path d="M17.8 6.2L19 5"/><path d="M12.2 6.2L11 5"/><path d="M3 21l9-9"/>'
-  };
 
   function mount(el, ctx) {
     var C = root.SHCore, E = root.SHEmiEngine, M = root.SHFinanceModel, B = root.BankLogo;
@@ -81,17 +77,13 @@
     }
 
     el.innerHTML =
-      '<div class="ab-head"><div><p class="ab-kicker">Banking · Loans &amp; EMI</p><h2 class="ab-title">Loan EMI &amp; Prepayment Studio</h2>' +
-      '<p class="ab-sub">Model any retail loan on reducing balance and compare indicative rates across ' + banks.length + ' lenders.</p></div>' +
-      '<span class="ab-badge ab-badge-amber">Indicative rates — verify with lender</span></div>' +
-
       '<section class="ab-section" aria-label="Quick-pick loan schemes">' +
       '<div id="lnSchemes" style="margin-top:10px"></div></section>' +
 
       '<section class="ab-section" aria-label="Loan dashboard at a glance">' +
         '<div class="ln-bento" role="group" aria-label="Loan dashboard at a glance">' +
-          '<div class="ln-tile ln-t-emi"><h3 class="ln-k"><span class="ln-ico">' + ico(ICONS.emi) + '</span><span id="lnKEmiLabel">Monthly EMI</span></h3><span class="ln-v" id="lnKEmi">—</span><span class="ln-chip"><b id="lnPerLakh">—</b>&nbsp;per lakh</span></div>' +
-          '<div class="ln-tile ln-t-gauge"><h3 class="ln-k"><span class="ln-ico">' + ico(ICONS.gauge) + '</span>Interest share</h3>' +
+          '<div class="ln-tile ln-t-emi"><h3 class="ln-k"><span id="lnKEmiLabel">Monthly EMI</span></h3><span class="ln-v" id="lnKEmi">—</span><span class="ln-chip"><b id="lnPerLakh">—</b>&nbsp;per lakh</span></div>' +
+          '<div class="ln-tile ln-t-gauge"><h3 class="ln-k">Interest share</h3>' +
             '<div class="ln-ring"><svg viewBox="0 0 100 100" role="img" aria-label="Interest as a share of total payable">' +
               '<defs><linearGradient id="lnRingGrad" x1="0" y1="0" x2="1" y2="1"><stop id="lnGs1" offset="0"/><stop id="lnGs2" offset="1" stop-opacity=".35"/></linearGradient></defs>' +
               '<circle class="ln-ring-track" cx="50" cy="50" r="44"></circle>' +
@@ -103,7 +95,7 @@
             '<img class="ln-hero-art" id="lnBentoArt" alt="" decoding="async">' +
             '<div class="ln-hero-rate"><b id="lnBentoRate">—</b><span class="ln-hero-rate-cap">p.a. · indicative from-rate</span></div>' +
             '<p class="ln-hero-note" id="lnBentoNote"></p></div>' +
-          '<div class="ln-tile ln-t-inputs"><div class="ln-tile-head"><h3 class="ln-k"><span class="ln-ico">' + ico(ICONS.inputs) + '</span>Loan inputs</h3><span class="ab-badge ab-badge-neutral" id="lnSchemeTag">Home Loan</span></div>' +
+          '<div class="ln-tile ln-t-inputs"><div class="ln-tile-head"><h3 class="ln-k">Loan inputs</h3><span class="ab-badge ab-badge-neutral" id="lnSchemeTag">Home Loan</span></div>' +
             '<div class="ab-sliders">' +
               '<div class="ab-field"><div class="ab-between"><label for="lnAmt">Loan amount (₹)</label></div>' +
                 '<div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="lnAmt" type="number" min="50000" max="50000000" step="10000" value="3500000" inputmode="numeric"></div>' +
@@ -115,15 +107,15 @@
                 '<div class="ab-input-group"><input class="ab-input" id="lnYears" type="number" min="1" max="30" step="1" value="20" inputmode="numeric"><span class="ab-suffix">yrs</span></div>' +
                 '<input class="ab-range" id="lnYearsR" type="range" min="1" max="30" step="1" value="20" aria-label="Tenure slider"></div>' +
             '</div></div>' +
-          '<div class="ln-tile ln-t-chart"><h3 class="ln-k"><span class="ln-ico">' + ico(ICONS.chart) + '</span>Balance over time</h3><div class="ab-chart" style="height:150px"><canvas id="lnArea" aria-label="Line chart of outstanding loan balance by year" role="img"></canvas></div><div class="ab-legend"><span><i style="background:var(--ln-accent,#4F46E5)"></i>Outstanding balance</span></div></div>' +
+          '<div class="ln-tile ln-t-chart"><h3 class="ln-k">Balance over time</h3><div class="ab-chart" style="height:150px"><canvas id="lnArea" aria-label="Line chart of outstanding loan balance by year" role="img"></canvas></div><div class="ab-legend"><span><i style="background:var(--ln-accent,#4F46E5)"></i>Outstanding balance</span></div></div>' +
           '<div class="ln-tile ln-t-sched"><div class="ln-sched-head">' +
-              '<div><h3 class="ln-k"><span class="ln-ico">' + ico(ICONS.sched) + '</span>Amortization schedule</h3><span class="ab-small ab-muted" id="lnSchedNote"></span></div>' +
+              '<div><h3 class="ln-k">Amortization schedule</h3><span class="ab-small ab-muted" id="lnSchedNote"></span></div>' +
               '<div class="ab-row"><div class="ab-tooltabs" role="group" aria-label="Schedule view" style="width:auto"><button class="ab-tooltab" type="button" data-sched="yearly" aria-pressed="true">Yearly</button><button class="ab-tooltab" type="button" data-sched="monthly" aria-pressed="false">Monthly</button></div>' +
               '<button class="ab-btn ab-btn-sm" type="button" id="lnCsv">Export CSV</button><button class="ab-btn ab-btn-sm" type="button" id="lnPdf">PDF</button></div>' +
             '</div>' +
             '<div class="ab-table-wrap" style="margin-top:12px"><table class="ab-table" id="lnSched"><thead></thead><tbody></tbody></table></div>' +
             '<div class="ab-pager" id="lnSchedPager"></div></div>' +
-          '<div class="ln-tile ln-t-tools"><h3 class="ln-k"><span class="ln-ico">' + ico(ICONS.tools) + '</span>Smart tools</h3>' +
+          '<div class="ln-tile ln-t-tools"><h3 class="ln-k">Smart tools</h3>' +
             '<div class="ab-tooltabs" role="tablist" aria-label="Loan tools">' +
               '<button class="ab-tooltab" type="button" role="tab" data-tool="prepay" aria-selected="true">Prepay</button>' +
               '<button class="ab-tooltab" type="button" role="tab" data-tool="bt" aria-selected="false">Transfer</button>' +
@@ -455,9 +447,7 @@
         '#bankingDash .ln-tile{position:relative;border-radius:18px;padding:14px 18px;display:flex;flex-direction:column;gap:5px;min-width:0;border:1px solid rgba(15,23,42,.05);transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}' +
         '#bankingDash .ln-tile::after{content:"";position:absolute;top:0;left:16px;right:16px;height:2px;border-radius:999px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ln-accent,#4F46E5) 55%,transparent),transparent);opacity:.75;pointer-events:none}' +
         '#bankingDash .ln-tile:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(15,23,42,.10);border-color:color-mix(in srgb,var(--ln-accent,#4F46E5) 30%,#fff)}' +
-        '#bankingDash .ln-k{display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#0F172A;margin:0}' +
-        '#bankingDash .ln-ico{display:inline-flex;align-items:center;justify-content:center;width:27px;height:27px;flex:0 0 27px;border-radius:9px;background:color-mix(in srgb,var(--ln-accent,#4F46E5) 12%,#fff);border:1px solid color-mix(in srgb,var(--ln-accent,#4F46E5) 20%,#fff);color:color-mix(in srgb,var(--ln-accent,#4F46E5) 80%,#000)}' +
-        '#bankingDash .ln-ico svg{width:14px;height:14px}' +
+        '#bankingDash .ln-k{font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#0F172A;margin:0}' +
         '#bankingDash .ln-tile-head{display:flex;align-items:center;justify-content:space-between;gap:10px}' +
         '#bankingDash .ln-v{font-size:30px;font-weight:800;letter-spacing:-.02em;color:#0F172A;font-variant-numeric:tabular-nums;white-space:nowrap}' +
         '#bankingDash .ln-chip{display:inline-flex;align-items:center;width:fit-content;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:600;color:color-mix(in srgb,var(--ln-accent,#4F46E5) 80%,#000);background:color-mix(in srgb,var(--ln-accent,#4F46E5) 9%,#fff);border:1px solid color-mix(in srgb,var(--ln-accent,#4F46E5) 22%,#fff)}' +
