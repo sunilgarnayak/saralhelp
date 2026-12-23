@@ -11,10 +11,11 @@
    v10: the keyword h1 (3-4 display lines) needs ~695px of copy+search — a pure 76svh
    floor clips the beam at short desktop viewports, so the floor never drops below 720px.
    v11: the plate now starts flush under the header, so copy also gets 1.5rem more
-   breathing room below the floating pill — floor raised to 740px to pay for it. */
+   breathing room below the floating pill — floor raised to 740px to pay for it.
+   v12: plate behind the header at y=0 + taller v2-top padding — floor 760px. */
 html body .sh-local-masthead .unified-plate {
   background: #05070c !important;
-  min-height: max(76svh, 740px) !important;
+  min-height: max(76svh, 760px) !important;
 }
 @media (max-width: 767px) {
   html body .sh-local-masthead .unified-plate {
@@ -343,9 +344,14 @@ html body .sh-local-masthead {
   padding-top: 0 !important;
 }
 @media (min-width: 768px) {
-  /* the giant caps sit close under the floating pill once the plate rises — breathe */
+  /* the giant caps sit close under the floating pill once the plate rises — breathe.
+     v12: the plate starts at y=0 BEHIND the sticky header pill (z-80 paints it above),
+     so the copy needs real clearance from the pill, not just the plate padding. */
+  html body .sh-local-masthead {
+    margin-top: -70px !important; /* = header pill block height (14 top offset + 56 pill) */
+  }
   html body .sh-local-masthead .v2-top {
-    padding-top: clamp(1rem, 2.5vh, 1.5rem) !important;
+    padding-top: clamp(2rem, 5vh, 3.5rem) !important;
   }
 }
 html body .sh-search-lift.sh-masthead:has(#locSrWrap) {
