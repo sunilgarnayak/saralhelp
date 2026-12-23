@@ -1599,3 +1599,9 @@ Owner asked for the /local/ black-hole treatment on every page, each with its ow
 - **Why:** owner request one revision after the panel-less version shipped ("restore the faq section, related news, upsc bits, what this means... the table should be glass back... heading centred").
 - **What survives from the panel-less pass:** the full-bleed hero, the `overflow: clip` + `overflow-clip-margin: 100vw` fix, the clamp hero heights, and the tighter grid that no longer needs to carry the structure alone.
 - **Centring scope:** breadcrumbs, desk chip, H1, byline, short answer and updated line only - chosen by the owner over "every section heading" and "all text".
+
+## 2026-12-23 - D-latest-band-bleed
+- **Decision:** the more-from-the-newsroom strip under a story is a full-bleed band (100vw, square corners, aurora field edge to edge) with no heading row; the cards keep a 1164px content width via padded stage. The template bot author card under the story is hidden.
+- **Why:** owner marked the strip and asked for it to span the horizontal length, "Latest news" / "All news" removed, and the saralhelp-bot avatar card removed.
+- **Accessibility:** the deleted h2 was the region label, so the section carries aria-label="More from the newsroom" and the eyebrow keeps that name visible.
+- **Scope:** author-card hiding is `body:has(.sh-article-art)` only - other templates (if any) keep their author block.

@@ -61,8 +61,7 @@ function saralhelp_latest_reveal_html() {
     if (!$items) {
         return '';
     }
-    $html = '<section class="sh-latest alignfull" aria-labelledby="sh-latest-h">';
-    $html .= '<div class="sh-latest__head"><h2 class="sh-latest__h" id="sh-latest-h">Latest news</h2><a class="sh-latest__all" href="' . esc_url(home_url('/news/')) . '">All news <span aria-hidden="true">&#8594;</span></a></div>';
+    $html = '<section class="sh-latest alignfull" aria-label="More from the newsroom">';
     $html .= '<div class="sh-latest__stage"><div class="sh-latest__aurora" aria-hidden="true"></div>';
 $html .= '<div class="sh-latest__bar"><p class="sh-latest__eyebrow">More from the newsroom</p>';
 $html .= '<div class="sh-latest__nav"><button type="button" class="sh-latest__btn sh-latest__btn--prev" aria-label="Previous stories"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>';
@@ -107,6 +106,6 @@ add_action('wp_enqueue_scripts', function () {
     if (strpos($content, 'sh-article-art') === false) {
         return;
     }
-    wp_enqueue_style('sh-latest-reveal', 'https://saralhelp.com/media/site/latest-reveal.v2.css', array(), null);
+    wp_enqueue_style('sh-latest-reveal', 'https://saralhelp.com/media/site/latest-reveal.v3.css', array(), null);
 wp_enqueue_script('sh-latest-reveal', 'https://saralhelp.com/media/site/latest-reveal.v1.js', array(), null, true);
 }, 21);

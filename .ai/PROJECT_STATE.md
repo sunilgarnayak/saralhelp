@@ -573,3 +573,10 @@ Credit Cards now uses real product artwork for 49 real cards across 25 issuers (
 - Hero stays full-bleed. TOC, Key takeaways, FAQ, related cards, UPSC widget, the ink "What this means" block and the fact table are glass cards again.
 - Headline block (crumbs, chip, H1, byline, short answer) is centred; body stays left-aligned.
 - Live: media/site/article.v24.css, mu-plugin cssV 24. Next free version: v25.
+2026-12-23 | Aurora frame + ticker/note removal + menu scroll drift (dash-loans v21, banking-dashboard v8, finance-menu v4): 7-tile bento, views-only shell, drifting pill rows. Verified live + committed c2057c1. Next free: loans v22, dash v9, menu v5, loopem v7, model v5.
+2026-12-23 | 21st.dev KPI pass (dash-loans v22): chips, 30px tabular values, right-aligned schedule, hairlines, ring caption, hero stat. Verified live + committed bd0c3f3. Next free: loans v23, dash v9, menu v5, loopem v7, model v5.
+
+### 2026-12-23 - Latest-news band is edge to edge; bot author card hidden
+- "Latest news" + "All news" head row removed from the article strip; the aurora band now spans the full viewport width at every breakpoint.
+- The template bot author card under the story is hidden on article posts.
+- Live: latest-reveal.v3.css (mu-plugin ref), article.v25.css (cssV 25). Next free: latest-reveal v4, article v26.

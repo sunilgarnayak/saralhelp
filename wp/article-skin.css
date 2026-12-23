@@ -568,3 +568,7 @@ html[data-theme="dark"] dialog.sh-upsc-dialog .sh-dlg-close { color: #bfd0e0; }
  .sh-article-art .sha-sec .sh-viz-big { font-size: 34px; }
  .sh-article-art .sha-sec .sh-viz-sub { font-size: 16px; }
 }
+
+/* The article already carries its byline in the masthead; the template's bot author card
+ * below the story only repeats it (owner, 2026-12-23: remove it). */
+body:has(.sh-article-art) .author-card { display: none; }
