@@ -623,3 +623,12 @@ Credit Cards now uses real product artwork for 49 real cards across 25 issuers (
 
 ### 2026-12-24 - UPSC BITS dialog restyled on Fluent 2
 - The UPSC BITS pop-up is now a Fluent 2 dialog (640px, 12px radius, neutral surface + soft layered elevation, header with icon close, scrollable body, 44px MCQ options with green/red status fills, 2-col Mains guide, 200ms motion). Live: article.v35.css (mu-plugin cssV 35); JS v8 unchanged. Next free: article v36.
+2026-12-24 | Premium glass filter toolbar (dash-directory v25): glass capsule, ink segmented tabs, hairline dividers. Verified live + commit a4e67ac. Next free: dir v26.
+2026-12-24 | Loans rate comparator refresh bugfix (dash-loans v34): applyScheme -> renderBanks + bankPage reset. Verified live + commit d16f32d. Next free: loans v35.
+2026-12-24 | Loans rate sync (dash-loans v35): input init from scheme rate, hero live st.rate. Verified live + commit aa42b78. Next free: loans v36.
+2026-12-24 | FD fan deck bigger cards + side faces + R2 logos live (dash-fd v22, commit 81dd1f3). Directory pillar chart v29 live from companion session. Next free: fd v23.
+2026-12-24 | Smart FD laddering rebuilt on owner reference (dash-fd v25, built on companion v24, commit be7c04c). Verified live 1440+375. Next free: fd v26.
+2026-12-24 | FD ladder restyled private-bank statement (dash-fd v32, commit 8c1c839; verified live 1440/375 light+dark). Next free: fd v33.
+2026-12-24 | FD calculator rebuilt on owner reference in private-bank style (dash-fd v41, commit 0413c3d; verified live 1440 light+dark + 375). Next free: fd v42.
+
+2026-12-24 | FD calculator Vault & Ledger pass DEPLOYED live as dash-fd.v43.js (uncommitted: wp/dash-fd.js owned by fan-deck session; header removal preserved). Verified 1440 light+dark + 375. Next free: fd v44.
