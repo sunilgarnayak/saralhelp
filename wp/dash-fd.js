@@ -1,5 +1,11 @@
 /* Dashboard 2 — FD & RD Rates studio.
    Source: wp/dash-fd.js. Deploy to R2 as media/site/dash-fd.vN.js. Mounted inside .ab on #banking/fd-rd-rates.
+   v29: owner design pass (ui-ux-pro-max / unslop / hallmark) — ladder restyled as a quiet
+   private-bank statement: tracked-caps labels removed (sentence case), 4 boxed KPI tiles replaced
+   by a hairline-divided stat strip with serif figures, one emerald accent (maturity + interest),
+   rung cards lose the inverted black block/bounce hover/rise animation (selected = ink ring +
+   soft surface), inspector is the single ink moment with serif figures, radii 18/12/9, mode switch
+   and presets recomposed; light + dark tokens.
    v16: Smart FD laddering rebuilt on the owner reference (Smart FD Laddering Interactive.html):
    shell card with Liquidity strategy header + 3/5-rung mode switch, total-allocation big figure
    with ₹1L–₹25L presets and a styled slider, senior bonus toggle synced with the studio citizen
@@ -63,12 +69,14 @@
       '<p class="ab-sub">Compare indicative deposit rates across 87 institutions, model quarterly-compounded FD and RD maturity, and check Section 194A TDS before you book.</p></div>' +
       '<span class="ab-badge ab-badge-amber">Indicative rates — verify with bank / NBFC</span></div>' +
 
-      '<section class="ab-section" aria-labelledby="fdPickTitle"><div class="ab-between"><h3 class="ab-card-title" id="fdPickTitle">Top yield picks</h3><span class="ab-small ab-muted">Indicative best-in-group rates · senior bonus +0.50% / super senior +0.65%</span></div>' +
+      '<section class="ab-section" aria-labelledby="fdPickTitle"><div class="fd-fan-head"><h3 class="ab-card-title" id="fdPickTitle">Top yield picks</h3>' +
+        '<p class="fd-fan-lead">One card per tenure and institution type, each showing the highest rate in the rate table for that slot. Senior bonus +0.50% and super senior +0.65% are applied where a bank offers them.</p></div>' +
       '<div class="fd-fan" id="fdFan" role="group" aria-roledescription="carousel" aria-label="Top yield picks">' +
         '<div class="fd-fan-stage" id="fdHighlights" tabindex="0" aria-label="Top yield picks — use the arrow keys to change pick"></div>' +
         '<div class="fd-fan-ctl"><button class="fd-fan-btn" type="button" data-step="-1" aria-label="Previous pick">' + ICON_L + '</button>' +
           '<div class="fd-fan-dots" id="fdFanDots"></div>' +
           '<button class="fd-fan-btn" type="button" data-step="1" aria-label="Next pick">' + ICON_R + '</button></div>' +
+        '<p class="fd-fan-hint">Tap a side card, swipe, or use the left and right arrow keys.</p>' +
         '<p class="fd-fan-live" id="fdFanLive" aria-live="polite"></p>' +
       '</div></section>' +
 
@@ -214,9 +222,12 @@
 
       function apply() {
         var W = cardEls[0].offsetWidth || 320, H = cardEls[0].offsetHeight || 400, TOP = 16;
-        var tight = stage.offsetWidth < 720;
-        var spacing = Math.round(W * (tight ? 0.30 : 0.36));
-        var angle = tight ? 6 : 8, arc = tight ? 10 : 14;
+        var sw = stage.offsetWidth;
+        // A 7-card fan of tall cards is wider than a tablet or phone column, so narrow stages show fewer
+        // neighbours and step tighter, keeping the whole fan inside the stage.
+        var span = sw < 640 ? 1 : sw < 900 ? 2 : 3;
+        var spacing = Math.round(W * (sw < 640 ? 0.20 : sw < 900 ? 0.24 : 0.28));
+        var angle = sw < 640 ? 4 : sw < 900 ? 5 : 7, arc = sw < 640 ? 8 : sw < 900 ? 9 : 12;
         var bottom = 0;
         cardEls.forEach(function (cardEl, i) {
           var d = ((i - idx) % n + n) % n;
@@ -225,9 +236,9 @@
           var scale = Math.max(0.78, 1 - ad * 0.072), ty = Math.pow(ad, 1.45) * arc;
           cardEl.style.zIndex = String(50 - Math.round(ad * 10));
           cardEl.style.transform = 'translate3d(' + (d * spacing) + 'px,' + ty.toFixed(1) + 'px,0) rotate(' + (d * angle) + 'deg) scale(' + scale.toFixed(3) + ')';
+          cardEl.style.opacity = ad > span ? '0' : '1';
+          cardEl.style.pointerEvents = ad > span ? 'none' : '';
           cardEl.classList.toggle('is-active', d === 0);
-          cardEl.classList.toggle('is-l', d < 0);
-          cardEl.classList.toggle('is-r', d > 0);
           // Stage height from the target geometry: measuring the DOM
           // mid-transition returns the previous frame, so it is computed instead.
           var r = d * angle * Math.PI / 180, cy = Math.cos(r), sy = Math.sin(r), hw = W / 2;
@@ -340,113 +351,102 @@
       renderLadder(res);
     }
 
-    // Smart FD ladder studio (owner reference: Smart FD Laddering Interactive.html).
-    // Shell is built once; updateLadder() refreshes values and rung cards in place so slider drags stay smooth.
+    // Smart FD ladder studio (owner reference: Smart FD Laddering Interactive.html), restyled as a
+    // quiet private-bank statement: hairline dividers, serif figures, sentence-case labels, one ink
+    // inspector strip; selection = crisp ink ring (no inverted block, no bounce/hover lifts).
     var ladSel = 1, ladMode = null;
     function injectLadderCss() {
       if (document.getElementById('sh-fd-lad-css')) return;
       var s = document.createElement('style'); s.id = 'sh-fd-lad-css';
       s.textContent =
-        '#fdLadder .fdl-shell{--l-ink:#0a0a0a;--l-muted:#666;--l-line:#eaeaea;--l-surface:#fff;--l-soft:#fafafa;--l-em:#059669;--l-em-ink:#047857;--l-em-soft:#ecfdf5;--l-em-line:#a7f3d0;background:var(--l-surface);border:1px solid var(--l-line);border-radius:24px;padding:26px 28px;box-shadow:0 24px 60px -30px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:22px;color:var(--l-ink);letter-spacing:-.011em}' +
-        'html[data-theme="dark"] #fdLadder .fdl-shell{--l-ink:#f1f5f9;--l-muted:#94a3b8;--l-line:rgba(255,255,255,.12);--l-surface:#12151c;--l-soft:#181c25;--l-em:#34d399;--l-em-ink:#6ee7b7;--l-em-soft:rgba(52,211,153,.10);--l-em-line:rgba(52,211,153,.3);box-shadow:none}' +
-        '#fdLadder .fdl-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--l-line)}' +
-        '#fdLadder .fdl-kicker{margin:0 0 8px;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--l-em)}' +
-        '#fdLadder .fdl-title{margin:0;font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.15}' +
-        '#fdLadder .fdl-sub{margin:6px 0 0;font-size:14px;color:var(--l-muted);max-width:560px;line-height:1.5}' +
-        '#fdLadder .fdl-modes{display:inline-flex;align-items:center;padding:4px;border-radius:999px;background:var(--l-soft);border:1px solid var(--l-line)}' +
-        '#fdLadder .fdl-mode{appearance:none;border:0;background:transparent;padding:8px 16px;border-radius:999px;font:inherit;font-size:12px;font-weight:600;color:var(--l-muted);cursor:pointer;transition:background .2s ease,color .2s ease}' +
-        '#fdLadder .fdl-mode[aria-pressed="true"]{background:var(--l-ink);color:var(--l-surface);box-shadow:0 2px 6px rgba(0,0,0,.18)}' +
+        '#fdLadder .fdl-shell{--l-ink:#141414;--l-muted:#6b6b6b;--l-line:#e7e7e3;--l-surface:#ffffff;--l-soft:#f6f6f4;--l-em:#059669;--l-em-ink:#047857;--l-em-bright:#6ee7b7;--l-serif:var(--ab-serif,Georgia,"Times New Roman",serif);background:var(--l-surface);border:1px solid var(--l-line);border-radius:18px;padding:24px 28px;box-shadow:0 18px 44px -30px rgba(15,23,42,.18);display:flex;flex-direction:column;gap:22px;color:var(--l-ink)}' +
+        'html[data-theme="dark"] #fdLadder .fdl-shell{--l-ink:#f1f5f9;--l-muted:#94a3b8;--l-line:rgba(255,255,255,.12);--l-surface:#12151c;--l-soft:#181c25;--l-em:#34d399;--l-em-ink:#6ee7b7;box-shadow:none}' +
+        '#fdLadder .fdl-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}' +
+        '#fdLadder .fdl-title{margin:0;font-size:24px;font-weight:600;letter-spacing:-.015em;line-height:1.2}' +
+        '#fdLadder .fdl-sub{margin:6px 0 0;font-size:13.5px;color:var(--l-muted);max-width:560px;line-height:1.5}' +
+        '#fdLadder .fdl-modes{display:inline-flex;align-items:center;padding:3px;border-radius:10px;background:var(--l-soft);border:1px solid var(--l-line)}' +
+        '#fdLadder .fdl-mode{appearance:none;border:0;background:transparent;padding:7px 14px;border-radius:7px;font:inherit;font-size:12.5px;font-weight:500;color:var(--l-muted);cursor:pointer;white-space:nowrap;transition:background .18s ease,color .18s ease}' +
+        '#fdLadder .fdl-mode:hover{color:var(--l-ink)}' +
+        '#fdLadder .fdl-mode[aria-pressed="true"]{background:var(--l-ink);color:var(--l-surface)}' +
         '#fdLadder .fdl-mode:focus-visible,#fdLadder .fdl-preset:focus-visible,#fdLadder .fdl-rung:focus-visible,#fdLadder .fdl-range:focus-visible{outline:2px solid var(--l-em);outline-offset:2px}' +
-        '#fdLadder .fdl-alloc{display:flex;flex-direction:column;gap:16px}' +
+        '#fdLadder .fdl-alloc{display:flex;flex-direction:column;gap:14px;padding-top:18px;border-top:1px solid var(--l-line)}' +
         '#fdLadder .fdl-alloc-top{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}' +
-        '#fdLadder .fdl-cap{display:block;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--l-muted);margin-bottom:4px}' +
-        '#fdLadder .fdl-big{margin:0;font-size:34px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}' +
+        '#fdLadder .fdl-cap{display:block;font-size:12px;font-weight:500;color:var(--l-muted);margin-bottom:2px}' +
+        '#fdLadder .fdl-big{margin:0;font-family:var(--l-serif);font-size:36px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums;line-height:1.1}' +
         '#fdLadder .fdl-presets{display:flex;flex-wrap:wrap;gap:6px}' +
-        '#fdLadder .fdl-preset{appearance:none;background:transparent;border:1px solid var(--l-line);padding:6px 13px;border-radius:999px;font:inherit;font-size:12px;font-weight:600;color:var(--l-muted);cursor:pointer;transition:border-color .2s,color .2s,background .2s}' +
+        '#fdLadder .fdl-preset{appearance:none;background:transparent;border:1px solid var(--l-line);padding:5px 11px;border-radius:9px;font:inherit;font-size:12px;font-weight:500;color:var(--l-muted);cursor:pointer;font-variant-numeric:tabular-nums;transition:border-color .18s,color .18s,background .18s}' +
         '#fdLadder .fdl-preset:hover{border-color:var(--l-ink);color:var(--l-ink)}' +
         '#fdLadder .fdl-preset[aria-pressed="true"]{background:var(--l-ink);border-color:var(--l-ink);color:var(--l-surface)}' +
-        '#fdLadder .fdl-range{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:999px;background:var(--l-line);outline:none;cursor:pointer}' +
-        '#fdLadder .fdl-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;border-radius:50%;background:var(--l-ink);border:3px solid var(--l-surface);box-shadow:0 2px 10px rgba(0,0,0,.22);transition:transform .18s cubic-bezier(.22,1,.36,1)}' +
-        '#fdLadder .fdl-range::-webkit-slider-thumb:hover{transform:scale(1.16)}' +
-        '#fdLadder .fdl-range::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--l-ink);border:3px solid var(--l-surface);box-shadow:0 2px 10px rgba(0,0,0,.22)}' +
-        '#fdLadder .fdl-alloc-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--l-muted)}' +
+        '#fdLadder .fdl-range{-webkit-appearance:none;appearance:none;width:100%;height:3px;border-radius:999px;background:var(--l-line);outline:none;cursor:pointer}' +
+        '#fdLadder .fdl-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;background:var(--l-ink);border:2px solid var(--l-surface);box-shadow:0 1px 4px rgba(0,0,0,.22);transition:transform .16s ease}' +
+        '#fdLadder .fdl-range::-webkit-slider-thumb:hover{transform:scale(1.12)}' +
+        '#fdLadder .fdl-range::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--l-ink);border:2px solid var(--l-surface);box-shadow:0 1px 4px rgba(0,0,0,.22)}' +
+        '#fdLadder .fdl-alloc-meta{display:flex;align-items:center;justify-content:space-between;gap:10px 18px;flex-wrap:wrap;font-size:12.5px;color:var(--l-muted)}' +
         '#fdLadder .fdl-alloc-meta strong{color:var(--l-ink);font-weight:600;font-variant-numeric:tabular-nums}' +
-        '#fdLadder .fdl-toggle{display:inline-flex;align-items:center;gap:9px;cursor:pointer;user-select:none;font-weight:500;color:var(--l-ink)}' +
+        '#fdLadder .fdl-meta-pair{display:inline-flex;gap:16px;flex-wrap:wrap;align-items:baseline}' +
+        '#fdLadder .fdl-toggle{display:inline-flex;align-items:center;gap:9px;cursor:pointer;user-select:none;font-size:12.5px;color:var(--l-ink)}' +
         '#fdLadder .fdl-sr{position:absolute;opacity:0;width:1px;height:1px}' +
-        '#fdLadder .fdl-switch{position:relative;width:36px;height:20px;border-radius:999px;background:var(--l-line);transition:background .2s ease;flex:0 0 36px}' +
-        '#fdLadder .fdl-switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s cubic-bezier(.22,1,.36,1)}' +
+        '#fdLadder .fdl-switch{position:relative;width:34px;height:19px;border-radius:999px;background:var(--l-line);transition:background .18s ease;flex:0 0 34px}' +
+        '#fdLadder .fdl-switch::after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .18s ease}' +
         '#fdLadder .fdl-sr:checked + .fdl-switch{background:var(--l-em)}' +
-        '#fdLadder .fdl-sr:checked + .fdl-switch::after{transform:translateX(16px)}' +
+        '#fdLadder .fdl-sr:checked + .fdl-switch::after{transform:translateX(15px)}' +
         '#fdLadder .fdl-sr:focus-visible + .fdl-switch{outline:2px solid var(--l-em);outline-offset:2px}' +
-        '#fdLadder .fdl-kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}' +
-        '@media(min-width:920px){#fdLadder .fdl-kpis{grid-template-columns:repeat(4,1fr)}}' +
-        '#fdLadder .fdl-kpi{border:1px solid var(--l-line);border-radius:16px;background:var(--l-soft);padding:14px 16px;min-width:0}' +
-        '#fdLadder .fdl-kpi p{margin:0;font-size:11px;font-weight:500;color:var(--l-muted)}' +
-        '#fdLadder .fdl-kpi strong{display:block;margin-top:6px;font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}' +
-        '#fdLadder .fdl-kpi>span{display:block;margin-top:4px;font-size:11px;color:var(--l-muted);font-variant-numeric:tabular-nums}' +
-        '#fdLadder .fdl-kpi-green{border-color:var(--l-em-line);background:var(--l-em-soft)}' +
-        '#fdLadder .fdl-kpi-green p,#fdLadder .fdl-kpi-green strong{color:var(--l-em-ink)}' +
-        '#fdLadder .fdl-kpi-green>span{color:var(--l-em-ink);opacity:.78}' +
-        '#fdLadder .fdl-sched-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}' +
-        '#fdLadder .fdl-sched-head h4{margin:0;font-size:14px;font-weight:600}' +
-        '#fdLadder .fdl-legend{display:flex;gap:14px;font-size:11px;font-weight:500;color:var(--l-muted)}' +
+        '#fdLadder .fdl-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--l-line);border-bottom:1px solid var(--l-line)}' +
+        '#fdLadder .fdl-kpi{padding:14px 16px;border-left:1px solid var(--l-line);min-width:0}' +
+        '#fdLadder .fdl-kpi:nth-child(odd){border-left:0;padding-left:0}' +
+        '#fdLadder .fdl-kpi:nth-child(n+3){border-top:1px solid var(--l-line)}' +
+        '@media(min-width:920px){#fdLadder .fdl-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}#fdLadder .fdl-kpi,#fdLadder .fdl-kpi:nth-child(odd){border-left:1px solid var(--l-line);padding:16px 20px}#fdLadder .fdl-kpi:first-child{border-left:0;padding-left:0}#fdLadder .fdl-kpi:nth-child(n+3){border-top:0}}' +
+        '#fdLadder .fdl-kpi p{margin:0;font-size:12px;font-weight:500;color:var(--l-muted)}' +
+        '#fdLadder .fdl-kpi strong{display:block;margin-top:4px;font-family:var(--l-serif);font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1.15}' +
+        '#fdLadder .fdl-kpi>span,#fdLadder .fdl-kpi>em{display:block;margin-top:3px;font-style:normal;font-size:11.5px;color:var(--l-muted);font-variant-numeric:tabular-nums}' +
+        '#fdLadder .fdl-kpi-em{color:var(--l-em-ink)}' +
+        '#fdLadder .fdl-sched-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}' +
+        '#fdLadder .fdl-sched-head h4{margin:0;font-size:13.5px;font-weight:600}' +
+        '#fdLadder .fdl-legend{display:flex;gap:14px;font-size:11.5px;color:var(--l-muted)}' +
         '#fdLadder .fdl-legend span{display:inline-flex;align-items:center;gap:6px}' +
-        '#fdLadder .fdl-legend i{width:8px;height:8px;border-radius:50%;display:inline-block}' +
+        '#fdLadder .fdl-legend i{width:7px;height:7px;border-radius:50%;display:inline-block}' +
         '#fdLadder .fdl-dot-ink{background:var(--l-ink)}' +
         '#fdLadder .fdl-dot-em{background:var(--l-em)}' +
         '#fdLadder .fdl-grid{display:grid;grid-template-columns:1fr;gap:10px}' +
-        '@media(min-width:620px){#fdLadder .fdl-grid{grid-template-columns:repeat(3,1fr)}}' +
-        '@media(min-width:980px){#fdLadder .fdl-grid.fdl-g5{grid-template-columns:repeat(5,1fr)}}' +
-        '#fdLadder .fdl-rung{appearance:none;display:flex;flex-direction:column;gap:12px;text-align:left;background:var(--l-surface);border:1px solid var(--l-line);border-radius:16px;padding:14px;font:inherit;color:var(--l-ink);cursor:pointer;transition:transform .26s cubic-bezier(.22,1,.36,1),border-color .2s,box-shadow .26s cubic-bezier(.22,1,.36,1);animation:fdlRise .42s cubic-bezier(.22,1,.36,1) both}' +
-        '@keyframes fdlRise{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}' +
-        '#fdLadder .fdl-grid.fdl-noanim .fdl-rung{animation:none}' +
-        '#fdLadder .fdl-rung:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--l-ink) 22%,var(--l-line));box-shadow:0 14px 28px -18px rgba(0,0,0,.14)}' +
-        '#fdLadder .fdl-rung.is-active{background:var(--l-ink);border-color:var(--l-ink);color:var(--l-surface);transform:translateY(-3px);box-shadow:0 18px 34px -16px rgba(0,0,0,.35)}' +
-        '#fdLadder .fdl-rung-top{display:flex;align-items:center;justify-content:space-between;width:100%}' +
-        '#fdLadder .fdl-rung-yr{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--l-muted)}' +
-        '#fdLadder .fdl-rung.is-active .fdl-rung-yr{color:rgba(255,255,255,.62)}' +
-        '#fdLadder .fdl-rung-rate{font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--l-em-ink)}' +
-        '#fdLadder .fdl-rung.is-active .fdl-rung-rate{color:#34d399}' +
-        '#fdLadder .fdl-rung-date{margin:0;font-size:11px;color:var(--l-muted)}' +
-        '#fdLadder .fdl-rung.is-active .fdl-rung-date{color:rgba(255,255,255,.62)}' +
-        '#fdLadder .fdl-rung-val{margin:2px 0 0;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}' +
-        '#fdLadder .fdl-rung-int{margin:2px 0 0;font-size:11px;font-weight:500;color:var(--l-em-ink);font-variant-numeric:tabular-nums}' +
-        '#fdLadder .fdl-rung.is-active .fdl-rung-int{color:#34d399}' +
-        '#fdLadder .fdl-rung-bar{display:flex;width:100%;height:6px;border-radius:999px;overflow:hidden;background:var(--l-soft)}' +
-        '#fdLadder .fdl-rung.is-active .fdl-rung-bar{background:rgba(255,255,255,.16)}' +
-        '#fdLadder .fdl-rung-bar i{display:block;height:100%;transition:width .6s cubic-bezier(.22,1,.36,1)}' +
+        '@media(min-width:620px){#fdLadder .fdl-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}' +
+        '@media(min-width:980px){#fdLadder .fdl-grid.fdl-g5{grid-template-columns:repeat(5,minmax(0,1fr))}}' +
+        '#fdLadder .fdl-rung{appearance:none;display:flex;flex-direction:column;gap:11px;text-align:left;background:var(--l-surface);border:1px solid var(--l-line);border-radius:12px;padding:14px 15px 15px;font:inherit;color:var(--l-ink);cursor:pointer;transition:border-color .18s ease,background-color .18s ease}' +
+        '#fdLadder .fdl-rung:hover{border-color:color-mix(in srgb,var(--l-ink) 28%,var(--l-line))}' +
+        '#fdLadder .fdl-rung.is-active{background:var(--l-soft);border-color:var(--l-ink);box-shadow:inset 0 0 0 1px var(--l-ink)}' +
+        '#fdLadder .fdl-rung-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;width:100%}' +
+        '#fdLadder .fdl-rung-yr{font-size:12px;font-weight:600;color:var(--l-ink)}' +
+        '#fdLadder .fdl-rung-rate{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--l-em-ink)}' +
+        '#fdLadder .fdl-rung-date{margin:0;font-size:11.5px;color:var(--l-muted)}' +
+        '#fdLadder .fdl-rung-val{margin:2px 0 0;font-family:var(--l-serif);font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.15;letter-spacing:-.01em}' +
+        '#fdLadder .fdl-rung-int{margin:2px 0 0;font-size:11.5px;font-weight:500;color:var(--l-em-ink);font-variant-numeric:tabular-nums}' +
+        '#fdLadder .fdl-rung-bar{display:flex;width:100%;height:4px;border-radius:999px;overflow:hidden;background:var(--l-line)}' +
+        '#fdLadder .fdl-rung-bar i{display:block;height:100%;transition:width .5s cubic-bezier(.22,1,.36,1)}' +
         '#fdLadder .fdl-bp{background:var(--l-ink)}' +
-        '#fdLadder .fdl-rung.is-active .fdl-bp{background:var(--l-surface)}' +
         '#fdLadder .fdl-bi{background:var(--l-em)}' +
-        'html[data-theme="dark"] #fdLadder .fdl-rung.is-active .fdl-rung-yr,html[data-theme="dark"] #fdLadder .fdl-rung.is-active .fdl-rung-date{color:rgba(15,23,42,.62)}' +
-        'html[data-theme="dark"] #fdLadder .fdl-rung.is-active .fdl-rung-rate,html[data-theme="dark"] #fdLadder .fdl-rung.is-active .fdl-rung-int{color:#047857}' +
-        'html[data-theme="dark"] #fdLadder .fdl-rung.is-active .fdl-rung-bar{background:rgba(15,23,42,.14)}' +
-        'html[data-theme="dark"] #fdLadder .fdl-rung.is-active .fdl-bp{background:#0f172a}' +
-        '#fdLadder .fdl-inspector{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;background:var(--l-ink);color:var(--l-surface);border-radius:16px;padding:18px 22px}' +
-        '#fdLadder .fdl-insp-left{display:flex;align-items:center;gap:14px}' +
-        '#fdLadder .fdl-badge{width:44px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--l-surface) 12%,transparent);border:1px solid color-mix(in srgb,var(--l-surface) 22%,transparent);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;letter-spacing:.06em;flex:0 0 44px}' +
-        '#fdLadder .fdl-insp-title{margin:0;font-size:14px;font-weight:600}' +
-        '#fdLadder .fdl-insp-sub{margin:2px 0 0;font-size:12px;color:color-mix(in srgb,var(--l-surface) 62%,var(--l-ink))}' +
+        '#fdLadder .fdl-inspector{display:flex;align-items:center;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;background:#141414;color:#fff;border-radius:12px;padding:16px 20px}' +
+        'html[data-theme="dark"] #fdLadder .fdl-inspector{background:#0b0d12;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}' +
+        '#fdLadder .fdl-insp-title{margin:0;font-size:13.5px;font-weight:600;letter-spacing:-.005em}' +
+        '#fdLadder .fdl-insp-sub{margin:3px 0 0;font-size:12px;color:#9a9a9a}' +
         '#fdLadder .fdl-insp-stats{display:flex;gap:28px;flex-wrap:wrap}' +
-        '#fdLadder .fdl-insp-stats span{display:block;font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:color-mix(in srgb,var(--l-surface) 58%,var(--l-ink))}' +
-        '#fdLadder .fdl-insp-stats strong{display:block;margin-top:3px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}' +
-        '#fdLadder .fdl-insp-stats .fdl-insp-em{color:#34d399;font-size:16px}' +
-        'html[data-theme="dark"] #fdLadder .fdl-insp-stats .fdl-insp-em{color:#047857}' +
-        '#fdLadder .fdl-note{margin:0;font-size:11px;line-height:1.6;color:var(--l-muted)}' +
-        '@media(max-width:640px){#fdLadder .fdl-shell{padding:18px 16px;border-radius:20px;gap:18px}#fdLadder .fdl-big{font-size:28px}#fdLadder .fdl-title{font-size:22px}#fdLadder .fdl-inspector{padding:16px}#fdLadder .fdl-insp-stats{gap:18px}}' +
-        '@media (prefers-reduced-motion:reduce){#fdLadder .fdl-rung{animation:none;transition:none}#fdLadder .fdl-rung-bar i{transition:none}}';
+        '#fdLadder .fdl-insp-stats span{display:block;font-size:11px;color:#9a9a9a}' +
+        '#fdLadder .fdl-insp-stats strong{display:block;margin-top:2px;font-family:var(--l-serif);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}' +
+        '#fdLadder .fdl-insp-stats .fdl-insp-em{color:#6ee7b7}' +
+        '#fdLadder .fdl-insp-stats .fdl-insp-pay{font-size:17px}' +
+        '#fdLadder .fdl-note{margin:0;font-size:11.5px;line-height:1.6;color:var(--l-muted)}' +
+        '#fdLadder .fdl-note strong{color:var(--l-ink);font-weight:600;font-variant-numeric:tabular-nums}' +
+        '@media(max-width:640px){#fdLadder .fdl-shell{padding:18px 16px;border-radius:16px;gap:18px}#fdLadder .fdl-big{font-size:30px}#fdLadder .fdl-title{font-size:21px}#fdLadder .fdl-kpi strong{font-size:21px}#fdLadder .fdl-inspector{padding:14px 16px}#fdLadder .fdl-insp-stats{gap:18px}}' +
+        '@media (prefers-reduced-motion:reduce){#fdLadder .fdl-rung,#fdLadder .fdl-rung-bar i,#fdLadder .fdl-range::-webkit-slider-thumb,#fdLadder .fdl-switch,#fdLadder .fdl-switch::after{transition:none}}';
       document.head.appendChild(s);
     }
     function buildLadderShell(host) {
       host.innerHTML = '<div class="fdl-shell">' +
         '<header class="fdl-head"><div>' +
-          '<p class="fdl-kicker">Liquidity strategy</p>' +
           '<h3 class="fdl-title" id="fdLadderTitle">Fixed Deposit Ladder</h3>' +
-          '<p class="fdl-sub">Divide your capital across staggered tenures so a fresh tranche matures on schedule — preserving yield without locking everything up.</p>' +
+          '<p class="fdl-sub">Divide your capital across staggered maturities so a tranche matures every year, without locking everything into one tenure.</p>' +
         '</div>' +
-        '<div class="fdl-modes" role="group" aria-label="Ladder rungs">' +
-          '<button type="button" class="fdl-mode" data-ladder="3" aria-pressed="false">3 rungs · 1/3/5 yrs</button>' +
-          '<button type="button" class="fdl-mode" data-ladder="5" aria-pressed="true">5 rungs · 1–5 yrs</button>' +
+        '<div class="fdl-modes" role="group" aria-label="Number of ladder rungs">' +
+          '<button type="button" class="fdl-mode" data-ladder="3" aria-pressed="false">3 rungs, 1/3/5 yrs</button>' +
+          '<button type="button" class="fdl-mode" data-ladder="5" aria-pressed="true">5 rungs, 1-5 yrs</button>' +
         '</div></header>' +
         '<section class="fdl-alloc">' +
           '<div class="fdl-alloc-top"><div>' +
@@ -460,25 +460,25 @@
             '<button type="button" class="fdl-preset" data-fdlpreset="2500000">₹25L</button>' +
           '</div></div>' +
           '<input id="fdlDeposit" class="fdl-range" type="range" min="100000" max="2500000" step="25000" value="500000" aria-label="Total allocation for the ladder">' +
-          '<div class="fdl-alloc-meta"><span><strong id="fdlPerRung">—</strong> per tranche · <span id="fdlCadence">Annual liquidity event</span></span>' +
+          '<div class="fdl-alloc-meta"><span class="fdl-meta-pair"><span><strong id="fdlPerRung">—</strong> per tranche</span><span id="fdlCadence">Matures every year</span></span>' +
             '<label class="fdl-toggle"><input id="fdlSenior" class="fdl-sr" type="checkbox"><span class="fdl-switch" aria-hidden="true"></span><span>Senior citizen bonus (+0.50%)</span></label></div>' +
         '</section>' +
         '<section class="fdl-kpis" aria-label="Ladder summary">' +
-          '<div class="fdl-kpi"><p>Invested capital</p><strong id="fdlKpiPrincipal">—</strong><span id="fdlKpiSplit">Split across 5 tenures</span></div>' +
-          '<div class="fdl-kpi fdl-kpi-green"><p>Maturity corpus</p><strong id="fdlKpiMaturity">—</strong><span>Combined final payout</span></div>' +
-          '<div class="fdl-kpi"><p>Total return</p><strong id="fdlKpiInterest">—</strong><span id="fdlKpiCompare">—</span></div>' +
-          '<div class="fdl-kpi"><p>Effective yield</p><strong id="fdlKpiYield">—</strong><span>Blended annualised</span></div>' +
+          '<div class="fdl-kpi"><p>Invested capital</p><strong id="fdlKpiPrincipal">—</strong><em id="fdlKpiSplit">—</em></div>' +
+          '<div class="fdl-kpi"><p>Maturity corpus</p><strong class="fdl-kpi-em" id="fdlKpiMaturity">—</strong><em>Combined payout</em></div>' +
+          '<div class="fdl-kpi"><p>Total return</p><strong id="fdlKpiInterest">—</strong><em id="fdlKpiCompare">—</em></div>' +
+          '<div class="fdl-kpi"><p>Effective yield</p><strong id="fdlKpiYield">—</strong><em>Blended annualised</em></div>' +
         '</section>' +
         '<section class="fdl-sched"><div class="fdl-sched-head"><h4>Maturity schedule</h4>' +
           '<div class="fdl-legend"><span><i class="fdl-dot-ink"></i>Principal</span><span><i class="fdl-dot-em"></i>Interest</span></div></div>' +
           '<div class="fdl-grid" id="fdlGrid"></div></section>' +
         '<section class="fdl-inspector" id="fdlInspector" aria-live="polite">' +
-          '<div class="fdl-insp-left"><span class="fdl-badge" id="fdlInspBadge">Y1</span><div><p class="fdl-insp-title" id="fdlInspTitle"></p><p class="fdl-insp-sub" id="fdlInspSub"></p></div></div>' +
+          '<div><p class="fdl-insp-title" id="fdlInspTitle"></p><p class="fdl-insp-sub" id="fdlInspSub"></p></div>' +
           '<div class="fdl-insp-stats"><div><span>Principal</span><strong id="fdlInspPrincipal"></strong></div>' +
-            '<div><span>Earned</span><strong class="fdl-insp-em" id="fdlInspInterest"></strong></div>' +
-            '<div><span>Payout</span><strong id="fdlInspMaturity"></strong></div></div>' +
+            '<div><span>Interest</span><strong class="fdl-insp-em" id="fdlInspInterest"></strong></div>' +
+            '<div><span>Maturity</span><strong class="fdl-insp-pay" id="fdlInspMaturity"></strong></div></div>' +
         '</section>' +
-        '<p class="fdl-note">Illustrative rates use quarterly compounding; 2-year and 4-year values are interpolated between the 1Y, 3Y and 5Y benchmarks. Single 3-year FD benchmark: <strong id="fdlCompare">—</strong>.</p>' +
+        '<p class="fdl-note">Quarterly compounding. Two-year and four-year rates are interpolated between the 1Y, 3Y and 5Y benchmarks. A single 3-year FD would return <strong id="fdlCompare">—</strong>.</p>' +
       '</div>';
       var shell = host.querySelector('.fdl-shell');
       shell.addEventListener('click', function (e) {
@@ -518,9 +518,9 @@
       function g(id) { return shell.querySelector('#' + id); }
       g('fdlDepositOut').textContent = inr(st.amount);
       g('fdlPerRung').textContent = inr(L.rungs[0].amount);
-      g('fdlCadence').textContent = st.ladderRungs === 5 ? 'Annual liquidity event' : 'Bi-annual liquidity event';
+      g('fdlCadence').textContent = st.ladderRungs === 5 ? 'Matures every year' : 'Matures every 2 years';
       g('fdlKpiPrincipal').textContent = inr(st.amount);
-      g('fdlKpiSplit').textContent = 'Split across ' + years.length + ' tenures';
+      g('fdlKpiSplit').textContent = 'Across ' + years.length + ' tenures';
       g('fdlKpiMaturity').textContent = inr(L.totalMaturity);
       g('fdlKpiInterest').textContent = '+' + inr(totalInterest);
       g('fdlKpiCompare').textContent = '3Y lump sum: ' + inr(b3);
@@ -535,21 +535,19 @@
       Array.prototype.forEach.call(shell.querySelectorAll('[data-ladder]'), function (b) { b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-ladder')) === st.ladderRungs)); });
       g('fdlSenior').checked = st.citizen !== 'general';
       var grid = g('fdlGrid');
-      var modeChanged = ladMode !== st.ladderRungs; ladMode = st.ladderRungs;
-      grid.className = 'fdl-grid' + (st.ladderRungs === 5 ? ' fdl-g5' : '') + (modeChanged ? '' : ' fdl-noanim');
-      grid.innerHTML = L.rungs.map(function (r, idx) {
+      grid.className = 'fdl-grid' + (st.ladderRungs === 5 ? ' fdl-g5' : '');
+      grid.innerHTML = L.rungs.map(function (r) {
         var active = r.years === ladSel;
         var totalPct = (r.maturity / maxM) * 100;
         var ps = (r.amount / r.maturity) * 100;
-        return '<button type="button" class="fdl-rung' + (active ? ' is-active' : '') + '" data-fdlyear="' + r.years + '" aria-pressed="' + active + '" style="animation-delay:' + (idx * 55) + 'ms">' +
+        return '<button type="button" class="fdl-rung' + (active ? ' is-active' : '') + '" data-fdlyear="' + r.years + '" aria-pressed="' + active + '">' +
           '<div class="fdl-rung-top"><span class="fdl-rung-yr">Year ' + r.years + '</span><span class="fdl-rung-rate">' + C.pct(r.rate, 2) + '</span></div>' +
           '<div><p class="fdl-rung-date">' + startMon + ' ' + (y0 + r.years) + '</p><p class="fdl-rung-val">' + inr(r.maturity) + '</p><p class="fdl-rung-int">+' + inr(r.interest) + '</p></div>' +
           '<div class="fdl-rung-bar"><i class="fdl-bp" style="width:' + ((totalPct * ps) / 100).toFixed(1) + '%"></i><i class="fdl-bi" style="width:' + ((totalPct * (100 - ps)) / 100).toFixed(1) + '%"></i></div></button>';
       }).join('');
       var sel = L.rungs.filter(function (r) { return r.years === ladSel; })[0] || L.rungs[0];
-      g('fdlInspBadge').textContent = 'Y' + sel.years;
-      g('fdlInspTitle').textContent = 'Year ' + sel.years + ' tranche · ' + C.pct(sel.rate, 2) + ' p.a.';
-      g('fdlInspSub').textContent = 'Matures ' + startMon + ' ' + (y0 + sel.years) + ' · Compounded quarterly';
+      g('fdlInspTitle').textContent = 'Year ' + sel.years + ' tranche';
+      g('fdlInspSub').textContent = 'Matures ' + startMon + ' ' + (y0 + sel.years) + ' at ' + C.pct(sel.rate, 2) + ' p.a., compounded quarterly';
       g('fdlInspPrincipal').textContent = inr(sel.amount);
       g('fdlInspInterest').textContent = '+' + inr(sel.interest);
       g('fdlInspMaturity').textContent = inr(sel.maturity);
@@ -654,12 +652,16 @@
       // White deck: the card face stays paper-white in both themes, the institution's brand colour lives in the
       // rim and the badge tint only, so every text pair is ink-on-white and nothing depends on the brand hue.
       st.textContent = '#bankingDash .fd-fan{position:relative;margin-top:14px}' +
+        '#bankingDash .fd-fan-head{display:flex;flex-direction:column;gap:6px;max-width:80ch}' +
+        '#bankingDash .fd-fan-head .ab-card-title{margin:0}' +
+        '#bankingDash .fd-fan-lead{margin:0;font-size:13px;line-height:1.55;color:var(--ab-muted)}' +
+        '#bankingDash .fd-fan-hint{margin:10px 0 0;text-align:center;font-size:12px;color:var(--ab-muted)}' +
         '#bankingDash .fd-fan-stage{position:relative;height:400px;overflow-x:clip}' +
         '#bankingDash .fd-fan-stage:focus-visible{outline:2px solid var(--ab-indigo);outline-offset:6px;border-radius:20px}' +
         '#bankingDash .fd-fan-card{position:absolute;top:16px;left:0;right:0;margin:0 auto;width:340px;height:420px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:24px;border-radius:26px;overflow:hidden;cursor:pointer;text-align:center;color:#0F172A;transform-origin:50% 125%;will-change:transform;' +
           'background:#fff;' +
           'box-shadow:0 12px 26px -16px rgba(15,23,42,.42),inset 0 0 0 1px color-mix(in srgb,var(--fd-acc,#1E3A8A) 20%,#C6D2E0);' +
-          'transition:transform .6s cubic-bezier(.22,1.15,.36,1),box-shadow .4s ease}' +
+          'transition:transform .6s cubic-bezier(.22,1.15,.36,1),opacity .3s ease,box-shadow .4s ease}' +
         '#bankingDash .fd-fan-card.is-active{cursor:default;box-shadow:0 28px 50px -24px rgba(15,23,42,.5),inset 0 0 0 1px color-mix(in srgb,var(--fd-acc,#1E3A8A) 46%,#D3DCE8)}' +
         '#bankingDash .fd-fan-top{position:relative;display:flex;justify-content:center}' +
         '#bankingDash .fd-fan-badge{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:5px 11px;border-radius:999px;background:color-mix(in srgb,var(--fd-acc,#1E3A8A) 10%,#fff);border:1px solid color-mix(in srgb,var(--fd-acc,#1E3A8A) 26%,#fff);color:#0F172A}' +
@@ -673,13 +675,13 @@
         '#bankingDash .fd-fan-name{display:block;margin-top:14px;font-size:19px;font-weight:700;line-height:1.25}' +
         '#bankingDash .fd-fan-sub{margin:4px 0 0;font-size:13px;line-height:1.45;color:#475569}' +
         '#bankingDash .fd-fan-foot{position:relative;width:100%;padding-top:14px;border-top:1px solid #E6EBF2;font-size:12.5px;font-weight:600;letter-spacing:.02em;color:#475569}' +
-        // A card behind the pick shows its own mark, anchored to the strip the fan leaves exposed (left of the
-        // centred card for cards on its left, right for cards on its right); its text is hidden so nothing clips.
+        // A card behind the pick is a designed back: an inset hairline frame and the institution's own mark,
+        // sized to sit fully inside the face so nothing is cut at the card edge. Only the pick carries text.
         '#bankingDash .fd-fan-card:not(.is-active){justify-content:center}' +
+        '#bankingDash .fd-fan-card:not(.is-active)::after{content:"";position:absolute;inset:11px;border-radius:18px;border:1px solid color-mix(in srgb,var(--fd-acc,#1E3A8A) 15%,#fff);pointer-events:none}' +
         '#bankingDash .fd-fan-card:not(.is-active) .fd-fan-top,#bankingDash .fd-fan-card:not(.is-active) .fd-fan-label,#bankingDash .fd-fan-card:not(.is-active) .fd-fan-metric,#bankingDash .fd-fan-card:not(.is-active) .fd-fan-name,#bankingDash .fd-fan-card:not(.is-active) .fd-fan-sub,#bankingDash .fd-fan-card:not(.is-active) .fd-fan-foot{display:none}' +
-        '#bankingDash .fd-fan-card:not(.is-active) .fd-fan-mid{justify-content:center;align-items:flex-start}' +
-        '#bankingDash .fd-fan-card:not(.is-active) .fd-fan-mark{width:30%;height:34%;margin:0}' +
-        '#bankingDash .fd-fan-card.is-r .fd-fan-mid{align-items:flex-end}' +
+        '#bankingDash .fd-fan-card:not(.is-active) .fd-fan-mid{justify-content:center;align-items:center}' +
+        '#bankingDash .fd-fan-card:not(.is-active) .fd-fan-mark{width:76%;height:56%;margin:0;opacity:.3}' +
         '#bankingDash .fd-fan-ctl{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:20px}' +
         '#bankingDash .fd-fan-btn{width:42px;height:42px;border-radius:50%;border:1px solid var(--ab-border-strong);background:var(--ab-card);color:var(--ab-text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color .2s,color .2s}' +
         '#bankingDash .fd-fan-btn:hover{border-color:var(--ab-indigo);color:var(--ab-indigo)}' +
@@ -689,7 +691,12 @@
         '#bankingDash .fd-fan-dot:hover::after{background:var(--ab-muted)}' +
         '#bankingDash .fd-fan-dot[aria-current]::after{width:22px;background:var(--ab-text)}' +
         '#bankingDash .fd-fan-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}' +
+        '@media (min-width:641px) and (max-width:900px){#bankingDash .fd-fan-card{width:300px;height:370px;padding:22px}' +
+          '#bankingDash .fd-fan-metric{font-size:40px}' +
+          '#bankingDash .fd-fan-mark{width:132px;height:92px}}' +
         '@media (max-width:640px){#bankingDash .fd-fan-card{width:min(276px,78vw);height:372px;padding:20px}' +
+          // Full-bleed stage: the fan is cut by the screen edge, not by an invisible column line.
+          '#bankingDash .fd-fan-stage{margin-inline:calc(50% - 50vw)}' +
           '#bankingDash .fd-fan-metric{font-size:36px}' +
           '#bankingDash .fd-fan-name{font-size:17px}' +
           '#bankingDash .fd-fan-mark{width:118px;height:82px;margin:6px auto 8px}}' +
