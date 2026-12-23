@@ -6,6 +6,7 @@
    same "from" rates (lowest across lenders), tap/pick still runs applyScheme.
    v8: owner polish - Quick-pick heading row removed (section keeps aria-label), Personal Loan now
    uses the owner-supplied suitcase clay image (loan-personal.v1.jpg) instead of the SVG.
+   v9: KCC / Crop Loan card added (finance-model v3 supplies the scheme; tractor clay art loan-kcc.v1.jpg).
    v3: visible FAQ (native <details>) + WebApplication/FAQPage JSON-LD injected once (SEO/GEO); text of the
    schema mirrors the rendered FAQ verbatim so they cannot drift.
    v4: comparator labels which rates came from the auto-verified feed (meta.lender_rates).
@@ -100,6 +101,7 @@
       home: { img: MEDIA + 'loan-home.v1.jpg', accent: '#4F46E5' },
       personal: { img: MEDIA + 'loan-personal.v1.jpg', accent: '#E11D48' },
       car: { img: MEDIA + 'loan-car.v1.jpg', accent: '#0D9488' },
+      kcc: { img: MEDIA + 'loan-kcc.v1.jpg', accent: '#4D7C0F' },
       education: { img: MEDIA + 'loan-education.v1.jpg', accent: '#D97706' },
       gold: { img: MEDIA + 'loan-gold.v1.jpg', accent: '#B45309' },
       msme: { img: MEDIA + 'loan-msme.v1.jpg', accent: '#15803D' }
@@ -111,7 +113,7 @@
         // "from" rate = lowest across all lenders (auto-verified rates win naturally as the minimum)
         var from = Math.min.apply(null, banks.map(function (b) { return M.loanRate(b, s.id); }));
         var a = LOAN_ART[s.id] || {};
-        return { id: s.id, name: s.name, badge: s.tag, rate: C.pct(from, 2), note: s.note, pills: [s.ltv, s.years + ' yrs'], image: a.img, alt: s.name + ' — clay illustration', accent: a.accent, art: a.art };
+        return { id: s.id, name: s.name, badge: s.tag, rate: C.pct(from, 2), note: s.note, pills: [s.ltv, s.years === 1 ? '1 yr' : s.years + ' yrs'], image: a.img, alt: s.name + ' — clay illustration', accent: a.accent, art: a.art };
       });
       if (lcApi) lcApi.destroy();
       lcApi = root.SHLoopem.mount($('#lnSchemes'), {
