@@ -2386,3 +2386,13 @@ RESULT 2026-12-23 (f) - Post-template FAQ redesigned as the owner-supplied FAQ c
 - CSS: new .sha-faqcard/.sha-faqside/.sha-faqtabs/.sha-faqmain/.sha-faqs block; item padding reset and open summary padding restored after a news-visuals.v5 ruling overrode them; <=720px sidebar becomes horizontal scroll tabs, search full width; <=640 paddings; no-GPU fallback covers the search field.
 - Verified: node --test agent/validate/validate.test.mjs 10/10 pass (new renderFaqCard + bad-cat test). Live 1614 at 1440/1024/768/375/320 light+dark: refs v33/v8, 0 overflow, 0 console/page errors, tabs/search/empty/clear/single-open/keyboard verified, FAQPage JSON-LD 4/4. All 10 live posts verified via HTML: new card, 4 details, 4 FAQPage questions, no old card. Post 1592 checked rendered. Screenshots in %TEMP%/opencode/faq-live-*.png.
 - Untested: Safari/Firefox, a real no-JS browser, manual screen-reader pass. The FAQ card only fills the article main column at >=1024, so its header wraps search under the title at exactly 1024.
+
+## 2026-12-23 - Showcase enlarged + airy dossier + glass FAQ claims wp/dash-directory.js v18->v19: cards 500x330, pop 720, aurora masked fade, header removed, FAQ glass shell per uploaded reference. Only dash-directory touched.
+
+RESULT 2026-12-24 - Loans band: owner picked the blueprint-dot plate; band rebuilt with a fused dotted plate and the number tiles centred (live: media/site/dash-loans.v31.js; v30 burnt, next free = loans v32).
+- Background: the band paints nothing itself. A ::before layer paints #E6EEF9 with a 22 px dot grid (radial-gradient 1.1 px, rgba(30,58,138,.32)) and is masked with an eased 150 px ramp at top and bottom (alpha 0 -> .06 -> .30 -> .72 -> 1), so the plate thins into the white page with no edge. Padding-block 52 px desktop / 32 px below 640; the ramp runs under the outer cards, which hide it.
+- Dark theme: html[data-theme="dark"] swaps the plate to #0E1729 with rgba(148,163,184,.32) dots. Nothing else changed.
+- Tiles: shadow changed from the dark-field shadow to 0 1px 2px rgba(15,23,42,.05), 0 16px 32px -24px rgba(15,23,42,.45).
+- Centring (owner request): .ln-t-emi and .ln-t-gauge are centred both axes; .ln-hero-rate and .ln-hero-note are centred. Grid, breakpoints, data and behaviour unchanged.
+- Verified live with dash-loans.v31.js served (measured on a reloaded page, not on an injected preview): padding-top 52, element background transparent, plate rgb(230,238,249), dot layer present, emi align/justify centre, hero rate align centre, note centred; scrollWidth == clientWidth at 1440/768/375/320. Shots .ai/qa/loans-dots-v31-{1440-top,1440-bot,dark-1440,375}.png.
+- Rollback: page-17 ref -> dash-loans.v27.js (original slab) or v30 (flat ink).

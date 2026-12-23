@@ -609,3 +609,7 @@ Credit Cards now uses real product artwork for 49 real cards across 25 issuers (
 ### 2026-12-23 - Post-template FAQ: glass shell with category tabs + search
 - Owner supplied an FAQ component; the post template now renders it per post: sidebar category tabs (All + post-specific cats), title + search, +/- accordion, glass shell (article.v33.css + article.v8.js, mu-plugin cssV 33/js v8).
 - All 10 live posts migrated to the new FAQ markup via REST with categories (FAQ questions/answers unchanged, FAQPage JSON-LD unchanged); backups .ai/backups/2026-12-23-faq/. Next free: article v34, js v9.
+
+### 2026-12-24 - Loans dashboard background (final)
+- Owner chose the blueprint-dot plate. #bankingDash .ln-bento paints nothing; a masked ::before carries a #E6EEF9 dotted plate that fades to nothing at the band top and bottom. EMI and interest-share tiles are centred both axes, the hero rate and note are centred. Live in dash-loans.v31.js.
+- Next free key: media/site/dash-loans.v32.js.

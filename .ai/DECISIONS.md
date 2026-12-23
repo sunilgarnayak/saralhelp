@@ -1661,3 +1661,9 @@ Owner asked for the /local/ black-hole treatment on every page, each with its ow
 - **How:** each FAQ may carry `cat` (short topic label, 2-3 distinct labels per post); `renderFaqCard()` server-renders all categories/tabs/search/details so crawlers see every answer and FAQPage JSON-LD stays intact. Tabs default to All; search ignores the active tab like the component; article-skin.js v8 adds filtering, empty state and single-open.
 - **Scope cuts:** no React/JS data array (the demo built the DOM from JS; that would have hidden answers from crawlers), no prefers-color-scheme duplicate (site uses html[data-theme]), no per-post invented FAQ facts (existing 4 Q&A per post kept verbatim).
 - **Consequence:** future generated articles get categories via the prompt's faq.cat; drafts without cat render the plain list card. Rollback: flip mu-plugin cssV 33 -> 32, js v8 -> v7, or restore .ai/backups/2026-12-23-faq/<id>.html per post.
+
+## 2026-12-24 - E-loans-dotted-plate
+- **Decision:** the loans band is a full-bleed dotted plate whose only layer is a masked `::before`; the element itself stays transparent. Numbers inside a tile are centred.
+- **Why:** the owner rejected both a dark slab and a dark aurora masked to nothing. A *light* plate can fade without ever compositing through grey - the page behind it is the same white - so the mask reads as the dotted texture thinning out rather than as fog. The owner picked the blueprint-dot option from six rendered candidates.
+- **How:** `::before` = #E6EEF9 + 22 px dot grid, `mask-image` = an eased ramp (0 / .06 / .30 / .72 / 1) over `--ln-fade` (150 px) at both ends. Band padding (52 px) is smaller than the fade on purpose: the ramp finishes under the outer cards instead of leaving a dead strip.
+- **Consequence:** any future change to this band goes on the `::before` plate. Do not put a colour back on the element: it would stop the fade from reaching the page.

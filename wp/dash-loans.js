@@ -447,9 +447,16 @@
     function injectBentoCss() {
       if (document.getElementById('sh-loans-bento-css')) return;
       var b = document.createElement('style'); b.id = 'sh-loans-bento-css';
-      // A flat ink field, not a gradient: the band is a deliberate chapter with crisp 1px edges.
-      b.textContent = '#bankingDash .ln-bento{display:grid;gap:10px;grid-template-columns:repeat(4,1fr);grid-template-areas:"emi gauge hero hero" "chart inputs hero hero" "sched sched tools tools";background:#0B1020;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -1px 0 rgba(255,255,255,.07);padding-block:22px;margin-inline:calc(50% - 50vw);padding-inline:max(14px,calc(50vw - 620px))}' +
-        '#bankingDash .ln-tile{position:relative;border-radius:18px;padding:14px 18px;display:flex;flex-direction:column;gap:5px;min-width:0;border:1px solid rgba(15,23,42,.05);box-shadow:0 1px 2px rgba(8,12,24,.22);transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}' +
+      // The band draws nothing itself: a dotted drafting plate sits behind the tiles on ::before and
+      // is masked to zero opacity at both edges (--ln-fade), so the plate thins into the page instead
+      // of ending on a line. The fade runs under the outer cards, which hide it.
+      b.textContent = '#bankingDash .ln-bento{--ln-fade:150px;position:relative;isolation:isolate;display:grid;gap:10px;grid-template-columns:repeat(4,1fr);grid-template-areas:"emi gauge hero hero" "chart inputs hero hero" "sched sched tools tools";padding-block:52px;margin-inline:calc(50% - 50vw);padding-inline:max(14px,calc(50vw - 620px))}' +
+        '#bankingDash .ln-bento::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-color:#E6EEF9;background-image:radial-gradient(circle at 1.1px 1.1px,rgba(30,58,138,.32) 1.1px,transparent 1.5px);background-size:22px 22px;-webkit-mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.06) calc(var(--ln-fade)*.3),rgba(0,0,0,.3) calc(var(--ln-fade)*.6),rgba(0,0,0,.72) calc(var(--ln-fade)*.85),#000 var(--ln-fade),#000 calc(100% - var(--ln-fade)),rgba(0,0,0,.72) calc(100% - var(--ln-fade)*.85),rgba(0,0,0,.3) calc(100% - var(--ln-fade)*.6),rgba(0,0,0,.06) calc(100% - var(--ln-fade)*.3),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.06) calc(var(--ln-fade)*.3),rgba(0,0,0,.3) calc(var(--ln-fade)*.6),rgba(0,0,0,.72) calc(var(--ln-fade)*.85),#000 var(--ln-fade),#000 calc(100% - var(--ln-fade)),rgba(0,0,0,.72) calc(100% - var(--ln-fade)*.85),rgba(0,0,0,.3) calc(100% - var(--ln-fade)*.6),rgba(0,0,0,.06) calc(100% - var(--ln-fade)*.3),transparent 100%)}' +
+        'html[data-theme="dark"] #bankingDash .ln-bento::before{background-color:#0E1729;background-image:radial-gradient(circle at 1.1px 1.1px,rgba(148,163,184,.32) 1.1px,transparent 1.5px)}' +
+        '#bankingDash .ln-t-emi,#bankingDash .ln-t-gauge{align-items:center;justify-content:center;text-align:center}' +
+        '#bankingDash .ln-hero-rate{display:flex;flex-direction:column;align-items:center;text-align:center}' +
+        '#bankingDash .ln-hero-note{text-align:center}' +
+        '#bankingDash .ln-tile{position:relative;border-radius:18px;padding:14px 18px;display:flex;flex-direction:column;gap:5px;min-width:0;border:1px solid rgba(15,23,42,.05);box-shadow:0 1px 2px rgba(15,23,42,.05),0 16px 32px -24px rgba(15,23,42,.45);transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}' +
         '#bankingDash .ln-tile::after{content:"";position:absolute;top:0;left:16px;right:16px;height:2px;border-radius:999px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ln-accent,#4F46E5) 55%,transparent),transparent);opacity:.75;pointer-events:none}' +
         '#bankingDash .ln-tile:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(15,23,42,.10);border-color:color-mix(in srgb,var(--ln-accent,#4F46E5) 30%,#fff)}' +
         '#bankingDash .ln-k{font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#0F172A;margin:0}' +
@@ -506,7 +513,7 @@
         '#bankingDash .ln-t-tools .ab-result-rows span:last-child{font-weight:700;color:#0F172A;font-variant-numeric:tabular-nums}' +
         '#bankingDash .ln-t-sched .ab-pager{margin-top:4px}' +
         '@media (max-width:1024px){#bankingDash .ln-bento{grid-template-columns:repeat(2,1fr);grid-template-areas:"hero hero" "emi gauge" "chart chart" "inputs inputs" "sched sched" "tools tools"}#bankingDash .ln-hero-art{max-height:220px}}' +
-        '@media (max-width:640px){#bankingDash .ln-bento{grid-template-columns:1fr;grid-template-areas:"hero" "emi" "gauge" "chart" "inputs" "sched" "tools";padding-inline:14px}}' +
+        '@media (max-width:640px){#bankingDash .ln-bento{grid-template-columns:1fr;grid-template-areas:"hero" "emi" "gauge" "chart" "inputs" "sched" "tools";padding-block:32px;padding-inline:14px}}' +
         '#bankingDash .ln-bento.ln-anim:not(.ln-in) .ln-tile{opacity:0;transform:translateY(26px) scale(.97)}' +
         '#bankingDash .ln-bento.ln-anim .ln-tile{transition:opacity .55s cubic-bezier(.22,1,.36,1),transform .55s cubic-bezier(.22,1,.36,1),box-shadow .25s ease,border-color .25s ease}' +
         '@media (prefers-reduced-motion:reduce){#bankingDash .ln-ring-fill{transition:none}#bankingDash .ln-tile{transition:none}#bankingDash .ln-bento.ln-anim:not(.ln-in) .ln-tile{opacity:1;transform:none}}' +
