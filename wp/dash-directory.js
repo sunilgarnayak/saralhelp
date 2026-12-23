@@ -90,6 +90,9 @@
    v32: animated accent ring on the centre card - rotating conic gradient (indigo/sky/emerald,
    matching the aurora wash) masked to a 2.5px border edge; static gradient fallback where
    @property isn't supported, frozen under prefers-reduced-motion.
+   v33: front-card logo vertically centred - the fixed top-33% logo band becomes a growing
+   band (logo centres in the space above the text), name/meta/badge anchor at the card bottom;
+   mobile body padding updated to match.
    v4: dossier opens as a CENTERED modal (C.openModal + modalShell) with a 2-col grid:
    colourful fact tiles (Founded/Regulator/Cover/IFSC/helpline/website), an indicative
    rate-snapshot bar block (FD 3Y / FD special / home loan from — same modelled rates the
@@ -145,9 +148,9 @@
       '.bcar .bcard.hidden{z-index:0;opacity:0;transform:scale(.72);pointer-events:none}' +
       '.bcar .bcard:not(.center):not(.hidden){filter:blur(2.5px)}' +
       '.bcar .bcard:not(.center):not(.hidden) .bcard-logo{filter:grayscale(1);opacity:.8}' +
-      '.bcard-logo{flex:0 0 33.33%;height:33.33%;display:flex;align-items:center;justify-content:center;background:#fff;padding:0 10px}' +
+      '.bcard-logo{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;background:#fff;padding:14px 10px 0}' +
       '.bcard-logo img,.bcard-logo .bl{margin:0 auto}' +
-      '.bcard-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:40px 16px 10px;background:#fff}' +
+      '.bcard-body{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:6px 16px 26px;background:#fff}' +
       '.bcard-name{font-size:18px;font-weight:800;color:#0F172A;line-height:1.2}' +
       '.bcard-meta{font-size:12.5px;color:#64748B}' +
       '.bcard-tags{display:flex;gap:6px;margin-top:3px}' +
@@ -206,7 +209,7 @@
       '.bcar-leader-photo{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:0 0 64px;background:#E2E8F0;display:block}' +
       '.bcar-leader-role{display:block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ab-muted,#64748B);font-weight:700;margin-bottom:2px}' +
       '.bcar-leader b{font-size:14px;color:var(--ab-text,#0F172A)}' +
-      '@media(max-width:640px){.bcar{height:470px}.bcar .bcard{width:300px;height:212px}.bcar .bcard-body{padding-top:22px}.bcar .bcard-logo .bl{width:64px!important;height:64px!important}.bcar .bcard-logo img.wvlogo{max-height:64px!important;max-width:220px!important}.bcar .bcard.up-1{transform:translateY(-92px)}.bcar .bcard.down-1{transform:translateY(92px)}.bcar .bcard.up-2{transform:translateY(-168px)}.bcar .bcard.down-2{transform:translateY(168px)}}' +
+      '@media(max-width:640px){.bcar{height:470px}.bcar .bcard{width:300px;height:212px}.bcar .bcard-body{padding:4px 12px 18px}.bcar .bcard-logo .bl{width:64px!important;height:64px!important}.bcar .bcard-logo img.wvlogo{max-height:64px!important;max-width:220px!important}.bcar .bcard.up-1{transform:translateY(-92px)}.bcar .bcard.down-1{transform:translateY(92px)}.bcar .bcard.up-2{transform:translateY(-168px)}.bcar .bcard.down-2{transform:translateY(168px)}}' +
       '@media (prefers-reduced-motion:reduce){.bcar .bcard,.bcar-btn{transition:none}.bcar-pop.is-swap{animation:none}}' +
       /* Premium filter toolbar: one glass capsule, muted ink segmented tabs, hairline dividers */
       '#bankingDash #dirControls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(255,255,255,.74);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(15,23,42,.08);border-radius:16px;padding:7px 8px;margin:0 0 20px;box-shadow:0 12px 30px -18px rgba(15,23,42,.35),inset 0 1px 0 rgba(255,255,255,.9)}' +
