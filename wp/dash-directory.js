@@ -22,6 +22,10 @@
    from worldvectorlogo/Finmarks/Wikimedia Commons/official sites) embedded in WVL_LOGOS; card logos
    render natural-aspect within max-height 96px x max-width 326px so wordmarks use the whole band;
    any failed image falls back to the BankLogo chain.
+   v12: owner polish - card body now pure #fff (was #FBFCFF, seam under the logo band); full-bleed
+   light Apple-aurora band behind the whole showcase section (#dirShowSec, dark variant too); dossier
+   pop is translucent glass with the carousel's exact 640px height (scrolls inside), its logo centred
+   and enlarged to 72px (mobile: auto height).
    v4: dossier opens as a CENTERED modal (C.openModal + modalShell) with a 2-col grid:
    colourful fact tiles (Founded/Regulator/Cover/IFSC/helpline/website), an indicative
    rate-snapshot bar block (FD 3Y / FD special / home loan from — same modelled rates the
@@ -69,8 +73,8 @@
       '.bcar .bcard.down-2{z-index:1;transform:translateY(275px) scale(.8) translateZ(-260px);opacity:.65}' +
       '.bcar .bcard.hidden{z-index:0;opacity:0;transform:scale(.72);pointer-events:none}' +
       '.bcar .bcard:not(.center):not(.hidden) .bcard-logo{filter:grayscale(1);opacity:.8}' +
-      '.bcard-logo{flex:0 0 33.33%;height:33.33%;display:flex;align-items:center;justify-content:center;background:#fff;border-bottom:1px solid #EEF2F7;padding:0 10px}' +
-      '.bcard-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 16px 10px;background:#FBFCFF}' +
+      '.bcard-logo{flex:0 0 33.33%;height:33.33%;display:flex;align-items:center;justify-content:center;background:#fff;padding:0 10px}' +
+      '.bcard-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 16px 10px;background:#fff}' +
       '.bcard-name{font-size:18px;font-weight:800;color:#0F172A;line-height:1.2}' +
       '.bcard-meta{font-size:12.5px;color:#64748B}' +
       '.bcard-tags{display:flex;gap:6px;margin-top:3px}' +
@@ -80,10 +84,20 @@
       '.bcar-btn:focus-visible{outline:2px solid var(--ab-indigo,#4F46E5);outline-offset:2px}' +
       '.bcar-count{font-size:12.5px;font-weight:700;color:var(--ab-muted,#64748B);font-variant-numeric:tabular-nums;min-width:74px;text-align:center}' +
       /* Side dossier pop: slides/fades in from the right each time the centre card changes */
-      '.bcar-pop{background:#fff;border:1px solid rgba(15,23,42,.08);border-radius:20px;padding:18px 20px;box-shadow:0 14px 34px rgba(15,23,42,.10);min-width:0}' +
+      '.bcar-wrap{display:grid;grid-template-columns:1fr;gap:18px;align-items:stretch}' +
+      '@media(min-width:1080px){.bcar-wrap{grid-template-columns:minmax(0,500px) minmax(0,1fr)}}' +
+      '#dirShowSec{background:radial-gradient(45% 70% at 8% 10%,rgba(56,189,248,.16) 0%,transparent 62%),radial-gradient(40% 60% at 50% 0%,rgba(52,211,153,.10) 0%,transparent 60%),radial-gradient(45% 70% at 92% 15%,rgba(167,139,250,.16) 0%,transparent 62%),radial-gradient(50% 70% at 80% 95%,rgba(244,114,182,.12) 0%,transparent 62%),linear-gradient(180deg,#F7FAFF 0%,#FBF8FF 55%,#F7FBFF 100%);border-radius:22px;padding:18px 20px 20px}' +
+      '#dirShowSec .ab-badge-neutral{background:rgba(255,255,255,.75);border-color:rgba(15,23,42,.08)}' +
+      'html[data-theme="dark"] #dirShowSec{background:radial-gradient(45% 70% at 8% 10%,rgba(56,189,248,.14) 0%,transparent 62%),radial-gradient(45% 70% at 92% 15%,rgba(139,92,246,.16) 0%,transparent 62%),radial-gradient(50% 70% at 80% 95%,rgba(244,114,182,.10) 0%,transparent 62%),linear-gradient(180deg,#0B1226 0%,#0D1024 100%)}' +
+      '.bcar-pop{min-width:0;height:640px;overflow:auto;background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(15,23,42,.08);border-radius:20px;padding:18px 20px;box-shadow:0 14px 34px rgba(15,23,42,.10);display:flex;flex-direction:column}' +
+      'html[data-theme="dark"] .bcar-pop{background:rgba(15,23,42,.55);border-color:rgba(255,255,255,.12)}' +
+      '@media(max-width:1079px){.bcar-pop{height:auto;max-height:none}}' +
       '.bcar-pop.is-swap{animation:bcarPop .45s cubic-bezier(.22,1,.36,1)}' +
       '@keyframes bcarPop{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}' +
-      '.bcar-pop-title{font-size:21px;font-weight:800;margin:0 0 10px;color:var(--ab-text,#0F172A)}' +
+      '.bcar-pop-title{font-size:21px;font-weight:800;margin:0 0 10px;color:var(--ab-text,#0F172A);text-align:center}' +
+      '.bcar-pop .ab-profile-logo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;margin-bottom:8px}' +
+      '.bcar-pop .ab-profile-logo img.wvlogo{margin-inline:auto}' +
+      '.bcar-pop .ab-profile-logo .bl{margin-inline:auto}' +
       '.bcar-pop .dir-grid{grid-template-columns:1fr;gap:12px}' +
       '.bcar-pop .dir-tiles{grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}' +
       '.bcar-pop .dir-tile b{font-size:12.5px}' +
@@ -143,7 +157,7 @@
       '<section class="ab-section" aria-labelledby="dirPillarTitle"><div class="ab-between"><h3 class="ab-card-title" id="dirPillarTitle">Five banking pillars</h3><span class="ab-small ab-muted">Tap a pillar to filter the explorer below</span></div>' +
       '<div class="ab-rail-wrap" style="margin-top:10px"><button class="ab-rail-btn prev" type="button" aria-label="Previous pillars">' + ICON_L + '</button><div class="ab-rail" id="dirPillars"></div><button class="ab-rail-btn next" type="button" aria-label="Next pillars">' + ICON_R + '</button></div></section>' +
 
-      '<section class="ab-section" aria-labelledby="dirShowTitle"><div class="ab-between"><div><h3 class="ab-card-title" id="dirShowTitle">Institution showcase</h3><span class="ab-card-note">Browse banks and NBFCs as cards — the dossier appears beside the centre card</span></div><span class="ab-badge ab-badge-neutral" id="dirShowCount"></span></div>' +
+      '<section class="ab-section" id="dirShowSec" aria-labelledby="dirShowTitle"><div class="ab-between"><div><h3 class="ab-card-title" id="dirShowTitle">Institution showcase</h3><span class="ab-card-note">Browse banks and NBFCs as cards — the dossier appears beside the centre card</span></div><span class="ab-badge ab-badge-neutral" id="dirShowCount"></span></div>' +
         '<div class="ab-explorer-controls" id="dirControls"><input class="ab-input" id="dirSearch" type="search" placeholder="Search banks, states, sponsor banks…  (Ctrl+K)" aria-label="Search institutions"><select class="ab-select" id="dirStateSel" aria-label="Filter by state" style="max-width:200px"><option value="all">All states</option>' + STATES.map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join('') + '</select><div class="ab-pills" id="dirPills"></div></div>' +
         '<div class="bcar-wrap">' +
           '<div class="bcar" id="dirShowCar" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Institution carousel — use arrow keys to browse">' +
@@ -264,7 +278,7 @@
       var pop = $('#dirShowPop'); if (!pop || !b) return;
       if (pop.getAttribute('data-pop-id') === b.id) return;
       pop.setAttribute('data-pop-id', b.id);
-      pop.innerHTML = '<h4 class="bcar-pop-title">' + esc(b.name) + '</h4>' + dossierInner(b);
+      pop.innerHTML = '<h4 class="bcar-pop-title">' + esc(b.name) + '</h4>' + dossierInner(b, true);
       if (B) B.hydrate(pop);
       pop.classList.remove('is-swap');
       void pop.offsetWidth;
@@ -312,8 +326,8 @@
       carPos();
     }
 
-    function dossierInner(b) {
-      var logo = bankLogo(b, 58);
+    function dossierInner(b, popMode) {
+      var logo = bankLogo(b, popMode ? 72 : 58);
       var hasCards = cardIssuers[b.name] || (b.short_name && b.short_name.length > 2 && Object.keys(cardIssuers).some(function (i) { return i.indexOf(b.short_name) > -1; }));
       var tiles = [];
       function tile(lbl, val, bg) { if (val && val !== '—') tiles.push('<div class="dir-tile" style="background:' + bg + '"><span>' + esc(lbl) + '</span><b>' + esc(val) + '</b></div>'); }
