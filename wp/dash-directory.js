@@ -34,6 +34,10 @@
    v16: owner polish - aurora band now truly full-bleed (margin-inline calc(50% - 50vw), no radius);
    dossier back to an elegant vertical flow (centred logo/category/state/badges/leader, facts 3-col,
    rates | 2-col actions, space-evenly inside 640px, zero scroll).
+   v18: owner ask — the Institution explorer section (card grid + pager) removed; the filter bar above
+   the showcase carousel is now the only browse UI (search/state/category filter the carousel +
+   dossier); renderGrid() no-ops without #dirGrid; pillar cards scroll to the showcase; FAQ wording
+   updated ('Each card in the institution showcase...').
    v4: dossier opens as a CENTERED modal (C.openModal + modalShell) with a 2-col grid:
    colourful fact tiles (Founded/Regulator/Cover/IFSC/helpline/website), an indicative
    rate-snapshot bar block (FD 3Y / FD special / home loan from — same modelled rates the
@@ -200,10 +204,6 @@
           '<div class="bcar-pop" id="dirShowPop" aria-live="polite"></div>' +
         '</div></section>' +
 
-      '<section class="ab-section" aria-labelledby="dirExpTitle"><div class="ab-between"><div><h3 class="ab-card-title" id="dirExpTitle">Institution explorer</h3><span class="ab-card-note">Search by bank name, HQ city, state, sponsor bank or category</span></div><span class="ab-badge ab-badge-neutral" id="dirCount"></span></div>' +
-        '<div class="ab-bank-grid" id="dirGrid"></div>' +
-        '<div class="ab-pager" id="dirPager"></div>' +
-      '</section>' +
       '<section class="ab-section" aria-labelledby="dirFaqTitle"><div class="ab-between"><h3 class="ab-card-title" id="dirFaqTitle">How the directory works</h3><span class="ab-small ab-muted">RBI structure · DICGC rules · live IFSC</span></div><div class="ab-faq" id="dirFaq"></div></section>' +
       '<p class="ab-disclaimer">Institution list is compiled from public banking sources; RRB sponsor banks reflect the One State One RRB structure. Loan and FD rates shown in cards are indicative category models, not live quotes. IFSC results come from ifsc.razorpay.com.</p>';
 
@@ -285,6 +285,7 @@
     }
 
     function renderGrid() {
+      var grid = $('#dirGrid'); if (!grid) return; /* explorer section removed in v18; filters feed renderShow() */
       var list = filtered(), per = 10, pages = Math.max(1, Math.ceil(list.length / per)); st.page = Math.min(st.page, pages);
       var slice = list.slice((st.page - 1) * per, st.page * per);
       $('#dirCount').textContent = list.length + ' of ' + banks.length + ' institutions';
@@ -442,7 +443,7 @@
       { q: 'How is an IFSC code structured, and what does the lookup return?',
         a: 'An IFSC (Indian Financial System Code) is 11 characters: 4 letters identifying the bank, a 0, and 6 characters identifying the specific branch (e.g. SBIN0000300). Every branch of every RBI-regulated bank has exactly one. The live lookup here returns the bank and branch names, full address, city, district and state, the MICR code, the branch contact number, and which payment rails — UPI, IMPS, NEFT, RTGS and SWIFT — that branch supports.' },
       { q: 'Is my deposit safe in every bank listed here?',
-        a: 'No — deposit insurance differs by category. Banks and small finance banks are covered by DICGC insurance up to ₹5 lakh per depositor per bank (principal plus interest). NBFCs and housing finance companies are not banks at all: they cannot accept demand deposits and carry no DICGC cover, so their deposits are a different, higher-risk product. Each card in the explorer marks its DICGC status.' },
+        a: 'No — deposit insurance differs by category. Banks and small finance banks are covered by DICGC insurance up to ₹5 lakh per depositor per bank (principal plus interest). NBFCs and housing finance companies are not banks at all: they cannot accept demand deposits and carry no DICGC cover, so their deposits are a different, higher-risk product. Each card in the institution showcase marks its DICGC status.' },
       { q: 'Why are there 28 regional rural banks with one per state?',
         a: 'Since RBI\'s "One State One RRB" consolidation, each state has a single Regional Rural Bank sponsored by one of the public sector banks — for example, Odisha Grameen Bank is sponsored by Union Bank of India. RRBs focus on rural and semi-urban banking, are jointly held by the Centre, the sponsor bank and the state, and use their sponsor bank\'s IFSC series.' },
       { q: 'What is the difference between a bank and an NBFC in this directory?',
@@ -530,7 +531,7 @@
       var carPrev = e.target.closest && e.target.closest('[data-carprev]'); if (carPrev) { carIdx -= 1; carPos(); return; }
       var sample = e.target.closest && e.target.closest('[data-ifsc-sample]'); if (sample) { ifscLookup(sample.getAttribute('data-ifsc-sample')); return; }
       var copy = e.target.closest && e.target.closest('[data-copy]'); if (copy) { C.copyText(copy.getAttribute('data-copy')); return; }
-      var pillar = e.target.closest && e.target.closest('[data-pillar]'); if (pillar) { st.cat = pillar.getAttribute('data-pillar'); st.page = 1; renderPillars(); renderPills(); renderShow(); renderGrid(); var exp = $('#dirExpTitle'); if (exp) window.scrollTo({ top: exp.getBoundingClientRect().top + window.pageYOffset - 140, behavior: C.reduce.matches ? 'auto' : 'smooth' }); return; }
+      var pillar = e.target.closest && e.target.closest('[data-pillar]'); if (pillar) { st.cat = pillar.getAttribute('data-pillar'); st.page = 1; renderPillars(); renderPills(); renderShow(); renderGrid(); var exp = $('#dirShowTitle'); if (exp) window.scrollTo({ top: exp.getBoundingClientRect().top + window.pageYOffset - 140, behavior: C.reduce.matches ? 'auto' : 'smooth' }); return; }
       var cat = e.target.closest && e.target.closest('[data-dircat]'); if (cat) { st.cat = cat.getAttribute('data-dircat'); st.page = 1; renderPillars(); renderPills(); renderShow(); renderGrid(); return; }
       var bank = e.target.closest && e.target.closest('[data-bank]'); if (bank) { openBank(bank.getAttribute('data-bank')); return; }
       var pdf = e.target.closest && e.target.closest('[data-dossier-pdf]'); if (pdf) { var pb = banks.filter(function (x) { return x.id === pdf.getAttribute('data-dossier-pdf'); })[0]; if (pb) exportDossierPdf(pb); return; }
