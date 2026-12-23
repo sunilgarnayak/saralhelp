@@ -94,6 +94,14 @@
    flat institutional layout (identity header with leader pill, hairline key-facts grid with
    copy buttons, stacked rate bars, quick-actions split). The separate centred pop title was
    folded into the header; the modal dossierInner and empty-state title are untouched.
+   v35: Business mix section added below the rates/actions split — deposits vs advances bars plus
+   deposit/advance composition, fed by /media/site/bank-mix.json (data endpoint, short cache,
+   updatable without code changes; monthly updater + NSE probe in agent/bank-mix/). Banks without
+   an entry in the JSON render nothing — figures are only ever published ones.
+   v36: banks whose dossier + business mix exceed the fixed 760px panel stack from the top and
+   scroll inside the panel (is-tall) instead of flex children shrinking and overlapping.
+   v37: is-tall children keep natural size (flex-shrink:0) and height is measured with the panel
+   momentarily set to auto — shrinking scrollHeight never exceeded clientHeight.
    v33: front-card logo vertically centred - the fixed top-33% logo band becomes a growing
    band (logo centres in the space above the text), name/meta/badge anchor at the card bottom;
    mobile body padding updated to match.
@@ -168,7 +176,7 @@
       '#dirShowSec::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(42% 70% at 12% 12%,rgba(56,189,248,.20) 0%,transparent 60%),radial-gradient(38% 60% at 52% 2%,rgba(52,211,153,.13) 0%,transparent 62%),radial-gradient(44% 72% at 88% 18%,rgba(167,139,250,.20) 0%,transparent 62%),radial-gradient(46% 70% at 78% 92%,rgba(244,114,182,.14) 0%,transparent 64%),radial-gradient(40% 60% at 14% 90%,rgba(56,189,248,.10) 0%,transparent 60%);-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 96px,#000 calc(100% - 96px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 96px,#000 calc(100% - 96px),transparent 100%)}' +
       '#dirShowSec>*{position:relative;z-index:1}' +
       'html[data-theme="dark"] #dirShowSec::before{background:radial-gradient(42% 70% at 12% 12%,rgba(56,189,248,.16) 0%,transparent 60%),radial-gradient(44% 72% at 88% 18%,rgba(139,92,246,.18) 0%,transparent 62%),radial-gradient(46% 70% at 78% 92%,rgba(244,114,182,.11) 0%,transparent 64%)}' +
-      '.bcar-pop{min-width:0;height:760px;overflow:hidden;background:rgba(255,255,255,.84);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(15,23,42,.08);border-radius:22px;padding:20px 28px 16px;box-shadow:0 14px 34px rgba(15,23,42,.10);display:flex;flex-direction:column;justify-content:space-evenly;scrollbar-width:none;-ms-overflow-style:none}' +
+      '.bcar-pop{min-width:0;height:760px;overflow:hidden auto;background:rgba(255,255,255,.84);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(15,23,42,.08);border-radius:22px;padding:20px 28px 16px;box-shadow:0 14px 34px rgba(15,23,42,.10);display:flex;flex-direction:column;justify-content:space-evenly;scrollbar-width:none;-ms-overflow-style:none}' +
       '.bcar-pop::-webkit-scrollbar{display:none}' +
       'html[data-theme="dark"] .bcar-pop{background:rgba(15,23,42,.55);border-color:rgba(255,255,255,.12)}' +
       '@media(max-width:1079px){.bcar-pop{height:auto;max-height:none}}' +
@@ -267,6 +275,23 @@
       'html[data-theme="dark"] .bcar-pop .dp-btn:hover{background:rgba(255,255,255,.1)}' +
       'html[data-theme="dark"] .bcar-pop .dp-pdf{background:rgba(255,255,255,.06)}' +
       '@media(max-width:520px){.bcar-pop .dp-facts{grid-template-columns:1fr 1fr}.bcar-pop .dp-split{grid-template-columns:1fr}.bcar-pop .dp-actions{border-left:none;padding-left:0;border-top:1px solid var(--ab-border,rgba(15,23,42,.08));padding-top:14px}}' +
+      '.bcar-pop .dp-mix{border-top:1px solid var(--ab-border,rgba(15,23,42,.08));margin-top:14px;padding-top:12px}' +
+      '.bcar-pop .dp-mix[hidden]{display:none}' +
+      '.bcar-pop .dp-mix-h{margin-bottom:10px}' +
+      '.bcar-pop .dp-mixrow{display:grid;grid-template-columns:60px 1fr auto;gap:10px;align-items:center;margin-bottom:8px}' +
+      '.bcar-pop .dp-mixlbl{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ab-muted,#64748B);margin:10px 0 6px}' +
+      '.bcar-pop .dp-mixbar{display:flex;height:10px;border-radius:4px;overflow:hidden;gap:2px}' +
+      '.bcar-pop .dp-mixbar i{display:block;height:100%}' +
+      '.bcar-pop .dp-dep{background:var(--ab-indigo,#4F46E5)}' +
+      '.bcar-pop .dp-adv{background:#ea580c}' +
+      '.bcar-pop .dp-mixleg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:11px;color:var(--ab-muted,#64748B)}' +
+      /* v37: when dossier + business mix exceed the fixed 760px panel, children must keep their
+         natural size (flex-shrink:1 default, and dp-split's flex:1, both shrink and their content
+         overlaps siblings) — tall banks stack from the top and the panel scrolls inside instead.
+         These rules sit LAST so they override .dp-split{flex:1} etc. (same specificity). */
+      '.bcar-pop.is-tall{justify-content:flex-start}' +
+      '.bcar-pop.is-tall>*{flex:0 0 auto}' +
+      '.bcar-pop .dp-mixleg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}' +
       '.bcar-leader{display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:10px 12px;border-radius:14px;background:var(--ab-canvas,#F8FAFC);border:1px solid var(--ab-border,rgba(15,23,42,.08))}' +
       '.bcar-leader-photo{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:0 0 64px;background:#E2E8F0;display:block}' +
       '.bcar-leader-role{display:block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ab-muted,#64748B);font-weight:700;margin-bottom:2px}' +
@@ -658,6 +683,8 @@
       if (pop.getAttribute('data-pop-id') === b.id) return;
       pop.setAttribute('data-pop-id', b.id);
       pop.innerHTML = dossierPop(b);
+      pop.classList.remove('is-tall');
+      dpMixLoad(b);
       if (B) B.hydrate(pop);
       pop.classList.remove('is-swap');
       void pop.offsetWidth;
@@ -791,7 +818,56 @@
         '<div class="dp-split">' +
           '<div class="dp-rates"><div class="dp-h">Indicative rates <span>% p.a.</span></div>' + dpBar('FD · 3 year', fdr.y3) + dpBar('FD · special', fdr.special) + dpBar('Home loan · from', lr, true) + '<p class="dp-note">Indicative category-model rates — confirm with the bank before acting.</p></div>' +
           '<div class="dp-actions"><div class="dp-h">Quick actions</div><div class="dp-btns">' + btns + '</div><button type="button" class="dp-btn dp-pdf" data-dossier-pdf="' + esc(b.id) + '"><span>Download summary PDF</span><span class="dp-arr">↓</span></button></div>' +
-        '</div>';
+        '</div>' +
+        '<div class="dp-mix" id="dpMix" hidden></div>';
+    }
+    /* Business mix (v35): fed by /media/site/bank-mix.json — a data endpoint that can be refreshed
+       (monthly updater / owner) without touching this code. Amounts are as published by each bank
+       (exchange filings / investor presentations). Banks without an entry render nothing. */
+    var mixData = null, mixFetch = null;
+    var MIX_OPS = [1, .62, .4, .26];
+    function dpMixLoad(b) {
+      var host = $('#dpMix'); if (!host) return;
+      if (!mixFetch) mixFetch = fetch('/media/site/bank-mix.json', { headers: { Accept: 'application/json' } }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { mixData = j; return j; }).catch(function () { return null; });
+      mixFetch.then(function (j) {
+        var host2 = $('#dpMix');
+        if (!host2) return;
+        var pop = host2.closest('.bcar-pop');
+        if (pop && pop.getAttribute('data-pop-id') !== b.id) return;
+        var m = j && j.banks && j.banks[b.id];
+        if (!m || !m.depositsCr) { host2.hidden = true; return; }
+        dpMixRender(host2, m, j.sourceNote);
+        requestAnimationFrame(function () {
+          // flex children shrink to the fixed height, so scrollHeight lies; measure natural height instead
+          var p3 = host2.closest('.bcar-pop');
+          if (!p3) return;
+          var prev = p3.style.height;
+          p3.style.height = 'auto';
+          var natural = p3.scrollHeight;
+          p3.style.height = prev;
+          if (natural > p3.clientHeight + 2) p3.classList.add('is-tall');
+        });
+      });
+    }
+    function dpMixDate(iso) {
+      var p = String(iso || '').split('-'), MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      return p.length === 3 ? (+p[2]) + ' ' + MO[+p[1] - 1] + ' ' + p[0] : String(iso || '');
+    }
+    function dpMixRender(host, m, srcNote) {
+      var max = Math.max(m.depositsCr || 0, m.advancesCr || 0) || 1;
+      function segbar(mix, cls) {
+        if (!mix || !mix.length) return '';
+        return '<div class="dp-mixbar">' + mix.map(function (s, i) { return '<i class="' + cls + '" style="width:' + s.pct + '%;opacity:' + (MIX_OPS[i] || 1) + '" title="' + esc(s.label) + ' ' + s.pct + '%"></i>'; }).join('') + '</div>' +
+          '<div class="dp-mixleg">' + mix.map(function (s, i) { return '<span><i class="' + cls + '" style="opacity:' + (MIX_OPS[i] || 1) + '"></i>' + esc(s.label) + ' · ' + s.pct + '%</span>'; }).join('') + '</div>';
+      }
+      host.innerHTML =
+        '<div class="dp-h dp-mix-h">Business mix <span>as of ' + esc(dpMixDate(m.asOf)) + (m.status ? ' · ' + esc(m.status) : '') + '</span></div>' +
+        '<div class="dp-mixrow"><span class="dp-rate-l">Deposits</span><span class="dp-track"><i style="width:' + Math.round((m.depositsCr / max) * 100) + '%"></i></span><span class="dp-rate-v">' + inr(m.depositsCr) + ' Cr</span></div>' +
+        '<div class="dp-mixrow"><span class="dp-rate-l">Advances</span><span class="dp-track is-loan"><i style="width:' + Math.round((m.advancesCr / max) * 100) + '%"></i></span><span class="dp-rate-v">' + inr(m.advancesCr) + ' Cr</span></div>' +
+        (m.depositMix ? '<div class="dp-mixlbl">Deposit composition</div>' + segbar(m.depositMix, 'dp-dep') : '') +
+        (m.advanceMix ? '<div class="dp-mixlbl">Advances composition</div>' + segbar(m.advanceMix, 'dp-adv') : '') +
+        '<p class="dp-note">' + esc(srcNote || 'Source: bank exchange filings / investor presentations') + ' — ' + esc(m.source || '') + '. Percentages are from, or derived from, the published figures.</p>';
+      host.hidden = false;
     }
     function openBank(id) {
       var b = banks.filter(function (x) { return x.id === id; })[0]; if (!b) return;

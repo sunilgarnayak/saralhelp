@@ -1,0 +1,75 @@
+{
+  "updated": "2026-12-24",
+  "note": "Deposits and advances as reported in banks' exchange filings, provisional business updates and investor presentations (amounts in ₹ crore, global). Percentages are taken from, or derived by simple division of, the published figures. Banks without an entry here are shown without the business-mix panel - nothing is estimated.",
+  "sourceNote": "Source: bank exchange filings / investor presentations",
+  "banks": {
+    "sbi": {
+      "asOf": "2025-09-30",
+      "status": "Audited-basis Q2 FY26 results",
+      "depositsCr": 5591700,
+      "advancesCr": 4419674,
+      "depositMix": [
+        { "label": "CASA", "pct": 38 },
+        { "label": "Term & other deposits", "pct": 62 }
+      ],
+      "source": "SBI Q2 FY26 press release / analyst presentation"
+    },
+    "pnb": {
+      "asOf": "2025-09-30",
+      "status": "Provisional / Q2 FY26 results",
+      "depositsCr": 1617080,
+      "advancesCr": 1169592,
+      "depositMix": [
+        { "label": "CASA", "pct": 36 },
+        { "label": "Term & other deposits", "pct": 64 }
+      ],
+      "advanceMix": [
+        { "label": "RAM (retail, agri, MSME)", "pct": 54 },
+        { "label": "Corporate & others", "pct": 46 }
+      ],
+      "source": "PNB Q2 FY26 press release (RAM advances ₹6,35,417 Cr)"
+    },
+    "canara-bank": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "depositsCr": 1527922,
+      "advancesCr": 1151041,
+      "depositMix": [
+        { "label": "CASA", "pct": 28 },
+        { "label": "Term & other deposits", "pct": 72 }
+      ],
+      "advanceMix": [
+        { "label": "RAM (retail, agri, MSME)", "pct": 58 },
+        { "label": "Corporate & others", "pct": 42 }
+      ],
+      "source": "Canara Bank Q2 FY26 press release / financial results"
+    },
+    "union-bank-of-india": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "depositsCr": 1234621,
+      "advancesCr": 975207,
+      "depositMix": [
+        { "label": "CASA", "pct": 33 },
+        { "label": "Term & other deposits", "pct": 67 }
+      ],
+      "source": "Union Bank Q2 FY26 press release (advances = total business ₹22,09,828 Cr minus deposits)"
+    },
+    "bank-of-india": {
+      "asOf": "2025-09-30",
+      "status": "Provisional business update",
+      "depositsCr": 853301,
+      "advancesCr": 708587,
+      "depositMix": [
+        { "label": "CASA", "pct": 40 },
+        { "label": "Retail term deposits", "pct": 47 },
+        { "label": "Bulk term deposits", "pct": 13 }
+      ],
+      "advanceMix": [
+        { "label": "RAM (retail, agri, MSME)", "pct": 49 },
+        { "label": "Corporate & others", "pct": 51 }
+      ],
+      "source": "Bank of India Q2 FY26 provisional business update / investor presentation (RAM advances ₹3.47 lakh Cr)"
+    }
+  }
+}

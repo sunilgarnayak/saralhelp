@@ -1696,3 +1696,23 @@ Owner asked for the /local/ black-hole treatment on every page, each with its ow
 - The owner asked for white cards and bigger, centred logos. Card face is solid #fff; the institution brand colour is kept to the active rim and the badge tint so no text contrast depends on a brand hue.
 - Padded square logo assets are cropped at runtime to their ink bounding box (canvas alpha scan -> object-view-box). Chosen over a per-file override list because any bank can become a pick; the scan is skipped when padding is small or the canvas fails.
 - Side cards stay card backs. Showing their faces made the overlap cut text mid-word, which reads as damage rather than depth.
+
+## 2026-12-24 - FD ladder design direction: private-bank statement
+- Quiet warm-neutral hairlines, Source Serif 4 figures via --ab-serif, single emerald accent (#047857 ink / #059669 fill / #6ee7b7 on ink), radii 18 (shell) / 12 (cards, inspector) / 9 (controls).
+- One dark moment only (the tranche inspector, #141414); selection shown by soft surface + 1px ink inset ring, never an inverted black card. Sentence-case labels, no tracked caps, no bounce/lift animation.
+- Applies to #fdLadder .fdl-* in wp/dash-fd.js with html[data-theme=dark] overrides.
+
+## 2026-12-24 - FD calculator adaptation of Maturity & TDS Calculator (1).html
+- Take structure/features from the reference (parameters panel with segmented controls + sliders/chips; right stack hero maturity + growth chart + post-tax strip + TDS card) but drop its aurora-glass skin; render in the FD private-bank language (.fdc-* tokens: hairline #e7e7e3, serif figures, emerald accent, ink selection, radius 18/12/10/8).
+- Rates remain model-driven (M.fdRates by category+tier); manual rate override is labelled What-if and resets on product/tier change.
+
+
+## 2026-12-24 - FD calculator adaptation of Maturity & TDS Calculator (1).html
+- Take structure/features from the reference (parameters panel with segmented controls + sliders/chips; right stack hero maturity + growth chart + post-tax strip + TDS card) but drop its aurora-glass skin; render in the FD private-bank language (.fdc-* tokens: hairline #e7e7e3, serif figures, emerald accent, ink selection, radius 18/12/10/8).
+- Rates remain model-driven (M.fdRates by category+tier); manual rate override is labelled What-if and resets on product/tier change.
+
+## 2026-12-24 - Business mix in bank dossier (dash-directory v38)
+- Owner asked for a business-mix section in the side dossier pop "white space" + auto-updating APIs. NSE APIs are hard-blocked server-side (Akamai 403 on plain fetch, milesweb curl, and real-browser fetch), so no live NSE feed is possible from our infra today.
+- Decision: render mix from a curated JSON data endpoint (media/site/bank-mix.json on R2, 600s cache, CF-purged) that can be refreshed monthly without code changes; agent/bank-mix/bank-mix-pipeline.mjs has deploy + NSE probe commands. Data policy: only bank-published figures (exchange filings / press releases / investor presentations) with as-of dates and source notes; banks without an entry render nothing - no estimates, no fabrication.
+- Segment split (retail/corporate/SME/agri) is not in NSE data even when reachable; composition percentages come from bank presentations (CASA/RAM splits seeded).
+- Layout lesson: fixed-height flex panel + added content = children shrink (flex-shrink default + flex:1) and overlap siblings while scrollHeight stays equal to clientHeight. Fix pattern: .is-tall{justify-content:flex-start} + >*{flex:0 0 auto} placed last in the CSS cascade, natural height measured via momentary height:auto, panel scrolls internally.
