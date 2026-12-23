@@ -1,5 +1,12 @@
 /* Dashboard 2 — FD & RD Rates studio.
    Source: wp/dash-fd.js. Deploy to R2 as media/site/dash-fd.vN.js. Mounted inside .ab on #banking/fd-rd-rates.
+   v16: Smart FD laddering rebuilt on the owner reference (Smart FD Laddering Interactive.html):
+   shell card with Liquidity strategy header + 3/5-rung mode switch, total-allocation big figure
+   with ₹1L–₹25L presets and a styled slider, senior bonus toggle synced with the studio citizen
+   tier, 4 KPI tiles (invested / maturity corpus / total return with 3Y benchmark / blended yield),
+   rung cards (rate, maturity month, payout, +interest, principal/interest split bar, active dark)
+   and a dark tranche inspector; rates come from the finance model per category + tier; 2Y/4Y
+   interpolated; 3-rung/5-rung grid + dark-theme tokens via .fdl-* CSS.
    v15: owner ask — fan cards bigger (320x400 desktop, 262x356 mobile, larger type and 124x84 logo
    slot), side cards now show their logo/label/rate/footer instead of blank backs (blank rule
    removed; tighter spacing 0.36W, 8deg, arc 14 to keep the bigger deck in frame), and logos use
@@ -102,9 +109,7 @@
         '</div>' +
       '</div></section>' +
 
-      '<section class="ab-section" aria-labelledby="fdLadderTitle"><div class="ab-between"><div><h3 class="ab-card-title" id="fdLadderTitle">Smart FD laddering</h3><span class="ab-card-note">Split the deposit across staggered maturities so one rung unlocks every year instead of locking everything at once</span></div>' +
-        '<div class="ab-row" style="gap:8px"><button class="ab-pill ab-btn-sm" type="button" data-ladder="3" aria-pressed="false">3 rungs · 1/3/5 yrs</button><button class="ab-pill ab-btn-sm" type="button" data-ladder="5" aria-pressed="true">5 rungs · 1-5 yrs</button></div></div>' +
-        '<div id="fdLadder" style="margin-top:10px"></div></section>' +
+      '<section class="ab-section" aria-labelledby="fdLadderTitle"><div id="fdLadder"></div></section>' +
 
       '<section class="ab-section" aria-labelledby="fdMatrixTitle"><div class="ab-between"><div><h3 class="ab-card-title" id="fdMatrixTitle">Rate comparison matrix</h3><span class="ab-card-note">Indicative card rates by institution · click a column to sort · select up to 3 to compare</span></div><span class="ab-badge ab-badge-neutral" id="fdCount"></span></div>' +
         '<div class="ab-row" style="margin-top:12px"><div class="ab-pills" id="fdCatPills"></div></div>' +
@@ -138,16 +143,16 @@
         return {
           label: p.label, bank: p.x.b.name, metric: C.pct(p.x.r[p.key], 2), unit: 'p.a.',
           sub: '', foot: p.foot,
-          badge: p.badge || M.CAT_SHORT[p.x.b.category] || 'Bank', acc: p.x.b.brand_color || '#1E3A8A', logo: logo(p.x)
+          badge: p.badge || M.CAT_SHORT[p.x.b.category] || 'Bank', acc: p.x.b.brand_color || '#1E3A8A', logo: logo(p.x), glyph: ''
         };
       });
-      picks.push({ label: 'DICGC insurance shield', bank: '₹5 lakh cover', metric: '₹5,00,000', unit: 'per depositor', sub: 'Per depositor, per bank — NBFC deposits are not covered', foot: 'DICGC · banks only', badge: 'Safety', acc: '#0F766E', logo: '' });
+      picks.push({ label: 'DICGC insurance shield', bank: '₹5 lakh cover', metric: '₹5,00,000', unit: 'per depositor', sub: 'Per depositor, per bank — NBFC deposits are not covered', foot: 'DICGC · banks only', badge: 'Safety', acc: '#0F766E', logo: '', glyph: '<svg class="fd-fan-glyph" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 4.5 39 9.8v13.4c0 9.6-6.4 16.9-15 20.3-8.6-3.4-15-10.7-15-20.3V9.8Z"/><path d="M17.4 24.2l4.7 4.7 8.7-9.6"/></svg>' });
 
       $('#fdHighlights').innerHTML = picks.map(function (c, i) {
         return '<article class="fd-fan-card" data-i="' + i + '" style="--fd-acc:' + esc(c.acc) + '" role="group" aria-roledescription="pick" aria-label="' +
           esc(c.label + ' — ' + c.bank + ', ' + c.metric + ' ' + c.unit) + '">' +
           '<div class="fd-fan-top"><span class="fd-fan-badge">' + esc(c.badge) + '</span></div>' +
-          '<div class="fd-fan-mid">' + (c.logo ? '<span class="fd-fan-mark">' + c.logo + '</span>' : '') +
+          '<div class="fd-fan-mid">' + (c.logo || c.glyph ? '<span class="fd-fan-mark">' + (c.logo || c.glyph) + '</span>' : '') +
             '<p class="fd-fan-label">' + esc(c.label) + '</p>' +
             '<div class="fd-fan-metric">' + esc(c.metric) + '<span>' + esc(c.unit) + '</span></div>' +
             '<strong class="fd-fan-name">' + esc(c.bank) + '</strong>' +
@@ -221,6 +226,8 @@
           cardEl.style.zIndex = String(50 - Math.round(ad * 10));
           cardEl.style.transform = 'translate3d(' + (d * spacing) + 'px,' + ty.toFixed(1) + 'px,0) rotate(' + (d * angle) + 'deg) scale(' + scale.toFixed(3) + ')';
           cardEl.classList.toggle('is-active', d === 0);
+          cardEl.classList.toggle('is-l', d < 0);
+          cardEl.classList.toggle('is-r', d > 0);
           // Stage height from the target geometry: measuring the DOM
           // mid-transition returns the previous frame, so it is computed instead.
           var r = d * angle * Math.PI / 180, cy = Math.cos(r), sy = Math.sin(r), hw = W / 2;
@@ -333,27 +340,228 @@
       renderLadder(res);
     }
 
-    // FD laddering: split st.amount across rungs at this category's tenure rates (2Y/4Y interpolated from 1/3/5).
-    function renderLadder(res) {
+    // Smart FD ladder studio (owner reference: Smart FD Laddering Interactive.html).
+    // Shell is built once; updateLadder() refreshes values and rung cards in place so slider drags stay smooth.
+    var ladSel = 1, ladMode = null;
+    function injectLadderCss() {
+      if (document.getElementById('sh-fd-lad-css')) return;
+      var s = document.createElement('style'); s.id = 'sh-fd-lad-css';
+      s.textContent =
+        '#fdLadder .fdl-shell{--l-ink:#0a0a0a;--l-muted:#666;--l-line:#eaeaea;--l-surface:#fff;--l-soft:#fafafa;--l-em:#059669;--l-em-ink:#047857;--l-em-soft:#ecfdf5;--l-em-line:#a7f3d0;background:var(--l-surface);border:1px solid var(--l-line);border-radius:24px;padding:26px 28px;box-shadow:0 24px 60px -30px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:22px;color:var(--l-ink);letter-spacing:-.011em}' +
+        'html[data-theme="dark"] #fdLadder .fdl-shell{--l-ink:#f1f5f9;--l-muted:#94a3b8;--l-line:rgba(255,255,255,.12);--l-surface:#12151c;--l-soft:#181c25;--l-em:#34d399;--l-em-ink:#6ee7b7;--l-em-soft:rgba(52,211,153,.10);--l-em-line:rgba(52,211,153,.3);box-shadow:none}' +
+        '#fdLadder .fdl-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--l-line)}' +
+        '#fdLadder .fdl-kicker{margin:0 0 8px;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--l-em)}' +
+        '#fdLadder .fdl-title{margin:0;font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.15}' +
+        '#fdLadder .fdl-sub{margin:6px 0 0;font-size:14px;color:var(--l-muted);max-width:560px;line-height:1.5}' +
+        '#fdLadder .fdl-modes{display:inline-flex;align-items:center;padding:4px;border-radius:999px;background:var(--l-soft);border:1px solid var(--l-line)}' +
+        '#fdLadder .fdl-mode{appearance:none;border:0;background:transparent;padding:8px 16px;border-radius:999px;font:inherit;font-size:12px;font-weight:600;color:var(--l-muted);cursor:pointer;transition:background .2s ease,color .2s ease}' +
+        '#fdLadder .fdl-mode[aria-pressed="true"]{background:var(--l-ink);color:var(--l-surface);box-shadow:0 2px 6px rgba(0,0,0,.18)}' +
+        '#fdLadder .fdl-mode:focus-visible,#fdLadder .fdl-preset:focus-visible,#fdLadder .fdl-rung:focus-visible,#fdLadder .fdl-range:focus-visible{outline:2px solid var(--l-em);outline-offset:2px}' +
+        '#fdLadder .fdl-alloc{display:flex;flex-direction:column;gap:16px}' +
+        '#fdLadder .fdl-alloc-top{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}' +
+        '#fdLadder .fdl-cap{display:block;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--l-muted);margin-bottom:4px}' +
+        '#fdLadder .fdl-big{margin:0;font-size:34px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}' +
+        '#fdLadder .fdl-presets{display:flex;flex-wrap:wrap;gap:6px}' +
+        '#fdLadder .fdl-preset{appearance:none;background:transparent;border:1px solid var(--l-line);padding:6px 13px;border-radius:999px;font:inherit;font-size:12px;font-weight:600;color:var(--l-muted);cursor:pointer;transition:border-color .2s,color .2s,background .2s}' +
+        '#fdLadder .fdl-preset:hover{border-color:var(--l-ink);color:var(--l-ink)}' +
+        '#fdLadder .fdl-preset[aria-pressed="true"]{background:var(--l-ink);border-color:var(--l-ink);color:var(--l-surface)}' +
+        '#fdLadder .fdl-range{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:999px;background:var(--l-line);outline:none;cursor:pointer}' +
+        '#fdLadder .fdl-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;border-radius:50%;background:var(--l-ink);border:3px solid var(--l-surface);box-shadow:0 2px 10px rgba(0,0,0,.22);transition:transform .18s cubic-bezier(.22,1,.36,1)}' +
+        '#fdLadder .fdl-range::-webkit-slider-thumb:hover{transform:scale(1.16)}' +
+        '#fdLadder .fdl-range::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--l-ink);border:3px solid var(--l-surface);box-shadow:0 2px 10px rgba(0,0,0,.22)}' +
+        '#fdLadder .fdl-alloc-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--l-muted)}' +
+        '#fdLadder .fdl-alloc-meta strong{color:var(--l-ink);font-weight:600;font-variant-numeric:tabular-nums}' +
+        '#fdLadder .fdl-toggle{display:inline-flex;align-items:center;gap:9px;cursor:pointer;user-select:none;font-weight:500;color:var(--l-ink)}' +
+        '#fdLadder .fdl-sr{position:absolute;opacity:0;width:1px;height:1px}' +
+        '#fdLadder .fdl-switch{position:relative;width:36px;height:20px;border-radius:999px;background:var(--l-line);transition:background .2s ease;flex:0 0 36px}' +
+        '#fdLadder .fdl-switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s cubic-bezier(.22,1,.36,1)}' +
+        '#fdLadder .fdl-sr:checked + .fdl-switch{background:var(--l-em)}' +
+        '#fdLadder .fdl-sr:checked + .fdl-switch::after{transform:translateX(16px)}' +
+        '#fdLadder .fdl-sr:focus-visible + .fdl-switch{outline:2px solid var(--l-em);outline-offset:2px}' +
+        '#fdLadder .fdl-kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}' +
+        '@media(min-width:920px){#fdLadder .fdl-kpis{grid-template-columns:repeat(4,1fr)}}' +
+        '#fdLadder .fdl-kpi{border:1px solid var(--l-line);border-radius:16px;background:var(--l-soft);padding:14px 16px;min-width:0}' +
+        '#fdLadder .fdl-kpi p{margin:0;font-size:11px;font-weight:500;color:var(--l-muted)}' +
+        '#fdLadder .fdl-kpi strong{display:block;margin-top:6px;font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}' +
+        '#fdLadder .fdl-kpi>span{display:block;margin-top:4px;font-size:11px;color:var(--l-muted);font-variant-numeric:tabular-nums}' +
+        '#fdLadder .fdl-kpi-green{border-color:var(--l-em-line);background:var(--l-em-soft)}' +
+        '#fdLadder .fdl-kpi-green p,#fdLadder .fdl-kpi-green strong{color:var(--l-em-ink)}' +
+        '#fdLadder .fdl-kpi-green>span{color:var(--l-em-ink);opacity:.78}' +
+        '#fdLadder .fdl-sched-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}' +
+        '#fdLadder .fdl-sched-head h4{margin:0;font-size:14px;font-weight:600}' +
+        '#fdLadder .fdl-legend{display:flex;gap:14px;font-size:11px;font-weight:500;color:var(--l-muted)}' +
+        '#fdLadder .fdl-legend span{display:inline-flex;align-items:center;gap:6px}' +
+        '#fdLadder .fdl-legend i{width:8px;height:8px;border-radius:50%;display:inline-block}' +
+        '#fdLadder .fdl-dot-ink{background:var(--l-ink)}' +
+        '#fdLadder .fdl-dot-em{background:var(--l-em)}' +
+        '#fdLadder .fdl-grid{display:grid;grid-template-columns:1fr;gap:10px}' +
+        '@media(min-width:620px){#fdLadder .fdl-grid{grid-template-columns:repeat(3,1fr)}}' +
+        '@media(min-width:980px){#fdLadder .fdl-grid.fdl-g5{grid-template-columns:repeat(5,1fr)}}' +
+        '#fdLadder .fdl-rung{appearance:none;display:flex;flex-direction:column;gap:12px;text-align:left;background:var(--l-surface);border:1px solid var(--l-line);border-radius:16px;padding:14px;font:inherit;color:var(--l-ink);cursor:pointer;transition:transform .26s cubic-bezier(.22,1,.36,1),border-color .2s,box-shadow .26s cubic-bezier(.22,1,.36,1);animation:fdlRise .42s cubic-bezier(.22,1,.36,1) both}' +
+        '@keyframes fdlRise{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}' +
+        '#fdLadder .fdl-grid.fdl-noanim .fdl-rung{animation:none}' +
+        '#fdLadder .fdl-rung:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--l-ink) 22%,var(--l-line));box-shadow:0 14px 28px -18px rgba(0,0,0,.14)}' +
+        '#fdLadder .fdl-rung.is-active{background:var(--l-ink);border-color:var(--l-ink);color:var(--l-surface);transform:translateY(-3px);box-shadow:0 18px 34px -16px rgba(0,0,0,.35)}' +
+        '#fdLadder .fdl-rung-top{display:flex;align-items:center;justify-content:space-between;width:100%}' +
+        '#fdLadder .fdl-rung-yr{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--l-muted)}' +
+        '#fdLadder .fdl-rung.is-active .fdl-rung-yr{color:rgba(255,255,255,.62)}' +
+        '#fdLadder .fdl-rung-rate{font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--l-em-ink)}' +
+        '#fdLadder .fdl-rung.is-active .fdl-rung-rate{color:#34d399}' +
+        '#fdLadder .fdl-rung-date{margin:0;font-size:11px;color:var(--l-muted)}' +
+        '#fdLadder .fdl-rung.is-active .fdl-rung-date{color:rgba(255,255,255,.62)}' +
+        '#fdLadder .fdl-rung-val{margin:2px 0 0;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}' +
+        '#fdLadder .fdl-rung-int{margin:2px 0 0;font-size:11px;font-weight:500;color:var(--l-em-ink);font-variant-numeric:tabular-nums}' +
+        '#fdLadder .fdl-rung.is-active .fdl-rung-int{color:#34d399}' +
+        '#fdLadder .fdl-rung-bar{display:flex;width:100%;height:6px;border-radius:999px;overflow:hidden;background:var(--l-soft)}' +
+        '#fdLadder .fdl-rung.is-active .fdl-rung-bar{background:rgba(255,255,255,.16)}' +
+        '#fdLadder .fdl-rung-bar i{display:block;height:100%;transition:width .6s cubic-bezier(.22,1,.36,1)}' +
+        '#fdLadder .fdl-bp{background:var(--l-ink)}' +
+        '#fdLadder .fdl-rung.is-active .fdl-bp{background:var(--l-surface)}' +
+        '#fdLadder .fdl-bi{background:var(--l-em)}' +
+        'html[data-theme="dark"] #fdLadder .fdl-rung.is-active .fdl-rung-yr,html[data-theme="dark"] #fdLadder .fdl-rung.is-active .fdl-rung-date{color:rgba(15,23,42,.62)}' +
+        'html[data-theme="dark"] #fdLadder .fdl-rung.is-active .fdl-rung-rate,html[data-theme="dark"] #fdLadder .fdl-rung.is-active .fdl-rung-int{color:#047857}' +
+        'html[data-theme="dark"] #fdLadder .fdl-rung.is-active .fdl-rung-bar{background:rgba(15,23,42,.14)}' +
+        'html[data-theme="dark"] #fdLadder .fdl-rung.is-active .fdl-bp{background:#0f172a}' +
+        '#fdLadder .fdl-inspector{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;background:var(--l-ink);color:var(--l-surface);border-radius:16px;padding:18px 22px}' +
+        '#fdLadder .fdl-insp-left{display:flex;align-items:center;gap:14px}' +
+        '#fdLadder .fdl-badge{width:44px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--l-surface) 12%,transparent);border:1px solid color-mix(in srgb,var(--l-surface) 22%,transparent);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;letter-spacing:.06em;flex:0 0 44px}' +
+        '#fdLadder .fdl-insp-title{margin:0;font-size:14px;font-weight:600}' +
+        '#fdLadder .fdl-insp-sub{margin:2px 0 0;font-size:12px;color:color-mix(in srgb,var(--l-surface) 62%,var(--l-ink))}' +
+        '#fdLadder .fdl-insp-stats{display:flex;gap:28px;flex-wrap:wrap}' +
+        '#fdLadder .fdl-insp-stats span{display:block;font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:color-mix(in srgb,var(--l-surface) 58%,var(--l-ink))}' +
+        '#fdLadder .fdl-insp-stats strong{display:block;margin-top:3px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}' +
+        '#fdLadder .fdl-insp-stats .fdl-insp-em{color:#34d399;font-size:16px}' +
+        'html[data-theme="dark"] #fdLadder .fdl-insp-stats .fdl-insp-em{color:#047857}' +
+        '#fdLadder .fdl-note{margin:0;font-size:11px;line-height:1.6;color:var(--l-muted)}' +
+        '@media(max-width:640px){#fdLadder .fdl-shell{padding:18px 16px;border-radius:20px;gap:18px}#fdLadder .fdl-big{font-size:28px}#fdLadder .fdl-title{font-size:22px}#fdLadder .fdl-inspector{padding:16px}#fdLadder .fdl-insp-stats{gap:18px}}' +
+        '@media (prefers-reduced-motion:reduce){#fdLadder .fdl-rung{animation:none;transition:none}#fdLadder .fdl-rung-bar i{transition:none}}';
+      document.head.appendChild(s);
+    }
+    function buildLadderShell(host) {
+      host.innerHTML = '<div class="fdl-shell">' +
+        '<header class="fdl-head"><div>' +
+          '<p class="fdl-kicker">Liquidity strategy</p>' +
+          '<h3 class="fdl-title" id="fdLadderTitle">Fixed Deposit Ladder</h3>' +
+          '<p class="fdl-sub">Divide your capital across staggered tenures so a fresh tranche matures on schedule — preserving yield without locking everything up.</p>' +
+        '</div>' +
+        '<div class="fdl-modes" role="group" aria-label="Ladder rungs">' +
+          '<button type="button" class="fdl-mode" data-ladder="3" aria-pressed="false">3 rungs · 1/3/5 yrs</button>' +
+          '<button type="button" class="fdl-mode" data-ladder="5" aria-pressed="true">5 rungs · 1–5 yrs</button>' +
+        '</div></header>' +
+        '<section class="fdl-alloc">' +
+          '<div class="fdl-alloc-top"><div>' +
+            '<label for="fdlDeposit" class="fdl-cap">Total allocation</label>' +
+            '<p class="fdl-big" id="fdlDepositOut">—</p>' +
+          '</div><div class="fdl-presets" role="group" aria-label="Allocation presets">' +
+            '<button type="button" class="fdl-preset" data-fdlpreset="100000">₹1L</button>' +
+            '<button type="button" class="fdl-preset" data-fdlpreset="250000">₹2.5L</button>' +
+            '<button type="button" class="fdl-preset" data-fdlpreset="500000">₹5L</button>' +
+            '<button type="button" class="fdl-preset" data-fdlpreset="1000000">₹10L</button>' +
+            '<button type="button" class="fdl-preset" data-fdlpreset="2500000">₹25L</button>' +
+          '</div></div>' +
+          '<input id="fdlDeposit" class="fdl-range" type="range" min="100000" max="2500000" step="25000" value="500000" aria-label="Total allocation for the ladder">' +
+          '<div class="fdl-alloc-meta"><span><strong id="fdlPerRung">—</strong> per tranche · <span id="fdlCadence">Annual liquidity event</span></span>' +
+            '<label class="fdl-toggle"><input id="fdlSenior" class="fdl-sr" type="checkbox"><span class="fdl-switch" aria-hidden="true"></span><span>Senior citizen bonus (+0.50%)</span></label></div>' +
+        '</section>' +
+        '<section class="fdl-kpis" aria-label="Ladder summary">' +
+          '<div class="fdl-kpi"><p>Invested capital</p><strong id="fdlKpiPrincipal">—</strong><span id="fdlKpiSplit">Split across 5 tenures</span></div>' +
+          '<div class="fdl-kpi fdl-kpi-green"><p>Maturity corpus</p><strong id="fdlKpiMaturity">—</strong><span>Combined final payout</span></div>' +
+          '<div class="fdl-kpi"><p>Total return</p><strong id="fdlKpiInterest">—</strong><span id="fdlKpiCompare">—</span></div>' +
+          '<div class="fdl-kpi"><p>Effective yield</p><strong id="fdlKpiYield">—</strong><span>Blended annualised</span></div>' +
+        '</section>' +
+        '<section class="fdl-sched"><div class="fdl-sched-head"><h4>Maturity schedule</h4>' +
+          '<div class="fdl-legend"><span><i class="fdl-dot-ink"></i>Principal</span><span><i class="fdl-dot-em"></i>Interest</span></div></div>' +
+          '<div class="fdl-grid" id="fdlGrid"></div></section>' +
+        '<section class="fdl-inspector" id="fdlInspector" aria-live="polite">' +
+          '<div class="fdl-insp-left"><span class="fdl-badge" id="fdlInspBadge">Y1</span><div><p class="fdl-insp-title" id="fdlInspTitle"></p><p class="fdl-insp-sub" id="fdlInspSub"></p></div></div>' +
+          '<div class="fdl-insp-stats"><div><span>Principal</span><strong id="fdlInspPrincipal"></strong></div>' +
+            '<div><span>Earned</span><strong class="fdl-insp-em" id="fdlInspInterest"></strong></div>' +
+            '<div><span>Payout</span><strong id="fdlInspMaturity"></strong></div></div>' +
+        '</section>' +
+        '<p class="fdl-note">Illustrative rates use quarterly compounding; 2-year and 4-year values are interpolated between the 1Y, 3Y and 5Y benchmarks. Single 3-year FD benchmark: <strong id="fdlCompare">—</strong>.</p>' +
+      '</div>';
+      var shell = host.querySelector('.fdl-shell');
+      shell.addEventListener('click', function (e) {
+        var rung = e.target.closest && e.target.closest('[data-fdlyear]');
+        if (rung) { ladSel = Number(rung.getAttribute('data-fdlyear')) || 1; updateLadder(); return; }
+        var pre = e.target.closest && e.target.closest('[data-fdlpreset]');
+        if (pre) { st.amount = Number(pre.getAttribute('data-fdlpreset')) || 500000; updateCalc(); }
+      });
+      shell.addEventListener('input', function (e) {
+        if (e.target.id === 'fdlDeposit') { st.amount = Number(e.target.value) || 500000; updateCalc(); }
+      });
+      shell.addEventListener('change', function (e) {
+        if (e.target.id === 'fdlSenior') {
+          st.citizen = e.target.checked ? 'senior' : 'general';
+          $$('[data-citizen]').forEach(function (p) { p.setAttribute('aria-pressed', p.getAttribute('data-citizen') === st.citizen ? 'true' : 'false'); });
+          updateCalc();
+        }
+      });
+    }
+    function updateLadder() {
       var host = $('#fdLadder'); if (!host) return;
-      if (st.product === 'rd' || res.kind !== 'FD') { host.innerHTML = '<p class="ab-small ab-muted">Laddering applies to lump-sum FDs — switch to the Fixed Deposit mode to plan a ladder.</p>'; return; }
+      var shell = host.querySelector('.fdl-shell'); if (!shell) return;
+      var years = st.ladderRungs === 3 ? [1, 3, 5] : [1, 2, 3, 4, 5];
+      if (years.indexOf(ladSel) < 0) ladSel = years[0];
       var cat = st.category === 'all' ? 'private' : st.category;
       var fr = M.fdRates({ id: 'calc-' + cat, category: cat }, tier());
       var ratesByYear = st.ladderRungs === 3
         ? { 1: fr.y1, 3: fr.y3, 5: fr.y5 }
         : { 1: fr.y1, 2: (fr.y1 + fr.y3) / 2, 3: fr.y3, 4: (fr.y3 + fr.y5) / 2, 5: fr.y5 };
       var L = D.ladder(st.amount, ratesByYear);
-      if (!L.rungs.length) { host.innerHTML = ''; return; }
+      if (!L.rungs.length) return;
+      var totalInterest = L.totalMaturity - st.amount;
+      var b3 = D.fdMaturity(st.amount, fr.y3, 3).maturity;
       var maxM = Math.max.apply(null, L.rungs.map(function (r) { return r.maturity; }));
-      host.innerHTML = '<div class="ab-result-rows"><div><span>Split across ' + L.rungs.length + ' rungs (' + L.rungs.map(function (r) { return r.years + 'y'; }).join(' / ') + ')</span><span>' + inr(st.amount) + '</span></div>' +
-        '<div><span>Total maturity (all rungs)</span><span class="ab-pos">' + inr(L.totalMaturity) + '</span></div>' +
-        '<div><span>Blended annualised yield (to last rung)</span><span>' + C.pct(L.blendedYieldPct, 2) + '</span></div>' +
-        '<div><span>Liquidity unlocked</span><span>1 rung of ~' + inr(L.rungs[0].amount) + ' matures every ' + (st.ladderRungs === 5 ? 'year' : '1-2 years') + '</span></div></div>' +
-        '<div class="ab-stack" style="margin-top:8px">' + L.rungs.map(function (r) {
-          var w = Math.round((r.maturity / maxM) * 100);
-          return '<div class="ab-mini-row"><span class="ab-small" style="min-width:118px">' + r.years + '-year rung · ' + C.pct(r.rate, 2) + '</span><span class="ab-mini-bar" aria-hidden="true"><i style="width:' + w + '%"></i></span><strong class="ab-small">' + inr(r.maturity) + '</strong></div>';
-        }).join('') + '</div>' +
-        '<p class="ab-small ab-muted" style="margin-top:6px">2-year and 4-year rung rates are interpolated from the 1/3/5-year indicative card rates. Compare with a single ' + st.years + '-year FD: ' + inr(res.maturity) + ' locked for the full tenure.</p>';
+      var now = new Date(), MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      var startMon = MON[now.getMonth()], y0 = now.getFullYear();
+      function g(id) { return shell.querySelector('#' + id); }
+      g('fdlDepositOut').textContent = inr(st.amount);
+      g('fdlPerRung').textContent = inr(L.rungs[0].amount);
+      g('fdlCadence').textContent = st.ladderRungs === 5 ? 'Annual liquidity event' : 'Bi-annual liquidity event';
+      g('fdlKpiPrincipal').textContent = inr(st.amount);
+      g('fdlKpiSplit').textContent = 'Split across ' + years.length + ' tenures';
+      g('fdlKpiMaturity').textContent = inr(L.totalMaturity);
+      g('fdlKpiInterest').textContent = '+' + inr(totalInterest);
+      g('fdlKpiCompare').textContent = '3Y lump sum: ' + inr(b3);
+      g('fdlKpiYield').textContent = C.pct(L.blendedYieldPct, 2);
+      g('fdlCompare').textContent = inr(b3);
+      var range = g('fdlDeposit');
+      var clamped = Math.min(2500000, Math.max(100000, Math.round(st.amount / 25000) * 25000));
+      if (document.activeElement !== range) range.value = String(clamped);
+      var pctFill = ((+range.value - 100000) / 2400000) * 100;
+      range.style.background = 'linear-gradient(to right, var(--l-ink) 0%, var(--l-ink) ' + pctFill.toFixed(1) + '%, var(--l-line) ' + pctFill.toFixed(1) + '%, var(--l-line) 100%)';
+      Array.prototype.forEach.call(shell.querySelectorAll('[data-fdlpreset]'), function (b) { b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-fdlpreset')) === st.amount)); });
+      Array.prototype.forEach.call(shell.querySelectorAll('[data-ladder]'), function (b) { b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-ladder')) === st.ladderRungs)); });
+      g('fdlSenior').checked = st.citizen !== 'general';
+      var grid = g('fdlGrid');
+      var modeChanged = ladMode !== st.ladderRungs; ladMode = st.ladderRungs;
+      grid.className = 'fdl-grid' + (st.ladderRungs === 5 ? ' fdl-g5' : '') + (modeChanged ? '' : ' fdl-noanim');
+      grid.innerHTML = L.rungs.map(function (r, idx) {
+        var active = r.years === ladSel;
+        var totalPct = (r.maturity / maxM) * 100;
+        var ps = (r.amount / r.maturity) * 100;
+        return '<button type="button" class="fdl-rung' + (active ? ' is-active' : '') + '" data-fdlyear="' + r.years + '" aria-pressed="' + active + '" style="animation-delay:' + (idx * 55) + 'ms">' +
+          '<div class="fdl-rung-top"><span class="fdl-rung-yr">Year ' + r.years + '</span><span class="fdl-rung-rate">' + C.pct(r.rate, 2) + '</span></div>' +
+          '<div><p class="fdl-rung-date">' + startMon + ' ' + (y0 + r.years) + '</p><p class="fdl-rung-val">' + inr(r.maturity) + '</p><p class="fdl-rung-int">+' + inr(r.interest) + '</p></div>' +
+          '<div class="fdl-rung-bar"><i class="fdl-bp" style="width:' + ((totalPct * ps) / 100).toFixed(1) + '%"></i><i class="fdl-bi" style="width:' + ((totalPct * (100 - ps)) / 100).toFixed(1) + '%"></i></div></button>';
+      }).join('');
+      var sel = L.rungs.filter(function (r) { return r.years === ladSel; })[0] || L.rungs[0];
+      g('fdlInspBadge').textContent = 'Y' + sel.years;
+      g('fdlInspTitle').textContent = 'Year ' + sel.years + ' tranche · ' + C.pct(sel.rate, 2) + ' p.a.';
+      g('fdlInspSub').textContent = 'Matures ' + startMon + ' ' + (y0 + sel.years) + ' · Compounded quarterly';
+      g('fdlInspPrincipal').textContent = inr(sel.amount);
+      g('fdlInspInterest').textContent = '+' + inr(sel.interest);
+      g('fdlInspMaturity').textContent = inr(sel.maturity);
+    }
+    function renderLadder(res) {
+      var host = $('#fdLadder'); if (!host) return;
+      if (st.product === 'rd' || res.kind !== 'FD') {
+        host.innerHTML = '<div class="ab-card"><p class="ab-small ab-muted" style="margin:0">Laddering applies to lump-sum FDs — switch to the Fixed Deposit mode to plan a ladder.</p></div>';
+        return;
+      }
+      if (!host.querySelector('.fdl-shell')) buildLadderShell(host);
+      updateLadder();
     }
 
     function renderPills() {
@@ -448,25 +656,30 @@
       st.textContent = '#bankingDash .fd-fan{position:relative;margin-top:14px}' +
         '#bankingDash .fd-fan-stage{position:relative;height:400px;overflow-x:clip}' +
         '#bankingDash .fd-fan-stage:focus-visible{outline:2px solid var(--ab-indigo);outline-offset:6px;border-radius:20px}' +
-        '#bankingDash .fd-fan-card{position:absolute;top:16px;left:0;right:0;margin:0 auto;width:320px;height:400px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:22px;border-radius:24px;overflow:hidden;cursor:pointer;text-align:center;color:#0F172A;transform-origin:50% 125%;will-change:transform;' +
+        '#bankingDash .fd-fan-card{position:absolute;top:16px;left:0;right:0;margin:0 auto;width:340px;height:420px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:24px;border-radius:26px;overflow:hidden;cursor:pointer;text-align:center;color:#0F172A;transform-origin:50% 125%;will-change:transform;' +
           'background:#fff;' +
-          'box-shadow:0 10px 22px -14px rgba(15,23,42,.4),0 0 18px -10px rgba(15,23,42,.34),inset 0 0 0 1px #B7C5D6;' +
+          'box-shadow:0 12px 26px -16px rgba(15,23,42,.42),inset 0 0 0 1px color-mix(in srgb,var(--fd-acc,#1E3A8A) 20%,#C6D2E0);' +
           'transition:transform .6s cubic-bezier(.22,1.15,.36,1),box-shadow .4s ease}' +
-        '#bankingDash .fd-fan-card.is-active{cursor:default;box-shadow:0 24px 44px -22px rgba(15,23,42,.46),inset 0 0 0 1px color-mix(in srgb,var(--fd-acc,#1E3A8A) 46%,#D3DCE8)}' +
+        '#bankingDash .fd-fan-card.is-active{cursor:default;box-shadow:0 28px 50px -24px rgba(15,23,42,.5),inset 0 0 0 1px color-mix(in srgb,var(--fd-acc,#1E3A8A) 46%,#D3DCE8)}' +
         '#bankingDash .fd-fan-top{position:relative;display:flex;justify-content:center}' +
         '#bankingDash .fd-fan-badge{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:5px 11px;border-radius:999px;background:color-mix(in srgb,var(--fd-acc,#1E3A8A) 10%,#fff);border:1px solid color-mix(in srgb,var(--fd-acc,#1E3A8A) 26%,#fff);color:#0F172A}' +
-        '#bankingDash .fd-fan-mark{display:flex;align-items:center;justify-content:center;width:124px;height:84px;margin:8px auto 10px}' +
+        '#bankingDash .fd-fan-mark{display:flex;align-items:center;justify-content:center;width:150px;height:104px;margin:8px auto 10px}' +
         '#bankingDash .fd-fan-logo{width:100%;height:100%;object-fit:contain;display:block}' +
+        '#bankingDash .fd-fan-glyph{width:100%;height:100%;color:var(--fd-acc,#0F766E)}' +
         '#bankingDash .fd-fan-mid{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}' +
         '#bankingDash .fd-fan-label{margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#64748B}' +
-        '#bankingDash .fd-fan-metric{font-family:var(--ab-serif);font-size:44px;font-weight:700;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}' +
+        '#bankingDash .fd-fan-metric{font-family:var(--ab-serif);font-size:46px;font-weight:700;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}' +
         '#bankingDash .fd-fan-metric span{margin-left:6px;font-family:var(--ab-sans);font-size:13px;font-weight:600;letter-spacing:0;color:#64748B}' +
-        '#bankingDash .fd-fan-name{display:block;margin-top:14px;font-size:18px;font-weight:700;line-height:1.25}' +
-        '#bankingDash .fd-fan-sub{margin:4px 0 0;font-size:12.5px;line-height:1.45;color:#475569}' +
-        '#bankingDash .fd-fan-foot{position:relative;width:100%;padding-top:14px;border-top:1px solid #E6EBF2;font-size:12px;font-weight:600;letter-spacing:.02em;color:#475569}' +
-        // Side cards are card backs: the fan only shows the white face and its rim, never half-cut text.
-        '#bankingDash .fd-fan-card:not(.is-active) .fd-fan-top,#bankingDash .fd-fan-card:not(.is-active) .fd-fan-mid,#bankingDash .fd-fan-card:not(.is-active) .fd-fan-foot{visibility:hidden}' +
-        // Side cards stay readable (no blank backs): their logo/label/rate/footer remain visible.
+        '#bankingDash .fd-fan-name{display:block;margin-top:14px;font-size:19px;font-weight:700;line-height:1.25}' +
+        '#bankingDash .fd-fan-sub{margin:4px 0 0;font-size:13px;line-height:1.45;color:#475569}' +
+        '#bankingDash .fd-fan-foot{position:relative;width:100%;padding-top:14px;border-top:1px solid #E6EBF2;font-size:12.5px;font-weight:600;letter-spacing:.02em;color:#475569}' +
+        // A card behind the pick shows its own mark, anchored to the strip the fan leaves exposed (left of the
+        // centred card for cards on its left, right for cards on its right); its text is hidden so nothing clips.
+        '#bankingDash .fd-fan-card:not(.is-active){justify-content:center}' +
+        '#bankingDash .fd-fan-card:not(.is-active) .fd-fan-top,#bankingDash .fd-fan-card:not(.is-active) .fd-fan-label,#bankingDash .fd-fan-card:not(.is-active) .fd-fan-metric,#bankingDash .fd-fan-card:not(.is-active) .fd-fan-name,#bankingDash .fd-fan-card:not(.is-active) .fd-fan-sub,#bankingDash .fd-fan-card:not(.is-active) .fd-fan-foot{display:none}' +
+        '#bankingDash .fd-fan-card:not(.is-active) .fd-fan-mid{justify-content:center;align-items:flex-start}' +
+        '#bankingDash .fd-fan-card:not(.is-active) .fd-fan-mark{width:30%;height:34%;margin:0}' +
+        '#bankingDash .fd-fan-card.is-r .fd-fan-mid{align-items:flex-end}' +
         '#bankingDash .fd-fan-ctl{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:20px}' +
         '#bankingDash .fd-fan-btn{width:42px;height:42px;border-radius:50%;border:1px solid var(--ab-border-strong);background:var(--ab-card);color:var(--ab-text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color .2s,color .2s}' +
         '#bankingDash .fd-fan-btn:hover{border-color:var(--ab-indigo);color:var(--ab-indigo)}' +
@@ -476,10 +689,10 @@
         '#bankingDash .fd-fan-dot:hover::after{background:var(--ab-muted)}' +
         '#bankingDash .fd-fan-dot[aria-current]::after{width:22px;background:var(--ab-text)}' +
         '#bankingDash .fd-fan-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}' +
-        '@media (max-width:640px){#bankingDash .fd-fan-card{width:min(262px,74vw);height:356px;padding:18px}' +
-          '#bankingDash .fd-fan-metric{font-size:34px}' +
-          '#bankingDash .fd-fan-name{font-size:16px}' +
-          '#bankingDash .fd-fan-mark{width:96px;height:66px;margin:6px auto 8px}}' +
+        '@media (max-width:640px){#bankingDash .fd-fan-card{width:min(276px,78vw);height:372px;padding:20px}' +
+          '#bankingDash .fd-fan-metric{font-size:36px}' +
+          '#bankingDash .fd-fan-name{font-size:17px}' +
+          '#bankingDash .fd-fan-mark{width:118px;height:82px;margin:6px auto 8px}}' +
         '@media (prefers-reduced-motion:reduce){#bankingDash .fd-fan-card{transition:none}}';
       document.head.appendChild(st);
     }
@@ -565,7 +778,7 @@
 
     C.initCarousels(el);
     C.onThemeChange(function () { updateCalc(); });
-    injectFanCss(); renderHighlights(); renderFields(); renderPills(); renderMatrix(); updateCalc(); renderFaq(); injectFaqCss(); injectSchema();
+    injectFanCss(); injectLadderCss(); renderHighlights(); renderFields(); renderPills(); renderMatrix(); updateCalc(); renderFaq(); injectFaqCss(); injectSchema();
   }
 
   root.SHDashboards.fd = { mount: mount };
