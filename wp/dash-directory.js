@@ -85,6 +85,8 @@
    arrows fixed — the mouse-drag pointerdown captured the pointer over .bcar-nav, which retargeted
    real clicks to the carousel box (verified: real click dead, programmatic click worked); pointer
    capture now skips the nav entirely.
+   v31: background carousel cards blurred (blur(2.5px) on non-centre/non-hidden cards, on top of
+   the existing grayscale treatment) and the centre card's grey drop shadow removed per owner.
    v4: dossier opens as a CENTERED modal (C.openModal + modalShell) with a 2-col grid:
    colourful fact tiles (Founded/Regulator/Cover/IFSC/helpline/website), an indicative
    rate-snapshot bar block (FD 3Y / FD special / home loan from — same modelled rates the
@@ -126,13 +128,14 @@
       '.bcar:focus-visible{outline:2px solid var(--ab-indigo,#4F46E5);outline-offset:4px;border-radius:20px}' +
       '.bcar-track{position:relative;flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;transform-style:preserve-3d}' +
       '.bcar .bcard{position:absolute;width:500px;height:330px;background:#fff;border:1px solid rgba(15,23,42,.06);border-radius:14px;overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,.15);display:flex;flex-direction:column;padding:0;cursor:pointer;font-family:inherit;text-align:center;transition:transform .8s cubic-bezier(.25,.46,.45,.94),opacity .8s cubic-bezier(.25,.46,.45,.94)}' +
-      '.bcar .bcard.center{z-index:10;transform:none;background:radial-gradient(120% 90% at 12% 0%,rgba(99,102,241,.13),transparent 55%),radial-gradient(120% 90% at 88% 4%,rgba(14,165,233,.11),transparent 55%),radial-gradient(140% 100% at 50% 108%,rgba(16,185,129,.10),transparent 60%),#fff;box-shadow:0 26px 54px rgba(0,0,0,.22)}' +
+      '.bcar .bcard.center{z-index:10;transform:none;background:radial-gradient(120% 90% at 12% 0%,rgba(99,102,241,.13),transparent 55%),radial-gradient(120% 90% at 88% 4%,rgba(14,165,233,.11),transparent 55%),radial-gradient(140% 100% at 50% 108%,rgba(16,185,129,.10),transparent 60%),#fff;box-shadow:none}' +
       '.bcar .bcard.center .bcard-logo,.bcar .bcard.center .bcard-body{background:transparent}' +
       '.bcar .bcard.up-1{z-index:5;transform:translateY(-168px);opacity:.92}' +
       '.bcar .bcard.down-1{z-index:5;transform:translateY(168px);opacity:.92}' +
       '.bcar .bcard.up-2{z-index:1;transform:translateY(-300px);opacity:.68}' +
       '.bcar .bcard.down-2{z-index:1;transform:translateY(300px);opacity:.68}' +
       '.bcar .bcard.hidden{z-index:0;opacity:0;transform:scale(.72);pointer-events:none}' +
+      '.bcar .bcard:not(.center):not(.hidden){filter:blur(2.5px)}' +
       '.bcar .bcard:not(.center):not(.hidden) .bcard-logo{filter:grayscale(1);opacity:.8}' +
       '.bcard-logo{flex:0 0 33.33%;height:33.33%;display:flex;align-items:center;justify-content:center;background:#fff;padding:0 10px}' +
       '.bcard-logo img,.bcard-logo .bl{margin:0 auto}' +
