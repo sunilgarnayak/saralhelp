@@ -2517,3 +2517,14 @@ RESULT 2026-12-24 - Smart FD laddering rebuilt on owner reference SHIPPED (live:
 ## CLAIM 2026-12-24 - carousel logo centre claims wp/dash-directory.js v32->v33: front-card logo moved from the fixed top-33% band to vertically centred (band grows, text block anchors at the bottom). This file only.
 
 ## RESULT 2026-12-24 - front-card logo centred SHIPPED (live: dash-directory.v33.js; next free = dir v34). Owner ask: logo sat at the top of the card. Fix: the fixed top-33% logo band became a growing flex band, so the logo centres in the space above the text; name/meta/badge anchor at the card bottom (body flex 0 auto, padding rebalanced 40px-top -> 26px-bottom; mobile body padding updated to match). Verified live 1440 + 375: desktop logo mid at 118px in 330px card (centre of the space above the text block, visually mid-card), mobile 64/212, overflow 0 both, 0 pageerrors. Shots: .ai/review/v33-logo-centre.png, v33-logo-mobile.png.
+
+## RESULT 2026-12-24 - FD fan deck: filled card backs, bigger marks, fan fits board (live dash-fd.v33.js, page 17 ref v33; next free = v34)
+- Owner: "work on this top yield picks section fully, use bigger and beautiful icons, fill the background cards."
+- Card 340x420 (300x370 at 641-900px, 276x372 at <=640px). Logo slot 150x104 (132x92 / 118x82). Metric 46px.
+- Side cards are no longer blank: each is a designed card back - inset hairline frame in the institution brand tint plus its own logo at 76% of the mid, opacity .3. Text stays hidden on backs so nothing is cut mid-word at the card edge; an earlier 118% watermark turned into letter soup and was rejected.
+- The DICGC card now carries a shield glyph (inline SVG, currentColor) in the same logo slot, so every card has a mark.
+- Fan geometry is now per stage width: span 3 / spacing .28W / angle 7 / arc 12 on desktop; 2 / .24W / 5 / 9 on tablet; 1 / .20W / 4 / 8 on phones. Before this the outer cards of a 1440 stage overhung the column by 105px and tablet cards were sliced ~300px.
+- Phones get a full-bleed stage (margin-inline:calc(50% - 50vw)) so the fan is cut by the screen edge, not by an invisible column line. Cards fade out with opacity instead of popping.
+- Section head gained a one-sentence lead (one card per tenure and institution type, senior bonuses applied) and a hint line under the controls; both use existing --ab-muted tokens.
+- Verified on a real reload of the live file: 1440 (7 cards, outer edges -7/1107 on a 1100 stage, i.e. inside the section padding), 768 (5 visible, 19-697 on a 716 stage), 375 and 320 (full bleed, overflowX == clientWidth), dark 1440. 0 pageerrors. Arrow key on the focused stage moves to pick 2 and aria-live announces "Pick 2 of 7: Best 1-year FD - Jana Small Finance Bank, 7.50% p.a.".
+- Screens: .ai/qa/fd-fan-v33-1440.png, -768.png, -375.png, -dark.png.
