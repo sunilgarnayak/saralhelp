@@ -1312,6 +1312,146 @@
       "source": "Mahindra & Mahindra Financial Services Q2 FY26 press release (28 Oct 2025)",
       "notes": "Standalone gross loan book / AUM (business assets) ₹1,27,246 Cr (+13% YoY). No deposit book; no loan-book mix percentages published.",
       "aumCr": 127246
+    },
+    "sundaram-finance": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "advLabel": "Loan book (AUM)",
+      "source": "Sundaram Finance press release for half year ended 30 Sep 2025 (AUM) and unaudited standalone/consolidated financial results filing (deposits, balance sheet)",
+      "notes": "AUM = standalone lending AUM ₹55,419 Cr, +15% YoY (consolidated lending + general-insurance AUM ₹83,586 Cr). Standalone public deposits ₹6,443 Cr read from the balance sheet in the Reg-33 results filing. Loan-book mix not published — omitted.",
+      "depositsCr": 6443,
+      "aumCr": 55419
+    },
+    "aditya-birla-capital": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "advLabel": "NBFC loan book (AUM)",
+      "advMixLabel": "Loan book composition",
+      "source": "Aditya Birla Capital Q2 FY26 results press release (30 Oct 2025) and Q2 FY26 investor presentation",
+      "notes": "NBFC (Aditya Birla Finance) AUM ₹1,39,585 Cr, +22% YoY; housing finance AUM ₹38,270 Cr not included. Mix percentages are ABFL's published Sep'25 AUM mix. Deposit book not published for Q2 FY26 — omitted.",
+      "aumCr": 139585,
+      "advanceMix": [
+        {
+          "label": "Business loans (incl. unsecured 10%, secured 46%)",
+          "pct": 56
+        },
+        {
+          "label": "Corporate / Mid-market",
+          "pct": 31
+        },
+        {
+          "label": "Personal & Consumer loans",
+          "pct": 13
+        }
+      ]
+    },
+    "hdb-financial-services": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "advLabel": "Loan book (AUM)",
+      "advMixLabel": "Loan book composition",
+      "source": "HDB Financial Services Q2 FY26 press release (15 Oct 2025)",
+      "notes": "AUM ₹1,11,721 Cr (+12.8% YoY); total gross loans ₹1,11,409 Cr. Mix percentages as published in the press-release table; secured loans 73% of book. Non-deposit-taking.",
+      "aumCr": 111721,
+      "advanceMix": [
+        {
+          "label": "Enterprise Lending",
+          "pct": 38
+        },
+        {
+          "label": "Asset Finance",
+          "pct": 38
+        },
+        {
+          "label": "Consumer Finance",
+          "pct": 24
+        }
+      ]
+    },
+    "cholamandalam-finance": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "advLabel": "Loan book (AUM)",
+      "advMixLabel": "Loan book composition",
+      "source": "Cholamandalam Investment and Finance Company Q2/H1 FY26 results press release (6 Nov 2025)",
+      "notes": "Total AUM ₹2,14,906 Cr, +21% YoY. Published segment AUM: VF 1,07,568; LAP 46,302; Home Loan 20,405; SME 7,544; SBPL 2,932 — percentages computed from these published rupee figures; 'Others' is the published remainder. Non-deposit-taking.",
+      "aumCr": 214906,
+      "advanceMix": [
+        {
+          "label": "Vehicle Finance",
+          "pct": 50.1
+        },
+        {
+          "label": "Loan Against Property",
+          "pct": 21.6
+        },
+        {
+          "label": "Home Loan",
+          "pct": 9.5
+        },
+        {
+          "label": "SME Loans",
+          "pct": 3.5
+        },
+        {
+          "label": "Secured Business & Personal Loan",
+          "pct": 1.4
+        },
+        {
+          "label": "Others (not itemised in press release)",
+          "pct": 14
+        }
+      ]
+    },
+    "poonawalla-fincorp": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "advLabel": "Loan book (AUM)",
+      "advMixLabel": "Loan book composition",
+      "source": "Poonawalla Fincorp Q2 FY26 results announcement (17 Oct 2025), AUM mix as reported",
+      "notes": "AUM ₹47,701 Cr, +68% YoY (final results figure; earlier 6-Oct business update said ~₹47,625 Cr). Published secured:unsecured on-book mix 56:44. Non-deposit-taking NBFC.",
+      "aumCr": 47701,
+      "advanceMix": [
+        {
+          "label": "MSME",
+          "pct": 36
+        },
+        {
+          "label": "Loan Against Property",
+          "pct": 26
+        },
+        {
+          "label": "Personal & Consumer Finance",
+          "pct": 26
+        },
+        {
+          "label": "Pre-owned Car Finance",
+          "pct": 11
+        }
+      ]
+    },
+    "piramal-finance": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "advLabel": "Loan book (AUM)",
+      "advMixLabel": "Loan book composition",
+      "source": "Piramal Finance Q2 FY26 press release (17 Oct 2025) and Q2 FY26 results/debt investor presentations",
+      "notes": "Total consolidated AUM ₹91,447 Cr, +22% YoY (on-book loans + off-book assets). Retail ₹74,704 Cr, wholesale 2.0 ₹11,295 Cr, legacy ₹5,448 Cr. Retail 82% and legacy 6% published; wholesale 2.0 computed from published rupee AUM. Deposit book not published for Sep 2025 — omitted.",
+      "aumCr": 91447,
+      "advanceMix": [
+        {
+          "label": "Retail (incl. mortgages ₹50,834 Cr)",
+          "pct": 82
+        },
+        {
+          "label": "Wholesale 2.0",
+          "pct": 12.3
+        },
+        {
+          "label": "Legacy (Wholesale 1.0)",
+          "pct": 6
+        }
+      ]
     }
   }
 }
