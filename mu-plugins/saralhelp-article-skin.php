@@ -105,7 +105,7 @@ add_action('wp_enqueue_scripts', function () {
     if (strpos($content, 'sh-article-art') === false) {
         return;
     }
-    $cssV = '15'; // v15: D-074 glass polish (frosted card gradient/sheen, blur 26, layered elevation; page wash owned by site canvas)
+    $cssV = '16'; // v16: left-aligned text, right-rail full-width Related News, premium desk-tinted gradients/glass
     wp_enqueue_style('sh-article-skin', 'https://saralhelp.com/media/site/article.v' . $cssV . '.css', array(), null);
     wp_enqueue_script('sh-article-skin', 'https://saralhelp.com/media/site/article.v7.js', array(), null, true);
     add_filter('wp_script_attributes', function ($attr) {

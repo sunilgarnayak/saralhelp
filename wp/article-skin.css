@@ -1,4 +1,7 @@
-/* SaralHelp article skin v13 - "Atmospheric Editorial Glass" (D-074, 2026-12-20).
+/* SaralHelp article skin v16 - "Atmospheric Editorial Glass" (D-074, D-098 2026-12-22).
+ * v16: left-aligned editorial text; desktop right rail carries full-width Related News cards
+ * (image, then title, then summary) with a centred heading; premium desk-tinted gradients +
+ * Apple-style frosted glass; responsive order keeps Related/UPSC/What It Means after FAQ on mobile.
  * Keeps the live newsroom identity (Titan White #f8f8ff + midnight ink #0a1f33 + Selawik UI /
  * Source Serif 4) and rebuilds the single-post reading experience:
  * - Hero plate mirrors the /news/ masthead .unified-plate box at every breakpoint
@@ -33,7 +36,7 @@
   --sha-glass-bg: rgba(255, 255, 255, .58); --sha-glass-sheen: rgba(255, 255, 255, .86);
   --sha-glass-mid: rgba(255, 255, 255, .3); --sha-glass-end: rgba(255, 255, 255, .5);
   --sha-glass-line: rgba(255, 255, 255, .8); --sha-glass-hi: rgba(255, 255, 255, .96);
-  --sha-card-surface: linear-gradient(158deg, var(--sha-glass-sheen) 0%, var(--sha-glass-mid) 38%, var(--sha-glass-end) 100%), var(--sha-glass-bg);
+  --sha-card-surface: radial-gradient(120% 100% at 100% 0%, color-mix(in srgb, var(--sha-desk) 11%, transparent) 0%, transparent 56%), radial-gradient(90% 90% at 0% 100%, color-mix(in srgb, var(--sha-desk) 6%, transparent) 0%, transparent 58%), linear-gradient(158deg, var(--sha-glass-sheen) 0%, var(--sha-glass-mid) 38%, var(--sha-glass-end) 100%), var(--sha-glass-bg);
   --sha-card-border: var(--sha-glass-line);
   --sha-card-elev: 0 0 0 1px rgba(10, 31, 51, .04), 0 1px 2px rgba(10, 31, 51, .05), 0 14px 34px -16px rgba(10, 31, 51, .22), 0 34px 64px -36px rgba(10, 31, 51, .20), inset 0 1px 0 var(--sha-glass-hi), inset 0 -1px 0 rgba(10, 31, 51, .04);
   --sha-card-backdrop: blur(26px) saturate(1.85);
@@ -42,8 +45,8 @@
   --sha-plate-line: rgba(255, 255, 255, .86);
   --sha-plate-elev: 0 2px 6px rgba(10, 31, 51, .06), 0 22px 54px rgba(10, 31, 51, .10), inset 0 1px 0 rgba(255, 255, 255, .90);
   --sha-plate-backdrop: blur(28px) saturate(1.65);
-  --sha-answer-bg: linear-gradient(135deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 44%), rgba(238, 243, 250, .88);
-  --sha-impact-bg: #0a1f33; --sha-impact-fg: #f2f7fc; --sha-impact-muted: #a9bdd1;
+  --sha-answer-bg: radial-gradient(110% 140% at 100% 0%, color-mix(in srgb, var(--sha-desk) 16%, transparent) 0%, transparent 58%), linear-gradient(135deg, rgba(255, 255, 255, .72), rgba(255, 255, 255, .12) 46%), rgba(238, 243, 250, .9);
+  --sha-impact-bg: radial-gradient(120% 170% at 100% 0%, color-mix(in srgb, var(--sha-desk) 46%, transparent) 0%, transparent 60%), radial-gradient(90% 140% at 0% 100%, rgba(255, 255, 255, .12) 0%, transparent 55%), linear-gradient(140deg, #0c2540 0%, #0a1f33 55%, #081827 100%); --sha-impact-fg: #f2f7fc; --sha-impact-muted: #a9bdd1;
   --sha-impact-border: transparent; --sha-impact-btn-bg: #f2f7fc; --sha-impact-btn-fg: #0a1f33; --sha-impact-btn-hover: #dde7f3;
   --sha-font-ui: "Selawik UI", "Segoe UI Variable Text", "Segoe UI", "Noto Sans", system-ui, -apple-system, sans-serif;
   --sha-font-serif: "Source Serif 4", "Noto Serif", Georgia, serif;
@@ -79,9 +82,9 @@ html[data-theme="dark"] .sh-article-art {
   --sha-plate-bg: rgba(14, 29, 46, .62); --sha-plate-sheen: rgba(255, 255, 255, .06);
   --sha-plate-line: rgba(255, 255, 255, .14);
   --sha-plate-elev: 0 4px 12px rgba(0, 0, 0, .38), 0 28px 64px rgba(0, 0, 0, .50), inset 0 1px 0 rgba(255, 255, 255, .12);
-  --sha-answer-bg: linear-gradient(135deg, rgba(91, 155, 255, .16), rgba(91, 155, 255, 0) 46%), rgba(20, 36, 54, .72);
+  --sha-answer-bg: radial-gradient(110% 140% at 100% 0%, color-mix(in srgb, var(--sha-desk-hi) 20%, transparent) 0%, transparent 58%), linear-gradient(135deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, 0) 46%), rgba(20, 36, 54, .78);
   --sha-card-elev: 0 0 0 1px rgba(0, 0, 0, .28), 0 1px 2px rgba(0, 0, 0, .34), 0 14px 34px -16px rgba(0, 0, 0, .55), 0 34px 64px -36px rgba(0, 0, 0, .55), inset 0 1px 0 var(--sha-glass-hi), inset 0 -1px 0 rgba(0, 0, 0, .18);
-  --sha-impact-bg: linear-gradient(135deg, rgba(91, 155, 255, .2), rgba(91, 155, 255, .05) 60%), #0e1d2e;
+  --sha-impact-bg: radial-gradient(120% 170% at 100% 0%, color-mix(in srgb, var(--sha-desk-hi) 34%, transparent) 0%, transparent 60%), linear-gradient(140deg, #10243a 0%, #0c1c2e 58%, #081624 100%);
   --sha-impact-fg: #f2f7fc; --sha-impact-muted: #a9c4e4; --sha-impact-border: rgba(91, 155, 255, .36);
   --sha-impact-btn-bg: #5b9bff; --sha-impact-btn-fg: #06121e; --sha-impact-btn-hover: #7aafff;
   --sha-desk-hi: color-mix(in srgb, var(--sha-desk) 54%, #ffffff);
@@ -150,16 +153,16 @@ body.sh-art-v2 .sh-article-art { padding-top: clamp(24px, 2.33vw, 32px); box-siz
 .sh-article-art .sha-grid p:empty { display: none; }
 
 /* ---------- title card ---------- */
-.sh-article-art .sha-title { grid-column: 1 / -1; padding: 28px 32px 24px; text-align: center; }
-.sh-article-art .sha-crumbs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; font: 400 13px/1.3 var(--sha-font-ui); color: var(--sha-muted); margin: 0 0 14px; padding: 0; }
+.sh-article-art .sha-title { grid-column: 1 / -1; padding: 28px 32px 24px; text-align: left; background: radial-gradient(90% 160% at 8% 0%, color-mix(in srgb, var(--sha-desk) 10%, transparent) 0%, transparent 58%), radial-gradient(60% 120% at 100% 0%, color-mix(in srgb, var(--sha-desk) 6%, transparent) 0%, transparent 55%), var(--sha-card-surface, var(--sha-surface)); }
+.sh-article-art .sha-crumbs { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; font: 400 13px/1.3 var(--sha-font-ui); color: var(--sha-muted); margin: 0 0 14px; padding: 0; }
 .sh-article-art .sha-crumbs a { color: var(--sha-muted); text-decoration: none; }
 .sh-article-art .sha-crumbs a:hover { color: var(--sha-desk-hi); text-decoration: underline; text-underline-offset: 3px; }
 .sh-article-art .sha-crumbs a:focus-visible { outline: 2px solid var(--sha-desk-hi); outline-offset: 2px; border-radius: 4px; }
-.sh-article-art .sha-kicker { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 10px; margin: 0 0 14px; padding: 0; }
+.sh-article-art .sha-kicker { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 8px 10px; margin: 0 0 14px; padding: 0; }
 .sh-article-art .sha-kicker__chip { display: inline-flex; align-items: center; min-height: 26px; padding: 4px 12px; border-radius: 999px; background: var(--sha-desk); color: var(--sha-desk-fg); font: 600 12.5px/1.2 var(--sha-font-ui); }
 .sh-article-art .sha-notice { display: inline-flex; align-items: center; min-height: 26px; padding: 4px 12px; border-radius: 999px; background: var(--sha-desk-soft); border: 1px solid color-mix(in srgb, var(--sha-desk-hi) 32%, transparent); color: var(--sha-desk-hi); font: 600 12px/1.2 var(--sha-font-ui); }
-.sh-article-art .sha-h1 { font: 800 clamp(28px, 1.6vw + 20px, 40px)/1.2 var(--sha-font-serif); letter-spacing: -0.02em; margin: 0 auto 16px; max-width: 26ch; text-wrap: balance; overflow-wrap: break-word; color: var(--sha-ink); }
-.sh-article-art .sha-byline { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px 10px; font: 400 13.5px/1.45 var(--sha-font-ui); color: var(--sha-ink-2); font-variant-numeric: tabular-nums; margin: 0; }
+.sh-article-art .sha-h1 { font: 800 clamp(28px, 1.6vw + 20px, 40px)/1.2 var(--sha-font-serif); letter-spacing: -0.02em; margin: 0 0 16px; max-width: 30ch; text-align: left; text-wrap: balance; overflow-wrap: break-word; color: var(--sha-ink); }
+.sh-article-art .sha-byline { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: baseline; gap: 2px 10px; font: 400 13.5px/1.45 var(--sha-font-ui); color: var(--sha-ink-2); font-variant-numeric: tabular-nums; margin: 0; }
 .sh-article-art .sha-byline > * { white-space: nowrap; }
 .sh-article-art .sha-byline__sep { color: var(--sha-muted); }
 .sh-article-art .sha-byline__sec { color: var(--sha-ink); font-weight: 600; }
@@ -219,10 +222,10 @@ html[data-theme="dark"] .sh-article-art .sha-take { background: linear-gradient(
 .sh-article-art .sha-sec { padding: 26px 32px; }
 /* Prose keeps an editorial measure (~70ch) centred inside the full-width card so the
  * whitespace is symmetric at desktop; tables/figures stay full width. */
-.sh-article-art .sha-sec > h2 { font: 700 clamp(22px, 1.2vw + 16px, 28px)/1.28 var(--sha-font-serif); letter-spacing: -0.01em; margin: 0 auto 14px; text-wrap: balance; max-width: 70ch; }
-.sh-article-art .sha-sec > p { font: 400 clamp(17px, 0.4vw + 15px, 18px)/1.66 var(--sha-font-serif); color: var(--sha-ink); margin: 0 auto 14px; max-width: 70ch; text-wrap: pretty; }
+.sh-article-art .sha-sec > h2 { font: 700 clamp(22px, 1.2vw + 16px, 28px)/1.28 var(--sha-font-serif); letter-spacing: -0.01em; margin: 0 0 14px; text-align: left; text-wrap: balance; max-width: 70ch; }
+.sh-article-art .sha-sec > p { font: 400 clamp(17px, 0.4vw + 15px, 18px)/1.66 var(--sha-font-serif); color: var(--sha-ink); margin: 0 0 14px; text-align: left; max-width: 70ch; text-wrap: pretty; }
 .sh-article-art .sha-sec p:last-child { margin-bottom: 0; }
-.sh-article-art .sha-answer .sha-lead { margin-inline: auto; }
+.sh-article-art .sha-answer .sha-lead { margin: 0; text-align: left; }
 .sh-article-art .sha-sec a { color: var(--sha-desk-hi); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 
 /* tables */
@@ -306,7 +309,7 @@ html[data-theme="dark"] .sh-article-art .sha-faqs .sh-faq-item { box-shadow: 0 1
 
 /* ---------- Related News (3-col card grid after the article) ---------- */
 .sh-article-art .sha-rel { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 14px; min-width: 0; margin-top: 8px; }
-.sh-article-art .sha-rel__h { font: 700 clamp(22px, 1.2vw + 16px, 28px)/1.25 var(--sha-font-serif); letter-spacing: -0.01em; color: var(--sha-ink); margin: 0; }
+.sh-article-art .sha-rel__h { font: 700 clamp(22px, 1.2vw + 16px, 28px)/1.25 var(--sha-font-serif); letter-spacing: -0.01em; color: var(--sha-ink); margin: 0; text-align: center; }
 .sh-article-art .sha-rel__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
 /* Fewer eligible related posts: fill the row instead of stranding an empty column. */
 .sh-article-art .sha-rel__list:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -316,8 +319,8 @@ html[data-theme="dark"] .sh-article-art .sha-faqs .sh-faq-item { box-shadow: 0 1
 .sh-article-art .sha-rel-card__link { display: flex; flex-direction: column; width: 100%; color: inherit; text-decoration: none; }
 .sh-article-art .sha-rel-card__link:focus-visible { outline: 2px solid var(--sha-desk-hi); outline-offset: -4px; border-radius: 15px; }
 .sh-article-art .sha-rel-card__img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; background: var(--sha-surface-2); }
-.sh-article-art .sha-rel-card__body { display: flex; flex-direction: column; align-items: center; flex: 1; min-width: 0; padding: 14px 18px 16px; text-align: center; }
-.sh-article-art .sha-rel-card__top { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 7px; max-width: 100%; font: 600 12px/1.35 var(--sha-font-ui); color: var(--sha-muted); font-variant-numeric: tabular-nums; }
+.sh-article-art .sha-rel-card__body { display: flex; flex-direction: column; align-items: flex-start; flex: 1; min-width: 0; padding: 14px 18px 16px; text-align: left; }
+.sh-article-art .sha-rel-card__top { display: flex; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: 4px 7px; max-width: 100%; font: 600 12px/1.35 var(--sha-font-ui); color: var(--sha-muted); font-variant-numeric: tabular-nums; }
 .sh-article-art .sha-rel-card__cat { display: inline-flex; align-items: center; min-width: 0; max-width: 100%; padding: 2px 9px; border-radius: 999px; background: var(--sha-desk-soft); color: var(--sha-desk-hi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sh-article-art .sha-rel-card__sep { color: var(--sha-muted); }
 .sh-article-art .sha-rel-card__date { color: var(--sha-muted); white-space: nowrap; }
@@ -426,17 +429,21 @@ html[data-theme="dark"] dialog.sh-upsc-dialog .sh-dlg-close { color: #bfd0e0; }
 @media (min-width: 1024px) {
  .sh-article-art .sha-body { grid-template-columns: minmax(0, 1fr) 336px; }
 .sh-article-art .sha-body > .sha-main { grid-column: auto; }
- .sh-article-art .sha-rail .sha-rel__list { grid-template-columns: 1fr; gap: 10px; }
- .sh-article-art .sha-rail .sha-rel__h { font-size: 18px; }
- .sh-article-art .sha-rail .sha-rel-card__link { flex-direction: row; }
- .sh-article-art .sha-rail .sha-rel-card__img { width: 92px; height: 92px; flex: none; aspect-ratio: auto; }
- .sh-article-art .sha-rail .sha-rel-card__body { align-items: flex-start; text-align: left; padding: 10px 12px; }
+ .sh-article-art .sha-rail .sha-rel { margin-top: 0; gap: 12px; }
+ .sh-article-art .sha-rail .sha-rel__h { font-size: 21px; }
+ .sh-article-art .sha-rail .sha-rel__list { grid-template-columns: 1fr; gap: 14px; }
+ /* Rail cards stack image -> title -> summary at full rail width (no thumbnail row). */
+ .sh-article-art .sha-rail .sha-rel-card__link { flex-direction: column; }
+ .sh-article-art .sha-rail .sha-rel-card__img { width: 100%; height: auto; aspect-ratio: 16 / 10; flex: none; }
+ .sh-article-art .sha-rail .sha-rel-card__body { align-items: flex-start; text-align: left; padding: 14px 16px 16px; }
  .sh-article-art .sha-rail .sha-rel-card__top { justify-content: flex-start; }
- .sh-article-art .sha-rail .sha-rel-card__title { margin-top: 5px; font-size: 15px; line-height: 1.34; }
- .sh-article-art .sha-rail .sha-rel-card__ex { display: none; }
- .sh-article-art .sha-rail .sh-upsc-widget { padding: 18px 16px 14px; }
+ .sh-article-art .sha-rail .sha-rel-card__title { margin-top: 8px; font-size: 18px; line-height: 1.3; }
+ .sh-article-art .sha-rail .sha-rel-card__ex { display: -webkit-box; margin-top: 6px; font-size: 13.5px; line-height: 1.48; }
+ .sh-article-art .sha-rail .sh-upsc-widget { padding: 20px 18px 16px; }
+ .sh-article-art .sha-rail .sh-upsc-widget .sh-upsc-title { font-size: 22px; }
  .sh-article-art .sha-rail .sh-upsc-widget .sh-upsc-list { grid-template-columns: 1fr; }
- .sh-article-art .sha-rail .sha-impact { padding: 20px 18px; }
+ .sh-article-art .sha-rail .sha-impact { padding: 22px 20px; }
+ .sh-article-art .sha-rail .sha-impact .sha-card__label { font-size: 21px; }
 }
 @media (max-width: 1023.98px) {
   .sh-article-art .sha-title { padding: 26px 26px 22px; }
@@ -491,6 +498,7 @@ html[data-theme="dark"] dialog.sh-upsc-dialog .sh-dlg-close { color: #bfd0e0; }
   .sh-article-art .sha-sec p { font-size: 17px; line-height: 1.65; }
   .sh-article-art .sha-main { gap: 12px; }
   .sh-article-art .sha-sec, .sh-article-art .sha-faqcard { border-radius: 16px; }
+  .sh-article-art .sha-h1 { max-width: none; }
 }
 @media (max-width: 640px) {
   .sh-article-art .sha-toc { padding: 12px 8px 8px; }

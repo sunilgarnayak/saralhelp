@@ -1054,6 +1054,12 @@
       }
       for (var j = (viewStart - 1) * PAGE; j < upto; j++) place(card(f[j]));
     }
+    var oldEnd = grid.querySelector('.shf-feed-end'); if (oldEnd) grid.removeChild(oldEnd);
+    if (upto >= f.length) { // end of the feed: a full-width marker, and the scroll sentinel must stop firing
+      var end = el('div', 'shf-feed-end'); end.style.cssText = 'grid-column:1/-1;padding:24px 0;text-align:center;color:var(--ink-3,#6b7280);font-size:.9rem';
+      end.textContent = 'You\u2019re all caught up \u2014 ' + f.length + ' ' + (f.length === 1 ? 'story' : 'stories') + ' in ' + (catByName[curCat] || curCat) + '.';
+      grid.appendChild(end);
+    }
     ensureNote();
     grid.setAttribute('aria-busy', 'false');
     queueRailBuild();
@@ -1109,9 +1115,9 @@ function feedTop() {   // grid top just under the sticky header + category bar
   var lastJump = 0;
 function goPage(n, fromMore) {
  if (n < 1 || n > totalPages || n === curPage) return;
- viewStart = curPage = n; // a page click shows that page; scrolling down then appends the next ones
- if (curCat === 'top-stories' && nextSlice) paintLandingAppend();
- else paint(false);
+ if (curCat === 'top-stories' && nextSlice) { viewStart = curPage = n; paintLandingAppend(); } // landing "View more" appends desk stories
+ else if (viewStart < curPage && n === curPage + 1) { curPage = n; paint(true); } // a scrolled-forward tail: Next appends, never drops what was read
+ else { curPage = n; paint(false); } // a jump or a deep-linked page: that page alone; viewStart stays until the repaint seats the pager, so Next still fires
  lastJump = Date.now();
  navMode = 'push'; syncHash();
  sr.textContent = 'Page ' + curPage + ' of ' + totalPages + ': ' + (catByName[curCat] || curCat) + '.';
@@ -1982,7 +1988,7 @@ function syncChips() {
   }
   window.addEventListener('popstate', function () {
     if (hashRoute()) { syncChips(); render(); return; }
-    curCat = chips[0].slug; curPage = 1; nextSlice = null; syncChips(); render();   // back to a plain /news/ URL: reset the feed too
+    curCat = chips[0].slug; curPage = 1; viewStart = 1; nextSlice = null; syncChips(); render();   // back to a plain /news/ URL: reset the feed too
   });
 
   // ---------- bookmarks + share ----------
@@ -2075,7 +2081,7 @@ function syncChips() {
       }
     }
     if (!catByName[m[1]]) return false;             // unknown slug: stay put
-    curCat = m[1]; curPage = parseInt(m[2], 10) || 1;
+    curCat = m[1]; curPage = parseInt(m[2], 10) || 1; viewStart = curPage; // a deep link shows only its own page
     return true;
   }
 
