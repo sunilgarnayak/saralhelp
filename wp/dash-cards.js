@@ -4,6 +4,10 @@
    infinite arc; drag / click-side / arrow keys / horizontal wheel; details panel with real fee, lounge
    and forex pills + a Full terms button that opens the existing v7 modal). Card faces reuse the real
    ccArt brand colours/images. Dark display case in both site themes; reduced motion = instant reposition.
+   v10: static AURORA band in the house hero palette (blue/teal glows on near-black) that dissolves into
+   the page at the band's top and bottom edges (mask fade, no animation); card art is transparent-keyed
+   (cards/v3 keys) so cards float directly on the aurora — white display-case shells removed; fan cards
+   enlarged (352px desktop).
    v7: card detail opens as a CENTERED modal (C.openModal + modalShell) with a 2-col grid:
    fees as colourful tiles, effective reward-rate bar block next to the rewards donut,
    who-should alerts left, facts dl right; disclaimer in the shell foot. Scoped CSS in
@@ -34,20 +38,31 @@
       '.dir-bar b{font-size:12px;text-align:right}' +
       '.dir-bars{margin-bottom:12px}' +
       '.ab-modal-panel .ab-cc-scene{max-width:380px;margin-inline:auto}' +
-      /* v9 fan carousel: full-bleed dark display case (both themes); ambient glow scoped to the band */
-      '.cc-fan-band{position:relative;width:100vw;margin-left:calc(50% - 50vw);padding:30px 24px 26px;overflow:hidden;color:#e8edf4;' +
-      'background:radial-gradient(640px 360px at 50% 34%,var(--cc-fan-glow,rgba(79,70,229,.22)),transparent 68%),linear-gradient(180deg,#0b1018 0%,#07090e 100%)}' +
-      '.cc-fan-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;max-width:1160px;margin:0 auto 4px}' +
+      /* v10 fan: full-bleed STATIC aurora band (house hero palette) that dissolves into the page at
+         the band's top and bottom edges; card art floats directly on it (no display-case shells) */
+      '.cc-fan-band{position:relative;width:100vw;margin-left:calc(50% - 50vw);padding:92px 24px;overflow:hidden;color:#e8edf4;background:none}' +
+      '.cc-fan-band::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;' +
+      'background:radial-gradient(900px 430px at 16% 8%,rgba(91,155,255,.15),transparent 62%),' +
+      'radial-gradient(1050px 520px at 86% 92%,rgba(47,208,222,.12),transparent 64%),' +
+      'radial-gradient(700px 400px at 50% 36%,var(--cc-fan-glow,rgba(91,155,255,.2)),transparent 70%),' +
+      'linear-gradient(180deg,#0b1018 0%,#06080d 52%,#0a1017 100%)}' +
+      '.cc-fan-band::before{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 84px,#000 calc(100% - 84px),transparent 100%);' +
+      'mask-image:linear-gradient(180deg,transparent 0,#000 84px,#000 calc(100% - 84px),transparent 100%)}' +
+      '.cc-fan-head{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:baseline;gap:12px;max-width:1160px;margin:0 auto 4px}' +
       '.ab .cc-fan-band .cc-fan-title{margin:0;font-size:18px;font-weight:800;color:#f4f7fb}' +
       '.cc-fan-hint{font-size:12px;color:rgba(232,237,244,.68)}' +
-      '.cc-fan-stage{position:relative;height:clamp(250px,30vw,380px);display:flex;align-items:center;justify-content:center;perspective:1400px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}' +
+      '.cc-fan-stage{position:relative;height:clamp(264px,32vw,404px);display:flex;align-items:center;justify-content:center;perspective:1400px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}' +
       '.cc-fan-stage:active{cursor:grabbing}' +
-      '.cc-fan-stage{--cc-fan-w:330px;--cc-fan-x1:190px;--cc-fan-x2:342px;--cc-fan-xo:440px}' +
+      '.cc-fan-stage{--cc-fan-w:352px;--cc-fan-x1:204px;--cc-fan-x2:368px;--cc-fan-xo:472px}' +
       '.cc-fan-card{position:absolute;width:var(--cc-fan-w);border:0;background:none;padding:0;margin:0;cursor:pointer;transform-origin:center 140%;will-change:transform,opacity,filter;' +
       'transition:transform .7s cubic-bezier(.22,1,.36,1),opacity .7s cubic-bezier(.22,1,.36,1),filter .7s cubic-bezier(.22,1,.36,1)}' +
-      '.cc-fan-card .ab-cc{width:100%;border:1px solid rgba(255,255,255,.14);box-shadow:0 16px 32px -10px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(0,0,0,.35)}' +
+      '.cc-fan-card .ab-cc{width:100%;border:0;background:transparent;box-shadow:none}' +
+      '.cc-fan-card .ab-cc.has-img{background:transparent}' +
+      '.cc-fan-card .ab-cc-img{background:transparent;filter:drop-shadow(0 20px 24px rgba(0,0,0,.48))}' +
+      /* v10 art is transparent-keyed: no dark img backing anywhere; grid/drawer float on the shell gradient */
+      '.ab-cc.has-img .ab-cc-img{background:transparent}' +
       '.cc-fan-card.pos-0{z-index:50;opacity:1;filter:brightness(1) saturate(1.06);transform:translateY(-22px) scale(1.1)}' +
-      '.cc-fan-card.pos-0 .ab-cc{box-shadow:0 34px 70px -14px rgba(0,0,0,.8),0 12px 28px -8px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.34)}' +
+      '.cc-fan-card.pos-0 .ab-cc-img{filter:drop-shadow(0 30px 40px rgba(0,0,0,.6))}' +
       '.cc-fan-card.pos-neg-1{z-index:35;opacity:.86;filter:brightness(.84) saturate(.92);transform:translateX(calc(-1*var(--cc-fan-x1))) translateY(12px) rotate(-11deg) scale(.92)}' +
       '.cc-fan-card.pos-pos-1{z-index:35;opacity:.86;filter:brightness(.84) saturate(.92);transform:translateX(var(--cc-fan-x1)) translateY(12px) rotate(11deg) scale(.92)}' +
       '.cc-fan-card.pos-neg-2{z-index:20;opacity:.56;filter:brightness(.68) saturate(.8);transform:translateX(calc(-1*var(--cc-fan-x2))) translateY(56px) rotate(-22deg) scale(.76)}' +
@@ -66,9 +81,9 @@
       '.cc-fan-pill{font-size:12.5px;font-weight:600;color:#eef2f8;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);padding:6px 14px;border-radius:999px}' +
       '.cc-fan-terms{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff}' +
       '.cc-fan-terms:hover{background:rgba(255,255,255,.2)}' +
-      '@media (max-width:1080px){.cc-fan-stage{--cc-fan-w:280px;--cc-fan-x1:160px;--cc-fan-x2:290px;--cc-fan-xo:380px;height:clamp(240px,32vw,320px)}}' +
-      '@media (max-width:760px){.cc-fan-stage{--cc-fan-w:230px;--cc-fan-x1:108px;--cc-fan-x2:185px;--cc-fan-xo:265px;height:270px}}' +
-      '@media (max-width:480px){.cc-fan-stage{--cc-fan-w:200px;--cc-fan-x1:78px;--cc-fan-x2:135px;--cc-fan-xo:205px;height:235px}}' +
+      '@media (max-width:1080px){.cc-fan-stage{--cc-fan-w:300px;--cc-fan-x1:172px;--cc-fan-x2:312px;--cc-fan-xo:408px;height:clamp(250px,34vw,344px)}}' +
+      '@media (max-width:760px){.cc-fan-stage{--cc-fan-w:248px;--cc-fan-x1:117px;--cc-fan-x2:200px;--cc-fan-xo:286px;height:288px}}' +
+      '@media (max-width:480px){.cc-fan-stage{--cc-fan-w:216px;--cc-fan-x1:85px;--cc-fan-x2:146px;--cc-fan-xo:222px;height:252px}}' +
       '@media (prefers-reduced-motion: reduce){.cc-fan-card,.cc-fan-details{transition:none}}';
     doc.head.appendChild(ccCss);
   }
@@ -196,7 +211,7 @@
 
     function hexGlow(hex) {
       var m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex || '');
-      return m ? 'rgba(' + parseInt(m[1], 16) + ',' + parseInt(m[2], 16) + ',' + parseInt(m[3], 16) + ',0.26)' : 'rgba(79, 70, 229, 0.22)';
+      return m ? 'rgba(' + parseInt(m[1], 16) + ',' + parseInt(m[2], 16) + ',' + parseInt(m[3], 16) + ',0.26)' : 'rgba(91, 155, 255, 0.2)';
     }
     function fanOffset(idx) {
       var n = fanCards.length, d = (idx - fan.i) % n;
