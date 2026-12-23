@@ -18,12 +18,15 @@
    side cards mid-drag). v1 key burnt - never reference loopem-carousel.v1.js.
    v3: button and keyboard navigation also stop autoplay (manual control always wins). v2 burnt.
    v4: pointer capture is taken only once a real drag starts (>4px) - capturing on pointerdown
-   retargeted the click event to the stage in Chrome, killing card pick clicks. v3 burnt. */
+   retargeted the click event to the stage in Chrome, killing card pick clicks. v3 burnt.
+   v6: bottom bar (selected info + transport buttons + hint) removed by owner brief - navigation is
+   drag / card click / wheel / keyboard arrows (stage stays focusable); autoplay stops on any
+   interaction. Cards enlarged to 340px for an edge-to-edge span. v5 burnt. */
 (function (root) {
   'use strict';
   var CSS_ID = 'sh-loopem-css';
   var CSS = [
-    '.lc-root{position:relative;--lc-w:min(300px,74vw);--lc-h:calc(var(--lc-w)*1.3333);color:var(--ab-text,#0F172A);padding-block:4px;}',
+    '.lc-root{position:relative;--lc-w:min(340px,74vw);--lc-h:calc(var(--lc-w)*1.3333);color:var(--ab-text,#0F172A);padding-block:4px;}',
     '.lc-root.lc-fullbleed{margin-inline:calc(50% - 50vw);overflow:hidden;}',
     '.lc-tick{width:1px;height:26px;margin:0 auto;background:linear-gradient(to bottom,rgba(79,70,229,0),rgba(79,70,229,.5),rgba(79,70,229,0));}',
     '.lc-tick-top{margin-bottom:10px}.lc-tick-bottom{margin-top:10px}',
@@ -45,19 +48,8 @@
     '.lc-note{font-size:11.5px;line-height:1.35;color:var(--ab-muted,#475569);margin:5px 0 9px;min-height:31px;}',
     '.lc-pills{display:flex;flex-wrap:wrap;gap:6px;}',
     '.lc-pill{padding:4px 10px;border-radius:999px;font-size:10.5px;font-weight:600;background:rgba(15,23,42,.05);border:1px solid var(--ab-border,rgba(15,23,42,.08));color:#334155;}',
-    '.lc-bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;max-width:1180px;margin:0 auto;padding:12px 10px 2px;}',
-    '.lc-eyebrow{display:block;font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ab-muted,#475569);margin-bottom:2px;}',
-    '.lc-name{font-size:17px;font-weight:700;letter-spacing:-.02em;}',
-    '.lc-transport{display:flex;gap:8px;}',
-    '.lc-btn{width:40px;height:40px;border-radius:11px;border:1px solid var(--ab-border,rgba(15,23,42,.08));background:#fff;color:var(--ab-text,#0F172A);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background-color 140ms ease,border-color 140ms ease,transform 100ms ease;}',
-    '.lc-btn:hover:not(:disabled){background:#F1F5F9;border-color:var(--ab-border-strong,rgba(15,23,42,.16));}',
-    '.lc-btn:active:not(:disabled){transform:scale(.95);}',
-    '.lc-btn:disabled{opacity:.35;cursor:not-allowed;}',
-    '.lc-btn:focus-visible{outline:2px solid var(--ab-indigo,#4F46E5);outline-offset:2px;}',
-    '.lc-btn svg{width:16px;height:16px;}',
-    '.lc-hint{text-align:right;font-size:11px;color:var(--ab-muted,#475569);}',
-    '@media (max-width:760px){.lc-root{--lc-w:min(258px,72vw)}.lc-bar{grid-template-columns:1fr;justify-items:center;text-align:center;gap:10px}.lc-selected{text-align:center}.lc-hint{display:none}}',
-    '@media (prefers-reduced-motion:reduce){.lc-btn,.lc-card{transition:none}}'
+    '@media (max-width:760px){.lc-root{--lc-w:min(258px,72vw)}}',
+    '@media (prefers-reduced-motion:reduce){.lc-card{transition:none}}'
   ].join('\n');
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -77,15 +69,6 @@
       default: return { x: sign * Math.min(abs, 1) * step + Math.max(0, abs - 1) * sign * (step * 0.56), y: abs * 4, rotateY: clamp(-d * 34, -56, 56), rotateZ: 0, scale: 1 - Math.min(abs * 0.13, 0.34), opacity: clamp(1 - Math.max(0, abs - 1.8) * 0.38, 0.22, 1), z: Math.round(100 - abs * 15) };
     }
   }
-
-  var ICONS = {
-    first: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 20 9 12l10-8v16Z"/><path d="M5 19V5"/></svg>',
-    prev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>',
-    play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>',
-    pause: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>',
-    next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>',
-    last: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4l10 8-10 8V4Z"/><path d="M19 5v14"/></svg>'
-  };
 
   function mount(target, opts) {
     var el = typeof target === 'string' ? document.querySelector(target) : target;
@@ -108,21 +91,9 @@
     el.innerHTML =
       '<div class="lc-tick lc-tick-top" aria-hidden="true"></div>' +
       '<div class="lc-stage" role="listbox" tabindex="0"' + (opts.ariaLabel ? ' aria-label="' + esc(opts.ariaLabel) + '"' : '') + '><div class="lc-track"></div></div>' +
-      '<div class="lc-tick lc-tick-bottom" aria-hidden="true"></div>' +
-      '<footer class="lc-bar">' +
-        '<div class="lc-selected"><span class="lc-eyebrow">Selected</span><span class="lc-name"></span></div>' +
-        '<div class="lc-transport" role="group" aria-label="Carousel navigation">' +
-          '<button class="lc-btn" type="button" data-lc="first" aria-label="First">' + ICONS.first + '</button>' +
-          '<button class="lc-btn" type="button" data-lc="prev" aria-label="Previous">' + ICONS.prev + '</button>' +
-          '<button class="lc-btn" type="button" data-lc="play" aria-label="Toggle autoplay" aria-pressed="false">' + ICONS.play + '</button>' +
-          '<button class="lc-btn" type="button" data-lc="next" aria-label="Next">' + ICONS.next + '</button>' +
-          '<button class="lc-btn" type="button" data-lc="last" aria-label="Last">' + ICONS.last + '</button>' +
-        '</div>' +
-        '<div class="lc-hint">Drag, scroll sideways or use arrow keys</div>' +
-      '</footer>';
+      '<div class="lc-tick lc-tick-bottom" aria-hidden="true"></div>';
 
     var stage = el.querySelector('.lc-stage'), track = el.querySelector('.lc-track');
-    var nameEl = el.querySelector('.lc-name'), playBtn = el.querySelector('[data-lc="play"]');
     var cards = [];
 
     items.forEach(function (it, i) {
@@ -164,17 +135,11 @@
     }
     function setActiveUI(idx) {
       s.active = idx;
-      nameEl.textContent = items[idx].name;
       stage.setAttribute('aria-activedescendant', 'lc-opt-' + idx);
       cards.forEach(function (c, i) {
         c.setAttribute('aria-selected', String(i === idx));
         c.classList.toggle('is-active', i === idx);
       });
-      var dis = !s.wrap;
-      el.querySelector('[data-lc="first"]').disabled = dis && Math.round(s.target) <= 0;
-      el.querySelector('[data-lc="prev"]').disabled = dis && Math.round(s.target) <= 0;
-      el.querySelector('[data-lc="next"]').disabled = dis && Math.round(s.target) >= count - 1;
-      el.querySelector('[data-lc="last"]').disabled = dis && Math.round(s.target) >= count - 1;
     }
     function render() {
       for (var i = 0; i < count; i++) {
@@ -216,23 +181,12 @@
     function stepBy(d) { goTo(Math.round(s.target) + d); }
     function stopAuto() {
       s.auto = false; clearInterval(s.autoTimer); s.autoTimer = 0;
-      playBtn.setAttribute('aria-pressed', 'false');
-      playBtn.innerHTML = ICONS.play;
     }
     function toggleAuto() {
-      if (s.auto) { stopAuto(); return; }
-      if (reduced.matches) return;
+      if (s.auto || reduced.matches) return;
       s.auto = true;
-      playBtn.setAttribute('aria-pressed', 'true');
-      playBtn.innerHTML = ICONS.pause;
       s.autoTimer = setInterval(function () { if (!s.dragging) stepBy(1); }, s.autoMs);
     }
-
-    el.querySelector('[data-lc="first"]').addEventListener('click', function () { if (s.auto) stopAuto(); goTo(0); });
-    el.querySelector('[data-lc="prev"]').addEventListener('click', function () { if (s.auto) stopAuto(); stepBy(-1); });
-    el.querySelector('[data-lc="next"]').addEventListener('click', function () { if (s.auto) stopAuto(); stepBy(1); });
-    el.querySelector('[data-lc="last"]').addEventListener('click', function () { if (s.auto) stopAuto(); goTo(count - 1); });
-    playBtn.addEventListener('click', toggleAuto);
 
     stage.addEventListener('pointerdown', function (e) {
       if (e.button !== 0 && e.pointerType === 'mouse') return;
