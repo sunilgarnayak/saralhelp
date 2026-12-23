@@ -2601,3 +2601,5 @@ RESULT 2026-12-24 coordination sweep (travel lane) - CORRECTED: my first read of
 - Committed e3a8143: wp/dash-fd.js synced to live bytes - repo now equals media/site/dash-fd.v43.js (sha256 07cd01507984), header strip still removed. Committed be2b7ad: wp/dash-cards.js v13 parked in git so no other session can lose it; it is not live and needs a v13 deploy + page-17 bump before it shows.
 - Touch nothing in wp/dash-fd.js beyond that sync; the fan-deck session owns it and the owner-requested header removal must stay.
 - Not started: any new feature work this pass.
+
+## CLAIM 2026-12-24 - all-institutions business mix: wp/dash-directory.js v38->v39 (dpMixRender: per-bank labels depLabel/advLabel, rows optional when depositsCr absent, aumCr accepted) + wp/bank-mix.json bulk expansion (6 parallel research agents, bank-published figures only). dash-directory.js + bank-mix.json only.
