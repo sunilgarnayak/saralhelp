@@ -77,6 +77,14 @@
    the showcase exactly like the old rail (st.cat + detail panel with share/insurance stats).
    Namespaced #fpil CSS with html[data-theme=dark] variants; theme toggle, ambient blobs and the
    Space-replay shortcut dropped (the page supplies its own theme/aurora; Space breaks scrolling).
+   Owner follow-up: the drop-style switcher, bounce slider, replay button, "Tap a pillar" hint and
+   the footnote were removed — only the centred title, the chart (one bounce drop on mount) and the
+   detail panel remain.
+   v30: card polish — card logos 106 -> 64px so wide banner logos sit centred with air in the band
+   (they touched both edges before); the centre (front) card gets a soft pastel aurora wash; nav
+   arrows fixed — the mouse-drag pointerdown captured the pointer over .bcar-nav, which retargeted
+   real clicks to the carousel box (verified: real click dead, programmatic click worked); pointer
+   capture now skips the nav entirely.
    v4: dossier opens as a CENTERED modal (C.openModal + modalShell) with a 2-col grid:
    colourful fact tiles (Founded/Regulator/Cover/IFSC/helpline/website), an indicative
    rate-snapshot bar block (FD 3Y / FD special / home loan from — same modelled rates the
@@ -118,7 +126,8 @@
       '.bcar:focus-visible{outline:2px solid var(--ab-indigo,#4F46E5);outline-offset:4px;border-radius:20px}' +
       '.bcar-track{position:relative;flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;transform-style:preserve-3d}' +
       '.bcar .bcard{position:absolute;width:500px;height:330px;background:#fff;border:1px solid rgba(15,23,42,.06);border-radius:14px;overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,.15);display:flex;flex-direction:column;padding:0;cursor:pointer;font-family:inherit;text-align:center;transition:transform .8s cubic-bezier(.25,.46,.45,.94),opacity .8s cubic-bezier(.25,.46,.45,.94)}' +
-      '.bcar .bcard.center{z-index:10;transform:none;background:#fff;box-shadow:0 26px 54px rgba(0,0,0,.22)}' +
+      '.bcar .bcard.center{z-index:10;transform:none;background:radial-gradient(120% 90% at 12% 0%,rgba(99,102,241,.13),transparent 55%),radial-gradient(120% 90% at 88% 4%,rgba(14,165,233,.11),transparent 55%),radial-gradient(140% 100% at 50% 108%,rgba(16,185,129,.10),transparent 60%),#fff;box-shadow:0 26px 54px rgba(0,0,0,.22)}' +
+      '.bcar .bcard.center .bcard-logo,.bcar .bcard.center .bcard-body{background:transparent}' +
       '.bcar .bcard.up-1{z-index:5;transform:translateY(-168px);opacity:.92}' +
       '.bcar .bcard.down-1{z-index:5;transform:translateY(168px);opacity:.92}' +
       '.bcar .bcard.up-2{z-index:1;transform:translateY(-300px);opacity:.68}' +
@@ -218,21 +227,9 @@
          Tokens mirror the source: light Frosted Porcelain, dark Aurora via html[data-theme=dark]. */
       '#fpil{--fpil-glass:rgba(255,255,255,.72);--fpil-glass-strong:rgba(255,255,255,.88);--fpil-track:rgba(15,23,42,.035);--fpil-border:rgba(255,255,255,.92);--fpil-border-subtle:rgba(15,23,42,.08);--fpil-grid:rgba(15,23,42,.075);--fpil-text:#0f172a;--fpil-text-2:#475569;--fpil-muted:#64748b;--fpil-axis:rgba(15,23,42,.22);--fpil-shadow:0 24px 60px -20px rgba(15,23,42,.10),0 1px 0 rgba(255,255,255,.95) inset;--fpil-shadow-pill:0 4px 16px -4px rgba(15,23,42,.08),0 1px 0 rgba(255,255,255,.9) inset;--fpil-shadow-bar:0 18px 34px -14px rgba(15,23,42,.24),0 1px 0 rgba(255,255,255,.45) inset;color:var(--fpil-text)}' +
       'html[data-theme="dark"] #fpil{--fpil-glass:rgba(15,23,42,.56);--fpil-glass-strong:rgba(15,23,42,.78);--fpil-track:rgba(255,255,255,.03);--fpil-border:rgba(255,255,255,.12);--fpil-border-subtle:rgba(255,255,255,.08);--fpil-grid:rgba(255,255,255,.075);--fpil-text:#f8fafc;--fpil-text-2:#cbd5e1;--fpil-muted:#94a3b8;--fpil-axis:rgba(255,255,255,.28);--fpil-shadow:0 30px 70px -20px rgba(0,0,0,.65),0 1px 0 rgba(255,255,255,.14) inset;--fpil-shadow-pill:0 8px 24px -8px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.12) inset;--fpil-shadow-bar:0 22px 40px -12px rgba(0,0,0,.58),0 1px 0 rgba(255,255,255,.30) inset}' +
-      '#fpil .fpil-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}' +
-      '#fpil .fpil-drop-switcher{display:inline-flex;align-items:center;gap:3px;padding:4px;border-radius:9999px;background:var(--fpil-track);border:1px solid var(--fpil-border-subtle)}' +
-      '#fpil .fpil-drop-btn{appearance:none;border:0;background:transparent;color:var(--fpil-text-2);font:inherit;font-size:12.5px;font-weight:600;padding:7px 13px;border-radius:9999px;cursor:pointer;white-space:nowrap;transition:all .2s ease}' +
-      '#fpil .fpil-drop-btn:hover{color:var(--fpil-text)}' +
-      '#fpil .fpil-drop-btn.is-active{background:var(--fpil-glass-strong);color:var(--fpil-text);box-shadow:var(--fpil-shadow-pill)}' +
-      'html[data-theme="dark"] #fpil .fpil-drop-btn.is-active{background:rgba(255,255,255,.16);color:#fff}' +
-      '#fpil .fpil-bounce-control{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:9999px;background:var(--fpil-track);border:1px solid var(--fpil-border-subtle);font-size:12px;font-weight:600;color:var(--fpil-text-2);transition:opacity .2s ease}' +
-      '#fpil .fpil-bounce-control.is-disabled{opacity:.45;pointer-events:none}' +
-      '#fpil .fpil-bounce-control input[type=range]{-webkit-appearance:none;appearance:none;width:64px;height:4px;border-radius:9999px;background:var(--fpil-axis);outline:none;cursor:pointer}' +
-      '#fpil .fpil-bounce-control input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;border-radius:50%;background:#2563eb;border:2px solid #fff;box-shadow:0 2px 6px rgba(15,23,42,.25);cursor:pointer}' +
-      '#fpil .fpil-bounce-control span:last-child{min-width:30px;text-align:right;color:var(--fpil-text);font-weight:650;font-variant-numeric:tabular-nums}' +
       '#fpil .fpil-btn{appearance:none;border:1px solid var(--fpil-border);background:var(--fpil-glass-strong);color:var(--fpil-text);border-radius:9999px;padding:9px 16px;font:inherit;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:8px;cursor:pointer;box-shadow:var(--fpil-shadow-pill);transition:transform .16s ease,box-shadow .2s ease}' +
       '#fpil .fpil-btn:hover{transform:translateY(-1px)}' +
       '#fpil .fpil-btn:active{transform:scale(.96)}' +
-      '#fpil .fpil-btn-primary{background:linear-gradient(135deg,#2563eb,#0284c7);border-color:rgba(255,255,255,.28);color:#fff;box-shadow:0 10px 24px -8px rgba(37,99,235,.45),0 1px 0 rgba(255,255,255,.3) inset}' +
       '#fpil .fpil-card{border-radius:30px;background:var(--fpil-glass);border:1px solid var(--fpil-border);backdrop-filter:blur(26px) saturate(165%);-webkit-backdrop-filter:blur(26px) saturate(165%);box-shadow:var(--fpil-shadow);padding:26px 26px 28px;overflow:hidden}' +
       '#fpil .fpil-viewport{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:stretch}' +
       '#fpil .fpil-yaxis{position:relative;height:410px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;padding-right:4px;font-size:12px;font-weight:600;color:var(--fpil-muted);font-variant-numeric:tabular-nums;user-select:none}' +
@@ -275,7 +272,6 @@
       '#fpil .fpil-stat{display:flex;flex-direction:column;gap:2px}' +
       '#fpil .fpil-stat-l{font-size:11.2px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--fpil-muted)}' +
       '#fpil .fpil-stat-v{font-size:16.3px;font-weight:700;font-variant-numeric:tabular-nums}' +
-      '#fpil .fpil-footnote{font-size:12.2px;color:var(--fpil-muted);margin:10px 4px 0}' +
       '@media(max-width:780px){#fpil .fpil-card{padding:18px 14px 20px;border-radius:24px}#fpil .fpil-viewport{grid-template-columns:30px minmax(0,1fr);gap:6px}#fpil .fpil-yaxis,#fpil .fpil-stage{height:360px}#fpil .fpil-bars{gap:8px}#fpil .fpil-bar{padding:10px 8px;border-radius:0 0 16px 16px}#fpil .fpil-bar-code{font-size:11px}#fpil .fpil-largest{display:none}#fpil .fpil-tip-label{font-size:10.9px}#fpil .fpil-pill{font-size:9.3px;padding:2px 5px}}' +
       '@media(max-width:520px){#fpil .fpil-pill .fpil-long{display:none}}' +
       '@media(min-width:521px){#fpil .fpil-pill .fpil-short{display:none}}' +
@@ -325,17 +321,8 @@
         '<div class="ab-ifsc-result" id="ifscResult" aria-live="polite"></div>' +
       '</div></section>' +
 
-      '<section class="ab-section" aria-labelledby="dirPillarTitle"><div class="ab-between"><h3 class="ab-card-title" id="dirPillarTitle">Five banking pillars</h3><span class="ab-small ab-muted">Tap a pillar to filter the explorer below</span></div>' +
-      '<div id="fpil" style="margin-top:10px">' +
-        '<div class="fpil-controls">' +
-          '<div class="fpil-drop-switcher" role="tablist" aria-label="Drop animation style">' +
-            '<button type="button" class="fpil-drop-btn is-active" data-fpil-style="bounce" role="tab" aria-selected="true">Gravity Bounce</button>' +
-            '<button type="button" class="fpil-drop-btn" data-fpil-style="stagger" role="tab" aria-selected="false">Staggered Cascade</button>' +
-            '<button type="button" class="fpil-drop-btn" data-fpil-style="sync" role="tab" aria-selected="false">Simultaneous</button>' +
-          '</div>' +
-          '<label class="fpil-bounce-control" title="Adjust gravity bounce intensity"><span>Bounce</span><input id="fpilBounce" type="range" min="0.4" max="1.6" step="0.1" value="1.0" aria-label="Bounce intensity"><span id="fpilBounceVal">1.0x</span></label>' +
-          '<button id="fpilReplay" type="button" class="fpil-btn fpil-btn-primary" aria-label="Replay drop animation"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span>Replay Drop</span></button>' +
-        '</div>' +
+      '<section class="ab-section" aria-labelledby="dirPillarTitle"><h3 class="ab-card-title" id="dirPillarTitle" style="text-align:center">Five banking pillars</h3>' +
+      '<div id="fpil" style="margin-top:14px">' +
         '<div class="fpil-card" aria-label="Falling top-to-bottom bar graph of five banking pillars">' +
           '<div class="fpil-viewport"><div class="fpil-yaxis" id="fpilYAxis" aria-hidden="true"></div>' +
           '<div class="fpil-stage"><div class="fpil-gridlines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="fpil-bars" id="dirPillars"></div></div></div>' +
@@ -349,7 +336,6 @@
             '<button id="fpilClear" type="button" class="fpil-btn">Clear filter</button>' +
           '</div>' +
         '</div>' +
-        '<p class="fpil-footnote" id="fpilFoot"></p>' +
       '</div></section>' +
 
       '<section class="ab-section" id="dirShowSec" aria-label="Institution showcase">' +
@@ -428,7 +414,7 @@
        (st.cat + renderPills/renderShow/renderGrid). Counts come from meta.categories — never hardcoded. */
     var FPIL_GRAD = { psb: 'linear-gradient(180deg,#0284c7 0%,#1d4ed8 100%)', private: 'linear-gradient(180deg,#6366f1 0%,#6d28d9 100%)', sfb: 'linear-gradient(180deg,#06b6d4 0%,#0f766e 100%)', rrb: 'linear-gradient(180deg,#10b981 0%,#047857 100%)', nbfc: 'linear-gradient(180deg,#f59e0b 0%,#ea580c 100%)' };
     var FPIL_RING = { psb: 'rgba(2,132,199,.55)', private: 'rgba(99,102,241,.55)', sfb: 'rgba(6,182,212,.55)', rrb: 'rgba(16,185,129,.58)', nbfc: 'rgba(245,158,11,.58)' };
-    var fpilNodes = [], fpilRaf = null, fpilStyle = 'bounce', fpilBounce = 1, fpilMax = 28;
+    var fpilNodes = [], fpilRaf = null, fpilMax = 28;
 
     function renderPillars() {
       var cats = meta.categories || [];
@@ -469,26 +455,8 @@
         grid.appendChild(track);
         fpilNodes.push({ c: c, track: track, bar: bar, countEl: bar.querySelector('.fpil-bar-count'), tip: tip, targetPct: (c.count / maxCount) * 78 });
       });
-      var foot = $('#fpilFoot');
-      if (foot) foot.innerHTML = 'Bars hang from <strong>0</strong> (top) and scale proportionally down to <strong>' + maxCount + '</strong> (' + esc((cats.filter(function (c) { return c.id === largestId; })[0] || {}).short || '') + '). Counts follow the directory data.';
-      var replay = $('#fpilReplay');
-      if (replay) replay.addEventListener('click', fpilDrop);
       var clear = $('#fpilClear');
       if (clear) clear.addEventListener('click', function () { st.cat = null; renderPillars(); renderPills(); renderShow(); renderGrid(); });
-      $$('.fpil-drop-btn').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          $$('.fpil-drop-btn').forEach(function (b) { b.classList.remove('is-active'); b.setAttribute('aria-selected', 'false'); });
-          btn.classList.add('is-active'); btn.setAttribute('aria-selected', 'true');
-          fpilStyle = btn.getAttribute('data-fpil-style');
-          var bc = $('#fpilBounce'); if (bc) bc.closest('.fpil-bounce-control').classList.toggle('is-disabled', fpilStyle !== 'bounce');
-          fpilDrop();
-        });
-      });
-      var slider = $('#fpilBounce');
-      if (slider) {
-        slider.addEventListener('input', function () { fpilBounce = parseFloat(slider.value); $('#fpilBounceVal').textContent = fpilBounce.toFixed(1) + 'x'; });
-        slider.addEventListener('change', function () { if (fpilStyle === 'bounce') fpilDrop(); });
-      }
       fpilDrop();
     }
 
@@ -542,21 +510,14 @@
       };
       if (C.reduce.matches) { done(); return; }
       var start = performance.now();
-      var dur = fpilStyle === 'bounce' ? 1280 : 880;
-      var stag = fpilStyle === 'bounce' ? 110 : fpilStyle === 'stagger' ? 125 : 0;
       var tick = function (now) {
         var allDone = true;
         fpilNodes.forEach(function (n, idx) {
-          var el = now - start - idx * stag;
+          var el = now - start - idx * 110;
           if (el <= 0) { n.bar.style.height = '0%'; n.tip.style.top = '0%'; n.tip.style.opacity = '0'; n.countEl.textContent = '0'; allDone = false; return; }
-          var rawT = Math.min(1, el / dur); if (rawT < 1) allDone = false;
-          var eased, sx = 1, glow = 0;
-          if (fpilStyle === 'bounce') {
-            eased = fpilEaseBounce(rawT, fpilBounce);
-            if (rawT >= .34 && rawT < .92) { var p = (rawT - .34) / .58; var env = Math.exp(-6 * p); sx = 1 + .045 * fpilBounce * env * Math.sin(p * Math.PI * 3); glow = env * .14 * fpilBounce; }
-          } else if (fpilStyle === 'stagger') {
-            var c1 = 1.15; eased = 1 + (c1 + 1) * Math.pow(rawT - 1, 3) + c1 * Math.pow(rawT - 1, 2);
-          } else { eased = 1 - Math.pow(1 - rawT, 3); }
+          var rawT = Math.min(1, el / 1280); if (rawT < 1) allDone = false;
+          var eased = fpilEaseBounce(rawT, 1), sx = 1, glow = 0;
+          if (rawT >= .34 && rawT < .92) { var p = (rawT - .34) / .58; var env = Math.exp(-6 * p); sx = 1 + .045 * env * Math.sin(p * Math.PI * 3); glow = env * .14; }
           var pct = Math.max(0, n.targetPct * eased);
           n.bar.style.height = pct.toFixed(2) + '%';
           n.bar.style.transform = sx !== 1 ? 'scaleX(' + sx.toFixed(4) + ')' : 'scaleX(1)';
@@ -655,7 +616,7 @@
         return;
       }
       track.innerHTML = carList.map(function (b, i) {
-        var logo = bankLogo(b, 106);
+        var logo = bankLogo(b, 64);
         var dc = b.category === 'nbfc' ? '<span class="ab-badge ab-badge-amber">NBFC \u2014 not DICGC</span>' : '<span class="ab-badge ab-badge-teal">DICGC \u20b95L</span>';
         return '<button type="button" class="bcard" data-bci="' + i + '" data-bank="' + b.id + '">' +
           '<span class="bcard-logo">' + logo + '</span>' +
@@ -965,6 +926,9 @@
       box.addEventListener('pointerdown', function (e) {
         if (e.pointerType === 'touch') return;
         if (e.pointerType === 'mouse' && e.button !== 0) return;
+        // Never capture the pointer over the nav buttons: capture retargets the click to the
+        // carousel box, which killed real clicks on the prev/next arrows (v30 fix).
+        if (e.target.closest && e.target.closest('.bcar-nav')) return;
         drag = { x: e.clientX, y: e.clientY, acc: 0, moved: false, id: e.pointerId };
         try { box.setPointerCapture(e.pointerId); } catch (err) {}
       });
