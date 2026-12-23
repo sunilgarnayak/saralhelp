@@ -1,5 +1,9 @@
-/* Dashboard 3 — Credit Cards studio: 3D card carousel, Spend-to-Reward optimizer, filterable grid,
+/* Dashboard 3 — Credit Cards studio: 3D card fan carousel, Spend-to-Reward optimizer, filterable grid,
    slide-over detail drawer, 3-card compare modal. Source: wp/dash-cards.js. R2: media/site/dash-cards.vN.js.
+   v9: the Featured-cards rail is replaced by a full-bleed dark FAN CAROUSEL (5 visible real cards on an
+   infinite arc; drag / click-side / arrow keys / horizontal wheel; details panel with real fee, lounge
+   and forex pills + a Full terms button that opens the existing v7 modal). Card faces reuse the real
+   ccArt brand colours/images. Dark display case in both site themes; reduced motion = instant reposition.
    v7: card detail opens as a CENTERED modal (C.openModal + modalShell) with a 2-col grid:
    fees as colourful tiles, effective reward-rate bar block next to the rewards donut,
    who-should alerts left, facts dl right; disclaimer in the shell foot. Scoped CSS in
@@ -29,7 +33,43 @@
       '.dir-bar-t i{display:block;height:100%;border-radius:6px}' +
       '.dir-bar b{font-size:12px;text-align:right}' +
       '.dir-bars{margin-bottom:12px}' +
-      '.ab-modal-panel .ab-cc-scene{max-width:380px;margin-inline:auto}';
+      '.ab-modal-panel .ab-cc-scene{max-width:380px;margin-inline:auto}' +
+      /* v9 fan carousel: full-bleed dark display case (both themes); ambient glow scoped to the band */
+      '.cc-fan-band{position:relative;width:100vw;margin-left:calc(50% - 50vw);padding:30px 24px 26px;overflow:hidden;color:#e8edf4;' +
+      'background:radial-gradient(640px 360px at 50% 34%,var(--cc-fan-glow,rgba(79,70,229,.22)),transparent 68%),linear-gradient(180deg,#0b1018 0%,#07090e 100%)}' +
+      '.cc-fan-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;max-width:1160px;margin:0 auto 4px}' +
+      '.ab .cc-fan-band .cc-fan-title{margin:0;font-size:18px;font-weight:800;color:#f4f7fb}' +
+      '.cc-fan-hint{font-size:12px;color:rgba(232,237,244,.68)}' +
+      '.cc-fan-stage{position:relative;height:clamp(250px,30vw,380px);display:flex;align-items:center;justify-content:center;perspective:1400px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}' +
+      '.cc-fan-stage:active{cursor:grabbing}' +
+      '.cc-fan-stage{--cc-fan-w:330px;--cc-fan-x1:190px;--cc-fan-x2:342px;--cc-fan-xo:440px}' +
+      '.cc-fan-card{position:absolute;width:var(--cc-fan-w);border:0;background:none;padding:0;margin:0;cursor:pointer;transform-origin:center 140%;will-change:transform,opacity,filter;' +
+      'transition:transform .7s cubic-bezier(.22,1,.36,1),opacity .7s cubic-bezier(.22,1,.36,1),filter .7s cubic-bezier(.22,1,.36,1)}' +
+      '.cc-fan-card .ab-cc{width:100%;border:1px solid rgba(255,255,255,.14);box-shadow:0 16px 32px -10px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(0,0,0,.35)}' +
+      '.cc-fan-card.pos-0{z-index:50;opacity:1;filter:brightness(1) saturate(1.06);transform:translateY(-22px) scale(1.1)}' +
+      '.cc-fan-card.pos-0 .ab-cc{box-shadow:0 34px 70px -14px rgba(0,0,0,.8),0 12px 28px -8px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.34)}' +
+      '.cc-fan-card.pos-neg-1{z-index:35;opacity:.86;filter:brightness(.84) saturate(.92);transform:translateX(calc(-1*var(--cc-fan-x1))) translateY(12px) rotate(-11deg) scale(.92)}' +
+      '.cc-fan-card.pos-pos-1{z-index:35;opacity:.86;filter:brightness(.84) saturate(.92);transform:translateX(var(--cc-fan-x1)) translateY(12px) rotate(11deg) scale(.92)}' +
+      '.cc-fan-card.pos-neg-2{z-index:20;opacity:.56;filter:brightness(.68) saturate(.8);transform:translateX(calc(-1*var(--cc-fan-x2))) translateY(56px) rotate(-22deg) scale(.76)}' +
+      '.cc-fan-card.pos-pos-2{z-index:20;opacity:.56;filter:brightness(.68) saturate(.8);transform:translateX(var(--cc-fan-x2)) translateY(56px) rotate(22deg) scale(.76)}' +
+      '.cc-fan-card.pos-hidden-left{z-index:5;opacity:0;filter:brightness(.4);transform:translateX(calc(-1*var(--cc-fan-xo))) translateY(115px) rotate(-32deg) scale(.6);pointer-events:none}' +
+      '.cc-fan-card.pos-hidden-right{z-index:5;opacity:0;filter:brightness(.4);transform:translateX(var(--cc-fan-xo)) translateY(115px) rotate(32deg) scale(.6);pointer-events:none}' +
+      '.cc-fan-card.pos-neg-1:hover,.cc-fan-card.pos-pos-1:hover{opacity:.96;filter:brightness(.96) saturate(1)}' +
+      '.cc-fan-card.pos-neg-2:hover,.cc-fan-card.pos-pos-2:hover{opacity:.78;filter:brightness(.82) saturate(.9)}' +
+      '.cc-fan-card:focus-visible{outline:2px solid #fbbf24;outline-offset:4px;border-radius:18px}' +
+      '.cc-fan-card img{pointer-events:none;-webkit-user-drag:none}' +
+      '.cc-fan-details{position:relative;z-index:1;text-align:center;margin-top:16px;min-height:128px;transition:opacity .28s ease,transform .32s cubic-bezier(.22,1,.36,1)}' +
+      '.cc-fan-details.is-switching{opacity:0;transform:translateY(8px)}' +
+      '.cc-fan-cat{display:block;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:rgba(232,237,244,.72)}' +
+      '.cc-fan-name{display:block;font-size:clamp(20px,2.6vw,28px);font-weight:800;letter-spacing:-.01em;margin:6px 0 10px;color:#fff}' +
+      '.cc-fan-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:12px}' +
+      '.cc-fan-pill{font-size:12.5px;font-weight:600;color:#eef2f8;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);padding:6px 14px;border-radius:999px}' +
+      '.cc-fan-terms{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff}' +
+      '.cc-fan-terms:hover{background:rgba(255,255,255,.2)}' +
+      '@media (max-width:1080px){.cc-fan-stage{--cc-fan-w:280px;--cc-fan-x1:160px;--cc-fan-x2:290px;--cc-fan-xo:380px;height:clamp(240px,32vw,320px)}}' +
+      '@media (max-width:760px){.cc-fan-stage{--cc-fan-w:230px;--cc-fan-x1:108px;--cc-fan-x2:185px;--cc-fan-xo:265px;height:270px}}' +
+      '@media (max-width:480px){.cc-fan-stage{--cc-fan-w:200px;--cc-fan-x1:78px;--cc-fan-x2:135px;--cc-fan-xo:205px;height:235px}}' +
+      '@media (prefers-reduced-motion: reduce){.cc-fan-card,.cc-fan-details{transition:none}}';
     doc.head.appendChild(ccCss);
   }
   root.SHDashboards = root.SHDashboards || {};
@@ -49,17 +89,18 @@
       var b = bankById[card.issuer_id] || { name: card.issuer, domain: '', brand_color: '#1E3A8A' };
       return B ? B.html({ domain: b.logo_domain || b.domain, name: b.short_name || b.name, color: b.brand_color, size: size || 20 }) : '';
     }
-    function ccArt(card, extraClass) {
+    function ccArt(card, extraClass, bare) {
       var b = bankById[card.issuer_id] || {};
       var style = '--cc-base:' + (card.card_style && card.card_style.base || '#0f172a') + ';--cc-accent:' + (card.card_style && card.card_style.accent || '#4f46e5');
       var hasImg = !!card.image_url;
       var img = hasImg ? '<img class="ab-cc-img" src="' + esc(card.image_url) + '" alt="' + esc(card.name) + ' credit card" loading="lazy" decoding="async" onerror="this.parentNode.classList.remove(\'has-img\');this.remove()">' : '';
-      return '<div class="ab-cc-scene" data-tilt><div class="ab-cc ' + (card.card_style && card.card_style.metal ? 'is-metal ' : '') + (hasImg ? 'has-img ' : '') + (extraClass || '') + '" style="' + style + '">' +
+      var inner = '<div class="ab-cc ' + (card.card_style && card.card_style.metal ? 'is-metal ' : '') + (hasImg ? 'has-img ' : '') + (extraClass || '') + '" style="' + style + '">' +
         (hasImg ? '' : '<div class="ab-cc-top"><div class="ab-cc-bank">' + cardLogo(card, 20) + '<span>' + esc(card.issuer) + '</span></div><span class="ab-cc-network">' + esc(card.network) + '</span></div>' +
         '<div class="ab-cc-chip" aria-hidden="true"></div>' +
         '<div class="ab-cc-num" aria-hidden="true">•••• •••• •••• 4721</div>' +
         '<div class="ab-cc-bottom"><div><div class="ab-cc-holder">' + esc(card.network) + ' · Credit</div><div class="ab-cc-name">' + esc(card.name) + '</div></div><span class="ab-cc-network" style="font-size:9.5px;opacity:.72">' + esc(card.issuer) + '</span></div>' +
-        '') + img + '</div></div>';
+        '') + img + '</div>';
+      return bare ? inner : '<div class="ab-cc-scene" data-tilt>' + inner + '</div>';
     }
     function lounge(v) { return v === 'unlimited' ? 'Unlimited' : (v ? String(v) + ' / yr' : '—'); }
     function feeLabel(card) { return card.lifetime_free ? 'Lifetime free' : inr(card.annual_fee_inr) + ' / yr'; }
@@ -88,8 +129,11 @@
       '<p class="ab-sub">' + cards.length + ' real Indian credit cards across ' + (function () { var n = []; cards.forEach(function (c) { if (n.indexOf(c.issuer) < 0) n.push(c.issuer); }); return n.length; })() + ' issuers. Tilt the cards, tune your monthly spends to see which card actually pays you after its annual fee (with GST and spend-based waivers), and compare up to three side by side.</p></div>' +
       '<span class="ab-badge ab-badge-amber">Reward values are estimates · issuer terms prevail</span></div>' +
 
-      '<section class="ab-section" aria-labelledby="ccFeatTitle"><div class="ab-between"><h3 class="ab-card-title" id="ccFeatTitle">Featured cards</h3><span class="ab-small ab-muted">Hover to tilt · tap to open full terms</span></div>' +
-      '<div class="ab-rail-wrap ab-cc-featured" style="margin-top:10px"><button class="ab-rail-btn prev" type="button" aria-label="Previous featured cards">' + ICON_L + '</button><div class="ab-rail" id="ccFeatured"></div><button class="ab-rail-btn next" type="button" aria-label="Next featured cards">' + ICON_R + '</button></div></section>' +
+      '<section class="ab-section cc-fan-band" aria-labelledby="ccFeatTitle">' +
+        '<div class="cc-fan-head"><h3 class="cc-fan-title" id="ccFeatTitle">Featured cards</h3><span class="cc-fan-hint">Drag, click a side card, or use arrow keys</span></div>' +
+        '<div class="cc-fan-stage" id="ccFanStage"></div>' +
+        '<div class="cc-fan-details" id="ccFanDetails" aria-live="polite"></div>' +
+      '</section>' +
 
       '<section class="ab-section" aria-labelledby="ccOptTitle"><div class="ab-card"><div class="ab-between"><div><h3 class="ab-card-title" id="ccOptTitle">Spend-to-reward optimizer</h3><span class="ab-card-note">Estimated Annual Net Value = annual rewards on your spends − annual fee. Issuer reward caps are not modelled.</span></div><span class="ab-badge ab-badge-neutral" id="ccOptCount"></span></div>' +
         '<div class="ab-optimizer" style="margin-top:14px">' +
@@ -143,11 +187,97 @@
       });
     }
 
-    function renderFeatured() {
-      $('#ccFeatured').innerHTML = FEATURED.map(function (id) { var c = byId[id]; if (!c) return '';
-        return '<div class="ab-cc-slide" data-card="' + c.id + '" role="button" tabindex="0" aria-label="Open ' + esc(c.name) + '">' + ccArt(c) + '<div class="ab-cc-caption"><strong>' + esc(c.name) + '</strong><span>' + esc(feeLabel(c)) + '</span></div></div>';
+    /* v9 fan carousel: 5 real cards visible on an infinite arc. Fan cards carry data-idx only —
+       the "Full terms" button carries data-card so the studio's existing click delegate opens
+       the detail modal; clicking a side card just focuses it (never the drawer). */
+    var fanCards = FEATURED.map(function (id) { return byId[id]; }).filter(Boolean);
+    var fan = { i: Math.floor(fanCards.length / 2), drag: null, didDrag: false, wheelLock: 0 };
+    var FAN_POS = ['pos-0', 'pos-neg-1', 'pos-pos-1', 'pos-neg-2', 'pos-pos-2', 'pos-hidden-left', 'pos-hidden-right'];
+
+    function hexGlow(hex) {
+      var m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex || '');
+      return m ? 'rgba(' + parseInt(m[1], 16) + ',' + parseInt(m[2], 16) + ',' + parseInt(m[3], 16) + ',0.26)' : 'rgba(79, 70, 229, 0.22)';
+    }
+    function fanOffset(idx) {
+      var n = fanCards.length, d = (idx - fan.i) % n;
+      if (d > n / 2) d -= n;
+      if (d < -n / 2) d += n;
+      return d;
+    }
+    function setFan(newI, instant) {
+      var n = fanCards.length;
+      if (!n) return;
+      fan.i = ((newI % n) + n) % n;
+      $$('#ccFanStage .cc-fan-card').forEach(function (btn, idx) {
+        var d = fanOffset(idx);
+        FAN_POS.forEach(function (cls) { btn.classList.remove(cls); });
+        btn.classList.add(d === 0 ? 'pos-0' : d === -1 ? 'pos-neg-1' : d === 1 ? 'pos-pos-1' : d === -2 ? 'pos-neg-2' : d === 2 ? 'pos-pos-2' : d < 0 ? 'pos-hidden-left' : 'pos-hidden-right');
+        btn.tabIndex = d === 0 ? 0 : -1;
+      });
+      var band = el.querySelector('.cc-fan-band');
+      if (band) band.style.setProperty('--cc-fan-glow', hexGlow((fanCards[fan.i].card_style && fanCards[fan.i].card_style.accent) || ''));
+      renderFanDetails(instant);
+      var zero = $('#ccFanStage .cc-fan-card.pos-0');
+      if (zero && document.activeElement && document.activeElement.closest && document.activeElement.closest('.cc-fan-stage')) zero.focus({ preventScroll: true });
+    }
+    function renderFanDetails(instant) {
+      var box = $('#ccFanDetails'); if (!box) return;
+      var c = fanCards[fan.i];
+      var pills = [feeLabel(c)];
+      if (c.lounge_unlimited) pills.push('Unlimited lounge visits');
+      else if (c.lounge_domestic || c.lounge_international) pills.push(lounge((c.lounge_domestic || 0) + (c.lounge_international || 0)) + ' lounge visits / yr');
+      if (c.forex_markup_pct != null) pills.push('Forex markup ' + C.pct(c.forex_markup_pct, 1));
+      var apply = function () {
+        box.innerHTML =
+          '<span class="cc-fan-cat">' + esc(c.network) + ' · ' + esc(c.issuer) + '</span>' +
+          '<strong class="cc-fan-name">' + esc(c.name) + '</strong>' +
+          '<div class="cc-fan-pills">' + pills.map(function (p) { return '<span class="cc-fan-pill">' + esc(p) + '</span>'; }).join('') + '</div>' +
+          '<button class="ab-btn ab-btn-sm cc-fan-terms" type="button" data-card="' + esc(c.id) + '">Full terms</button>';
+      };
+      if (instant) { apply(); return; }
+      box.classList.add('is-switching');
+      setTimeout(function () { apply(); box.classList.remove('is-switching'); }, 190);
+    }
+    function wireFan() {
+      var stage = $('#ccFanStage');
+      if (!stage || stage.dataset.fanWired) return;
+      stage.dataset.fanWired = '1';
+      // native image drag-and-drop cancels pointermove (pointercancel) and breaks the drag step
+      stage.addEventListener('dragstart', function (e) { e.preventDefault(); });
+      stage.addEventListener('pointerdown', function (e) { fan.drag = { x: e.clientX, last: e.clientX }; fan.didDrag = false; });
+      window.addEventListener('pointermove', function (e) {
+        if (!fan.drag) return;
+        if (Math.abs(e.clientX - fan.drag.x) > 10) fan.didDrag = true;
+        if (Math.abs(e.clientX - fan.drag.last) >= 90) { setFan(fan.i + (e.clientX - fan.drag.last < 0 ? 1 : -1)); fan.drag.last = e.clientX; }
+      });
+      window.addEventListener('pointerup', function () { if (fan.drag) { fan.drag = null; setTimeout(function () { fan.didDrag = false; }, 0); } });
+      stage.addEventListener('click', function (e) {
+        var btn = e.target.closest && e.target.closest('.cc-fan-card');
+        if (!btn || fan.didDrag) return;
+        var idx = +btn.getAttribute('data-idx');
+        if (idx !== fan.i) setFan(idx);
+      });
+      stage.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight') { e.preventDefault(); setFan(fan.i + 1); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); setFan(fan.i - 1); }
+      });
+      stage.addEventListener('wheel', function (e) {
+        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 12) return; // vertical wheel = page scroll
+        e.preventDefault();
+        if (fan.wheelLock) return;
+        fan.wheelLock = 1;
+        setFan(fan.i + (e.deltaX > 0 ? 1 : -1));
+        setTimeout(function () { fan.wheelLock = 0; }, 260);
+      }, { passive: false });
+    }
+    function renderFan() {
+      var stage = $('#ccFanStage');
+      if (!stage || !fanCards.length) return;
+      stage.innerHTML = fanCards.map(function (c, i) {
+        return '<button class="cc-fan-card" type="button" data-idx="' + i + '" aria-label="Show ' + esc(c.name) + '">' + ccArt(c, '', true) + '</button>';
       }).join('');
-      wireTilt(el); if (B) B.hydrate(el);
+      setFan(fan.i, true);
+      wireFan();
     }
 
     function renderSliders() {
@@ -393,7 +523,7 @@
     });
 
     C.initCarousels(el); if (B) B.hydrate(el);
-    renderFeatured(); renderSliders(); renderRank(); renderFills(); renderSelects(); renderGrid(); renderFaq(); injectFaqCss(); injectSchema();
+    renderFan(); renderSliders(); renderRank(); renderFills(); renderSelects(); renderGrid(); renderFaq(); injectFaqCss(); injectSchema();
     C.onThemeChange(function () { var dn = document.getElementById('ccDonut'); if (drawerChart && dn && dn.isConnected && donutCard) drawDonut(donutCard); });
   }
 
