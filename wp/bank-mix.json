@@ -3,6 +3,21 @@
   "note": "Deposits and advances as reported in banks' exchange filings, provisional business updates and investor presentations (amounts in ₹ crore, global). Percentages are taken from, or derived by simple division of, the published figures. Banks without an entry here are shown without the business-mix panel - nothing is estimated.",
   "sourceNote": "Source: bank exchange filings / investor presentations",
   "banks": {
+    "bank-of-baroda": {
+      "asOf": "2025-09-30",
+      "status": "Q2 FY26 results",
+      "depositsCr": 1500012,
+      "advancesCr": 1278847,
+      "depositMix": [
+        { "label": "CASA (domestic)", "pct": 38 },
+        { "label": "Term & other deposits", "pct": 62 }
+      ],
+      "advanceMix": [
+        { "label": "Retail (organic)", "pct": 21 },
+        { "label": "Corporate & others", "pct": 79 }
+      ],
+      "source": "Bank of Baroda Q2 FY26 press release / investor presentation (domestic CASA ₹4,88,660 Cr of domestic deposits ₹12,71,992 Cr; organic retail advances ₹2,73,116 Cr of global advances ₹12,78,847 Cr)"
+    },
     "sbi": {
       "asOf": "2025-09-30",
       "status": "Audited-basis Q2 FY26 results",
