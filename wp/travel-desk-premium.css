@@ -581,6 +581,122 @@ html[data-theme="dark"] body :is(#train, #rail-tools) .trvg-pnr-ok { color: #7FB
 html[data-theme="dark"] body :is(#train, #rail-tools) .trvg-pnr-rac { color: #E0B25C; }
 html[data-theme="dark"] body :is(#train, #rail-tools) .trvg-pnr-wl { color: var(--td-neg); }
 
+/* ---------------------------------------------------------------------
+   11. Coach visualiser: the drawing stays, the toy scenery goes.
+       Coaches sit on a paper field; labels are ink plates, not black
+       trapezoids; no neon ring, no headlight beam, no yellow ribbon.
+   --------------------------------------------------------------------- */
+html body #train .rail-coach-visualizer .rcv-env,
+html body #train .rail-coach-visualizer .rcv-wire-a,
+html body #train .rail-coach-visualizer .rcv-wire-b,
+html body #train .rail-coach-visualizer .headlight-beam,
+html body #train .rail-coach-visualizer .rcv-sleepers,
+html body #train .rail-coach-visualizer .rcv-platform,
+html body #train .rail-coach-visualizer .rcv-tactile,
+html body #train .rail-coach-visualizer .rcv-plat-hint { display: none; }
+html body #train .rail-coach-visualizer .rcv-stage { background: var(--td-canvas); }
+html body #train .rail-coach-visualizer .rcv-consist { padding: 34px 40px 26px; }
+html body #train .rail-coach-visualizer .rcv-unit:hover { transform: none; }
+html body #train .rail-coach-visualizer .rcv-led {
+  border: 1px solid var(--td-hair);
+  border-radius: 6px;
+  background: var(--td-paper);
+  box-shadow: none;
+}
+html body #train .rail-coach-visualizer .rcv-led-t {
+  font: 700 10.5px/1 var(--td-ui);
+  letter-spacing: 0.06em;
+  color: var(--td-ink);
+  text-shadow: none;
+}
+html body #train .rail-coach-visualizer .rcv-unit.is-selected .rcv-led {
+  border-color: var(--td-accent);
+  box-shadow: 0 0 0 3px var(--td-accent-soft);
+}
+html body #train .rail-coach-visualizer .rcv-unit.is-selected .rcv-led-t { color: var(--td-accent-ink); text-shadow: none; }
+html body #train .rail-coach-visualizer .rcv-unit.is-selected .rcv-ring { animation: none; }
+html body #train .rail-coach-visualizer .rcv-arrow {
+  border: 1px solid var(--td-hair-strong);
+  border-radius: 50%;
+  background: var(--td-paper);
+  color: var(--td-ink);
+  box-shadow: none;
+}
+html body #train .rail-coach-visualizer .rcv-arrow:hover { border-color: var(--td-accent); background: var(--td-accent-soft); }
+html body #train .rail-coach-visualizer :is(.rcv-search, .rcv-pill, .rcv-replay, .rcv-dir-chip) {
+  border: 1px solid var(--td-hair);
+  border-radius: 8px;
+  background: var(--td-paper);
+  color: var(--td-ink);
+  box-shadow: none;
+}
+html body #train .rail-coach-visualizer .rcv-pill.active,
+html body #train .rail-coach-visualizer .rcv-replay:hover,
+html body #train .rail-coach-visualizer .rcv-dir-chip:hover {
+  border-color: var(--td-accent);
+  background: var(--td-accent-soft);
+  color: var(--td-accent-ink);
+}
+html body #train .rail-coach-visualizer .rcv-dbadge,
+html body #train .rail-coach-visualizer .rcv-dbadge--ac,
+html body #train .rail-coach-visualizer .rcv-dbadge--ac1,
+html body #train .rail-coach-visualizer .rcv-dbadge--ac2,
+html body #train .rail-coach-visualizer .rcv-dbadge--ac3,
+html body #train .rail-coach-visualizer .rcv-dbadge--ac3e,
+html body #train .rail-coach-visualizer .rcv-dbadge--gen,
+html body #train .rail-coach-visualizer .rcv-dbadge--vb {
+  border: 1px solid var(--td-hair);
+  border-radius: 6px;
+  background: var(--td-canvas);
+  color: var(--td-ink);
+  box-shadow: none;
+}
+html body #train .rail-coach-visualizer .rcv-plat-brand {
+  font: 600 9.5px/1 var(--td-ui);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--td-muted);
+}
+html body #train .rail-coach-visualizer .rcv-scroller::-webkit-scrollbar-thumb { background: var(--td-hair-strong); }
+html body #train .rail-coach-visualizer .rcv-ic {
+  border: 1px solid var(--td-hair);
+  border-radius: 10px;
+  background: var(--td-canvas);
+  color: var(--td-accent);
+  box-shadow: none;
+}
+html body #train .rail-coach-visualizer a { color: var(--td-accent-ink); }
+/* the progress marker is a position, not a button */
+html body :is(#train, #rail-tools) .trvg-rail-marker {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--td-accent);
+  box-shadow: 0 0 0 3px var(--td-accent-soft);
+}
+html body :is(#train, #rail-tools) .trvg-rail-marker svg { display: none; }
+
+/* ---------------------------------------------------------------------
+   12. Result ledgers (flight, bus): the same paper rows as the timetable
+   --------------------------------------------------------------------- */
+html body #flight .sfl-ledger {
+  margin-top: 18px;
+  padding: 16px 18px;
+  border: 1px solid var(--td-hair);
+  border-radius: 12px;
+  background: var(--td-paper);
+}
+html body #bus .shb-rows { border-color: var(--td-hair); background: var(--td-paper); }
+html body #bus .shb-item { border-bottom-color: var(--td-hair); }
+html body #bus .shb-item:hover { background: var(--td-accent-soft); }
+html body #bus .shb-price {
+  font: 700 1.2rem/1.1 var(--td-ui);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  color: var(--td-ink);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html body :is(#train, #rail-tools, #flight, #bus) * { animation: none !important; }
 }

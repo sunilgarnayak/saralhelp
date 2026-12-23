@@ -15,6 +15,15 @@ Not yet verified live: tablet 768, dark theme, 320.
 
 ## Still to redesign, in priority order
 
+0. **Shipped after this plan was written (lane v7):** coach visualiser de-toyed — illustrated scenery
+   (sky, wires, headlight beam, sleepers, platform, tactile strip, yellow "drag or scroll" ribbon)
+   is hidden, the coach drawings sit on a paper field, the black trapezoid labels became paper
+   plates, the selected-coach neon ring/pulse is gone, the progress marker is a dot, the desk icon
+   and arrows are hairline. The drawings themselves are unchanged.
+   Small leftover: the "Select a coach on the track" sub-line is still theme blue (not the accent).
+   Bus `#bus .shb-rows` styling is written (paper rows, tabular price) but was **not** seen with live
+   results — the bus API returned nothing during verification, so it is unverified.
+
 1. **Live-status route schedule** (highest visual damage). The station rows still carry
    `.trvg-tl-node` pulses (large red dots), a stacked "36m late" chip that wraps to two lines,
    and a filled "IN TRANSIT" / "NEXT STOP" pill. The column heads "TRACK" and "DEPARTURE"
