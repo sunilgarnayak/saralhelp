@@ -70,6 +70,13 @@
    the pop category label drops its accent colour for muted, and canara-bank.svg (a cyan banner
    with a baked-in Syndicate merger strip) is cropped to the clean "Canara Bank" lockup recoloured
    for white backgrounds, uploaded as canara-bank.v2.svg and pointed the map at it.
+   v27: owner ask — "Five banking pillars" rebuilt from the owner-supplied standalone HTML: the rail
+   of pillar cards becomes the falling top-to-bottom bars chart (top-anchored columns, gravity
+   bounce / staggered cascade / simultaneous drop styles, bounce-intensity slider, replay button).
+   Live counts from meta.categories (largest tag + y-axis ticks computed), clicking a bar filters
+   the showcase exactly like the old rail (st.cat + detail panel with share/insurance stats).
+   Namespaced #fpil CSS with html[data-theme=dark] variants; theme toggle, ambient blobs and the
+   Space-replay shortcut dropped (the page supplies its own theme/aurora; Space breaks scrolling).
    v4: dossier opens as a CENTERED modal (C.openModal + modalShell) with a 2-col grid:
    colourful fact tiles (Founded/Regulator/Cover/IFSC/helpline/website), an indicative
    rate-snapshot bar block (FD 3Y / FD special / home loan from — same modelled rates the
@@ -206,7 +213,75 @@
       'html[data-theme="dark"] #bankingDash #dirControls .dfr-tab[aria-pressed="true"]{background:#fff;color:#0F172A}' +
       'html[data-theme="dark"] #bankingDash #dirControls .dfr-tab[aria-pressed="true"] em{color:rgba(15,23,42,.55)}' +
       '#bankingDash #dirControls .dfr-tab:focus-visible,#bankingDash #dirControls .dfr-select select:focus-visible{outline:2px solid var(--ab-indigo,#4F46E5);outline-offset:2px}' +
-      '@media(max-width:820px){#bankingDash #dirControls{padding:8px;gap:8px}#bankingDash #dirControls .dfr-sep{display:none}#bankingDash #dirControls .dfr-search{flex-basis:100%}#bankingDash #dirControls .dfr-pills{width:100%;overflow-x:auto;flex-wrap:nowrap}}';
+      '@media(max-width:820px){#bankingDash #dirControls{padding:8px;gap:8px}#bankingDash #dirControls .dfr-sep{display:none}#bankingDash #dirControls .dfr-search{flex-basis:100%}#bankingDash #dirControls .dfr-pills{width:100%;overflow-x:auto;flex-wrap:nowrap}}' +
+      /* Five banking pillars - falling-bars chart (owner-supplied design, namespaced #fpil).
+         Tokens mirror the source: light Frosted Porcelain, dark Aurora via html[data-theme=dark]. */
+      '#fpil{--fpil-glass:rgba(255,255,255,.72);--fpil-glass-strong:rgba(255,255,255,.88);--fpil-track:rgba(15,23,42,.035);--fpil-border:rgba(255,255,255,.92);--fpil-border-subtle:rgba(15,23,42,.08);--fpil-grid:rgba(15,23,42,.075);--fpil-text:#0f172a;--fpil-text-2:#475569;--fpil-muted:#64748b;--fpil-axis:rgba(15,23,42,.22);--fpil-shadow:0 24px 60px -20px rgba(15,23,42,.10),0 1px 0 rgba(255,255,255,.95) inset;--fpil-shadow-pill:0 4px 16px -4px rgba(15,23,42,.08),0 1px 0 rgba(255,255,255,.9) inset;--fpil-shadow-bar:0 18px 34px -14px rgba(15,23,42,.24),0 1px 0 rgba(255,255,255,.45) inset;color:var(--fpil-text)}' +
+      'html[data-theme="dark"] #fpil{--fpil-glass:rgba(15,23,42,.56);--fpil-glass-strong:rgba(15,23,42,.78);--fpil-track:rgba(255,255,255,.03);--fpil-border:rgba(255,255,255,.12);--fpil-border-subtle:rgba(255,255,255,.08);--fpil-grid:rgba(255,255,255,.075);--fpil-text:#f8fafc;--fpil-text-2:#cbd5e1;--fpil-muted:#94a3b8;--fpil-axis:rgba(255,255,255,.28);--fpil-shadow:0 30px 70px -20px rgba(0,0,0,.65),0 1px 0 rgba(255,255,255,.14) inset;--fpil-shadow-pill:0 8px 24px -8px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.12) inset;--fpil-shadow-bar:0 22px 40px -12px rgba(0,0,0,.58),0 1px 0 rgba(255,255,255,.30) inset}' +
+      '#fpil .fpil-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}' +
+      '#fpil .fpil-drop-switcher{display:inline-flex;align-items:center;gap:3px;padding:4px;border-radius:9999px;background:var(--fpil-track);border:1px solid var(--fpil-border-subtle)}' +
+      '#fpil .fpil-drop-btn{appearance:none;border:0;background:transparent;color:var(--fpil-text-2);font:inherit;font-size:12.5px;font-weight:600;padding:7px 13px;border-radius:9999px;cursor:pointer;white-space:nowrap;transition:all .2s ease}' +
+      '#fpil .fpil-drop-btn:hover{color:var(--fpil-text)}' +
+      '#fpil .fpil-drop-btn.is-active{background:var(--fpil-glass-strong);color:var(--fpil-text);box-shadow:var(--fpil-shadow-pill)}' +
+      'html[data-theme="dark"] #fpil .fpil-drop-btn.is-active{background:rgba(255,255,255,.16);color:#fff}' +
+      '#fpil .fpil-bounce-control{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:9999px;background:var(--fpil-track);border:1px solid var(--fpil-border-subtle);font-size:12px;font-weight:600;color:var(--fpil-text-2);transition:opacity .2s ease}' +
+      '#fpil .fpil-bounce-control.is-disabled{opacity:.45;pointer-events:none}' +
+      '#fpil .fpil-bounce-control input[type=range]{-webkit-appearance:none;appearance:none;width:64px;height:4px;border-radius:9999px;background:var(--fpil-axis);outline:none;cursor:pointer}' +
+      '#fpil .fpil-bounce-control input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;border-radius:50%;background:#2563eb;border:2px solid #fff;box-shadow:0 2px 6px rgba(15,23,42,.25);cursor:pointer}' +
+      '#fpil .fpil-bounce-control span:last-child{min-width:30px;text-align:right;color:var(--fpil-text);font-weight:650;font-variant-numeric:tabular-nums}' +
+      '#fpil .fpil-btn{appearance:none;border:1px solid var(--fpil-border);background:var(--fpil-glass-strong);color:var(--fpil-text);border-radius:9999px;padding:9px 16px;font:inherit;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:8px;cursor:pointer;box-shadow:var(--fpil-shadow-pill);transition:transform .16s ease,box-shadow .2s ease}' +
+      '#fpil .fpil-btn:hover{transform:translateY(-1px)}' +
+      '#fpil .fpil-btn:active{transform:scale(.96)}' +
+      '#fpil .fpil-btn-primary{background:linear-gradient(135deg,#2563eb,#0284c7);border-color:rgba(255,255,255,.28);color:#fff;box-shadow:0 10px 24px -8px rgba(37,99,235,.45),0 1px 0 rgba(255,255,255,.3) inset}' +
+      '#fpil .fpil-card{border-radius:30px;background:var(--fpil-glass);border:1px solid var(--fpil-border);backdrop-filter:blur(26px) saturate(165%);-webkit-backdrop-filter:blur(26px) saturate(165%);box-shadow:var(--fpil-shadow);padding:26px 26px 28px;overflow:hidden}' +
+      '#fpil .fpil-viewport{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:stretch}' +
+      '#fpil .fpil-yaxis{position:relative;height:410px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;padding-right:4px;font-size:12px;font-weight:600;color:var(--fpil-muted);font-variant-numeric:tabular-nums;user-select:none}' +
+      '#fpil .fpil-yaxis span{transform:translateY(-50%);line-height:1}' +
+      '#fpil .fpil-yaxis span:first-child{transform:translateY(-2px)}' +
+      '#fpil .fpil-yaxis span:last-child{transform:translateY(2px)}' +
+      '#fpil .fpil-stage{position:relative;height:410px;border-top:2px solid var(--fpil-axis)}' +
+      '#fpil .fpil-gridlines{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;z-index:0}' +
+      '#fpil .fpil-gridlines i{width:100%;height:1px;border-top:1px dashed var(--fpil-grid)}' +
+      '#fpil .fpil-gridlines i:first-child{border-top:none}' +
+      '#fpil .fpil-bars{position:relative;z-index:1;height:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(10px,2vw,24px)}' +
+      '#fpil .fpil-track{position:relative;height:100%;border-radius:0 0 22px 22px;background:linear-gradient(180deg,var(--fpil-track) 0%,transparent 96%);cursor:pointer;transition:opacity .35s ease,transform .25s ease;outline:none}' +
+      '#fpil .fpil-track:hover .fpil-bar{filter:brightness(1.06)}' +
+      '#fpil .fpil-track:focus-visible{outline:2px solid var(--ab-indigo,#4F46E5);outline-offset:3px;border-radius:0 0 22px 22px}' +
+      '#fpil .fpil-track.is-dimmed{opacity:.34}' +
+      '#fpil .fpil-track.is-selected .fpil-bar{box-shadow:0 24px 48px -12px rgba(15,23,42,.34),0 0 0 2.5px var(--fpil-ring),0 1px 0 rgba(255,255,255,.55) inset}' +
+      '#fpil .fpil-bar{position:absolute;top:0;left:0;right:0;height:0%;border-radius:0 0 22px 22px;transform-origin:top center;background:var(--fpil-bar-bg);box-shadow:var(--fpil-shadow-bar);border:1px solid rgba(255,255,255,.32);border-top:none;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start;padding:14px 14px 12px;will-change:height,transform}' +
+      '#fpil .fpil-track[data-cat="nbfc"] .fpil-bar{border-bottom:2.5px dashed rgba(255,255,255,.72)}' +
+      '#fpil .fpil-bar::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,.08) 26%,rgba(255,255,255,0) 65%,rgba(0,0,0,.12) 100%);pointer-events:none}' +
+      '#fpil .fpil-bar-head{position:relative;z-index:2;display:flex;flex-direction:column;gap:2px;color:#fff}' +
+      '#fpil .fpil-bar-toprow{display:flex;align-items:center;justify-content:space-between;gap:6px}' +
+      '#fpil .fpil-bar-code{font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.92}' +
+      '#fpil .fpil-largest{font-size:10.5px;font-weight:700;letter-spacing:.03em;padding:2px 7px;border-radius:9999px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.34);white-space:nowrap}' +
+      '#fpil .fpil-bar-count{font-size:clamp(1.7rem,3.2vw,2.35rem);font-weight:750;letter-spacing:-.03em;line-height:1.05;margin-top:2px;text-shadow:0 2px 10px rgba(0,0,0,.16);font-variant-numeric:tabular-nums}' +
+      '#fpil .fpil-tip{position:absolute;left:0;right:0;top:0%;padding-top:12px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;pointer-events:none;will-change:top,opacity;z-index:2;opacity:0}' +
+      '#fpil .fpil-tip-label{font-size:12.8px;font-weight:600;color:var(--fpil-text);line-height:1.25;padding:0 4px}' +
+      '#fpil .fpil-pill{display:inline-flex;align-items:center;gap:5px;font-size:10.9px;font-weight:600;padding:3px 9px;border-radius:9999px;white-space:nowrap;border:1px solid transparent}' +
+      '#fpil .fpil-pill.insured{background:rgba(16,185,129,.12);color:#047857;border-color:rgba(16,185,129,.22)}' +
+      '#fpil .fpil-pill.uninsured{background:rgba(245,158,11,.14);color:#b45309;border-color:rgba(245,158,11,.30);border-style:dashed}' +
+      'html[data-theme="dark"] #fpil .fpil-pill.insured{background:rgba(16,185,129,.16);color:#6ee7b7;border-color:rgba(52,211,153,.28)}' +
+      'html[data-theme="dark"] #fpil .fpil-pill.uninsured{background:rgba(245,158,11,.16);color:#fcd34d;border-color:rgba(251,191,36,.32)}' +
+      '#fpil .fpil-detail{display:none;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;border-radius:24px;padding:18px 22px;background:var(--fpil-glass-strong);border:1px solid var(--fpil-border);box-shadow:var(--fpil-shadow);animation:fpilUp .28s cubic-bezier(.22,1,.36,1);margin-top:14px}' +
+      '#fpil .fpil-detail.is-open{display:flex}' +
+      '@keyframes fpilUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}' +
+      '#fpil .fpil-detail-left{display:flex;align-items:center;gap:16px}' +
+      '#fpil .fpil-swatch{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;color:#fff;font-weight:750;font-size:1.15rem;box-shadow:0 10px 22px -8px rgba(15,23,42,.3);flex-shrink:0;font-variant-numeric:tabular-nums}' +
+      '#fpil .fpil-detail-title{font-size:16.8px;font-weight:700;letter-spacing:-.015em;margin:0}' +
+      '#fpil .fpil-detail-sub{font-size:13.4px;color:var(--fpil-text-2);margin:2px 0 0}' +
+      '#fpil .fpil-stats{display:flex;align-items:center;gap:20px;flex-wrap:wrap}' +
+      '#fpil .fpil-stat{display:flex;flex-direction:column;gap:2px}' +
+      '#fpil .fpil-stat-l{font-size:11.2px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--fpil-muted)}' +
+      '#fpil .fpil-stat-v{font-size:16.3px;font-weight:700;font-variant-numeric:tabular-nums}' +
+      '#fpil .fpil-footnote{font-size:12.2px;color:var(--fpil-muted);margin:10px 4px 0}' +
+      '@media(max-width:780px){#fpil .fpil-card{padding:18px 14px 20px;border-radius:24px}#fpil .fpil-viewport{grid-template-columns:30px minmax(0,1fr);gap:6px}#fpil .fpil-yaxis,#fpil .fpil-stage{height:360px}#fpil .fpil-bars{gap:8px}#fpil .fpil-bar{padding:10px 8px;border-radius:0 0 16px 16px}#fpil .fpil-bar-code{font-size:11px}#fpil .fpil-largest{display:none}#fpil .fpil-tip-label{font-size:10.9px}#fpil .fpil-pill{font-size:9.3px;padding:2px 5px}}' +
+      '@media(max-width:520px){#fpil .fpil-pill .fpil-long{display:none}}' +
+      '@media(min-width:521px){#fpil .fpil-pill .fpil-short{display:none}}' +
+      '#fpil .fpil-stat-v.insured{color:#047857}#fpil .fpil-stat-v.uninsured{color:#b45309}' +
+      'html[data-theme="dark"] #fpil .fpil-stat-v.insured{color:#6ee7b7}html[data-theme="dark"] #fpil .fpil-stat-v.uninsured{color:#fcd34d}' +
+      '@media (prefers-reduced-motion:reduce){#fpil .fpil-detail{animation:none}#fpil .fpil-btn,#fpil .fpil-track{transition:none}}';
     doc.head.appendChild(dirCss);
   }
   root.SHDashboards = root.SHDashboards || {};
@@ -251,7 +326,31 @@
       '</div></section>' +
 
       '<section class="ab-section" aria-labelledby="dirPillarTitle"><div class="ab-between"><h3 class="ab-card-title" id="dirPillarTitle">Five banking pillars</h3><span class="ab-small ab-muted">Tap a pillar to filter the explorer below</span></div>' +
-      '<div class="ab-rail-wrap" style="margin-top:10px"><button class="ab-rail-btn prev" type="button" aria-label="Previous pillars">' + ICON_L + '</button><div class="ab-rail" id="dirPillars"></div><button class="ab-rail-btn next" type="button" aria-label="Next pillars">' + ICON_R + '</button></div></section>' +
+      '<div id="fpil" style="margin-top:10px">' +
+        '<div class="fpil-controls">' +
+          '<div class="fpil-drop-switcher" role="tablist" aria-label="Drop animation style">' +
+            '<button type="button" class="fpil-drop-btn is-active" data-fpil-style="bounce" role="tab" aria-selected="true">Gravity Bounce</button>' +
+            '<button type="button" class="fpil-drop-btn" data-fpil-style="stagger" role="tab" aria-selected="false">Staggered Cascade</button>' +
+            '<button type="button" class="fpil-drop-btn" data-fpil-style="sync" role="tab" aria-selected="false">Simultaneous</button>' +
+          '</div>' +
+          '<label class="fpil-bounce-control" title="Adjust gravity bounce intensity"><span>Bounce</span><input id="fpilBounce" type="range" min="0.4" max="1.6" step="0.1" value="1.0" aria-label="Bounce intensity"><span id="fpilBounceVal">1.0x</span></label>' +
+          '<button id="fpilReplay" type="button" class="fpil-btn fpil-btn-primary" aria-label="Replay drop animation"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span>Replay Drop</span></button>' +
+        '</div>' +
+        '<div class="fpil-card" aria-label="Falling top-to-bottom bar graph of five banking pillars">' +
+          '<div class="fpil-viewport"><div class="fpil-yaxis" id="fpilYAxis" aria-hidden="true"></div>' +
+          '<div class="fpil-stage"><div class="fpil-gridlines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="fpil-bars" id="dirPillars"></div></div></div>' +
+        '</div>' +
+        '<div class="fpil-detail" id="fpilDetail" aria-live="polite">' +
+          '<div class="fpil-detail-left"><div id="fpilSwatch" class="fpil-swatch"></div><div><h4 id="fpilTitle" class="fpil-detail-title"></h4><p id="fpilSub" class="fpil-detail-sub"></p></div></div>' +
+          '<div class="fpil-stats">' +
+            '<div class="fpil-stat"><span class="fpil-stat-l">Institutions</span><span id="fpilCount" class="fpil-stat-v"></span></div>' +
+            '<div class="fpil-stat"><span class="fpil-stat-l">Share of total</span><span id="fpilShare" class="fpil-stat-v"></span></div>' +
+            '<div class="fpil-stat"><span class="fpil-stat-l">Insurance</span><span id="fpilStatus" class="fpil-stat-v"></span></div>' +
+            '<button id="fpilClear" type="button" class="fpil-btn">Clear filter</button>' +
+          '</div>' +
+        '</div>' +
+        '<p class="fpil-footnote" id="fpilFoot"></p>' +
+      '</div></section>' +
 
       '<section class="ab-section" id="dirShowSec" aria-label="Institution showcase">' +
         '<div class="ab-explorer-controls" id="dirControls">' +
@@ -323,11 +422,152 @@
         .then(function () { btn.disabled = false; btn.textContent = 'Look up IFSC'; });
     }
 
+    /* Five banking pillars — falling-bars chart (owner-supplied design, v27).
+       Top-anchored bars hang from 0 and drop per category with gravity bounce / stagger / sync
+       styles; clicking a pillar filters the showcase exactly like the old rail cards did
+       (st.cat + renderPills/renderShow/renderGrid). Counts come from meta.categories — never hardcoded. */
+    var FPIL_GRAD = { psb: 'linear-gradient(180deg,#0284c7 0%,#1d4ed8 100%)', private: 'linear-gradient(180deg,#6366f1 0%,#6d28d9 100%)', sfb: 'linear-gradient(180deg,#06b6d4 0%,#0f766e 100%)', rrb: 'linear-gradient(180deg,#10b981 0%,#047857 100%)', nbfc: 'linear-gradient(180deg,#f59e0b 0%,#ea580c 100%)' };
+    var FPIL_RING = { psb: 'rgba(2,132,199,.55)', private: 'rgba(99,102,241,.55)', sfb: 'rgba(6,182,212,.55)', rrb: 'rgba(16,185,129,.58)', nbfc: 'rgba(245,158,11,.58)' };
+    var fpilNodes = [], fpilRaf = null, fpilStyle = 'bounce', fpilBounce = 1, fpilMax = 28;
+
     function renderPillars() {
       var cats = meta.categories || [];
-      $('#dirPillars').innerHTML = cats.map(function (c) {
-        return '<button type="button" class="ab-card ab-rail-card ab-pillar-card' + (st.cat === c.id ? ' is-active' : '') + '" data-pillar="' + c.id + '"><span class="ab-small ab-muted">' + esc(c.short) + '</span><b>' + c.count + '</b><span>' + esc(PILLAR_DESC[c.id] || c.label) + '</span><small>' + (c.dicgc ? 'DICGC ₹5L cover' : 'Not DICGC insured') + '</small></button>';
-      }).join('');
+      var grid = $('#dirPillars');
+      if (!grid) return;
+      if (!grid.childElementCount) fpilBuild(cats, grid);
+      fpilSync();
+    }
+
+    function fpilBuild(cats, grid) {
+      fpilNodes.length = 0;
+      var maxCount = Math.max.apply(null, cats.map(function (c) { return c.count; }));
+      fpilMax = maxCount;
+      var ya = $('#fpilYAxis');
+      if (ya) ya.innerHTML = [0, .25, .5, .75, 1].map(function (f) { return '<span>' + Math.round(maxCount * f) + '</span>'; }).join('');
+      var largestId = (cats.filter(function (c) { return c.count === maxCount; })[0] || {}).id;
+      grid.innerHTML = '';
+      cats.forEach(function (c) {
+        var label = PILLAR_DESC[c.id] || c.label;
+        var insTxt = c.dicgc ? 'DICGC ₹5L cover' : 'Not DICGC insured';
+        var track = document.createElement('div');
+        track.className = 'fpil-track';
+        track.setAttribute('data-cat', c.id);
+        track.setAttribute('role', 'button');
+        track.setAttribute('tabindex', '0');
+        track.setAttribute('aria-label', c.short + ': ' + c.count + ' ' + label + ', ' + insTxt);
+        track.style.setProperty('--fpil-ring', FPIL_RING[c.id] || 'rgba(79,70,229,.55)');
+        var bar = document.createElement('div');
+        bar.className = 'fpil-bar';
+        bar.style.setProperty('--fpil-bar-bg', FPIL_GRAD[c.id] || 'linear-gradient(180deg,#6366f1 0%,#6d28d9 100%)');
+        bar.innerHTML = '<div class="fpil-bar-head"><div class="fpil-bar-toprow"><span class="fpil-bar-code">' + esc(c.short) + '</span>' + (c.id === largestId ? '<span class="fpil-largest">Largest</span>' : '') + '</div><div class="fpil-bar-count">0</div></div>';
+        var tip = document.createElement('div');
+        tip.className = 'fpil-tip';
+        tip.innerHTML = '<div class="fpil-tip-label">' + esc(label) + '</div><span class="fpil-pill ' + (c.dicgc ? 'insured' : 'uninsured') + '"><span class="fpil-long">' + insTxt + '</span><span class="fpil-short">' + (c.dicgc ? 'DICGC ₹5L' : 'No DICGC') + '</span></span>';
+        track.appendChild(bar); track.appendChild(tip);
+        track.addEventListener('click', function () { fpilToggle(c.id); });
+        track.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fpilToggle(c.id); } });
+        grid.appendChild(track);
+        fpilNodes.push({ c: c, track: track, bar: bar, countEl: bar.querySelector('.fpil-bar-count'), tip: tip, targetPct: (c.count / maxCount) * 78 });
+      });
+      var foot = $('#fpilFoot');
+      if (foot) foot.innerHTML = 'Bars hang from <strong>0</strong> (top) and scale proportionally down to <strong>' + maxCount + '</strong> (' + esc((cats.filter(function (c) { return c.id === largestId; })[0] || {}).short || '') + '). Counts follow the directory data.';
+      var replay = $('#fpilReplay');
+      if (replay) replay.addEventListener('click', fpilDrop);
+      var clear = $('#fpilClear');
+      if (clear) clear.addEventListener('click', function () { st.cat = null; renderPillars(); renderPills(); renderShow(); renderGrid(); });
+      $$('.fpil-drop-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          $$('.fpil-drop-btn').forEach(function (b) { b.classList.remove('is-active'); b.setAttribute('aria-selected', 'false'); });
+          btn.classList.add('is-active'); btn.setAttribute('aria-selected', 'true');
+          fpilStyle = btn.getAttribute('data-fpil-style');
+          var bc = $('#fpilBounce'); if (bc) bc.closest('.fpil-bounce-control').classList.toggle('is-disabled', fpilStyle !== 'bounce');
+          fpilDrop();
+        });
+      });
+      var slider = $('#fpilBounce');
+      if (slider) {
+        slider.addEventListener('input', function () { fpilBounce = parseFloat(slider.value); $('#fpilBounceVal').textContent = fpilBounce.toFixed(1) + 'x'; });
+        slider.addEventListener('change', function () { if (fpilStyle === 'bounce') fpilDrop(); });
+      }
+      fpilDrop();
+    }
+
+    function fpilToggle(id) {
+      st.cat = st.cat === id ? null : id;
+      renderPillars(); renderPills(); renderShow(); renderGrid();
+      if (st.cat) { var exp = $('#dirShowSec'); if (exp) window.scrollTo({ top: exp.getBoundingClientRect().top + window.pageYOffset - 110, behavior: C.reduce.matches ? 'auto' : 'smooth' }); }
+    }
+
+    function fpilSync() {
+      var sel = st.cat && st.cat !== 'all' ? st.cat : null;
+      fpilNodes.forEach(function (n) {
+        var on = n.c.id === sel;
+        n.track.classList.toggle('is-selected', on);
+        n.track.classList.toggle('is-dimmed', !!sel && !on);
+      });
+      var panel = $('#fpilDetail');
+      if (!panel) return;
+      var c = null;
+      fpilNodes.forEach(function (n) { if (n.c.id === sel) c = n.c; });
+      if (!c) { panel.classList.remove('is-open'); return; }
+      $('#fpilSwatch').style.background = FPIL_GRAD[c.id] || '';
+      $('#fpilSwatch').textContent = c.count;
+      $('#fpilTitle').textContent = c.short + ' — ' + (PILLAR_DESC[c.id] || c.label);
+      $('#fpilSub').textContent = c.count === fpilMax ? 'Largest pillar by number of institutions tracked' : 'Part of the ' + banks.length + ' institutions tracked';
+      $('#fpilCount').textContent = c.count + ' / ' + banks.length;
+      $('#fpilShare').textContent = ((c.count / banks.length) * 100).toFixed(1) + '%';
+      var stat = $('#fpilStatus');
+      stat.textContent = c.dicgc ? 'DICGC ₹5L cover' : 'Not DICGC insured';
+      stat.className = 'fpil-stat-v ' + (c.dicgc ? 'insured' : 'uninsured');
+      panel.classList.add('is-open');
+    }
+
+    function fpilEaseBounce(t, i) {
+      if (t <= 0) return 0; if (t >= 1) return 1;
+      var hitT = .34;
+      if (t < hitT) { var p = t / hitT; return p * p; }
+      var postT = (t - hitT) / (1 - hitT);
+      return 1 + .16 * i * Math.exp(-5.4 * postT) * Math.sin(postT * Math.PI * 3);
+    }
+
+    function fpilDrop() {
+      if (fpilRaf) cancelAnimationFrame(fpilRaf);
+      var done = function () {
+        fpilNodes.forEach(function (n) {
+          n.bar.style.height = n.targetPct.toFixed(2) + '%'; n.bar.style.transform = 'scaleX(1)'; n.bar.style.filter = '';
+          n.tip.style.top = n.targetPct.toFixed(2) + '%'; n.tip.style.opacity = '1';
+          n.countEl.textContent = String(n.c.count);
+        });
+        fpilRaf = null;
+      };
+      if (C.reduce.matches) { done(); return; }
+      var start = performance.now();
+      var dur = fpilStyle === 'bounce' ? 1280 : 880;
+      var stag = fpilStyle === 'bounce' ? 110 : fpilStyle === 'stagger' ? 125 : 0;
+      var tick = function (now) {
+        var allDone = true;
+        fpilNodes.forEach(function (n, idx) {
+          var el = now - start - idx * stag;
+          if (el <= 0) { n.bar.style.height = '0%'; n.tip.style.top = '0%'; n.tip.style.opacity = '0'; n.countEl.textContent = '0'; allDone = false; return; }
+          var rawT = Math.min(1, el / dur); if (rawT < 1) allDone = false;
+          var eased, sx = 1, glow = 0;
+          if (fpilStyle === 'bounce') {
+            eased = fpilEaseBounce(rawT, fpilBounce);
+            if (rawT >= .34 && rawT < .92) { var p = (rawT - .34) / .58; var env = Math.exp(-6 * p); sx = 1 + .045 * fpilBounce * env * Math.sin(p * Math.PI * 3); glow = env * .14 * fpilBounce; }
+          } else if (fpilStyle === 'stagger') {
+            var c1 = 1.15; eased = 1 + (c1 + 1) * Math.pow(rawT - 1, 3) + c1 * Math.pow(rawT - 1, 2);
+          } else { eased = 1 - Math.pow(1 - rawT, 3); }
+          var pct = Math.max(0, n.targetPct * eased);
+          n.bar.style.height = pct.toFixed(2) + '%';
+          n.bar.style.transform = sx !== 1 ? 'scaleX(' + sx.toFixed(4) + ')' : 'scaleX(1)';
+          n.bar.style.filter = glow > .01 ? 'brightness(' + (1 + glow).toFixed(3) + ')' : '';
+          n.tip.style.top = pct.toFixed(2) + '%';
+          n.tip.style.opacity = Math.min(1, rawT * 1.9).toFixed(2);
+          n.countEl.textContent = String(rawT >= .98 ? n.c.count : Math.max(0, Math.round(n.c.count * Math.max(0, Math.min(1.12, eased)))));
+        });
+        if (!allDone) fpilRaf = requestAnimationFrame(tick); else done();
+      };
+      fpilRaf = requestAnimationFrame(tick);
     }
 
     function renderPills() {
