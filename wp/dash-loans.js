@@ -32,6 +32,9 @@
    v20: owner polish - per-tile subtle tints (accent-derived color-mix at 3-14% so tiles stay light,
    differ from each other and re-theme with the picked loan; inputs neutral slate) and a hover lift
    (translateY -3px + soft shadow + accent border tint, 250ms; disabled under reduced motion).
+   v21: owner pass - dark frame background becomes an apple-aurora gradient (teal/green/violet/pink
+   radial blobs over deep navy, replaces flat #0F172A); the dark statement tile (.ln-t-note) is
+   removed entirely (7 tiles) - its disclaimer lives on the header badge + hero note + PDF footer.
    v3: visible FAQ (native <details>) + WebApplication/FAQPage JSON-LD injected once (SEO/GEO); text of the
    schema mirrors the rendered FAQ verbatim so they cannot drift.
    v4: comparator labels which rates came from the auto-verified feed (meta.lender_rates).
@@ -107,7 +110,6 @@
               '<button class="ab-tooltab" type="button" role="tab" data-tool="bt" aria-selected="false">Transfer</button>' +
               '<button class="ab-tooltab" type="button" role="tab" data-tool="foir" aria-selected="false">FOIR</button>' +
             '</div><div class="ab-toolpanel" id="lnToolPanel"></div></div>' +
-          '<div class="ln-tile ln-t-note"><span class="ln-note-big">Indicative model — not a live feed.</span><span class="ln-note-sub">' + banks.length + ' lenders compared · verify final terms with your lender before you sign.</span></div>' +
         '</div>' +
       '</section>' +
 
@@ -428,7 +430,7 @@
     function injectBentoCss() {
       if (document.getElementById('sh-loans-bento-css')) return;
       var b = document.createElement('style'); b.id = 'sh-loans-bento-css';
-      b.textContent = '#bankingDash .ln-bento{display:grid;gap:10px;grid-template-columns:repeat(4,1fr);grid-template-areas:"emi gauge hero hero" "chart inputs hero hero" "sched sched tools tools" "note note note note";background:#0F172A;padding-block:12px;border-radius:26px;margin-inline:calc(50% - 50vw);padding-inline:max(14px,calc(50vw - 620px))}' +
+      b.textContent = '#bankingDash .ln-bento{display:grid;gap:10px;grid-template-columns:repeat(4,1fr);grid-template-areas:"emi gauge hero hero" "chart inputs hero hero" "sched sched tools tools";background:radial-gradient(42% 60% at 12% 8%,rgba(56,189,248,.20) 0%,transparent 60%),radial-gradient(50% 65% at 88% 14%,rgba(52,211,153,.14) 0%,transparent 62%),radial-gradient(55% 70% at 78% 88%,rgba(167,139,250,.20) 0%,transparent 64%),radial-gradient(48% 60% at 18% 92%,rgba(244,114,182,.16) 0%,transparent 62%),linear-gradient(160deg,#0B1226 0%,#0A0F1E 55%,#0D1024 100%);padding-block:12px;border-radius:26px;margin-inline:calc(50% - 50vw);padding-inline:max(14px,calc(50vw - 620px))}' +
         '#bankingDash .ln-tile{border-radius:18px;padding:14px 18px;display:flex;flex-direction:column;gap:5px;min-width:0;border:1px solid rgba(15,23,42,.05);transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}' +
         '#bankingDash .ln-tile:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(15,23,42,.10);border-color:color-mix(in srgb,var(--ln-accent,#4F46E5) 30%,#fff)}' +
         '#bankingDash .ln-k{font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#0F172A;margin:0}' +
@@ -469,17 +471,13 @@
         '#bankingDash .ln-ring-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#0F172A;font-variant-numeric:tabular-nums}' +
         '#bankingDash .ln-t-tools .ab-tooltabs{display:inline-flex;background:#F1F5F9;border-radius:12px;padding:3px;gap:2px;width:fit-content}' +
         '#bankingDash .ln-t-tools .ab-tooltab{border:0;background:transparent;border-radius:9px;padding:6px 14px;font-size:12.5px;font-weight:600;color:#475569;transition:background .2s,color .2s}' +
-        '#bankingDash .ln-t-tools .ab-tooltab[aria-selected=true]{background:#0F172A;color:#fff}' +
         '#bankingDash .ln-t-tools .ab-tooltab[aria-selected=true]{background:color-mix(in srgb,var(--ln-accent,#4F46E5) 82%,#000);color:#fff}' +
         '#bankingDash .ln-t-tools .ab-toolpanel{margin-top:4px}' +
         '#bankingDash .ln-t-tools .ab-bar-track{height:8px;border-radius:999px}' +
         '#bankingDash .ln-t-tools .ab-bar-fill{border-radius:999px}' +
         '#bankingDash .ln-t-sched .ab-pager{margin-top:4px}' +
-        '#bankingDash .ln-t-note{grid-area:note;background:#0F172A;border-radius:18px;flex-direction:row;align-items:center;justify-content:space-between;gap:16px;padding:14px 22px}' +
-        '#bankingDash .ln-note-big{font-size:16px;font-weight:700;letter-spacing:-.01em;color:#fff}' +
-        '#bankingDash .ln-note-sub{font-size:12px;line-height:1.5;color:#94A3B8;max-width:560px}' +
-        '@media (max-width:1024px){#bankingDash .ln-bento{grid-template-columns:repeat(2,1fr);grid-template-areas:"hero hero" "emi gauge" "chart chart" "inputs inputs" "sched sched" "tools tools" "note note"}#bankingDash .ln-hero-art{max-height:220px}}' +
-        '@media (max-width:640px){#bankingDash .ln-bento{grid-template-columns:1fr;grid-template-areas:"hero" "emi" "gauge" "chart" "inputs" "sched" "tools" "note";padding-inline:14px}#bankingDash .ln-t-note{flex-direction:column;align-items:flex-start}}' +
+        '@media (max-width:1024px){#bankingDash .ln-bento{grid-template-columns:repeat(2,1fr);grid-template-areas:"hero hero" "emi gauge" "chart chart" "inputs inputs" "sched sched" "tools tools"}#bankingDash .ln-hero-art{max-height:220px}}' +
+        '@media (max-width:640px){#bankingDash .ln-bento{grid-template-columns:1fr;grid-template-areas:"hero" "emi" "gauge" "chart" "inputs" "sched" "tools";padding-inline:14px}}' +
         '@media (prefers-reduced-motion:reduce){#bankingDash .ln-ring-fill{transition:none}#bankingDash .ln-tile{transition:none}}' +
       document.head.appendChild(b);
     }

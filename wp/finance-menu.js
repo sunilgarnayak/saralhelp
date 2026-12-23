@@ -2,7 +2,10 @@
    Served from R2 at https://saralhelp.com/media/site/finance-menu.v2.js (immutable; bump the version on every change).
    Same behaviour shape as the news bars: row 1 = 5 studios, row 2 = the active studio's 4 compact sub-pills.
    Hash routes: #banking, #banking/loans-emi. Deep links, Back/Forward, Arrow/Home/End keys.
-   v3: dispatches `sh-finance-route` on document so the banking dashboards mount inside the content container below the sub-pills. */
+   v3: dispatches `sh-finance-route` on document so the banking dashboards mount inside the content container below the sub-pills.
+   v4: scroll drift - as the page scrolls the two pill rows ease horizontally in opposite directions
+   (row 1 left, row 2 right, up to 26px after one viewport of scroll, scroll-linked both ways);
+   disabled under reduced motion. */
 (function () {
   'use strict';
   var root = document.querySelector('.fm');
@@ -64,6 +67,7 @@
     }
     if (opts.push && !chosen) pushHash(studio);
     if (opts.focus) top.focus();
+    drift();
     return chosen;
   }
 
@@ -125,6 +129,24 @@
   window.addEventListener('popstate', function () { applyHash({}); });
   window.addEventListener('hashchange', function () { applyHash({}); });
 
+  // Scroll drift: the two pill rows ease apart horizontally as the page scrolls (row 1 left, row 2
+  // right), scroll-linked so scrolling back re-centres them. Subtle: 26px max after one viewport.
+  var DRIFT = 26;
+  var driftRaf = 0;
+  function drift() {
+    driftRaf = 0;
+    if (reduce.matches) { topTrack.style.transform = ''; bars && Object.keys(bars).forEach(function (k) { var t = $('.fm-track', bars[k]); if (t) t.style.transform = ''; }); return; }
+    var p = Math.min(Math.max(window.scrollY / Math.max(window.innerHeight, 1), 0), 1);
+    if (topTrack) topTrack.style.transform = 'translateX(' + (-p * DRIFT).toFixed(1) + 'px)';
+    var bar = Object.keys(bars).map(function (k) { return bars[k]; }).filter(function (b) { return !b.hidden; })[0];
+    var t2 = bar ? $('.fm-track', bar) : null;
+    if (t2) t2.style.transform = 'translateX(' + (p * DRIFT).toFixed(1) + 'px)';
+  }
+  window.addEventListener('scroll', function () {
+    if (driftRaf || reduce.matches) return;
+    driftRaf = requestAnimationFrame(drift);
+  }, { passive: true });
+
   // Sticky sits under the site header, whose height changes at breakpoints / on scroll.
   function measureHeader() {
     var h = document.querySelector('.sh-lg') || document.querySelector('header');
@@ -139,5 +161,6 @@
   }, { passive: true });
 
   measureHeader();
+  drift();
   applyHash({});
 })();

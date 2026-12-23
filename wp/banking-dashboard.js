@@ -1,6 +1,7 @@
-/* Finance dashboards boot: data loader, RBI ticker, route handler for all 5 studios, lazy view mount.
-   Source: wp/banking-dashboard.js. R2: media/site/banking-dashboard.v6.js.
+/* Finance dashboards boot: data loader, route handler for all 5 studios, lazy view mount.
+   Source: wp/banking-dashboard.js. R2: media/site/banking-dashboard.vN.js.
    v6: applies auto-verified rate overrides (meta.lender_rates) to the finance model after data load.
+   v8: owner pass - the RBI policy ticker removed (macro bar above the studios); shell is views-only.
    Mounts only inside [data-banking-dash] below the finance sub-pills; never touches the masthead or menu. */
 (function (root) {
   'use strict';
@@ -25,7 +26,7 @@
     'bank-directory': { key: 'directory', mod: 'directory' },
   };
   var ALIAS = { banking: { loans: 'loans-emi', 'fd-rd': 'fd-rd-rates' } };
-  var state = { loading: null, data: null, ticker: false, mounted: {}, shownKey: null, mods: {} };
+  var state = { loading: null, data: null, mounted: {}, shownKey: null, mods: {} };
 
   function parseRoute() {
     var raw = (location.hash || '').replace(/^#/, '');
@@ -39,36 +40,8 @@
     return { studio: studio, sub: sub };
   }
 
-  function fmtDate(iso) {
-    var d = new Date(iso + 'T00:00:00');
-    if (isNaN(d.getTime())) return iso;
-    return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-  }
-  function fmtMpc(range) {
-    var m = String(range || '').match(/^(\d{4})-(\d{2})-(\d{2})\s+to\s+(\d{4})-(\d{2})-(\d{2})$/);
-    if (!m) return range || '—';
-    var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    var m1 = months[+m[2] - 1], m2 = months[+m[5] - 1];
-    if (m[1] === m[4] && m[2] === m[5]) return m1 + ' ' + (+m[3]) + '–' + (+m[6]) + ', ' + m[1];
-    return m1 + ' ' + (+m[3]) + ' – ' + m2 + ' ' + (+m[6]) + ', ' + m[4];
-  }
-  function tickerHtml(meta) {
-    var rp = meta.rbi_policy || {};
-    function item(k, v, sub) { return '<div class="ab-ticker-item"><span class="ab-ticker-k">' + k + '</span><span class="ab-ticker-v">' + v + (sub ? ' <small>' + sub + '</small>' : '') + '</span></div>'; }
-    var eff = rp.repo_effective ? fmtDate(rp.repo_effective) : '';
-    return '<div class="ab-ticker" role="group" aria-label="RBI policy rates" tabindex="0">' +
-      item('RBI Repo Rate', '<span class="ab-ticker-dot"></span>' + Number(rp.repo_rate).toFixed(2) + '%', eff ? 'eff. ' + eff : '') +
-      item('SDF', Number(rp.sdf).toFixed(2) + '%') +
-      item('MSF / Bank Rate', Number(rp.msf).toFixed(2) + '%') +
-      item('Stance', C.esc(rp.stance || '—')) +
-      item('Next MPC', fmtMpc(rp.next_mpc)) +
-      '</div>';
-  }
-
   function buildShell() {
-    host.innerHTML = '<div id="abTicker" class="ab-ticker-wrap"></div><div id="abViews"></div>';
-    doc.getElementById('abTicker').innerHTML = tickerHtml(state.data.meta || {});
-    state.ticker = true;
+    host.innerHTML = '<div id="abViews"></div>';
   }
   function load() {
     if (state.data) return Promise.resolve(state.data);
@@ -112,15 +85,14 @@
 
   function route() {
     var r = parseRoute();
-    if (!r) { host.hidden = true; host.innerHTML = ''; state.ticker = false; state.shownKey = null; return; }
+    if (!r) { host.hidden = true; host.innerHTML = ''; state.shownKey = null; return; }
     if (!state.data) {
       showSkeleton();
       load().then(function () { host.hidden = true; host.innerHTML = ''; route(); }).catch(showError);
       return;
     }
     host.hidden = false;
-    if (!state.ticker) buildShell();
-    var tick = doc.getElementById('abTicker'); if (tick) tick.hidden = r.studio !== 'banking';
+    if (!doc.getElementById('abViews')) buildShell();
     var key = r.studio + '/' + r.sub;
     var prevKey = state.shownKey;
     if (prevKey === key) return;
