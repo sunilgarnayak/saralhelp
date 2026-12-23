@@ -2365,3 +2365,15 @@ RESULT 2026-12-23 - Aurora full-bleed + elegant dossier + MD/CEO photos SHIPPED 
 - Fan band: static aurora (blue/teal radial glows on near-black) with 84px mask fade top+bottom; cards float (no shells), pos-0 352px; grid/drawer img backing transparent (shell gradient shows).
 - Verified live: v10 boots + v4 data, 55/55 imgs v3, 0 broken, 0 pageerrors, overflow 0 @1440+375, modal opens. Screenshots .ai/review/card-aurora-live-fan-*.png.
 - Burnt: dash-cards.v10.js, banking-dashboard.v10.js, credit-cards.v4.json, cards/v3 keys. Next free: v11 boots, credit-cards.v5.json, cards/v4 keys.
+
+## 2026-12-23 - Explorer section removed claims wp/dash-directory.js v17->v18: #dirExpTitle/#dirGrid/#dirPager deleted, renderGrid guarded, pillar scroll target + FAQ text updated. Only dash-directory touched.
+
+RESULT 2026-12-23 - Institution explorer section removed SHIPPED (live: dash-directory.v18.js; v17 key burnt, next free = dir v19). Owner asked to remove the Institution explorer (card grid + pager). Deleted the section markup (#dirExpTitle header, #dirGrid, #dirPager); renderGrid() now early-returns when #dirGrid is absent (filters feed renderShow); pillar-card click scrolls to #dirShowTitle instead of the removed explorer title; FAQ sentence now reads 'Each card in the institution showcase marks its DICGC status.' (FAQ + JSON-LD share FAQ_QA so schema stays in sync). Filter bar above the showcase, pillars section, showcase carousel + dossier, FAQ and disclaimer untouched. Verified live: no #dirGrid/#dirExpTitle/#dirPager/.ab-bank-grid and no 'Institution explorer' text; showcase+filters+pillars+FAQ present; search 'canara' -> 3 cards Canara Bank + dossier; SFB pillar -> 11 cards AU SFB with scroll; PSU pill -> 1/12; 0 console errors; no overflow. Commit 1085130. Backup page17-dirv17to18-bump-backup.html.
+
+## CLAIM 2026-12-23 18:22 - aurora band edge fix
+- Session claims: wp/dash-cards.js v10->v11 (remove mask fade, solid edges) + page-17 ref swap. banking-dashboard untouched.
+
+## RESULT 2026-12-23 18:24 - aurora band edge fix SHIPPED
+- Live: dash-cards.v11.js on page 17 (ref swapped exactly once), LS+CF purged. Mask fade removed - band has crisp top/bottom edges (fade mixed dark into white page as grey mud). Glows unchanged.
+- Verified live: v11 served, fan 7 cards, 0 pageerrors, overflow 0; edge screenshots .ai/review/card-edge-{top,bottom}-1440.png.
+- Burnt: dash-cards.v11.js. Next free: dash-cards.v12.js.
