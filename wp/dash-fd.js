@@ -1,5 +1,11 @@
 /* Dashboard 2 — FD & RD Rates studio.
    Source: wp/dash-fd.js. Deploy to R2 as media/site/dash-fd.vN.js. Mounted inside .ab on #banking/fd-rd-rates.
+   v35: calculator rebuilt on owner reference (Maturity & TDS Calculator (1).html) in the private-bank
+   style: left Deposit parameters card (segmented type/tier/slab, amount input + slider + presets,
+   tenure/rate inputs + sliders + tenure chips, what-if rate override, payout select), right stack:
+   Maturity value hero (serif figure + interest/yield/invested stats + sentence meta), year-by-year
+   growth chart, conditional post-tax strip, Section 194A TDS card (3-metric hairline row + check /
+   warning banner).
    v29: owner design pass (ui-ux-pro-max / unslop / hallmark) — ladder restyled as a quiet
    private-bank statement: tracked-caps labels removed (sentence case), 4 boxed KPI tiles replaced
    by a hairline-divided stat strip with serif figures, one emerald accent (maturity + interest),
@@ -33,7 +39,7 @@
   function mount(el, ctx) {
     var C = root.SHCore, D = root.SHDepositEngine, M = root.SHFinanceModel, B = root.BankLogo;
     var banks = ctx.banks, esc = C.esc, inr = C.inr;
-    var st = { product: 'fd', citizen: 'general', category: 'all', amount: 500000, years: 3, rdMonthly: 10000, rdMonths: 36, payout: 'cumulative', slab: 0, ladderRungs: 5, page: 1, sortKey: 'special', sortDir: 'desc', compare: [] };
+    var st = { product: 'fd', citizen: 'general', category: 'all', amount: 500000, years: 3, rdMonthly: 10000, rdMonths: 36, payout: 'cumulative', slab: 0, ladderRungs: 5, rateAdj: null, page: 1, sortKey: 'special', sortDir: 'desc', compare: [] };
     var growthChart = null;
 
     function tier() { return st.citizen === 'super' ? 'super' : st.citizen === 'senior' ? 'senior' : 'general'; }
@@ -46,7 +52,8 @@
     function calcResult() {
       var cat = st.category === 'all' ? 'private' : st.category;
       var fr = M.fdRates({ id: 'calc-' + cat, category: cat }, tier());
-      var rate = st.product === 'taxsaver' ? fr.y5 : fr.special;
+      var modelRate = st.product === 'taxsaver' ? fr.y5 : fr.special;
+      var rate = (typeof st.rateAdj === 'number' && isFinite(st.rateAdj)) ? st.rateAdj : modelRate;
       if (st.product === 'taxsaver') {
         var yrs = Math.max(5, st.years);
         var fd = D.fdMaturity(st.amount, rate, yrs);
@@ -65,9 +72,9 @@
     }
 
     el.innerHTML =
-      '<div class="ab-head"><div><p class="ab-kicker">Banking · FD &amp; RD Rates</p><h2 class="ab-title">Deposits, TDS &amp; Yield Studio</h2>' +
-      '<p class="ab-sub">Compare indicative deposit rates across 87 institutions, model quarterly-compounded FD and RD maturity, and check Section 194A TDS before you book.</p></div>' +
-      '<span class="ab-badge ab-badge-amber">Indicative rates — verify with bank / NBFC</span></div>' +
+      // The strip is gone at the owner's request; the desk name stays as a hidden heading so the page keeps
+      // a valid h2 before its h3 section titles.
+      '<h2 class="fd-sr">Deposits, TDS &amp; Yield Studio</h2>' +
 
       '<section class="ab-section" aria-labelledby="fdPickTitle"><div class="fd-fan-head"><h3 class="ab-card-title" id="fdPickTitle">Top yield picks</h3></div>' +
       '<div class="fd-fan" id="fdFan" role="group" aria-roledescription="carousel" aria-label="Top yield picks">' +
@@ -79,42 +86,7 @@
         '<p class="fd-fan-live" id="fdFanLive" aria-live="polite"></p>' +
       '</div></section>' +
 
-      '<section class="ab-section" aria-label="Deposit calculator"><div class="ab-fd-top">' +
-        '<div class="ab-card"><div class="ab-between"><h3 class="ab-card-title">Maturity &amp; TDS calculator</h3><span class="ab-badge ab-badge-neutral" id="fdRateTag"></span></div>' +
-          '<div class="ab-row" style="margin-top:12px;gap:8px">' +
-            '<button class="ab-pill" type="button" data-prod="fd" aria-pressed="true">Fixed Deposit</button>' +
-            '<button class="ab-pill" type="button" data-prod="rd" aria-pressed="false">Recurring Deposit</button>' +
-            '<button class="ab-pill" type="button" data-prod="taxsaver" aria-pressed="false">Tax-Saver FD · 80C</button>' +
-          '</div>' +
-          '<div class="ab-row" style="margin-top:8px;gap:8px" id="fdCitizenRow">' +
-            '<span class="ab-small ab-muted">Citizen tier</span>' +
-            '<button class="ab-pill ab-btn-sm" type="button" data-citizen="general" aria-pressed="true">General</button>' +
-            '<button class="ab-pill ab-btn-sm" type="button" data-citizen="senior" aria-pressed="false">Senior 60+</button>' +
-            '<button class="ab-pill ab-btn-sm" type="button" data-citizen="super" aria-pressed="false">Super Senior 80+</button>' +
-          '</div>' +
-          '<div class="ab-row" style="margin-top:8px;gap:8px" id="fdSlabRow">' +
-            '<span class="ab-small ab-muted">Income tax slab</span>' +
-            '<button class="ab-pill ab-btn-sm" type="button" data-slab="0" aria-pressed="true">0%</button>' +
-            '<button class="ab-pill ab-btn-sm" type="button" data-slab="10" aria-pressed="false">10%</button>' +
-            '<button class="ab-pill ab-btn-sm" type="button" data-slab="20" aria-pressed="false">20%</button>' +
-            '<button class="ab-pill ab-btn-sm" type="button" data-slab="30" aria-pressed="false">30%</button>' +
-          '</div>' +
-          '<div class="ab-fd-calc"><div class="ab-stack">' +
-            '<div id="fdFields"></div>' +
-            '<div class="ab-field"><label for="fdPayout">Interest payout</label><select class="ab-select" id="fdPayout"><option value="cumulative">Cumulative (reinvested, quarterly compound)</option><option value="monthly">Monthly payout (simple interest)</option><option value="quarterly">Quarterly payout (simple interest)</option></select></div>' +
-            '<p class="ab-small ab-muted" id="fdProductNote"></p>' +
-          '</div>' +
-          '<div class="ab-result-big" id="fdResultBig">—</div>' +
-          '</div>' +
-          '<div class="ab-result-rows" id="fdResultRows"></div>' +
-          '<div id="fdTds" style="margin-top:12px"></div>' +
-        '</div>' +
-        '<div class="ab-card ab-chart-card"><div class="ab-between"><h3 class="ab-card-title">Compounding growth</h3><span class="ab-small ab-muted" id="fdGrowthNote"></span></div>' +
-          '<div class="ab-chart ab-growth" style="height:190px"><canvas id="fdGrowth" role="img" aria-label="Deposit growth over tenure"></canvas></div>' +
-          '<div class="ab-legend"><span><i style="background:var(--ab-teal)"></i>Maturity value</span><span><i style="background:var(--ab-indigo)"></i>Principal invested</span></div>' +
-          '<p class="ab-small ab-muted">FD and RD interest is compounded quarterly at rate ÷ 4. Payout modes pay simple interest and return the principal at maturity.</p>' +
-        '</div>' +
-      '</div></section>' +
+      '<section class="ab-section" aria-label="Deposit calculator"><div id="fdCalc"></div></section>' +
 
       '<section class="ab-section" aria-labelledby="fdLadderTitle"><div id="fdLadder"></div></section>' +
 
@@ -283,20 +255,194 @@
       apply();
     }
 
+    // Maturity & TDS calculator (owner reference: Maturity & TDS Calculator (1).html), adapted to the
+    // site's quiet private-bank language (hairlines, serif figures, emerald accent, ink selection).
+    function injectCalcCss() {
+      if (document.getElementById('sh-fd-calc-css')) return;
+      var s = document.createElement('style'); s.id = 'sh-fd-calc-css';
+      s.textContent =
+        '#fdCalc .fdc-grid{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}' +
+        '@media(min-width:980px){#fdCalc .fdc-grid{grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:20px}}' +
+        '#fdCalc .fdc-card,#fdCalc .fdc-posttax{--c-ink:#141414;--c-muted:#6b6b6b;--c-line:#e7e7e3;--c-surface:#ffffff;--c-soft:#f6f6f4;--c-em:#059669;--c-em-ink:#047857;--c-amber-ink:#b45309;--c-warn-bg:#fdf6e7;--c-warn-line:#f0d9a8;--c-serif:var(--ab-serif,Georgia,"Times New Roman",serif)}' +
+        '#fdCalc .fdc-card{background:var(--c-surface);border:1px solid var(--c-line);border-radius:18px;padding:22px 24px;box-shadow:0 18px 44px -30px rgba(15,23,42,.18);color:var(--c-ink)}' +
+        'html[data-theme="dark"] #fdCalc .fdc-card,html[data-theme="dark"] #fdCalc .fdc-posttax{--c-ink:#f1f5f9;--c-muted:#94a3b8;--c-line:rgba(255,255,255,.12);--c-surface:#12151c;--c-soft:#181c25;--c-em:#34d399;--c-em-ink:#6ee7b7;--c-amber-ink:#fcd34d;--c-warn-bg:rgba(252,211,77,.08);--c-warn-line:rgba(252,211,77,.3)}' +
+        'html[data-theme="dark"] #fdCalc .fdc-card{box-shadow:none}' +
+        '#fdCalc .fdc-right{display:flex;flex-direction:column;gap:16px;min-width:0}' +
+        '#fdCalc .fdc-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}' +
+        '#fdCalc .fdc-title{margin:0;font-size:17px;font-weight:600;letter-spacing:-.01em}' +
+        '#fdCalc .fdc-rate{font-size:12px;font-weight:500;color:var(--c-em-ink);white-space:nowrap;font-variant-numeric:tabular-nums}' +
+        '#fdCalc .fdc-group{margin-bottom:14px}' +
+        '#fdCalc .fdc-lrow{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}' +
+        '#fdCalc .fdc-label{display:block;font-size:12px;font-weight:500;color:var(--c-muted);margin-bottom:6px}' +
+        '#fdCalc .fdc-lrow .fdc-label{margin-bottom:0}' +
+        '#fdCalc .fdc-hint{font-size:11.5px;color:var(--c-muted);font-variant-numeric:tabular-nums}' +
+        '#fdCalc .fdc-seg{display:flex;flex-wrap:wrap;gap:2px;background:var(--c-soft);border:1px solid var(--c-line);border-radius:10px;padding:3px}' +
+        '#fdCalc .fdc-segbtn{appearance:none;border:0;background:transparent;padding:7px 12px;border-radius:7px;font:inherit;font-size:12.5px;font-weight:500;color:var(--c-muted);cursor:pointer;white-space:nowrap;transition:background .18s ease,color .18s ease}' +
+        '#fdCalc .fdc-segbtn:hover{color:var(--c-ink)}' +
+        '#fdCalc .fdc-segbtn[aria-pressed="true"]{background:var(--c-ink);color:var(--c-surface)}' +
+        '#fdCalc .fdc-div{border:0;border-top:1px solid var(--c-line);margin:16px 0}' +
+        '#fdCalc .fdc-inbox{display:flex;align-items:center;border:1px solid var(--c-line);border-radius:10px;background:var(--c-surface);height:40px;overflow:hidden;transition:border-color .18s ease}' +
+        '#fdCalc .fdc-inbox:focus-within{border-color:var(--c-ink)}' +
+        '#fdCalc .fdc-affix{padding:0 10px 0 12px;font-size:13px;color:var(--c-muted)}' +
+        '#fdCalc .fdc-suffix{padding:0 12px 0 4px}' +
+        '#fdCalc .fdc-input{flex:1;min-width:0;border:0;outline:none;background:transparent;font:inherit;font-size:14px;font-weight:500;color:var(--c-ink);height:100%;font-variant-numeric:tabular-nums}' +
+        '#fdCalc .fdc-input:disabled{color:var(--c-muted)}' +
+        '#fdCalc .fdc-range{-webkit-appearance:none;appearance:none;width:100%;height:3px;border-radius:999px;background:var(--c-line);outline:none;cursor:pointer;margin:10px 0 9px}' +
+        '#fdCalc .fdc-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;background:var(--c-ink);border:2px solid var(--c-surface);box-shadow:0 1px 4px rgba(0,0,0,.22);transition:transform .16s ease}' +
+        '#fdCalc .fdc-range::-webkit-slider-thumb:hover{transform:scale(1.12)}' +
+        '#fdCalc .fdc-range::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--c-ink);border:2px solid var(--c-surface);box-shadow:0 1px 4px rgba(0,0,0,.22)}' +
+        '#fdCalc .fdc-chips{display:flex;flex-wrap:wrap;gap:6px}' +
+        '#fdCalc .fdc-chip{appearance:none;background:transparent;border:1px solid var(--c-line);padding:4px 10px;border-radius:8px;font:inherit;font-size:11.5px;font-weight:500;color:var(--c-muted);cursor:pointer;font-variant-numeric:tabular-nums;transition:border-color .18s,color .18s,background .18s}' +
+        '#fdCalc .fdc-chip:hover{border-color:var(--c-ink);color:var(--c-ink)}' +
+        '#fdCalc .fdc-chip[aria-pressed="true"]{background:var(--c-ink);border-color:var(--c-ink);color:var(--c-surface)}' +
+        '#fdCalc .fdc-twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px}' +
+        '#fdCalc .fdc-select{position:relative;display:flex;align-items:center;border:1px solid var(--c-line);border-radius:10px;height:40px;background:var(--c-surface)}' +
+        '#fdCalc .fdc-select:focus-within{border-color:var(--c-ink)}' +
+        '#fdCalc .fdc-select select{appearance:none;-webkit-appearance:none;border:0;outline:none;background:transparent;font:inherit;font-size:13px;font-weight:500;color:var(--c-ink);padding:0 32px 0 12px;height:100%;width:100%;cursor:pointer}' +
+        '#fdCalc .fdc-select svg{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--c-muted);pointer-events:none}' +
+        '#fdCalc .fdc-select select:disabled{color:var(--c-muted);cursor:default;opacity:.7}' +
+        '#fdCalc .fdc-note{margin:6px 0 0;font-size:11.5px;line-height:1.55;color:var(--c-muted)}' +
+        '#fdCalc .fdc-cap{margin:0;font-size:12px;font-weight:500;color:var(--c-muted)}' +
+        '#fdCalc .fdc-big{margin:4px 0 0;font-family:var(--c-serif);font-size:44px;font-weight:600;letter-spacing:-.015em;line-height:1.05;font-variant-numeric:tabular-nums}' +
+        '#fdCalc .fdc-stats{display:flex;flex-wrap:wrap;gap:10px 30px;margin-top:14px;padding-bottom:14px;border-bottom:1px solid var(--c-line)}' +
+        '#fdCalc .fdc-stats span{display:block;font-size:11.5px;color:var(--c-muted)}' +
+        '#fdCalc .fdc-stats strong{display:block;margin-top:2px;font-family:var(--c-serif);font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}' +
+        '#fdCalc .fdc-stats .fdc-em{color:var(--c-em-ink)}' +
+        '#fdCalc .fdc-meta{display:flex;gap:14px;flex-wrap:wrap;align-items:baseline;margin-top:10px;font-size:12px}' +
+        '#fdCalc .fdc-meta:empty{display:none}' +
+        '#fdCalc .fdc-meta span{color:var(--c-muted)}' +
+        '#fdCalc .fdc-meta strong{font-weight:600;font-variant-numeric:tabular-nums}' +
+        '#fdCalc .fdc-hero-meta{margin:10px 0 0;font-size:12px;color:var(--c-muted)}' +
+        '#fdCalc .fdc-charthead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:20px 0 8px}' +
+        '#fdCalc .fdc-h4{margin:0;font-size:13.5px;font-weight:600}' +
+        '#fdCalc .fdc-h4-meta{font-size:11.5px;color:var(--c-muted);font-variant-numeric:tabular-nums}' +
+        '#fdCalc .fdc-chart{position:relative;height:200px}' +
+        '#fdCalc .fdc-legend{display:flex;gap:16px;font-size:11.5px;color:var(--c-muted);margin-top:8px}' +
+        '#fdCalc .fdc-legend span{display:inline-flex;align-items:center;gap:6px}' +
+        '#fdCalc .fdc-legend i{width:7px;height:7px;border-radius:50%;display:inline-block}' +
+        '#fdCalc .fdc-dot-em{background:var(--c-em)}' +
+        '#fdCalc .fdc-dot-ink{background:var(--c-ink)}' +
+        '#fdCalc .fdc-posttax{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border:1px solid var(--c-line);border-left:3px solid var(--c-em);border-radius:12px;padding:12px 16px;background:var(--c-soft);color:var(--c-ink)}' +
+        '#fdCalc .fdc-posttax[hidden]{display:none}' +
+        '#fdCalc .fdc-pt-title{margin:0;font-size:12.5px;font-weight:600}' +
+        '#fdCalc .fdc-pt-sub{margin:2px 0 0;font-size:11.5px;color:var(--c-muted)}' +
+        '#fdCalc .fdc-pt-val{font-family:var(--c-serif);font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}' +
+        '#fdCalc .fdc-tds-title{margin:0;font-size:15px;font-weight:600}' +
+        '#fdCalc .fdc-tag{font-size:11.5px;color:var(--c-muted);white-space:nowrap}' +
+        '#fdCalc .fdc-tdsgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--c-line);border-bottom:1px solid var(--c-line);margin-top:14px}' +
+        '#fdCalc .fdc-metric{padding:12px 14px;border-left:1px solid var(--c-line);min-width:0}' +
+        '#fdCalc .fdc-metric:first-child{border-left:0;padding-left:0}' +
+        '#fdCalc .fdc-metric span{display:block;font-size:11.5px;color:var(--c-muted)}' +
+        '#fdCalc .fdc-metric strong{display:block;margin-top:2px;font-family:var(--c-serif);font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}' +
+        '#fdCalc .fdc-metric .fdc-warn{color:var(--c-amber-ink)}' +
+        '#fdCalc .fdc-banner{display:flex;align-items:flex-start;gap:9px;margin-top:12px;font-size:12px;line-height:1.5;color:var(--c-muted)}' +
+        '#fdCalc .fdc-banner svg{width:15px;height:15px;flex:0 0 15px;margin-top:2px;color:var(--c-em)}' +
+        '#fdCalc .fdc-banner.is-warn{padding:10px 12px;border-radius:10px;background:var(--c-warn-bg);border:1px solid var(--c-warn-line);color:var(--c-ink)}' +
+        '#fdCalc .fdc-banner.is-warn svg{color:var(--c-amber-ink)}' +
+        '#fdCalc .fdc-segbtn:focus-visible,#fdCalc .fdc-chip:focus-visible,#fdCalc .fdc-range:focus-visible,#fdCalc .fdc-select select:focus-visible{outline:2px solid var(--c-em);outline-offset:2px}' +
+        '@media(max-width:640px){#fdCalc .fdc-card{padding:18px 16px;border-radius:16px}#fdCalc .fdc-big{font-size:34px}#fdCalc .fdc-tdsgrid{grid-template-columns:1fr}#fdCalc .fdc-metric{border-left:0;padding:10px 0}#fdCalc .fdc-metric+.fdc-metric{border-top:1px solid var(--c-line)}}' +
+        '@media (prefers-reduced-motion:reduce){#fdCalc .fdc-range::-webkit-slider-thumb{transition:none}}';
+      document.head.appendChild(s);
+    }
+    function buildCalcShell() {
+      var host = $('#fdCalc'); if (!host) return;
+      host.innerHTML = '<div class="fdc-grid">' +
+        '<section class="fdc-card" aria-label="Deposit parameters">' +
+          '<div class="fdc-head"><h3 class="fdc-title">Maturity &amp; TDS calculator</h3><span class="fdc-rate" id="fdRateTag">—</span></div>' +
+          '<div class="fdc-group"><span class="fdc-label" id="fdcLblType">Deposit type</span><div class="fdc-seg" role="group" aria-labelledby="fdcLblType">' +
+            '<button type="button" class="fdc-segbtn" data-prod="fd" aria-pressed="true">Fixed deposit</button>' +
+            '<button type="button" class="fdc-segbtn" data-prod="rd" aria-pressed="false">Recurring</button>' +
+            '<button type="button" class="fdc-segbtn" data-prod="taxsaver" aria-pressed="false">Tax-saver 80C</button></div></div>' +
+          '<div class="fdc-group"><div class="fdc-lrow"><span class="fdc-label" id="fdcLblTier">Citizen tier</span><span class="fdc-hint" id="fdTierHint">Base rate</span></div><div class="fdc-seg" role="group" aria-labelledby="fdcLblTier">' +
+            '<button type="button" class="fdc-segbtn" data-citizen="general" aria-pressed="true">General</button>' +
+            '<button type="button" class="fdc-segbtn" data-citizen="senior" aria-pressed="false">Senior 60+</button>' +
+            '<button type="button" class="fdc-segbtn" data-citizen="super" aria-pressed="false">Super 80+</button></div></div>' +
+          '<div class="fdc-group"><div class="fdc-lrow"><span class="fdc-label" id="fdcLblSlab">Income tax slab</span><span class="fdc-hint" id="fdSlabHint">Post-tax projection</span></div><div class="fdc-seg" role="group" aria-labelledby="fdcLblSlab">' +
+            '<button type="button" class="fdc-segbtn" data-slab="0" aria-pressed="true">0%</button>' +
+            '<button type="button" class="fdc-segbtn" data-slab="10" aria-pressed="false">10%</button>' +
+            '<button type="button" class="fdc-segbtn" data-slab="20" aria-pressed="false">20%</button>' +
+            '<button type="button" class="fdc-segbtn" data-slab="30" aria-pressed="false">30%</button></div></div>' +
+          '<hr class="fdc-div">' +
+          '<div id="fdcFields"></div>' +
+          '<div class="fdc-group"><label class="fdc-label" for="fdPayout">Interest payout</label><div class="fdc-select"><select id="fdPayout"><option value="cumulative">Cumulative, quarterly compounding</option><option value="monthly">Monthly payout, simple interest</option><option value="quarterly">Quarterly payout, simple interest</option></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div></div>' +
+          '<p class="fdc-note" id="fdProductNote"></p>' +
+        '</section>' +
+        '<div class="fdc-right">' +
+          '<section class="fdc-card" aria-label="Maturity value">' +
+            '<p class="fdc-cap">Maturity value</p>' +
+            '<p class="fdc-big" id="fdResultBig">—</p>' +
+            '<div class="fdc-stats">' +
+              '<div><span>Interest earned</span><strong class="fdc-em" id="fdPillInterest">—</strong></div>' +
+              '<div><span>Effective yield</span><strong id="fdPillYield">—</strong></div>' +
+              '<div><span>Invested</span><strong id="fdPillPrincipal">—</strong></div></div>' +
+            '<div class="fdc-meta" id="fdResultRows"></div>' +
+            '<p class="fdc-hero-meta" id="fdHeroMeta">—</p>' +
+            '<div class="fdc-charthead"><h4 class="fdc-h4">Year-by-year growth</h4><span class="fdc-h4-meta" id="fdGrowthNote"></span></div>' +
+            '<div class="fdc-chart"><canvas id="fdGrowth" role="img" aria-label="Deposit growth over tenure"></canvas></div>' +
+            '<div class="fdc-legend"><span><i class="fdc-dot-em"></i>Maturity value</span><span><i class="fdc-dot-ink"></i>Principal invested</span></div>' +
+            '<p class="fdc-note">Cumulative FDs and RDs compound quarterly at rate ÷ 4. Monthly and quarterly payouts pay simple interest and return the principal at maturity.</p>' +
+          '</section>' +
+          '<section class="fdc-posttax" id="fdPostTax" aria-label="Post-tax maturity estimate" hidden></section>' +
+          '<section class="fdc-card" aria-label="Section 194A TDS estimator">' +
+            '<div class="fdc-head"><h3 class="fdc-tds-title">Section 194A TDS estimator</h3><span class="fdc-tag">PAN furnished, 10%</span></div>' +
+            '<div id="fdTds"></div>' +
+          '</section>' +
+        '</div>' +
+      '</div>';
+    }
+    function calcModelRate() {
+      var cat = st.category === 'all' ? 'private' : st.category;
+      var fr = M.fdRates({ id: 'calc-' + cat, category: cat }, tier());
+      return st.product === 'taxsaver' ? fr.y5 : fr.special;
+    }
+    function fdcChips(attr, list) {
+      return list.map(function (c) { return '<button type="button" class="fdc-chip" ' + attr + '="' + c[0] + '" aria-pressed="false">' + c[1] + '</button>'; }).join('');
+    }
     function renderFields() {
-      var box = $('#fdFields');
+      var host = $('#fdCalc'); if (!host) return;
+      if (!host.querySelector('.fdc-grid')) buildCalcShell();
+      injectCalcCss();
+      var box = $('#fdcFields'); if (!box) return;
+      var eff = (typeof st.rateAdj === 'number' && isFinite(st.rateAdj)) ? st.rateAdj : calcModelRate();
+      var rateGroup = '<div class="fdc-group"><div class="fdc-lrow"><label class="fdc-label" for="fdRateInput">Interest rate</label><span class="fdc-hint">What-if, defaults to the indicative rate</span></div>' +
+        '<div class="fdc-inbox"><input class="fdc-input" id="fdRateInput" type="number" min="2" max="15" step="0.05" value="' + Number(eff).toFixed(2) + '" inputmode="decimal"><span class="fdc-affix fdc-suffix">%</span></div>' +
+        '<input class="fdc-range" id="fdRateR" type="range" min="2" max="15" step="0.05" value="' + Number(Math.min(15, Math.max(2, eff))).toFixed(2) + '" aria-label="Interest rate slider"></div>';
       if (st.product === 'rd') {
-        box.innerHTML = '<div class="ab-field"><label for="fdRdMonthly">Monthly deposit (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="fdRdMonthly" type="number" min="500" step="500" value="' + st.rdMonthly + '"></div></div>' +
-          '<div class="ab-field"><label for="fdRdMonths">Tenure (months)</label><div class="ab-input-group"><input class="ab-input" id="fdRdMonths" type="number" min="6" max="120" step="3" value="' + st.rdMonths + '"><span class="ab-suffix">mo</span></div></div>';
+        box.innerHTML =
+          '<div class="fdc-group"><label class="fdc-label" for="fdRdMonthly">Monthly deposit</label>' +
+            '<div class="fdc-inbox"><span class="fdc-affix">₹</span><input class="fdc-input" id="fdRdMonthly" type="number" min="500" step="500" value="' + st.rdMonthly + '" inputmode="numeric"></div>' +
+            '<input class="fdc-range" id="fdRdMonthlyR" type="range" min="500" max="100000" step="500" value="' + Math.min(100000, Math.max(500, st.rdMonthly)) + '" aria-label="Monthly deposit slider">' +
+            '<div class="fdc-chips" role="group" aria-label="Monthly deposit presets">' + fdcChips('data-fdcrdm', [['5000', '₹5k'], ['10000', '₹10k'], ['25000', '₹25k'], ['50000', '₹50k']]) + '</div></div>' +
+          '<div class="fdc-group"><label class="fdc-label" for="fdRdMonths">Tenure</label>' +
+            '<div class="fdc-inbox"><input class="fdc-input" id="fdRdMonths" type="number" min="6" max="120" step="3" value="' + st.rdMonths + '" inputmode="numeric"><span class="fdc-affix fdc-suffix">months</span></div>' +
+            '<input class="fdc-range" id="fdRdMonthsR" type="range" min="6" max="120" step="3" value="' + Math.min(120, Math.max(6, st.rdMonths)) + '" aria-label="RD tenure slider">' +
+            '<div class="fdc-chips" role="group" aria-label="Tenure presets">' + fdcChips('data-fdcrdmo', [['12', '1Y'], ['24', '2Y'], ['36', '3Y'], ['60', '5Y']]) + '</div></div>' +
+          rateGroup;
         $('#fdPayout').disabled = true; $('#fdPayout').value = 'cumulative';
-        $('#fdProductNote').textContent = 'RD: each monthly instalment compounds quarterly for the months it stays invested. Minimum shown is 6 months.';
+        $('#fdProductNote').textContent = 'Each monthly instalment compounds quarterly for the months it stays invested. Minimum shown is 6 months.';
       } else {
-        box.innerHTML = '<div class="ab-field"><label for="fdAmount">' + (st.product === 'taxsaver' ? 'Deposit amount (₹) — max ₹1.5 lakh for 80C' : 'Deposit amount (₹)') + '</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="fdAmount" type="number" min="1000" step="5000" value="' + st.amount + '"></div></div>' +
-          '<div class="ab-field"><label for="fdYears">Tenure (years)</label><div class="ab-input-group"><input class="ab-input" id="fdYears" type="number" min="' + (st.product === 'taxsaver' ? 5 : 1) + '" max="20" step="1" value="' + (st.product === 'taxsaver' ? Math.max(5, st.years) : st.years) + '"' + (st.product === 'taxsaver' ? ' disabled' : '') + '><span class="ab-suffix">yrs</span></div></div>';
-        $('#fdPayout').disabled = st.product === 'taxsaver';
-        if (st.product === 'taxsaver') $('#fdPayout').value = 'cumulative'; else $('#fdPayout').value = st.payout;
-        $('#fdProductNote').textContent = st.product === 'taxsaver' ? 'Tax-Saver FD has a 5-year lock-in and qualifies for Sec 80C deduction up to ₹1.5 lakh (old regime).' : 'FD cumulative uses quarterly compounding; monthly/quarterly payout pays simple interest.';
+        var isTax = st.product === 'taxsaver';
+        var amtChips = isTax ? [['100000', '₹1L'], ['150000', '₹1.5L']] : [['100000', '₹1L'], ['250000', '₹2.5L'], ['500000', '₹5L'], ['1000000', '₹10L'], ['2500000', '₹25L']];
+        var yrs = isTax ? Math.max(5, st.years) : st.years;
+        box.innerHTML =
+          '<div class="fdc-group"><div class="fdc-lrow"><label class="fdc-label" for="fdAmount">' + (isTax ? 'Deposit amount, max ₹1.5L for 80C' : 'Deposit amount') + '</label><span class="fdc-hint" id="fdAmtHint">' + (isTax ? '₹1,000 – ₹1,50,000' : '₹1,000 – ₹1 crore') + '</span></div>' +
+            '<div class="fdc-inbox"><span class="fdc-affix">₹</span><input class="fdc-input" id="fdAmount" type="number" min="1000" step="5000" value="' + st.amount + '" inputmode="numeric"></div>' +
+            '<input class="fdc-range" id="fdAmountR" type="range" min="10000" max="5000000" step="10000" value="' + Math.min(5000000, Math.max(10000, Math.round(st.amount / 10000) * 10000)) + '" aria-label="Deposit amount slider">' +
+            '<div class="fdc-chips" role="group" aria-label="Deposit amount presets">' + fdcChips('data-fdcamt', amtChips) + '</div></div>' +
+          '<div class="fdc-twocol">' +
+            '<div class="fdc-group"><label class="fdc-label" for="fdYears">Tenure</label><div class="fdc-inbox"><input class="fdc-input" id="fdYears" type="number" min="' + (isTax ? 5 : 1) + '" max="20" step="1" value="' + yrs + '"' + (isTax ? ' disabled' : '') + ' inputmode="numeric"><span class="fdc-affix fdc-suffix">yrs</span></div></div>' +
+            '<div class="fdc-group"><label class="fdc-label" for="fdRateInput">Interest rate</label><div class="fdc-inbox"><input class="fdc-input" id="fdRateInput" type="number" min="2" max="15" step="0.05" value="' + Number(eff).toFixed(2) + '" inputmode="decimal"><span class="fdc-affix fdc-suffix">%</span></div></div>' +
+          '</div>' +
+          (isTax ? '<p class="fdc-note" style="margin:0 0 12px">Tax-saver FD has a 5-year lock-in and qualifies under Section 80C (old regime) up to ₹1.5 lakh.</p>' :
+            '<div class="fdc-group"><input class="fdc-range" id="fdYearsR" type="range" min="1" max="20" step="1" value="' + Math.min(20, Math.max(1, yrs)) + '" aria-label="Tenure slider" style="margin-top:0">' +
+            '<div class="fdc-chips" role="group" aria-label="Tenure presets">' + fdcChips('data-fdcyrs', [['1', '1Y'], ['3', '3Y'], ['5', '5Y'], ['7', '7Y'], ['10', '10Y']]) + '</div></div>') +
+          '<div class="fdc-group"><div class="fdc-lrow"><label class="fdc-label" for="fdRateR">Adjust rate</label><span class="fdc-hint" id="fdRateVal"></span></div>' +
+            '<input class="fdc-range" id="fdRateR" type="range" min="2" max="15" step="0.05" value="' + Number(Math.min(15, Math.max(2, eff))).toFixed(2) + '" aria-label="Interest rate slider" style="margin-top:0"></div>';
+        $('#fdPayout').disabled = isTax;
+        $('#fdPayout').value = isTax ? 'cumulative' : st.payout;
+        $('#fdProductNote').textContent = isTax ? 'Interest is compounded quarterly; tenure is fixed at the 5-year 80C lock-in.' : 'Cumulative uses quarterly compounding; monthly or quarterly payout pays simple interest.';
       }
+      updateCalc();
     }
 
     function updateGrowth(res) {
@@ -327,25 +473,73 @@
       ] }, options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return c.dataset.label + ': ' + inr(c.raw); } } } }, scales: { x: { grid: { display: false }, ticks: { color: col.muted, font: { size: 10 } } }, y: { grid: { color: col.grid }, ticks: { color: col.muted, font: { size: 10 }, callback: function (v) { return '₹' + (v >= 100000 ? (v / 100000).toFixed(1) + 'L' : (v / 1000).toFixed(0) + 'k'); } } } } } });
     }
 
+    function syncCalcUi(res) {
+      function fill(r) {
+        if (!r) return;
+        var span = (+r.max - +r.min) || 1, p = Math.max(0, Math.min(100, ((+r.value - +r.min) / span) * 100));
+        r.style.background = 'linear-gradient(to right, var(--c-ink) 0%, var(--c-ink) ' + p.toFixed(1) + '%, var(--c-line) ' + p.toFixed(1) + '%, var(--c-line) 100%)';
+      }
+      var host = $('#fdCalc'); if (!host) return;
+      var isRd = st.product === 'rd';
+      if (isRd) {
+        var m = $('#fdRdMonthly'); if (m && document.activeElement !== m) m.value = st.rdMonthly;
+        var mR = $('#fdRdMonthlyR'); if (mR) { mR.value = Math.min(100000, Math.max(500, st.rdMonthly)); fill(mR); }
+        var mo = $('#fdRdMonths'); if (mo && document.activeElement !== mo) mo.value = st.rdMonths;
+        var moR = $('#fdRdMonthsR'); if (moR) { moR.value = Math.min(120, Math.max(6, st.rdMonths)); fill(moR); }
+      } else {
+        var a = $('#fdAmount'); if (a && document.activeElement !== a) a.value = st.amount;
+        var aR = $('#fdAmountR'); if (aR) { aR.value = Math.min(5000000, Math.max(10000, Math.round(st.amount / 10000) * 10000)); fill(aR); }
+        var y = $('#fdYears'); if (y && document.activeElement !== y) y.value = st.product === 'taxsaver' ? Math.max(5, st.years) : st.years;
+        var yR = $('#fdYearsR'); if (yR) { yR.value = Math.min(20, Math.max(1, st.years)); fill(yR); }
+      }
+      var ri = $('#fdRateInput'); if (ri && document.activeElement !== ri) ri.value = Number(res.rate).toFixed(2);
+      var rr = $('#fdRateR'); if (rr) { rr.value = Number(Math.min(15, Math.max(2, res.rate))).toFixed(2); fill(rr); }
+      var rv = $('#fdRateVal'); if (rv) rv.textContent = C.pct(res.rate, 2);
+      Array.prototype.forEach.call(host.querySelectorAll('[data-fdcamt]'), function (b) { b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-fdcamt')) === st.amount)); });
+      Array.prototype.forEach.call(host.querySelectorAll('[data-fdcyrs]'), function (b) { b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-fdcyrs')) === st.years)); });
+      Array.prototype.forEach.call(host.querySelectorAll('[data-fdcrdm]'), function (b) { b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-fdcrdm')) === st.rdMonthly)); });
+      Array.prototype.forEach.call(host.querySelectorAll('[data-fdcrdmo]'), function (b) { b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-fdcrdmo')) === st.rdMonths)); });
+      var th = $('#fdTierHint'); if (th) th.textContent = st.citizen === 'super' ? 'Bonus +0.65%' : st.citizen === 'senior' ? 'Bonus +0.50%' : 'Base rate';
+    }
     function updateCalc() {
       var res = calcResult();
-      $('#fdRateTag').textContent = 'Indicative ' + C.pct(res.rate, 2) + ' · ' + (st.citizen === 'super' ? 'Super Senior' : st.citizen === 'senior' ? 'Senior' : 'General');
-      C.animateNumber($('#fdResultBig'), res.maturity, function (v) { return inr(v); });
-      var rows = '<div><span>' + (res.payout === 'cumulative' ? 'Maturity value' : 'Principal returned at maturity') + '</span><span>' + inr(res.payout === 'cumulative' ? res.maturity : res.maturity) + '</span></div>' +
-        '<div><span>Interest earned</span><span class="ab-pos">' + inr(res.interest) + '</span></div>' +
-        '<div><span>Effective annualised yield</span><span>' + C.pct(res.yieldPct, 2) + '</span></div>' +
-        '<div><span>Amount invested</span><span>' + inr(res.principal) + '</span></div>' +
-        (res.payout !== 'cumulative' ? '<div><span>' + (res.payout === 'monthly' ? 'Monthly' : 'Quarterly') + ' payout</span><span>' + inr(res.payoutPerPeriod) + '</span></div>' : '') +
-        (st.slab > 0 ? (function () { var pt = D.postTax(res.principal, res.interest, res.years, st.slab / 100); return '<div><span>Post-tax interest @ ' + st.slab + '% slab</span><span>' + inr(pt.netInterest) + '</span></div><div><span>Post-tax net yield</span><span class="ab-pos">' + C.pct(pt.netYieldPct, 2) + '</span></div>'; })() : '');
-      $('#fdResultRows').innerHTML = rows;
-      $('#fdGrowthNote').textContent = res.kind + ' · ' + C.pct(res.rate, 2) + ' p.a. · ' + (st.product === 'rd' ? st.rdMonths + ' months' : res.years + ' years');
+      var overridden = (typeof st.rateAdj === 'number' && isFinite(st.rateAdj));
+      var tierName = st.citizen === 'super' ? 'Super senior' : st.citizen === 'senior' ? 'Senior' : 'General';
+      var tag = $('#fdRateTag'); if (tag) tag.textContent = (overridden ? 'What-if ' : 'Indicative ') + C.pct(res.rate, 2) + ' p.a. · ' + tierName;
+      var big = $('#fdResultBig'); if (big) C.animateNumber(big, res.maturity, function (v) { return inr(v); });
+      var pi = $('#fdPillInterest'); if (pi) pi.textContent = '+' + inr(res.interest);
+      var py = $('#fdPillYield'); if (py) py.textContent = C.pct(res.yieldPct, 2);
+      var pp = $('#fdPillPrincipal'); if (pp) pp.textContent = inr(res.principal);
+      var rows = $('#fdResultRows');
+      if (rows) rows.innerHTML = res.payout !== 'cumulative' ? '<span>' + (res.payout === 'monthly' ? 'Monthly payout' : 'Quarterly payout') + '</span><strong>' + inr(res.payoutPerPeriod) + '</strong>' : '';
+      var tenureTxt = st.product === 'rd' ? st.rdMonths + ' months' : res.years + ' years';
+      var kindTxt = st.product === 'rd' ? 'Recurring deposit' : st.product === 'taxsaver' ? 'Tax-saver fixed deposit' : 'Fixed deposit';
+      var modeTxt = res.payout === 'cumulative' ? 'quarterly compounding' : (res.payout === 'monthly' ? 'monthly payout, simple interest' : 'quarterly payout, simple interest');
+      var hm = $('#fdHeroMeta'); if (hm) hm.textContent = kindTxt + ' at ' + C.pct(res.rate, 2) + ' p.a. for ' + tenureTxt + ', ' + modeTxt;
+      var gn = $('#fdGrowthNote'); if (gn) gn.textContent = res.kind + ', ' + tenureTxt;
+      var pt = $('#fdPostTax');
+      if (pt) {
+        if (st.slab > 0) {
+          var ptax = D.postTax(res.principal, res.interest, res.years, st.slab / 100);
+          var taxAmt = res.interest - ptax.netInterest;
+          pt.hidden = false;
+          pt.innerHTML = '<div><p class="fdc-pt-title">Post-tax maturity at ' + st.slab + '% slab</p><p class="fdc-pt-sub">Tax on interest ' + inr(taxAmt) + ', net yield ' + C.pct(ptax.netYieldPct, 2) + '</p></div><span class="fdc-pt-val">' + inr(res.principal + ptax.netInterest) + '</span>';
+        } else { pt.hidden = true; pt.innerHTML = ''; }
+      }
       var annualInterest = res.payout === 'cumulative' ? res.interest / Math.max(1, st.product === 'rd' ? st.rdMonths / 12 : res.years) : res.principal * res.rate / 100;
-      var t = D.tdsInfo(annualInterest, isSenior());
-      $('#fdTds').innerHTML = '<div class="ab-desk-status ab-small" style="font-weight:600">Section 194A TDS estimator</div>' +
-        '<div class="ab-result-rows" style="margin-top:6px"><div><span>Estimated annual interest</span><span>' + inr(annualInterest) + '</span></div>' +
-        '<div><span>Threshold (' + (isSenior() ? 'senior 60+' : 'general') + ')</span><span>' + inr(t.threshold) + '</span></div>' +
-        '<div><span>TDS @ 10% (PAN furnished)</span><span class="' + (t.applicable ? 'ab-neg' : '') + '">' + inr(t.tds10) + '</span></div></div>' +
-        '<div class="ab-alert' + (t.applicable ? '' : ' ab-alert-teal') + '" style="margin-top:8px"><span>' + esc(t.note) + '</span></div>';
+      var ti = D.tdsInfo(annualInterest, isSenior());
+      var tds = $('#fdTds');
+      if (tds) {
+        var icon = ti.applicable
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>'
+          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>';
+        tds.innerHTML = '<div class="fdc-tdsgrid">' +
+          '<div class="fdc-metric"><span>Annual interest</span><strong>' + inr(annualInterest) + '</strong></div>' +
+          '<div class="fdc-metric"><span>Threshold, ' + (isSenior() ? 'senior 60+' : 'general') + '</span><strong>' + inr(ti.threshold) + '</strong></div>' +
+          '<div class="fdc-metric"><span>Est. TDS per year</span><strong class="' + (ti.applicable ? 'fdc-warn' : '') + '">' + inr(ti.tds10) + '</strong></div>' +
+          '</div><div class="fdc-banner' + (ti.applicable ? ' is-warn' : '') + '">' + icon + '<span>' + esc(ti.note) + '</span></div>';
+      }
+      syncCalcUi(res);
       updateGrowth(res);
       renderLadder(res);
     }
@@ -651,6 +845,7 @@
       // White deck: the card face stays paper-white in both themes, the institution's brand colour lives in the
       // rim and the badge tint only, so every text pair is ink-on-white and nothing depends on the brand hue.
       st.textContent = '#bankingDash .fd-fan{position:relative;margin-top:14px;isolation:isolate}' +
+        '#bankingDash .fd-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}' +
         '#bankingDash .fd-fan-head{display:flex;justify-content:center;text-align:center}' +
         '#bankingDash .fd-fan-head .ab-card-title{margin:0}' +
         // Slowed aurora behind the deck: three soft brand-tinted washes drifting on the gap the fan leaves
@@ -762,9 +957,13 @@
 
     // wiring
     el.addEventListener('click', function (e) {
-      var prod = e.target.closest && e.target.closest('[data-prod]'); if (prod) { st.product = prod.getAttribute('data-prod'); $$('[data-prod]').forEach(function (b) { b.setAttribute('aria-pressed', b === prod ? 'true' : 'false'); }); renderFields(); updateCalc(); return; }
-      var cit = e.target.closest && e.target.closest('[data-citizen]'); if (cit) { st.citizen = cit.getAttribute('data-citizen'); $$('[data-citizen]').forEach(function (b) { b.setAttribute('aria-pressed', b === cit ? 'true' : 'false'); }); renderMatrix(); updateCalc(); return; }
-      var slab = e.target.closest && e.target.closest('[data-slab]'); if (slab) { st.slab = Number(slab.getAttribute('data-slab')) || 0; $$('[data-slab]').forEach(function (b) { b.setAttribute('aria-pressed', b === slab ? 'true' : 'false'); }); updateCalc(); return; }
+      var prod = e.target.closest && e.target.closest('[data-prod]'); if (prod) { st.product = prod.getAttribute('data-prod'); st.rateAdj = null; if (st.product === 'taxsaver') st.amount = Math.min(150000, st.amount); $('[data-prod]').forEach(function (b) { b.setAttribute('aria-pressed', b === prod ? 'true' : 'false'); }); renderFields(); return; }
+      var cit = e.target.closest && e.target.closest('[data-citizen]'); if (cit) { st.citizen = cit.getAttribute('data-citizen'); st.rateAdj = null; $('[data-citizen]').forEach(function (b) { b.setAttribute('aria-pressed', b === cit ? 'true' : 'false'); }); renderMatrix(); $('#fdCalc .fdc-input').forEach(function (i) { if (i.id === 'fdRateInput' && document.activeElement === i) i.blur(); }); if (hostFieldsNeedRate()) renderFields(); updateCalc(); return; }
+      var slab = e.target.closest && e.target.closest('[data-slab]'); if (slab) { st.slab = Number(slab.getAttribute('data-slab')) || 0; $('[data-slab]').forEach(function (b) { b.setAttribute('aria-pressed', b === slab ? 'true' : 'false'); }); updateCalc(); return; }
+      var amtChip = e.target.closest && e.target.closest('[data-fdcamt]'); if (amtChip) { var av = Number(amtChip.getAttribute('data-fdcamt')); st.amount = st.product === 'taxsaver' ? Math.min(150000, av) : av; updateCalc(); return; }
+      var yrChip = e.target.closest && e.target.closest('[data-fdcyrs]'); if (yrChip) { st.years = C.clamp(Number(yrChip.getAttribute('data-fdcyrs')) || st.years, 1, 20); updateCalc(); return; }
+      var rdmChip = e.target.closest && e.target.closest('[data-fdcrdm]'); if (rdmChip) { st.rdMonthly = Number(rdmChip.getAttribute('data-fdcrdm')) || st.rdMonthly; updateCalc(); return; }
+      var rdmoChip = e.target.closest && e.target.closest('[data-fdcrdmo]'); if (rdmoChip) { st.rdMonths = C.clamp(Number(rdmoChip.getAttribute('data-fdcrdmo')) || st.rdMonths, 6, 120); updateCalc(); return; }
       var lad = e.target.closest && e.target.closest('[data-ladder]'); if (lad) { st.ladderRungs = Number(lad.getAttribute('data-ladder')) || 5; $$('[data-ladder]').forEach(function (b) { b.setAttribute('aria-pressed', b === lad ? 'true' : 'false'); }); updateCalc(); return; }
       if (e.target.closest && e.target.closest('#fdComparePdf')) { exportComparePdf(); return; }
       var cat = e.target.closest && e.target.closest('[data-fdcat]'); if (cat) { st.category = cat.getAttribute('data-fdcat'); st.page = 1; renderPills(); renderMatrix(); updateCalc(); return; }
@@ -789,11 +988,16 @@
       else if (id === 'fdYears') { st.years = C.clamp(Math.round(C.num(e.target.value, st.years)), st.product === 'taxsaver' ? 5 : 1, 20); updateCalc(); }
       else if (id === 'fdRdMonthly') { st.rdMonthly = Math.max(500, C.num(e.target.value, st.rdMonthly)); updateCalc(); }
       else if (id === 'fdRdMonths') { st.rdMonths = C.clamp(Math.round(C.num(e.target.value, st.rdMonths)), 6, 120); updateCalc(); }
+      else if (id === 'fdAmountR') { st.amount = Math.max(10000, Number(e.target.value) || st.amount); if (st.product === 'taxsaver') st.amount = Math.min(150000, st.amount); updateCalc(); }
+      else if (id === 'fdYearsR') { st.years = C.clamp(Number(e.target.value) || st.years, 1, 20); updateCalc(); }
+      else if (id === 'fdRateInput' || id === 'fdRateR') { var rv = parseFloat(e.target.value); if (isFinite(rv)) { st.rateAdj = C.clamp(rv, 2, 15); updateCalc(); } }
+      else if (id === 'fdRdMonthlyR') { st.rdMonthly = Math.max(500, Number(e.target.value) || st.rdMonthly); updateCalc(); }
+      else if (id === 'fdRdMonthsR') { st.rdMonths = C.clamp(Math.round(Number(e.target.value) || st.rdMonths), 6, 120); updateCalc(); }
     });
 
     C.initCarousels(el);
     C.onThemeChange(function () { updateCalc(); });
-    injectFanCss(); injectLadderCss(); renderHighlights(); renderFields(); renderPills(); renderMatrix(); updateCalc(); renderFaq(); injectFaqCss(); injectSchema();
+    injectFanCss(); injectLadderCss(); injectCalcCss(); renderHighlights(); renderFields(); renderPills(); renderMatrix(); updateCalc(); renderFaq(); injectFaqCss(); injectSchema();
   }
 
   root.SHDashboards.fd = { mount: mount };
