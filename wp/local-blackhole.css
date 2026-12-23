@@ -7,10 +7,12 @@
    site-wide liquid-glass skin (injected after the body-level page link) paints the same
    elements at equal specificity; hardening here keeps this hero correct across glass bumps. */
 
-/* The plate: near-black canvas, taller so the hole has room (ref demo: 92svh / 720px). */
+/* The plate: near-black canvas, taller so the hole has room (ref demo: 92svh / 720px).
+   v10: the keyword h1 (3-4 display lines) needs ~695px of copy+search — a pure 76svh
+   floor clips the beam at short desktop viewports, so the floor never drops below 720px. */
 html body .sh-local-masthead .unified-plate {
   background: #05070c !important;
-  min-height: clamp(560px, 76svh, 760px) !important;
+  min-height: max(76svh, 720px) !important;
 }
 @media (max-width: 767px) {
   html body .sh-local-masthead .unified-plate {
