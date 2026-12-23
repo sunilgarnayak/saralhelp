@@ -632,3 +632,5 @@ Credit Cards now uses real product artwork for 49 real cards across 25 issuers (
 2026-12-24 | FD calculator rebuilt on owner reference in private-bank style (dash-fd v41, commit 0413c3d; verified live 1440 light+dark + 375). Next free: fd v42.
 
 2026-12-24 | FD calculator Vault & Ledger pass DEPLOYED live as dash-fd.v43.js (uncommitted: wp/dash-fd.js owned by fan-deck session; header removal preserved). Verified 1440 light+dark + 375. Next free: fd v44.
+
+2026-12-24 | FD calculator + ladder Fluent 2 pass SHIPPED live dash-fd.v45.js (commit 95e7a3e, pushed). Verified 1440 light+dark + 375. Next free: fd v46.

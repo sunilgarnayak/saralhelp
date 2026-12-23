@@ -1716,3 +1716,8 @@ Owner asked for the /local/ black-hole treatment on every page, each with its ow
 - Decision: render mix from a curated JSON data endpoint (media/site/bank-mix.json on R2, 600s cache, CF-purged) that can be refreshed monthly without code changes; agent/bank-mix/bank-mix-pipeline.mjs has deploy + NSE probe commands. Data policy: only bank-published figures (exchange filings / press releases / investor presentations) with as-of dates and source notes; banks without an entry render nothing - no estimates, no fabrication.
 - Segment split (retail/corporate/SME/agri) is not in NSE data even when reachable; composition percentages come from bank presentations (CASA/RAM splits seeded).
 - Layout lesson: fixed-height flex panel + added content = children shrink (flex-shrink default + flex:1) and overlap siblings while scrollHeight stays equal to clientHeight. Fix pattern: .is-tall{justify-content:flex-start} + >*{flex:0 0 auto} placed last in the CSS cascade, natural height measured via momentary height:auto, panel scrolls internally.
+
+## 2026-12-24 - Fluent 2 pass on FD calculator + ladder (owner request)
+- Tokens: --f-* aliases under .fn-scope from @fluentui/tokens (grey ramp, brandWeb #0f6cbd, shadow2/4/8, 150-250ms easy-ease), remapped under html[data-theme="dark"].
+- Calculator: Fluent outlined-tab segments, 32px outline inputs (2px bottom, brand focus), 4px sliders, hero card with brand top strip + 56px Segoe semibold figure, stacked SVG bars grey38 + brand, MessageBar-style info/warn banners.
+- Ladder: Fluent card, brand-blue inspector bar (was dark ink), brand-selected rungs/chips, Segoe figures.
