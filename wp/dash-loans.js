@@ -1,6 +1,9 @@
 /* Dashboard 1 - Loans & EMI studio.
    Source: wp/dash-loans.js. Deploy to R2 as media/site/dash-loans.vN.js. Mounted inside .ab on #banking/loans-emi.
    v6: EMI-schedule PDF rebuilt on the shared SHCore PDF chrome (pdfOpen/pdfSection/pdfTable/pdfLine/pdfFoot).
+   v7: Quick-pick rail replaced by the SHLoopem physics carousel (wp/loopem-carousel.js, reusable) —
+   full-bleed coverflow with clay-style artwork (5 supplied + 1 hand-drawn SVG for Personal Loan),
+   same "from" rates (lowest across lenders), tap/pick still runs applyScheme.
    v3: visible FAQ (native <details>) + WebApplication/FAQPage JSON-LD injected once (SEO/GEO); text of the
    schema mirrors the rendered FAQ verbatim so they cannot drift.
    v4: comparator labels which rates came from the auto-verified feed (meta.lender_rates).
@@ -8,8 +11,7 @@
 (function (root) {
   'use strict';
   root.SHDashboards = root.SHDashboards || {};
-  var ICON_L = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>';
-  var ICON_R = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>';
+  var MEDIA = 'https://saralhelp.com/media/site/';
 
   function mount(el, ctx) {
     var C = root.SHCore, E = root.SHEmiEngine, M = root.SHFinanceModel, B = root.BankLogo;
@@ -34,8 +36,8 @@
       '<p class="ab-sub">Model any retail loan on reducing balance, test a prepayment or balance transfer, check your FOIR headroom and compare indicative rates across ' + banks.length + ' lenders.</p></div>' +
       '<span class="ab-badge ab-badge-amber">Indicative rates — verify with lender</span></div>' +
 
-      '<section class="ab-section" aria-labelledby="lnPickTitle"><div class="ab-between ab-mt-sm"><h3 class="ab-card-title" id="lnPickTitle">Quick-pick loan schemes</h3><span class="ab-small ab-muted">Tap a card to configure the studio</span></div>' +
-      '<div class="ab-rail-wrap" style="margin-top:10px"><button class="ab-rail-btn prev" type="button" aria-label="Previous loan schemes">' + ICON_L + '</button><div class="ab-rail" id="lnSchemes"></div><button class="ab-rail-btn next" type="button" aria-label="Next loan schemes">' + ICON_R + '</button></div></section>' +
+      '<section class="ab-section" aria-labelledby="lnPickTitle"><div class="ab-between ab-mt-sm"><h3 class="ab-card-title" id="lnPickTitle">Quick-pick loan schemes</h3><span class="ab-small ab-muted">Drag the cards or use the arrows — tap a card to configure the studio</span></div>' +
+      '<div id="lnSchemes" style="margin-top:10px"></div></section>' +
 
       '<section class="ab-section ab-loans-grid" aria-label="EMI workbench">' +
         '<div class="ab-stack"><div class="ab-card ab-controls">' +
@@ -91,16 +93,39 @@
     var $ = function (s) { return el.querySelector(s); };
     var $$ = function (s) { return Array.prototype.slice.call(el.querySelectorAll(s)); };
 
+    // Carousel artwork: 5 supplied clay illustrations (compressed on R2) + hand-drawn clay-style SVG for Personal Loan.
+    var LOAN_ART = {
+      home: { img: MEDIA + 'loan-home.v1.jpg', accent: '#4F46E5' },
+      personal: {
+        accent: '#E11D48',
+        art: '<svg viewBox="0 0 300 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+          '<g transform="translate(150 102) rotate(-8)"><rect x="-88" y="-52" width="176" height="104" rx="18" fill="#FECDD3" stroke="#FDA4AF" stroke-width="4"/><rect x="-68" y="-32" width="136" height="64" rx="10" fill="#FFF1F3"/><circle r="30" fill="#FDA4AF"/><circle r="22" fill="#FFF1F3"/><text y="9" text-anchor="middle" font-size="26" font-weight="800" fill="#9F1239" font-family="inherit">&#8377;</text></g>' +
+          '<g transform="translate(60 176) rotate(12)"><circle r="19" fill="#FDE68A" stroke="#F59E0B" stroke-width="4"/><circle r="12" fill="none" stroke="#F59E0B" stroke-width="2" opacity=".65"/><text y="5" text-anchor="middle" font-size="15" font-weight="800" fill="#92400E" font-family="inherit">&#8377;</text></g>' +
+          '<g transform="translate(240 58) rotate(-14)"><circle r="14" fill="#FDE68A" stroke="#F59E0B" stroke-width="3.5"/></g>' +
+          '<g transform="translate(234 168) rotate(8)"><rect x="-22" y="-26" width="44" height="52" rx="9" fill="#BAE6FD" stroke="#7DD3FC" stroke-width="4"/><rect x="-13" y="-17" width="26" height="13" rx="3" fill="#FFF"/><circle cx="-8" cy="8" r="3.2" fill="#FFF"/><circle cx="2" cy="8" r="3.2" fill="#FFF"/><circle cx="12" cy="8" r="3.2" fill="#FFF"/><circle cx="-8" cy="17" r="3.2" fill="#FFF"/><circle cx="2" cy="17" r="3.2" fill="#FFF"/><circle cx="12" cy="17" r="3.2" fill="#FFF"/></g>' +
+          '<circle cx="52" cy="66" r="4" fill="#FDA4AF"/><circle cx="248" cy="112" r="3.5" fill="#F59E0B"/><circle cx="96" cy="46" r="3" fill="#7DD3FC"/></svg>'
+      },
+      car: { img: MEDIA + 'loan-car.v1.jpg', accent: '#0D9488' },
+      education: { img: MEDIA + 'loan-education.v1.jpg', accent: '#D97706' },
+      gold: { img: MEDIA + 'loan-gold.v1.jpg', accent: '#B45309' },
+      msme: { img: MEDIA + 'loan-msme.v1.jpg', accent: '#15803D' }
+    };
+    var lcApi = null;
+
     function schemeCards() {
-      $('#lnSchemes').innerHTML = M.LOAN_SCHEMES.map(function (s) {
+      var items = M.LOAN_SCHEMES.map(function (s) {
         // "from" rate = lowest across all lenders (auto-verified rates win naturally as the minimum)
         var from = Math.min.apply(null, banks.map(function (b) { return M.loanRate(b, s.id); }));
-        return '<button type="button" class="ab-card ab-rail-card ab-scheme-card' + (st.scheme === s.id ? ' is-picked' : '') + '" data-scheme="' + s.id + '" aria-pressed="' + (st.scheme === s.id) + '">' +
-          '<div class="ab-row" style="justify-content:space-between"><span class="ab-idx ab-small ab-muted">' + esc(s.name) + '</span><span class="ab-badge ab-badge-teal">' + esc(s.tag) + '</span></div>' +
-          '<div class="ab-scheme-rate">' + C.pct(from, 2) + '<span class="ab-small ab-muted" style="font-weight:600"> p.a. from</span></div>' +
-          '<span class="ab-small ab-muted">' + esc(s.note) + '</span>' +
-          '<div class="ab-scheme-meta"><span class="ab-badge ab-badge-neutral">' + esc(s.ltv) + '</span><span class="ab-badge ab-badge-neutral">' + esc(s.years) + ' yrs</span></div></button>';
-      }).join('');
+        var a = LOAN_ART[s.id] || {};
+        return { id: s.id, name: s.name, badge: s.tag, rate: C.pct(from, 2), note: s.note, pills: [s.ltv, s.years + ' yrs'], image: a.img, alt: s.name + ' — clay illustration', accent: a.accent, art: a.art };
+      });
+      if (lcApi) lcApi.destroy();
+      lcApi = root.SHLoopem.mount($('#lnSchemes'), {
+        items: items, mode: 'coverflow', fullBleed: true, wrap: true,
+        auto: true, autoMs: 4200, picked: st.scheme,
+        onPick: function (it) { if (it.id !== st.scheme) applyScheme(it.id); },
+        ariaLabel: 'Quick-pick loan schemes'
+      });
     }
 
     function setControls() {
