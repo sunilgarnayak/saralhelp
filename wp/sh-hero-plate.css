@@ -1,0 +1,135 @@
+/* SaralHelp immersive hero plates — shared recipe for the scene heroes
+   (news/finance/education/schemes + travel routes; home parked).
+   Served from R2 at https://saralhelp.com/media/site/sh-hero-plate.v3.css (immutable; bump on change).
+   Local (page 16) keeps its own black-hole skin (local-blackhole.css); this file carries
+   only the plate recipe + dark token scope the other pages share. Scenes come from
+   sh-hero-engine.vN.js via <canvas class="shh-canvas" data-scene="...">. */
+
+/* The plate: near-black canvas, flush at y=0 BEHIND the sticky header pill
+   (z-80 paints the pill above it) — the proven /local/ v11+v12 recipe. */
+html body .sh-hero-dark .unified-plate {
+  background: #05070c !important;
+  min-height: max(76svh, 700px) !important;
+}
+@media (max-width: 767px) {
+  html body .sh-hero-dark .unified-plate {
+    min-height: clamp(520px, 86svh, 660px) !important;
+  }
+}
+
+/* Full-bleed band (same as /local/ v4). */
+html body .sh-hero-dark .unified-plate {
+  max-width: none !important;
+  width: 100% !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+}
+html body .sh-hero-dark {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* The render surface sits under everything else in the plate; pointer-events none
+   so the search, cards and slider above it stay interactive. */
+html body .sh-hero-dark .unified-plate > .shh-canvas.shh-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* The old CSS art (Parliament wash, aurora orbs, veil) is retired once the canvas
+   exists; without JS/canvas it stays as the no-JS fallback. */
+html body .sh-hero-dark:has(.shh-canvas) .plate-art,
+html body .sh-hero-dark:has(.shh-canvas) .local-aurora {
+  display: none !important;
+}
+
+/* Flush-top recipe (the /local/ v11+v12 offsets): header bottom margin, glass-header
+   wrapper padding, entry-content top margin, section top padding. */
+html body:has(.sh-hero-dark) header {
+  margin-bottom: 0 !important;
+}
+html body:has(.sh-hero-dark) .sh-lg-header {
+  padding-bottom: 0 !important;
+}
+html body main:has(.sh-hero-dark) .entry-content.alignfull {
+  margin-top: 0 !important;
+}
+html body .sh-hero-dark {
+  padding-top: 0 !important;
+}
+@media (min-width: 768px) {
+  /* = header pill block height (14px top offset + 56px pill) */
+  html body .sh-hero-dark {
+    margin-top: -70px !important;
+  }
+  /* the giant caps sit close under the floating pill once the plate rises — breathe */
+  html body .sh-hero-dark .v2-top {
+    padding-top: clamp(2rem, 5vh, 3.5rem) !important;
+  }
+}
+
+/* Dark tokens on the plate at every html theme: the plate is permanently dark, so the
+   masthead's components (ink, cards, beam, dropdown, shadows) read the dark palette
+   regardless of html[data-theme]. Specificity beats news-masthead.css's
+   `:root[data-theme="dark"] .sh-masthead` block (0,3,2 > 0,3,0). Copied from that
+   block's values minus the --art-* washes (the plate art is hidden under the canvas). */
+:root[data-theme] body .sh-hero-dark {
+  --ink: #F2F7FC;
+  --ink2: #C2D3E3;
+  --muted: #8FA5BC;
+  --surface: #0E1D2E;
+  --acrylic-strong: rgba(14, 29, 46, 0.90);
+  --plate-bg: rgba(14, 29, 46, 0.62);
+  --plate-solid: rgba(14, 29, 46, 0.90);
+  --dropdown-solid: rgba(14, 29, 46, 0.97);
+  --gb: rgba(255, 255, 255, 0.14);
+  --line: rgba(255, 255, 255, 0.10);
+  --line-strong: rgba(255, 255, 255, 0.20);
+
+  --accent: #5B9BFF;
+  --teal: #2FD0DE;
+  --pos: #35C46B;
+  --haldi: #FFC53D;
+  --kesari: #FF9A3D;
+  --brass: #E0B25A;
+  --accent-soft: rgba(91, 155, 255, 0.16);
+  --h1-grad: linear-gradient(90deg, #2FD0DE 0%, #2FD0DE 100%);
+
+  --card-solid: #12253B;
+  --card-line: rgba(255, 255, 255, 0.12);
+  --card-scrim: linear-gradient(180deg, rgba(13, 27, 45, 0) 0%, rgba(13, 27, 45, 0) 32%, rgba(13, 27, 45, 0.72) 47%, rgba(13, 27, 45, 0.97) 58%, #12253B 65%, #12253B 100%);
+
+  --sh-md: 0 10px 32px rgba(0, 0, 0, 0.45);
+  --sh-lg: 0 14px 36px rgba(0, 0, 0, 0.52), 0 28px 64px rgba(0, 0, 0, 0.60);
+  --sh-plate: 0 4px 12px rgba(0, 0, 0, 0.38), 0 28px 64px rgba(0, 0, 0, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --sh-card-front: 0 2px 6px rgba(0, 0, 0, 0.42), 0 18px 42px rgba(0, 0, 0, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --sh-card-front-hover: 0 4px 10px rgba(0, 0, 0, 0.48), 0 22px 50px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  --sh-card-back: 0 2px 4px rgba(0, 0, 0, 0.32), 0 10px 24px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color-scheme: dark;
+}
+
+/* Travel (page 20) already owns a dark plate (#06161F) and its own type — no .sh-hero-dark
+   recipe there; only the render surface + art retirement are shared. .mh-stage is
+   relative z-2, so a z-0 canvas paints under the copy. */
+html body .sh-travel-masthead .unified-plate > .shh-canvas.shh-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+  pointer-events: none;
+}
+html body .sh-travel-masthead:has(.shh-canvas) .plate-art {
+  display: none !important;
+}
+/* plate-art (photo band) used to carry the dark backdrop the white hero copy was
+   designed against — give the plate that ink permanently, at every theme. */
+html body .sh-masthead.sh-travel-masthead .unified-plate:has(.shh-canvas) {
+  background: #06161F;
+}
