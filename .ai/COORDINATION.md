@@ -2574,3 +2574,11 @@ Owner of each: if the live bytes are the ones you want, copy them into the repo 
 3. Never edit or deploy another owner's file; if you must for an emergency, say so here in the same minute.
 4. Do not start new work during this sweep - close what is open first.
 - Uncommitted at the time of writing: wp/dash-directory.js (+57, owner: directory session), wp/dash-fd.js is clean at v40.
+
+## CORRECTION 2026-12-24 01:26 - the 8-asset drift list in the brief above was WRONG (line endings, not content)
+- Re-measured with CRLF normalised before hashing. Of the 24 assets referenced by page 17, 21 are byte-identical to the repo after normalisation. Do not redeploy anything because of the list above.
+- Remaining real differences:
+  - dash-directory.v37.js vs wp/dash-directory.js - the directory session is deploying right now (v36 -> v37). Normal in-flight state; they own it.
+  - news-masthead.v10.js - only a UTF-8 BOM at the head of the repo copy. No content difference. Ignore.
+  - sh-hero-plate.v2.css - the repo copy header already says it must be served as sh-hero-plate.v3.css, but pages still reference v2. Owner of the section heroes: deploy the repo bytes as v3 and bump the page refs, or revert the repo header. Not a page-17 asset.
+- Lesson for every session: compare live-vs-repo with CRLF normalised (or compare a content hash after normalisation). Raw byte comparison across this repo always shows drift, because git normalises line endings on checkout.
