@@ -567,3 +567,9 @@ Credit Cards now uses real product artwork for 49 real cards across 25 issuers (
 - Content panels are gone: prose, TOC, takeaways, FAQ, related cards and UPSC bits sit on the page with hairlines and grid gaps doing the structure.
 - Live: media/site/article.v23.css, mu-plugin cssV 23. Only the dark "What this means" block and the floating pills still carry a surface.
 - clip-margin gotcha: overflow-clip-margin needs overflow: clip on both axes in Chrome or the 1120 column clips the full-bleed band.
+2026-12-23 | Loans tile tints + hover (dash-loans v20): per-tile accent color-mix backgrounds, 250ms hover lift, reduced-motion guard. Verified live + committed e4f5154. Next free: loans v21, loopem v7, model v5.
+
+### 2026-12-23 - Post template: glass panels restored, masthead centred
+- Hero stays full-bleed. TOC, Key takeaways, FAQ, related cards, UPSC widget, the ink "What this means" block and the fact table are glass cards again.
+- Headline block (crumbs, chip, H1, byline, short answer) is centred; body stays left-aligned.
+- Live: media/site/article.v24.css, mu-plugin cssV 24. Next free version: v25.

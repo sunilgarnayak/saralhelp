@@ -1575,3 +1575,27 @@ Consequences: adding an airline is a data change in CODES in wp/travel-flights.j
 - **Kept as surfaces:** the opaque ink "What this means for you" block (a deliberate contrast band, not glass), the floating Contents / Key takeaways pills and the TOC drawer (floating chrome over the page), and figure/table frames (data, not text backdrops).
 - **Implementation notes:** `.sh-article-art` uses `overflow: clip` + `overflow-clip-margin: 100vw`; Chrome ignores the clip margin when only one axis is clipped, which silently re-cut the band to the 1120 column. Hero height below 1024 is `clamp(240px, 46vw, 440px)`.
 - **Reversible?** yes - the deleted surface declarations are recoverable from git; flip cssV back to v20 for the previous look.
+
+## 2026-12-23 — D-section-hero-scenes: immersive hero scene per page (owner-approved)
+
+Owner asked for the /local/ black-hole treatment on every page, each with its own concept. Approved via questions: all 5 sections + Home, plus a Travel routes concept (owner chose yes even though travel has an aurora hero).
+
+**Concepts** (all share the local recipe: dark plate #05070c flush at y=0 behind the sticky header pill, glass pill floating over it, keyword h1, search beam):
+- News (page 15): **Signal Earth** — rotating particle globe + light arcs between cities (Stripe/GitHub pattern) = news crossing distance.
+- Finance (17): **Market Tide** — gold/teal particle flow field drifting upward like a rising market.
+- Education (19): **Knowledge Constellation** — drifting nodes joined by proximity lines that keep forming/breaking.
+- Schemes (18): **Reach Ripples** — rings expanding across a dot grid, dots lighting as each ring passes (benefit reaching outward).
+- Home (front page): **Orbit** — glowing core + 5 section-coloured orbit rings (hub of all desks).
+- Travel (20): **Routes** — waypoint dots + progressively drawn flight-path arcs in aurora colours.
+
+**Build approach:** one shared 2D-canvas engine `wp/sh-hero-engine.js` (R2: sh-hero-engine.vN.js) — no WebGL, no libs; scene chosen by canvas `data-scene`; dpr-aware; IntersectionObserver pause; prefers-reduced-motion paints one static frame. One shared CSS `wp/sh-hero-plate.css` (R2: sh-hero-plate.vN.css) applying the v12 local plate recipe to all pages via a `.sh-hero-dark` marker class added to each masthead `<section>` during the content edit (news/finance/education/schemes share the bare `sh-masthead` class, so a marker class is required for scoping). Pages keep their existing `.plate-art`/`.local-aurora` decorative spans as the no-JS/no-canvas fallback; CSS hides them only under `:has(.shh-canvas)`.
+
+**Pages:** news=15, finance=17, schemes=18, education=19, travel=20, local=16 (already done). Home is the front page (template part, not a WP page) — parked until the section pages are live; will need a different edit path (template part / snippet).
+
+**Rejected:** five separate WebGL scenes (black-hole-scale cost for effects that 2D canvas does at 60fps); canvas-only fallback art (existing CSS art already covers no-JS).
+
+## 2026-12-23 - D-article-panels-back (supersedes D-article-page-set)
+- **Decision:** revert the panel-less article. The full-bleed hero stays; the content blocks are frosted glass cards again (TOC, Key takeaways, FAQ card + tray, related cards, UPSC widget) and the ink "What this means" block plus the fact table keep their surfaces. The headline block is centred, the body stays left-aligned.
+- **Why:** owner request one revision after the panel-less version shipped ("restore the faq section, related news, upsc bits, what this means... the table should be glass back... heading centred").
+- **What survives from the panel-less pass:** the full-bleed hero, the `overflow: clip` + `overflow-clip-margin: 100vw` fix, the clamp hero heights, and the tighter grid that no longer needs to carry the structure alone.
+- **Centring scope:** breadcrumbs, desk chip, H1, byline, short answer and updated line only - chosen by the owner over "every section heading" and "all text".

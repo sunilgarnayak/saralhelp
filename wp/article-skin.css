@@ -122,7 +122,7 @@ body.sh-art-v2 .sh-article-art { padding-top: clamp(24px, 2.33vw, 32px); box-siz
  * overflow-clip-margin with clip on both axes, and only that stops the column box from
  * cutting the band; the 100vw margin then clips nothing in practice (no scroll container). */
 .sh-article-art { overflow: clip; overflow-clip-margin: 100vw; }
-.sh-article-art .sha-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; row-gap: 30px; align-items: start; }
+.sh-article-art .sha-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; row-gap: 24px; align-items: start; }
 .sh-article-art .sha-grid > * { min-width: 0; max-width: 100%; }
 /* Content is set on the page, not on a panel: blocks carry no surface, rim, blur or inset. */
 .sh-article-art .sha-card { background: none; border: 0; border-radius: 0; padding: 0; box-shadow: none; min-width: 0; }
@@ -150,8 +150,11 @@ body.sh-art-v2 .sh-article-art { padding-top: clamp(24px, 2.33vw, 32px); box-siz
 }
 .sh-article-art .sha-grid p:empty { display: none; }
 
-/* ---------- title block ---------- */
-.sh-article-art .sha-title { grid-column: 1 / -1; padding: 0; text-align: left; }
+/* ---------- title block: centred masthead ---------- */
+.sh-article-art .sha-title { grid-column: 1 / -1; padding: 0; text-align: center; }
+.sh-article-art .sha-title .sha-crumbs,
+.sh-article-art .sha-title .sha-kicker,
+.sh-article-art .sha-title .sha-byline { justify-content: center; }
 .sh-article-art .sha-crumbs { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; font: 400 13px/1.3 var(--sha-font-ui); color: var(--sha-muted); margin: 0 0 14px; padding: 0; }
 .sh-article-art .sha-crumbs a { color: var(--sha-muted); text-decoration: none; }
 .sh-article-art .sha-crumbs a:hover { color: var(--sha-desk-hi); text-decoration: underline; text-underline-offset: 3px; }
@@ -159,7 +162,7 @@ body.sh-art-v2 .sh-article-art { padding-top: clamp(24px, 2.33vw, 32px); box-siz
 .sh-article-art .sha-kicker { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 8px 10px; margin: 0 0 14px; padding: 0; }
 .sh-article-art .sha-kicker__chip { display: inline-flex; align-items: center; min-height: 26px; padding: 4px 12px; border-radius: 999px; background: var(--sha-desk); color: var(--sha-desk-fg); font: 600 12.5px/1.2 var(--sha-font-ui); }
 .sh-article-art .sha-notice { display: inline-flex; align-items: center; min-height: 26px; padding: 4px 12px; border-radius: 999px; background: var(--sha-desk-soft); border: 1px solid color-mix(in srgb, var(--sha-desk-hi) 32%, transparent); color: var(--sha-desk-hi); font: 600 12px/1.2 var(--sha-font-ui); }
-.sh-article-art .sha-h1 { font: 800 clamp(28px, 1.6vw + 20px, 40px)/1.2 var(--sha-font-serif); letter-spacing: -0.02em; margin: 0 0 16px; max-width: 30ch; text-align: left; text-wrap: balance; overflow-wrap: break-word; color: var(--sha-ink); }
+.sh-article-art .sha-h1 { font: 800 clamp(28px, 1.6vw + 20px, 40px)/1.2 var(--sha-font-serif); letter-spacing: -0.02em; margin: 0 auto 16px; max-width: 26ch; text-align: center; text-wrap: balance; overflow-wrap: break-word; color: var(--sha-ink); }
 .sh-article-art .sha-byline { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: baseline; gap: 2px 10px; font: 400 13.5px/1.45 var(--sha-font-ui); color: var(--sha-ink-2); font-variant-numeric: tabular-nums; margin: 0; }
 .sh-article-art .sha-byline > * { white-space: nowrap; }
 .sh-article-art .sha-byline__sep { color: var(--sha-muted); }
@@ -167,27 +170,27 @@ body.sh-art-v2 .sh-article-art { padding-top: clamp(24px, 2.33vw, 32px); box-siz
 .sh-article-art .sha-byline__sec a { color: var(--sha-desk-hi); text-decoration: none; }
 .sh-article-art .sha-byline__sec a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .sh-article-art .sha-byline__dot { color: var(--sha-muted); font-weight: 400; }
-.sh-article-art .sha-updated { margin: 8px 0 0; font: 400 13px/1.4 var(--sha-font-ui); color: var(--sha-muted); }
+.sh-article-art .sha-updated { margin: 8px 0 0; font: 400 13px/1.4 var(--sha-font-ui); color: var(--sha-muted); text-align: center; }
 
 /* ---------- short answer ---------- */
-.sh-article-art .sha-answer { grid-column: 1 / -1; padding: 0; }
+.sh-article-art .sha-answer { grid-column: 1 / -1; padding: 0; text-align: center; }
 .sh-article-art .sha-answer .sha-card__label { display: inline-flex; align-items: center; min-height: 27px; padding: 5px 13px; margin: 0 0 14px; border-radius: 999px; background: var(--sha-desk); color: var(--sha-desk-fg); font: 600 12.5px/1.2 var(--sha-font-ui); }
-.sh-article-art .sha-lead { font: 400 clamp(16.5px, 0.35vw + 15px, 17.5px)/1.62 var(--sha-font-serif); color: var(--sha-ink-2); margin: 0; text-wrap: pretty; max-width: 74ch; }
+.sh-article-art .sha-lead { font: 400 clamp(16.5px, 0.35vw + 15px, 17.5px)/1.62 var(--sha-font-serif); color: var(--sha-ink-2); margin: 0 auto; max-width: 74ch; text-wrap: pretty; text-align: center; }
 .sh-article-art .sha-lead__lead, .sh-article-art .sha-lead:not(:has(.sha-lead__lead)) { font: 600 clamp(20px, 0.8vw + 15px, 23px)/1.42 var(--sha-font-serif); letter-spacing: -0.008em; color: var(--sha-ink); text-wrap: pretty; }
 .sh-article-art .sha-lead__lead { display: block; }
 .sh-article-art .sha-lead__rest { display: block; margin-top: 10px; }
 .sh-article-art[data-desk="opinion"] .sha-answer { border-color: color-mix(in srgb, var(--sha-desk) 32%, transparent); }
 
 /* ---------- paired TOC + Key Takeaways row ---------- */
-.sh-article-art .sha-duo { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; column-gap: 44px; align-items: stretch; min-width: 0; }
+.sh-article-art .sha-duo { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; min-width: 0; }
 .sh-article-art .sha-duo > * { min-width: 0; height: 100%; margin: 0; }
 
-/* TOC (text on the page, hairline above; desktop panel, fixed left drawer <=900 with JS) */
-.sh-article-art .sha-toc { display: flex; flex-direction: column; padding: 18px 0 0; border-top: 1px solid var(--sha-line-2); color: var(--sha-ink); }
-.sh-article-art .sha-toc__head { display: flex; align-items: baseline; gap: 10px; padding: 0; }
+/* TOC (glass card; desktop panel, fixed left drawer <=900 with JS) */
+.sh-article-art .sha-toc { display: flex; flex-direction: column; border-radius: 18px; padding: 20px 16px 16px; color: var(--sha-ink); background: var(--sha-card-surface, var(--sha-surface)); border: 1px solid var(--sha-card-border, var(--sha-line)); box-shadow: var(--sha-card-elev, none); -webkit-backdrop-filter: var(--sha-card-backdrop, none); backdrop-filter: var(--sha-card-backdrop, none); }
+.sh-article-art .sha-toc__head { display: flex; align-items: baseline; gap: 10px; padding: 0 8px; }
 .sh-article-art .sha-toc__title { margin: 0; font: 700 17px/1.3 var(--sha-font-serif); letter-spacing: -0.01em; color: var(--sha-ink); }
 .sh-article-art .sha-toc__count { margin-left: auto; flex: none; font: 600 12px/1 var(--sha-font-ui); color: var(--sha-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.sh-article-art .sha-toc__bar { height: 2px; margin: 12px 0 10px; border-radius: 2px; background: color-mix(in srgb, var(--sha-ink) 12%, transparent); overflow: hidden; }
+.sh-article-art .sha-toc__bar { height: 2px; margin: 12px 8px 10px; border-radius: 2px; background: color-mix(in srgb, var(--sha-ink) 12%, transparent); overflow: hidden; }
 .sh-article-art .sha-toc__fill { display: block; height: 100%; width: 100%; border-radius: 2px; transform-origin: 0 50%; transform: scaleX(0); background: var(--sha-desk-hi); transition: transform .3s var(--sha-ease); }
 .sh-article-art .sha-toc__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .sh-article-art .sha-toc__link { position: relative; display: flex; align-items: center; min-height: 42px; padding: 9px 10px 9px 14px; border-radius: 9px; text-decoration: none; color: var(--sha-ink-2); font: 400 14.5px/1.35 var(--sha-font-ui); transition: background-color .14s var(--sha-ease), color .14s var(--sha-ease); }
@@ -199,8 +202,9 @@ body.sh-art-v2 .sh-article-art { padding-top: clamp(24px, 2.33vw, 32px); box-siz
 .sh-article-art .sha-toc__link.is-active::before { transform: scaleY(.76); }
 .sh-article-art .sha-tocbtn, .sh-article-art .sha-tocscrim, .sh-article-art .sha-toc__close { display: none; }
 
-/* Key Takeaways: text on the page, hairline above */
-.sh-article-art .sha-take { display: flex; flex-direction: column; padding: 18px 0 0; border-top: 1px solid var(--sha-line-2); }
+/* Key Takeaways: premium frosted glass, desk-tinted */
+.sh-article-art .sha-take { display: flex; flex-direction: column; padding: 20px 24px 16px; border-radius: 18px; background: linear-gradient(150deg, rgba(255, 255, 255, .72), rgba(255, 255, 255, 0) 48%), color-mix(in srgb, var(--sha-desk) 7%, rgba(255, 255, 255, .5)); border: 1px solid color-mix(in srgb, var(--sha-desk) 22%, rgba(255, 255, 255, .8)); box-shadow: 0 0 0 1px rgba(10, 31, 51, .03), 0 1px 2px rgba(10, 31, 51, .05), 0 18px 40px -20px rgba(10, 31, 51, .22), inset 0 1px 0 rgba(255, 255, 255, .92), inset 0 -1px 0 rgba(10, 31, 51, .04); -webkit-backdrop-filter: blur(26px) saturate(1.85); backdrop-filter: blur(26px) saturate(1.85); }
+html[data-theme="dark"] .sh-article-art .sha-take { background: linear-gradient(150deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, 0) 48%), color-mix(in srgb, var(--sha-desk) 16%, rgba(18, 34, 52, .56)); border-color: color-mix(in srgb, var(--sha-desk-hi) 32%, transparent); box-shadow: 0 0 0 1px rgba(0, 0, 0, .28), 0 1px 2px rgba(0, 0, 0, .34), 0 18px 40px -18px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 -1px 0 rgba(0, 0, 0, .2); }
 .sh-article-art .sha-take .sha-card__label { display: flex; align-items: center; gap: 8px; font: 700 12.5px/1.3 var(--sha-font-ui); color: var(--sha-desk-hi); margin: 0 0 8px; }
 .sh-article-art .sha-take .sha-card__label::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--sha-desk-hi); box-shadow: 0 0 0 3px var(--sha-desk-soft); }
 .sh-article-art .sha-take ul { list-style: none; margin: 0; padding: 0; }
@@ -212,9 +216,9 @@ body.sh-art-v2 .sh-article-art { padding-top: clamp(24px, 2.33vw, 32px); box-siz
 /* ---------- article body + post-article cards (one full-width column) ---------- */
 /* Desktop: body sections + FAQ on the left, related coverage / UPSC BITS / What It Means in a
  * 336px rail on the right (news-home card language, no full-width dead space under the prose). */
-.sh-article-art .sha-body { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; row-gap: 30px; align-items: start; min-width: 0; }
-.sh-article-art .sha-main { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 28px; min-width: 0; }
-.sh-article-art .sha-rail { display: flex; flex-direction: column; gap: 26px; min-width: 0; }
+.sh-article-art .sha-body { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; row-gap: 24px; align-items: start; min-width: 0; }
+.sh-article-art .sha-main { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.sh-article-art .sha-rail { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 .sh-article-art .sha-rail > * { margin-top: 0; }
 .sh-article-art .sha-sec { padding: 0; }
 /* Prose keeps an editorial measure (~70ch) centred inside the full-width card so the
@@ -222,11 +226,11 @@ body.sh-art-v2 .sh-article-art { padding-top: clamp(24px, 2.33vw, 32px); box-siz
 .sh-article-art .sha-sec > h2 { font: 700 clamp(22px, 1.2vw + 16px, 28px)/1.28 var(--sha-font-serif); letter-spacing: -0.01em; margin: 0 0 14px; text-align: left; text-wrap: balance; max-width: 70ch; }
 .sh-article-art .sha-sec > p { font: 400 clamp(17px, 0.4vw + 15px, 18px)/1.66 var(--sha-font-serif); color: var(--sha-ink); margin: 0 0 14px; text-align: left; max-width: 70ch; text-wrap: pretty; }
 .sh-article-art .sha-sec p:last-child { margin-bottom: 0; }
-.sh-article-art .sha-answer .sha-lead { margin: 0; text-align: left; }
+.sh-article-art .sha-answer .sha-lead { margin: 0 auto; text-align: center; }
 .sh-article-art .sha-sec a { color: var(--sha-desk-hi); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 
 /* tables */
-.sh-article-art .sha-sec .sh-table-wrap { margin: 22px 0 4px; overflow-x: auto; border-radius: 12px; border: 1px solid var(--sha-line); -webkit-overflow-scrolling: touch; }
+.sh-article-art .sha-sec .sh-table-wrap { margin: 22px 0 4px; overflow-x: auto; border-radius: 14px; border: 1px solid var(--sha-card-border, var(--sha-line)); background: var(--sha-card-surface, var(--sha-surface)); box-shadow: var(--sha-card-elev, none); -webkit-backdrop-filter: var(--sha-card-backdrop, none); backdrop-filter: var(--sha-card-backdrop, none); -webkit-overflow-scrolling: touch; }
 .sh-article-art .sha-sec .sh-table-wrap:focus-visible { outline: 2px solid var(--sha-desk-hi); outline-offset: 2px; }
 .sh-article-art .sha-sec table.sh-table { width: 100%; border-collapse: collapse; min-width: 520px; font: 400 14.5px/1.45 var(--sha-font-ui); font-variant-numeric: tabular-nums; background: transparent; }
 .sh-article-art .sha-sec table.sh-table caption { text-align: left; font: 600 13px/1.3 var(--sha-font-ui); color: var(--sha-ink); padding: 12px 14px 8px; }
@@ -288,12 +292,11 @@ body.sh-art-v2 .sh-article-art { padding-top: clamp(24px, 2.33vw, 32px); box-siz
 
 /* ---------- FAQ: liquid-glass accordion ----------
    Grammar taken from Nimbus UI "Liquid Glass Accordion" (21st.dev/@gughigug, MIT):
-   hairline rows, a glass +/- disc, and the opened row rising as a pooled drop.
-   The tray is deliberately transparent - answers sit on the page like the rest of the
-   prose. The WebGL water pass is not ported (no React, no shader budget on an article);
-   the source's own CSS fallback is the reference. Markup stays
+   one tinted plate, hairline rows, a glass +/- disc, and the opened row rising as
+   a pooled drop. The WebGL water pass is not ported (no React, no shader budget on
+   an article); the source's own CSS fallback is the reference. Markup stays
    <details class="sh-faq-item"> so answers remain in the DOM for crawlers. */
-.sh-article-art .sha-faqcard { padding: 0; }
+.sh-article-art .sha-faqcard { padding: 26px 32px; background: var(--sha-card-surface, var(--sha-surface)); border: 1px solid var(--sha-card-border, var(--sha-line)); border-radius: 18px; box-shadow: var(--sha-card-elev, none); -webkit-backdrop-filter: var(--sha-card-backdrop, none); backdrop-filter: var(--sha-card-backdrop, none); }
 .sh-article-art .sha-faqcard > .sha-card__label { font: 700 clamp(22px, 1.2vw + 16px, 28px)/1.28 var(--sha-font-serif); letter-spacing: -0.01em; color: var(--sha-ink); margin: 0 0 14px; }
 .sh-article-art .sha-faqs {
   --nf-line: rgba(10, 31, 51, .09);
@@ -303,7 +306,9 @@ body.sh-art-v2 .sh-article-art { padding-top: clamp(24px, 2.33vw, 32px); box-siz
   --nf-pool: radial-gradient(120% 90% at 30% 0%, rgba(255, 255, 255, .72), rgba(255, 255, 255, 0) 55%), linear-gradient(180deg, rgba(255, 255, 255, .52), rgba(255, 255, 255, .34));
   --nf-pool-rim: inset 0 1px 1px rgba(255, 255, 255, .96), inset 0 -2px 8px rgba(0, 162, 255, .16), inset 0 0 0 1px rgba(255, 255, 255, .6), 0 8px 20px -10px rgba(0, 70, 140, .3);
   display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; align-items: start;
-  padding: 0;
+  padding: 8px; border-radius: 26px;
+  background: linear-gradient(180deg, rgba(10, 31, 51, .045), rgba(10, 31, 51, .02));
+  box-shadow: inset 0 0 0 1px rgba(10, 31, 51, .07), inset 0 1px 2px rgba(10, 31, 51, .05);
 }
 html[data-theme="dark"] .sh-article-art .sha-faqs {
   --nf-line: rgba(255, 255, 255, .1);
@@ -312,6 +317,8 @@ html[data-theme="dark"] .sh-article-art .sha-faqs {
   --nf-disc-rim: inset 0 1px 1px rgba(255, 255, 255, .5), inset 0 -2px 4px rgba(0, 122, 255, .18), inset 0 0 0 1px rgba(255, 255, 255, .2), 0 3px 8px -3px rgba(0, 0, 0, .6);
   --nf-pool: radial-gradient(120% 90% at 30% 0%, rgba(255, 255, 255, .26), rgba(255, 255, 255, 0) 55%), linear-gradient(180deg, rgba(140, 200, 255, .2), rgba(140, 200, 255, .12));
   --nf-pool-rim: inset 0 1px 1px rgba(255, 255, 255, .34), inset 0 -2px 8px rgba(0, 122, 255, .18), inset 0 0 0 1px rgba(255, 255, 255, .16), 0 10px 24px -12px rgba(0, 0, 0, .7);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .02));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07), inset 0 1px 2px rgba(0, 0, 0, .3);
 }
 .sh-article-art .sha-faqs .sh-faq-item { position: relative; margin: 0; border: 0; border-radius: 20px; background: transparent; box-shadow: none; scroll-margin-top: calc(var(--sha-shell-h, 0px) + 20px); }
 .sh-article-art .sha-faqs .sh-faq-item + .sh-faq-item::before { content: ""; position: absolute; left: 22px; right: 22px; top: 0; height: 1px; background: var(--nf-line); }
@@ -364,7 +371,8 @@ html[data-theme="dark"] .sh-article-art .sha-faqs .sh-faq-item:not([open]) summa
 /* Fewer eligible related posts: fill the row instead of stranding an empty column. */
 .sh-article-art .sha-rel__list:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .sh-article-art .sha-rel__list:has(> :first-child:last-child) { grid-template-columns: minmax(0, 1fr); }
-.sh-article-art .sha-rel-card { position: relative; display: flex; border-radius: 0; overflow: hidden; background: none; transition: none; }
+.sh-article-art .sha-rel-card { position: relative; display: flex; border-radius: 18px; overflow: hidden; background: var(--sha-card-surface, var(--sha-surface)); border: 1px solid var(--sha-card-border, var(--sha-line)); box-shadow: var(--sha-card-elev, none); -webkit-backdrop-filter: var(--sha-card-backdrop, none); backdrop-filter: var(--sha-card-backdrop, none); transition: border-color .16s var(--sha-ease), box-shadow .16s var(--sha-ease); }
+.sh-article-art .sha-rel-card:hover { border-color: color-mix(in srgb, var(--sha-desk-hi) 35%, var(--sha-line-2)); }
 .sh-article-art .sha-rel-card__link { display: flex; flex-direction: column; width: 100%; color: inherit; text-decoration: none; }
 .sh-article-art .sha-rel-card__link:focus-visible { outline: 2px solid var(--sha-desk-hi); outline-offset: -4px; border-radius: 15px; }
 .sh-article-art .sha-rel-card__img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; background: var(--sha-surface-2); }
@@ -378,7 +386,7 @@ html[data-theme="dark"] .sh-article-art .sha-faqs .sh-faq-item:not([open]) summa
 .sh-article-art .sha-rel-card__ex { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 6px 0 0; font: 400 14px/1.5 var(--sha-font-ui); color: var(--sha-ink-2); }
 
 /* ---------- UPSC BITS (full-width educational card after Related News) ---------- */
-.sh-article-art .sh-upsc-widget { grid-column: 1 / -1; float: none !important; width: auto !important; max-width: none !important; margin: 0 !important; border-radius: 0; padding: 0; background: none; color: var(--sha-ink); border: 0; box-shadow: none; }
+.sh-article-art .sh-upsc-widget { grid-column: 1 / -1; float: none !important; width: auto !important; max-width: none !important; margin: 0 !important; border-radius: 18px; padding: 24px 28px 20px; background: var(--sha-card-surface, var(--sha-surface)); color: var(--sha-ink); border: 1px solid var(--sha-card-border, var(--sha-line)); box-shadow: var(--sha-card-elev, none); -webkit-backdrop-filter: var(--sha-card-backdrop, none); backdrop-filter: var(--sha-card-backdrop, none); }
 .sh-article-art .sh-upsc-widget .sh-upsc-title { font: 700 clamp(22px, 1.2vw + 16px, 28px)/1.25 var(--sha-font-serif); letter-spacing: -0.01em; color: var(--sha-ink); margin: 0; padding: 0; text-align: left; }
 .sh-article-art .sh-upsc-widget .sh-upsc-sub { margin: 5px 0 14px; padding: 0; font: 400 13.5px/1.45 var(--sha-font-ui); color: var(--sha-muted); text-align: left; }
 .sh-article-art .sh-upsc-widget .sh-upsc-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; }
@@ -394,7 +402,7 @@ html[data-theme="dark"] .sh-article-art .sha-faqs .sh-faq-item:not([open]) summa
 .sh-article-art .sh-upsc-widget .sh-upsc-panel { margin-top: 6px; }
 
 /* ---------- What this means for you (full-width ink card; CTA only with a real tool) ---------- */
-.sh-article-art .sha-impact { grid-column: 1 / -1; padding: 26px 32px; background: var(--sha-impact-bg); color: var(--sha-impact-fg); border-color: var(--sha-impact-border, transparent); }
+.sh-article-art .sha-impact { grid-column: 1 / -1; padding: 26px 32px; border-radius: 18px; background: var(--sha-impact-bg); color: var(--sha-impact-fg); border: 1px solid var(--sha-impact-border, transparent); }
 .sh-article-art .sha-impact .sha-card__label { color: var(--sha-impact-muted); }
 .sh-article-art .sha-impact p { margin: 0 0 16px; font: 400 16px/1.58 var(--sha-font-ui); color: var(--sha-impact-fg); max-width: 72ch; }
 .sh-article-art .sha-impact p:last-child { margin-bottom: 0; }
@@ -443,12 +451,27 @@ html[data-theme="dark"] .sh-article-art .sha-morph__panel { box-shadow: 0 22px 6
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 
 /* ---------- no-GPU / no-backdrop-filter fallback: static surfaces keep the same contrast ---------- */
+html.sh-no-gpu .sh-article-art .sha-toc,
+html.sh-no-gpu .sh-article-art .sha-take,
+html.sh-no-gpu .sh-article-art .sha-faqcard,
+html.sh-no-gpu .sh-article-art .sha-rel-card,
+html.sh-no-gpu .sh-article-art .sh-upsc-widget,
+html.sh-no-gpu .sh-article-art .sha-sec .sh-table-wrap,
 html.sh-no-gpu .sh-article-art .sha-morph__pill,
 html.sh-no-gpu .sh-article-art .sha-morph__panel { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.sh-no-gpu .sh-article-art .sha-toc,
+html.sh-no-gpu .sh-article-art .sha-faqcard,
+html.sh-no-gpu .sh-article-art .sha-rel-card,
+html.sh-no-gpu .sh-article-art .sh-upsc-widget,
+html.sh-no-gpu .sh-article-art .sha-sec .sh-table-wrap { background: var(--sha-surface); }
+html.sh-no-gpu .sh-article-art .sha-take { background: color-mix(in srgb, var(--sha-desk) 7%, var(--sha-surface)); }
+html[data-theme="dark"].sh-no-gpu .sh-article-art .sha-take { background: color-mix(in srgb, var(--sha-desk) 14%, var(--sha-surface)); }
 html.sh-no-gpu .sh-article-art .sha-morph__pill { background: var(--sha-surface); }
 html.sh-no-gpu .sh-article-art .sha-morph__panel { background: var(--sha-surface); }
 html.sh-no-gpu .sh-article-art .sha-hero { background: var(--sha-surface-2); }
 @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .sh-article-art .sha-toc, .sh-article-art .sha-faqcard, .sh-article-art .sha-rel-card, .sh-article-art .sh-upsc-widget { background: var(--sha-surface); }
+  .sh-article-art .sha-take { background: color-mix(in srgb, var(--sha-desk) 7%, var(--sha-surface)); }
   .sh-article-art .sha-morph__pill { background: var(--sha-surface); }
 }
 
@@ -474,13 +497,15 @@ html[data-theme="dark"] dialog.sh-upsc-dialog .sh-dlg-close { color: #bfd0e0; }
  .sh-article-art .sha-rail .sha-rel-card__top { justify-content: flex-start; }
  .sh-article-art .sha-rail .sha-rel-card__title { margin-top: 8px; font-size: 18px; line-height: 1.3; }
  .sh-article-art .sha-rail .sha-rel-card__ex { display: -webkit-box; margin-top: 6px; font-size: 13.5px; line-height: 1.48; }
+ .sh-article-art .sha-rail .sh-upsc-widget { padding: 20px 18px 16px; }
  .sh-article-art .sha-rail .sh-upsc-widget .sh-upsc-title { font-size: 22px; }
  .sh-article-art .sha-rail .sh-upsc-widget .sh-upsc-list { grid-template-columns: 1fr; }
  .sh-article-art .sha-rail .sha-impact { padding: 22px 20px; }
  .sh-article-art .sha-rail .sha-impact .sha-card__label { font-size: 21px; }
 }
 @media (max-width: 1023.98px) {
-  .sh-article-art .sha-impact { padding: 24px 26px; }
+  .sh-article-art .sha-faqcard, .sh-article-art .sha-impact { padding: 24px 26px; }
+  .sh-article-art .sh-upsc-widget { padding: 22px 22px 18px; }
 }
 @media (max-width: 900px) {
   .sh-article-art .sha-morph { display: none !important; }
@@ -516,18 +541,21 @@ html[data-theme="dark"] dialog.sh-upsc-dialog .sh-dlg-close { color: #bfd0e0; }
   /* Full-bleed breakout: the article owns the viewport gutter; the hero still meets the edges. */
   .entry-content > .sh-article-art, .sh-article-art { max-width: none; width: auto; margin-inline: -24px !important; box-sizing: border-box; padding-inline: 0; }
   .sh-article-art .sha-wrap { padding-top: 10px; padding-left: 16px; padding-right: 16px; }
-  .sh-article-art .sha-grid { gap: 12px; row-gap: 24px; }
-  .sh-article-art .sha-impact { padding: 20px 16px; }
+  .sh-article-art .sha-grid { gap: 12px; row-gap: 20px; }
+  .sh-article-art .sha-faqcard, .sh-article-art .sha-impact { padding: 20px 16px; border-radius: 16px; }
+  .sh-article-art .sha-take { padding: 18px 16px 14px; }
+  .sh-article-art .sh-upsc-widget { padding: 18px 16px 14px; }
   .sh-article-art .sh-upsc-widget .sh-upsc-list { grid-template-columns: 1fr; }
   .sh-article-art .sha-byline { column-gap: 8px; row-gap: 2px; }
   .sh-article-art .sha-byline__sep { display: none; }
   .sh-article-art .sha-sec p { font-size: 17px; line-height: 1.65; }
-  .sh-article-art .sha-main { gap: 24px; }
+  .sh-article-art .sha-main { gap: 16px; }
   .sh-article-art .sha-h1 { max-width: none; }
 }
 @media (max-width: 640px) {
+  .sh-article-art .sha-toc { padding: 12px 8px 8px; }
   .sh-article-art .sha-toc__link { min-height: 44px; padding: 10px 8px 10px 12px; }
-  .sh-article-art .sha-faqs { grid-template-columns: 1fr; gap: 0; }
+  .sh-article-art .sha-faqs { grid-template-columns: 1fr; gap: 0; border-radius: 20px; }
   .sh-article-art .sha-faqs .sh-faq-item + .sh-faq-item::before { left: 16px; right: 16px; }
   .sh-article-art .sha-faqs .sh-faq-item summary { padding: 13px 12px 13px 16px; font-size: 15px; gap: 14px; }
   .sh-article-art .sha-faqs .sh-faq-item[open] summary { padding-bottom: 13px; }
