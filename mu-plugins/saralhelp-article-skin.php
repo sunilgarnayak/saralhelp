@@ -105,7 +105,7 @@ add_action('wp_enqueue_scripts', function () {
     if (strpos($content, 'sh-article-art') === false) {
         return;
     }
-    $cssV = '34'; // v34: FAQ category tabs centred in the sidebar, visible Categories label removed
+    $cssV = '35'; // v35: UPSC BITS dialog restyled on Fluent 2 tokens (layer, radius, elevation, motion)
     wp_enqueue_style('sh-article-skin', 'https://saralhelp.com/media/site/article.v' . $cssV . '.css', array(), null);
     wp_enqueue_script('sh-article-skin', 'https://saralhelp.com/media/site/article.v8.js', array(), null, true);
     add_filter('wp_script_attributes', function ($attr) {

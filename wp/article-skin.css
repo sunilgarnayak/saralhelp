@@ -553,13 +553,177 @@ html.sh-no-gpu .sh-article-art .sha-hero { background: var(--sha-surface-2); }
   .sh-article-art .sha-morph__pill { background: var(--sha-surface); }
 }
 
-/* ---------- UPSC dialog (news-rewrite.js owns it; token override) ---------- */
-dialog.sh-upsc-dialog { background: #fcfcff; color: #0a1f33; border: 1px solid rgba(10, 31, 51, .08); border-radius: 18px; }
-dialog.sh-upsc-dialog .sh-dlg-title { color: #0a1f33; }
-dialog.sh-upsc-dialog .sh-dlg-close:focus-visible { outline: 2px solid #0b5fff; outline-offset: 1px; }
-html[data-theme="dark"] dialog.sh-upsc-dialog { background: #0e1d2e; color: #f2f7fc; border-color: rgba(255, 255, 255, .1); }
-html[data-theme="dark"] dialog.sh-upsc-dialog .sh-dlg-title { color: #f2f7fc; }
-html[data-theme="dark"] dialog.sh-upsc-dialog .sh-dlg-close { color: #bfd0e0; }
+/* ---------- UPSC BITS dialog: Fluent 2 surface (news-rewrite.js owns the markup) ----------
+   Fluent 2 tokens adapted to the site palette: neutral surface + brand accent, 12px dialog
+   radius, soft layered elevation (ambient + key), 6px control radius, 15/16px body, 14px UI,
+   calm 200ms decelerate entrance, full status colour pairs for MCQ correct/wrong, and a
+   focus-ring + 44px hit target on every control. Scoped under `body dialog...` so it beats
+   news-rewrite.v1.css (which loads later) without !important. */
+body dialog.sh-upsc-dialog {
+  --shf-font: "Selawik UI", "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif;
+  --shf-bg: #ffffff;
+  --shf-layer: #f6f8fb;
+  --shf-layer-2: #eef3fa;
+  --shf-ink: #0a1f33;
+  --shf-ink-2: #34485c;
+  --shf-muted: #566a7f;
+  --shf-brand: #0b5fff;
+  --shf-brand-soft: rgba(11, 95, 255, .08);
+  --shf-brand-soft-2: rgba(11, 95, 255, .14);
+  --shf-line: rgba(10, 31, 51, .1);
+  --shf-line-2: rgba(10, 31, 51, .18);
+  --shf-success: #107c10;
+  --shf-success-bg: #e8f5e9;
+  --shf-danger: #c50f1f;
+  --shf-danger-bg: #fdecee;
+  --shf-focus: #0b5fff;
+  --shf-shadow: 0 0 2px rgba(0, 0, 0, .14), 0 8px 16px rgba(0, 0, 0, .14), 0 28px 64px -12px rgba(10, 31, 51, .35);
+  padding: 0;
+  width: min(640px, calc(100vw - 32px));
+  max-width: 640px;
+  max-height: min(88dvh, 880px);
+  border: 1px solid var(--shf-line);
+  border-radius: 12px;
+  background: var(--shf-bg);
+  color: var(--shf-ink);
+  box-shadow: var(--shf-shadow);
+  font-family: var(--shf-font);
+  overflow: hidden;
+}
+html[data-theme="dark"] body dialog.sh-upsc-dialog {
+  --shf-bg: #0e1d2e;
+  --shf-layer: #12263a;
+  --shf-layer-2: #183049;
+  --shf-ink: #f2f7fc;
+  --shf-ink-2: #c3d3e2;
+  --shf-muted: #93a9bf;
+  --shf-brand: #62abf5;
+  --shf-brand-soft: rgba(98, 171, 245, .12);
+  --shf-brand-soft-2: rgba(98, 171, 245, .2);
+  --shf-line: rgba(255, 255, 255, .1);
+  --shf-line-2: rgba(255, 255, 255, .18);
+  --shf-success: #6ccb5f;
+  --shf-success-bg: rgba(108, 203, 95, .14);
+  --shf-danger: #ff7b86;
+  --shf-danger-bg: rgba(255, 123, 134, .14);
+  --shf-focus: #77b7f7;
+  --shf-shadow: 0 0 2px rgba(0, 0, 0, .5), 0 8px 16px rgba(0, 0, 0, .4), 0 28px 64px -12px rgba(0, 0, 0, .7);
+}
+body dialog.sh-upsc-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); animation: shfDialogIn .2s cubic-bezier(0, 0, 0, 1) both; }
+body dialog.sh-upsc-dialog::backdrop {
+  background: rgba(4, 12, 22, .48);
+  -webkit-backdrop-filter: blur(8px) saturate(1.15);
+  backdrop-filter: blur(8px) saturate(1.15);
+  animation: shfBackdropIn .2s ease-out both;
+}
+html[data-theme="dark"] body dialog.sh-upsc-dialog::backdrop { background: rgba(2, 6, 12, .62); }
+@keyframes shfDialogIn { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes shfBackdropIn { from { opacity: 0; } to { opacity: 1; } }
+
+body dialog.sh-upsc-dialog .sh-dlg-head {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 20px 20px 14px 24px;
+  border-bottom: 1px solid var(--shf-line);
+  background: var(--shf-bg);
+}
+body dialog.sh-upsc-dialog .sh-dlg-title {
+  flex: 1; margin: 0; padding-top: 3px;
+  font: 600 20px/28px var(--shf-font); letter-spacing: -0.01em; color: var(--shf-ink);
+}
+body dialog.sh-upsc-dialog .sh-dlg-close {
+  position: relative; flex: none; width: 36px; height: 36px; padding: 0;
+  border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--shf-ink-2);
+  font-size: 0; line-height: 0; cursor: pointer;
+  transition: background-color .15s cubic-bezier(.33, 0, .67, 1), color .15s cubic-bezier(.33, 0, .67, 1);
+}
+body dialog.sh-upsc-dialog .sh-dlg-close::before,
+body dialog.sh-upsc-dialog .sh-dlg-close::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 14px; height: 1.6px; border-radius: 2px; background: currentColor;
+}
+body dialog.sh-upsc-dialog .sh-dlg-close::before { transform: translate(-50%, -50%) rotate(45deg); }
+body dialog.sh-upsc-dialog .sh-dlg-close::after { transform: translate(-50%, -50%) rotate(-45deg); }
+body dialog.sh-upsc-dialog .sh-dlg-close:hover { background: var(--shf-brand-soft); color: var(--shf-ink); }
+body dialog.sh-upsc-dialog .sh-dlg-close:active { background: var(--shf-brand-soft-2); }
+body dialog.sh-upsc-dialog .sh-dlg-close:focus-visible { outline: 2px solid var(--shf-focus); outline-offset: 2px; }
+
+body dialog.sh-upsc-dialog .sh-dlg-body {
+  max-height: none; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  padding: 18px 24px 24px;
+  font: 400 14px/20px var(--shf-font); color: var(--shf-ink-2);
+  scrollbar-width: thin; scrollbar-color: var(--shf-line-2) transparent;
+}
+body dialog.sh-upsc-dialog .sh-dlg-body::-webkit-scrollbar { width: 8px; }
+body dialog.sh-upsc-dialog .sh-dlg-body::-webkit-scrollbar-thumb { background: var(--shf-line-2); border-radius: 8px; }
+body dialog.sh-upsc-dialog .sh-upsc-tags {
+  display: inline-flex; align-items: center; margin: 0 0 14px; padding: 3px 10px;
+  border-radius: 6px; border: 1px solid color-mix(in srgb, var(--shf-brand) 24%, transparent);
+  background: var(--shf-brand-soft); color: var(--shf-brand);
+  font: 600 12px/16px var(--shf-font);
+}
+body dialog.sh-upsc-dialog .sh-upsc-explain p { margin: 0 0 12px; font: 400 16px/22px var(--shf-font); color: var(--shf-ink-2); }
+body dialog.sh-upsc-dialog .sh-upsc-explain p:last-child { margin-bottom: 0; }
+body dialog.sh-upsc-dialog .sh-upsc-explain strong { font-weight: 600; color: var(--shf-ink); }
+
+body dialog.sh-upsc-dialog .sh-dlg-body h4 {
+  margin: 24px 0 12px; padding-top: 18px; border-top: 1px solid var(--shf-line);
+  font: 600 16px/22px var(--shf-font); letter-spacing: -0.005em; color: var(--shf-ink);
+}
+body dialog.sh-upsc-dialog .sh-mcq {
+  margin: 0 0 12px; padding: 16px;
+  border: 1px solid var(--shf-line); border-radius: 8px; background: var(--shf-layer);
+}
+body dialog.sh-upsc-dialog .sh-mcq:last-child { margin-bottom: 0; }
+body dialog.sh-upsc-dialog .sh-mcq-q { margin: 0 0 12px; font: 600 14px/20px var(--shf-font); color: var(--shf-ink); }
+body dialog.sh-upsc-dialog .sh-mcq-opts { display: grid; gap: 8px; }
+body dialog.sh-upsc-dialog .sh-mcq-opt {
+  width: 100%; min-height: 44px; padding: 10px 14px;
+  border: 1px solid var(--shf-line-2); border-radius: 6px;
+  background: var(--shf-bg); color: var(--shf-ink);
+  font: 400 14px/20px var(--shf-font); text-align: left; cursor: pointer;
+  transition: background-color .15s cubic-bezier(.33, 0, .67, 1), border-color .15s cubic-bezier(.33, 0, .67, 1);
+}
+body dialog.sh-upsc-dialog .sh-mcq-opt:hover:not(:disabled) { border-color: var(--shf-brand); background: var(--shf-brand-soft); }
+body dialog.sh-upsc-dialog .sh-mcq-opt:active:not(:disabled) { background: var(--shf-brand-soft-2); }
+body dialog.sh-upsc-dialog .sh-mcq-opt:focus-visible { outline: 2px solid var(--shf-focus); outline-offset: 2px; }
+body dialog.sh-upsc-dialog .sh-mcq-opt:disabled { cursor: default; opacity: .6; }
+body dialog.sh-upsc-dialog .sh-mcq-opt.is-correct { border-color: var(--shf-success); background: var(--shf-success-bg); color: var(--shf-success); font-weight: 600; opacity: 1; }
+body dialog.sh-upsc-dialog .sh-mcq-opt.is-wrong { border-color: var(--shf-danger); background: var(--shf-danger-bg); color: var(--shf-danger); font-weight: 600; opacity: 1; }
+body dialog.sh-upsc-dialog .sh-mcq-explain {
+  margin-top: 12px; padding: 10px 12px; border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--shf-brand) 22%, transparent);
+  background: var(--shf-brand-soft);
+  font: 400 13px/18px var(--shf-font); color: var(--shf-ink-2);
+}
+body dialog.sh-upsc-dialog .sh-mcq-explain strong { font-weight: 600; color: var(--shf-ink); }
+
+body dialog.sh-upsc-dialog .sh-upsc-mains { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--shf-line); }
+body dialog.sh-upsc-dialog .sh-upsc-mains h4 { margin: 0 0 10px; padding: 0; border: 0; }
+body dialog.sh-upsc-dialog .sh-mains-q { margin: 0 0 14px; font: 600 15px/22px var(--shf-font); color: var(--shf-ink); }
+body dialog.sh-upsc-dialog .sh-guide {
+  display: grid; grid-template-columns: minmax(130px, 0.32fr) minmax(0, 1fr);
+  column-gap: 16px; row-gap: 10px; margin: 0;
+}
+body dialog.sh-upsc-dialog .sh-guide dt { margin: 0; padding-top: 1px; font: 600 12px/16px var(--shf-font); color: var(--shf-muted); }
+body dialog.sh-upsc-dialog .sh-guide dd { margin: 0; min-width: 0; font: 400 14px/20px var(--shf-font); color: var(--shf-ink-2); }
+body dialog.sh-upsc-dialog .sh-guide dd ol { margin: 0; padding-left: 18px; }
+
+@media (max-width: 600px) {
+  body dialog.sh-upsc-dialog { width: calc(100vw - 20px); max-height: 92dvh; border-radius: 10px; }
+  body dialog.sh-upsc-dialog .sh-dlg-head { padding: 16px 14px 12px 18px; }
+  body dialog.sh-upsc-dialog .sh-dlg-title { font-size: 18px; line-height: 24px; padding-top: 4px; }
+  body dialog.sh-upsc-dialog .sh-dlg-body { padding: 14px 18px calc(20px + env(safe-area-inset-bottom, 0px)); }
+  body dialog.sh-upsc-dialog .sh-mcq { padding: 14px; }
+  body dialog.sh-upsc-dialog .sh-mcq-opt { min-height: 48px; }
+  body dialog.sh-upsc-dialog .sh-guide { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
+  body dialog.sh-upsc-dialog .sh-guide dt { margin-top: 10px; }
+  body dialog.sh-upsc-dialog .sh-guide dt:first-child { margin-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body dialog.sh-upsc-dialog[open],
+  body dialog.sh-upsc-dialog::backdrop { animation: none !important; }
+  body dialog.sh-upsc-dialog .sh-dlg-close,
+  body dialog.sh-upsc-dialog .sh-mcq-opt { transition: none !important; }
+}
 
 /* ---------- responsive ---------- */
 @media (min-width: 1024px) {

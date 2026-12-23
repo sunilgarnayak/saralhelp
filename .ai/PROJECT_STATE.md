@@ -618,3 +618,8 @@ Credit Cards now uses real product artwork for 49 real cards across 25 issuers (
 
 ### 2026-12-24 - Post-template FAQ follow-up: centred tabs, no Categories heading
 - Category tabs now sit in the middle of the sidebar (both axes on desktop) and the visible "Categories" heading is gone (aria-label kept). Live: article.v34.css, mu-plugin cssV 34; all 10 posts migrated via REST. Next free: article v35.
+2026-12-24 | Card polish (dash-directory v23): radius 14px, logos centred, text lowered. Verified live + commit 9ff1130. Next free: dir v24.
+2026-12-24 | Equal-width aligned card stack + cropped BoB logo (dash-directory v24); all 87 logos audited via contact sheets. Verified live + commit e20bf69. Next free: dir v25.
+
+### 2026-12-24 - UPSC BITS dialog restyled on Fluent 2
+- The UPSC BITS pop-up is now a Fluent 2 dialog (640px, 12px radius, neutral surface + soft layered elevation, header with icon close, scrollable body, 44px MCQ options with green/red status fills, 2-col Mains guide, 200ms motion). Live: article.v35.css (mu-plugin cssV 35); JS v8 unchanged. Next free: article v36.

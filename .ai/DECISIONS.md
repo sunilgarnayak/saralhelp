@@ -1677,3 +1677,9 @@ Owner asked for the /local/ black-hole treatment on every page, each with its ow
 - Card art source priority (revised): 1. clean solo render (PB listing thumbs for ~14 cards) 2. cardexpert.in WP uploads (clean pro shots, blurred desk scenes) 3. PB detail pages (460px marketing illustrations - rejected) 4. issuer sites (scapia.cards = in-hand tilted render, kept as fallback).
 - New keys (cards/v4) instead of overwriting v3: v3 URLs already cached 1yr immutable in visitor browsers; data JSON max-age=300 points at new URLs.
 - Fan featured 7 hardcoded in dash-cards.js: infinia, emeralde, atlas, amazon-pay, tata-neu, scapia, cashback - art quality matters there most.
+
+## 2026-12-24 - UPSC BITS dialog on Fluent 2 tokens
+- **Decision:** the UPSC BITS pop-up (news-rewrite.js dialog) is styled as a Fluent 2 modal surface: neutral layer + 1px stroke, 12px dialog radius, soft layered elevation, Segoe-aligned Selawik type ramp, brand accent only for interactive/meaningful states, status colour pairs for MCQ correct/wrong, 200ms decelerate entrance, 44px controls.
+- **Why:** owner asked to make the pop elegant and professional using the Microsoft Fluent 2 design system.
+- **How:** CSS-only in wp/article-skin.css (--shf-* semantic tokens on dialog, dark remap via html[data-theme="dark"]); selectors prefixed body dialog.sh-upsc-dialog so the later news-rewrite.v1.css cannot override them. Markup/JS unchanged.
+- **Scope:** no React/@fluentui install; values follow the Fluent 2 token reference (captured from @fluentui/tokens@1.0.0-alpha.25 in the bundled skill) mapped onto SaralHelp ink/brand/navy surfaces.
