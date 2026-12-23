@@ -69,14 +69,13 @@
       '<p class="ab-sub">Compare indicative deposit rates across 87 institutions, model quarterly-compounded FD and RD maturity, and check Section 194A TDS before you book.</p></div>' +
       '<span class="ab-badge ab-badge-amber">Indicative rates — verify with bank / NBFC</span></div>' +
 
-      '<section class="ab-section" aria-labelledby="fdPickTitle"><div class="fd-fan-head"><h3 class="ab-card-title" id="fdPickTitle">Top yield picks</h3>' +
-        '<p class="fd-fan-lead">One card per tenure and institution type, each showing the highest rate in the rate table for that slot. Senior bonus +0.50% and super senior +0.65% are applied where a bank offers them.</p></div>' +
+      '<section class="ab-section" aria-labelledby="fdPickTitle"><div class="fd-fan-head"><h3 class="ab-card-title" id="fdPickTitle">Top yield picks</h3></div>' +
       '<div class="fd-fan" id="fdFan" role="group" aria-roledescription="carousel" aria-label="Top yield picks">' +
+        '<div class="fd-fan-aurora" aria-hidden="true"><i></i><i></i><i></i></div>' +
         '<div class="fd-fan-stage" id="fdHighlights" tabindex="0" aria-label="Top yield picks — use the arrow keys to change pick"></div>' +
         '<div class="fd-fan-ctl"><button class="fd-fan-btn" type="button" data-step="-1" aria-label="Previous pick">' + ICON_L + '</button>' +
           '<div class="fd-fan-dots" id="fdFanDots"></div>' +
           '<button class="fd-fan-btn" type="button" data-step="1" aria-label="Next pick">' + ICON_R + '</button></div>' +
-        '<p class="fd-fan-hint">Tap a side card, swipe, or use the left and right arrow keys.</p>' +
         '<p class="fd-fan-live" id="fdFanLive" aria-live="polite"></p>' +
       '</div></section>' +
 
@@ -651,11 +650,20 @@
       var st = document.createElement('style'); st.id = 'sh-fd-fan-css';
       // White deck: the card face stays paper-white in both themes, the institution's brand colour lives in the
       // rim and the badge tint only, so every text pair is ink-on-white and nothing depends on the brand hue.
-      st.textContent = '#bankingDash .fd-fan{position:relative;margin-top:14px}' +
-        '#bankingDash .fd-fan-head{display:flex;flex-direction:column;gap:6px;max-width:80ch}' +
+      st.textContent = '#bankingDash .fd-fan{position:relative;margin-top:14px;isolation:isolate}' +
+        '#bankingDash .fd-fan-head{display:flex;justify-content:center;text-align:center}' +
         '#bankingDash .fd-fan-head .ab-card-title{margin:0}' +
-        '#bankingDash .fd-fan-lead{margin:0;font-size:13px;line-height:1.55;color:var(--ab-muted)}' +
-        '#bankingDash .fd-fan-hint{margin:10px 0 0;text-align:center;font-size:12px;color:var(--ab-muted)}' +
+        // Slowed aurora behind the deck: three soft brand-tinted washes drifting on the gap the fan leaves
+        // under the pick. Decorative only (aria-hidden), transform-animated so it paints on the compositor.
+        '#bankingDash .fd-fan-aurora{position:absolute;left:50%;bottom:34px;width:min(820px,94%);height:270px;transform:translateX(-50%);z-index:0;opacity:.9;filter:blur(32px) saturate(1.75);pointer-events:none}' +
+        '#bankingDash .fd-fan-aurora i{position:absolute;inset:0;border-radius:50%;display:block;will-change:transform}' +
+        '#bankingDash .fd-fan-aurora i:nth-child(1){background:radial-gradient(closest-side,rgba(13,148,136,.95),rgba(13,148,136,0) 68%);animation:fdAur1 17s ease-in-out infinite alternate}' +
+        '#bankingDash .fd-fan-aurora i:nth-child(2){background:radial-gradient(closest-side,rgba(29,78,216,.7),rgba(29,78,216,0) 68%);animation:fdAur2 23s ease-in-out infinite alternate}' +
+        '#bankingDash .fd-fan-aurora i:nth-child(3){background:radial-gradient(closest-side,rgba(245,158,11,.6),rgba(245,158,11,0) 68%);animation:fdAur3 29s ease-in-out infinite alternate}' +
+        '@keyframes fdAur1{from{transform:translate3d(-20%,6%,0) scale(.86)}to{transform:translate3d(14%,-8%,0) scale(1.18)}}' +
+        '@keyframes fdAur2{from{transform:translate3d(18%,-6%,0) scale(1.1)}to{transform:translate3d(-12%,8%,0) scale(.9)}}' +
+        '@keyframes fdAur3{from{transform:translate3d(0,10%,0) scale(.92)}to{transform:translate3d(6%,-6%,0) scale(1.14)}}' +
+        '@media (prefers-reduced-motion:reduce){#bankingDash .fd-fan-aurora i{animation:none}}' +
         '#bankingDash .fd-fan-stage{position:relative;height:400px;overflow-x:clip}' +
         '#bankingDash .fd-fan-stage:focus-visible{outline:2px solid var(--ab-indigo);outline-offset:6px;border-radius:20px}' +
         '#bankingDash .fd-fan-card{position:absolute;top:16px;left:0;right:0;margin:0 auto;width:340px;height:420px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:24px;border-radius:26px;overflow:hidden;cursor:pointer;text-align:center;color:#0F172A;transform-origin:50% 125%;will-change:transform;' +
@@ -682,7 +690,7 @@
         '#bankingDash .fd-fan-card:not(.is-active) .fd-fan-top,#bankingDash .fd-fan-card:not(.is-active) .fd-fan-label,#bankingDash .fd-fan-card:not(.is-active) .fd-fan-metric,#bankingDash .fd-fan-card:not(.is-active) .fd-fan-name,#bankingDash .fd-fan-card:not(.is-active) .fd-fan-sub,#bankingDash .fd-fan-card:not(.is-active) .fd-fan-foot{display:none}' +
         '#bankingDash .fd-fan-card:not(.is-active) .fd-fan-mid{justify-content:center;align-items:center}' +
         '#bankingDash .fd-fan-card:not(.is-active) .fd-fan-mark{width:76%;height:56%;margin:0;opacity:.3}' +
-        '#bankingDash .fd-fan-ctl{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:20px}' +
+        '#bankingDash .fd-fan-ctl{position:relative;z-index:60;display:flex;align-items:center;justify-content:center;gap:14px;margin-top:20px}' +
         '#bankingDash .fd-fan-btn{width:42px;height:42px;border-radius:50%;border:1px solid var(--ab-border-strong);background:var(--ab-card);color:var(--ab-text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color .2s,color .2s}' +
         '#bankingDash .fd-fan-btn:hover{border-color:var(--ab-indigo);color:var(--ab-indigo)}' +
         '#bankingDash .fd-fan-dots{display:flex;align-items:center;gap:2px;padding:6px 10px;border-radius:999px;border:1px solid var(--ab-border);background:var(--ab-card)}' +
