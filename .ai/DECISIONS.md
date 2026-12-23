@@ -1648,3 +1648,9 @@ Owner asked for the /local/ black-hole treatment on every page, each with its ow
 - **Decision:** the loans dashboard band is a flat ink field (`#0B1020`) with a 1 px light hairline on its top and bottom edge. No gradient, no mask, no fade.
 - **Why:** two softened treatments (a gradient slab with glow blobs, then an aurora masked to zero at both edges) were both rejected by the owner. A blurred dark field over a white page always composites through grey, which reads as fog no matter how the ramp is eased.
 - **Consequence:** the section edge is a deliberate line, not a transition. If a different background is wanted, change the one `background` value plus the hairline; do not reintroduce masking or blur on this band.
+
+## D-cards-aurora-float (2026-12-23 18:14)
+- Art modes by source type: clean product shots = flood-key float (23); lifestyle/marketing photos = frame-filled cover (23; flood-fill shreds photo backgrounds - torn white rags); white-faced cards = slab unless strict-key (>=252) keeps the face (amazon-pay worked, kotak-white-reserve gradient bg did not).
+- Amazon Pay fix: strict flood-key + opaque-density bounding box (drops BankSathi watermark strip + bottom wisp) + dark-row cut for the grey pedestal; its white bottom band is the real card design, kept.
+- Aurora band: static (no animation), house hero palette (#5B9BFF/#2FD0DE glows on #0b1018), dissolves into page via mask-image fade - chosen over animated conic aurora (travel-masthead has one; cards studio stays calm).
+- lessons: CF serves stale bytes for overwritten immutable keys unless query-busted; shared Playwright default tab contended - use isolatedContext tabs; literal-backslash-n write bug corrupted JSON once (repair script cards-json-repair.mjs).
