@@ -38,6 +38,14 @@
    the showcase carousel is now the only browse UI (search/state/category filter the carousel +
    dossier); renderGrid() no-ops without #dirGrid; pillar cards scroll to the showcase; FAQ wording
    updated ('Each card in the institution showcase...').
+   v19: owner polish — showcase enlarged (content 1320px, carousel 560 col, cards 500x330, logo 106px,
+   pop 720px tall matching the 720px carousel), dossier typography given air (24px title, 76px logo,
+   72px leader photo, 14px tiles, 40px action buttons, space-evenly), aurora rebuilt as a masked
+   full-bleed ::before that fades to transparent at the top/bottom edges so it fuses with the page,
+   showcase header strip removed (title/note/count badge; counter lives in carousel nav), and the
+   'How the directory works' FAQ rebuilt as the uploaded glass FAQ reference: sidebar category tabs
+   (General / IFSC & branches / Deposit safety), search, animated +/- accordion (grid-rows expand),
+   dark-theme vars, mobile collapse.
    v4: dossier opens as a CENTERED modal (C.openModal + modalShell) with a 2-col grid:
    colourful fact tiles (Founded/Regulator/Cover/IFSC/helpline/website), an indicative
    rate-snapshot bar block (FD 3Y / FD special / home loan from — same modelled rates the
@@ -72,17 +80,17 @@
       '.dir-bar b{font-size:12px;text-align:right}' +
       '.dir-bars{margin-bottom:12px}' +
       /* Institution showcase - 3D stack carousel (Team Carousel layout), white cards, logo = top 33% */
-      '.bcar-wrap{display:grid;grid-template-columns:1fr;gap:18px;align-items:center}' +
-      '@media(min-width:1080px){.bcar-wrap{grid-template-columns:minmax(0,500px) minmax(0,1fr)}}' +
-      '.bcar{position:relative;height:640px;display:flex;flex-direction:column;align-items:center;perspective:1200px;overflow:hidden;outline:none}' +
+      '.bcar-wrap{display:grid;grid-template-columns:1fr;gap:24px;align-items:stretch}' +
+      '@media(min-width:1080px){.bcar-wrap{grid-template-columns:minmax(0,560px) minmax(0,1fr)}}' +
+      '.bcar{position:relative;height:760px;display:flex;flex-direction:column;align-items:center;perspective:1200px;overflow:hidden;outline:none}' +
       '.bcar:focus-visible{outline:2px solid var(--ab-indigo,#4F46E5);outline-offset:4px;border-radius:20px}' +
       '.bcar-track{position:relative;flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;transform-style:preserve-3d}' +
-      '.bcar .bcard{position:absolute;width:460px;height:300px;background:#fff;border:1px solid rgba(15,23,42,.06);border-radius:20px;overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,.15);display:flex;flex-direction:column;padding:0;cursor:pointer;font-family:inherit;text-align:center;transition:transform .8s cubic-bezier(.25,.46,.45,.94),opacity .8s cubic-bezier(.25,.46,.45,.94)}' +
-      '.bcar .bcard.center{z-index:10;transform:scale(1.06);background:#fff;box-shadow:0 26px 54px rgba(0,0,0,.22)}' +
-      '.bcar .bcard.up-1{z-index:5;transform:translateY(-150px) scale(.9) translateZ(-100px);opacity:.9}' +
-      '.bcar .bcard.down-1{z-index:5;transform:translateY(150px) scale(.9) translateZ(-100px);opacity:.9}' +
-      '.bcar .bcard.up-2{z-index:1;transform:translateY(-275px) scale(.8) translateZ(-260px);opacity:.65}' +
-      '.bcar .bcard.down-2{z-index:1;transform:translateY(275px) scale(.8) translateZ(-260px);opacity:.65}' +
+      '.bcar .bcard{position:absolute;width:500px;height:330px;background:#fff;border:1px solid rgba(15,23,42,.06);border-radius:22px;overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,.15);display:flex;flex-direction:column;padding:0;cursor:pointer;font-family:inherit;text-align:center;transition:transform .8s cubic-bezier(.25,.46,.45,.94),opacity .8s cubic-bezier(.25,.46,.45,.94)}' +
+      '.bcar .bcard.center{z-index:10;transform:scale(1.05);background:#fff;box-shadow:0 26px 54px rgba(0,0,0,.22)}' +
+      '.bcar .bcard.up-1{z-index:5;transform:translateY(-168px) scale(.9) translateZ(-100px);opacity:.9}' +
+      '.bcar .bcard.down-1{z-index:5;transform:translateY(168px) scale(.9) translateZ(-100px);opacity:.9}' +
+      '.bcar .bcard.up-2{z-index:1;transform:translateY(-300px) scale(.8) translateZ(-260px);opacity:.65}' +
+      '.bcar .bcard.down-2{z-index:1;transform:translateY(300px) scale(.8) translateZ(-260px);opacity:.65}' +
       '.bcar .bcard.hidden{z-index:0;opacity:0;transform:scale(.72);pointer-events:none}' +
       '.bcar .bcard:not(.center):not(.hidden) .bcard-logo{filter:grayscale(1);opacity:.8}' +
       '.bcard-logo{flex:0 0 33.33%;height:33.33%;display:flex;align-items:center;justify-content:center;background:#fff;padding:0 10px}' +
@@ -96,51 +104,50 @@
       '.bcar-btn:focus-visible{outline:2px solid var(--ab-indigo,#4F46E5);outline-offset:2px}' +
       '.bcar-count{font-size:12.5px;font-weight:700;color:var(--ab-muted,#64748B);font-variant-numeric:tabular-nums;min-width:74px;text-align:center}' +
       /* Side dossier pop: slides/fades in from the right each time the centre card changes */
-      '.bcar-wrap{display:grid;grid-template-columns:1fr;gap:18px;align-items:stretch}' +
-      '@media(min-width:1080px){.bcar-wrap{grid-template-columns:minmax(0,500px) minmax(0,1fr)}}' +
-      '#dirShowSec{background:radial-gradient(45% 70% at 8% 10%,rgba(56,189,248,.16) 0%,transparent 62%),radial-gradient(40% 60% at 50% 0%,rgba(52,211,153,.10) 0%,transparent 60%),radial-gradient(45% 70% at 92% 15%,rgba(167,139,250,.16) 0%,transparent 62%),radial-gradient(50% 70% at 80% 95%,rgba(244,114,182,.12) 0%,transparent 62%),linear-gradient(180deg,#F7FAFF 0%,#FBF8FF 55%,#F7FBFF 100%);margin-inline:calc(50% - 50vw);padding:18px max(16px,calc(50vw - 550px)) 22px;border-radius:0}' +
-      '#dirShowSec .ab-badge-neutral{background:rgba(255,255,255,.75);border-color:rgba(15,23,42,.08)}' +
-      'html[data-theme="dark"] #dirShowSec{background:radial-gradient(45% 70% at 8% 10%,rgba(56,189,248,.14) 0%,transparent 62%),radial-gradient(45% 70% at 92% 15%,rgba(139,92,246,.16) 0%,transparent 62%),radial-gradient(50% 70% at 80% 95%,rgba(244,114,182,.10) 0%,transparent 62%),linear-gradient(180deg,#0B1226 0%,#0D1024 100%)}' +
-      '.bcar-pop{min-width:0;height:640px;overflow:hidden;background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(15,23,42,.08);border-radius:20px;padding:16px 22px 14px;box-shadow:0 14px 34px rgba(15,23,42,.10);display:flex;flex-direction:column;scrollbar-width:none;-ms-overflow-style:none}' +
+      '#dirShowSec{position:relative;margin-inline:calc(50% - 50vw);padding:28px max(16px,calc(50vw - 660px)) 34px;border-radius:0;background:none;overflow:visible}' +
+      '#dirShowSec::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(42% 70% at 12% 12%,rgba(56,189,248,.20) 0%,transparent 60%),radial-gradient(38% 60% at 52% 2%,rgba(52,211,153,.13) 0%,transparent 62%),radial-gradient(44% 72% at 88% 18%,rgba(167,139,250,.20) 0%,transparent 62%),radial-gradient(46% 70% at 78% 92%,rgba(244,114,182,.14) 0%,transparent 64%),radial-gradient(40% 60% at 14% 90%,rgba(56,189,248,.10) 0%,transparent 60%);-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 96px,#000 calc(100% - 96px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 96px,#000 calc(100% - 96px),transparent 100%)}' +
+      '#dirShowSec>*{position:relative;z-index:1}' +
+      'html[data-theme="dark"] #dirShowSec::before{background:radial-gradient(42% 70% at 12% 12%,rgba(56,189,248,.16) 0%,transparent 60%),radial-gradient(44% 72% at 88% 18%,rgba(139,92,246,.18) 0%,transparent 62%),radial-gradient(46% 70% at 78% 92%,rgba(244,114,182,.11) 0%,transparent 64%)}' +
+      '.bcar-pop{min-width:0;height:760px;overflow:hidden;background:rgba(255,255,255,.84);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(15,23,42,.08);border-radius:22px;padding:20px 28px 16px;box-shadow:0 14px 34px rgba(15,23,42,.10);display:flex;flex-direction:column;justify-content:space-evenly;scrollbar-width:none;-ms-overflow-style:none}' +
       '.bcar-pop::-webkit-scrollbar{display:none}' +
       'html[data-theme="dark"] .bcar-pop{background:rgba(15,23,42,.55);border-color:rgba(255,255,255,.12)}' +
       '@media(max-width:1079px){.bcar-pop{height:auto;max-height:none}}' +
       '.bcar-pop.is-swap{animation:bcarPop .45s cubic-bezier(.22,1,.36,1)}' +
       '@keyframes bcarPop{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}' +
-      '.bcar-pop-title{font-size:21px;font-weight:800;margin:0 0 4px;color:var(--ab-text,#0F172A);text-align:center;letter-spacing:-.01em}' +
+      '.bcar-pop-title{font-size:24px;font-weight:800;margin:0 0 8px;color:var(--ab-text,#0F172A);text-align:center;letter-spacing:-.015em}' +
       /* pop layout: centred header (logo / category / state / badges / leader chip) then
-         facts (3-col tiles + dl) and a rates | actions row; space-evenly fills the 640px elegantly */
-      '.bcar-pop .pop-head{display:flex;flex-direction:column;align-items:center;gap:2px;margin-bottom:8px;text-align:center}' +
+         facts (3-col tiles + dl) and a rates | actions row; breathable type scale inside 720px */
+      '.bcar-pop .pop-head{display:flex;flex-direction:column;align-items:center;gap:3px;margin-bottom:10px;text-align:center}' +
       '.bcar-pop .pop-head .wvlogo,.bcar-pop .pop-head .bl{margin-inline:auto}' +
-      '.bcar-pop .pop-head-txt{display:flex;flex-direction:column;align-items:center;gap:1px}' +
-      '.bcar-pop .pop-cat{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ab-indigo,#4F46E5)}' +
-      '.bcar-pop .pop-state{font-size:12.5px;color:var(--ab-muted,#64748B)}' +
-      '.bcar-pop .pop-badges{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:5px}' +
-      '.bcar-pop .bcar-leader{margin:8px auto 0;padding:6px 14px 6px 7px;gap:10px;border-radius:999px;max-width:100%}' +
-      '.bcar-pop .bcar-leader-photo{width:44px;height:44px;flex:0 0 44px;border-radius:50%}' +
-      '.bcar-pop .bcar-leader b{font-size:12.5px;line-height:1.2;display:block;text-align:left}' +
-      '.bcar-pop .bcar-leader-role{font-size:9px;margin-bottom:1px;text-align:left}' +
-      '.bcar-pop .pop-cols{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);grid-template-areas:"facts facts" "rates actions";gap:12px 16px;flex:1;min-height:0;align-content:space-evenly}' +
+      '.bcar-pop .pop-head-txt{display:flex;flex-direction:column;align-items:center;gap:2px}' +
+      '.bcar-pop .pop-cat{font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ab-indigo,#4F46E5)}' +
+      '.bcar-pop .pop-state{font-size:13.5px;color:var(--ab-muted,#64748B)}' +
+      '.bcar-pop .pop-badges{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}' +
+      '.bcar-pop .bcar-leader{margin:12px auto 0;padding:10px 22px 10px 12px;gap:14px;border-radius:999px;max-width:100%}' +
+      '.bcar-pop .bcar-leader-photo{width:72px;height:72px;flex:0 0 72px;border-radius:50%}' +
+      '.bcar-pop .bcar-leader b{font-size:15px;line-height:1.25;display:block;text-align:left}' +
+      '.bcar-pop .bcar-leader-role{font-size:10px;letter-spacing:.07em;margin-bottom:2px;text-align:left}' +
+      '.bcar-pop .pop-cols{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);grid-template-areas:"facts facts" "rates actions";gap:14px 28px;min-height:0}' +
       '.bcar-pop .pop-col{min-width:0}' +
       '.bcar-pop .pop-col-facts{grid-area:facts}' +
       '.bcar-pop .pop-col-rates{grid-area:rates}' +
-      '.bcar-pop .pop-col-actions{grid-area:actions;display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}' +
-      '.bcar-pop .pop-h{font-size:12px;font-weight:700;margin-bottom:6px;color:var(--ab-text,#0F172A)}' +
+      '.bcar-pop .pop-col-actions{grid-area:actions;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}' +
+      '.bcar-pop .pop-h{font-size:13.5px;font-weight:700;margin-bottom:8px;color:var(--ab-text,#0F172A)}' +
       '.bcar-pop .pop-h span{font-weight:500;color:var(--ab-muted,#64748B)}' +
       '.bcar-pop .pop-col-actions .pop-h{grid-column:1/-1}' +
-      '.bcar-pop .pop-col-facts .dir-tiles{grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:8px}' +
-      '.bcar-pop .pop-col-facts .dir-tile{padding:7px 10px;border-radius:10px}' +
-      '.bcar-pop .pop-col-facts .dir-tile span{font-size:9px;margin-bottom:1px}' +
-      '.bcar-pop .pop-col-facts .dir-tile b{font-size:12px;line-height:1.25}' +
-      '.bcar-pop .pop-col-facts .ab-dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0;font-size:12px}' +
-      '.bcar-pop .pop-col-facts .ab-dl dt{color:var(--ab-muted,#64748B);font-size:11.5px}' +
+      '.bcar-pop .pop-col-facts .dir-tiles{grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}' +
+      '.bcar-pop .pop-col-facts .dir-tile{padding:10px 14px;border-radius:12px}' +
+      '.bcar-pop .pop-col-facts .dir-tile span{font-size:10px;margin-bottom:2px}' +
+      '.bcar-pop .pop-col-facts .dir-tile b{font-size:14px;line-height:1.3}' +
+      '.bcar-pop .pop-col-facts .ab-dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:0;font-size:13px}' +
+      '.bcar-pop .pop-col-facts .ab-dl dt{color:var(--ab-muted,#64748B);font-size:12.5px}' +
       '.bcar-pop .pop-col-facts .ab-dl dd{margin:0;text-align:right;font-weight:600}' +
-      '.bcar-pop .pop-col-rates .dir-bar{grid-template-columns:minmax(58px,80px) 1fr 44px;gap:6px;margin-bottom:6px}' +
-      '.bcar-pop .pop-col-rates .dir-bar-l{font-size:11px}' +
-      '.bcar-pop .pop-col-rates .dir-bar-t{height:8px}' +
-      '.bcar-pop .pop-col-rates .dir-bar b{font-size:11.5px}' +
-      '.bcar-pop .pop-note{font-size:10.5px;line-height:1.4;color:var(--ab-muted,#64748B);margin:6px 0 0}' +
-      '.bcar-pop .pop-col-actions .ab-btn{justify-content:center;font-size:11px;padding:6px 4px;height:34px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+      '.bcar-pop .pop-col-rates .dir-bar{grid-template-columns:minmax(68px,96px) 1fr 50px;gap:10px;margin-bottom:9px}' +
+      '.bcar-pop .pop-col-rates .dir-bar-l{font-size:12px}' +
+      '.bcar-pop .pop-col-rates .dir-bar-t{height:10px}' +
+      '.bcar-pop .pop-col-rates .dir-bar b{font-size:13px}' +
+      '.bcar-pop .pop-note{font-size:11.5px;line-height:1.5;color:var(--ab-muted,#64748B);margin:10px 0 0}' +
+      '.bcar-pop .pop-col-actions .ab-btn{justify-content:center;font-size:12.5px;padding:8px 10px;height:38px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
       '@media(max-width:1079px){.bcar-pop .pop-cols{grid-template-columns:1fr;grid-template-areas:"facts" "rates" "actions"}}' +
       '.bcar-leader{display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:10px 12px;border-radius:14px;background:var(--ab-canvas,#F8FAFC);border:1px solid var(--ab-border,rgba(15,23,42,.08))}' +
       '.bcar-leader-photo{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:0 0 64px;background:#E2E8F0;display:block}' +
@@ -194,7 +201,7 @@
       '<section class="ab-section" aria-labelledby="dirPillarTitle"><div class="ab-between"><h3 class="ab-card-title" id="dirPillarTitle">Five banking pillars</h3><span class="ab-small ab-muted">Tap a pillar to filter the explorer below</span></div>' +
       '<div class="ab-rail-wrap" style="margin-top:10px"><button class="ab-rail-btn prev" type="button" aria-label="Previous pillars">' + ICON_L + '</button><div class="ab-rail" id="dirPillars"></div><button class="ab-rail-btn next" type="button" aria-label="Next pillars">' + ICON_R + '</button></div></section>' +
 
-      '<section class="ab-section" id="dirShowSec" aria-labelledby="dirShowTitle"><div class="ab-between"><div><h3 class="ab-card-title" id="dirShowTitle">Institution showcase</h3><span class="ab-card-note">Browse banks and NBFCs as cards — the dossier appears beside the centre card</span></div><span class="ab-badge ab-badge-neutral" id="dirShowCount"></span></div>' +
+      '<section class="ab-section" id="dirShowSec" aria-label="Institution showcase">' +
         '<div class="ab-explorer-controls" id="dirControls"><input class="ab-input" id="dirSearch" type="search" placeholder="Search banks, states, sponsor banks…  (Ctrl+K)" aria-label="Search institutions"><select class="ab-select" id="dirStateSel" aria-label="Filter by state" style="max-width:200px"><option value="all">All states</option>' + STATES.map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join('') + '</select><div class="ab-pills" id="dirPills"></div></div>' +
         '<div class="bcar-wrap">' +
           '<div class="bcar" id="dirShowCar" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Institution carousel — use arrow keys to browse">' +
@@ -347,7 +354,7 @@
         return;
       }
       track.innerHTML = carList.map(function (b, i) {
-        var logo = bankLogo(b, 96);
+        var logo = bankLogo(b, 106);
         var dc = b.category === 'nbfc' ? '<span class="ab-badge ab-badge-amber">NBFC \u2014 not DICGC</span>' : '<span class="ab-badge ab-badge-teal">DICGC \u20b95L</span>';
         return '<button type="button" class="bcard" data-bci="' + i + '" data-bank="' + b.id + '">' +
           '<span class="bcard-logo">' + logo + '</span>' +
@@ -398,7 +405,7 @@
        badges right), then a 3-column flow that fills the full panel height: facts (2-col tiles +
        dl) | rates | actions. Uses the same data + action hooks as the modal dossier. */
     function dossierPop(b) {
-      var logo = bankLogo(b, 72);
+      var logo = bankLogo(b, 76);
       var hasCards = cardIssuers[b.name] || (b.short_name && b.short_name.length > 2 && Object.keys(cardIssuers).some(function (i) { return i.indexOf(b.short_name) > -1; }));
       var tiles = [];
       function tile(lbl, val, bg) { if (val && val !== '—') tiles.push('<div class="dir-tile" style="background:' + bg + '"><span>' + esc(lbl) + '</span><b>' + esc(val) + '</b></div>'); }
@@ -415,7 +422,7 @@
           '<div class="pop-head-txt"><span class="pop-cat">' + esc(b.category_label) + '</span>' +
             '<span class="pop-state">' + esc(b.hq ? b.hq + ', ' + b.state : (b.state || '')) + '</span>' +
             '<div class="pop-badges">' + (b.category === 'nbfc' ? '<span class="ab-badge ab-badge-amber">NBFC · not DICGC</span>' : '<span class="ab-badge ab-badge-teal">DICGC ₹5L cover</span>') + '<span class="ab-badge ab-badge-neutral">RBI regulated</span></div></div>' +
-          (ld ? '<div class="bcar-leader"><img class="bcar-leader-photo" src="' + esc(ld.photo) + '" alt="' + esc(ld.name) + ', ' + esc(ld.role) + '" decoding="async" width="56" height="56"><div><span class="bcar-leader-role">' + esc(ld.role) + '</span><b>' + esc(ld.name) + '</b></div></div>' : '') +
+          (ld ? '<div class="bcar-leader"><img class="bcar-leader-photo" src="' + esc(ld.photo) + '" alt="' + esc(ld.name) + ', ' + esc(ld.role) + '" decoding="async" width="72" height="72"><div><span class="bcar-leader-role">' + esc(ld.role) + '</span><b>' + esc(ld.name) + '</b></div></div>' : '') +
         '</div>' +
         '<div class="pop-cols">' +
           '<div class="pop-col pop-col-facts"><div class="dir-tiles">' + tiles.join('') + '</div>' +
@@ -451,23 +458,104 @@
       { q: 'Can I verify a branch before sending money here?',
         a: 'Yes — that is the main use of this page. Enter the beneficiary\'s 11-character IFSC code in the live lookup: it confirms the bank, branch and address match what the payee told you, and shows whether the branch supports the rail you plan to use. For large transfers, confirm the IFSC and account number with the branch directly — the lookup data comes live from ifsc.razorpay.com and occasionally lags new or merged branches.' }
     ];
+    /* FAQ categories per FAQ_QA index (presentation only — text + JSON-LD untouched) */
+    var FAQ_CAT = ['ifsc', 'safety', 'general', 'general', 'ifsc'];
+    var DFQ_CATS = [{ id: 'general', label: 'General' }, { id: 'ifsc', label: 'IFSC & branches' }, { id: 'safety', label: 'Deposit safety' }];
+    var dfqState = { cat: 'general', q: '', open: null };
     function renderFaq() {
       var host = $('#dirFaq'); if (!host) return;
-      host.innerHTML = FAQ_QA.map(function (x) {
-        return '<details class="ab-faq-item"><summary>' + esc(x.q) + '</summary><p>' + esc(x.a) + '</p></details>';
+      host.innerHTML =
+        '<div class="dfq-shell">' +
+          '<aside class="dfq-side"><div class="dfq-label">Categories</div><nav class="dfq-nav" role="tablist" aria-label="Directory FAQ categories">' +
+            DFQ_CATS.map(function (c) { return '<button class="dfq-tab" type="button" role="tab" data-dfqcat="' + c.id + '">' + esc(c.label) + '</button>'; }).join('') +
+          '</nav></aside>' +
+          '<section class="dfq-main"><header class="dfq-head"><h4 class="dfq-title" id="dfqTitle">General</h4><input type="search" class="dfq-search" id="dfqSearch" placeholder="Search questions" aria-label="Search directory questions"></header><div class="dfq-list" id="dfqList" role="region" aria-live="polite"></div></section>' +
+        '</div>';
+      host.addEventListener('click', function (e) {
+        var tab = e.target.closest && e.target.closest('.dfq-tab');
+        if (tab) { dfqState.cat = tab.getAttribute('data-dfqcat'); dfqState.q = ''; var s = $('#dfqSearch'); if (s) s.value = ''; pickFirst(); return; }
+        var tr = e.target.closest && e.target.closest('.dfq-trigger');
+        if (tr) { var it = tr.closest('.dfq-item'); var idx = +it.getAttribute('data-idx'); dfqState.open = (dfqState.open === idx) ? null : idx; renderFaqList(); }
+      });
+      var search = $('#dfqSearch');
+      if (search) search.addEventListener('input', function () { dfqState.q = search.value; pickFirst(); });
+      var nav = host.querySelector('.dfq-nav');
+      if (nav) nav.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+        e.preventDefault();
+        var idx = DFQ_CATS.map(function (c) { return c.id; }).indexOf(dfqState.cat);
+        var n = (idx + (e.key === 'ArrowDown' ? 1 : DFQ_CATS.length - 1)) % DFQ_CATS.length;
+        dfqState.cat = DFQ_CATS[n].id; dfqState.q = ''; if (search) search.value = ''; pickFirst();
+        var tabs = host.querySelectorAll('.dfq-tab'); if (tabs[n]) tabs[n].focus();
+      });
+      pickFirst();
+    }
+    function dfqItems() {
+      var norm = dfqState.q.trim().toLowerCase();
+      var out = [];
+      FAQ_QA.forEach(function (x, i) {
+        if (norm) { if ((x.q + ' ' + x.a).toLowerCase().indexOf(norm) > -1) out.push({ i: i, x: x }); }
+        else if (FAQ_CAT[i] === dfqState.cat) out.push({ i: i, x: x });
+      });
+      return { norm: norm, items: out };
+    }
+    function pickFirst() {
+      var r = dfqItems();
+      dfqState.open = r.items.length ? r.items[0].i : null;
+      renderFaqList();
+    }
+    function renderFaqList() {
+      var r = dfqItems(), norm = r.norm;
+      var titleEl = $('#dfqTitle');
+      if (titleEl) titleEl.textContent = norm ? ('Search results (' + r.items.length + ')') : DFQ_CATS.filter(function (c) { return c.id === dfqState.cat; })[0].label;
+      Array.prototype.forEach.call(document.querySelectorAll('#dirFaq .dfq-tab'), function (t) {
+        t.setAttribute('aria-selected', String(!norm && t.getAttribute('data-dfqcat') === dfqState.cat));
+      });
+      var list = $('#dfqList'); if (!list) return;
+      if (!r.items.length) { list.innerHTML = '<p class="dfq-empty">No results for "' + esc(dfqState.q.trim()) + '". Try another word or pick a category.</p>'; return; }
+      list.innerHTML = r.items.map(function (it) {
+        var open = dfqState.open === it.i;
+        return '<div class="dfq-item" data-open="' + open + '" data-idx="' + it.i + '"><button class="dfq-trigger" type="button" aria-expanded="' + open + '" aria-controls="dfq-p-' + it.i + '"><span>' + esc(it.x.q) + '</span><span class="dfq-icon" aria-hidden="true"></span></button>' +
+          '<div class="dfq-panel" id="dfq-p-' + it.i + '" data-open="' + open + '"><div class="dfq-panel-inner"><p class="dfq-answer">' + esc(it.x.a) + '</p></div></div></div>';
       }).join('');
     }
     function injectFaqCss() {
       if (document.getElementById('sh-dir-faq-css')) return;
       var s = document.createElement('style'); s.id = 'sh-dir-faq-css';
-      s.textContent = '#bankingDash .ab-faq{display:grid;margin-top:8px}' +
-        '#bankingDash .ab-faq-item{border-bottom:1px solid var(--ab-border)}' +
-        '#bankingDash .ab-faq-item:first-child{border-top:1px solid var(--ab-border)}' +
-        '#bankingDash .ab-faq-item summary{cursor:pointer;padding:12px 4px;padding-right:28px;font-weight:600;color:var(--ab-text);list-style:none;position:relative;font-size:14px}' +
-        '#bankingDash .ab-faq-item summary::-webkit-details-marker{display:none}' +
-        '#bankingDash .ab-faq-item summary::after{content:"+";position:absolute;right:4px;top:50%;transform:translateY(-50%);color:var(--ab-muted);font-weight:600}' +
-        '#bankingDash .ab-faq-item[open] summary::after{content:"−"}' +
-        '#bankingDash .ab-faq-item p{margin:0 0 12px;padding:0 4px;color:var(--ab-muted);font-size:13px;line-height:1.6}';
+      s.textContent =
+        /* Glass FAQ shell — adapted from the owner-supplied FAQ reference (sidebar tabs + search + animated accordion) */
+        '#bankingDash #dirFaq .dfq-shell{display:grid;grid-template-columns:250px 1fr;border-radius:24px;background:rgba(255,255,255,.62);backdrop-filter:blur(28px) saturate(175%);-webkit-backdrop-filter:blur(28px) saturate(175%);border:1px solid rgba(255,255,255,.85);box-shadow:0 20px 50px -20px rgba(15,23,42,.14),inset 0 1px 0 rgba(255,255,255,.9);overflow:hidden;margin-top:12px;color:#0f172a;--dfq-text:#0f172a;--dfq-muted:#526071;--dfq-card:rgba(255,255,255,.52);--dfq-card-open:rgba(255,255,255,.85);--dfq-active:rgba(255,255,255,.9);--dfq-border:rgba(15,23,42,.08);--dfq-border-strong:rgba(255,255,255,.9);--dfq-focus:#2563eb}' +
+        'html[data-theme="dark"] #bankingDash #dirFaq .dfq-shell{background:rgba(22,26,35,.58);border-color:rgba(255,255,255,.14);color:#f1f5f9;--dfq-text:#f1f5f9;--dfq-muted:#94a3b8;--dfq-card:rgba(255,255,255,.035);--dfq-card-open:rgba(255,255,255,.075);--dfq-active:rgba(255,255,255,.11);--dfq-border:rgba(255,255,255,.09);--dfq-border-strong:rgba(255,255,255,.14);--dfq-focus:#60a5fa;box-shadow:0 24px 60px -20px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.12)}' +
+        '#bankingDash #dirFaq .dfq-side{padding:28px 18px;background:rgba(255,255,255,.36);border-right:1px solid var(--dfq-border)}' +
+        'html[data-theme="dark"] #bankingDash #dirFaq .dfq-side{background:rgba(14,17,24,.42)}' +
+        '#bankingDash #dirFaq .dfq-label{font-size:11px;font-weight:600;color:var(--dfq-muted);letter-spacing:.08em;text-transform:uppercase;padding:0 12px 14px}' +
+        '#bankingDash #dirFaq .dfq-nav{display:flex;flex-direction:column;gap:4px}' +
+        '#bankingDash #dirFaq .dfq-tab{appearance:none;background:transparent;border:1px solid transparent;text-align:left;font:inherit;font-size:14px;font-weight:500;color:var(--dfq-muted);padding:10px 14px;border-radius:12px;cursor:pointer;transition:background-color .16s ease,color .16s ease,box-shadow .16s ease,border-color .16s ease}' +
+        '#bankingDash #dirFaq .dfq-tab:hover{color:var(--dfq-text);background:rgba(128,128,128,.08)}' +
+        '#bankingDash #dirFaq .dfq-tab[aria-selected="true"]{background:var(--dfq-active);color:var(--dfq-text);border-color:var(--dfq-border-strong);box-shadow:0 6px 18px -6px rgba(15,23,42,.12),inset 0 1px 0 rgba(255,255,255,1)}' +
+        '#bankingDash #dirFaq .dfq-tab:focus-visible,#bankingDash #dirFaq .dfq-trigger:focus-visible,#bankingDash #dirFaq .dfq-search:focus-visible{outline:2px solid var(--dfq-focus);outline-offset:2px}' +
+        '#bankingDash #dirFaq .dfq-main{padding:32px 36px 36px;min-width:0}' +
+        '#bankingDash #dirFaq .dfq-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}' +
+        '#bankingDash #dirFaq .dfq-title{font-size:22px;font-weight:600;letter-spacing:-.02em;margin:0;color:var(--dfq-text)}' +
+        '#bankingDash #dirFaq .dfq-search{width:230px;height:38px;padding:0 12px;font:inherit;font-size:14px;color:var(--dfq-text);background:var(--dfq-card);border:1px solid var(--dfq-border);border-radius:10px;outline:none;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:background-color .15s ease,border-color .15s ease}' +
+        '#bankingDash #dirFaq .dfq-search::placeholder{color:var(--dfq-muted)}' +
+        '#bankingDash #dirFaq .dfq-search:focus{background:var(--dfq-active);border-color:var(--dfq-muted)}' +
+        '#bankingDash #dirFaq .dfq-list{display:flex;flex-direction:column;gap:10px}' +
+        '#bankingDash #dirFaq .dfq-item{border-radius:14px;background:var(--dfq-card);border:1px solid var(--dfq-border);transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease}' +
+        '#bankingDash #dirFaq .dfq-item[data-open="true"]{background:var(--dfq-card-open);border-color:var(--dfq-border-strong);box-shadow:0 6px 18px -6px rgba(15,23,42,.12),inset 0 1px 0 rgba(255,255,255,1)}' +
+        '#bankingDash #dirFaq .dfq-trigger{width:100%;appearance:none;background:transparent;border:0;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:20px;text-align:left;font:inherit;font-size:15px;font-weight:500;color:var(--dfq-text);cursor:pointer}' +
+        '#bankingDash #dirFaq .dfq-icon{flex-shrink:0;width:18px;height:18px;position:relative;color:var(--dfq-muted)}' +
+        '#bankingDash #dirFaq .dfq-icon::before,#bankingDash #dirFaq .dfq-icon::after{content:"";position:absolute;background:currentColor;top:50%;left:50%;transform:translate(-50%,-50%);transition:transform .2s cubic-bezier(.22,1,.36,1),opacity .18s ease}' +
+        '#bankingDash #dirFaq .dfq-icon::before{width:12px;height:1.5px}' +
+        '#bankingDash #dirFaq .dfq-icon::after{width:1.5px;height:12px}' +
+        '#bankingDash #dirFaq .dfq-trigger[aria-expanded="true"] .dfq-icon::after{transform:translate(-50%,-50%) rotate(90deg);opacity:0}' +
+        '#bankingDash #dirFaq .dfq-panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .24s cubic-bezier(.22,1,.36,1)}' +
+        '#bankingDash #dirFaq .dfq-panel[data-open="true"]{grid-template-rows:1fr}' +
+        '#bankingDash #dirFaq .dfq-panel-inner{overflow:hidden}' +
+        '#bankingDash #dirFaq .dfq-answer{padding:0 28px 18px 20px;margin:0;font-size:14px;line-height:1.65;color:var(--dfq-muted)}' +
+        '#bankingDash #dirFaq .dfq-empty{padding:36px 4px;margin:0;font-size:14px;color:var(--dfq-muted)}' +
+        '@media(max-width:720px){#bankingDash #dirFaq .dfq-shell{grid-template-columns:1fr;border-radius:20px}#bankingDash #dirFaq .dfq-side{padding:16px;border-right:0;border-bottom:1px solid var(--dfq-border)}#bankingDash #dirFaq .dfq-label{display:none}#bankingDash #dirFaq .dfq-nav{flex-direction:row;overflow-x:auto;gap:6px}#bankingDash #dirFaq .dfq-tab{white-space:nowrap}#bankingDash #dirFaq .dfq-main{padding:22px 18px 24px}#bankingDash #dirFaq .dfq-head{flex-direction:column;align-items:stretch}#bankingDash #dirFaq .dfq-search{width:100%}}' +
+        '@media (prefers-reduced-motion:reduce){#bankingDash #dirFaq .dfq-panel,#bankingDash #dirFaq .dfq-icon::before,#bankingDash #dirFaq .dfq-icon::after,#bankingDash #dirFaq .dfq-item{transition:none}}';
       document.head.appendChild(s);
     }
     function injectSchema() {
@@ -531,7 +619,7 @@
       var carPrev = e.target.closest && e.target.closest('[data-carprev]'); if (carPrev) { carIdx -= 1; carPos(); return; }
       var sample = e.target.closest && e.target.closest('[data-ifsc-sample]'); if (sample) { ifscLookup(sample.getAttribute('data-ifsc-sample')); return; }
       var copy = e.target.closest && e.target.closest('[data-copy]'); if (copy) { C.copyText(copy.getAttribute('data-copy')); return; }
-      var pillar = e.target.closest && e.target.closest('[data-pillar]'); if (pillar) { st.cat = pillar.getAttribute('data-pillar'); st.page = 1; renderPillars(); renderPills(); renderShow(); renderGrid(); var exp = $('#dirShowTitle'); if (exp) window.scrollTo({ top: exp.getBoundingClientRect().top + window.pageYOffset - 140, behavior: C.reduce.matches ? 'auto' : 'smooth' }); return; }
+      var pillar = e.target.closest && e.target.closest('[data-pillar]'); if (pillar) { st.cat = pillar.getAttribute('data-pillar'); st.page = 1; renderPillars(); renderPills(); renderShow(); renderGrid(); var exp = $('#dirShowSec'); if (exp) window.scrollTo({ top: exp.getBoundingClientRect().top + window.pageYOffset - 110, behavior: C.reduce.matches ? 'auto' : 'smooth' }); return; }
       var cat = e.target.closest && e.target.closest('[data-dircat]'); if (cat) { st.cat = cat.getAttribute('data-dircat'); st.page = 1; renderPillars(); renderPills(); renderShow(); renderGrid(); return; }
       var bank = e.target.closest && e.target.closest('[data-bank]'); if (bank) { openBank(bank.getAttribute('data-bank')); return; }
       var pdf = e.target.closest && e.target.closest('[data-dossier-pdf]'); if (pdf) { var pb = banks.filter(function (x) { return x.id === pdf.getAttribute('data-dossier-pdf'); })[0]; if (pb) exportDossierPdf(pb); return; }
