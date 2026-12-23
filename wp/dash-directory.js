@@ -26,6 +26,14 @@
    light Apple-aurora band behind the whole showcase section (#dirShowSec, dark variant too); dossier
    pop is translucent glass with the carousel's exact 640px height (scrolls inside), its logo centred
    and enlarged to 72px (mobile: auto height).
+   v13: dossier re-flowed so it fits 640px with no scrollbar (overflow hidden / scrollbar hidden).
+   v15: dossierPop() purpose-built for the side panel (modal keeps dossierInner) with centred logo
+   header, 46px leader chip, 3-col fact tiles, rates | actions row; 34 verified MD/CEO portraits
+   uploaded to media/site/leaders/ and embedded in BANK_LEADERS (name/role verified from Wikipedia +
+   official bank sites; only entries with a real downloaded portrait included).
+   v16: owner polish - aurora band now truly full-bleed (margin-inline calc(50% - 50vw), no radius);
+   dossier back to an elegant vertical flow (centred logo/category/state/badges/leader, facts 3-col,
+   rates | 2-col actions, space-evenly inside 640px, zero scroll).
    v4: dossier opens as a CENTERED modal (C.openModal + modalShell) with a 2-col grid:
    colourful fact tiles (Founded/Regulator/Cover/IFSC/helpline/website), an indicative
    rate-snapshot bar block (FD 3Y / FD special / home loan from — same modelled rates the
@@ -86,25 +94,50 @@
       /* Side dossier pop: slides/fades in from the right each time the centre card changes */
       '.bcar-wrap{display:grid;grid-template-columns:1fr;gap:18px;align-items:stretch}' +
       '@media(min-width:1080px){.bcar-wrap{grid-template-columns:minmax(0,500px) minmax(0,1fr)}}' +
-      '#dirShowSec{background:radial-gradient(45% 70% at 8% 10%,rgba(56,189,248,.16) 0%,transparent 62%),radial-gradient(40% 60% at 50% 0%,rgba(52,211,153,.10) 0%,transparent 60%),radial-gradient(45% 70% at 92% 15%,rgba(167,139,250,.16) 0%,transparent 62%),radial-gradient(50% 70% at 80% 95%,rgba(244,114,182,.12) 0%,transparent 62%),linear-gradient(180deg,#F7FAFF 0%,#FBF8FF 55%,#F7FBFF 100%);border-radius:22px;padding:18px 20px 20px}' +
+      '#dirShowSec{background:radial-gradient(45% 70% at 8% 10%,rgba(56,189,248,.16) 0%,transparent 62%),radial-gradient(40% 60% at 50% 0%,rgba(52,211,153,.10) 0%,transparent 60%),radial-gradient(45% 70% at 92% 15%,rgba(167,139,250,.16) 0%,transparent 62%),radial-gradient(50% 70% at 80% 95%,rgba(244,114,182,.12) 0%,transparent 62%),linear-gradient(180deg,#F7FAFF 0%,#FBF8FF 55%,#F7FBFF 100%);margin-inline:calc(50% - 50vw);padding:18px max(16px,calc(50vw - 550px)) 22px;border-radius:0}' +
       '#dirShowSec .ab-badge-neutral{background:rgba(255,255,255,.75);border-color:rgba(15,23,42,.08)}' +
       'html[data-theme="dark"] #dirShowSec{background:radial-gradient(45% 70% at 8% 10%,rgba(56,189,248,.14) 0%,transparent 62%),radial-gradient(45% 70% at 92% 15%,rgba(139,92,246,.16) 0%,transparent 62%),radial-gradient(50% 70% at 80% 95%,rgba(244,114,182,.10) 0%,transparent 62%),linear-gradient(180deg,#0B1226 0%,#0D1024 100%)}' +
-      '.bcar-pop{min-width:0;height:640px;overflow:auto;background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(15,23,42,.08);border-radius:20px;padding:18px 20px;box-shadow:0 14px 34px rgba(15,23,42,.10);display:flex;flex-direction:column}' +
+      '.bcar-pop{min-width:0;height:640px;overflow:hidden;background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(15,23,42,.08);border-radius:20px;padding:16px 22px 14px;box-shadow:0 14px 34px rgba(15,23,42,.10);display:flex;flex-direction:column;scrollbar-width:none;-ms-overflow-style:none}' +
+      '.bcar-pop::-webkit-scrollbar{display:none}' +
       'html[data-theme="dark"] .bcar-pop{background:rgba(15,23,42,.55);border-color:rgba(255,255,255,.12)}' +
       '@media(max-width:1079px){.bcar-pop{height:auto;max-height:none}}' +
       '.bcar-pop.is-swap{animation:bcarPop .45s cubic-bezier(.22,1,.36,1)}' +
       '@keyframes bcarPop{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}' +
-      '.bcar-pop-title{font-size:21px;font-weight:800;margin:0 0 10px;color:var(--ab-text,#0F172A);text-align:center}' +
-      '.bcar-pop .ab-profile-logo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;margin-bottom:8px}' +
-      '.bcar-pop .ab-profile-logo img.wvlogo{margin-inline:auto}' +
-      '.bcar-pop .ab-profile-logo .bl{margin-inline:auto}' +
-      '.bcar-pop .dir-grid{grid-template-columns:1fr;gap:12px}' +
-      '.bcar-pop .dir-tiles{grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}' +
-      '.bcar-pop .dir-tile b{font-size:12.5px}' +
-      '.bcar-pop .ab-dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}' +
-      '.bcar-pop .ab-dl dd{margin:0;text-align:right}' +
-      '.bcar-pop .ab-profile-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}' +
-      '.bcar-pop .ab-profile-actions .ab-btn{justify-content:center}' +
+      '.bcar-pop-title{font-size:21px;font-weight:800;margin:0 0 4px;color:var(--ab-text,#0F172A);text-align:center;letter-spacing:-.01em}' +
+      /* pop layout: centred header (logo / category / state / badges / leader chip) then
+         facts (3-col tiles + dl) and a rates | actions row; space-evenly fills the 640px elegantly */
+      '.bcar-pop .pop-head{display:flex;flex-direction:column;align-items:center;gap:2px;margin-bottom:8px;text-align:center}' +
+      '.bcar-pop .pop-head .wvlogo,.bcar-pop .pop-head .bl{margin-inline:auto}' +
+      '.bcar-pop .pop-head-txt{display:flex;flex-direction:column;align-items:center;gap:1px}' +
+      '.bcar-pop .pop-cat{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ab-indigo,#4F46E5)}' +
+      '.bcar-pop .pop-state{font-size:12.5px;color:var(--ab-muted,#64748B)}' +
+      '.bcar-pop .pop-badges{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:5px}' +
+      '.bcar-pop .bcar-leader{margin:8px auto 0;padding:6px 14px 6px 7px;gap:10px;border-radius:999px;max-width:100%}' +
+      '.bcar-pop .bcar-leader-photo{width:44px;height:44px;flex:0 0 44px;border-radius:50%}' +
+      '.bcar-pop .bcar-leader b{font-size:12.5px;line-height:1.2;display:block;text-align:left}' +
+      '.bcar-pop .bcar-leader-role{font-size:9px;margin-bottom:1px;text-align:left}' +
+      '.bcar-pop .pop-cols{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);grid-template-areas:"facts facts" "rates actions";gap:12px 16px;flex:1;min-height:0;align-content:space-evenly}' +
+      '.bcar-pop .pop-col{min-width:0}' +
+      '.bcar-pop .pop-col-facts{grid-area:facts}' +
+      '.bcar-pop .pop-col-rates{grid-area:rates}' +
+      '.bcar-pop .pop-col-actions{grid-area:actions;display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}' +
+      '.bcar-pop .pop-h{font-size:12px;font-weight:700;margin-bottom:6px;color:var(--ab-text,#0F172A)}' +
+      '.bcar-pop .pop-h span{font-weight:500;color:var(--ab-muted,#64748B)}' +
+      '.bcar-pop .pop-col-actions .pop-h{grid-column:1/-1}' +
+      '.bcar-pop .pop-col-facts .dir-tiles{grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:8px}' +
+      '.bcar-pop .pop-col-facts .dir-tile{padding:7px 10px;border-radius:10px}' +
+      '.bcar-pop .pop-col-facts .dir-tile span{font-size:9px;margin-bottom:1px}' +
+      '.bcar-pop .pop-col-facts .dir-tile b{font-size:12px;line-height:1.25}' +
+      '.bcar-pop .pop-col-facts .ab-dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0;font-size:12px}' +
+      '.bcar-pop .pop-col-facts .ab-dl dt{color:var(--ab-muted,#64748B);font-size:11.5px}' +
+      '.bcar-pop .pop-col-facts .ab-dl dd{margin:0;text-align:right;font-weight:600}' +
+      '.bcar-pop .pop-col-rates .dir-bar{grid-template-columns:minmax(58px,80px) 1fr 44px;gap:6px;margin-bottom:6px}' +
+      '.bcar-pop .pop-col-rates .dir-bar-l{font-size:11px}' +
+      '.bcar-pop .pop-col-rates .dir-bar-t{height:8px}' +
+      '.bcar-pop .pop-col-rates .dir-bar b{font-size:11.5px}' +
+      '.bcar-pop .pop-note{font-size:10.5px;line-height:1.4;color:var(--ab-muted,#64748B);margin:6px 0 0}' +
+      '.bcar-pop .pop-col-actions .ab-btn{justify-content:center;font-size:11px;padding:6px 4px;height:34px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+      '@media(max-width:1079px){.bcar-pop .pop-cols{grid-template-columns:1fr;grid-template-areas:"facts" "rates" "actions"}}' +
       '.bcar-leader{display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:10px 12px;border-radius:14px;background:var(--ab-canvas,#F8FAFC);border:1px solid var(--ab-border,rgba(15,23,42,.08))}' +
       '.bcar-leader-photo{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:0 0 64px;background:#E2E8F0;display:block}' +
       '.bcar-leader-role{display:block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ab-muted,#64748B);font-weight:700;margin-bottom:2px}' +
@@ -122,7 +155,7 @@
   // Anything missing or failing to load falls back to the BankLogo chain (clearbit / favicon / monogram).
   var WVL_LOGOS = {"aditya-birla-capital":"https://saralhelp.com/media/site/logos/aditya-birla-capital.svg","andhra-pradesh-grameena-bank":"https://saralhelp.com/media/site/logos/andhra-pradesh-grameena-bank.svg","arunachal-pradesh-rural-bank":"https://saralhelp.com/media/site/logos/arunachal-pradesh-rural-bank.svg","assam-gramin-bank":"https://saralhelp.com/media/site/logos/assam-gramin-bank.png","au-small-finance-bank":"https://saralhelp.com/media/site/logos/au-small-finance-bank.svg","axis-bank":"https://saralhelp.com/media/site/logos/axis-bank.svg","bajaj-finance":"https://saralhelp.com/media/site/logos/bajaj-finance.svg","bandhan-bank":"https://saralhelp.com/media/site/logos/bandhan-bank.svg","bank-of-baroda":"https://saralhelp.com/media/site/logos/bank-of-baroda.svg","bank-of-india":"https://saralhelp.com/media/site/logos/bank-of-india.svg","bank-of-maharashtra":"https://saralhelp.com/media/site/logos/bank-of-maharashtra.svg","bihar-gramin-bank":"https://saralhelp.com/media/site/logos/bihar-gramin-bank.png","canara-bank":"https://saralhelp.com/media/site/logos/canara-bank.svg","capital-small-finance-bank":"https://saralhelp.com/media/site/logos/capital-small-finance-bank.svg","central-bank-of-india":"https://saralhelp.com/media/site/logos/central-bank-of-india.svg","chhattisgarh-gramin-bank":"https://saralhelp.com/media/site/logos/chhattisgarh-gramin-bank.png","cholamandalam-finance":"https://saralhelp.com/media/site/logos/cholamandalam-finance.svg","city-union-bank":"https://saralhelp.com/media/site/logos/city-union-bank.svg","csb-bank":"https://saralhelp.com/media/site/logos/csb-bank.svg","dcb-bank":"https://saralhelp.com/media/site/logos/dcb-bank.svg","dhanlaxmi-bank":"https://saralhelp.com/media/site/logos/dhanlaxmi-bank.svg","equitas-small-finance-bank":"https://saralhelp.com/media/site/logos/equitas-small-finance-bank.svg","esaf-small-finance-bank":"https://saralhelp.com/media/site/logos/esaf-small-finance-bank.svg","federal-bank":"https://saralhelp.com/media/site/logos/federal-bank.svg","gujarat-gramin-bank":"https://saralhelp.com/media/site/logos/gujarat-gramin-bank.png","haryana-gramin-bank":"https://saralhelp.com/media/site/logos/haryana-gramin-bank.png","hdb-financial-services":"https://saralhelp.com/media/site/logos/hdb-financial-services.svg","hdfc-bank":"https://saralhelp.com/media/site/logos/hdfc-bank.svg","himachal-pradesh-gramin-bank":"https://saralhelp.com/media/site/logos/himachal-pradesh-gramin-bank.png","icici-bank":"https://saralhelp.com/media/site/logos/icici-bank.svg","idbi-bank":"https://saralhelp.com/media/site/logos/idbi-bank.svg","idfc-first-bank":"https://saralhelp.com/media/site/logos/idfc-first-bank.svg","indian-bank":"https://saralhelp.com/media/site/logos/indian-bank.svg","indian-overseas-bank":"https://saralhelp.com/media/site/logos/indian-overseas-bank.svg","indusind-bank":"https://saralhelp.com/media/site/logos/indusind-bank.svg","jammu-kashmir-grameen-bank":"https://saralhelp.com/media/site/logos/jammu-kashmir-grameen-bank.png","jana-small-finance-bank":"https://saralhelp.com/media/site/logos/jana-small-finance-bank.svg","jharkhand-gramin-bank":"https://saralhelp.com/media/site/logos/jharkhand-gramin-bank.png","jk-bank":"https://saralhelp.com/media/site/logos/jk-bank.svg","karnataka-bank":"https://saralhelp.com/media/site/logos/karnataka-bank.svg","karnataka-grameena-bank":"https://saralhelp.com/media/site/logos/karnataka-grameena-bank.png","karur-vysya-bank":"https://saralhelp.com/media/site/logos/karur-vysya-bank.svg","kerala-grameena-bank":"https://saralhelp.com/media/site/logos/kerala-grameena-bank.png","kotak-mahindra-bank":"https://saralhelp.com/media/site/logos/kotak-mahindra-bank.svg","lic-housing-finance":"https://saralhelp.com/media/site/logos/lic-housing-finance.svg","lt-finance":"https://saralhelp.com/media/site/logos/lt-finance.svg","madhya-pradesh-gramin-bank":"https://saralhelp.com/media/site/logos/madhya-pradesh-gramin-bank.png","maharashtra-gramin-bank":"https://saralhelp.com/media/site/logos/maharashtra-gramin-bank.svg","mahindra-finance":"https://saralhelp.com/media/site/logos/mahindra-finance.svg","manappuram-finance":"https://saralhelp.com/media/site/logos/manappuram-finance.png","manipur-rural-bank":"https://saralhelp.com/media/site/logos/manipur-rural-bank.png","meghalaya-rural-bank":"https://saralhelp.com/media/site/logos/meghalaya-rural-bank.svg","mizoram-rural-bank":"https://saralhelp.com/media/site/logos/mizoram-rural-bank.png","muthoot-finance":"https://saralhelp.com/media/site/logos/muthoot-finance.svg","nagaland-rural-bank":"https://saralhelp.com/media/site/logos/nagaland-rural-bank.svg","nainital-bank":"https://saralhelp.com/media/site/logos/nainital-bank.svg","north-east-small-finance-bank":"https://saralhelp.com/media/site/logos/north-east-small-finance-bank.png","odisha-grameen-bank":"https://saralhelp.com/media/site/logos/odisha-grameen-bank.png","piramal-finance":"https://saralhelp.com/media/site/logos/piramal-finance.svg","pnb":"https://saralhelp.com/media/site/logos/pnb.svg","pnb-housing-finance":"https://saralhelp.com/media/site/logos/pnb-housing-finance.png","poonawalla-fincorp":"https://saralhelp.com/media/site/logos/poonawalla-fincorp.svg","puducherry-grama-bank":"https://saralhelp.com/media/site/logos/puducherry-grama-bank.svg","punjab-and-sind-bank":"https://saralhelp.com/media/site/logos/punjab-and-sind-bank.svg","punjab-gramin-bank":"https://saralhelp.com/media/site/logos/punjab-gramin-bank.png","rajasthan-gramin-bank":"https://saralhelp.com/media/site/logos/rajasthan-gramin-bank.png","rbl-bank":"https://saralhelp.com/media/site/logos/rbl-bank.svg","sbi":"https://saralhelp.com/media/site/logos/sbi.svg","shivalik-small-finance-bank":"https://saralhelp.com/media/site/logos/shivalik-small-finance-bank.png","shriram-finance":"https://saralhelp.com/media/site/logos/shriram-finance.svg","south-indian-bank":"https://saralhelp.com/media/site/logos/south-indian-bank.svg","sundaram-finance":"https://saralhelp.com/media/site/logos/sundaram-finance.svg","suryoday-small-finance-bank":"https://saralhelp.com/media/site/logos/suryoday-small-finance-bank.svg","tamil-nadu-grama-bank":"https://saralhelp.com/media/site/logos/tamil-nadu-grama-bank.svg","tamilnad-mercantile-bank":"https://saralhelp.com/media/site/logos/tamilnad-mercantile-bank.svg","tata-capital":"https://saralhelp.com/media/site/logos/tata-capital.svg","telangana-grameena-bank":"https://saralhelp.com/media/site/logos/telangana-grameena-bank.png","tripura-gramin-bank":"https://saralhelp.com/media/site/logos/tripura-gramin-bank.png","uco-bank":"https://saralhelp.com/media/site/logos/uco-bank.svg","ujjivan-small-finance-bank":"https://saralhelp.com/media/site/logos/ujjivan-small-finance-bank.svg","union-bank-of-india":"https://saralhelp.com/media/site/logos/union-bank-of-india.svg","unity-small-finance-bank":"https://saralhelp.com/media/site/logos/unity-small-finance-bank.svg","utkarsh-small-finance-bank":"https://saralhelp.com/media/site/logos/utkarsh-small-finance-bank.svg","uttar-pradesh-gramin-bank":"https://saralhelp.com/media/site/logos/uttar-pradesh-gramin-bank.png","uttarakhand-gramin-bank":"https://saralhelp.com/media/site/logos/uttarakhand-gramin-bank.svg","west-bengal-gramin-bank":"https://saralhelp.com/media/site/logos/west-bengal-gramin-bank.png","yes-bank":"https://saralhelp.com/media/site/logos/yes-bank.svg"};
   // Per-bank MD/CEO entries supplied by the owner (id -> { name, role, photo }); empty = no leader block.
-  var BANK_LEADERS = {};
+  var BANK_LEADERS = {"axis-bank":{"name":"Amitabh Chaudhry","role":"Managing Director & CEO","photo":"https://saralhelp.com/media/site/leaders/axis-bank.png"},"bajaj-finance":{"name":"Rajeev Jain","role":"Vice Chairman & Managing Director","photo":"https://saralhelp.com/media/site/leaders/bajaj-finance.jpg"},"bandhan-bank":{"name":"Partha Pratim Sengupta","role":"Managing Director & CEO","photo":"https://saralhelp.com/media/site/leaders/bandhan-bank.png"},"bank-of-baroda":{"name":"Debadatta Chand","role":"Managing Director & CEO","photo":"https://saralhelp.com/media/site/leaders/bank-of-baroda.png"},"bank-of-india":{"name":"Rajneesh Karnatak","role":"Managing Director & CEO","photo":"https://saralhelp.com/media/site/leaders/bank-of-india.jpg"},"canara-bank":{"name":"Brajesh Kumar Singh","role":"Managing Director & Chief Executive Officer","photo":"https://saralhelp.com/media/site/leaders/canara-bank.jpg"},"capital-small-finance-bank":{"name":"Sarvjit Singh Samra","role":"Managing Director & CEO","photo":"https://saralhelp.com/media/site/leaders/capital-small-finance-bank.png"},"central-bank-of-india":{"name":"Kalyan Kumar","role":"Managing Director & Chief Executive Officer","photo":"https://saralhelp.com/media/site/leaders/central-bank-of-india.jpg"},"csb-bank":{"name":"Pralay Mondal","role":"Managing Director & CEO","photo":"https://saralhelp.com/media/site/leaders/csb-bank.jpg"},"esaf-small-finance-bank":{"name":"Dr. K. Paul Thomas","role":"Managing Director & CEO","photo":"https://saralhelp.com/media/site/leaders/esaf-small-finance-bank.jpg"},"federal-bank":{"name":"KVS Manian","role":"Managing Director & CEO","photo":"https://saralhelp.com/media/site/leaders/federal-bank.jpg"},"hdfc-bank":{"name":"Anup Bagchi","role":"Managing Director & CEO","photo":"https://saralhelp.com/media/site/leaders/hdfc-bank.png"},"icici-bank":{"name":"Sandeep Bakhshi","role":"Managing Director & CEO","photo":"https://saralhelp.com/media/site/leaders/icici-bank.jpg"},"idbi-bank":{"name":"Rakesh Sharma","role":"Managing Director & CEO","photo":"https://saralhelp.com/media/site/leaders/idbi-bank.png"},"idfc-first-bank":{"name":"V. Vaidyanathan","role":"Managing Director & CEO","photo":"https://saralhelp.com/media/site/leaders/idfc-first-bank.jpg"},"indian-bank":{"name":"Binod Kumar","role":"Managing Director & Chief Executive Officer","photo":"https://saralhelp.com/media/site/leaders/indian-bank.jpg"},"indian-overseas-bank":{"name":"Ajay Kumar Srivastava","role":"Managing Director & CEO","photo":"https://saralhelp.com/media/site/leaders/indian-overseas-bank.png"},"indusind-bank":{"name":"Rajiv Anand","role":"Managing Director & CEO","photo":"https://saralhelp.com/media/site/leaders/indusind-bank.jpg"},"karnataka-bank":{"name":"Udaya Kumar Hebbar","role":"Managing Director & CEO","photo":"https://saralhelp.com/media/site/leaders/karnataka-bank.png"},"kotak-mahindra-bank":{"name":"Ashok Vaswani","role":"Managing Director & CEO","photo":"https://saralhelp.com/media/site/leaders/kotak-mahindra-bank.jpg"},"manappuram-finance":{"name":"V. P. Nandakumar","role":"Chairman & Managing Director","photo":"https://saralhelp.com/media/site/leaders/manappuram-finance.jpg"},"muthoot-finance":{"name":"Alexander George (Alexander George Muthoot)","role":"Managing Director","photo":"https://saralhelp.com/media/site/leaders/muthoot-finance.jpg"},"north-east-small-finance-bank":{"name":"Rajan Bajaj","role":"Managing Director & CEO","photo":"https://saralhelp.com/media/site/leaders/north-east-small-finance-bank.png"},"pnb":{"name":"Ashok Chandra","role":"Managing Director & CEO","photo":"https://saralhelp.com/media/site/leaders/pnb.png"},"pnb-housing-finance":{"name":"Ajai Kumar Shukla","role":"Managing Director & CEO","photo":"https://saralhelp.com/media/site/leaders/pnb-housing-finance.jpg"},"punjab-and-sind-bank":{"name":"Swarup Kumar Saha","role":"Managing Director & CEO","photo":"https://saralhelp.com/media/site/leaders/punjab-and-sind-bank.jpg"},"rbl-bank":{"name":"R Subramaniakumar","role":"Managing Director & CEO","photo":"https://saralhelp.com/media/site/leaders/rbl-bank.jpg"},"sbi":{"name":"Challa Sreenivasulu Setty","role":"Chairman","photo":"https://saralhelp.com/media/site/leaders/sbi.jpg"},"shivalik-small-finance-bank":{"name":"Anshul Swami","role":"Managing Director & CEO","photo":"https://saralhelp.com/media/site/leaders/shivalik-small-finance-bank.png"},"shriram-finance":{"name":"Parag Sharma","role":"Managing Director & CEO","photo":"https://saralhelp.com/media/site/leaders/shriram-finance.jpg"},"suryoday-small-finance-bank":{"name":"Baskar Babu Ramachandran","role":"Managing Director & CEO","photo":"https://saralhelp.com/media/site/leaders/suryoday-small-finance-bank.png"},"ujjivan-small-finance-bank":{"name":"Carol Furtado","role":"Interim MD & CEO (Whole-Time Executive Director)","photo":"https://saralhelp.com/media/site/leaders/ujjivan-small-finance-bank.jpg"},"union-bank-of-india":{"name":"Asheesh Pandey","role":"Managing Director & Chief Executive Officer","photo":"https://saralhelp.com/media/site/leaders/union-bank-of-india.jpg"},"utkarsh-small-finance-bank":{"name":"Govind Singh","role":"Managing Director & CEO","photo":"https://saralhelp.com/media/site/leaders/utkarsh-small-finance-bank.jpg"}};
   function bankLogo(b, size) {
     var url = WVL_LOGOS[b.id];
     if (url) return '<img class="wvlogo" data-wv="' + b.id + '" data-size="' + size + '" src="' + url + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:auto;height:auto;max-width:' + Math.round(size * 3.4) + 'px;max-height:' + size + 'px;object-fit:contain;display:block">';
@@ -278,7 +311,7 @@
       var pop = $('#dirShowPop'); if (!pop || !b) return;
       if (pop.getAttribute('data-pop-id') === b.id) return;
       pop.setAttribute('data-pop-id', b.id);
-      pop.innerHTML = '<h4 class="bcar-pop-title">' + esc(b.name) + '</h4>' + dossierInner(b, true);
+      pop.innerHTML = '<h4 class="bcar-pop-title">' + esc(b.name) + '</h4>' + dossierPop(b);
       if (B) B.hydrate(pop);
       pop.classList.remove('is-swap');
       void pop.offsetWidth;
@@ -326,8 +359,8 @@
       carPos();
     }
 
-    function dossierInner(b, popMode) {
-      var logo = bankLogo(b, popMode ? 72 : 58);
+    function dossierInner(b) {
+      var logo = bankLogo(b, 58);
       var hasCards = cardIssuers[b.name] || (b.short_name && b.short_name.length > 2 && Object.keys(cardIssuers).some(function (i) { return i.indexOf(b.short_name) > -1; }));
       var tiles = [];
       function tile(lbl, val, bg) { if (val && val !== '—') tiles.push('<div class="dir-tile" style="background:' + bg + '"><span>' + esc(lbl) + '</span><b>' + esc(val) + '</b></div>'); }
@@ -359,6 +392,44 @@
           '</div>' +
         '</div>';
       return inner;
+    }
+    /* Pop-only dossier: purpose-built for the 640px side panel. Header row (logo left, name +
+       badges right), then a 3-column flow that fills the full panel height: facts (2-col tiles +
+       dl) | rates | actions. Uses the same data + action hooks as the modal dossier. */
+    function dossierPop(b) {
+      var logo = bankLogo(b, 72);
+      var hasCards = cardIssuers[b.name] || (b.short_name && b.short_name.length > 2 && Object.keys(cardIssuers).some(function (i) { return i.indexOf(b.short_name) > -1; }));
+      var tiles = [];
+      function tile(lbl, val, bg) { if (val && val !== '—') tiles.push('<div class="dir-tile" style="background:' + bg + '"><span>' + esc(lbl) + '</span><b>' + esc(val) + '</b></div>'); }
+      tile('Founded', b.founded, 'var(--ab-indigo-soft)');
+      tile('Regulator', b.regulator || 'RBI', 'var(--ab-teal-soft)');
+      tile('Deposit cover', b.category === 'nbfc' ? 'Not DICGC insured' : 'DICGC ₹5 lakh', 'var(--ab-amber-soft)');
+      tile('IFSC prefix', b.ifsc_prefix, 'var(--ab-rose-soft)');
+      tile('Customer care', b.helpline, 'var(--ab-teal-soft)');
+      tile('Website', b.domain, 'var(--ab-indigo-soft)');
+      function bar(lbl, rate, color) { var w = Math.max(4, Math.min(100, ((rate || 0) - 5) / 5 * 100)); return '<div class="dir-bar"><span class="dir-bar-l">' + esc(lbl) + '</span><span class="dir-bar-t"><i style="width:' + w.toFixed(0) + '%;background:' + color + '"></i></span><b>' + C.pct(rate, 2) + '</b></div>'; }
+      var fdr = M.fdRates(b, 'general');
+      var ld = BANK_LEADERS[b.id];
+      return '<div class="pop-head">' + logo +
+          '<div class="pop-head-txt"><span class="pop-cat">' + esc(b.category_label) + '</span>' +
+            '<span class="pop-state">' + esc(b.hq ? b.hq + ', ' + b.state : (b.state || '')) + '</span>' +
+            '<div class="pop-badges">' + (b.category === 'nbfc' ? '<span class="ab-badge ab-badge-amber">NBFC · not DICGC</span>' : '<span class="ab-badge ab-badge-teal">DICGC ₹5L cover</span>') + '<span class="ab-badge ab-badge-neutral">RBI regulated</span></div></div>' +
+          (ld ? '<div class="bcar-leader"><img class="bcar-leader-photo" src="' + esc(ld.photo) + '" alt="' + esc(ld.name) + ', ' + esc(ld.role) + '" decoding="async" width="56" height="56"><div><span class="bcar-leader-role">' + esc(ld.role) + '</span><b>' + esc(ld.name) + '</b></div></div>' : '') +
+        '</div>' +
+        '<div class="pop-cols">' +
+          '<div class="pop-col pop-col-facts"><div class="dir-tiles">' + tiles.join('') + '</div>' +
+            '<dl class="ab-dl"><dt>Category</dt><dd>' + esc(b.category_label) + '</dd><dt>Headquarters</dt><dd>' + esc(b.hq ? b.hq + ', ' + b.state : (b.state || '—')) + '</dd>' + (b.sponsor ? '<dt>Sponsor bank</dt><dd>' + esc(b.sponsor) + '</dd>' : '') + '</dl></div>' +
+          '<div class="pop-col pop-col-rates"><div class="pop-h">Indicative rates <span>% p.a.</span></div>' +
+            bar('FD · 3 year', fdr.y3, 'var(--ab-teal)') + bar('FD · special', fdr.special, 'var(--ab-indigo)') + bar('Home loan · from', M.loanRate(b, 'home'), 'var(--ab-amber)') +
+            '<p class="pop-note">Indicative category-model rates — confirm with the bank before acting.</p></div>' +
+          '<div class="pop-col pop-col-actions"><div class="pop-h">Actions</div>' +
+            '<a class="ab-btn ab-btn-sm ab-btn-primary" href="#banking/fd-rd-rates" data-close-on-nav>Check FD rates →</a><a class="ab-btn ab-btn-sm" href="#banking/loans-emi" data-close-on-nav>Calculate EMI →</a>' +
+            (hasCards ? '<a class="ab-btn ab-btn-sm" href="#banking/credit-cards" data-close-on-nav>Credit cards →</a>' : '') +
+            (b.netbanking ? '<a class="ab-btn ab-btn-sm" href="' + esc(b.netbanking) + '" target="_blank" rel="noopener noreferrer">NetBanking ↗</a>' : '') +
+            (b.helpline ? '<button class="ab-btn ab-btn-sm" type="button" data-copy="' + esc(b.helpline) + '">Copy helpline</button>' : '') +
+            (b.ifsc_prefix ? '<button class="ab-btn ab-btn-sm" type="button" data-ifsc-prefix="' + esc(b.ifsc_prefix) + '">Branch ' + esc(b.ifsc_prefix) + '…</button>' : '') +
+            '<button class="ab-btn ab-btn-sm" type="button" data-dossier-pdf="' + esc(b.id) + '">Download PDF</button></div>' +
+        '</div>';
     }
     function openBank(id) {
       var b = banks.filter(function (x) { return x.id === id; })[0]; if (!b) return;
