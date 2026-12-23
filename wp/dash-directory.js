@@ -87,6 +87,9 @@
    capture now skips the nav entirely.
    v31: background carousel cards blurred (blur(2.5px) on non-centre/non-hidden cards, on top of
    the existing grayscale treatment) and the centre card's grey drop shadow removed per owner.
+   v32: animated accent ring on the centre card - rotating conic gradient (indigo/sky/emerald,
+   matching the aurora wash) masked to a 2.5px border edge; static gradient fallback where
+   @property isn't supported, frozen under prefers-reduced-motion.
    v4: dossier opens as a CENTERED modal (C.openModal + modalShell) with a 2-col grid:
    colourful fact tiles (Founded/Regulator/Cover/IFSC/helpline/website), an indicative
    rate-snapshot bar block (FD 3Y / FD special / home loan from — same modelled rates the
@@ -130,6 +133,11 @@
       '.bcar .bcard{position:absolute;width:500px;height:330px;background:#fff;border:1px solid rgba(15,23,42,.06);border-radius:14px;overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,.15);display:flex;flex-direction:column;padding:0;cursor:pointer;font-family:inherit;text-align:center;transition:transform .8s cubic-bezier(.25,.46,.45,.94),opacity .8s cubic-bezier(.25,.46,.45,.94)}' +
       '.bcar .bcard.center{z-index:10;transform:none;background:radial-gradient(120% 90% at 12% 0%,rgba(99,102,241,.13),transparent 55%),radial-gradient(120% 90% at 88% 4%,rgba(14,165,233,.11),transparent 55%),radial-gradient(140% 100% at 50% 108%,rgba(16,185,129,.10),transparent 60%),#fff;box-shadow:none}' +
       '.bcar .bcard.center .bcard-logo,.bcar .bcard.center .bcard-body{background:transparent}' +
+      /* Animated accent ring on the front card: rotating conic gradient masked to the border edge. */
+      '@property --bcar-ang{syntax:\'<angle>\';inherits:false;initial-value:0deg}' +
+      '@keyframes bcarSpin{to{--bcar-ang:360deg}}' +
+      '.bcar .bcard.center::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:2.5px;background:conic-gradient(from var(--bcar-ang),#6366f1,#0ea5e9,#10b981,#6366f1);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;animation:bcarSpin 6s linear infinite;pointer-events:none}' +
+      '@media (prefers-reduced-motion:reduce){.bcar .bcard.center::after{animation:none}}' +
       '.bcar .bcard.up-1{z-index:5;transform:translateY(-168px);opacity:.92}' +
       '.bcar .bcard.down-1{z-index:5;transform:translateY(168px);opacity:.92}' +
       '.bcar .bcard.up-2{z-index:1;transform:translateY(-300px);opacity:.68}' +
