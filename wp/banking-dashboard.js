@@ -2,6 +2,7 @@
    Source: wp/banking-dashboard.js. R2: media/site/banking-dashboard.vN.js.
    v6: applies auto-verified rate overrides (meta.lender_rates) to the finance model after data load.
    v8: owner pass - the RBI policy ticker removed (macro bar above the studios); shell is views-only.
+   v9: card art source of truth moves to data/credit-cards.v3.json (paisabazaar full-card images, v2 R2 keys).
    Mounts only inside [data-banking-dash] below the finance sub-pills; never touches the masthead or menu. */
 (function (root) {
   'use strict';
@@ -10,7 +11,7 @@
   if (!host) return;
   var C = root.SHCore;
   var DATA_BANKS = 'https://saralhelp.com/media/site/data/banks-master.v1.json';
-  var DATA_CARDS = 'https://saralhelp.com/media/site/data/credit-cards.v2.json';
+  var DATA_CARDS = 'https://saralhelp.com/media/site/data/credit-cards.v3.json';
   var SUBS = {
     'banking': ['loans-emi', 'fd-rd-rates', 'credit-cards', 'bank-directory'],
     'markets': ['live-indices', 'stock-fundamentals', 'gold-silver', 'ipos-etfs'],

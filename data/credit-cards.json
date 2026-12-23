@@ -73,8 +73,8 @@
         "metal": true
       },
       "data_confidence": "published-headline",
-      "image_url": "https://saralhelp.com/media/site/cards/v1/hdfc-infinia-metal.webp",
-      "image_source": "https://images.moneycontrol.com/static-mcnews/2021/12/HDFC-Bank-Infinia-Credit-Card-Metal-Edition_v1.jpg"
+      "image_url": "https://saralhelp.com/media/site/cards/v2/hdfc-infinia-metal.webp",
+      "image_source": "https://images.moneycontrol.com/static-mcnews/2021/12/HDFC-Bank-Infinia-Credit-Card-Metal-Edition_v1.jpg (enhanced from v1)"
     },
     {
       "id": "hdfc-diners-black-metal",
@@ -278,8 +278,8 @@
         "metal": false
       },
       "data_confidence": "published-headline",
-      "image_url": "https://saralhelp.com/media/site/cards/v1/hdfc-swiggy.webp",
-      "image_source": "https://www.cardexpert.in/wp-content/uploads/2025/02/hdfc-swiggy-credit-card-design.jpg"
+      "image_url": "https://saralhelp.com/media/site/cards/v2/hdfc-swiggy.webp",
+      "image_source": "https://www.cardexpert.in/wp-content/uploads/2025/02/hdfc-swiggy-credit-card-design.jpg (enhanced from v1)"
     },
     {
       "id": "icici-emeralde-private-metal",
@@ -320,8 +320,8 @@
         "metal": true
       },
       "data_confidence": "published-headline",
-      "image_url": "https://saralhelp.com/media/site/cards/v1/icici-emeralde-private-metal.webp",
-      "image_source": "https://www.paisabazaar.com/wp-content/uploads/2023/10/ICICI-Bank-Emeralde-Private-Metal-Credit-Card.webp"
+      "image_url": "https://saralhelp.com/media/site/cards/v2/icici-emeralde-private-metal.webp",
+      "image_source": "paisabazaar.com https://www.paisabazaar.com/wp-content/uploads/2023/10/ICICI-Bank-Emeralde-Private-Metal-Credit-Card.webp"
     },
     {
       "id": "icici-sapphiro",
@@ -361,8 +361,8 @@
         "metal": false
       },
       "data_confidence": "published-headline",
-      "image_url": "https://saralhelp.com/media/site/cards/v1/icici-sapphiro.webp",
-      "image_source": "https://cardinsider.com/wp-content/uploads/2022/03/Emirates_Skywards_ICICI_Bank_Sapphiro_Credit_Card.jpg"
+      "image_url": "https://saralhelp.com/media/site/cards/v2/icici-sapphiro.webp",
+      "image_source": "paisabazaar.com https://www.paisabazaar.com/wp-content/uploads/2017/10/Sapphiro-Credit-Card.png"
     },
     {
       "id": "icici-amazon-pay",
@@ -443,8 +443,8 @@
         "metal": false
       },
       "data_confidence": "published-headline",
-      "image_url": "https://saralhelp.com/media/site/cards/v1/icici-coral.webp",
-      "image_source": "https://www.cardexpert.in/wp-content/uploads/2021/07/icici-hpcl-coral-credit-card.jpg"
+      "image_url": "https://saralhelp.com/media/site/cards/v2/icici-coral.webp",
+      "image_source": "paisabazaar.com https://www.paisabazaar.com/wp-content/uploads/2025/04/ICICI-Bank-Coral-Credit-Card.png"
     },
     {
       "id": "icici-rubyx",
@@ -484,8 +484,8 @@
         "metal": false
       },
       "data_confidence": "published-headline",
-      "image_url": "https://saralhelp.com/media/site/cards/v1/icici-rubyx.webp",
-      "image_source": "https://www.paisabazaar.com/wp-content/uploads/2020/04/ICICI-Rubyx-Credit-Card-1.jpg"
+      "image_url": "https://saralhelp.com/media/site/cards/v2/icici-rubyx.webp",
+      "image_source": "paisabazaar.com https://www.paisabazaar.com/wp-content/uploads/2017/10/ICICI-Rubyx-Credit-Card.png"
     },
     {
       "id": "axis-atlas",
@@ -607,8 +607,8 @@
         "metal": false
       },
       "data_confidence": "published-headline",
-      "image_url": "https://saralhelp.com/media/site/cards/v1/flipkart-axis.webp",
-      "image_source": "https://www.cardexpert.in/wp-content/uploads/2025/08/axis-bank-flipkart-credit-card.jpg"
+      "image_url": "https://saralhelp.com/media/site/cards/v2/flipkart-axis.webp",
+      "image_source": "paisabazaar.com https://www.paisabazaar.com/wp-content/uploads/2017/10/Flipkart-Axis-Bank-Credit-Card.jpg"
     },
     {
       "id": "axis-neo",
@@ -648,8 +648,8 @@
         "metal": false
       },
       "data_confidence": "published-headline",
-      "image_url": "https://saralhelp.com/media/site/cards/v1/axis-neo.webp",
-      "image_source": "https://www.cardexpert.in/wp-content/uploads/2024/01/axis-bank-neo-credit-card.jpg"
+      "image_url": "https://saralhelp.com/media/site/cards/v2/axis-neo.webp",
+      "image_source": "https://www.cardexpert.in/wp-content/uploads/2024/01/axis-bank-neo-credit-card.jpg (enhanced from v1)"
     },
     {
       "id": "axis-rewards",
@@ -688,8 +688,8 @@
         "metal": false
       },
       "data_confidence": "published-headline",
-      "image_url": "https://saralhelp.com/media/site/cards/v1/axis-rewards.webp",
-      "image_source": "https://www.paisabazaar.com/wp-content/uploads/2017/10/axis-bank-rewards-credit-card_2.jpg"
+      "image_url": "https://saralhelp.com/media/site/cards/v2/axis-rewards.webp",
+      "image_source": "https://www.paisabazaar.com/wp-content/uploads/2017/10/axis-bank-rewards-credit-card_2.jpg (enhanced from v1)"
     },
     {
       "id": "sbi-card-elite",
@@ -770,8 +770,8 @@
         "metal": false
       },
       "data_confidence": "published-headline",
-      "image_url": "https://saralhelp.com/media/site/cards/v1/sbi-card-prime.webp",
-      "image_source": "https://www.cardexpert.in/wp-content/uploads/2019/07/sbi-card-prime-design-1024x576.jpg"
+      "image_url": "https://saralhelp.com/media/site/cards/v2/sbi-card-prime.webp",
+      "image_source": "https://www.cardexpert.in/wp-content/uploads/2019/07/sbi-card-prime-design-1024x576.jpg (enhanced from v1)"
     },
     {
       "id": "sbi-cashback",
@@ -810,8 +810,8 @@
         "metal": false
       },
       "data_confidence": "published-headline",
-      "image_url": "https://saralhelp.com/media/site/cards/v1/sbi-cashback.webp",
-      "image_source": "https://cardinsider.com/wp-content/uploads/2022/09/SBI-Card-Launches-The-Cashback-SBI-Card-Featured.png"
+      "image_url": "https://saralhelp.com/media/site/cards/v2/sbi-cashback.webp",
+      "image_source": "https://cardinsider.com/wp-content/uploads/2022/09/SBI-Card-Launches-The-Cashback-SBI-Card-Featured.png (enhanced from v1)"
     },
     {
       "id": "sbi-simplyclick",
@@ -933,8 +933,8 @@
         "metal": false
       },
       "data_confidence": "published-headline",
-      "image_url": "https://saralhelp.com/media/site/cards/v1/kotak-white.webp",
-      "image_source": "https://www.cardexpert.in/wp-content/uploads/2022/07/kotak-white-credit-card.jpg"
+      "image_url": "https://saralhelp.com/media/site/cards/v2/kotak-white.webp",
+      "image_source": "paisabazaar.com https://www.paisabazaar.com/wp-content/uploads/2017/10/Kotak-White-Credit-Card.png"
     },
     {
       "id": "kotak-league-platinum",
@@ -973,8 +973,8 @@
         "metal": false
       },
       "data_confidence": "published-headline",
-      "image_url": "https://saralhelp.com/media/site/cards/v1/kotak-league-platinum.webp",
-      "image_source": "https://www.paisabazaar.com/wp-content/uploads/2025/07/Kotak-League-Platinum-Credit-Card2.png"
+      "image_url": "https://saralhelp.com/media/site/cards/v2/kotak-league-platinum.webp",
+      "image_source": "paisabazaar.com https://www.paisabazaar.com/wp-content/uploads/2017/10/Kotak-League-Platinum-Credit-Cards.png"
     },
     {
       "id": "idfc-first-wealth",
@@ -1015,8 +1015,8 @@
         "metal": false
       },
       "data_confidence": "published-headline",
-      "image_url": "https://saralhelp.com/media/site/cards/v1/idfc-first-wealth.webp",
-      "image_source": "https://www.paisabazaar.com/wp-content/uploads/2023/06/IDFC-FIRST-Wealth-Credit-Card3.jpg"
+      "image_url": "https://saralhelp.com/media/site/cards/v2/idfc-first-wealth.webp",
+      "image_source": "paisabazaar.com https://www.paisabazaar.com/wp-content/uploads/2017/10/IDFC-FIRST-Wealth-Credit-Card-2.png"
     },
     {
       "id": "idfc-first-select",
@@ -1056,8 +1056,8 @@
         "metal": false
       },
       "data_confidence": "published-headline",
-      "image_url": "https://saralhelp.com/media/site/cards/v1/idfc-first-select.webp",
-      "image_source": "https://www.cardexpert.in/wp-content/uploads/2022/09/idfc-first-select-credit-card-768x480.jpg"
+      "image_url": "https://saralhelp.com/media/site/cards/v2/idfc-first-select.webp",
+      "image_source": "paisabazaar.com https://www.paisabazaar.com/wp-content/uploads/2017/10/IDFC-cards-1.png"
     },
     {
       "id": "idfc-first-wow",
@@ -1097,8 +1097,8 @@
         "metal": false
       },
       "data_confidence": "published-headline",
-      "image_url": "https://saralhelp.com/media/site/cards/v1/idfc-first-wow.webp",
-      "image_source": "https://cardinsider.com/wp-content/uploads/2022/06/idfc-first-wow-cerdit-card-launched-e1655277147585-768x435.png"
+      "image_url": "https://saralhelp.com/media/site/cards/v2/idfc-first-wow.webp",
+      "image_source": "paisabazaar.com https://www.paisabazaar.com/wp-content/uploads/2017/10/IDFC-FIRST-WOW-credit-card.jpg"
     },
     {
       "id": "indusind-tiger",
@@ -1178,8 +1178,8 @@
         "metal": false
       },
       "data_confidence": "published-headline",
-      "image_url": "https://saralhelp.com/media/site/cards/v1/indusind-avios.webp",
-      "image_source": "https://cardinsider.com/wp-content/uploads/2023/07/IndusInd-Bank-Avios-Visa-Infinite-Credit-Card.png"
+      "image_url": "https://saralhelp.com/media/site/cards/v2/indusind-avios.webp",
+      "image_source": "paisabazaar.com https://www.paisabazaar.com/wp-content/uploads/2023/09/indusind-avios.png"
     },
     {
       "id": "federal-scapia",
@@ -1219,8 +1219,8 @@
         "metal": false
       },
       "data_confidence": "published-headline",
-      "image_url": "https://saralhelp.com/media/site/cards/v1/federal-scapia.webp",
-      "image_source": "https://www.cardexpert.in/wp-content/uploads/2025/08/scapia-federal-bank-credit-card.jpg"
+      "image_url": "https://saralhelp.com/media/site/cards/v2/federal-scapia.webp",
+      "image_source": "https://www.cardexpert.in/wp-content/uploads/2025/08/scapia-federal-bank-credit-card.jpg (enhanced from v1)"
     },
     {
       "id": "yes-marquee",
@@ -1261,8 +1261,8 @@
         "metal": false
       },
       "data_confidence": "published-headline",
-      "image_url": "https://saralhelp.com/media/site/cards/v1/yes-marquee.webp",
-      "image_source": "https://www.cardexpert.in/wp-content/uploads/2024/02/yes-bank-marquee-credit-card-1024x640.jpg"
+      "image_url": "https://saralhelp.com/media/site/cards/v2/yes-marquee.webp",
+      "image_source": "https://www.cardexpert.in/wp-content/uploads/2024/02/yes-bank-marquee-credit-card-1024x640.jpg (enhanced from v1)"
     },
     {
       "id": "pnb-platinum",
@@ -1341,8 +1341,8 @@
         "metal": false
       },
       "data_confidence": "published-headline",
-      "image_url": "https://saralhelp.com/media/site/cards/v1/bob-eterna.webp",
-      "image_source": "https://cardinsider.com/wp-content/uploads/2021/07/Bank-of-Baroda-Eterna-Credit-Card-1.png"
+      "image_url": "https://saralhelp.com/media/site/cards/v2/bob-eterna.webp",
+      "image_source": "paisabazaar.com https://www.paisabazaar.com/wp-content/uploads/2023/03/bob-eterna-credit-card.png"
     },
     {
       "id": "bob-tiara",
@@ -1462,8 +1462,8 @@
         "metal": false
       },
       "data_confidence": "published-headline",
-      "image_url": "https://saralhelp.com/media/site/cards/v1/union-rupay-select.webp",
-      "image_source": "https://www.cardexpert.in/wp-content/uploads/2017/06/Union-Bank-Rupay-Select-Credit-Card-768x485.png"
+      "image_url": "https://saralhelp.com/media/site/cards/v2/union-rupay-select.webp",
+      "image_source": "https://www.cardexpert.in/wp-content/uploads/2017/06/Union-Bank-Rupay-Select-Credit-Card-768x485.png (enhanced from v1)"
     },
     {
       "id": "boi-rupay-platinum",
@@ -1544,8 +1544,8 @@
         "metal": false
       },
       "data_confidence": "published-headline",
-      "image_url": "https://saralhelp.com/media/site/cards/v1/indian-bank-rupay-select.webp",
-      "image_source": "https://cdn0.desidime.com/attachments/photos/1361130/original/indianbankrupayselectdc.jpg?1769019944"
+      "image_url": "https://saralhelp.com/media/site/cards/v2/indian-bank-rupay-select.webp",
+      "image_source": "https://cdn0.desidime.com/attachments/photos/1361130/original/indianbankrupayselectdc.jpg?1769019944 (enhanced from v1)"
     },
     {
       "id": "central-bank-sbi-prime",
@@ -1584,8 +1584,8 @@
         "metal": false
       },
       "data_confidence": "published-headline",
-      "image_url": "https://saralhelp.com/media/site/cards/v1/central-bank-sbi-prime.webp",
-      "image_source": "https://finanjo.com/image/Central-Bank-of-India-SBI-Card-PRIME.webp"
+      "image_url": "https://saralhelp.com/media/site/cards/v2/central-bank-sbi-prime.webp",
+      "image_source": "https://finanjo.com/image/Central-Bank-of-India-SBI-Card-PRIME.webp (enhanced from v1)"
     },
     {
       "id": "uco-sbi-card-elite",
@@ -1664,8 +1664,8 @@
         "metal": false
       },
       "data_confidence": "published-headline",
-      "image_url": "https://saralhelp.com/media/site/cards/v1/bom-sbi-card-prime.webp",
-      "image_source": "https://www.sbicard.com/sbi-card-en/assets/media/images/personal/credit-cards/banking-partnership/bom-cards/bom-prime-face.png"
+      "image_url": "https://saralhelp.com/media/site/cards/v2/bom-sbi-card-prime.webp",
+      "image_source": "https://www.sbicard.com/sbi-card-en/assets/media/images/personal/credit-cards/banking-partnership/bom-cards/bom-prime-face.png (enhanced from v1)"
     },
     {
       "id": "psb-sbi-card-elite",
@@ -1744,8 +1744,8 @@
         "metal": false
       },
       "data_confidence": "published-headline",
-      "image_url": "https://saralhelp.com/media/site/cards/v1/rbl-play.webp",
-      "image_source": "https://cardinsider.com/wp-content/uploads/2022/10/BookMyShow-RBL-Bank-Play-Credit-Card-1.png"
+      "image_url": "https://saralhelp.com/media/site/cards/v2/rbl-play.webp",
+      "image_source": "paisabazaar.com https://www.paisabazaar.com/wp-content/uploads/2017/10/image1.png"
     },
     {
       "id": "federal-celesta",
@@ -1984,8 +1984,8 @@
         "metal": false
       },
       "data_confidence": "published-headline",
-      "image_url": "https://saralhelp.com/media/site/cards/v1/bajaj-finserv-rbl-supercard.webp",
-      "image_source": "https://newsdailyindia.com/wp-content/uploads/2023/04/Bajaj-Finserv-Rbl-Bank-Supercard-4-Features-Available-In-A-Single-Car.jpg"
+      "image_url": null,
+      "image_source": "v1 source was a crossed-out marketing photo (newsdailyindia.com); CSS brand art used instead (2026-12-23)"
     },
     {
       "id": "bajaj-finserv-dbs-supercard",
@@ -2025,8 +2025,8 @@
         "metal": false
       },
       "data_confidence": "published-headline",
-      "image_url": "https://saralhelp.com/media/site/cards/v1/bajaj-finserv-dbs-supercard.webp",
-      "image_source": "https://richrupees.com/wp-content/uploads/2023/11/DBS-Bajaj-Finserv-CC-2048x1489.png"
+      "image_url": "https://saralhelp.com/media/site/cards/v2/bajaj-finserv-dbs-supercard.webp",
+      "image_source": "https://richrupees.com/wp-content/uploads/2023/11/DBS-Bajaj-Finserv-CC-2048x1489.png (enhanced from v1)"
     }
   ]
 }
