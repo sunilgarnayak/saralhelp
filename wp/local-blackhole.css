@@ -1,0 +1,157 @@
+/* SaralHelp Local — black-hole hero (page 16, /local/).
+   Served from R2 at https://saralhelp.com/media/site/local-blackhole.v1.css (immutable; bump on change).
+   Owner brief 2026-12-23: the Local hero plate becomes the black-hole hero (native WebGL,
+   local-blackhole.v1.js). Deliberate break from the site's paper-canvas direction for this
+   hero only — a black hole is a dark object; the rest of /local/ and every other page keep
+   the Civic Ledger light theme. The dark-skin declarations carry !important because the
+   site-wide liquid-glass skin (injected after the body-level page link) paints the same
+   elements at equal specificity; hardening here keeps this hero correct across glass bumps. */
+
+/* The plate: near-black canvas, taller so the hole has room (ref demo: 92svh / 720px). */
+html body .sh-local-masthead .unified-plate {
+  background: #05070c !important;
+  min-height: clamp(560px, 76svh, 760px) !important;
+}
+@media (max-width: 767px) {
+  html body .sh-local-masthead .unified-plate {
+    min-height: clamp(540px, 88svh, 680px) !important;
+  }
+}
+
+/* The render surface sits under everything else in the plate. */
+html body .sh-local-masthead .bh-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* No-WebGL fallback: flat dark field with a quiet amber ember where the hole would sit. */
+html body .sh-local-masthead .unified-plate.bh-fallback {
+  background:
+    radial-gradient(38% 52% at 72% 46%, rgba(251, 146, 60, 0.28) 0%, rgba(251, 146, 60, 0.08) 34%, transparent 62%) !important,
+    #05070c !important;
+}
+
+/* Earth photos and the aurora orbs are retired here (canvas replaces them; the shot spans
+   stay in the markup only so news-masthead.v10.js keeps finding its two targets). */
+html body .sh-local-masthead .plate-shot,
+html body .sh-local-masthead .local-aurora {
+  display: none !important;
+}
+
+/* Scrim — darkens only the edge the copy sits on. The Local hero copy is top-centred on
+   every breakpoint, so the veil falls from the top (strength 0.9 per the reference demo).
+   v9 sets display:none on this element; we un-hide it for the dark plate. */
+html body .sh-local-masthead .plate-veil {
+  display: block !important;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg,
+    rgba(4, 6, 10, 0.88) 0%,
+    rgba(4, 6, 10, 0.52) 32%,
+    rgba(4, 6, 10, 0.1) 56%,
+    rgba(4, 6, 10, 0) 70%) !important;
+  pointer-events: none;
+}
+
+/* Hero copy reads white over the dark field; the accent line lightens one teal step for
+   contrast on black. */
+html body .sh-local-masthead .hero-h1 .h1-line-1 {
+  color: #f7f5f0 !important;
+}
+html body .sh-local-masthead .hero-h1 .h1-line-2 {
+  color: #2dd4bf !important;
+}
+html body .sh-local-masthead .hero-line-3 {
+  color: rgba(247, 245, 240, 0.66) !important;
+}
+
+/* Search beam: dark glass field, hairline border, white type (v12 uses var(--surface)). */
+html body .sh-local-masthead .sr-beam-inner {
+  background: rgba(13, 17, 26, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+}
+html body .sh-local-masthead .sr-beam-inner:focus-within {
+  border-color: rgba(251, 146, 60, 0.65) !important;
+}
+/* v3: the glass "search-lift" state reparents the whole #locSrWrap to <body>, so the beam
+   keeps its dark skin by id (loc* ids exist only on /local/). */
+html body #locSrWrap .sr-beam-inner {
+  background: rgba(13, 17, 26, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+}
+html body #locSrWrap .sr-beam-inner:focus-within {
+  border-color: rgba(251, 146, 60, 0.65) !important;
+}
+html body #locSrInput {
+  color: #f7f5f0 !important;
+  caret-color: #fb923c !important;
+}
+html body #locSrInput::placeholder {
+  color: rgba(247, 245, 240, 0.5) !important;
+}
+html body #locSrWrap .sr-beam-inner .ic,
+html body #locSrWrap .sr-clear .ic {
+  fill: rgba(247, 245, 240, 0.6) !important;
+}
+html body .sh-local-masthead .sr-beam input,
+html body .sh-local-masthead .sr-beam-inner input {
+  color: #f7f5f0 !important;
+  caret-color: #fb923c !important;
+}
+html body .sh-local-masthead .sr-beam-inner input::placeholder {
+  color: rgba(247, 245, 240, 0.5) !important;
+}
+html body .sh-local-masthead .sr-beam-inner .ic {
+  fill: rgba(247, 245, 240, 0.6);
+}
+html body .sh-local-masthead .sr-clear .ic {
+  fill: rgba(247, 245, 240, 0.55);
+}
+
+/* Suggestion panel and rows read light on the dark field (glass paints var(--ink)). */
+html body .sh-local-masthead .sr-dropdown {
+  background: #0d111a !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  color: #f7f5f0 !important;
+}
+/* v2: when the search opens, the site-wide glass layer reparents the dropdown to <body>
+   (out of .sh-local-masthead), so the dark skin must follow it by id — #locSrDropdown
+   exists only on /local/ (loc* ids are page-guarded), other pages are untouched. */
+html body #locSrDropdown {
+  background: #0d111a !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  color: #f7f5f0 !important;
+}
+html body .sh-local-masthead .sr-item,
+html body #locSrDropdown .sr-item {
+  color: #f7f5f0 !important;
+}
+html body .sh-local-masthead .sr-item small,
+html body #locSrDropdown .sr-item small {
+  color: rgba(247, 245, 240, 0.55) !important;
+}
+html body .sh-local-masthead .sr-group-label,
+html body #locSrDropdown .sr-group-label {
+  color: rgba(247, 245, 240, 0.5) !important;
+}
+html body .sh-local-masthead .sr-empty,
+html body #locSrDropdown .sr-empty {
+  color: rgba(247, 245, 240, 0.6) !important;
+}
+html body .sh-local-masthead .sr-item:hover,
+html body .sh-local-masthead .sr-item.active,
+html body #locSrDropdown .sr-item:hover,
+html body #locSrDropdown .sr-item.active {
+  background: rgba(251, 146, 60, 0.16) !important;
+  color: #fdba74 !important;
+}
+
+/* Contrast floor: visible focus ring on the dark field. */
+html body .sh-local-masthead .sr-beam-inner input:focus-visible {
+  outline: 2px solid #fb923c !important;
+  outline-offset: 2px;
+}
