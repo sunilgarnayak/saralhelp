@@ -1,8 +1,12 @@
 /* SaralHelp Schemes portal menu (page 18, /schemes/)
-   Served from R2 at https://saralhelp.com/media/site/schemes-menu.v2.css (immutable; bump the version on every change).
-   v2 (2026-12-22 "Civic Ledger" wave): sub-pills retuned to the ledger system — saffron active
-   (was light blue), 6px rect radius, hairline-strong borders. The primary capsule bar is UNCHANGED:
-   it is the site-wide tab language shared with /news/ and /finance/ (copied from section-nav tokens).
+   Served from R2 at https://saralhelp.com/media/site/schemes-menu.v3.css (immutable; bump the version on every change).
+   v3 (2026-12-23 "Fluent liquid glass", owner-approved): PRIMARY BAR ONLY restyled to Fluent 2 —
+   acrylic noise layer, 8px bar / 4px tab radii (borderRadiusXLarge/Medium), soft ambient+key
+   elevation (shadow4/shadow2), Segoe UI 14px/20px Semibold tab labels, and a JS-driven selection
+   bubble (.sm-bubble, see schemes-menu.v4.js) instead of a per-tab active fill. Colours stay
+   SaralHelp (ink pill, saffron accent) — Fluent blue deliberately not imported. Sub-pills, panels
+   and the site-wide capsule language on /news/ + /finance/ are UNCHANGED (parity break recorded in
+   .ai/DECISIONS.md D-schemes-fluent-tabs). v2 "Civic Ledger" notes below still describe sub-pills.
    Menu only: 5 primary tabs + 4 compact sub-pills per tab, below the existing masthead (masthead untouched).
    Visual parity with the /news/ capsule menu: the token values below are copied from section-nav.v26.css
    (--sh-seg-*) and the site type stacks (--f-serif / --f-ui, news-feed.css). Structure follows the owner-approved
@@ -29,6 +33,14 @@
   --sm-accent-ink: #ffffff;
   --sm-serif: 'Source Serif 4', Georgia, serif;
   --sm-ui: Selawik, 'Segoe UI Variable Text', 'Segoe UI', system-ui, 'Noto Sans', sans-serif;
+  /* Fluent 2 tokens (fluent2.microsoft.design/design-tokens): radius Medium 4 / XLarge 8,
+     shadow2/shadow4 (ambient+key, soft depth), curveDecelerateMid + durationNormal 200ms. */
+  --sm-f-radius: 4px;
+  --sm-f-radius-bar: 8px;
+  --sm-f-shadow2: 0 0 2px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.14);
+  --sm-f-shadow4: 0 0 2px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.14);
+  --sm-f-ease: cubic-bezier(0, 0, 0, 1);
+  --sm-f-dur: 200ms;
   position: relative;
   max-width: none !important;   /* WP constrained layout caps non-aligned children at 640px */
   margin-inline: 0 !important;
@@ -74,17 +86,40 @@ html[data-theme="dark"] .sm {
   padding: 2px 0 14px;
 }
 .sm-tabs {
+  position: relative; /* bubble offsetParent */
   display: inline-flex;
   align-items: center;
   gap: 2px;
   padding: 4px;
-  border-radius: 999px;
+  border-radius: var(--sm-f-radius-bar);
   border: 1px solid var(--sm-seg-border);
   background: var(--sm-seg-bg);
   -webkit-backdrop-filter: var(--sm-blur);
   backdrop-filter: var(--sm-blur);
-  box-shadow: var(--sm-seg-shadow);
+  box-shadow: var(--sm-f-shadow4);
   white-space: nowrap;
+}
+/* Fluent acrylic noise: faint grain so the glass reads as material, not flat translucency. */
+.sm-tabs::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* Selection bubble: one pill moved by schemes-menu.v4.js from the selected tab's offsets. */
+.sm-bubble {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: var(--sm-f-radius);
+  background: var(--sm-seg-active-bg);
+  box-shadow: var(--sm-f-shadow2);
+  pointer-events: none;
+  will-change: transform, width;
 }
 .sm-tab {
   position: relative;
@@ -94,22 +129,21 @@ html[data-theme="dark"] .sm {
   background: transparent;
   color: var(--sm-ink);
   font-family: inherit;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
-  line-height: 1;
-  height: 32px;
-  padding: 0 11px;
-  border-radius: 999px;
+  line-height: 20px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: var(--sm-f-radius);
   cursor: pointer;
   white-space: nowrap;
   transition: color 0.18s ease, background-color 0.18s ease;
 }
 .sm-tab:hover { background: var(--sm-seg-hover-bg); }
 .sm-tab[aria-selected="true"] {
-  background: var(--sm-seg-active-bg) !important;
+  background: transparent !important; /* the bubble pill carries the fill */
   color: var(--sm-seg-active-ink) !important;
   font-weight: 700;
-  box-shadow: var(--sm-seg-active-shadow);
 }
 .sm :is(.sm-tab, .sm-subtab, .sm-panel):focus-visible {
   outline: 2px solid currentColor;

@@ -1,5 +1,5 @@
 /* SaralHelp Schemes portal menu (page 18, /schemes/)
-   Served from R2 at https://saralhelp.com/media/site/schemes-menu.v3.js (immutable; bump the version on every change).
+   Served from R2 at https://saralhelp.com/media/site/schemes-menu.v4.js (immutable; bump the version on every change).
    Menu only: 6 primary tabs, 4 sub-pills per tab (markup comes from the page content, schemes-menu.html).
    Hash routes: #scheme-finder/quick-match, #central-schemes/housing-energy, ... Deep links, Back/Forward,
    Arrow/Home/End keys. Scheme Finder is the default active tab. Mounts strictly below the masthead; the
@@ -18,6 +18,49 @@
   var tabs = $all('.sm-tab');
   var views = {};
   $all('.sm-view').forEach(function (v) { views[v.getAttribute('data-tab')] = v; });
+
+  /* v4: Fluent selection bubble — one aria-hidden pill behind the labels, glided between tabs
+     (curveDecelerateMid 200ms, slight scaleX stretch mid-move; interrupted moves continue from
+     the pill's live position; reduced motion or first placement repositions instantly). */
+  var tabsBox = $('.sm-tabs');
+  var bubbleCtl = (function () {
+    if (!tabsBox) return null;
+    var pill = document.createElement('span');
+    pill.className = 'sm-bubble';
+    pill.setAttribute('aria-hidden', 'true');
+    tabsBox.insertBefore(pill, tabsBox.firstChild);
+    var placed = false, last = null;
+    function move(btn, glide) {
+      if (!btn) return;
+      last = btn;
+      var x = btn.offsetLeft, y = btn.offsetTop, w = btn.offsetWidth, h = btn.offsetHeight;
+      var br = pill.getBoundingClientRect(), tr = tabsBox.getBoundingClientRect();
+      var x0 = br.left - tr.left, w0 = br.width; // live position: interrupted moves continue from here
+      pill.style.top = y + 'px';
+      pill.style.height = h + 'px';
+      // commit the end state first — the glide only paints the transition, so frozen or
+      // throttled animations can never leave the pill on the wrong tab.
+      pill.style.width = w + 'px';
+      pill.style.transform = 'translateX(' + x + 'px)';
+      pill.getAnimations().forEach(function (a) { a.cancel(); });
+      if (reduce.matches || !glide || !placed) { placed = true; return; }
+      placed = true;
+      if (Math.abs(x0 - x) < 1 && Math.abs(w0 - w) < 1) return;
+      pill.animate([
+        { transform: 'translateX(' + x0 + 'px)', width: w0 + 'px' },
+        { transform: 'translateX(' + (x0 + x) / 2 + 'px) scaleX(1.06)', width: (w0 + w) / 2 + 'px', offset: 0.5 },
+        { transform: 'translateX(' + x + 'px)', width: w + 'px' }
+      ], { duration: 200, easing: 'cubic-bezier(0, 0, 0, 1)' });
+    }
+    function reposition() { if (last) move(last, false); }
+    window.addEventListener('resize', reposition);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(reposition);
+    return { move: move };
+  })();
+
+  function activeTab() {
+    return tabs.filter(function (t) { return t.getAttribute('aria-selected') === 'true'; })[0] || tabs[0];
+  }
 
   function setPressed(list, active) {
     list.forEach(function (b) {
@@ -49,6 +92,7 @@
     var btn = tabs.filter(function (t) { return t.getAttribute('data-tab') === tab; })[0] || tabs[0];
     tab = btn.getAttribute('data-tab');
     setPressed(tabs, btn);
+    if (bubbleCtl) bubbleCtl.move(btn, true);
     Object.keys(views).forEach(function (k) { views[k].hidden = k !== tab; });
     var view = views[tab];
     var st = $all('.sm-subtab', view);
