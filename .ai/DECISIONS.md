@@ -1667,3 +1667,8 @@ Owner asked for the /local/ black-hole treatment on every page, each with its ow
 - **Why:** the owner rejected both a dark slab and a dark aurora masked to nothing. A *light* plate can fade without ever compositing through grey - the page behind it is the same white - so the mask reads as the dotted texture thinning out rather than as fog. The owner picked the blueprint-dot option from six rendered candidates.
 - **How:** `::before` = #E6EEF9 + 22 px dot grid, `mask-image` = an eased ramp (0 / .06 / .30 / .72 / 1) over `--ln-fade` (150 px) at both ends. Band padding (52 px) is smaller than the fade on purpose: the ramp finishes under the outer cards instead of leaving a dead strip.
 - **Consequence:** any future change to this band goes on the `::before` plate. Do not put a colour back on the element: it would stop the fade from reaching the page.
+
+## 2026-12-24 - E-loans-accent-inheritance
+- **Decision:** inside the loans bento, `--ab-indigo` is remapped to `--ln-accent`, so every shared `.ab-*` control (range sliders, input focus rings, pager) takes the picked loan colour.
+- **Why:** the shared components were built against one brand indigo; per-scheme accents would otherwise leave purple controls on a green card (owner report).
+- **Consequence:** do not hard-code a control colour inside the bento; set `--ln-accent` (already done per loan) and the shared component follows.
