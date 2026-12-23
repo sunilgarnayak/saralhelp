@@ -1,5 +1,8 @@
 /* Dashboard 1 - Loans & EMI studio.
    Source: wp/dash-loans.js. Deploy to R2 as media/site/dash-loans.vN.js. Mounted inside .ab on #banking/loans-emi.
+   v33: FAQ ported to the Bank Directory's glass FAQ shell (sidebar category tabs + search + animated
+   accordion, dfq-* classes with ln-namespaced ids so both dashboards can mount on page 17); FAQ_QA
+   text + FAQPage JSON-LD untouched — categories and search are presentation only.
    v6: EMI-schedule PDF rebuilt on the shared SHCore PDF chrome (pdfOpen/pdfSection/pdfTable/pdfLine/pdfFoot).
    v7: Quick-pick rail replaced by the SHLoopem physics carousel (wp/loopem-carousel.js, reusable) —
    full-bleed coverflow with clay-style artwork (5 supplied + 1 hand-drawn SVG for Personal Loan),
@@ -135,7 +138,7 @@
         '<div class="ab-bank-rows" id="lnBankRows" style="margin-top:12px"></div>' +
         '<div class="ab-pager" id="lnBankPager"></div></section>' +
 
-      '<section class="ab-section" aria-labelledby="lnFaqTitle"><div class="ab-card"><h3 class="ab-card-title" id="lnFaqTitle">Loan rules, in plain terms</h3><span class="ab-card-note">Statutory rules these tools model</span><div class="ab-faq" id="lnFaq"></div></div></section>';
+      '<section class="ab-section" aria-labelledby="lnFaqTitle"><h3 class="ab-card-title" id="lnFaqTitle" style="text-align:center">Loan rules, in plain terms</h3><div class="ab-faq" id="lnFaq"></div></section>';
 
     var $ = function (s) { return el.querySelector(s); };
     var $$ = function (s) { return Array.prototype.slice.call(el.querySelectorAll(s)); };
@@ -425,24 +428,105 @@
       { q: 'What is FOIR and how much loan can I get?',
         a: 'FOIR (Fixed Obligation to Income Ratio) is total monthly obligations — all existing EMIs plus the proposed EMI — divided by net monthly income. Most Indian lenders keep total obligations at about 50% of net income; the FOIR gauge above reverse-solves the maximum eligible loan at your chosen rate and tenure.' }
     ];
+    /* Glass FAQ — same shell as the Bank Directory (dash-directory dfq-*), ids namespaced ln* */
+    var FAQ_CAT = ['general', 'rates', 'prepay', 'prepay', 'general'];
+    var DFQ_CATS = [{ id: 'general', label: 'General' }, { id: 'rates', label: 'Rates & resets' }, { id: 'prepay', label: 'Prepayment' }];
+    var dfqState = { cat: 'general', q: '', open: null };
     function renderFaq() {
       var host = $('#lnFaq'); if (!host) return;
-      host.innerHTML = FAQ_QA.map(function (x) {
-        return '<details class="ab-faq-item"><summary>' + esc(x.q) + '</summary><p>' + esc(x.a) + '</p></details>';
+      host.innerHTML =
+        '<div class="dfq-shell">' +
+          '<aside class="dfq-side"><nav class="dfq-nav" role="tablist" aria-label="Loan FAQ categories">' +
+            DFQ_CATS.map(function (c) { return '<button class="dfq-tab" type="button" role="tab" data-dfqcat="' + c.id + '">' + esc(c.label) + '</button>'; }).join('') +
+          '</nav></aside>' +
+          '<section class="dfq-main"><header class="dfq-head"><h4 class="dfq-title" id="lnDfqTitle">General</h4><input type="search" class="dfq-search" id="lnDfqSearch" placeholder="Search questions" aria-label="Search loan questions"></header><div class="dfq-list" id="lnDfqList" role="region" aria-live="polite"></div></section>' +
+        '</div>';
+      host.addEventListener('click', function (e) {
+        var tab = e.target.closest && e.target.closest('.dfq-tab');
+        if (tab) { dfqState.cat = tab.getAttribute('data-dfqcat'); dfqState.q = ''; var s = $('#lnDfqSearch'); if (s) s.value = ''; pickFirst(); return; }
+        var tr = e.target.closest && e.target.closest('.dfq-trigger');
+        if (tr) { var it = tr.closest('.dfq-item'); var idx = +it.getAttribute('data-idx'); dfqState.open = (dfqState.open === idx) ? null : idx; renderFaqList(); }
+      });
+      var search = $('#lnDfqSearch');
+      if (search) search.addEventListener('input', function () { dfqState.q = search.value; pickFirst(); });
+      var nav = host.querySelector('.dfq-nav');
+      if (nav) nav.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+        e.preventDefault();
+        var idx = DFQ_CATS.map(function (c) { return c.id; }).indexOf(dfqState.cat);
+        var n = (idx + (e.key === 'ArrowDown' ? 1 : DFQ_CATS.length - 1)) % DFQ_CATS.length;
+        dfqState.cat = DFQ_CATS[n].id; dfqState.q = ''; if (search) search.value = ''; pickFirst();
+        var tabs = host.querySelectorAll('.dfq-tab'); if (tabs[n]) tabs[n].focus();
+      });
+      pickFirst();
+    }
+    function dfqItems() {
+      var norm = dfqState.q.trim().toLowerCase();
+      var out = [];
+      FAQ_QA.forEach(function (x, i) {
+        if (norm) { if ((x.q + ' ' + x.a).toLowerCase().indexOf(norm) > -1) out.push({ i: i, x: x }); }
+        else if (FAQ_CAT[i] === dfqState.cat) out.push({ i: i, x: x });
+      });
+      return { norm: norm, items: out };
+    }
+    function pickFirst() {
+      var r = dfqItems();
+      dfqState.open = r.items.length ? r.items[0].i : null;
+      renderFaqList();
+    }
+    function renderFaqList() {
+      var r = dfqItems(), norm = r.norm;
+      var titleEl = $('#lnDfqTitle');
+      if (titleEl) titleEl.textContent = norm ? ('Search results (' + r.items.length + ')') : DFQ_CATS.filter(function (c) { return c.id === dfqState.cat; })[0].label;
+      Array.prototype.forEach.call(document.querySelectorAll('#lnFaq .dfq-tab'), function (t) {
+        t.setAttribute('aria-selected', String(!norm && t.getAttribute('data-dfqcat') === dfqState.cat));
+      });
+      var list = $('#lnDfqList'); if (!list) return;
+      if (!r.items.length) { list.innerHTML = '<p class="dfq-empty">No results for "' + esc(dfqState.q.trim()) + '". Try another word or pick a category.</p>'; return; }
+      list.innerHTML = r.items.map(function (it) {
+        var open = dfqState.open === it.i;
+        return '<div class="dfq-item" data-open="' + open + '" data-idx="' + it.i + '"><button class="dfq-trigger" type="button" aria-expanded="' + open + '" aria-controls="ln-dfq-p-' + it.i + '"><span>' + esc(it.x.q) + '</span><span class="dfq-icon" aria-hidden="true"></span></button>' +
+          '<div class="dfq-panel" id="ln-dfq-p-' + it.i + '" data-open="' + open + '"><div class="dfq-panel-inner"><p class="dfq-answer">' + esc(it.x.a) + '</p></div></div></div>';
       }).join('');
     }
     function injectFaqCss() {
-      if (document.getElementById('sh-loans-faq-css')) return;
-      var st = document.createElement('style'); st.id = 'sh-loans-faq-css';
-      st.textContent = '#bankingDash .ab-faq{display:grid;margin-top:8px}' +
-        '#bankingDash .ab-faq-item{border-bottom:1px solid var(--ab-border)}' +
-        '#bankingDash .ab-faq-item:first-child{border-top:1px solid var(--ab-border)}' +
-        '#bankingDash .ab-faq-item summary{cursor:pointer;padding:12px 4px;padding-right:28px;font-weight:600;color:var(--ab-text);list-style:none;position:relative;font-size:14px}' +
-        '#bankingDash .ab-faq-item summary::-webkit-details-marker{display:none}' +
-        '#bankingDash .ab-faq-item summary::after{content:"+";position:absolute;right:4px;top:50%;transform:translateY(-50%);color:var(--ab-muted);font-weight:600}' +
-        '#bankingDash .ab-faq-item[open] summary::after{content:"−"}' +
-        '#bankingDash .ab-faq-item p{margin:0 0 12px;padding:0 4px;color:var(--ab-muted);font-size:13px;line-height:1.6}';
-      document.head.appendChild(st);
+      if (document.getElementById('sh-loans-dfq-css')) return;
+      var s = document.createElement('style'); s.id = 'sh-loans-dfq-css';
+      s.textContent =
+        /* Glass FAQ shell — same rules as the Bank Directory, host #lnFaq */
+        '#bankingDash #lnFaq{max-width:1000px;margin:14px auto 0}' +
+        '#bankingDash #lnFaq .dfq-shell{display:grid;grid-template-columns:250px 1fr;border-radius:24px;background:rgba(255,255,255,.62);backdrop-filter:blur(28px) saturate(175%);-webkit-backdrop-filter:blur(28px) saturate(175%);border:1px solid rgba(255,255,255,.85);box-shadow:0 20px 50px -20px rgba(15,23,42,.14),inset 0 1px 0 rgba(255,255,255,.9);overflow:hidden;margin-top:0;color:#0f172a;--dfq-text:#0f172a;--dfq-muted:#526071;--dfq-card:rgba(255,255,255,.52);--dfq-card-open:rgba(255,255,255,.85);--dfq-active:rgba(255,255,255,.9);--dfq-border:rgba(15,23,42,.08);--dfq-border-strong:rgba(255,255,255,.9);--dfq-focus:#2563eb}' +
+        'html[data-theme="dark"] #bankingDash #lnFaq .dfq-shell{background:rgba(22,26,35,.58);border-color:rgba(255,255,255,.14);color:#f1f5f9;--dfq-text:#f1f5f9;--dfq-muted:#94a3b8;--dfq-card:rgba(255,255,255,.035);--dfq-card-open:rgba(255,255,255,.075);--dfq-active:rgba(255,255,255,.11);--dfq-border:rgba(255,255,255,.09);--dfq-border-strong:rgba(255,255,255,.14);--dfq-focus:#60a5fa;box-shadow:0 24px 60px -20px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.12)}' +
+        'html[data-theme="dark"] #bankingDash #lnFaq .dfq-side{background:rgba(14,17,24,.42)}' +
+        '#bankingDash #lnFaq .dfq-side{padding:28px 18px;background:rgba(255,255,255,.36);border-right:1px solid var(--dfq-border)}' +
+        '#bankingDash #lnFaq .dfq-nav{display:flex;flex-direction:column;gap:4px}' +
+        '#bankingDash #lnFaq .dfq-tab{appearance:none;background:transparent;border:1px solid transparent;text-align:left;font:inherit;font-size:14px;font-weight:500;color:var(--dfq-muted);padding:10px 14px;border-radius:12px;cursor:pointer;transition:background-color .16s ease,color .16s ease,box-shadow .16s ease,border-color .16s ease}' +
+        '#bankingDash #lnFaq .dfq-tab:hover{color:var(--dfq-text);background:rgba(128,128,128,.08)}' +
+        '#bankingDash #lnFaq .dfq-tab[aria-selected="true"]{background:var(--dfq-active);color:var(--dfq-text);border-color:var(--dfq-border-strong);box-shadow:0 6px 18px -6px rgba(15,23,42,.12),inset 0 1px 0 rgba(255,255,255,1)}' +
+        '#bankingDash #lnFaq .dfq-tab:focus-visible,#bankingDash #lnFaq .dfq-trigger:focus-visible,#bankingDash #lnFaq .dfq-search:focus-visible{outline:2px solid var(--dfq-focus);outline-offset:2px}' +
+        '#bankingDash #lnFaq .dfq-main{padding:32px 36px 36px;min-width:0}' +
+        '#bankingDash #lnFaq .dfq-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}' +
+        '#bankingDash #lnFaq .dfq-title{font-size:22px;font-weight:600;letter-spacing:-.02em;margin:0;color:var(--dfq-text)}' +
+        '#bankingDash #lnFaq .dfq-search{width:230px;height:38px;padding:0 12px;font:inherit;font-size:14px;color:var(--dfq-text);background:var(--dfq-card);border:1px solid var(--dfq-border);border-radius:10px;outline:none;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:background-color .15s ease,border-color .15s ease}' +
+        '#bankingDash #lnFaq .dfq-search::placeholder{color:var(--dfq-muted)}' +
+        '#bankingDash #lnFaq .dfq-search:focus{background:var(--dfq-active);border-color:var(--dfq-muted)}' +
+        '#bankingDash #lnFaq .dfq-list{display:flex;flex-direction:column;gap:10px}' +
+        '#bankingDash #lnFaq .dfq-item{border-radius:14px;background:var(--dfq-card);border:1px solid var(--dfq-border);transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease}' +
+        '#bankingDash #lnFaq .dfq-item[data-open="true"]{background:var(--dfq-card-open);border-color:var(--dfq-border-strong);box-shadow:0 6px 18px -6px rgba(15,23,42,.12),inset 0 1px 0 rgba(255,255,255,1)}' +
+        '#bankingDash #lnFaq .dfq-trigger{width:100%;appearance:none;background:transparent;border:0;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:20px;text-align:left;font:inherit;font-size:15px;font-weight:500;color:var(--dfq-text);cursor:pointer}' +
+        '#bankingDash #lnFaq .dfq-icon{flex-shrink:0;width:18px;height:18px;position:relative;color:var(--dfq-muted)}' +
+        '#bankingDash #lnFaq .dfq-icon::before,#bankingDash #lnFaq .dfq-icon::after{content:"";position:absolute;background:currentColor;top:50%;left:50%;transform:translate(-50%,-50%);transition:transform .2s cubic-bezier(.22,1,.36,1),opacity .18s ease}' +
+        '#bankingDash #lnFaq .dfq-icon::before{width:12px;height:1.5px}' +
+        '#bankingDash #lnFaq .dfq-icon::after{width:1.5px;height:12px}' +
+        '#bankingDash #lnFaq .dfq-trigger[aria-expanded="true"] .dfq-icon::after{transform:translate(-50%,-50%) rotate(90deg);opacity:0}' +
+        '#bankingDash #lnFaq .dfq-panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .24s cubic-bezier(.22,1,.36,1)}' +
+        '#bankingDash #lnFaq .dfq-panel[data-open="true"]{grid-template-rows:1fr}' +
+        '#bankingDash #lnFaq .dfq-panel-inner{overflow:hidden}' +
+        '#bankingDash #lnFaq .dfq-answer{padding:0 28px 18px 20px;margin:0;font-size:14px;line-height:1.65;color:var(--dfq-muted)}' +
+        '#bankingDash #lnFaq .dfq-empty{padding:36px 4px;margin:0;font-size:14px;color:var(--dfq-muted)}' +
+        '@media(max-width:720px){#bankingDash #lnFaq .dfq-shell{grid-template-columns:1fr;border-radius:20px}#bankingDash #lnFaq .dfq-side{padding:16px;border-right:0;border-bottom:1px solid var(--dfq-border)}#bankingDash #lnFaq .dfq-nav{flex-direction:row;overflow-x:auto;gap:6px}#bankingDash #lnFaq .dfq-tab{white-space:nowrap}#bankingDash #lnFaq .dfq-main{padding:22px 18px 24px}#bankingDash #lnFaq .dfq-head{flex-direction:column;align-items:stretch}#bankingDash #lnFaq .dfq-search{width:100%}}' +
+        '@media (prefers-reduced-motion:reduce){#bankingDash #lnFaq .dfq-panel,#bankingDash #lnFaq .dfq-icon::before,#bankingDash #lnFaq .dfq-icon::after,#bankingDash #lnFaq .dfq-item{transition:none}}';
+      document.head.appendChild(s);
     }
     function injectBentoCss() {
       if (document.getElementById('sh-loans-bento-css')) return;

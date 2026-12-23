@@ -9,6 +9,9 @@
    (cards/v3 keys) so cards float directly on the aurora — white display-case shells removed; fan cards
    enlarged (352px desktop).
    v11: band edges are crisp (mask fade removed — it mixed dark into the white page as grey mud).
+   v12: FAQ ported to the Bank Directory's glass FAQ shell (sidebar category tabs + search + animated
+   accordion, dfq-* classes with cc-namespaced ids so both dashboards mount on page 17); FAQ_QA text +
+   FAQPage JSON-LD untouched — categories and search are presentation only.
    v7: card detail opens as a CENTERED modal (C.openModal + modalShell) with a 2-col grid:
    fees as colourful tiles, effective reward-rate bar block next to the rewards donut,
    who-should alerts left, facts dl right; disclaimer in the shell foot. Scoped CSS in
@@ -160,7 +163,7 @@
         '<div class="ab-card-grid" id="ccGrid"></div>' +
         '<div class="ab-comparebar"><span id="ccCompareText">Compare cards (0/3)</span><div class="ab-row"><button class="ab-btn ab-btn-sm" type="button" id="ccCompareClear">Clear</button><button class="ab-btn ab-btn-sm ab-btn-primary" type="button" id="ccCompareOpen">Compare side by side</button></div></div>' +
       '</section>' +
-      '<section class="ab-section" aria-labelledby="ccFaqTitle"><div class="ab-between"><h3 class="ab-card-title" id="ccFaqTitle">Card rules, in plain terms</h3><span class="ab-small ab-muted">Statutory facts · GST / issuer terms</span></div><div class="ab-faq" id="ccFaq"></div></section>' +
+      '<section class="ab-section" aria-labelledby="ccFaqTitle"><h3 class="ab-card-title" id="ccFaqTitle" style="text-align:center">Card rules, in plain terms</h3><div class="ab-faq" id="ccFaq"></div></section>' +
       '<p class="ab-disclaimer">Card fees, reward rates, lounge visits and forex markups are published-headline data as of December 2026 and can change; the issuer’s most recent terms and conditions prevail. Reward values use effective percentage estimates and ignore monthly caps, exclusions and milestone vouchers. Card artwork is representative product imagery from public listings; logos and trademarks belong to their respective issuers. PSB and regional bank co-brand cards are issued on SBI Card’s network where noted; NBFCs do not issue standalone credit cards in India.</p>';
 
     var $ = function (s) { return el.querySelector(s); };
@@ -456,24 +459,105 @@
       { q: 'What should I know about lounge access and forex markups?',
         a: 'Domestic lounge visits on many cards now require minimum quarterly spends rather than simple card ownership, and visit counts differ for domestic versus international lounges — the exact criteria are in each card\'s terms. Forex markup is the extra fee on a transaction in a foreign currency: zero-forex cards waive the issuer markup, but network conversion rates and any GST on the markup still apply to overseas spends.' }
     ];
+    /* Glass FAQ — same shell as the Bank Directory (dash-directory dfq-*), ids namespaced cc* */
+    var FAQ_CAT = ['optimizer', 'charges', 'optimizer', 'rewards', 'benefits'];
+    var DFQ_CATS = [{ id: 'optimizer', label: 'Optimizer' }, { id: 'charges', label: 'Fees & GST' }, { id: 'rewards', label: 'Reward rates' }, { id: 'benefits', label: 'Benefits & access' }];
+    var dfqState = { cat: 'optimizer', q: '', open: null };
     function renderFaq() {
       var host = $('#ccFaq'); if (!host) return;
-      host.innerHTML = FAQ_QA.map(function (x) {
-        return '<details class="ab-faq-item"><summary>' + esc(x.q) + '</summary><p>' + esc(x.a) + '</p></details>';
+      host.innerHTML =
+        '<div class="dfq-shell">' +
+          '<aside class="dfq-side"><nav class="dfq-nav" role="tablist" aria-label="Card FAQ categories">' +
+            DFQ_CATS.map(function (c) { return '<button class="dfq-tab" type="button" role="tab" data-dfqcat="' + c.id + '">' + esc(c.label) + '</button>'; }).join('') +
+          '</nav></aside>' +
+          '<section class="dfq-main"><header class="dfq-head"><h4 class="dfq-title" id="ccDfqTitle">Optimizer</h4><input type="search" class="dfq-search" id="ccDfqSearch" placeholder="Search questions" aria-label="Search card questions"></header><div class="dfq-list" id="ccDfqList" role="region" aria-live="polite"></div></section>' +
+        '</div>';
+      host.addEventListener('click', function (e) {
+        var tab = e.target.closest && e.target.closest('.dfq-tab');
+        if (tab) { dfqState.cat = tab.getAttribute('data-dfqcat'); dfqState.q = ''; var s = $('#ccDfqSearch'); if (s) s.value = ''; pickFirst(); return; }
+        var tr = e.target.closest && e.target.closest('.dfq-trigger');
+        if (tr) { var it = tr.closest('.dfq-item'); var idx = +it.getAttribute('data-idx'); dfqState.open = (dfqState.open === idx) ? null : idx; renderFaqList(); }
+      });
+      var search = $('#ccDfqSearch');
+      if (search) search.addEventListener('input', function () { dfqState.q = search.value; pickFirst(); });
+      var nav = host.querySelector('.dfq-nav');
+      if (nav) nav.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+        e.preventDefault();
+        var idx = DFQ_CATS.map(function (c) { return c.id; }).indexOf(dfqState.cat);
+        var n = (idx + (e.key === 'ArrowDown' ? 1 : DFQ_CATS.length - 1)) % DFQ_CATS.length;
+        dfqState.cat = DFQ_CATS[n].id; dfqState.q = ''; if (search) search.value = ''; pickFirst();
+        var tabs = host.querySelectorAll('.dfq-tab'); if (tabs[n]) tabs[n].focus();
+      });
+      pickFirst();
+    }
+    function dfqItems() {
+      var norm = dfqState.q.trim().toLowerCase();
+      var out = [];
+      FAQ_QA.forEach(function (x, i) {
+        if (norm) { if ((x.q + ' ' + x.a).toLowerCase().indexOf(norm) > -1) out.push({ i: i, x: x }); }
+        else if (FAQ_CAT[i] === dfqState.cat) out.push({ i: i, x: x });
+      });
+      return { norm: norm, items: out };
+    }
+    function pickFirst() {
+      var r = dfqItems();
+      dfqState.open = r.items.length ? r.items[0].i : null;
+      renderFaqList();
+    }
+    function renderFaqList() {
+      var r = dfqItems(), norm = r.norm;
+      var titleEl = $('#ccDfqTitle');
+      if (titleEl) titleEl.textContent = norm ? ('Search results (' + r.items.length + ')') : DFQ_CATS.filter(function (c) { return c.id === dfqState.cat; })[0].label;
+      Array.prototype.forEach.call(document.querySelectorAll('#ccFaq .dfq-tab'), function (t) {
+        t.setAttribute('aria-selected', String(!norm && t.getAttribute('data-dfqcat') === dfqState.cat));
+      });
+      var list = $('#ccDfqList'); if (!list) return;
+      if (!r.items.length) { list.innerHTML = '<p class="dfq-empty">No results for "' + esc(dfqState.q.trim()) + '". Try another word or pick a category.</p>'; return; }
+      list.innerHTML = r.items.map(function (it) {
+        var open = dfqState.open === it.i;
+        return '<div class="dfq-item" data-open="' + open + '" data-idx="' + it.i + '"><button class="dfq-trigger" type="button" aria-expanded="' + open + '" aria-controls="cc-dfq-p-' + it.i + '"><span>' + esc(it.x.q) + '</span><span class="dfq-icon" aria-hidden="true"></span></button>' +
+          '<div class="dfq-panel" id="cc-dfq-p-' + it.i + '" data-open="' + open + '"><div class="dfq-panel-inner"><p class="dfq-answer">' + esc(it.x.a) + '</p></div></div></div>';
       }).join('');
     }
     function injectFaqCss() {
-      if (document.getElementById('sh-cards-faq-css')) return;
-      var st = document.createElement('style'); st.id = 'sh-cards-faq-css';
-      st.textContent = '#bankingDash .ab-faq{display:grid;margin-top:8px}' +
-        '#bankingDash .ab-faq-item{border-bottom:1px solid var(--ab-border)}' +
-        '#bankingDash .ab-faq-item:first-child{border-top:1px solid var(--ab-border)}' +
-        '#bankingDash .ab-faq-item summary{cursor:pointer;padding:12px 4px;padding-right:28px;font-weight:600;color:var(--ab-text);list-style:none;position:relative;font-size:14px}' +
-        '#bankingDash .ab-faq-item summary::-webkit-details-marker{display:none}' +
-        '#bankingDash .ab-faq-item summary::after{content:"+";position:absolute;right:4px;top:50%;transform:translateY(-50%);color:var(--ab-muted);font-weight:600}' +
-        '#bankingDash .ab-faq-item[open] summary::after{content:"−"}' +
-        '#bankingDash .ab-faq-item p{margin:0 0 12px;padding:0 4px;color:var(--ab-muted);font-size:13px;line-height:1.6}';
-      document.head.appendChild(st);
+      if (document.getElementById('sh-cards-dfq-css')) return;
+      var s = document.createElement('style'); s.id = 'sh-cards-dfq-css';
+      s.textContent =
+        /* Glass FAQ shell — same rules as the Bank Directory, host #ccFaq */
+        '#bankingDash #ccFaq{max-width:1000px;margin:14px auto 0}' +
+        '#bankingDash #ccFaq .dfq-shell{display:grid;grid-template-columns:250px 1fr;border-radius:24px;background:rgba(255,255,255,.62);backdrop-filter:blur(28px) saturate(175%);-webkit-backdrop-filter:blur(28px) saturate(175%);border:1px solid rgba(255,255,255,.85);box-shadow:0 20px 50px -20px rgba(15,23,42,.14),inset 0 1px 0 rgba(255,255,255,.9);overflow:hidden;margin-top:0;color:#0f172a;--dfq-text:#0f172a;--dfq-muted:#526071;--dfq-card:rgba(255,255,255,.52);--dfq-card-open:rgba(255,255,255,.85);--dfq-active:rgba(255,255,255,.9);--dfq-border:rgba(15,23,42,.08);--dfq-border-strong:rgba(255,255,255,.9);--dfq-focus:#2563eb}' +
+        'html[data-theme="dark"] #bankingDash #ccFaq .dfq-shell{background:rgba(22,26,35,.58);border-color:rgba(255,255,255,.14);color:#f1f5f9;--dfq-text:#f1f5f9;--dfq-muted:#94a3b8;--dfq-card:rgba(255,255,255,.035);--dfq-card-open:rgba(255,255,255,.075);--dfq-active:rgba(255,255,255,.11);--dfq-border:rgba(255,255,255,.09);--dfq-border-strong:rgba(255,255,255,.14);--dfq-focus:#60a5fa;box-shadow:0 24px 60px -20px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.12)}' +
+        'html[data-theme="dark"] #bankingDash #ccFaq .dfq-side{background:rgba(14,17,24,.42)}' +
+        '#bankingDash #ccFaq .dfq-side{padding:28px 18px;background:rgba(255,255,255,.36);border-right:1px solid var(--dfq-border)}' +
+        '#bankingDash #ccFaq .dfq-nav{display:flex;flex-direction:column;gap:4px}' +
+        '#bankingDash #ccFaq .dfq-tab{appearance:none;background:transparent;border:1px solid transparent;text-align:left;font:inherit;font-size:14px;font-weight:500;color:var(--dfq-muted);padding:10px 14px;border-radius:12px;cursor:pointer;transition:background-color .16s ease,color .16s ease,box-shadow .16s ease,border-color .16s ease}' +
+        '#bankingDash #ccFaq .dfq-tab:hover{color:var(--dfq-text);background:rgba(128,128,128,.08)}' +
+        '#bankingDash #ccFaq .dfq-tab[aria-selected="true"]{background:var(--dfq-active);color:var(--dfq-text);border-color:var(--dfq-border-strong);box-shadow:0 6px 18px -6px rgba(15,23,42,.12),inset 0 1px 0 rgba(255,255,255,1)}' +
+        '#bankingDash #ccFaq .dfq-tab:focus-visible,#bankingDash #ccFaq .dfq-trigger:focus-visible,#bankingDash #ccFaq .dfq-search:focus-visible{outline:2px solid var(--dfq-focus);outline-offset:2px}' +
+        '#bankingDash #ccFaq .dfq-main{padding:32px 36px 36px;min-width:0}' +
+        '#bankingDash #ccFaq .dfq-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}' +
+        '#bankingDash #ccFaq .dfq-title{font-size:22px;font-weight:600;letter-spacing:-.02em;margin:0;color:var(--dfq-text)}' +
+        '#bankingDash #ccFaq .dfq-search{width:230px;height:38px;padding:0 12px;font:inherit;font-size:14px;color:var(--dfq-text);background:var(--dfq-card);border:1px solid var(--dfq-border);border-radius:10px;outline:none;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:background-color .15s ease,border-color .15s ease}' +
+        '#bankingDash #ccFaq .dfq-search::placeholder{color:var(--dfq-muted)}' +
+        '#bankingDash #ccFaq .dfq-search:focus{background:var(--dfq-active);border-color:var(--dfq-muted)}' +
+        '#bankingDash #ccFaq .dfq-list{display:flex;flex-direction:column;gap:10px}' +
+        '#bankingDash #ccFaq .dfq-item{border-radius:14px;background:var(--dfq-card);border:1px solid var(--dfq-border);transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease}' +
+        '#bankingDash #ccFaq .dfq-item[data-open="true"]{background:var(--dfq-card-open);border-color:var(--dfq-border-strong);box-shadow:0 6px 18px -6px rgba(15,23,42,.12),inset 0 1px 0 rgba(255,255,255,1)}' +
+        '#bankingDash #ccFaq .dfq-trigger{width:100%;appearance:none;background:transparent;border:0;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:20px;text-align:left;font:inherit;font-size:15px;font-weight:500;color:var(--dfq-text);cursor:pointer}' +
+        '#bankingDash #ccFaq .dfq-icon{flex-shrink:0;width:18px;height:18px;position:relative;color:var(--dfq-muted)}' +
+        '#bankingDash #ccFaq .dfq-icon::before,#bankingDash #ccFaq .dfq-icon::after{content:"";position:absolute;background:currentColor;top:50%;left:50%;transform:translate(-50%,-50%);transition:transform .2s cubic-bezier(.22,1,.36,1),opacity .18s ease}' +
+        '#bankingDash #ccFaq .dfq-icon::before{width:12px;height:1.5px}' +
+        '#bankingDash #ccFaq .dfq-icon::after{width:1.5px;height:12px}' +
+        '#bankingDash #ccFaq .dfq-trigger[aria-expanded="true"] .dfq-icon::after{transform:translate(-50%,-50%) rotate(90deg);opacity:0}' +
+        '#bankingDash #ccFaq .dfq-panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .24s cubic-bezier(.22,1,.36,1)}' +
+        '#bankingDash #ccFaq .dfq-panel[data-open="true"]{grid-template-rows:1fr}' +
+        '#bankingDash #ccFaq .dfq-panel-inner{overflow:hidden}' +
+        '#bankingDash #ccFaq .dfq-answer{padding:0 28px 18px 20px;margin:0;font-size:14px;line-height:1.65;color:var(--dfq-muted)}' +
+        '#bankingDash #ccFaq .dfq-empty{padding:36px 4px;margin:0;font-size:14px;color:var(--dfq-muted)}' +
+        '@media(max-width:720px){#bankingDash #ccFaq .dfq-shell{grid-template-columns:1fr;border-radius:20px}#bankingDash #ccFaq .dfq-side{padding:16px;border-right:0;border-bottom:1px solid var(--dfq-border)}#bankingDash #ccFaq .dfq-nav{flex-direction:row;overflow-x:auto;gap:6px}#bankingDash #ccFaq .dfq-tab{white-space:nowrap}#bankingDash #ccFaq .dfq-main{padding:22px 18px 24px}#bankingDash #ccFaq .dfq-head{flex-direction:column;align-items:stretch}#bankingDash #ccFaq .dfq-search{width:100%}}' +
+        '@media (prefers-reduced-motion:reduce){#bankingDash #ccFaq .dfq-panel,#bankingDash #ccFaq .dfq-icon::before,#bankingDash #ccFaq .dfq-icon::after,#bankingDash #ccFaq .dfq-item{transition:none}}';
+      document.head.appendChild(s);
     }
     function injectSchema() {
       if (document.getElementById('sh-cards-jsonld')) return;
