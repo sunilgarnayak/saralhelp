@@ -122,6 +122,20 @@ body.sh-art-v2 .sh-article-art { padding-top: clamp(24px, 2.33vw, 32px); box-siz
  * overflow-clip-margin with clip on both axes, and only that stops the column box from
  * cutting the band; the 100vw margin then clips nothing in practice (no scroll container). */
 .sh-article-art { overflow: clip; overflow-clip-margin: 100vw; }
+/* The hero starts at the very top of the page: the floating header and desk row sit over the
+ * photo. The pull is the template's header stack + the article's own top padding + the wrap
+ * padding, all measured live; re-measure if the header template or those paddings change.
+ * The theme zeroes block-start margin on `.is-layout-constrained > :first-child` (0,2,0), so the
+ * selector needs the extra classes to win without !important. */
+body.single article.sh-article-art {
+  --sha-hero-pad: clamp(24px, 2.33vw, 32px);
+  --sha-hero-stack: 202px;
+  --sha-hero-wrap: 10px;
+  margin-block-start: calc(-1 * (var(--sha-hero-stack) + var(--sha-hero-pad) + var(--sha-hero-wrap)));
+}
+@media (min-width: 600px) { body.single article.sh-article-art { --sha-hero-stack: 208px; } }
+@media (min-width: 720.02px) { body.single article.sh-article-art { --sha-hero-wrap: 14px; } }
+@media (min-width: 768px) { body.single article.sh-article-art { --sha-hero-stack: 186px; } }
 .sh-article-art .sha-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; row-gap: 24px; align-items: start; }
 .sh-article-art .sha-grid > * { min-width: 0; max-width: 100%; }
 /* Content is set on the page, not on a panel: blocks carry no surface, rim, blur or inset. */
@@ -145,7 +159,9 @@ body.sh-art-v2 .sh-article-art { padding-top: clamp(24px, 2.33vw, 32px); box-siz
 /* shortcut: 100vw includes a classic scrollbar (~15px), so the band is a few px over-wide and
  * clipped by overflow-x:clip above (no horizontal scroll); exact on overlay-scrollbar devices. */
 @media (max-width: 1023.98px) {
-  .sh-article-art .sha-hero { height: clamp(240px, 46vw, 440px); }
+  /* the floating header + desk row cover the top of the band, so the band is that stack plus a
+   * real 200px of photo, or a phone would only ever see the chrome over a 4px sliver. */
+  .sh-article-art .sha-hero { height: calc(var(--sha-hero-stack, 202px) + var(--sha-hero-pad, 24px) + var(--sha-hero-wrap, 10px) + 200px); }
   .sh-article-art .sha-hero img { object-position: center 40%; }
 }
 .sh-article-art .sha-grid p:empty { display: none; }

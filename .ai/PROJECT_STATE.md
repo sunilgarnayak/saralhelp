@@ -580,3 +580,12 @@ Credit Cards now uses real product artwork for 49 real cards across 25 issuers (
 - "Latest news" + "All news" head row removed from the article strip; the aurora band now spans the full viewport width at every breakpoint.
 - The template bot author card under the story is hidden on article posts.
 - Live: latest-reveal.v3.css (mu-plugin ref), article.v25.css (cssV 25). Next free: latest-reveal v4, article v26.
+2026-12-23 | KPI-card anatomy (dash-loans v24): icon badges on all labels, gradient ring, zebra rows, themed bars; label-id moved to inner span (textContent bug). Verified live + committed 58ad198. Next free: loans v25, dash v9, menu v5, loopem v7, model v5.
+2026-12-23 | Icons + studio header removed (dash-loans v26): plain labels, no header block, carousel is entry. Verified live + committed e25ef70. Next free: loans v27, dash v9, menu v5, loopem v7, model v5.
+2026-12-23 | Bento entrance animation (dash-loans v27): staggered scroll-in tile reveal, one-shot IO, cleanup restores fast hover. Verified live + committed 0a5b03c. Next free: loans v28, dash v9, menu v5, loopem v7, model v5.
+
+### 2026-12-23 - Article hero sits behind the floating header; newsroom band fused
+- The hero photo starts at the very top of the page; header pill, desk row and Top Stories row paint over it. Pull is measured stack + pad + wrap vars, verified 0 at twelve widths.
+- Below 1024 the hero is chrome + 200px of photo so the image is still visible on phones.
+- The more-from-the-newsroom aurora dissolves into the page at both edges (stage gradient + aurora mask) instead of a hard edge.
+- Live: article.v30.css (cssV 30), latest-reveal.v5.css. Next free: article v31, latest-reveal v6.

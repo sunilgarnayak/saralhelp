@@ -1611,3 +1611,10 @@ Owner asked for the /local/ black-hole treatment on every page, each with its ow
 - **Why:** owner picked "fuller Fluent look" for Scheme Finder and a hand-built glass bubble (no Annnimate subscription, no GSAP). Annnimate Bubble Tabs is paid/locked - inspired-by only, never copied.
 - **Trade-off (deliberate):** breaks schemes-menu.css v2's visual parity with the /news/ + /finance/ capsule bar. Sub-pills stay in the old capsule language until the owner asks.
 - **Robustness rule the JS encodes:** end state is committed to inline styles before the animation runs (commit-first + cancel stale animations) - animation is paint-only, so frozen/throttled tabs can never leave the bubble on the wrong tab.
+
+## 2026-12-23 - D-hero-behind-chrome
+- **Decision:** on article posts the hero image starts at document y=0 and the floating header, the region row and the Top Stories row paint over it. The card band under the story fades into the page at both edges.
+- **Why:** owner marked the white band above the hero and asked for it to go behind the header, and asked for the band's top edge to fuse with the page.
+- **How:** `body.single article.sh-article-art { margin-block-start: calc(-1 * (stack + pad + wrap)) }` with the three parts as vars, because the article padding is a viewport clamp. Selector beats the theme's `:first-child` rule (0,2,0) without `!important`.
+- **Cost:** the pull is measured against the current header template. If the header spacer or the article paddings change, `--sha-hero-stack` / `--sha-hero-wrap` must be re-measured (article.v30 notes the values and their breakpoints).
+- **Mobile:** below 1024 the band height is `stack + pad + wrap + 200px` so the photo is not entirely hidden behind the chrome.

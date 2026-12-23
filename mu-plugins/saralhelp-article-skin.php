@@ -105,7 +105,7 @@ add_action('wp_enqueue_scripts', function () {
     if (strpos($content, 'sh-article-art') === false) {
         return;
     }
-    $cssV = '25'; // v25: hide the template's bot author card under the story
+    $cssV = '30'; // v30: hero starts at the page top, behind the floating header
     wp_enqueue_style('sh-article-skin', 'https://saralhelp.com/media/site/article.v' . $cssV . '.css', array(), null);
     wp_enqueue_script('sh-article-skin', 'https://saralhelp.com/media/site/article.v7.js', array(), null, true);
     add_filter('wp_script_attributes', function ($attr) {

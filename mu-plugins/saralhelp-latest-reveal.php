@@ -106,6 +106,6 @@ add_action('wp_enqueue_scripts', function () {
     if (strpos($content, 'sh-article-art') === false) {
         return;
     }
-    wp_enqueue_style('sh-latest-reveal', 'https://saralhelp.com/media/site/latest-reveal.v3.css', array(), null);
+    wp_enqueue_style('sh-latest-reveal', 'https://saralhelp.com/media/site/latest-reveal.v5.css', array(), null);
 wp_enqueue_script('sh-latest-reveal', 'https://saralhelp.com/media/site/latest-reveal.v1.js', array(), null, true);
 }, 21);
