@@ -24,6 +24,11 @@
    interest paid in full, closing 0) instead of calling the EMI engine; EMI tile label flips to
    "Interest per year"; monthly schedule tab + EMI tools disabled with an explanatory line (early
    repayment before the due date may earn an interest subvention); PDF intro gets a KCC-correct line.
+   v18: owner polish - --ln-accent moved to the whole bento container so the accent (picked loan's
+   card colour) drives: label bullets, balance-chart line/gradient/legend dot, active tool pill (was
+   static dark), on top of ring/hero already wired. Tile labels restyled (12.5px/700 dark, accent
+   square bullet - replaces the pale tiny caps). Hero art max-height 300->430 so the tile fills;
+   prepay comparison bars rounded; pager spacing tightened.
    v3: visible FAQ (native <details>) + WebApplication/FAQPage JSON-LD injected once (SEO/GEO); text of the
    schema mirrors the rendered FAQ verbatim so they cannot drift.
    v4: comparator labels which rates came from the auto-verified feed (meta.lender_rates).
@@ -85,7 +90,7 @@
                 '<div class="ab-input-group"><input class="ab-input" id="lnYears" type="number" min="1" max="30" step="1" value="20" inputmode="numeric"><span class="ab-suffix">yrs</span></div>' +
                 '<input class="ab-range" id="lnYearsR" type="range" min="1" max="30" step="1" value="20" aria-label="Tenure slider"></div>' +
             '</div></div>' +
-          '<div class="ln-tile ln-t-chart"><h3 class="ln-k">Balance over time</h3><div class="ab-chart" style="height:150px"><canvas id="lnArea" aria-label="Line chart of outstanding loan balance by year" role="img"></canvas></div><div class="ab-legend"><span><i style="background:var(--ab-indigo)"></i>Outstanding balance</span></div></div>' +
+          '<div class="ln-tile ln-t-chart"><h3 class="ln-k">Balance over time</h3><div class="ab-chart" style="height:150px"><canvas id="lnArea" aria-label="Line chart of outstanding loan balance by year" role="img"></canvas></div><div class="ab-legend"><span><i style="background:var(--ln-accent,#4F46E5)"></i>Outstanding balance</span></div></div>' +
           '<div class="ln-tile ln-t-sched"><div class="ln-sched-head">' +
               '<div><h3 class="ln-k">Amortization schedule</h3><span class="ab-small ab-muted" id="lnSchedNote"></span></div>' +
               '<div class="ab-row"><div class="ab-tooltabs" role="group" aria-label="Schedule view" style="width:auto"><button class="ab-tooltab" type="button" data-sched="yearly" aria-pressed="true">Yearly</button><button class="ab-tooltab" type="button" data-sched="monthly" aria-pressed="false">Monthly</button></div>' +
@@ -156,10 +161,13 @@
 
     function chartData(summary) {
       var col = themeColors();
+      var acc = (LOAN_ART[st.scheme] || {}).accent || '#4F46E5';
       var labels = ['Y0'].concat(summary.yearly.map(function (y) { return 'Y' + y.year; }));
       var balanceYear = [st.amount].concat(summary.yearly.map(function (y) { return Math.round(y.closing); }));
-      return { col: col, labels: labels, balanceYear: balanceYear };
+      return { col: col, acc: acc, labels: labels, balanceYear: balanceYear };
     }
+
+    function hexRgb(h) { var n = parseInt(h.slice(1), 16); return ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255); }
 
     function areaGrad(rgb) {
       return function (context) {
@@ -180,7 +188,7 @@
         charts.area = new root.Chart(areaEl, {
           type: 'line',
           data: { labels: d.labels, datasets: [
-            { label: 'Outstanding balance', data: d.balanceYear, borderColor: d.col.indigo, backgroundColor: areaGrad('79,70,229'), fill: true, tension: .38, pointRadius: 0, pointHoverRadius: 4, borderWidth: 2.5 },
+            { label: 'Outstanding balance', data: d.balanceYear, borderColor: d.acc, backgroundColor: areaGrad(hexRgb(d.acc)), fill: true, tension: .38, pointRadius: 0, pointHoverRadius: 4, pointHoverBackgroundColor: d.acc, borderWidth: 2.5 },
           ] },
           options: { responsive: true, maintainAspectRatio: false, animation: { duration: 650, easing: 'easeOutQuart' }, interaction: { mode: 'index', intersect: false }, plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return 'Balance after ' + c.label + ': ' + inr(c.raw); } } } }, scales: {
             x: { grid: { display: false }, ticks: { color: d.col.muted, font: { size: 10 }, maxTicksLimit: 8 } },
@@ -193,7 +201,9 @@
     function syncChartData(summary) {
       if (!charts.area) { initCharts(); return; }
       var d = chartData(summary);
-      charts.area.data.labels = d.labels; charts.area.data.datasets[0].data = d.balanceYear;
+      var ds = charts.area.data.datasets[0];
+      ds.data = d.balanceYear; ds.borderColor = d.acc; ds.backgroundColor = areaGrad(hexRgb(d.acc)); ds.pointHoverBackgroundColor = d.acc;
+      charts.area.data.labels = d.labels;
       charts.area.update();
     }
 
@@ -337,8 +347,8 @@
       $('#lnBentoBadge').textContent = s.tag;
       $('#lnBentoRate').textContent = C.pct(Math.min.apply(null, banks.map(function (b) { return M.loanRate(b, s.id); })), 2);
       $('#lnBentoNote').textContent = s.note;
-      var hero = $('#lnBentoHero');
-      if (hero) hero.style.setProperty('--ln-accent', a.accent || '#4F46E5');
+      var box = el.querySelector('.ln-bento');
+      if (box) box.style.setProperty('--ln-accent', a.accent || '#4F46E5');
       var ring = $('#lnRing');
       if (ring) {
         var c2p = 2 * Math.PI * 44, share = summary.totalPayment ? summary.totalInterest / summary.totalPayment : 0;
@@ -417,7 +427,8 @@
       var b = document.createElement('style'); b.id = 'sh-loans-bento-css';
       b.textContent = '#bankingDash .ln-bento{display:grid;gap:10px;grid-template-columns:repeat(4,1fr);grid-template-areas:"emi gauge hero hero" "chart inputs hero hero" "sched sched tools tools" "note note note note";background:#0F172A;padding-block:12px;border-radius:26px;margin-inline:calc(50% - 50vw);padding-inline:max(14px,calc(50vw - 620px))}' +
         '#bankingDash .ln-tile{border-radius:18px;padding:14px 18px;display:flex;flex-direction:column;gap:5px;min-width:0}' +
-        '#bankingDash .ln-k{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#64748B;margin:0}' +
+        '#bankingDash .ln-k{font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#0F172A;margin:0}' +
+        '#bankingDash .ln-k::before{content:"";display:inline-block;width:8px;height:8px;border-radius:3px;background:var(--ln-accent,#4F46E5);margin-right:7px}' +
         '#bankingDash .ln-tile-head{display:flex;align-items:center;justify-content:space-between;gap:10px}' +
         '#bankingDash .ln-v{font-size:27px;font-weight:800;letter-spacing:-.02em;color:#0F172A;font-variant-numeric:tabular-nums;white-space:nowrap}' +
         '#bankingDash .ln-v-sm{font-size:20px}' +
@@ -436,7 +447,7 @@
         '#bankingDash .ln-hero-head{display:flex;align-items:center;justify-content:space-between;gap:10px}' +
         '#bankingDash .ln-hero-name{font-size:20px;font-weight:800;letter-spacing:-.01em;color:#0F172A}' +
         '#bankingDash .ln-hero-badge{font-size:10.5px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--ln-accent,#4F46E5) 40%,#fff);background:color-mix(in srgb,var(--ln-accent,#4F46E5) 10%,#fff);color:color-mix(in srgb,var(--ln-accent,#4F46E5) 78%,#000)}' +
-        '#bankingDash .ln-hero-art{width:100%;flex:1;min-height:0;object-fit:contain;max-height:300px;margin:4px 0;mix-blend-mode:multiply}' +
+        '#bankingDash .ln-hero-art{width:100%;flex:1;min-height:0;object-fit:contain;max-height:430px;margin:2px 0;mix-blend-mode:multiply}' +
         '#bankingDash .ln-hero-rate{font-size:13px;color:#475569}' +
         '#bankingDash .ln-hero-rate b{font-size:24px;font-weight:800;letter-spacing:-.02em;color:color-mix(in srgb,var(--ln-accent,#4F46E5) 88%,#000);font-variant-numeric:tabular-nums}' +
         '#bankingDash .ln-hero-note{margin:0;font-size:12px;line-height:1.5;color:#475569}' +
@@ -449,7 +460,11 @@
         '#bankingDash .ln-t-tools .ab-tooltabs{display:inline-flex;background:#F1F5F9;border-radius:12px;padding:3px;gap:2px;width:fit-content}' +
         '#bankingDash .ln-t-tools .ab-tooltab{border:0;background:transparent;border-radius:9px;padding:6px 14px;font-size:12.5px;font-weight:600;color:#475569;transition:background .2s,color .2s}' +
         '#bankingDash .ln-t-tools .ab-tooltab[aria-selected=true]{background:#0F172A;color:#fff}' +
+        '#bankingDash .ln-t-tools .ab-tooltab[aria-selected=true]{background:color-mix(in srgb,var(--ln-accent,#4F46E5) 82%,#000);color:#fff}' +
         '#bankingDash .ln-t-tools .ab-toolpanel{margin-top:4px}' +
+        '#bankingDash .ln-t-tools .ab-bar-track{height:8px;border-radius:999px}' +
+        '#bankingDash .ln-t-tools .ab-bar-fill{border-radius:999px}' +
+        '#bankingDash .ln-t-sched .ab-pager{margin-top:4px}' +
         '#bankingDash .ln-t-note{grid-area:note;background:#0F172A;border-radius:18px;flex-direction:row;align-items:center;justify-content:space-between;gap:16px;padding:14px 22px}' +
         '#bankingDash .ln-note-big{font-size:16px;font-weight:700;letter-spacing:-.01em;color:#fff}' +
         '#bankingDash .ln-note-sub{font-size:12px;line-height:1.5;color:#94A3B8;max-width:560px}' +
