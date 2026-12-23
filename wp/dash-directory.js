@@ -14,6 +14,10 @@
    the logo band still 33.33% (=100px) and card logos bumped to 96px (mobile 64px); stack offsets
    -150/-275, .bcar height 640, left column 500px; MD/CEO leadership block slot wired in the dossier
    (BANK_LEADERS map, hidden until owner-supplied entries exist).
+   v10: owner ask — the explorer filter bar (search, state select, category pills) moved ABOVE the
+   showcase and wired to the carousel: renderShow() now draws from filtered(), so search/state/cat
+   filter both the carousel (cards + side dossier + counter) and the explorer grid; pillar cards
+   also re-filter the carousel; empty result shows a no-match state in the carousel + dossier.
    v4: dossier opens as a CENTERED modal (C.openModal + modalShell) with a 2-col grid:
    colourful fact tiles (Founded/Regulator/Cover/IFSC/helpline/website), an indicative
    rate-snapshot bar block (FD 3Y / FD special / home loan from — same modelled rates the
@@ -136,6 +140,7 @@
       '<div class="ab-rail-wrap" style="margin-top:10px"><button class="ab-rail-btn prev" type="button" aria-label="Previous pillars">' + ICON_L + '</button><div class="ab-rail" id="dirPillars"></div><button class="ab-rail-btn next" type="button" aria-label="Next pillars">' + ICON_R + '</button></div></section>' +
 
       '<section class="ab-section" aria-labelledby="dirShowTitle"><div class="ab-between"><div><h3 class="ab-card-title" id="dirShowTitle">Institution showcase</h3><span class="ab-card-note">Browse banks and NBFCs as cards — the dossier appears beside the centre card</span></div><span class="ab-badge ab-badge-neutral" id="dirShowCount"></span></div>' +
+        '<div class="ab-explorer-controls" id="dirControls"><input class="ab-input" id="dirSearch" type="search" placeholder="Search banks, states, sponsor banks…  (Ctrl+K)" aria-label="Search institutions"><select class="ab-select" id="dirStateSel" aria-label="Filter by state" style="max-width:200px"><option value="all">All states</option>' + STATES.map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join('') + '</select><div class="ab-pills" id="dirPills"></div></div>' +
         '<div class="bcar-wrap">' +
           '<div class="bcar" id="dirShowCar" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Institution carousel — use arrow keys to browse">' +
             '<div class="bcar-track" id="dirShowTrack"></div>' +
@@ -145,7 +150,6 @@
         '</div></section>' +
 
       '<section class="ab-section" aria-labelledby="dirExpTitle"><div class="ab-between"><div><h3 class="ab-card-title" id="dirExpTitle">Institution explorer</h3><span class="ab-card-note">Search by bank name, HQ city, state, sponsor bank or category</span></div><span class="ab-badge ab-badge-neutral" id="dirCount"></span></div>' +
-        '<div class="ab-explorer-controls"><input class="ab-input" id="dirSearch" type="search" placeholder="Search banks, states, sponsor banks…  (Ctrl+K)" aria-label="Search institutions"><select class="ab-select" id="dirStateSel" aria-label="Filter by state" style="max-width:200px"><option value="all">All states</option>' + STATES.map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join('') + '</select><div class="ab-pills" id="dirPills"></div></div>' +
         '<div class="ab-bank-grid" id="dirGrid"></div>' +
         '<div class="ab-pager" id="dirPager"></div>' +
       '</section>' +
@@ -279,9 +283,17 @@
       renderPop(carList[carIdx]);
     }
     function renderShow() {
-      var order = { psb: 0, private: 1, sfb: 2, rrb: 3, nbfc: 4 };
-      carList = banks.slice().sort(function (a, b) { return (order[a.category] - order[b.category]) || a.name.localeCompare(b.name); });
+      carList = filtered();
       var track = $('#dirShowTrack'); if (!track) return;
+      if (!carList.length) {
+        track.innerHTML = '<div class="ab-empty" style="position:static;margin:auto;text-align:center">No institutions match these filters.</div>';
+        carCards = []; carIdx = 0;
+        var pop = $('#dirShowPop');
+        if (pop) { pop.setAttribute('data-pop-id', 'none'); pop.innerHTML = '<h4 class="bcar-pop-title">No matches</h4><p class="ab-small ab-muted" style="margin:0">Try another search, state or category — or clear the filters.</p>'; }
+        var num0 = $('#dirShowNum'); if (num0) num0.textContent = '0 / 0';
+        var cnt0 = $('#dirShowCount'); if (cnt0) cnt0.textContent = '0 of ' + banks.length + ' institutions';
+        return;
+      }
       track.innerHTML = carList.map(function (b, i) {
         var logo = bankLogo(b, 96);
         var dc = b.category === 'nbfc' ? '<span class="ab-badge ab-badge-amber">NBFC \u2014 not DICGC</span>' : '<span class="ab-badge ab-badge-teal">DICGC \u20b95L</span>';
@@ -429,8 +441,8 @@
       var carPrev = e.target.closest && e.target.closest('[data-carprev]'); if (carPrev) { carIdx -= 1; carPos(); return; }
       var sample = e.target.closest && e.target.closest('[data-ifsc-sample]'); if (sample) { ifscLookup(sample.getAttribute('data-ifsc-sample')); return; }
       var copy = e.target.closest && e.target.closest('[data-copy]'); if (copy) { C.copyText(copy.getAttribute('data-copy')); return; }
-      var pillar = e.target.closest && e.target.closest('[data-pillar]'); if (pillar) { st.cat = pillar.getAttribute('data-pillar'); st.page = 1; renderPillars(); renderPills(); renderGrid(); var exp = $('#dirExpTitle'); if (exp) window.scrollTo({ top: exp.getBoundingClientRect().top + window.pageYOffset - 140, behavior: C.reduce.matches ? 'auto' : 'smooth' }); return; }
-      var cat = e.target.closest && e.target.closest('[data-dircat]'); if (cat) { st.cat = cat.getAttribute('data-dircat'); st.page = 1; renderPillars(); renderPills(); renderGrid(); return; }
+      var pillar = e.target.closest && e.target.closest('[data-pillar]'); if (pillar) { st.cat = pillar.getAttribute('data-pillar'); st.page = 1; renderPillars(); renderPills(); renderShow(); renderGrid(); var exp = $('#dirExpTitle'); if (exp) window.scrollTo({ top: exp.getBoundingClientRect().top + window.pageYOffset - 140, behavior: C.reduce.matches ? 'auto' : 'smooth' }); return; }
+      var cat = e.target.closest && e.target.closest('[data-dircat]'); if (cat) { st.cat = cat.getAttribute('data-dircat'); st.page = 1; renderPillars(); renderPills(); renderShow(); renderGrid(); return; }
       var bank = e.target.closest && e.target.closest('[data-bank]'); if (bank) { openBank(bank.getAttribute('data-bank')); return; }
       var pdf = e.target.closest && e.target.closest('[data-dossier-pdf]'); if (pdf) { var pb = banks.filter(function (x) { return x.id === pdf.getAttribute('data-dossier-pdf'); })[0]; if (pb) exportDossierPdf(pb); return; }
       var prefix = e.target.closest && e.target.closest('[data-ifsc-prefix]'); if (prefix) {
@@ -443,8 +455,8 @@
       if (e.target.closest && e.target.closest('[data-close-on-nav]')) { C.closeOverlay(); return; }
       if (e.target.closest && e.target.closest('[data-ab-close]')) { C.closeOverlay(); return; }
     });
-    el.addEventListener('input', function (e) { if (e.target.id === 'dirSearch') { st.q = e.target.value; st.page = 1; renderGrid(); } });
-    el.addEventListener('change', function (e) { if (e.target.id === 'dirStateSel') { st.state = e.target.value; st.page = 1; renderGrid(); } });
+    el.addEventListener('input', function (e) { if (e.target.id === 'dirSearch') { st.q = e.target.value; st.page = 1; renderShow(); renderGrid(); } });
+    el.addEventListener('change', function (e) { if (e.target.id === 'dirStateSel') { st.state = e.target.value; st.page = 1; renderShow(); renderGrid(); } });
     document.addEventListener('keydown', function (e) {
       if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
         var s = $('#dirSearch'); var r = el.getBoundingClientRect();
