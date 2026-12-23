@@ -8,6 +8,7 @@
    the page at the band's top and bottom edges (mask fade, no animation); card art is transparent-keyed
    (cards/v3 keys) so cards float directly on the aurora — white display-case shells removed; fan cards
    enlarged (352px desktop).
+   v11: band edges are crisp (mask fade removed — it mixed dark into the white page as grey mud).
    v7: card detail opens as a CENTERED modal (C.openModal + modalShell) with a 2-col grid:
    fees as colourful tiles, effective reward-rate bar block next to the rewards donut,
    who-should alerts left, facts dl right; disclaimer in the shell foot. Scoped CSS in
@@ -38,16 +39,14 @@
       '.dir-bar b{font-size:12px;text-align:right}' +
       '.dir-bars{margin-bottom:12px}' +
       '.ab-modal-panel .ab-cc-scene{max-width:380px;margin-inline:auto}' +
-      /* v10 fan: full-bleed STATIC aurora band (house hero palette) that dissolves into the page at
-         the band's top and bottom edges; card art floats directly on it (no display-case shells) */
+      /* v11 fan: full-bleed STATIC aurora band (house hero palette) with crisp edges — the v10 mask
+         fade mixed dark into the white page as grey mud; card art floats directly on it (no shells) */
       '.cc-fan-band{position:relative;width:100vw;margin-left:calc(50% - 50vw);padding:92px 24px;overflow:hidden;color:#e8edf4;background:none}' +
       '.cc-fan-band::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;' +
       'background:radial-gradient(900px 430px at 16% 8%,rgba(91,155,255,.15),transparent 62%),' +
       'radial-gradient(1050px 520px at 86% 92%,rgba(47,208,222,.12),transparent 64%),' +
       'radial-gradient(700px 400px at 50% 36%,var(--cc-fan-glow,rgba(91,155,255,.2)),transparent 70%),' +
       'linear-gradient(180deg,#0b1018 0%,#06080d 52%,#0a1017 100%)}' +
-      '.cc-fan-band::before{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 84px,#000 calc(100% - 84px),transparent 100%);' +
-      'mask-image:linear-gradient(180deg,transparent 0,#000 84px,#000 calc(100% - 84px),transparent 100%)}' +
       '.cc-fan-head{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:baseline;gap:12px;max-width:1160px;margin:0 auto 4px}' +
       '.ab .cc-fan-band .cc-fan-title{margin:0;font-size:18px;font-weight:800;color:#f4f7fb}' +
       '.cc-fan-hint{font-size:12px;color:rgba(232,237,244,.68)}' +
