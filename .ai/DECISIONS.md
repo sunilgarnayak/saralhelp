@@ -1630,3 +1630,10 @@ Owner asked for the /local/ black-hole treatment on every page, each with its ow
 - Details panel under fan: real network·issuer, feeLabel, lounge, forex pills; Full terms button opens existing v7 modal. Fan cards carry data-idx only (never data-card) so the global drawer delegate cannot fire from fan clicks.
 - Fixes found in QA: native img drag cancelled pointermove (dragstart prevented + -webkit-user-drag:none); .ab h3 specificity beat flat .cc-fan-title color (raised to .ab .cc-fan-band .cc-fan-title).
 - Dark display case in both themes (owner pick); ambient glow tinted by active card accent via --cc-fan-glow; reduced-motion = no transitions. Alternatives: keep rail (rejected — owner supplied fan design); WAAPI (rejected — CSS transitions enough).
+
+## D-cards-paisabazaar-images (2026-12-23 17:49)
+- Card art policy: only replace v1 art when the PB source trims to a landscape >=350px-wide card; portrait-only PB shots (Tata Neu, Magnus, Cashback, SimplyCLICK, Tiger, Scapia, Marquee, Tiara) would crop badly under object-fit:cover on the 1.586 face, so crisp landscape v1 kept.
+- Pipeline: fetch PB wp-content image -> flatten white -> trim(threshold 20) -> fit 616x380 -> centre on 640x404 white -> sharpen(0.8) -> webp q85 -> cards/v2/<id>.webp immutable. v1-only cards blur-checked (laplacian stddev <18 -> unsharp sharpen into v2).
+- PB catalog built from embedded card_id JSON on /credit-cards/ + /<bank>/credit-card/ pages (251 entries); PB has no Amazon Pay ICICI, Bajaj supercards, PNB Platinum or PSU co-brands.
+- bajaj-finserv-rbl-supercard v1 image was a red-X marketing photo -> image_url null, CSS brand art (owner-approved style) instead.
+- Alternatives: use portrait PB art everywhere (rejected - cover-crop ruins it); fabricate card faces (rejected - no-fabrication rule).
