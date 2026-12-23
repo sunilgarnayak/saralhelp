@@ -49,6 +49,10 @@
    v26: owner pass - the studio header removed entirely (kicker, 'Loan EMI & Prepayment Studio'
    title, sub line, indicative-rates badge) - the carousel is the section's entry point; disclaimer
    remains on the comparator card note + hero note + PDF footer.
+   v27: bento entrance animation (dribbble bento-card style) - tiles start hidden (opacity 0, rise
+   26px + scale .97) while .ln-anim is on the grid, then IntersectionObserver fires once the strip
+   is ~12% visible and tiles rise in sequence (70ms stagger, 550ms ease-out-quart); cleanup removes
+   .ln-anim afterwards so hover lift returns to 250ms; no-JS and reduced-motion users skip it.
    v3: visible FAQ (native <details>) + WebApplication/FAQPage JSON-LD injected once (SEO/GEO); text of the
    schema mirrors the rendered FAQ verbatim so they cannot drift.
    v4: comparator labels which rates came from the auto-verified feed (meta.lender_rates).
@@ -502,7 +506,9 @@
         '#bankingDash .ln-t-sched .ab-pager{margin-top:4px}' +
         '@media (max-width:1024px){#bankingDash .ln-bento{grid-template-columns:repeat(2,1fr);grid-template-areas:"hero hero" "emi gauge" "chart chart" "inputs inputs" "sched sched" "tools tools"}#bankingDash .ln-hero-art{max-height:220px}}' +
         '@media (max-width:640px){#bankingDash .ln-bento{grid-template-columns:1fr;grid-template-areas:"hero" "emi" "gauge" "chart" "inputs" "sched" "tools";padding-inline:14px}}' +
-        '@media (prefers-reduced-motion:reduce){#bankingDash .ln-ring-fill{transition:none}#bankingDash .ln-tile{transition:none}}' +
+        '#bankingDash .ln-bento.ln-anim:not(.ln-in) .ln-tile{opacity:0;transform:translateY(26px) scale(.97)}' +
+        '#bankingDash .ln-bento.ln-anim .ln-tile{transition:opacity .55s cubic-bezier(.22,1,.36,1),transform .55s cubic-bezier(.22,1,.36,1),box-shadow .25s ease,border-color .25s ease}' +
+        '@media (prefers-reduced-motion:reduce){#bankingDash .ln-ring-fill{transition:none}#bankingDash .ln-tile{transition:none}#bankingDash .ln-bento.ln-anim:not(.ln-in) .ln-tile{opacity:1;transform:none}}' +
       document.head.appendChild(b);
     }
 
@@ -589,6 +595,27 @@
     C.onThemeChange(function () { initCharts(); });
     renderPills(); setControls(); schemeCards(); renderTool();
     renderFaq(); injectFaqCss(); injectBentoCss(); injectSchema();
+    /* bento entrance: staggered rise-in when the strip scrolls into view (bento-card dribbble style).
+       Hidden state exists only while .ln-anim is present, so no-JS/reduced-motion users see tiles. */
+    (function () {
+      var box = el.querySelector('.ln-bento');
+      if (!box || !('IntersectionObserver' in root) || C.reduce.matches) return;
+      var tiles = box.querySelectorAll(':scope > .ln-tile');
+      box.classList.add('ln-anim');
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          io.disconnect();
+          Array.prototype.forEach.call(tiles, function (t, i) { t.style.transitionDelay = (i * 70) + 'ms'; });
+          requestAnimationFrame(function () { box.classList.add('ln-in'); });
+          setTimeout(function () {
+            box.classList.remove('ln-anim');
+            Array.prototype.forEach.call(tiles, function (t) { t.style.transitionDelay = ''; });
+          }, 70 * tiles.length + 650);
+        });
+      }, { threshold: 0.12 });
+      io.observe(box);
+    })();
     initCharts();
     update();
   }
