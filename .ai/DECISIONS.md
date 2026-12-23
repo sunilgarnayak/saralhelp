@@ -1558,3 +1558,13 @@ Consequences: adding an airline is a data change in CODES in wp/travel-flights.j
 - 2026-12-23: Loans quick-pick switches from scroll-rail to the SHLoopem physics carousel (owner request: 'this carousel system should be used', full horizontal span). Direction: light aurora theme, white cards, per-scheme accent (indigo/rose/teal/amber/deep-amber/green) tinting the clay-art panel via mix-blend multiply, coverflow default. Engine saved as reusable wp/loopem-carousel.js for future studios.
 
 ## 2026-12-23 D-local-hero-left-display — /local/ hero goes left-aligned display type on full-bleed plate\n- Owner refs (Jay Cole(R) / Dominic(R) stills) show heavy tight-tracked grotesque sans, left-aligned, full-bleed dark hero. Adopted for desktop: Segoe UI Variable Display stack (no webfont), clamp scale to 7.75rem, -0.035em tracking. Mobile keeps centred layout with hole below copy.\n- Copy-left + hole-right removes the earlier teal-on-ring contrast collision (no text colour can pass 3:1 on the bright photon ring — separation was the only fix). Shader scrim 'left' darkens behind copy post-tonemap.\n- Consequence: page CSS centres .v2-top via flex align-items + text-align — left-layout overrides must set align-self/text-align/margins explicitly with !important and win specificity.
+
+- 2026-12-23: Loans KPI row replaced by a bento visualisation band per owner's reference grid (dark frame + pastel tiles + ring gauge + center hero). Hero tile doubles as the picked-scheme showcase (clay art, from-rate) so the band stays live-bound to studio state instead of being static numbers.
+
+## 2026-12-23 - D-faq-liquid-glass: FAQ uses the Nimbus liquid-glass accordion grammar
+- **Decision:** the post template FAQ is restyled on the 21st.dev Nimbus UI "Liquid Glass Accordion" (MIT) - tinted plate, hairline rows, glass +/- disc, pooled open row, ::details-content stretch.
+- **Why:** owner asked for that component by name/URL as the FAQ in the post template.
+- **Scope cut:** the WebGL water pass is not ported. The article pages have no React build and no 60fps shader budget; the component's own CSS fallback is the reference for the look. Markup stays details/summary so answers remain crawlable and no JS is needed.
+- **Alternatives rejected:** React/shadcn install (no build step, would ship a framework for one block); a decorative rainbow rim (the screenshot's refracting edge comes from the shader - faking it would be slop).
+- **Constraint:** news-visuals.v5.css styles the same summary::after and disables transitions inside .sh-faq-item with !important; the FAQ lane wins on specificity and re-asserts its own motion with !important.
+- **Reversible?** yes - revert the lane block in wp/article-skin.css and flip the mu-plugin cssV back.

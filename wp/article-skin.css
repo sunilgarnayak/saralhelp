@@ -289,23 +289,79 @@ html[data-theme="dark"] .sh-article-art .sha-take { background: linear-gradient(
 .sh-article-art .sh-viz-compare .sh-diag-value { font: 700 clamp(19px, 1.4vw + 12px, 23px)/1.25 var(--sha-font-serif); letter-spacing: -0.01em; color: var(--sha-ink); overflow-wrap: anywhere; }
 .sh-article-art .sh-viz-compare .sh-diag-detail { margin-top: 2px; }
 
-/* ---------- FAQ ---------- */
+/* ---------- FAQ: liquid-glass accordion ----------
+   Grammar taken from Nimbus UI "Liquid Glass Accordion" (21st.dev/@gughigug, MIT):
+   one tinted plate, hairline rows, a glass +/- disc, and the opened row rising as
+   a pooled drop. The WebGL water pass is not ported (no React, no shader budget on
+   an article); the source's own CSS fallback is the reference. Markup stays
+   <details class="sh-faq-item"> so answers remain in the DOM for crawlers. */
 .sh-article-art .sha-faqcard { padding: 26px 32px; }
 .sh-article-art .sha-faqcard > .sha-card__label { font: 700 clamp(22px, 1.2vw + 16px, 28px)/1.28 var(--sha-font-serif); letter-spacing: -0.01em; color: var(--sha-ink); margin: 0 0 14px; }
-.sh-article-art .sha-faqs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-items: start; }
-.sh-article-art .sha-faqs .sh-faq-item { margin: 0; background: var(--sha-surface); border: 1px solid var(--sha-line-2); border-radius: 12px; box-shadow: 0 1px 2px rgba(10, 31, 51, .04); transition: border-color .16s var(--sha-ease), box-shadow .16s var(--sha-ease); scroll-margin-top: calc(var(--sha-shell-h, 0px) + 20px); }
-html[data-theme="dark"] .sh-article-art .sha-faqs .sh-faq-item { box-shadow: 0 1px 2px rgba(0, 0, 0, .3); }
-.sh-article-art .sha-faqs .sh-faq-item:hover { border-color: color-mix(in srgb, var(--sha-ink) 30%, transparent); }
-.sh-article-art .sha-faqs .sh-faq-item[open] { border-color: color-mix(in srgb, var(--sha-desk-hi) 50%, transparent); box-shadow: 0 2px 12px -5px color-mix(in srgb, var(--sha-desk) 30%, transparent); }
-.sh-article-art .sha-faqs .sh-faq-item summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 48px; padding: 14px 16px 14px 18px; cursor: pointer; font: 500 16px/1.4 var(--sha-font-ui); color: var(--sha-ink); border-radius: 11px; }
+.sh-article-art .sha-faqs {
+  --nf-line: rgba(10, 31, 51, .09);
+  --nf-disc: radial-gradient(120% 120% at 30% 15%, rgba(255, 255, 255, .92), rgba(255, 255, 255, 0) 62%);
+  --nf-disc-fill: rgba(255, 255, 255, .34);
+  --nf-disc-rim: inset 0 1px 1px rgba(255, 255, 255, .95), inset 0 -2px 4px rgba(0, 162, 255, .18), inset 0 0 0 1px rgba(255, 255, 255, .58), 0 3px 8px -3px rgba(0, 60, 130, .34);
+  --nf-pool: radial-gradient(120% 90% at 30% 0%, rgba(255, 255, 255, .72), rgba(255, 255, 255, 0) 55%), linear-gradient(180deg, rgba(255, 255, 255, .52), rgba(255, 255, 255, .34));
+  --nf-pool-rim: inset 0 1px 1px rgba(255, 255, 255, .96), inset 0 -2px 8px rgba(0, 162, 255, .16), inset 0 0 0 1px rgba(255, 255, 255, .6), 0 8px 20px -10px rgba(0, 70, 140, .3);
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; align-items: start;
+  padding: 8px; border-radius: 26px;
+  background: linear-gradient(180deg, rgba(10, 31, 51, .05), rgba(10, 31, 51, .025));
+  box-shadow: inset 0 0 0 1px rgba(10, 31, 51, .07), inset 0 1px 2px rgba(10, 31, 51, .05);
+}
+html[data-theme="dark"] .sh-article-art .sha-faqs {
+  --nf-line: rgba(255, 255, 255, .1);
+  --nf-disc: radial-gradient(120% 120% at 30% 15%, rgba(255, 255, 255, .42), rgba(255, 255, 255, 0) 62%);
+  --nf-disc-fill: rgba(140, 200, 255, .14);
+  --nf-disc-rim: inset 0 1px 1px rgba(255, 255, 255, .5), inset 0 -2px 4px rgba(0, 122, 255, .18), inset 0 0 0 1px rgba(255, 255, 255, .2), 0 3px 8px -3px rgba(0, 0, 0, .6);
+  --nf-pool: radial-gradient(120% 90% at 30% 0%, rgba(255, 255, 255, .26), rgba(255, 255, 255, 0) 55%), linear-gradient(180deg, rgba(140, 200, 255, .2), rgba(140, 200, 255, .12));
+  --nf-pool-rim: inset 0 1px 1px rgba(255, 255, 255, .34), inset 0 -2px 8px rgba(0, 122, 255, .18), inset 0 0 0 1px rgba(255, 255, 255, .16), 0 10px 24px -12px rgba(0, 0, 0, .7);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .02));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07), inset 0 1px 2px rgba(0, 0, 0, .3);
+}
+.sh-article-art .sha-faqs .sh-faq-item { position: relative; margin: 0; border: 0; border-radius: 20px; background: transparent; box-shadow: none; scroll-margin-top: calc(var(--sha-shell-h, 0px) + 20px); }
+.sh-article-art .sha-faqs .sh-faq-item + .sh-faq-item::before { content: ""; position: absolute; left: 22px; right: 22px; top: 0; height: 1px; background: var(--nf-line); }
+.sh-article-art .sha-faqs .sh-faq-item[open]::before,
+.sh-article-art .sha-faqs .sh-faq-item[open] + .sh-faq-item::before { opacity: 0; }
+.sh-article-art .sha-faqs .sh-faq-item[open] { background-image: var(--nf-pool); box-shadow: var(--nf-pool-rim); }
+.sh-article-art .sha-faqs .sh-faq-item summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 58px; padding: 14px 14px 14px 22px; border-radius: 20px; cursor: pointer; -webkit-user-select: none; user-select: none; font: 600 15.5px/1.35 var(--sha-font-ui); letter-spacing: -.01em; color: var(--sha-ink); }
 .sh-article-art .sha-faqs .sh-faq-item summary::-webkit-details-marker { display: none; }
-.sh-article-art .sha-faqs .sh-faq-item summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: 0 5px 4px 0; border-right: 1.7px solid var(--sha-muted); border-bottom: 1.7px solid var(--sha-muted); transform: rotate(45deg); transition: transform .2s var(--sha-ease), border-color .16s var(--sha-ease); }
 .sh-article-art .sha-faqs .sh-faq-item summary:hover { color: var(--sha-desk-hi); }
-.sh-article-art .sha-faqs .sh-faq-item summary:hover::after, .sh-article-art .sha-faqs .sh-faq-item[open] summary::after { border-color: var(--sha-desk-hi); }
-.sh-article-art .sha-faqs .sh-faq-item[open] summary::after { transform: rotate(-135deg); margin: 4px 5px 0 0; }
-.sh-article-art .sha-faqs .sh-faq-item[open] summary { padding-bottom: 9px; }
-.sh-article-art .sha-faqs .sh-faq-item summary:focus-visible { outline: 2px solid var(--sha-desk-hi); outline-offset: -2px; border-radius: 11px; }
-.sh-article-art .sha-faqs .sh-faq-item p { margin: 0; padding: 0 18px 16px; font: 400 15.5px/1.6 var(--sha-font-ui); color: var(--sha-ink-2); max-width: 68ch; }
+.sh-article-art .sha-faqs .sh-faq-item:not([open]) summary:hover { background: rgba(255, 255, 255, .42); }
+html[data-theme="dark"] .sh-article-art .sha-faqs .sh-faq-item:not([open]) summary:hover { background: rgba(255, 255, 255, .05); }
+/* news-visuals.v5 zeroes the open summary's bottom padding; the pooled row keeps its own rhythm */
+.sh-article-art .sha-faqs .sh-faq-item[open] summary { padding-bottom: 14px; }
+.sh-article-art .sha-faqs .sh-faq-item summary:focus-visible { outline: 2px solid var(--sha-desk-hi); outline-offset: -2px; border-radius: 20px; }
+/* the disc: one element, three background layers (bar, bar, glass sheen) */
+.sh-article-art .sha-faqs .sh-faq-item summary::after {
+  content: ""; flex: none; width: 28px; height: 28px; margin: 0; border: 0; border-radius: 50%; transform: none;
+  background-image: linear-gradient(currentColor, currentColor), linear-gradient(currentColor, currentColor), var(--nf-disc);
+  background-repeat: no-repeat; background-position: center, center, center; background-size: 11px 1.8px, 1.8px 11px, 100% 100%;
+  background-color: var(--nf-disc-fill);
+  color: var(--sha-ink); box-shadow: var(--nf-disc-rim);
+}
+.sh-article-art .sha-faqs .sh-faq-item summary:hover::after { color: var(--sha-desk-hi); }
+.sh-article-art .sha-faqs .sh-faq-item[open] summary::after { transform: rotate(180deg); background-size: 11px 1.8px, 1.8px 0, 100% 100%; }
+.sh-article-art .sha-faqs .sh-faq-item p { margin: 0; padding: 0 64px 20px 22px; font: 400 15.5px/1.62 var(--sha-font-ui); color: var(--sha-ink-2); max-width: 68ch; }
+.sh-article-art .sha-faqs .sh-faq-item[open] > p { animation: shaFaqPour .5s cubic-bezier(.25, .9, .3, 1) both; }
+@keyframes shaFaqPour { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+/* news-visuals.v5 disables every transition/animation inside .sh-faq-item (its viz rule);
+   the accordion open is the one authored moment here, so it keeps its own motion. */
+.sh-article-art .sha-faqs .sh-faq-item summary::after { transition: transform .55s cubic-bezier(.3, 1.6, .5, 1), background-size .4s var(--sha-ease), color .2s var(--sha-ease) !important; }
+.sh-article-art .sha-faqs .sh-faq-item::before { transition: opacity .3s var(--sha-ease) !important; }
+.sh-article-art .sha-faqs .sh-faq-item[open] > p { animation: shaFaqPour .5s cubic-bezier(.25, .9, .3, 1) both !important; }
+/* Chrome 131+: the panel stretches to its answer instead of snapping */
+@supports (interpolate-size: allow-keywords) {
+  .sh-article-art .sha-faqs { interpolate-size: allow-keywords; }
+  .sh-article-art .sha-faqs .sh-faq-item::details-content { block-size: 0; overflow: clip; transition: block-size .5s cubic-bezier(.25, .9, .3, 1), content-visibility .5s allow-discrete !important; }
+  .sh-article-art .sha-faqs .sh-faq-item[open]::details-content { block-size: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sh-article-art .sha-faqs .sh-faq-item summary::after,
+  .sh-article-art .sha-faqs .sh-faq-item::before,
+  .sh-article-art .sha-faqs .sh-faq-item::details-content { transition: none !important; }
+  .sh-article-art .sha-faqs .sh-faq-item[open] > p { animation: none !important; }
+}
 
 /* ---------- Related News (3-col card grid after the article) ---------- */
 .sh-article-art .sha-rel { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 14px; min-width: 0; margin-top: 8px; }
@@ -503,9 +559,11 @@ html[data-theme="dark"] dialog.sh-upsc-dialog .sh-dlg-close { color: #bfd0e0; }
 @media (max-width: 640px) {
   .sh-article-art .sha-toc { padding: 12px 8px 8px; }
   .sh-article-art .sha-toc__link { min-height: 44px; padding: 10px 8px 10px 12px; }
-  .sh-article-art .sha-faqs { grid-template-columns: 1fr; gap: 10px; }
-  .sh-article-art .sha-faqs .sh-faq-item summary { padding: 14px 14px 14px 16px; font-size: 15.5px; }
-  .sh-article-art .sha-faqs .sh-faq-item p { padding: 0 16px 15px; font-size: 15px; }
+  .sh-article-art .sha-faqs { grid-template-columns: 1fr; gap: 0; border-radius: 20px; }
+  .sh-article-art .sha-faqs .sh-faq-item + .sh-faq-item::before { left: 16px; right: 16px; }
+  .sh-article-art .sha-faqs .sh-faq-item summary { padding: 13px 12px 13px 16px; font-size: 15px; gap: 14px; }
+  .sh-article-art .sha-faqs .sh-faq-item[open] summary { padding-bottom: 13px; }
+  .sh-article-art .sha-faqs .sh-faq-item p { padding: 0 18px 18px; font-size: 15px; }
   .sh-article-art .sha-rel__list { grid-template-columns: 1fr; gap: 12px; }
   .sh-article-art .sha-sec figure { padding: 14px 12px 10px; }
  /* SVG text scales with the viewBox; bump user-unit sizes so labels stay ~11px at 320-640px. */

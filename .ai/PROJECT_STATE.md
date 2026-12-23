@@ -543,3 +543,18 @@ Credit Cards now uses real product artwork for 49 real cards across 25 issuers (
 2026-12-23 | Loans-emi Quick-pick rail replaced by SHLoopem physics carousel (reusable wp/loopem-carousel.js, live loopem-carousel.v5.js; v1-v4 burnt by pointer-capture click bug + syntax re-upload) + dash-loans.v7.js. 5 clay PNGs -> R2 loan-*.v1.jpg; Personal Loan = hand-drawn SVG (owner: no NVIDIA). Full-bleed coverflow, autoplay, drag/keyboard; pick -> applyScheme verified live; wave2 loans PDF PASS. Page-17 bumped, purged. Commit 3d44793.
 
 ## 2026-12-23 Wave 3c — /local/ hero full-bleed + left display type (DONE, live)\n- Owner refs -> full-bleed plate (section side padding zeroed too), Segoe UI Variable Display hero type (no webfont), desktop copy LEFT (flex align-self fix for the dek), hole right focus 0.78 scrim left. Mobile unchanged (centred, hole below).\n- Live refs: local-blackhole.v4.js + v7.css. Verified live: aligned copy (x=113), overflow 0 at 375/320, 0 errors, glass dark open-state intact. Next free: v5 js / v8 css. Watch: R2 ghost-cache (re-put + purge + byte check).
+2026-12-23 | Carousel polish: loopem v6 (bottom bar + heading row removed, cards 340px), dash-loans v8 (Personal Loan = owner suitcase image loan-personal.v1.jpg; SVG retired). Verified live 1440/768/375 + pick test. Commit 87b0bab. Next free: loopem v7, loans v9.
+2026-12-23 | KCC/Crop Loan added: finance-model.v3 (kcc scheme + LOAN_BASE column), dash-loans.v9 (7-card carousel, loan-kcc.v1.jpg tractor art). Verified live + committed 4b8ee4f. Pending: owner grid reference image for tools/visualisation section (attachment lost).
+
+## 2026-12-23 Wave 3d — /local/ hero v8 restyle (DONE, live)\n- Monochrome white display type (news-masthead.css gradient-clip + text-fill-color was the reason color overrides failed), dek 18px/.8 alpha, neutral opaque beam (conic ::before hidden, single ring, in-flow icon), 34rem beam, spacing restored. Live refs v4.js + v8.css; next free v5 js / v9 css. Zero errors, aligned x=113, both themes verified.
+2026-12-23 | Loans bento grid (dash-loans v12): full-width band under carousel - ring gauge (interest share), EMI/payable tiles, scheme hero with clay art, tool chips, statement tile; gradient charts. Verified live + committed 0b855b2. Next free: loans v13, loopem v7, model v4.
+
+## 2026-12-23 Wave 3e — /local/ hero v9 (DONE, live)
+- Search beam = find-routes aurora capsule (animated conic ring, 2px transparent border, dual-layer bg). Theme palettes via html-level --loc-* vars (light: white field/dark ink; dark: #0C1A28 field/white ink). Line-2 'near you, right away.' = animated gradient text, per-theme palette. Dek rewritten: 'Government services, schemes and everyday essentials near you — search by PIN code or place.' Live refs v4.js + v9.css; next free v5 js / v10 css. Reduced-motion kills animations.
+2026-12-23 | Loans bento strip merge (dash-loans v13): entire workbench inside one full-bleed bento (10 tiles), ids unchanged, verified live incl. KCC re-theme + PDF. Commit 3fa5ef6. Next free: loans v14, loopem v7, model v4.
+
+### 2026-12-23 - Post-template FAQ: liquid-glass accordion
+- Owner asked for the 21st.dev Nimbus UI liquid glass accordion as the FAQ in the post template.
+- Live: media/site/article.v20.css (nimbus grammar ported to vanilla CSS in wp/article-skin.css), mu-plugin cssV 20.
+- Markup, publish pipeline and schema untouched; no JS added; reduced motion respected.
+- news-visuals.v5.css blanket !important on .sh-faq-item is why the lane re-asserts three transitions with !important.

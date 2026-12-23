@@ -105,7 +105,7 @@ add_action('wp_enqueue_scripts', function () {
     if (strpos($content, 'sh-article-art') === false) {
         return;
     }
-    $cssV = '16'; // v16: left-aligned text, right-rail full-width Related News, premium desk-tinted gradients/glass
+    $cssV = '20'; // v20: FAQ rows become the Nimbus liquid-glass accordion (plate + glass disc + pooled open row)
     wp_enqueue_style('sh-article-skin', 'https://saralhelp.com/media/site/article.v' . $cssV . '.css', array(), null);
     wp_enqueue_script('sh-article-skin', 'https://saralhelp.com/media/site/article.v7.js', array(), null, true);
     add_filter('wp_script_attributes', function ($attr) {

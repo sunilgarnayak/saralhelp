@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>FAQ lane preview</title>
+<link rel="stylesheet" href="../../wp/article-skin.css">
+<style>
+  body { margin: 0; background: #f8f8ff; font-family: "Segoe UI", system-ui, sans-serif; }
+  .sh-article-art { max-width: 760px; margin: 40px auto; padding: 0 16px; }
+  .sha-faqcard { background: #fcfcff; border: 1px solid rgba(10,31,51,.08); border-radius: 18px; }
+  html[data-theme="dark"] body { background: #07121e; }
+  html[data-theme="dark"] .sha-faqcard { background: #0e1d2e; border-color: rgba(255,255,255,.14); }
+</style>
+</head>
+<body>
+<article class="sh-article sh-article-art" data-pillar="news" data-desk="civic">
+  <section class="sha-card sha-faqcard" aria-labelledby="sha-faq-h">
+    <h2 class="sha-card__label" id="sha-faq-h">Frequently asked questions</h2>
+    <div class="sha-faqs">
+      <details class="sh-faq-item" open><summary>Is Nimbus UI free to use in commercial projects?</summary><p>A free React component library in Frutiger Aero x liquid glass, published under the MIT licence, so the components can be used commercially with attribution kept in the source.</p></details>
+      <details class="sh-faq-item"><summary>Is the water real?</summary><p>The pool is a small WebGL shader with a CSS fallback; this page runs the fallback.</p></details>
+      <details class="sh-faq-item"><summary>Does it work without WebGL?</summary><p>Yes. The stylesheet path draws the same pooled shape without a shader.</p></details>
+      <details class="sh-faq-item"><summary>Any dependencies?</summary><p>None beyond React.</p></details>
+      <details class="sh-faq-item"><summary>What happens on a narrow phone screen?</summary><p>The rows lose their side padding and the answer keeps a shorter measure, so nothing overflows at 320 px.</p></details>
+    </div>
+  </section>
+</article>
+</body>
+</html>
