@@ -9,10 +9,12 @@
 
 /* The plate: near-black canvas, taller so the hole has room (ref demo: 92svh / 720px).
    v10: the keyword h1 (3-4 display lines) needs ~695px of copy+search — a pure 76svh
-   floor clips the beam at short desktop viewports, so the floor never drops below 720px. */
+   floor clips the beam at short desktop viewports, so the floor never drops below 720px.
+   v11: the plate now starts flush under the header, so copy also gets 1.5rem more
+   breathing room below the floating pill — floor raised to 740px to pay for it. */
 html body .sh-local-masthead .unified-plate {
   background: #05070c !important;
-  min-height: max(76svh, 720px) !important;
+  min-height: max(76svh, 740px) !important;
 }
 @media (max-width: 767px) {
   html body .sh-local-masthead .unified-plate {
@@ -317,4 +319,45 @@ html body .sh-local-masthead .sr-beam {
   html body .sh-local-masthead .hero-h1 .h1-line-2 {
     animation: none !important;
   }
+}
+
+/* v11 (owner feedback 2026-12-23):
+   1. No white band above the hero — the plate starts flush under the header
+      (entry-content margin 32 + masthead padding 14 + header bottom margin).
+   2. The open search popup shows centred, Spotlight-style (the glass lift host
+      .sh-search-lift.sh-masthead is inline-positioned by liquid-glass.js over the
+      beam's old box; !important here overrides that for /local/ only — the wrap and
+      its dropdown are children of the host, so one rule moves the whole popup).
+   3. The dek complements the display type: 20px light, calm, generous leading. */
+html body:has(.sh-local-masthead) header {
+  margin-bottom: 0 !important;
+}
+/* the glass header wrapper carries padding-bottom: 12px — the last of the white band */
+html body:has(.sh-local-masthead) .sh-lg-header {
+  padding-bottom: 0 !important;
+}
+html body main:has(.sh-local-masthead) .entry-content.alignfull {
+  margin-top: 0 !important;
+}
+html body .sh-local-masthead {
+  padding-top: 0 !important;
+}
+@media (min-width: 768px) {
+  /* the giant caps sit close under the floating pill once the plate rises — breathe */
+  html body .sh-local-masthead .v2-top {
+    padding-top: clamp(1rem, 2.5vh, 1.5rem) !important;
+  }
+}
+html body .sh-search-lift.sh-masthead:has(#locSrWrap) {
+  left: 50% !important;
+  top: 24vh !important;
+  transform: translateX(-50%) !important;
+  max-width: calc(100vw - 2.5rem) !important;
+}
+html body .sh-local-masthead .hero-line-3 {
+  font-size: 1.25rem !important;
+  line-height: 1.7 !important;
+  font-weight: 350 !important;
+  color: rgba(247, 245, 240, 0.78) !important;
+  max-width: 36ch !important;
 }
