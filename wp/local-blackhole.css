@@ -63,15 +63,21 @@ html body .sh-local-masthead .hero-h1 .h1-line-1 {
   color: #f7f5f0 !important;
 }
 html body .sh-local-masthead .hero-h1 .h1-line-2 {
-  color: #2dd4bf !important;
+  /* news-masthead.css paints line-2 as gradient-clipped text (background-clip:text +
+     -webkit-text-fill-color:transparent + teal --h1-grad); overriding color alone does
+     nothing — the fill-color must be overridden too. v8: monochrome white like the refs. */
+  color: #f7f5f0 !important;
+  -webkit-text-fill-color: #f7f5f0 !important;
+  background-image: none !important;
 }
 html body .sh-local-masthead .hero-line-3 {
   color: rgba(247, 245, 240, 0.66) !important;
 }
 
-/* Search beam: dark glass field, hairline border, white type (v12 uses var(--surface)). */
+/* Search beam: dark glass field, hairline border, white type (v12 uses var(--surface)).
+   v8: near-opaque so the disc glow doesn't bleed through as a dirty gradient. */
 html body .sh-local-masthead .sr-beam-inner {
-  background: rgba(13, 17, 26, 0.72) !important;
+  background: rgba(13, 17, 26, 0.94) !important;
   border: 1px solid rgba(255, 255, 255, 0.22) !important;
 }
 html body .sh-local-masthead .sr-beam-inner:focus-within {
@@ -80,7 +86,7 @@ html body .sh-local-masthead .sr-beam-inner:focus-within {
 /* v3: the glass "search-lift" state reparents the whole #locSrWrap to <body>, so the beam
    keeps its dark skin by id (loc* ids exist only on /local/). */
 html body #locSrWrap .sr-beam-inner {
-  background: rgba(13, 17, 26, 0.72) !important;
+  background: rgba(13, 17, 26, 0.94) !important;
   border: 1px solid rgba(255, 255, 255, 0.22) !important;
 }
 html body #locSrWrap .sr-beam-inner:focus-within {
@@ -234,4 +240,50 @@ html body .sh-local-masthead .hero-line-3 {
   html body .sh-local-masthead .search-wrap {
     margin-left: 0 !important;
   }
+  /* v7 shipped margin: 0 which also killed the dek's bottom spacing */
+  html body .sh-local-masthead .hero-line-3 {
+    margin: 0 0 1.5rem 0 !important;
+  }
+}
+
+/* v8 (owner feedback 2026-12-23: dek/search weak, colour mix muddy, both themes):
+   1. Hero type goes monochrome white like the refs — the shader's amber disc
+      supplies the colour; teal remains only in the focus ring.
+   2. Dek: 18px soft warm white, real bottom spacing under the display type.
+   3. Search beam: wider, taller, neutral dark glass instead of the bright border. */
+html body .sh-local-masthead .hero-h1 .h1-line-2 {
+  color: #f7f5f0 !important;
+}
+html body .sh-local-masthead .hero-h1 {
+  margin-bottom: clamp(0.75rem, 2vw, 1.5rem) !important;
+}
+html body .sh-local-masthead .hero-line-3 {
+  color: rgba(247, 245, 240, 0.8) !important;
+  font-size: 1.125rem !important;
+  line-height: 1.65 !important;
+  max-width: 42ch !important;
+}
+@media (min-width: 768px) {
+  html body .sh-local-masthead .search-wrap {
+    max-width: 34rem !important;
+  }
+}
+html body .sh-local-masthead .sr-beam-inner input {
+  font-size: 1rem !important;
+  padding: 0.85rem 1.1rem !important; /* icon is an in-flow sibling, not overlay */
+  color: #f7f5f0 !important;
+  /* beamInner carries the field's background and border — one ring, not two */
+  background: transparent !important;
+  border: 0 !important;
+}
+html body .sh-local-masthead .sr-beam-inner input::placeholder {
+  color: rgba(247, 245, 240, 0.55) !important;
+}
+/* The beam's rainbow ring is news-masthead.css's conic-gradient ::before border —
+   replaced by the neutral glass skin above. */
+html body .sh-local-masthead .sr-beam::before {
+  content: none !important;
+}
+html body .sh-local-masthead .sr-beam {
+  padding: 0 !important;
 }
