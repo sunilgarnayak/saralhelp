@@ -4,11 +4,24 @@
    with focus return + Escape, copy-to-clipboard, downloads, logo hydration.
    v3: closeOverlay() clears drawer/modal content (closed popovers must leave no focusable DOM).
    v4: optional `foot` provenance strip on drawerShell/modalShell; shared PDF chrome pdfOpen/
-   pdfSection/pdfTable/pdfLine/pdfFoot on SHCore — every studio's PDF builder uses it. */
+   pdfSection/pdfTable/pdfLine/pdfFoot on SHCore — every studio's PDF builder uses it.
+   v5: pop-window shell fix — .ab-reveal's animation-fill-mode:both kept translateY(0) applied
+   forever, making the ab-view section the containing block for position:fixed, so drawer/modal/
+   scrim anchored to the studio view instead of the viewport (blank drawer on mobile, content
+   slices, site nav over the overlay). Injected rule releases fill-mode (end state identical) and
+   raises overlay z-index above site chrome. */
 (function (root) {
   'use strict';
   var doc = root.document;
   var reduce = root.matchMedia ? root.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  if (doc.head && !doc.getElementById('sh-shell-css')) {
+    var shellCss = doc.createElement('style');
+    shellCss.id = 'sh-shell-css';
+    shellCss.textContent = '.ab-view.ab-reveal{animation-fill-mode:none}' +
+      '#abDrawer,#abModal{z-index:999999}' +
+      '.ab-scrim{z-index:999998}';
+    doc.head.appendChild(shellCss);
+  }
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

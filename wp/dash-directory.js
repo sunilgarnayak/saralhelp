@@ -1,5 +1,7 @@
 /* Dashboard 4 — Bank Directory & Live IFSC lookup.
    Source: wp/dash-directory.js. Deploy to R2 as media/site/dash-directory.vN.js. Mounted on #banking/bank-directory.
+   v3: openBank() dossier now uses C.drawerShell (proper head, close button, scroll body,
+   provenance foot) — v2 hand-rolled the HTML, so the drawer had no close path and no scroll.
    v2: state filter dropdown (28 RRB states), IOBA sample chip, Ctrl/Cmd+K search focus,
    dossier drawer upgrades (helpline copy, IFSC-prefix branch lookup handoff, credit-cards cross-link
    from real issuer data, PDF dossier export), visible FAQ + WebApplication/FAQPage/BankOrCreditUnion
@@ -161,7 +163,7 @@
       rows.push(['Indicative home loan', 'from ' + hl + ' p.a.']);
       rows.push(['Indicative FD (3Y / special)', C.pct(M.fdRates(b, 'general').y3, 2) + ' / ' + fd]);
       var hasCards = cardIssuers[b.name] || (b.short_name && b.short_name.length > 2 && Object.keys(cardIssuers).some(function (i) { return i.indexOf(b.short_name) > -1; }));
-      var html = '<div class="ab-profile-logo">' + logo + '<div><h3 id="abDrawerTitle">' + esc(b.name) + '</h3><span class="ab-small ab-muted">' + esc(b.category_label) + '</span></div></div>' +
+      var inner = '<div class="ab-profile-logo">' + logo + '<div><span class="ab-kicker" style="display:block;margin:0 0 2px">' + esc(b.category_label) + '</span><span class="ab-small ab-muted">' + esc(b.state || '') + '</span></div></div>' +
         '<div class="ab-row" style="gap:6px">' + (b.category === 'nbfc' ? '<span class="ab-badge ab-badge-amber">NBFC · not DICGC</span>' : '<span class="ab-badge ab-badge-teal">DICGC ₹5L cover</span>') + '<span class="ab-badge ab-badge-neutral">RBI regulated</span></div>' +
         '<dl class="ab-dl">' + rows.map(function (r) { return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1] == null ? '—' : r[1]) + '</dd>'; }).join('') + '</dl>' +
         '<div class="ab-profile-actions"><a class="ab-btn ab-btn-sm ab-btn-primary" href="#banking/fd-rd-rates" data-close-on-nav>Check FD rates →</a><a class="ab-btn ab-btn-sm" href="#banking/loans-emi" data-close-on-nav>Calculate EMI →</a>' +
@@ -169,9 +171,9 @@
         (b.netbanking ? '<a class="ab-btn ab-btn-sm" href="' + esc(b.netbanking) + '" target="_blank" rel="noopener noreferrer">NetBanking ↗</a>' : '') +
         (b.helpline ? '<button class="ab-btn ab-btn-sm" type="button" data-copy="' + esc(b.helpline) + '">Copy helpline</button>' : '') +
         (b.ifsc_prefix ? '<button class="ab-btn ab-btn-sm" type="button" data-ifsc-prefix="' + esc(b.ifsc_prefix) + '">Look up a branch (' + esc(b.ifsc_prefix) + '…)</button>' : '') +
-        '<button class="ab-btn ab-btn-sm" type="button" data-dossier-pdf="' + esc(b.id) + '">Download dossier (PDF)</button></div>' +
-        '<p class="ab-disclaimer">Rates shown are indicative category-model rates, not quotes. Confirm current rates and charges on the official bank website or branch.</p>';
-      C.openDrawer(el, html);
+        '<button class="ab-btn ab-btn-sm" type="button" data-dossier-pdf="' + esc(b.id) + '">Download dossier (PDF)</button></div>';
+      C.openDrawer(el, C.drawerShell(b.name, inner, 'Bank dossier · ' + (b.hq ? b.hq + ', ' : '') + (b.state || 'India'),
+        'Rates shown are indicative category-model rates, not quotes. Confirm current rates and charges on the official bank website or branch.'));
       C.wireCloseButtons(el); if (B) B.hydrate(el);
     }
 
