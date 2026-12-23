@@ -2331,3 +2331,17 @@ RESULT 2026-12-23 - Directory polish SHIPPED (live: dash-directory.v12.js; v11 k
 - Images: 13 cards on cards/v2/*.webp from paisabazaar (crisp landscape, trim+fit 640x404 white canvas); 14 enhanced v1 (sharpened into v2); 22 kept v1 (crisp; PB source smaller/portrait-only); bajaj-finserv-rbl-supercard image_url=null (v1 was a crossed-out marketing photo; CSS brand art renders).
 - Verified live: v9 boot + v3 data served, 0 broken images, fan/grid render, no pageerrors, overflow 0.
 - Burnt: banking-dashboard.v8.js/v9.js, cards v2 keys, credit-cards.v3.json. Next free: banking-dashboard v10, cards v3 keys, credit-cards.v4.json.
+
+## 2026-12-23 - Dossier horizontal reflow + no scrollbar claims wp/dash-directory.js v12->v13: 2-col dossier, overflow hidden, scrollbar hidden, compact rows. Only dash-directory touched.
+
+## CLAIM 2026-12-23 17:53 — card art fill-bleed reprocess
+- Session claims: new R2 keys media/site/cards/v3/*.webp, data/credit-cards.v4.json, wp/banking-dashboard.js v9→v10 (DATA_CARDS bump), wp/dash-cards.js v9→v10 (fan size bump) + page-17 double ref swap.
+- Scope: trim white margins from card images, fill 640x404 frame; fan cards enlarged ~7%.
+
+RESULT 2026-12-23 - Loans bento background rebuilt as an aurora that fuses at both edges (live: media/site/dash-loans.v29.js; v27 and v28 keys burnt, next free = loans v30).
+- What was wrong: #bankingDash .ln-bento drew a full-bleed dark slab (radial gradients incl. a pink one + linear-gradient(160deg,#0B1226..) with border-radius 26px and 12px padding). It ended in a hard horizontal edge at the top and bottom of the section, so the band read as a dark box dropped on a white page.
+- What replaced it: the band has no background at all. A decorative #bankingDash .ln-bento::before carries the aurora (cyan bloom at the top edge, indigo left, blue right, teal lower right over a #070C1A core, blur(34px) saturate(1.25)) and is masked with an eased ramp (--ln-fade = 248px desktop, 170px mobile) so its opacity reaches 0 exactly at the band top and bottom edge. The fade therefore happens inside the band, above the first tile and below the last, and the section has no seam. Band padding is 150/158px desktop, 120/128px at 1024, 96/104px at 640 so the ramp never lands on the cards; border-radius removed.
+- Only wp/dash-loans.js touched (the bento CSS is injected by that file). No markup, no other asset, no library dependency. --ln-fade and the mask are plain CSS calc, so no JS change.
+- Verified live /finance/#banking/loans-emi with dash-loans.v29.js served: 1440 light (top edge, mid band, bottom edge), 1440 dark, 768, 375, 320 - no horizontal scroll (scrollWidth == clientWidth at 1440/768/375/320), cards keep their contrast, one console error only (ERR_NAME_NOT_RESOLVED, a third-party request, present before this change). Screenshots .ai/qa/loans-before-1440.png (before) and .ai/qa/loans-aurora-v29-*.png (after).
+- Not exercised: Safari/Firefox (mask-image + blur on a large pseudo-element), and a wide monitor above 1920px where the radials stretch further.
+- Rollback: page-17 ref -> dash-loans.v27.js (still on R2) + rebuild cache.

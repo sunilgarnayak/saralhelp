@@ -589,3 +589,17 @@ Credit Cards now uses real product artwork for 49 real cards across 25 issuers (
 - Below 1024 the hero is chrome + 200px of photo so the image is still visible on phones.
 - The more-from-the-newsroom aurora dissolves into the page at both edges (stage gradient + aurora mask) instead of a hard edge.
 - Live: article.v30.css (cssV 30), latest-reveal.v5.css. Next free: article v31, latest-reveal v6.
+2026-12-23 | Bank Directory showcase carousel (dash-directory v5): Team-Carousel 3D stack, white cards, logo top 33%, arrows/keys/swipe, centre opens dossier. Verified live 1440+375 + committed b82af28. Next free: dir v6, loans v28, dash v9, menu v5, loopem v7, model v5.
+
+### 2026-12-23 - One template for news, opinion and editorial
+- New news, opinion and editorial all render through wp/article-template.html via renderArticleHtml (agent/editorial/run.mjs now maps the daily opinion into that shape instead of writing old markup).
+- Card contract: takeaways card, FAQ card and rail Sources card render only when their data exists; extra sections can carry a table.
+- Live: article.v32.css (cssV 32). Next free: article v33. Tests: node --test agent/validate/validate.test.mjs (9 pass).
+2026-12-23 | Directory carousel solid cards + bigger logos + wvl 13 (dash-directory v9): 460x300 opaque cards, 96px logos, side dossier pop, leader slot. Logos 74 + leaders subagents running. Commit 33ae36c. Next free: dir v10, loans v28, dash v9, menu v5, loopem v7, model v5.
+2026-12-23 | Directory filters above showcase (dash-directory v10): filter bar drives carousel+dossier+explorer. dash-cards bumped to v9 by concurrent edit. Commit d8b0e68. Next free: dir v11, loans v28, dash v9, menu v5, loopem v7, model v5.
+2026-12-23 | Full 87/87 logos self-hosted + live (dash-directory v11): R2 media/site/logos/, natural-aspect 96px. Verified live + commit 47ab7a1. Leaders photos subagent running. Next free: dir v12, loans v28, dash v9, menu v5, loopem v7, model v5.
+2026-12-23 | Directory polish (dash-directory v12): pure-white cards, aurora band + glass dossier, height match, centred 72px logo. Verified live + commit 966e160. Leaders photo subagent still running. Next free: dir v13, loans v28, dash v9, menu v5, loopem v7, model v5.
+
+### 2026-12-23 - Loans dashboard background
+- The loans bento (#bankingDash .ln-bento, live in dash-loans.v29.js) no longer paints a dark slab: an aurora field behind the tiles dissolves into the page at the band top and bottom (--ln-fade), so the section has no hard edge. Tiles, grid and behaviour unchanged.
+- Next free key after this pass: media/site/dash-loans.v30.js.

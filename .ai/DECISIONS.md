@@ -1637,3 +1637,9 @@ Owner asked for the /local/ black-hole treatment on every page, each with its ow
 - PB catalog built from embedded card_id JSON on /credit-cards/ + /<bank>/credit-card/ pages (251 entries); PB has no Amazon Pay ICICI, Bajaj supercards, PNB Platinum or PSU co-brands.
 - bajaj-finserv-rbl-supercard v1 image was a red-X marketing photo -> image_url null, CSS brand art (owner-approved style) instead.
 - Alternatives: use portrait PB art everywhere (rejected - cover-crop ruins it); fabricate card faces (rejected - no-fabrication rule).
+
+## 2026-12-23 - E-loans-aurora-band
+- **Decision:** a full-bleed dark section on a white page fuses by masking its own background to zero opacity at its top and bottom edge over a long eased ramp, instead of ending in a rounded rectangle.
+- **Why:** the owner read the loans band as a hard-edged dark box behind the dashboard cards and asked for an aurora that fuses at both ends. A solid `background` cannot fade at its own edges; the fade has to live in a mask on a separate layer so the section keeps no visible boundary.
+- **How:** the slab background was removed from `#bankingDash .ln-bento`; a decorative `::before` (`inset: 0`, `z-index: -1` inside `isolation: isolate`) carries five blurred radial glows plus a dark core and is masked with an eased gradient whose ramp length is `--ln-fade`. Band padding is larger than the fade so the ramp never passes behind a card.
+- **Consequence:** the band needs vertical padding of about the fade length, so it is taller than before. Any future edge treatment on this band goes on the same `::before`, never back on the element background.
