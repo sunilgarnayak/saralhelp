@@ -309,76 +309,124 @@ html[data-theme="dark"] .sh-article-art .sha-take { background: linear-gradient(
 .sh-article-art .sh-viz-compare .sh-diag-value { font: 700 clamp(19px, 1.4vw + 12px, 23px)/1.25 var(--sha-font-serif); letter-spacing: -0.01em; color: var(--sha-ink); overflow-wrap: anywhere; }
 .sh-article-art .sh-viz-compare .sh-diag-detail { margin-top: 2px; }
 
-/* ---------- FAQ: liquid-glass accordion ----------
-   Grammar taken from Nimbus UI "Liquid Glass Accordion" (21st.dev/@gughigug, MIT):
-   one tinted plate, hairline rows, a glass +/- disc, and the opened row rising as
-   a pooled drop. The WebGL water pass is not ported (no React, no shader budget on
-   an article); the source's own CSS fallback is the reference. Markup stays
-   <details class="sh-faq-item"> so answers remain in the DOM for crawlers. */
-.sh-article-art .sha-faqcard { padding: 26px 32px; background: var(--sha-card-surface, var(--sha-surface)); border: 1px solid var(--sha-card-border, var(--sha-line)); border-radius: 18px; box-shadow: var(--sha-card-elev, none); -webkit-backdrop-filter: var(--sha-card-backdrop, none); backdrop-filter: var(--sha-card-backdrop, none); }
-.sh-article-art .sha-faqcard > .sha-card__label { font: 700 clamp(22px, 1.2vw + 16px, 28px)/1.28 var(--sha-font-serif); letter-spacing: -0.01em; color: var(--sha-ink); margin: 0 0 14px; }
-.sh-article-art .sha-faqs {
-  --nf-line: rgba(10, 31, 51, .09);
-  --nf-disc: radial-gradient(120% 120% at 30% 15%, rgba(255, 255, 255, .92), rgba(255, 255, 255, 0) 62%);
-  --nf-disc-fill: rgba(255, 255, 255, .34);
-  --nf-disc-rim: inset 0 1px 1px rgba(255, 255, 255, .95), inset 0 -2px 4px rgba(0, 162, 255, .18), inset 0 0 0 1px rgba(255, 255, 255, .58), 0 3px 8px -3px rgba(0, 60, 130, .34);
-  --nf-pool: radial-gradient(120% 90% at 30% 0%, rgba(255, 255, 255, .72), rgba(255, 255, 255, 0) 55%), linear-gradient(180deg, rgba(255, 255, 255, .52), rgba(255, 255, 255, .34));
-  --nf-pool-rim: inset 0 1px 1px rgba(255, 255, 255, .96), inset 0 -2px 8px rgba(0, 162, 255, .16), inset 0 0 0 1px rgba(255, 255, 255, .6), 0 8px 20px -10px rgba(0, 70, 140, .3);
-  display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; align-items: start;
-  padding: 8px; border-radius: 26px;
-  background: linear-gradient(180deg, rgba(10, 31, 51, .045), rgba(10, 31, 51, .02));
-  box-shadow: inset 0 0 0 1px rgba(10, 31, 51, .07), inset 0 1px 2px rgba(10, 31, 51, .05);
+/* ---------- FAQ: glass shell with category tabs, search and accordion ----------
+   Owner brief (2026-12-23): port the supplied FAQ component (glass shell, sidebar category
+   tabs, search, +/- accordion) onto the post template, adapted to the article skin tokens
+   and to each post's own 4 FAQs (categories come from the optional faq.cat labels).
+   Markup stays server-rendered details/summary so answers remain in the DOM for crawlers;
+   JS only adds filtering and single-open behaviour. Without JS the sidebar/search stay
+   hidden and every FAQ is shown as a plain accordion. */
+.sh-article-art .sha-faqcard {
+  --sfq-item: rgba(255, 255, 255, .52);
+  --sfq-item-open: rgba(255, 255, 255, .86);
+  --sfq-active: rgba(255, 255, 255, .88);
+  --sfq-side: rgba(255, 255, 255, .34);
+  --sfq-border: rgba(10, 31, 51, .08);
+  --sfq-border-strong: rgba(255, 255, 255, .86);
+  --sfq-muted: var(--sha-muted);
+  --sfq-shadow: 0 6px 18px -6px rgba(10, 31, 51, .12), inset 0 1px 0 rgba(255, 255, 255, 1);
+  --sfq-focus: var(--sha-desk-hi);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--sha-card-surface, var(--sha-surface));
+  border: 1px solid var(--sha-card-border, var(--sha-line));
+  box-shadow: var(--sha-card-elev, none);
+  -webkit-backdrop-filter: var(--sha-card-backdrop, none);
+  backdrop-filter: var(--sha-card-backdrop, none);
 }
-html[data-theme="dark"] .sh-article-art .sha-faqs {
-  --nf-line: rgba(255, 255, 255, .1);
-  --nf-disc: radial-gradient(120% 120% at 30% 15%, rgba(255, 255, 255, .42), rgba(255, 255, 255, 0) 62%);
-  --nf-disc-fill: rgba(140, 200, 255, .14);
-  --nf-disc-rim: inset 0 1px 1px rgba(255, 255, 255, .5), inset 0 -2px 4px rgba(0, 122, 255, .18), inset 0 0 0 1px rgba(255, 255, 255, .2), 0 3px 8px -3px rgba(0, 0, 0, .6);
-  --nf-pool: radial-gradient(120% 90% at 30% 0%, rgba(255, 255, 255, .26), rgba(255, 255, 255, 0) 55%), linear-gradient(180deg, rgba(140, 200, 255, .2), rgba(140, 200, 255, .12));
-  --nf-pool-rim: inset 0 1px 1px rgba(255, 255, 255, .34), inset 0 -2px 8px rgba(0, 122, 255, .18), inset 0 0 0 1px rgba(255, 255, 255, .16), 0 10px 24px -12px rgba(0, 0, 0, .7);
-  background: linear-gradient(180deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .02));
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07), inset 0 1px 2px rgba(0, 0, 0, .3);
+html[data-theme="dark"] .sh-article-art .sha-faqcard {
+  --sfq-item: rgba(255, 255, 255, .045);
+  --sfq-item-open: rgba(255, 255, 255, .085);
+  --sfq-active: rgba(255, 255, 255, .11);
+  --sfq-side: rgba(255, 255, 255, .028);
+  --sfq-border: rgba(255, 255, 255, .09);
+  --sfq-border-strong: rgba(255, 255, 255, .16);
+  --sfq-shadow: 0 8px 20px -8px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .16);
 }
-.sh-article-art .sha-faqs .sh-faq-item { position: relative; margin: 0; border: 0; border-radius: 20px; background: transparent; box-shadow: none; scroll-margin-top: calc(var(--sha-shell-h, 0px) + 20px); }
-.sh-article-art .sha-faqs .sh-faq-item + .sh-faq-item::before { content: ""; position: absolute; left: 22px; right: 22px; top: 0; height: 1px; background: var(--nf-line); }
-.sh-article-art .sha-faqs .sh-faq-item[open]::before,
-.sh-article-art .sha-faqs .sh-faq-item[open] + .sh-faq-item::before { opacity: 0; }
-.sh-article-art .sha-faqs .sh-faq-item[open] { background-image: var(--nf-pool); box-shadow: var(--nf-pool-rim); }
-.sh-article-art .sha-faqs .sh-faq-item summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 58px; padding: 14px 14px 14px 22px; border-radius: 20px; cursor: pointer; -webkit-user-select: none; user-select: none; font: 600 15.5px/1.35 var(--sha-font-ui); letter-spacing: -.01em; color: var(--sha-ink); }
+.sh-article-art .sha-faqcard--cats.is-faqjs { grid-template-columns: clamp(168px, 24%, 230px) minmax(0, 1fr); }
+.sh-article-art .sha-faqcard:not(.is-faqjs) .sha-faqside,
+.sh-article-art .sha-faqcard:not(.is-faqjs) .sha-faqsearch,
+.sh-article-art .sha-faqcard:not(.is-faqjs) .sha-faqempty { display: none; }
+.sh-article-art .sha-faqside {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 24px 12px;
+  background: var(--sfq-side);
+  border-right: 1px solid var(--sfq-border);
+}
+.sh-article-art .sha-faqside__label { margin: 0 0 12px; padding: 0 12px; font: 600 11px/1.3 var(--sha-font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--sfq-muted); }
+.sh-article-art .sha-faqtabs { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.sh-article-art .sha-faqtab {
+  appearance: none; width: 100%; min-height: 40px; padding: 10px 14px; border: 1px solid transparent; border-radius: 12px;
+  background: transparent; color: var(--sfq-muted); font: 600 14px/1.35 var(--sha-font-ui); text-align: left; cursor: pointer;
+  transition: background-color .16s var(--sha-ease), color .16s var(--sha-ease), box-shadow .16s var(--sha-ease), border-color .16s var(--sha-ease);
+}
+.sh-article-art .sha-faqtab:hover { color: var(--sha-ink); background: color-mix(in srgb, var(--sha-ink) 7%, transparent); }
+.sh-article-art .sha-faqtab[aria-selected="true"] { background: var(--sfq-active); color: var(--sha-ink); border-color: var(--sfq-border-strong); box-shadow: var(--sfq-shadow); }
+.sh-article-art .sha-faqtab:focus-visible { outline: 2px solid var(--sfq-focus); outline-offset: 2px; }
+.sh-article-art .sha-faqmain { min-width: 0; padding: 24px 26px 26px; }
+.sh-article-art .sha-faqhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 12px; margin: 0 0 18px; }
+.sh-article-art .sha-faqtitle { margin: 0; font: 600 21px/1.3 var(--sha-font-ui); letter-spacing: -0.02em; color: var(--sha-ink); }
+.sh-article-art .sha-faqsearch {
+  width: 190px; max-width: 100%; height: 40px; padding: 0 12px;
+  font: 400 14px/1.2 var(--sha-font-ui); color: var(--sha-ink);
+  background: var(--sfq-item); border: 1px solid var(--sfq-border); border-radius: 10px; outline: none;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  transition: background-color .15s var(--sha-ease), border-color .15s var(--sha-ease);
+}
+.sh-article-art .sha-faqsearch::placeholder { color: var(--sfq-muted); opacity: 1; }
+.sh-article-art .sha-faqsearch:hover { border-color: color-mix(in srgb, var(--sha-ink) 22%, var(--sfq-border)); }
+.sh-article-art .sha-faqsearch:focus { background: var(--sfq-item-open); border-color: var(--sfq-focus); }
+.sh-article-art .sha-faqs { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.sh-article-art .sha-faqs .sh-faq-item {
+  position: relative; margin: 0; padding: 0; border: 1px solid var(--sfq-border); border-radius: 14px;
+  background: var(--sfq-item); box-shadow: none;
+  transition: background-color .18s var(--sha-ease), border-color .18s var(--sha-ease), box-shadow .18s var(--sha-ease);
+}
+.sh-article-art .sha-faqs .sh-faq-item[open] { background: var(--sfq-item-open); border-color: var(--sfq-border-strong); box-shadow: var(--sfq-shadow); }
+.sh-article-art .sha-faqs .sh-faq-item summary {
+  list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  min-height: 52px; padding: 15px 20px; border-radius: 13px; cursor: pointer;
+  -webkit-user-select: none; user-select: none;
+  font: 600 15px/1.4 var(--sha-font-ui); letter-spacing: -0.005em; color: var(--sha-ink);
+}
+.sh-article-art .sha-faqs .sh-faq-item[open] summary { padding-bottom: 15px; }
 .sh-article-art .sha-faqs .sh-faq-item summary::-webkit-details-marker { display: none; }
-.sh-article-art .sha-faqs .sh-faq-item summary:hover { color: var(--sha-desk-hi); }
-.sh-article-art .sha-faqs .sh-faq-item:not([open]) summary:hover { background: rgba(255, 255, 255, .42); }
-html[data-theme="dark"] .sh-article-art .sha-faqs .sh-faq-item:not([open]) summary:hover { background: rgba(255, 255, 255, .05); }
-/* news-visuals.v5 zeroes the open summary's bottom padding; the pooled row keeps its own rhythm */
-.sh-article-art .sha-faqs .sh-faq-item[open] summary { padding-bottom: 14px; }
-.sh-article-art .sha-faqs .sh-faq-item summary:focus-visible { outline: 2px solid var(--sha-desk-hi); outline-offset: -2px; border-radius: 20px; }
-/* the disc: one element, three background layers (bar, bar, glass sheen) */
+.sh-article-art .sha-faqs .sh-faq-item summary:focus-visible { outline: 2px solid var(--sfq-focus); outline-offset: -2px; border-radius: 13px; }
+/* the +/- icon: two bars (12x1.5) in one 18px box, no disc */
 .sh-article-art .sha-faqs .sh-faq-item summary::after {
-  content: ""; flex: none; width: 28px; height: 28px; margin: 0; border: 0; border-radius: 50%; transform: none;
-  background-image: linear-gradient(currentColor, currentColor), linear-gradient(currentColor, currentColor), var(--nf-disc);
-  background-repeat: no-repeat; background-position: center, center, center; background-size: 11px 1.8px, 1.8px 11px, 100% 100%;
-  background-color: var(--nf-disc-fill);
-  color: var(--sha-ink); box-shadow: var(--nf-disc-rim);
+  content: ""; flex: none; width: 18px; height: 18px; margin: 0; border: 0; border-radius: 0; transform: none;
+  background-image: linear-gradient(currentColor, currentColor), linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat; background-position: center, center; background-size: 12px 1.5px, 1.5px 12px;
+  background-color: transparent; box-shadow: none; color: var(--sfq-muted);
 }
-.sh-article-art .sha-faqs .sh-faq-item summary:hover::after { color: var(--sha-desk-hi); }
-.sh-article-art .sha-faqs .sh-faq-item[open] summary::after { transform: rotate(180deg); background-size: 11px 1.8px, 1.8px 0, 100% 100%; }
-.sh-article-art .sha-faqs .sh-faq-item p { margin: 0; padding: 0 64px 20px 22px; font: 400 15.5px/1.62 var(--sha-font-ui); color: var(--sha-ink-2); max-width: 68ch; }
-.sh-article-art .sha-faqs .sh-faq-item[open] > p { animation: shaFaqPour .5s cubic-bezier(.25, .9, .3, 1) both; }
-@keyframes shaFaqPour { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
-/* news-visuals.v5 disables every transition/animation inside .sh-faq-item (its viz rule);
-   the accordion open is the one authored moment here, so it keeps its own motion. */
-.sh-article-art .sha-faqs .sh-faq-item summary::after { transition: transform .55s cubic-bezier(.3, 1.6, .5, 1), background-size .4s var(--sha-ease), color .2s var(--sha-ease) !important; }
-.sh-article-art .sha-faqs .sh-faq-item::before { transition: opacity .3s var(--sha-ease) !important; }
-.sh-article-art .sha-faqs .sh-faq-item[open] > p { animation: shaFaqPour .5s cubic-bezier(.25, .9, .3, 1) both !important; }
+.sh-article-art .sha-faqs .sh-faq-item summary:hover::after { color: var(--sfq-focus); }
+.sh-article-art .sha-faqs .sh-faq-item[open] summary::after { transform: rotate(180deg); background-size: 12px 1.5px, 1.5px 0; }
+.sh-article-art .sha-faqs .sh-faq-item p { margin: 0; padding: 0 28px 18px 20px; font: 400 14.5px/1.65 var(--sha-font-ui); color: var(--sfq-muted); max-width: 68ch; }
+.sh-article-art .sha-faqs .sh-faq-item[open] > p { animation: shaFaqPour .32s cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes shaFaqPour { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+/* news-visuals.v5 disables every transition/animation inside .sh-faq-item under reduced motion;
+   the accordion open is the authored moment here, so it keeps its own motion. */
+.sh-article-art .sha-faqs .sh-faq-item summary::after { transition: transform .2s cubic-bezier(.22, 1, .36, 1), background-size .2s var(--sha-ease), color .2s var(--sha-ease) !important; }
+.sh-article-art .sha-faqs .sh-faq-item[open] > p { animation: shaFaqPour .32s cubic-bezier(.22, 1, .36, 1) both !important; }
 /* Chrome 131+: the panel stretches to its answer instead of snapping */
 @supports (interpolate-size: allow-keywords) {
   .sh-article-art .sha-faqs { interpolate-size: allow-keywords; }
-  .sh-article-art .sha-faqs .sh-faq-item::details-content { block-size: 0; overflow: clip; transition: block-size .5s cubic-bezier(.25, .9, .3, 1), content-visibility .5s allow-discrete !important; }
+  .sh-article-art .sha-faqs .sh-faq-item::details-content { block-size: 0; overflow: clip; transition: block-size .32s cubic-bezier(.22, 1, .36, 1), content-visibility .32s allow-discrete !important; }
   .sh-article-art .sha-faqs .sh-faq-item[open]::details-content { block-size: auto; }
 }
+.sh-article-art .sha-faqempty { margin: 0; padding: 26px 4px; font: 400 14px/1.55 var(--sha-font-ui); color: var(--sfq-muted); }
+.sh-article-art .sha-faqclear { appearance: none; border: 0; background: none; padding: 0; margin-left: 6px; font: inherit; color: var(--sha-ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.sh-article-art .sha-faqclear:focus-visible { outline: 2px solid var(--sfq-focus); outline-offset: 2px; border-radius: 4px; }
 @media (prefers-reduced-motion: reduce) {
+  .sh-article-art .sha-faqtab,
+  .sh-article-art .sha-faqs .sh-faq-item,
   .sh-article-art .sha-faqs .sh-faq-item summary::after,
-  .sh-article-art .sha-faqs .sh-faq-item::before,
   .sh-article-art .sha-faqs .sh-faq-item::details-content { transition: none !important; }
   .sh-article-art .sha-faqs .sh-faq-item[open] > p { animation: none !important; }
 }
@@ -486,7 +534,8 @@ html.sh-no-gpu .sh-article-art .sha-rel-card,
 html.sh-no-gpu .sh-article-art .sh-upsc-widget,
 html.sh-no-gpu .sh-article-art .sha-sec .sh-table-wrap,
 html.sh-no-gpu .sh-article-art .sha-morph__pill,
-html.sh-no-gpu .sh-article-art .sha-morph__panel { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.sh-no-gpu .sh-article-art .sha-morph__panel,
+html.sh-no-gpu .sh-article-art .sha-faqsearch { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 html.sh-no-gpu .sh-article-art .sha-toc,
 html.sh-no-gpu .sh-article-art .sha-faqcard,
 html.sh-no-gpu .sh-article-art .sha-rel-card,
@@ -532,7 +581,9 @@ html[data-theme="dark"] dialog.sh-upsc-dialog .sh-dlg-close { color: #bfd0e0; }
  .sh-article-art .sha-rail .sha-impact .sha-card__label { font-size: 21px; }
 }
 @media (max-width: 1023.98px) {
-  .sh-article-art .sha-faqcard, .sh-article-art .sha-impact { padding: 24px 26px; }
+  .sh-article-art .sha-impact { padding: 24px 26px; }
+  .sh-article-art .sha-faqside { padding: 20px 10px; }
+  .sh-article-art .sha-faqmain { padding: 20px 22px 22px; }
   .sh-article-art .sh-upsc-widget { padding: 22px 22px 18px; }
 }
 @media (max-width: 900px) {
@@ -570,7 +621,21 @@ html[data-theme="dark"] dialog.sh-upsc-dialog .sh-dlg-close { color: #bfd0e0; }
   .entry-content > .sh-article-art, .sh-article-art { max-width: none; width: auto; margin-inline: -24px !important; box-sizing: border-box; padding-inline: 0; }
   .sh-article-art .sha-wrap { padding-top: 10px; padding-left: 16px; padding-right: 16px; }
   .sh-article-art .sha-grid { gap: 12px; row-gap: 20px; }
-  .sh-article-art .sha-faqcard, .sh-article-art .sha-impact { padding: 20px 16px; border-radius: 16px; }
+  .sh-article-art .sha-impact { padding: 20px 16px; border-radius: 16px; }
+  .sh-article-art .sha-faqcard { border-radius: 18px; }
+  .sh-article-art .sha-faqcard--cats.is-faqjs { grid-template-columns: minmax(0, 1fr); }
+  .sh-article-art .sha-faqside { flex-direction: row; align-items: center; gap: 8px; padding: 12px 14px; border-right: 0; border-bottom: 1px solid var(--sfq-border); overflow-x: auto; scrollbar-width: none; }
+  .sh-article-art .sha-faqside::-webkit-scrollbar { display: none; }
+  .sh-article-art .sha-faqside__label { display: none; }
+  .sh-article-art .sha-faqtabs { flex-direction: row; gap: 6px; }
+  .sh-article-art .sha-faqtab { width: auto; min-height: 44px; white-space: nowrap; padding: 10px 14px; }
+  .sh-article-art .sha-faqmain { padding: 18px 16px 20px; }
+  .sh-article-art .sha-faqhead { flex-direction: column; align-items: stretch; }
+  .sh-article-art .sha-faqsearch { width: 100%; height: 44px; }
+  .sh-article-art .sha-faqs { gap: 8px; }
+  .sh-article-art .sha-faqs .sh-faq-item summary { padding: 13px 14px 13px 16px; gap: 14px; }
+  .sh-article-art .sha-faqs .sh-faq-item[open] summary { padding-bottom: 13px; }
+  .sh-article-art .sha-faqs .sh-faq-item p { padding: 0 16px 16px; }
   .sh-article-art .sha-take { padding: 18px 16px 14px; }
   .sh-article-art .sh-upsc-widget { padding: 18px 16px 14px; }
   .sh-article-art .sh-upsc-widget .sh-upsc-list { grid-template-columns: 1fr; }
@@ -583,11 +648,6 @@ html[data-theme="dark"] dialog.sh-upsc-dialog .sh-dlg-close { color: #bfd0e0; }
 @media (max-width: 640px) {
   .sh-article-art .sha-toc { padding: 12px 8px 8px; }
   .sh-article-art .sha-toc__link { min-height: 44px; padding: 10px 8px 10px 12px; }
-  .sh-article-art .sha-faqs { grid-template-columns: 1fr; gap: 0; border-radius: 20px; }
-  .sh-article-art .sha-faqs .sh-faq-item + .sh-faq-item::before { left: 16px; right: 16px; }
-  .sh-article-art .sha-faqs .sh-faq-item summary { padding: 13px 12px 13px 16px; font-size: 15px; gap: 14px; }
-  .sh-article-art .sha-faqs .sh-faq-item[open] summary { padding-bottom: 13px; }
-  .sh-article-art .sha-faqs .sh-faq-item p { padding: 0 18px 18px; font-size: 15px; }
   .sh-article-art .sha-rel__list { grid-template-columns: 1fr; gap: 12px; }
   .sh-article-art .sha-sec figure { padding: 14px 12px 10px; }
  /* SVG text scales with the viewBox; bump user-unit sizes so labels stay ~11px at 320-640px. */

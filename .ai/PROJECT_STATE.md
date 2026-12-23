@@ -603,3 +603,9 @@ Credit Cards now uses real product artwork for 49 real cards across 25 issuers (
 ### 2026-12-23 - Loans dashboard background
 - The loans bento (#bankingDash .ln-bento, live in dash-loans.v29.js) no longer paints a dark slab: an aurora field behind the tiles dissolves into the page at the band top and bottom (--ln-fade), so the section has no hard edge. Tiles, grid and behaviour unchanged.
 - Next free key after this pass: media/site/dash-loans.v30.js.
+2026-12-23 | Directory aurora full-bleed + elegant dossier + 34 MD/CEO portraits live (dash-directory v17): dossierPop, BANK_LEADERS map, R2 leaders/. Verified live + commit 9554d40. Next free: dir v18. Leaders missing for 53 ids (RRBs/NBFCs).
+2026-12-23 | Institution explorer removed (dash-directory v18): showcase carousel is the only browse UI, filters+pillars feed it. Verified live + commit 1085130. Next free: dir v19, loans v29, dash v9, menu v5, loopem v7, model v5.
+
+### 2026-12-23 - Post-template FAQ: glass shell with category tabs + search
+- Owner supplied an FAQ component; the post template now renders it per post: sidebar category tabs (All + post-specific cats), title + search, +/- accordion, glass shell (article.v33.css + article.v8.js, mu-plugin cssV 33/js v8).
+- All 10 live posts migrated to the new FAQ markup via REST with categories (FAQ questions/answers unchanged, FAQPage JSON-LD unchanged); backups .ai/backups/2026-12-23-faq/. Next free: article v34, js v9.

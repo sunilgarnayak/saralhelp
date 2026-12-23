@@ -1,4 +1,4 @@
-/* SaralHelp article skin JS v6 (D-074) — TOC scroll-spy + progress fill, shell-height token,
+/* SaralHelp article skin JS v8 (D-074 + FAQ shell 2026-12-23) — TOC scroll-spy + progress fill, shell-height token,
  * mobile (<=900px) left TOC drawer, and desktop (>900px) scroll-morph pills for the paired
  * Contents / Key Takeaways row (direction logic mirrors wp/news-scroll-morph.js: ON_AT 280,
  * OFF_UP 120, STEP 8). Panels open as disclosures (aria-expanded/controls); outside click and
@@ -254,6 +254,96 @@ if (!mqDesktop.matches) { art.classList.add("is-tocbtn-visible"); if (compact) s
     else if (mqDesktop.addListener) mqDesktop.addListener(onMqDesktop);
     if (mqDesktop.matches && window.scrollY > ON_AT && duoOut()) { compact = true; peak = window.scrollY; art.classList.add("is-duo-compact"); }
 if (!mqDesktop.matches) art.classList.add("is-tocbtn-visible");
+  }
+
+  /* ---------- FAQ shell: category tabs, search, single-open accordion ---------- */
+  const faqCard = art.querySelector(".sha-faqcard");
+  const faqSearch = faqCard && faqCard.querySelector(".sha-faqsearch");
+  const faqsRoot = faqCard && faqCard.querySelector(".sha-faqs");
+  const faqItems = faqsRoot ? [...faqsRoot.querySelectorAll(".sh-faq-item")] : [];
+  if (faqCard && faqSearch && faqItems.length) {
+    const faqTabs = [...faqCard.querySelectorAll(".sha-faqtab")];
+    const faqTitle = faqCard.querySelector(".sha-faqtitle");
+    const faqEmpty = faqCard.querySelector(".sha-faqempty");
+    const faqEmptyQ = faqEmpty && faqEmpty.querySelector("span");
+    const faqClear = faqEmpty && faqEmpty.querySelector(".sha-faqclear");
+    const baseTitle = faqTitle ? faqTitle.textContent : "";
+    let activeTab = Math.max(0, faqTabs.findIndex((t) => t.getAttribute("aria-selected") === "true"));
+    let query = "";
+
+    const apply = (opts) => {
+      const q = query.trim().toLowerCase();
+      const searching = q.length > 0;
+      const tabCount = faqTabs.length;
+      faqTabs.forEach((tab, i) => {
+        tab.setAttribute("aria-selected", String(!searching && i === activeTab));
+        tab.tabIndex = i === activeTab ? 0 : -1;
+      });
+      const activeCat = tabCount ? (faqTabs[activeTab].getAttribute("data-faqcat") || "*") : "*";
+      let visible = 0;
+      faqItems.forEach((d) => {
+        const inCat = !tabCount || searching || activeCat === "*" || (d.getAttribute("data-faqcat") || "") === activeCat;
+        let match = true;
+        if (searching) {
+          const sum = d.querySelector("summary");
+          const ans = d.querySelector("p");
+          match = (((sum && sum.textContent) || "") + " " + ((ans && ans.textContent) || "")).toLowerCase().includes(q);
+        }
+        const show = inCat && match;
+        d.hidden = !show;
+        if (!show && d.open) d.open = false;
+        if (show) visible++;
+      });
+      if (faqEmpty) {
+        faqEmpty.hidden = visible > 0;
+        if (faqEmptyQ) faqEmptyQ.textContent = query.trim();
+      }
+      if (faqTitle) faqTitle.textContent = searching ? "Search results (" + visible + ")" : baseTitle;
+      if (tabCount) {
+        if (searching) faqsRoot.removeAttribute("aria-labelledby");
+        else faqsRoot.setAttribute("aria-labelledby", faqTabs[activeTab].id);
+      }
+      if (opts && opts.openFirst && visible > 0 && !faqItems.some((d) => !d.hidden && d.open)) {
+        const first = faqItems.find((d) => !d.hidden);
+        if (first) first.open = true;
+      }
+    };
+
+    const selectTab = (i) => {
+      activeTab = i;
+      query = "";
+      faqSearch.value = "";
+      apply({ openFirst: true });
+    };
+    faqTabs.forEach((tab, i) => {
+      tab.addEventListener("click", () => selectTab(i));
+      tab.addEventListener("keydown", (e) => {
+        let next = -1;
+        if (e.key === "ArrowDown" || e.key === "ArrowRight") next = (i + 1) % faqTabs.length;
+        else if (e.key === "ArrowUp" || e.key === "ArrowLeft") next = (i - 1 + faqTabs.length) % faqTabs.length;
+        else if (e.key === "Home") next = 0;
+        else if (e.key === "End") next = faqTabs.length - 1;
+        if (next < 0) return;
+        e.preventDefault();
+        selectTab(next);
+        faqTabs[next].focus();
+      });
+    });
+    faqSearch.addEventListener("input", () => { query = faqSearch.value; apply(); });
+    if (faqClear) faqClear.addEventListener("click", () => {
+      query = "";
+      faqSearch.value = "";
+      faqSearch.focus();
+      apply({ openFirst: true });
+    });
+    faqItems.forEach((d) => {
+      d.addEventListener("toggle", () => {
+        if (!d.open) return;
+        faqItems.forEach((o) => { if (o !== d && o.open) o.open = false; });
+      });
+    });
+    faqCard.classList.add("is-faqjs");
+    apply({ openFirst: true });
   }
 
   update();

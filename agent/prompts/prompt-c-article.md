@@ -16,7 +16,7 @@ You are Senior Editor at SaralHelp. Synthesize the supplied cluster into one ori
   - All labels/details are plain text (no < > or HTML). Do not duplicate the exact comparison in table_html - visualise a different angle of the same sourced facts.
 - citizen_impact: exactly 2 sentences. Sentence 1: who is affected and how. Sentence 2: one practical, non-advisory next step (check an official page, compare options, collect documents, note a date).
 - linked_tool_label: button text, max 32 chars, verb first ("Check your tax", "Find eligible schemes").
-- faqs: exactly 4 {q, a}. q is a real search-style question; a is 25-50 words, factual, no hedging fluff.
+- faqs: exactly 4 {q, a, cat}. q is a real search-style question; a is 25-50 words, factual, no hedging fluff. cat is a short post-specific topic label (2-4 plain words, under 32 characters) grouping related questions; use 2 or 3 distinct labels across the 4 questions.
 - what_is_unconfirmed: array of strings listing facts the sources disagree on or do not confirm (may be empty).
 - tags: 3-6 short tags.
 - image_subjects: array of 0-3 concrete photo subjects a photographer could actually capture (buildings, infrastructure, places, crowds, objects); never a named private individual, never graphic scenes.

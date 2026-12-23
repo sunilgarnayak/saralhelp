@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validateDiagram, validateCard, validateArticle, wordRangeFor, articleWordCount } from './validate.mjs';
-import { renderDiagram, diagramFromLegacySvg, renderVisuals, renderUpscBits, renderArticleHtml, deskFor, OPINION_CATS } from '../publish/publish.mjs';
+import { renderDiagram, diagramFromLegacySvg, renderVisuals, renderUpscBits, renderArticleHtml, renderFaqCard, deskFor, OPINION_CATS } from '../publish/publish.mjs';
 
 const wordsN = (n, seed = 'word') => Array.from({ length: n }, (_, i) => `${seed}${i}`).join(' ');
 
@@ -210,4 +210,29 @@ test('the daily editorial maps onto the shared template shape', async () => {
   const html = renderArticleHtml(d);
   ['The case for', 'The counter-view', 'The trade-off', 'id="sha-take-h">What to watch</', 'class="sha-card sha-sources"', 'sha-hero__cap'].forEach((k) => assert.equal(html.includes(k), true, k));
   assert.equal(/\{\{[A-Z0-9_]+\}\}/.test(html), false);
+});
+
+test('renderFaqCard: server-rendered FAQ shell with category tabs + search; bad cat rejected', () => {
+  const faqs = [
+    { q: 'Who is eligible?', a: 'First answer.', cat: 'The scheme' },
+    { q: 'How much is paid?', a: 'Second answer.', cat: 'The scheme' },
+    { q: 'Where do I apply?', a: 'Third answer.', cat: 'How to claim' },
+    { q: 'When does it start?', a: 'Fourth answer.', cat: 'How to claim' },
+  ];
+  const html = renderFaqCard(faqs);
+  assert.match(html, /class="sha-card sha-faqcard sha-faqcard--cats"/);
+  assert.match(html, /role="tablist"/);
+  assert.match(html, /data-faqcat="The scheme"/);
+  assert.match(html, /class="sha-faqsearch"/);
+  assert.match(html, /id="sha-faq-h">Frequently asked questions</);
+  assert.equal((html.match(/class="sha-faqtab"/g) || []).length, 3); // All + 2 categories
+  assert.match(html, /<details class="sh-faq-item" data-faqcat="How to claim"><summary>Where do I apply\?<\/summary><p>Third answer\.<\/p><\/details>/);
+  const plain = renderFaqCard([{ q: 'Only question?', a: 'Only answer.' }]);
+  assert.equal(/sha-faqcard--cats|sha-faqside/.test(plain), false);
+  assert.match(plain, /class="sha-faqsearch"/);
+  assert.equal(renderFaqCard([]), '');
+  const bad = validateArticle({ ...baseArticle(), faqs: faqs.map((f, i) => i ? f : { ...f, cat: '<b>x</b>' }) });
+  assert.equal(bad.errors.some((e) => /faq 1 cat invalid/.test(e)), true);
+  const ok = validateArticle(baseArticle());
+  assert.equal(ok.errors.some((e) => /faq/.test(e)), false);
 });

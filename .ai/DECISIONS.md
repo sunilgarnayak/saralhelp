@@ -1654,3 +1654,10 @@ Owner asked for the /local/ black-hole treatment on every page, each with its ow
 - Amazon Pay fix: strict flood-key + opaque-density bounding box (drops BankSathi watermark strip + bottom wisp) + dark-row cut for the grey pedestal; its white bottom band is the real card design, kept.
 - Aurora band: static (no animation), house hero palette (#5B9BFF/#2FD0DE glows on #0b1018), dissolves into page via mask-image fade - chosen over animated conic aurora (travel-masthead has one; cards studio stays calm).
 - lessons: CF serves stale bytes for overwritten immutable keys unless query-busted; shared Playwright default tab contended - use isolatedContext tabs; literal-backslash-n write bug corrupted JSON once (repair script cards-json-repair.mjs).
+
+## 2026-12-23 - FAQ shell from owner component (categories + search)
+- **Decision:** the post-template FAQ uses the owner-supplied FAQ component layout: glass shell, sidebar category tabs, title + search, +/- accordion. Adapted to the article skin tokens/light-dark and to each post's 4 FAQs.
+- **Why:** owner supplied the component with "use this faq, modify according to the post" after the template walkthrough.
+- **How:** each FAQ may carry `cat` (short topic label, 2-3 distinct labels per post); `renderFaqCard()` server-renders all categories/tabs/search/details so crawlers see every answer and FAQPage JSON-LD stays intact. Tabs default to All; search ignores the active tab like the component; article-skin.js v8 adds filtering, empty state and single-open.
+- **Scope cuts:** no React/JS data array (the demo built the DOM from JS; that would have hidden answers from crawlers), no prefers-color-scheme duplicate (site uses html[data-theme]), no per-post invented FAQ facts (existing 4 Q&A per post kept verbatim).
+- **Consequence:** future generated articles get categories via the prompt's faq.cat; drafts without cat render the plain list card. Rollback: flip mu-plugin cssV 33 -> 32, js v8 -> v7, or restore .ai/backups/2026-12-23-faq/<id>.html per post.

@@ -228,16 +228,45 @@ export const OPINION_CATS = new Set(['opinion', 'opinion-explainers']);
 const NO_UPSC_CATS = new Set(['entertainment', 'culture-entertainment', 'horoscope-panchang', 'sports', 'global-sports']);
 export const deskFor = (slug) => DESK_BY_CAT[slug] || 'civic';
 
+// FAQ card (owner brief 2026-12-23): glass shell with sidebar category tabs, search and accordion.
+// Server-rendered so every answer stays in the HTML for crawlers; JS (article-skin.js) only adds
+// filtering and single-open behaviour. Categories come from each FAQ's optional `cat` label.
+export function renderFaqCard(faqs) {
+  const items = (Array.isArray(faqs) ? faqs : []).filter((f) => f && f.q && f.a);
+  if (!items.length) return '';
+  const cats = [];
+  items.forEach((f) => {
+    const c = String(f.cat || '').trim();
+    if (c && !cats.includes(c)) cats.push(c);
+  });
+  const useCats = cats.length > 1 && items.every((f) => String(f.cat || '').trim());
+  const itemHtml = items.map((f) => `<details class="sh-faq-item"${useCats ? ` data-faqcat="${esc(String(f.cat).trim())}"` : ''}><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('\n');
+  const sideHtml = useCats ? `<div class="sha-faqside">
+    <p class="sha-faqside__label" id="sha-faq-cats">Categories</p>
+    <div class="sha-faqtabs" role="tablist" aria-labelledby="sha-faq-cats" aria-orientation="vertical">
+      <button type="button" class="sha-faqtab" role="tab" id="sha-faqtab-all" aria-selected="true" aria-controls="sha-faqs" data-faqcat="*">All</button>
+${cats.map((c, i) => `      <button type="button" class="sha-faqtab" role="tab" id="sha-faqtab-${i + 1}" aria-selected="false" aria-controls="sha-faqs" tabindex="-1" data-faqcat="${esc(c)}">${esc(c)}</button>`).join('\n')}
+    </div>
+  </div>` : '';
+  return `<section class="sha-card sha-faqcard${useCats ? ' sha-faqcard--cats' : ''}" aria-labelledby="sha-faq-h">
+  ${sideHtml}
+  <div class="sha-faqmain">
+    <header class="sha-faqhead">
+      <h2 class="sha-faqtitle" id="sha-faq-h">Frequently asked questions</h2>
+      <input type="search" class="sha-faqsearch" placeholder="Search questions" aria-label="Search questions" autocomplete="off" spellcheck="false">
+    </header>
+    <div class="sha-faqs" id="sha-faqs"${useCats ? ' role="tabpanel" aria-labelledby="sha-faqtab-all"' : ''}>${itemHtml}</div>
+    <p class="sha-faqempty" hidden>No results for &ldquo;<span></span>&rdquo;. <button type="button" class="sha-faqclear">Clear</button></p>
+  </div>
+</section>`;
+}
+
 export function renderArticleHtml(d) {
   let tpl = readFileSync(join(REPO_ROOT, 'wp', 'article-template.html'), 'utf8');
   const cat = loadConfig('categories').categories.find((c) => c.slug === d.category_slug) || {};
   const categoryLabel = esc(d.category_label || cat.label || 'News');
   const isOpinion = OPINION_CATS.has(d.category_slug);
-  const faqHtml = (d.faqs || []).map((f) => `<details class="sh-faq-item"><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('\n');
-  const faqCard = faqHtml ? `<section class="sha-card sha-faqcard" aria-labelledby="sha-faq-h">
-  <h2 class="sha-card__label" id="sha-faq-h">Frequently asked questions</h2>
-  <div class="sha-faqs">${faqHtml}</div>
-</section>` : '';
+  const faqCard = renderFaqCard(d.faqs);
   const sec = d.body_sections || [];
   // Drafts written before the disclaimer-dedupe fix may carry the YMYL sentence as a body
   // paragraph; the template renders it in a styled box, so skip in-body copies at render time.
@@ -269,7 +298,7 @@ export function renderArticleHtml(d) {
     ...(s2.heading ? [['sha-s2', s2.heading]] : []),
     ...(s3.heading ? [['sha-s3', s3.heading]] : []),
     ...extraSections.map((s, j) => [`sha-s${j + 4}`, s.heading]),
-    ...(faqHtml ? [['sha-faq-h', 'Frequently Asked Questions']] : []),
+    ...(faqCard ? [['sha-faq-h', 'Frequently Asked Questions']] : []),
   ];
   const tocHtml = tocEntries.length > 1 ? `<nav class="sha-toc" aria-labelledby="sha-toc-h">
   <div class="sha-toc__head"><h2 class="sha-toc__title" id="sha-toc-h">In this story</h2><span class="sha-toc__count" aria-hidden="true"><span class="sha-toc__now">01</span> / ${String(tocEntries.length).padStart(2, '0')}</span></div>

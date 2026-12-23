@@ -105,9 +105,9 @@ add_action('wp_enqueue_scripts', function () {
     if (strpos($content, 'sh-article-art') === false) {
         return;
     }
-    $cssV = '32'; // v32: opinion/editorial sources card, hero credit line, one-card duo
+    $cssV = '33'; // v33: FAQ glass shell with category tabs, search and accordion
     wp_enqueue_style('sh-article-skin', 'https://saralhelp.com/media/site/article.v' . $cssV . '.css', array(), null);
-    wp_enqueue_script('sh-article-skin', 'https://saralhelp.com/media/site/article.v7.js', array(), null, true);
+    wp_enqueue_script('sh-article-skin', 'https://saralhelp.com/media/site/article.v8.js', array(), null, true);
     add_filter('wp_script_attributes', function ($attr) {
         if (isset($attr['id']) && $attr['id'] === 'sh-article-skin-js') {
             $attr['defer'] = true;
