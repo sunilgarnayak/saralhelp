@@ -535,3 +535,8 @@ Credit Cards now uses real product artwork for 49 real cards across 25 issuers (
 - Verified: zero console/page errors, overflow 0 at 1440/768/375/320, search dropdown contrast 17.33:1 in the reparented open state, sibling assets (news-masthead.v10.js, v9 css, search JS, arcStage, topics nav) intact. Backups + screenshots in .ai/backups/2026-12-23-local-blackhole/ and .ai/review/bh-*.png.
 - Version chain: local-blackhole css next free = v4 (v1/v2 burnt by edge-cache + glass-lift fixes), js next free = v2. Preview scratch keys on R2: preview-local-bh.css/.js (unreferenced, disposable).
 - Note: /local/ pre-existing missing-feed anomaly not ours, unchanged.
+
+## 2026-12-23 Wave 3b — /local/ black-hole hero v2 (DONE, live)
+- Owner pasted the full BlackHoleHeroSection source and asked 'does it look like this?' -> verbatim GLSL port (wp/local-blackhole.js -> local-blackhole.v2.js, 26.3KB): 5-pass pipeline (ray-marched scene with Kepler-sheared animated gas + doppler beaming, temporal accumulation blend, bloom bright+blur, ACES composite), roll -20 diagonal disc, animated at reference defaults (spin 0.06), pauses off-screen/hidden, reduced-motion = settled still frame.
+- Now matches the reference image: diagonal amber disc, sharp layered photon ring, bloom glow. Copy stays top-centred SaralHelp layout (search + teal accent) — deliberate brand deviation from the demo's left-aligned copy.
+- Page-16 refs: local-blackhole.v2.js + local-blackhole.v3.css. Live-verified zero errors, overflow 0. Version chain: js next free v3, css next free v4 (v1 js, v1/v2 css burnt).
