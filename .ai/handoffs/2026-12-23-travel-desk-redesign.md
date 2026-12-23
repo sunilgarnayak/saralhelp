@@ -84,8 +84,18 @@ R2 URL, never `git add -A`, do not edit the contended `wp/travel-masthead.css` (
   Track Live opened the live-status view and the schedule restyle was confirmed by screenshot.
 - Both purges after every page-20 change; each verified by reading the live link back.
 
-## 8. Exact next actions
-1. Read `.ai/TRAVEL-REDESIGN-PLAN.md`; claim `wp/travel-desk-premium.css` in `.ai/COORDINATION.md`
+### Progress after the handoff was written (lane v6 → v7, live)
+- Coach visualiser de-toyed: illustrated scenery, wires, headlight beam, sleepers, platform,
+  tactile strip and the yellow ribbon are hidden; the coach drawings sit on a paper field; the
+  black trapezoid labels are paper plates; the neon selected ring/pulse is off; the in-rail
+  progress marker is a dot; the desk icon and scroll arrows are hairline.
+- Bus result rows and the flight ledger got paper styling but **could not be seen with live
+  results** (the bus API returned nothing during verification) — treat as unverified.
+- One leftover: the "Select a coach on the track" sub-line is still theme blue.
+- Still untouched: the PNR panel, the quick-select row, and the floating chip dock
+  (`wp/travel-desk-row.v1.css`, contended — claim before editing).
+
+## 8. Exact next actions1. Read `.ai/TRAVEL-REDESIGN-PLAN.md`; claim `wp/travel-desk-premium.css` in `.ai/COORDINATION.md`
    and take the next free version (v6) before editing.
 2. **Coach visualisation** — decide between a hairline schematic carriage strip (ink labels, one
    accent for the selected coach) and a photographic side profile; do not render fake interiors.
