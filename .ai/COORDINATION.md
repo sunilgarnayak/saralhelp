@@ -2345,3 +2345,14 @@ RESULT 2026-12-23 - Loans bento background rebuilt as an aurora that fuses at bo
 - Verified live /finance/#banking/loans-emi with dash-loans.v29.js served: 1440 light (top edge, mid band, bottom edge), 1440 dark, 768, 375, 320 - no horizontal scroll (scrollWidth == clientWidth at 1440/768/375/320), cards keep their contrast, one console error only (ERR_NAME_NOT_RESOLVED, a third-party request, present before this change). Screenshots .ai/qa/loans-before-1440.png (before) and .ai/qa/loans-aurora-v29-*.png (after).
 - Not exercised: Safari/Firefox (mask-image + blur on a large pseudo-element), and a wide monitor above 1920px where the radials stretch further.
 - Rollback: page-17 ref -> dash-loans.v27.js (still on R2) + rebuild cache.
+
+## 2026-12-23 - Post-template FAQ session: claiming wp/article-skin.css v32->v33, wp/article-skin.js v7->v8, mu-plugins/saralhelp-article-skin.php (cssV 32->33, js v7->v8), agent/publish/publish.mjs, agent/validate/validate.mjs, agent/prompts/prompt-c-article.md, plus FAQ markup migration on the 10 published posts and 4 local drafts. Only these files.
+Owner brief: use the attached FAQ component (glass shell, sidebar category tabs, search, accordion) as the post-template FAQ, adapted to each post (its own 4 FAQs grouped into post-specific categories).
+
+RESULT 2026-12-23 - Loans band: the aurora was rejected, replaced with a flat ink field (live: media/site/dash-loans.v30.js; v29 burnt, next free = loans v31).
+- Owner verdict on the masked aurora: "the background is pathetic ... fusing is also not good". Reading: the problem is the blurred, faded treatment itself, not the darkness. Both the gradient slab (v27) and the masked aurora (v29) tried to make a soft transition, and both read as haze.
+- v30: #bankingDash .ln-bento is a single flat colour #0B1020, no gradient, no mask, no pseudo layer, with a 1 px rgba(255,255,255,.07) hairline inset on the top and bottom edge and 22 px padding block. Tiles keep their tints and gained a soft 0 1px 2px rgba(8,12,24,.22) shadow so they have depth on the field. Grid, breakpoints, behaviour unchanged.
+- Side effect: band height 1200 px at 1440 (was 1372 with the aurora padding, 1180 originally). No horizontal scroll at 1440/375.
+- Alternatives rendered on the live page and shown to the owner in .ai/qa/bg-picker.html (open in browser): 1 flat ink (live), 2 no band / floating cards, 3 warm ledger paper, 4 pale mesh, 5 blueprint dots, 6 cool ruled plate. Waiting for the owner to pick a number; switching is one CSS rule in wp/dash-loans.js plus a version bump.
+- Screenshots: .ai/qa/loans-ink-1440-top.png, loans-ink-1440-bottom.png, loans-ink-375.png, and the candidate shots loans-bg-{A,B,C,D,H2}-1440.png.
+- Rollback: page-17 ref -> dash-loans.v29.js (aurora) or v27 (original slab).
