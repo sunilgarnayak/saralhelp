@@ -28,6 +28,14 @@
   --ph-dock-sm: 62% center;
 }
 
+.sh-masthead.news-hero {
+  --ph-accent: #38BDF8;
+  --ph-photo: url("https://saralhelp.com/media/site/news-press.v1.webp");
+  --ph-photo-sm: url("https://saralhelp.com/media/site/news-press-960.v1.webp");
+  --ph-dock: 24% 44%;
+  --ph-dock-sm: 40% 50%;
+}
+
 /* Accent. Same specificity trick as sh-hero-plate.css: beat its
    `:root[data-theme] body .sh-hero-dark` token block. */
 :root[data-theme] body .sh-masthead.photo-hero {
@@ -248,4 +256,47 @@ html body .sh-masthead.sch-hero .sch-spot-go {
 @media (max-width: 720px) {
   /* The phone plate carries the copy, the search and the widget row: the strip would crowd it. */
   html body .sh-masthead.sch-hero .sch-metrics { display: none; }
+}
+
+/* ===== News extras: the comp's sky ring on the search bar + a trust strip ===== */
+/* The press photograph is soft-focus and its paper is bright: hold it back a shade more than the
+   shared recipe so the white headline keeps its edge. */
+html body .sh-masthead.news-hero .unified-plate::before { filter: contrast(1.08) brightness(.88); }
+/* The stock beam is a spinning rainbow conic ring; the comp's is one flat sky->indigo hairline. */
+html body .sh-masthead.news-hero:not(.sh-search-lift) .v2-top > .search-wrap {
+  margin: 28px 0 0;
+  margin-inline: 0;
+  max-width: 460px;
+  padding: 6px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.98)) padding-box,
+    linear-gradient(90deg, #38BDF8, #818CF8) border-box;
+  box-shadow: 0 26px 60px -30px rgba(0, 0, 0, 0.85);
+  text-align: left;
+}
+html body .sh-masthead.news-hero:not(.sh-search-lift) .v2-top > .search-wrap .sr-beam {
+  box-shadow: none;
+  background: transparent;
+}
+html body .sh-masthead.news-hero:not(.sh-search-lift) .v2-top > .search-wrap .sr-beam::before { content: none; }
+html body .sh-masthead.news-hero:not(.sh-search-lift) .v2-top > .search-wrap .sr-beam-inner { height: 46px; }
+html body .sh-masthead.news-hero .nws-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 26px;
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, .16);
+  font: 500 12.5px/1.45 var(--ui);
+  color: #C2D3E3;
+}
+html body .sh-masthead.news-hero .nws-metrics strong {
+  color: #FFFFFF;
+  font-weight: 800;
+  margin-right: 4px;
+}
+@media (max-width: 720px) {
+  html body .sh-masthead.news-hero .nws-metrics { display: none; }
 }
