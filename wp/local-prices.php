@@ -69,7 +69,68 @@ function sllp_title_ok($html, $slug)
     }
     $title = strtolower(trim(preg_replace('/[^a-z0-9]+/i', ' ', $m[1])));
     $want = trim(str_replace('-', ' ', strtolower($slug)));
+    $aliases = array('trivandrum' => 'thiruvananthapuram');
+    if (isset($aliases[$slug]) && strpos($title, $aliases[$slug]) !== false) {
+        return true;
+    }
     return $want !== '' && strpos($title, $want) !== false;
+}
+
+/** Fuel rates are tracked per state through one reference city page each (state VAT effect). */
+function sllp_states()
+{
+    return array(
+        'andhra pradesh' => array('Andhra Pradesh', 'Vijayawada', 'vijayawada'),
+        'arunachal pradesh' => array('Arunachal Pradesh', 'Itanagar', 'itanagar'),
+        'assam' => array('Assam', 'Guwahati', 'guwahati'),
+        'bihar' => array('Bihar', 'Patna', 'patna'),
+        'chhattisgarh' => array('Chhattisgarh', 'Raipur', 'raipur'),
+        'goa' => array('Goa', 'Panjim', 'panjim'),
+        'gujarat' => array('Gujarat', 'Gandhinagar', 'gandhinagar'),
+        'haryana' => array('Haryana', 'Faridabad', 'faridabad'),
+        'himachal pradesh' => array('Himachal Pradesh', 'Shimla', 'shimla'),
+        'jharkhand' => array('Jharkhand', 'Ranchi', 'ranchi'),
+        'karnataka' => array('Karnataka', 'Bengaluru', 'bangalore'),
+        'kerala' => array('Kerala', 'Thiruvananthapuram', 'trivandrum'),
+        'madhya pradesh' => array('Madhya Pradesh', 'Bhopal', 'bhopal'),
+        'maharashtra' => array('Maharashtra', 'Mumbai', 'mumbai'),
+        'manipur' => array('Manipur', 'Imphal', 'imphal'),
+        'meghalaya' => array('Meghalaya', 'Shillong', 'shillong'),
+        'mizoram' => array('Mizoram', 'Aizawl', 'aizawl'),
+        'nagaland' => array('Nagaland', 'Kohima', 'kohima'),
+        'odisha' => array('Odisha', 'Bhubaneswar', 'bhubaneswar'),
+        'orissa' => array('Odisha', 'Bhubaneswar', 'bhubaneswar'),
+        'punjab' => array('Punjab', 'Ludhiana', 'ludhiana'),
+        'rajasthan' => array('Rajasthan', 'Jaipur', 'jaipur'),
+        'sikkim' => array('Sikkim', 'Gangtok', 'gangtok'),
+        'tamil nadu' => array('Tamil Nadu', 'Chennai', 'chennai'),
+        'telangana' => array('Telangana', 'Hyderabad', 'hyderabad'),
+        'tripura' => array('Tripura', 'Agartala', 'agartala'),
+        'uttar pradesh' => array('Uttar Pradesh', 'Lucknow', 'lucknow'),
+        'uttarakhand' => array('Uttarakhand', 'Dehradun', 'dehradun'),
+        'uttaranchal' => array('Uttarakhand', 'Dehradun', 'dehradun'),
+        'west bengal' => array('West Bengal', 'Kolkata', 'kolkata'),
+        'delhi' => array('Delhi', 'New Delhi', 'new-delhi'),
+        'delhi nct' => array('Delhi', 'New Delhi', 'new-delhi'),
+        'nct of delhi' => array('Delhi', 'New Delhi', 'new-delhi'),
+        'jammu and kashmir' => array('Jammu & Kashmir', 'Srinagar', 'srinagar'),
+        'jammu kashmir' => array('Jammu & Kashmir', 'Srinagar', 'srinagar'),
+        'jammu & kashmir' => array('Jammu & Kashmir', 'Srinagar', 'srinagar'),
+        'ladakh' => array('Ladakh', 'Leh', 'leh'),
+        'chandigarh' => array('Chandigarh', 'Chandigarh', 'chandigarh'),
+        'puducherry' => array('Puducherry', 'Pondicherry', 'pondicherry'),
+        'pondicherry' => array('Puducherry', 'Pondicherry', 'pondicherry'),
+        'andaman and nicobar islands' => array('Andaman & Nicobar Islands', 'Port Blair', 'port-blair'),
+        'andaman nicobar islands' => array('Andaman & Nicobar Islands', 'Port Blair', 'port-blair'),
+        'dadra and nagar haveli and daman and diu' => array('Dadra & Nagar Haveli and Daman & Diu', 'Silvassa', 'silvassa'),
+        'lakshadweep' => array('Lakshadweep', 'Lakshadweep', 'lakshadweep'),
+    );
+}
+
+function sllp_norm_state($s)
+{
+    $s = strtolower(trim(preg_replace('/[^a-z0-9]+/i', ' ', (string) $s)));
+    return trim($s);
 }
 
 function sllp_prev($html)
@@ -186,20 +247,39 @@ function sllp_refresh($city, $slug)
 
 function sllp_endpoint($request)
 {
-    $city = trim(sanitize_text_field((string) $request->get_param('city')));
-    if ($city === '') {
-        return new WP_Error('sllp_city', 'A city or district name is required.', array('status' => 400));
+    $stateRaw = trim(sanitize_text_field((string) $request->get_param('state')));
+    $cityRaw = trim(sanitize_text_field((string) $request->get_param('city')));
+    $label = '';
+    $refCity = '';
+    $slug = '';
+
+    if ($stateRaw !== '') {
+        $states = sllp_states();
+        $key = sllp_norm_state($stateRaw);
+        if (isset($states[$key])) {
+            $label = $states[$key][0];
+            $refCity = $states[$key][1];
+            $slug = $states[$key][2];
+        }
     }
-    $slug = sllp_slug($city);
+    if ($slug === '') {
+        $city = $cityRaw !== '' ? $cityRaw : $stateRaw;
+        if ($city === '') {
+            return new WP_Error('sllp_city', 'A state or city name is required.', array('status' => 400));
+        }
+        $slug = sllp_slug($city);
+        $label = $city;
+        $refCity = $city;
+    }
     if (!preg_match('/^[a-z0-9-]{2,40}$/', $slug)) {
-        return new WP_Error('sllp_city', 'City name not recognised.', array('status' => 400));
+        return new WP_Error('sllp_city', 'Place name not recognised.', array('status' => 400));
     }
 
     $current = sllp_read($slug);
     $stale = !$current || empty($current['updated_at']) || (time() - strtotime($current['updated_at'])) >= SLLP_TTL;
     if ($stale && !get_transient('sllp_lock_' . $slug)) {
         set_transient('sllp_lock_' . $slug, 1, 120);
-        $fresh = sllp_refresh($city, $slug);
+        $fresh = sllp_refresh($refCity, $slug);
         delete_transient('sllp_lock_' . $slug);
         if ($fresh) {
             $current = $fresh;
@@ -208,7 +288,9 @@ function sllp_endpoint($request)
     if (!$current || empty($current['data'])) {
         return new WP_Error('sllp_unavailable', 'No fuel prices listed for this place.', array('status' => 404));
     }
-    $current['city'] = $city;
+    $current['city'] = $label;
+    $current['state'] = $stateRaw !== '' ? $label : '';
+    $current['ref_city'] = $refCity;
     $response = rest_ensure_response($current);
     $response->header('Cache-Control', 'public, max-age=300');
     $response->header('X-LiteSpeed-Cache-Control', 'no-cache');

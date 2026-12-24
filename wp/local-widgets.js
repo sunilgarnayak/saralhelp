@@ -1,5 +1,5 @@
 /* SaralHelp Local — live weather, air quality and fuel price widgets above the map (page 16).
-   Served from R2: https://saralhelp.com/media/site/local-widgets.v2.js
+   Served from R2: https://saralhelp.com/media/site/local-widgets.v3.js
    Data: Open-Meteo forecast + air-quality (no key), and /wp-json/local/v1/prices (server-cached
    goodreturns city pages via mu-plugin saralhelp-local-prices.php). Updates on shmap:place events
    from the hero directory search and the map search; refreshes weather/AQI every 10 min, fuel 30 min. */
@@ -147,10 +147,14 @@
     if (delta != null && isFinite(d)) txt = (d === 0) ? 'no change' : (d > 0 ? '+' : '-') + '₹' + Math.abs(d).toFixed(2);
     vals[key + 'D'].textContent = txt;
   }
-  function loadFuel(place, reqId) {
+  function loadFuel(place, stateName, reqId) {
     fuelCard.classList.add('is-loading'); fuelCard.classList.remove('is-error');
-    fuelSrc.textContent = 'Loading ' + place + ' rates from goodreturns.in...';
-    fetchJson('/wp-json/local/v1/prices?city=' + encodeURIComponent(place), 16000)
+    var scope = stateName || place;
+    fuelSrc.textContent = 'Loading ' + scope + ' rates...';
+    var url = stateName
+      ? '/wp-json/local/v1/prices?state=' + encodeURIComponent(stateName)
+      : '/wp-json/local/v1/prices?city=' + encodeURIComponent(place);
+    fetchJson(url, 16000)
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j }; }); })
       .then(function (res) {
         if (reqId !== state.reqId) return;
@@ -158,7 +162,7 @@
           if (res.status === 404) {
             fuelCard.classList.remove('is-loading'); fuelCard.classList.add('is-error');
             ['petrol', 'diesel', 'cng', 'lpg'].forEach(function (k) { vals[k].textContent = '--'; vals[k + 'D'].textContent = ''; });
-            fuelSrc.textContent = 'No fuel prices listed for ' + place + ' yet.';
+            fuelSrc.textContent = 'No fuel prices listed for ' + scope + ' yet.';
             return;
           }
           throw new Error('prices ' + res.status);
@@ -170,7 +174,9 @@
         setFuel('lpg', d.lpg, de.lpg);
         var upd = res.j.updated_at ? new Date(res.j.updated_at) : null;
         var when = upd ? upd.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }) : '';
-        fuelSrc.textContent = 'goodreturns.in' + (when ? ' · updated ' + when + ' IST' : '');
+        var ref = res.j.ref_city ? res.j.ref_city + ' rate · ' : '';
+        fuelSrc.textContent = (res.j.state ? ref : '') + 'goodreturns.in' + (when ? ' · ' + when + ' IST' : '');
+        fuelSrc.title = fuelSrc.textContent;
         fuelCard.classList.remove('is-loading');
       }).catch(function () {
         if (reqId !== state.reqId) return;
@@ -180,28 +186,30 @@
   }
 
   /* ---------- State + events ---------- */
-  var state = { lat: 28.6139, lng: 77.2090, place: 'New Delhi', key: '', reqId: 0, started: false };
+  var state = { lat: 28.6139, lng: 77.2090, place: 'New Delhi', stateName: 'Delhi', key: '', reqId: 0, started: false };
   function update(detail) {
     if (!detail || detail.lat == null || detail.lng == null) return;
     var place = pretty(detail.place || detail.label || state.place || 'New Delhi');
+    var stateName = pretty(detail.state || '');
     if (!place) place = 'New Delhi';
-    var key = (+detail.lat).toFixed(3) + ',' + (+detail.lng).toFixed(3) + '|' + place.toLowerCase();
+    var key = (+detail.lat).toFixed(3) + ',' + (+detail.lng).toFixed(3) + '|' + place.toLowerCase() + '|' + stateName.toLowerCase();
     if (state.started && key === state.key) return;
-    state.lat = +detail.lat; state.lng = +detail.lng; state.place = place; state.key = key;
+    state.lat = +detail.lat; state.lng = +detail.lng; state.place = place; state.stateName = stateName; state.key = key;
     state.started = true;
     state.reqId += 1;
     wxPlace.textContent = place;
-    fuelPlace.textContent = place;
+    fuelPlace.textContent = stateName || place;
+    fuelPlace.title = stateName ? stateName + ' state fuel rates' : place + ' fuel rates';
     wxIcon.title = place;
     loadWeather(state.lat, state.lng, state.reqId);
-    loadFuel(place, state.reqId);
+    loadFuel(place, stateName, state.reqId);
   }
 
   window.addEventListener('shmap:place', function (ev) { update(ev.detail); });
 
   function start() {
     if (state.started) return;
-    update({ lat: state.lat, lng: state.lng, place: state.place });
+    update({ lat: state.lat, lng: state.lng, place: state.place, state: state.stateName });
   }
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entries) {
@@ -221,6 +229,6 @@
   setInterval(function () {
     if (!state.started || document.visibilityState !== 'visible') return;
     state.reqId += 1;
-    loadFuel(state.place, state.reqId);
+    loadFuel(state.place, state.stateName, state.reqId);
   }, 30 * 60 * 1000);
 })();

@@ -1,5 +1,5 @@
 /* SaralHelp Local — interactive map + civic directory below the /local/ hero (page 16).
-   Served from R2: https://saralhelp.com/media/site/local-map.v6.js
+   Served from R2: https://saralhelp.com/media/site/local-map.v7.js
    MapLibre GL is self-hosted (media/site/maplibre.v1.css|.js) and lazy-loaded when the map section
    approaches the viewport. Basemaps: OpenFreeMap (positron / dark / liberty 3D) + Esri satellite.
    Live civic offices come from the OpenStreetMap Overpass API (multi-mirror fallback); place and
@@ -88,15 +88,15 @@
     courthouse: { label: 'Court', color: '#C2410C', svg: '<path d="M12 3v18M5 7h14M5 7l-2 6h4l-2-6zM19 7l-2 6h4l-2-6z"/>' }
   };
   var LOCAL_PLACES = [
-    { name: 'New Delhi', detail: 'New Delhi, Delhi 110001, India', lat: 28.6139, lng: 77.2090, pin: '110001' },
-    { name: 'Mumbai', detail: 'Mumbai, Maharashtra 400001, India', lat: 18.9388, lng: 72.8354, pin: '400001' },
-    { name: 'Bengaluru', detail: 'Bengaluru, Karnataka 560001, India', lat: 12.9716, lng: 77.5946, pin: '560001' },
-    { name: 'Bhubaneswar', detail: 'Bhubaneswar, Odisha 751001, India', lat: 20.2961, lng: 85.8245, pin: '751001' },
-    { name: 'Angul', detail: 'Angul, Odisha 759122, India', lat: 20.8409, lng: 85.1012, pin: '759122' },
-    { name: 'Bargarh', detail: 'Bargarh, Odisha 768028, India', lat: 21.3350, lng: 83.6190, pin: '768028' },
-    { name: 'Kolkata', detail: 'Kolkata, West Bengal 700001, India', lat: 22.5726, lng: 88.3639, pin: '700001' },
-    { name: 'Hyderabad', detail: 'Hyderabad, Telangana 500001, India', lat: 17.3850, lng: 78.4867, pin: '500001' },
-    { name: 'Chennai', detail: 'Chennai, Tamil Nadu 600001, India', lat: 13.0827, lng: 80.2707, pin: '600001' }
+    { name: 'New Delhi', detail: 'New Delhi, Delhi 110001, India', lat: 28.6139, lng: 77.2090, pin: '110001', state: 'Delhi' },
+    { name: 'Mumbai', detail: 'Mumbai, Maharashtra 400001, India', lat: 18.9388, lng: 72.8354, pin: '400001', state: 'Maharashtra' },
+    { name: 'Bengaluru', detail: 'Bengaluru, Karnataka 560001, India', lat: 12.9716, lng: 77.5946, pin: '560001', state: 'Karnataka' },
+    { name: 'Bhubaneswar', detail: 'Bhubaneswar, Odisha 751001, India', lat: 20.2961, lng: 85.8245, pin: '751001', state: 'Odisha' },
+    { name: 'Angul', detail: 'Angul, Odisha 759122, India', lat: 20.8409, lng: 85.1012, pin: '759122', state: 'Odisha' },
+    { name: 'Bargarh', detail: 'Bargarh, Odisha 768028, India', lat: 21.3350, lng: 83.6190, pin: '768028', state: 'Odisha' },
+    { name: 'Kolkata', detail: 'Kolkata, West Bengal 700001, India', lat: 22.5726, lng: 88.3639, pin: '700001', state: 'West Bengal' },
+    { name: 'Hyderabad', detail: 'Hyderabad, Telangana 500001, India', lat: 17.3850, lng: 78.4867, pin: '500001', state: 'Telangana' },
+    { name: 'Chennai', detail: 'Chennai, Tamil Nadu 600001, India', lat: 13.0827, lng: 80.2707, pin: '600001', state: 'Tamil Nadu' }
   ];
 
   var $ = function (id) { return document.getElementById(id); };
@@ -653,7 +653,7 @@
   function localMatches(q) {
     var l = q.toLowerCase();
     return LOCAL_PLACES.filter(function (p) { return p.name.toLowerCase().indexOf(l) > -1 || p.detail.toLowerCase().indexOf(l) > -1 || p.pin.indexOf(l) > -1; })
-      .map(function (p) { return { title: p.name, subtitle: p.detail, lat: p.lat, lng: p.lng, zoom: 13.2, place: p.name, state: '' }; });
+      .map(function (p) { return { title: p.name, subtitle: p.detail, lat: p.lat, lng: p.lng, zoom: 13.2, place: p.name, state: p.state || '' }; });
   }
   function flyToTarget(item) {
     if (!item || item.lat == null || item.lng == null) return;
