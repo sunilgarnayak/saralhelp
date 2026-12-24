@@ -14,7 +14,7 @@
 <script src="https://saralhelp.com/media/site/news-masthead.v10.js" defer></script>
 <script src="https://saralhelp.com/media/site/masthead-search.v1.js" defer></script>
 <script src="https://saralhelp.com/media/site/local-search.v3.js" defer></script>
-<script src="https://saralhelp.com/media/site/silkscreen-local.v5.js" defer></script>
+<script src="https://saralhelp.com/media/site/silkscreen-local.v6.js" defer></script>
 <section class="sh-masthead sh-local-masthead sh-daylight" data-page="local" aria-label="SaralHelp Local hero">
   <div class="unified-plate">
     <div class="shd-bgwrap">
@@ -56,17 +56,80 @@
 </section>
 
 <!-- Local map + civic directory (below the hero): Apple-style glass UI over MapLibre.
-     Assets: local-map.v7.css + local-map.v4.js on R2; MapLibre self-hosted maplibre.v1.css/.js
+     Assets: local-map.v7.css + local-map.v5.js on R2; MapLibre self-hosted maplibre.v1.css/.js
      (lazy-loaded when the map scrolls near). Data: OpenFreeMap basemaps, Esri satellite,
      OpenStreetMap Overpass live civic offices, Photon/Nominatim place search. -->
 <link rel="stylesheet" href="https://saralhelp.com/media/site/local-map.v7.css">
-<script src="https://saralhelp.com/media/site/local-map.v4.js" defer></script>
+<script src="https://saralhelp.com/media/site/local-map.v5.js" defer></script>
 <section class="shmap-section" id="local-map" aria-labelledby="shmap-title">
   <div class="shmap-inner">
     <div class="shmap-head">
       <h2 id="shmap-title">Explore your area</h2>
       <p>Search a city, landmark or PIN code, then browse live government offices, police stations, hospitals, post offices, banks, schools and courts from OpenStreetMap.</p>
     </div>
+    <link rel="stylesheet" href="https://saralhelp.com/media/site/local-widgets.v1.css">
+<script src="https://saralhelp.com/media/site/local-widgets.v2.js" defer></script>
+    <div class="shmap-widgets" id="shmapWidgets" aria-label="Local weather, air quality and fuel prices">
+      <article class="shw-card shw-weather" aria-labelledby="shwWxTitle">
+        <div class="shw-head">
+          <h3 id="shwWxTitle">Weather</h3>
+          <div class="shw-head-right">
+            <span class="shw-pill" id="shwWxPlace">New Delhi</span>
+            <span class="shw-ic" id="shwWxIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="2.6"/><path d="M8 2.6v1.6M2.6 8h1.6M4.2 4.2l1.1 1.1M11.8 4.2l-1.1 1.1"/><path d="M9.5 19h8.7a3.3 3.3 0 0 0 .5-6.57A4.6 4.6 0 0 0 9.6 11.5 3.9 3.9 0 0 0 9.5 19Z"/></svg></span>
+          </div>
+        </div>
+        <div class="shw-wx-main">
+          <div class="shw-stat"><strong id="shwTemp">--°</strong><span id="shwCond">Loading...</span></div>
+          <p class="shw-sub" id="shwWxSub">Live conditions from Open-Meteo</p>
+        </div>
+        <div class="shw-bars" role="group" aria-label="Humidity, rain chance and cloud cover">
+          <div class="shw-bar hum is-loading"><div class="shw-bar-track"><span class="shw-bar-fill" id="shwHumBar"></span></div><div class="shw-bar-meta"><strong id="shwHum">--%</strong><span>Humidity</span></div></div>
+          <div class="shw-bar rain is-loading"><div class="shw-bar-track"><span class="shw-bar-fill" id="shwRainBar"></span></div><div class="shw-bar-meta"><strong id="shwRain">--%</strong><span>Rain chance</span></div></div>
+          <div class="shw-bar cloud is-loading"><div class="shw-bar-track"><span class="shw-bar-fill" id="shwCloudBar"></span></div><div class="shw-bar-meta"><strong id="shwCloud">--%</strong><span>Cloud cover</span></div></div>
+        </div>
+      </article>
+
+      <article class="shw-card shw-aqi is-loading" aria-labelledby="shwAqiTitle">
+        <div class="shw-head">
+          <h3 id="shwAqiTitle">Air quality</h3>
+          <div class="shw-head-right">
+            <span class="shw-pill">European AQI</span>
+            <span class="shw-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h11a2.5 2.5 0 1 0-2.4-3.2M3 12h17a2.6 2.6 0 1 1-2.5 3.3M3 16h9"/></svg></span>
+          </div>
+        </div>
+        <div class="shw-aqi-main">
+          <div class="shw-score"><strong id="shwAqiNum">--</strong><span>/ 100</span></div>
+          <span class="shw-aqi-chip" id="shwAqiCat">Loading...</span>
+        </div>
+        <div class="shw-gauge">
+          <svg viewBox="0 0 220 122" role="img" aria-label="Air quality gauge from 0 to 100">
+            <path d="M22 108 A88 88 0 0 1 198 108" fill="none" stroke="#26282d" stroke-width="16" stroke-linecap="round"/>
+            <path id="shwGaugeArc" d="M22 108 A88 88 0 0 1 198 108" fill="none" stroke="#46d38a" stroke-width="16" stroke-linecap="round" stroke-dasharray="0 276.46"/>
+            <line id="shwGaugeTick" x1="110" y1="108" x2="110" y2="72" stroke="#3f424a" stroke-width="2" stroke-linecap="round"/>
+            <circle id="shwGaugeKnob" cx="22" cy="108" r="9" fill="#ffffff" stroke="#46d38a" stroke-width="4"/>
+          </svg>
+        </div>
+        <p class="shw-aqi-note" id="shwAqiNote">Live PM2.5 and AQI from Open-Meteo</p>
+      </article>
+
+      <article class="shw-card shw-fuel is-loading" aria-labelledby="shwFuelTitle">
+        <div class="shw-head">
+          <h3 id="shwFuelTitle">Fuel prices</h3>
+          <div class="shw-head-right">
+            <span class="shw-pill" id="shwFuelPlace">New Delhi</span>
+            <span class="shw-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v15M4 20h13M5 10h10"/><path d="M15 8h2l2 3v6a1.6 1.6 0 0 1-3.2.2V14h-1.3"/></svg></span>
+          </div>
+        </div>
+        <div class="shw-fuel-grid">
+          <div class="shw-tile shw-tile-petrol"><span class="shw-tile-name">Petrol</span><span class="shw-tile-val" id="shwPetrol">--</span><span class="shw-tile-foot"><span>/ litre</span><em id="shwPetrolDelta"></em></span></div>
+          <div class="shw-tile shw-tile-diesel"><span class="shw-tile-name">Diesel</span><span class="shw-tile-val" id="shwDiesel">--</span><span class="shw-tile-foot"><span>/ litre</span><em id="shwDieselDelta"></em></span></div>
+          <div class="shw-tile shw-tile-cng"><span class="shw-tile-name">CNG</span><span class="shw-tile-val" id="shwCng">--</span><span class="shw-tile-foot"><span>/ kg</span><em id="shwCngDelta"></em></span></div>
+          <div class="shw-tile shw-tile-lpg"><span class="shw-tile-name">LPG</span><span class="shw-tile-val" id="shwLpg">--</span><span class="shw-tile-foot"><span>/ 14.2 kg</span><em id="shwLpgDelta"></em></span></div>
+        </div>
+        <p class="shw-fuel-src" id="shwFuelSrc">Rates load from goodreturns.in</p>
+      </article>
+    </div>
+
     <div class="shmap-frame" id="shmapFrame">
       <div id="shmap" role="application" aria-label="Interactive map of civic offices and services"></div>
       <div class="shmap-fallback" id="shmapFallback">Loading map...</div>

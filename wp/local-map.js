@@ -205,7 +205,8 @@
   window.addEventListener('shmap:flyto', function (ev) {
     var t = ev && ev.detail;
     if (!t || t.lat == null || t.lng == null) return;
-    var target = { lat: +t.lat, lng: +t.lng, zoom: t.zoom || 14.2, label: t.label || '' };
+    var target = { lat: +t.lat, lng: +t.lng, zoom: t.zoom || 14.2, label: t.label || '', place: t.place || '', state: t.state || '', _fromHero: true };
+    window.dispatchEvent(new CustomEvent('shmap:place', { detail: { lat: target.lat, lng: target.lng, place: target.place || target.label, state: target.state } }));
     if (!map) { pendingTarget = target; start(); return; }
     if (!map.loaded()) { pendingTarget = target; return; }
     flyToTarget(target);
@@ -638,13 +639,13 @@
     if (!mapData) return out;
     var ql = q.toLowerCase();
     if (/^\d{6}$/.test(q) && mapData.pins && mapData.pins[q] && mapData.pinCoords && mapData.pinCoords[q]) {
-      out.push({ title: 'PIN ' + q + ' · ' + mapData.pins[q][0], subtitle: mapData.pins[q][1], lat: mapData.pinCoords[q][0], lng: mapData.pinCoords[q][1], zoom: 13.4 });
+      out.push({ title: 'PIN ' + q + ' · ' + mapData.pins[q][0], subtitle: mapData.pins[q][1], lat: mapData.pinCoords[q][0], lng: mapData.pinCoords[q][1], zoom: 13.4, place: mapData.pins[q][0], state: mapData.pins[q][1] });
     }
     var places = mapData.places || [];
     for (var i = 0; i < places.length && out.length < 5; i++) {
       var nm = places[i][0];
       if (nm && nm.toLowerCase().indexOf(ql) === 0 && places[i][2] != null) {
-        out.push({ title: nm + ', ' + places[i][1], subtitle: 'Place in ' + places[i][1], lat: places[i][2], lng: places[i][3], zoom: 13.2 });
+        out.push({ title: nm + ', ' + places[i][1], subtitle: 'Place in ' + places[i][1], lat: places[i][2], lng: places[i][3], zoom: 13.2, place: nm, state: places[i][1] });
       }
     }
     return out;
@@ -652,12 +653,15 @@
   function localMatches(q) {
     var l = q.toLowerCase();
     return LOCAL_PLACES.filter(function (p) { return p.name.toLowerCase().indexOf(l) > -1 || p.detail.toLowerCase().indexOf(l) > -1 || p.pin.indexOf(l) > -1; })
-      .map(function (p) { return { title: p.name, subtitle: p.detail, lat: p.lat, lng: p.lng, zoom: 13.2 }; });
+      .map(function (p) { return { title: p.name, subtitle: p.detail, lat: p.lat, lng: p.lng, zoom: 13.2, place: p.name, state: '' }; });
   }
   function flyToTarget(item) {
     if (!item || item.lat == null || item.lng == null) return;
     if (!map) { pendingTarget = item; start(); return; }
     if (!map.loaded()) { pendingTarget = item; return; }
+    if (!item._fromHero) {
+      window.dispatchEvent(new CustomEvent('shmap:place', { detail: { lat: item.lat, lng: item.lng, place: item.place || item.title || item.label || '', state: item.state || '' } }));
+    }
     var fromEarth = map.getZoom() < 6;
     var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     areaBtn.hidden = true;
@@ -717,7 +721,7 @@
           var p = f.properties || {};
           var title = p.name || p.city || p.postcode || q;
           var sub = [p.city, p.state, p.postcode, p.country].filter(Boolean).join(', ');
-          return { title: title, subtitle: sub || title, lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0] };
+          return { title: title, subtitle: sub || title, lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0], place: p.city || p.district || p.county || p.name || title, state: p.state || '' };
         }) : [];
       }, function () { return []; });
     var localP = loadLocalData().then(function () { return localSearch(q); }, function () { return []; });
@@ -728,7 +732,7 @@
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (d) {
           var arr = Array.isArray(d) ? d.map(function (x) {
-            return { title: String(x.display_name || q).split(',')[0], subtitle: x.display_name || q, lat: parseFloat(x.lat), lng: parseFloat(x.lon) };
+            return { title: String(x.display_name || q).split(',')[0], subtitle: x.display_name || q, lat: parseFloat(x.lat), lng: parseFloat(x.lon), place: String(x.display_name || q).split(',')[0], state: '' };
           }) : [];
           return { local: local, net: arr };
         }, function () { return { local: local, net: [] }; });
@@ -744,7 +748,7 @@
     searchInput.value = item.title;
     searchClear.hidden = false;
     searchDrop.hidden = true;
-    flyToTarget({ lat: item.lat, lng: item.lng, zoom: item.zoom || 14.2, label: item.title });
+    flyToTarget({ lat: item.lat, lng: item.lng, zoom: item.zoom || 14.2, label: item.title, place: item.place || item.title, state: item.state || '' });
   }
   searchInput.addEventListener('focus', function () { loadLocalData(); });
   searchInput.addEventListener('input', function () {

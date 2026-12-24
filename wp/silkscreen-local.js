@@ -42,10 +42,10 @@
   function show(html) { info.innerHTML = html; info.classList.add('is-on'); wrap.classList.add('has-info'); }
   function hide() { info.classList.remove('is-on'); info.innerHTML = ''; wrap.classList.remove('has-info'); }
 
-  function syncMap(lat, lng, label, zoom) {
+  function syncMap(lat, lng, label, zoom, place, stateName) {
     if (lat == null || lng == null || isNaN(lat) || isNaN(lng)) return;
     try {
-      window.dispatchEvent(new CustomEvent('shmap:flyto', { detail: { lat: +lat, lng: +lng, label: label || '', zoom: zoom || 14.2 } }));
+      window.dispatchEvent(new CustomEvent('shmap:flyto', { detail: { lat: +lat, lng: +lng, label: label || '', zoom: zoom || 14.2, place: place || '', state: stateName || '' } }));
     } catch (e) { /* map is optional */ }
   }
 
@@ -79,7 +79,7 @@
         renderOffices('PIN ' + pin + ' · ' + meta[0], meta[1] + ' · ' + names.length + (names.length === 1 ? ' post office' : ' post offices') + (names.length > 8 ? ' (showing 8)' : ''),
           names.map(function (n) { return [n, pin]; }));
         var pinC = d.pinCoords && d.pinCoords[pin];
-        if (pinC) syncMap(pinC[0], pinC[1], 'PIN ' + pin + ' · ' + meta[0], 13.4);
+        if (pinC) syncMap(pinC[0], pinC[1], 'PIN ' + pin + ' · ' + meta[0], 13.4, meta[0], meta[1]);
         return;
       }
       var ql = q.toLowerCase();
@@ -94,14 +94,15 @@
         var more = places.length > 1 ? ' · also: ' + places.slice(1).map(function (p) { return p[0]; }).join(', ') : '';
         renderOffices(p0[0] + ', ' + p0[1], 'Place in ' + p0[1] + more + (hits.length ? ' · ' + hits.length + ' matching post offices' : ''),
           hits.map(function (h) { return [h[0], h[1]]; }));
-        if (p0[2] != null && p0[3] != null) syncMap(p0[2], p0[3], p0[0] + ', ' + p0[1], 13.2);
+        if (p0[2] != null && p0[3] != null) syncMap(p0[2], p0[3], p0[0] + ', ' + p0[1], 13.2, p0[0], p0[1]);
         return;
       }
       if (hits.length) {
         renderOffices('Post offices matching “' + q + '”', hits.length + ' match' + (hits.length === 1 ? '' : 'es') + ' in the India Post directory',
           hits.map(function (h) { return [h[0], h[1]]; }));
         var hitC = d.pinCoords && d.pinCoords[hits[0][1]];
-        if (hitC) syncMap(hitC[0], hitC[1], hits[0][0], 14.6);
+        var hitMeta = d.pins && d.pins[hits[0][1]];
+        if (hitC) syncMap(hitC[0], hitC[1], hits[0][0], 14.6, hitMeta ? hitMeta[0] : '', hitMeta ? hitMeta[1] : '');
         return;
       }
       show('<div class="shd-info-head"><i></i> Local directory</div><p class="shd-info-title">No match for “' + esc(q) + '”</p>' +
