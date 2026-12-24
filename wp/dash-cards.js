@@ -50,9 +50,8 @@
       'radial-gradient(1050px 520px at 86% 92%,rgba(47,208,222,.12),transparent 64%),' +
       'radial-gradient(700px 400px at 50% 36%,var(--cc-fan-glow,rgba(91,155,255,.2)),transparent 70%),' +
       'linear-gradient(180deg,#0b1018 0%,#06080d 52%,#0a1017 100%)}' +
-      '.cc-fan-head{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:baseline;gap:12px;max-width:1160px;margin:0 auto 4px}' +
+      '.cc-fan-head{position:relative;z-index:1;display:flex;justify-content:center;align-items:baseline;gap:12px;max-width:1160px;margin:0 auto 4px}' +
       '.ab .cc-fan-band .cc-fan-title{margin:0;font-size:18px;font-weight:800;color:#f4f7fb}' +
-      '.cc-fan-hint{font-size:12px;color:rgba(232,237,244,.68)}' +
       '.cc-fan-stage{position:relative;height:clamp(264px,32vw,404px);display:flex;align-items:center;justify-content:center;perspective:1400px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}' +
       '.cc-fan-stage:active{cursor:grabbing}' +
       '.cc-fan-stage{--cc-fan-w:352px;--cc-fan-x1:204px;--cc-fan-x2:368px;--cc-fan-xo:472px}' +
@@ -150,10 +149,9 @@
     el.innerHTML =
       '<div class="ab-head"><div><p class="ab-kicker">Banking · Credit Cards</p><h2 class="ab-title">Cards, Rewards &amp; Net Value</h2>' +
       '<p class="ab-sub">' + cards.length + ' real Indian credit cards across ' + (function () { var n = []; cards.forEach(function (c) { if (n.indexOf(c.issuer) < 0) n.push(c.issuer); }); return n.length; })() + ' issuers. Tilt the cards, tune your monthly spends to see which card actually pays you after its annual fee (with GST and spend-based waivers), and compare up to three side by side.</p></div>' +
-      '<span class="ab-badge ab-badge-amber">Reward values are estimates · issuer terms prevail</span></div>' +
 
       '<section class="ab-section cc-fan-band" aria-labelledby="ccFeatTitle">' +
-        '<div class="cc-fan-head"><h3 class="cc-fan-title" id="ccFeatTitle">Featured cards</h3><span class="cc-fan-hint">Drag, click a side card, or use arrow keys</span></div>' +
+        '<div class="cc-fan-head"><h3 class="cc-fan-title" id="ccFeatTitle">Featured cards</h3></div>' +
         '<div class="cc-fan-stage" id="ccFanStage"></div>' +
         '<div class="cc-fan-details" id="ccFanDetails" aria-live="polite"></div>' +
       '</section>' +
