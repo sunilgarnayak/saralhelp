@@ -1,0 +1,436 @@
+/* SaralHelp Local — Orbital Horizon hero (page 16, /local/ only).
+   Served from R2 at https://saralhelp.com/media/site/local-orbital.v1.css.
+   Port of owner reference "Saral Help Local — Orbital Horizon Hero.html" to the site's
+   scoped CSS (no Tailwind): Earth-at-night photo layer with slow Ken Burns pan, canvas
+   stardust + light sweep, left-aligned display copy, gradient-ring search pill, trust
+   strip, and a floating dark-glass "Local Snapshot" card on the right.
+   Loaded after news-masthead/local-masthead/masthead-search/plate-match; every rule is
+   scoped to .sh-local-masthead (or #locSr* for the search-lift popup) so other pages are
+   untouched. Dark hero in both site themes, like the reference. */
+
+html body .sh-local-masthead {
+  position: relative;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  color: #fff;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+@media (min-width: 768px) {
+  html body .sh-local-masthead { margin-top: -70px !important; }
+}
+html body .sh-local-masthead .unified-plate {
+  position: relative;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 40px;
+  width: 100% !important;
+  max-width: none !important;
+  min-height: clamp(700px, 100svh, 940px) !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 120px clamp(24px, 5.5vw, 80px) 64px !important;
+  border-radius: 0 !important;
+  background: #020305 !important;
+  box-shadow: none !important;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+@media (max-width: 767px) {
+  html body .sh-local-masthead .unified-plate {
+    min-height: calc(100svh - 66px) !important;
+    padding: 36px 24px 48px !important;
+    align-items: flex-start;
+  }
+}
+
+/* ---------- Photo layer + canvas + vignette (inside .plate-art, z 0) ---------- */
+html body .sh-local-masthead .plate-art {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  border-radius: 0 !important;
+  overflow: hidden !important;
+  display: block !important;
+  pointer-events: none !important;
+}
+html body .sh-local-masthead .plate-art .plate-shot,
+html body .sh-local-masthead .plate-art .plate-veil,
+html body .sh-local-masthead .local-aurora,
+html body .sh-local-masthead .shw-row,
+html body .sh-local-masthead .shw-dots,
+html body .sh-local-masthead .sh-ms-plate-scrim {
+  display: none !important;
+}
+html body .sh-local-masthead .oh-photo {
+  position: absolute;
+  inset: -4%;
+  z-index: 0;
+  background-image: url("https://saralhelp.com/media/site/local-orbital-earth.v1.webp");
+  background-size: cover;
+  background-position: 50% 50%;
+  background-repeat: no-repeat;
+  filter: contrast(1.08) brightness(0.84);
+  transform: scale(1.06);
+  animation: locOhKen 22s ease-in-out infinite alternate;
+  will-change: transform, background-position;
+}
+@media (max-width: 767px) {
+  html body .sh-local-masthead .oh-photo {
+    background-image: url("https://saralhelp.com/media/site/local-orbital-earth-960.v1.webp");
+  }
+}
+@keyframes locOhKen {
+  0% { transform: scale(1.04) translate3d(0%, 0%, 0); }
+  50% { transform: scale(1.11) translate3d(-1.5%, -1%, 0); }
+  100% { transform: scale(1.07) translate3d(1%, -1.5%, 0); }
+}
+html body .sh-local-masthead .oh-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+html body .sh-local-masthead .oh-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(circle at 22% 50%, rgba(2, 3, 5, 0.92) 0%, rgba(2, 3, 5, 0.58) 46%, rgba(2, 3, 5, 0.14) 100%);
+}
+
+/* ---------- Left copy column ---------- */
+html body .sh-local-masthead .v2-top,
+html body .sh-local-masthead .unified-plate > .v2-top {
+  position: relative;
+  z-index: 5;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  width: 100% !important;
+  max-width: 600px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  text-align: left !important;
+}
+html body .sh-local-masthead .hero-h1 {
+  margin: 0 0 24px !important;
+  padding: 0 !important;
+  width: auto !important;
+  max-width: none !important;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+  font-size: clamp(2.35rem, 12.8vw, 3rem) !important;
+  font-weight: 800 !important;
+  line-height: 1.02 !important;
+  letter-spacing: -0.04em !important;
+  color: #fff !important;
+  text-align: left !important;
+  text-wrap: initial;
+}
+@media (min-width: 640px) {
+  html body .sh-local-masthead .hero-h1 { font-size: 3.75rem !important; }
+}
+@media (min-width: 1024px) {
+  html body .sh-local-masthead .hero-h1 { font-size: 4.5rem !important; }
+}
+html body .sh-local-masthead .hero-h1 .h1-line-1,
+html body .sh-local-masthead .hero-h1 .h1-line-2 {
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-family: inherit !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  line-height: inherit !important;
+  letter-spacing: inherit !important;
+  text-shadow: none !important;
+  background-image: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  animation: none !important;
+  filter: none !important;
+}
+html body .sh-local-masthead .hero-h1 .h1-line-1 {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+html body .sh-local-masthead .hero-h1 .h1-line-2 {
+  margin-top: 0.12em !important;
+  color: #60A5FA !important;
+  -webkit-text-fill-color: #60A5FA !important;
+}
+html body .sh-local-masthead .hero-line-3 {
+  display: block !important;
+  width: 100% !important;
+  max-width: 440px !important;
+  margin: 24px 0 0 !important;
+  font-family: inherit !important;
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  line-height: 1.625 !important;
+  letter-spacing: 0 !important;
+  color: rgba(203, 213, 225, 0.9) !important;
+  text-align: left !important;
+  text-shadow: none !important;
+}
+@media (min-width: 640px) {
+  html body .sh-local-masthead .hero-line-3 { font-size: 16px !important; }
+}
+
+/* ---------- Gradient-ring search pill (existing #locSrWrap combobox markup) ---------- */
+html body .sh-local-masthead .search-wrap {
+  position: relative !important;
+  width: 100% !important;
+  max-width: 420px !important;
+  margin: 28px 0 0 !important;
+  text-align: left !important;
+}
+html body .sh-local-masthead .sr-beam,
+html body #locSrWrap .sr-beam {
+  position: relative;
+  margin: 0 !important;
+  padding: 2px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(90deg, #3B82F6, #818CF8) !important;
+  box-shadow: 0 12px 34px rgba(59, 130, 246, 0.22) !important;
+  overflow: hidden;
+  isolation: isolate;
+  transform: none !important;
+  outline: none !important;
+}
+html body .sh-local-masthead .sr-beam::before,
+html body #locSrWrap .sr-beam::before {
+  content: none !important;
+  display: none !important;
+}
+html body .sh-local-masthead .sr-beam:focus-within,
+html body #locSrWrap .sr-beam:focus-within {
+  outline: 2px solid #93C5FD !important;
+  outline-offset: 3px;
+  transform: none !important;
+}
+html body .sh-local-masthead .sr-beam-inner,
+html body #locSrWrap .sr-beam-inner {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  height: 46px !important;
+  min-height: 46px !important;
+  padding: 0 16px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: #fff !important;
+  box-shadow: none !important;
+  animation: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html body .sh-local-masthead .sr-beam-inner .ic,
+html body #locSrWrap .sr-beam-inner .ic {
+  width: 16px !important;
+  height: 16px !important;
+  flex: none;
+  fill: #94a3b8 !important;
+  color: #94a3b8 !important;
+}
+html body .sh-local-masthead .sr-beam input,
+html body .sh-local-masthead .sr-beam-inner input,
+html body #locSrWrap .sr-beam input {
+  flex: 1;
+  min-width: 0;
+  height: 100% !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  outline: 0 !important;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 1.4 !important;
+  color: #1e293b !important;
+  caret-color: #3B82F6 !important;
+  -webkit-appearance: none;
+  appearance: none;
+}
+html body .sh-local-masthead .sr-beam input::placeholder,
+html body #locSrWrap .sr-beam input::placeholder {
+  color: #94a3b8 !important;
+  opacity: 1 !important;
+}
+html body .sh-local-masthead .sr-beam input:focus-visible,
+html body #locSrWrap .sr-beam input:focus-visible { outline: none !important; }
+html body .sh-local-masthead .sr-beam input::-webkit-search-cancel-button,
+html body #locSrWrap .sr-beam input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+html body .sh-local-masthead .sr-clear,
+html body #locSrWrap .sr-clear {
+  width: 38px !important;
+  height: 38px !important;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #64748b !important;
+  cursor: pointer;
+}
+html body .sh-local-masthead .search-wrap.has-val .sr-clear,
+html body #locSrWrap.has-val .sr-clear { display: inline-flex !important; }
+html body .sh-local-masthead .sr-clear .ic,
+html body #locSrWrap .sr-clear .ic { width: 16px !important; height: 16px !important; fill: #64748b !important; color: #64748b !important; }
+html body .sh-local-masthead .sr-clear:hover,
+html body #locSrWrap .sr-clear:hover { background: #f1f5f9 !important; }
+html body .sh-local-masthead .sr-clear:focus-visible,
+html body #locSrWrap .sr-clear:focus-visible { outline: 2px solid #3B82F6; outline-offset: 2px; }
+
+/* Suggestions panel: dark glass so it stays legible over the dark hero (also when the
+   site-wide search lift reparents the wrap + dropdown to <body>; #locSr* ids are Local-only). */
+html body .sh-local-masthead .sr-dropdown,
+html body #locSrDropdown {
+  background: rgba(12, 16, 23, 0.94) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 18px !important;
+  color: #f8fafc !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+}
+html body .sh-local-masthead .sr-item,
+html body #locSrDropdown .sr-item { color: #f8fafc !important; }
+html body .sh-local-masthead .sr-item small,
+html body #locSrDropdown .sr-item small { color: #94a3b8 !important; }
+html body .sh-local-masthead .sr-group-label,
+html body #locSrDropdown .sr-group-label { color: #94a3b8 !important; }
+html body .sh-local-masthead .sr-empty,
+html body #locSrDropdown .sr-empty { color: #94a3b8 !important; }
+html body .sh-local-masthead .sr-item:hover,
+html body .sh-local-masthead .sr-item.active,
+html body #locSrDropdown .sr-item:hover,
+html body #locSrDropdown .sr-item.active { background: rgba(96, 165, 250, 0.18) !important; color: #bfdbfe !important; }
+/* Search lift (liquid-glass moves #locSrWrap to a body-level host while open): keep the
+   popup centred like the site's other mastheads. */
+html body .sh-search-lift.sh-masthead:has(#locSrWrap) {
+  left: 50% !important;
+  top: 20vh !important;
+  transform: translateX(-50%) !important;
+  max-width: calc(100vw - 2.5rem) !important;
+}
+
+/* ---------- Trust metrics strip ---------- */
+html body .sh-local-masthead .oh-trust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  width: 100%;
+  margin-top: 32px !important;
+  padding-top: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: rgba(203, 213, 225, 0.8);
+}
+html body .sh-local-masthead .oh-trust > div { display: inline-flex; align-items: baseline; gap: 5px; white-space: nowrap; }
+html body .sh-local-masthead .oh-trust .oh-num { color: #fff; font-size: 14px; font-weight: 700; }
+
+/* ---------- Right glass spotlight card ---------- */
+html body .sh-local-masthead .oh-spot {
+  position: relative;
+  z-index: 5;
+  flex: 0 0 320px;
+  width: 320px;
+  max-width: 320px;
+  display: flex;
+  flex-direction: column;
+}
+html body .sh-local-masthead .oh-spot-card {
+  width: 100%;
+  padding: 20px;
+  border-radius: 24px;
+  background: rgba(12, 16, 23, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
+}
+html body .sh-local-masthead .oh-spot-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+html body .sh-local-masthead .oh-spot-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+html body .sh-local-masthead .oh-spot-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background: rgba(99, 102, 241, 0.2);
+  color: #a5b4fc;
+  border: 1px solid rgba(129, 140, 248, 0.25);
+}
+html body .sh-local-masthead .oh-spot-live { font-size: 11px; font-weight: 500; color: #94a3b8; }
+html body .sh-local-masthead .oh-spot-title { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.35; color: #fff; }
+html body .sh-local-masthead .oh-spot-copy { margin: 6px 0 0; font-size: 12px; line-height: 1.6; color: rgba(203, 213, 225, 0.85); }
+html body .sh-local-masthead .oh-spot-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+html body .sh-local-masthead .oh-spot-k { font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase; color: #94a3b8; }
+html body .sh-local-masthead .oh-spot-num { margin-top: 2px; font-size: 24px; font-weight: 800; line-height: 1; color: #fff; }
+html body .sh-local-masthead .oh-spot-btn {
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 7px 14px;
+  background: #fff;
+  color: #0f172a;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+html body .sh-local-masthead .oh-spot-btn:hover { background: #e2e8f0; }
+html body .sh-local-masthead .oh-spot-btn:focus-visible { outline: 2px solid #93C5FD; outline-offset: 3px; }
+
+/* Keep helper/other-pillar rows hidden inside this plate. */
+html body .sh-local-masthead .loc-topics,
+html body .sh-local-masthead .arc-stage,
+html body .sh-local-masthead .arc-ctrl { display: none !important; }
+
+@media (max-width: 1023px) {
+  html body .sh-local-masthead .oh-spot { display: none !important; }
+  html body .sh-local-masthead .v2-top,
+  html body .sh-local-masthead .unified-plate > .v2-top { max-width: 640px !important; }
+}
+
+/* Flush-under-header fixes (same as the previous Local hero): no white band above plate. */
+html body:has(.sh-local-masthead) header { margin-bottom: 0 !important; }
+html body:has(.sh-local-masthead) .sh-lg-header { padding-bottom: 0 !important; }
+html body main:has(.sh-local-masthead) .entry-content.alignfull { margin-top: 0 !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  html body .sh-local-masthead .oh-photo { animation: none !important; }
+  html body .sh-local-masthead .oh-spot-card { transition: none !important; }
+}

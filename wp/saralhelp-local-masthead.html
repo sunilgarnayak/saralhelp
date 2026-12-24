@@ -1,58 +1,72 @@
-<!-- SaralHelp Local page content (page 16) — the news-page layout with the LOCAL identity restored
-     (owner request 2026-12-20): local hero lines, "Enter pincode or place" search placeholder,
-     widgets row hidden, plate artwork = owner-supplied Earth photos (day photo = light theme,
-     night photo = dark theme; sparkle watermark removed; credits note at the bottom).
-     Element ids on the hero/search are loc* so news-masthead.v10.js (still loaded for the plate
-     base) cannot overwrite them with the news hero/search copy — do NOT rename them back.
-     The category bar + feed still come from the site-wide section-nav.v14.js (news region config)
-     and news-feed.vN.js; #arcStage must stay (the feed reads its data-api then removes it).
-     The previous news-replica content is backed up at
-     .ai/backups/2026-12-20-section-replica/ (see also the local identity backup of the older
-     Earth-globe masthead in the same folder's page16-local-before.html). -->
-<link rel="stylesheet" href="https://saralhelp.com/media/site/news-masthead.v11.css">
+<!-- SaralHelp Local page content (page 16) - the news-page layout with the LOCAL identity restored.
+     Hero since 2026-12-24 (owner reference): "Orbital Horizon" hero (local-orbital.v1.css +
+     local-orbital.v1.js) - Earth-at-night photo layer, canvas stardust + light sweep, left
+     copy, gradient-ring search pill, trust strip, right Local Snapshot glass card.
+     Element ids on the hero/search are loc* so news-masthead.v10.js cannot overwrite them
+     with the news hero/search copy - do NOT rename them back.
+     The category bar + feed still come from the site-wide section-nav and news-feed scripts;
+     #arcStage must stay (the feed reads its data-api then removes it). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://saralhelp.com/media/site/news-masthead.v12.css">
 <link rel="stylesheet" href="https://saralhelp.com/media/site/local-masthead.v9.css">
 <link rel="stylesheet" href="https://saralhelp.com/media/site/masthead-search.v1.css">
+<link rel="stylesheet" href="https://saralhelp.com/media/site/local-orbital.v1.css">
 <script src="https://saralhelp.com/media/site/news-masthead.v10.js" defer></script>
 <script src="https://saralhelp.com/media/site/masthead-search.v1.js" defer></script>
 <script src="https://saralhelp.com/media/site/local-search.v3.js" defer></script>
+<script src="https://saralhelp.com/media/site/local-orbital.v1.js" defer></script>
 <section class="sh-masthead sh-local-masthead alignfull" aria-label="SaralHelp Local masthead">
   <div class="unified-plate">
     <div class="plate-art" aria-hidden="true">
-      <span class="plate-shot a is-on"></span>
-      <span class="plate-shot b"></span>
-      <span class="plate-veil"></span>
-    </div>
-    <div class="local-aurora" aria-hidden="true">
-      <div class="orb orb-1"></div>
-      <div class="orb orb-2"></div>
-      <div class="orb orb-3"></div>
-      <div class="orb orb-4"></div>
+      <div class="oh-photo" id="locPhoto"></div>
+      <canvas class="oh-canvas" id="locHeroCanvas"></canvas>
+      <div class="oh-vignette"></div>
     </div>
 
     <div class="v2-top">
       <h1 class="hero-h1">
-        <span class="h1-line-1">Help, close to home.</span>
-        <span class="h1-line-2" id="locLead">near you, right away.</span>
+        <span class="h1-line-1">Government services and schemes,</span>
+        <span class="h1-line-2" id="locLead">near you.</span>
       </h1>
-      <p class="hero-line-3" id="locDek">SaralHelp Local brings nearby services, essentials and support together.</p>
+      <p class="hero-line-3" id="locDek">Everyday essentials, weather, fuel prices, helplines, and civic support — search by PIN code or place.</p>
 
       <div class="search-wrap" id="locSrWrap">
         <form class="sr-beam" action="/" method="get" role="search">
           <div class="sr-beam-inner">
             <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-            <label class="sh-sr-only" for="locSrInput">Search Local by pincode or place</label>
-            <input id="locSrInput" name="s" type="search" role="combobox" aria-expanded="false" aria-controls="locSrDropdown" aria-autocomplete="list" placeholder="Enter pincode or place" autocomplete="off" enterkeyhint="search">
+            <label class="sh-sr-only" for="locSrInput">Search Local by PIN code, city or service</label>
+            <input id="locSrInput" name="s" type="search" role="combobox" aria-expanded="false" aria-controls="locSrDropdown" aria-autocomplete="list" placeholder="Enter PIN code, city, or service..." autocomplete="off" enterkeyhint="search">
             <button class="sr-clear" id="locSrClear" type="button" aria-label="Clear search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
           </div>
         </form>
         <div class="sr-dropdown" id="locSrDropdown" role="listbox" aria-label="Search suggestions"></div>
       </div>
+
+      <div class="oh-trust" aria-label="Local coverage">
+        <div><span class="oh-num">19,000+</span> PIN Codes</div>
+        <div><span class="oh-num">Live</span> Weather &amp; Fuel</div>
+        <div><span class="oh-num">24×7</span> Civic Helplines</div>
+      </div>
     </div>
 
+    <aside class="oh-spot" aria-label="Local snapshot">
+      <div class="oh-spot-card">
+        <div class="oh-spot-top"><span class="oh-spot-pill">Local Snapshot</span><span class="oh-spot-live">Live</span></div>
+        <p class="oh-spot-title">Odisha Essentials</p>
+        <p class="oh-spot-copy">Instant access to local weather, today’s petrol &amp; diesel rates, and nearest civic centres.</p>
+        <div class="oh-spot-foot">
+          <div><div class="oh-spot-k">Emergency</div><div class="oh-spot-num">112 / 108</div></div>
+          <button type="button" class="oh-spot-btn" id="locSpotBtn">Explore</button>
+        </div>
+      </div>
+    </aside>
+
     <h2 class="sh-sr-only">Local search</h2>
-    <!-- Real topic links only: hidden from the plate by plate-match (display:none) but read by
-         masthead-search.v1.js as the search catalog — without it the script bails
-         ("nothing honest to suggest") and the combobox never wires (owner bug report 2026-12-20). -->
+    <!-- Real topic links only: hidden from the plate by our hero CSS but read by
+         masthead-search.v1.js as the search catalog - without it the script bails
+         ("nothing honest to suggest") and the combobox never wires. -->
     <nav class="loc-topics" aria-label="Related local coverage">
       <a href="/category/india-civic/">India &amp; Civic</a>
       <a href="/category/travel-weather/">Travel &amp; Weather</a>
@@ -65,4 +79,4 @@
     </div>
   </div>
 </section>
-<p class="sh-sr-only" data-status="demo">Masthead artwork: owner-supplied Earth photographs (day plate for the light theme, night plate for the dark theme), decorative only. The pincode/place search currently submits to the site search until the real Local directory exists.</p>
+<p class="sh-sr-only" data-status="demo">Masthead artwork: an orbital Earth-at-night photograph (Pexels photo 220201, re-hosted), decorative only. The pincode/place search currently submits to the site search until the real Local directory exists.</p>
