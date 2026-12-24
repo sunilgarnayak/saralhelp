@@ -1,0 +1,114 @@
+﻿/* SaralHelp /finance/ cinematic photo hero â€” owner comp "Finance Hero Mocks" (2026-12-24).
+   Page 17 only. The plate keeps the shared News geometry (plate-match.css); this file swaps the
+   starfield canvas for the gold-bullion photo, pins the copy left and turns the hero accent amber.
+   Served from R2 at media/site/finance-hero.v1.css (immutable; bump the version on every change). */
+
+/* Amber accent. Same specificity trick as sh-hero-plate.css: beat its
+   `:root[data-theme] body .sh-hero-dark` token block. Solid hue, no gradient text (DESIGN_SPEC). */
+:root[data-theme] body .sh-masthead.fin-hero {
+  --h1-grad: linear-gradient(90deg, #F59E0B 0%, #F59E0B 100%);
+}
+
+/* 1. Photo layer. Pseudos stay clear of news-masthead's `.unified-plate > *:not(...)` z-index cap. */
+html body .sh-masthead.fin-hero .unified-plate::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: #020305 url("https://saralhelp.com/media/site/finance-hero-gold-960.v1.webp") right center / cover no-repeat;
+  filter: contrast(1.05) brightness(.92);
+  animation: fin-hero-pan 28s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@media (min-width: 721px) {
+  html body .sh-masthead.fin-hero .unified-plate::before {
+    background-image: url("https://saralhelp.com/media/site/finance-hero-gold.v1.webp");
+  }
+}
+@keyframes fin-hero-pan {
+  from { transform: scale(1.02) translate3d(0, 0, 0); }
+  to   { transform: scale(1.09) translate3d(-1.4%, -1%, 0); }
+}
+
+/* 2. Left vignette for copy legibility + a faint gold dust field. */
+html body .sh-masthead.fin-hero .unified-plate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(0deg, rgba(3, 4, 7, .94) 0%, rgba(3, 4, 7, .55) 64px, rgba(3, 4, 7, 0) 170px),
+    radial-gradient(128% 124% at 12% 44%, rgba(2, 3, 5, .95) 0%, rgba(2, 3, 5, .74) 34%, rgba(2, 3, 5, .28) 64%, rgba(2, 3, 5, .04) 100%),
+    radial-gradient(circle, rgba(253, 224, 71, .42) 1px, transparent 1.7px),
+    radial-gradient(circle, rgba(253, 224, 71, .24) 1px, transparent 1.6px);
+  background-size: 100% 100%, 100% 100%, 173px 173px, 311px 311px;
+  background-position: 0 0, 0 0, 0 0, 60px 90px;
+  background-repeat: no-repeat, no-repeat, repeat, repeat;
+}
+
+/* 3. The starfield canvas is what the photo replaces. */
+html body .sh-masthead.fin-hero .unified-plate > .shh-canvas { display: none !important; }
+/* Nothing shows through the opaque photo: drop the glass backdrop filter (it costs compositing). */
+html body .sh-masthead.fin-hero .unified-plate {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* 4. Copy: left-aligned, larger, amber second line. */
+html body .sh-masthead.fin-hero .v2-top {
+  height: auto !important;
+  align-items: flex-start;
+  text-align: left;
+}
+/* Clear the floating header pill before the headline starts (sh-hero-plate sets this too). */
+@media (min-width: 721px) {
+  html body .sh-masthead.fin-hero .v2-top { padding-top: clamp(84px, 9vh, 132px) !important; }
+}
+html body .sh-masthead.fin-hero h1.hero-h1 {
+  max-width: 15em;
+  font-size: clamp(34px, 4.4vw, 62px);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+html body .sh-masthead.fin-hero .hero-line-3 {
+  max-width: 40ch;
+  font-size: 16.5px;
+  color: #CBD7E4;
+}
+/* masthead-search.v1.css centres the bar with auto margins; the hero copy is left-aligned. */
+html body .sh-masthead.fin-hero .search-wrap { max-width: 420px; margin-inline: 0; }
+/* The hero-dark token scope turns --ink near-white while the search pill and its dropdown
+   stay light: typed text, results and the placeholder were white-on-white. Re-ink the
+   light surfaces. shortcut: scoped to /finance/; every dark masthead shows the same defect. */
+html body .sh-masthead.fin-hero .sr-beam-inner,
+html body .sh-masthead.fin-hero .sr-dropdown {
+  --ink: #0F1B2A;
+  --ink2: #475569;
+  --muted: #526478;
+}
+html body .sh-masthead.fin-hero .sr-beam:focus-within {
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, .55), var(--sh-md);
+}
+
+@media (max-width: 720px) {
+  html body .sh-masthead.fin-hero h1.hero-h1 { max-width: 100%; }
+  html body .sh-masthead.fin-hero .unified-plate::before {
+    background-position: 74% center;
+    filter: contrast(1.05) brightness(.86);
+  }
+  /* One flat scrim on phones: the photo is narrow, the copy needs the whole width. */
+  html body .sh-masthead.fin-hero .unified-plate::after {
+    background-image:
+      linear-gradient(0deg, rgba(3, 4, 7, .94) 0%, rgba(3, 4, 7, 0) 130px),
+      radial-gradient(160% 120% at 12% 34%, rgba(2, 3, 5, .95) 0%, rgba(2, 3, 5, .8) 46%, rgba(2, 3, 5, .55) 100%);
+    background-size: 100% 100%, 100% 100%;
+    background-repeat: no-repeat, no-repeat;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .sh-masthead.fin-hero .unified-plate::before { animation: none; transform: none; }
+}
+
