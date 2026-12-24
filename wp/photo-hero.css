@@ -20,6 +20,13 @@
   --ph-dock: right center;
   --ph-dock-sm: 60% center;
 }
+.sh-masthead.sch-hero {
+  --ph-accent: #34D399;
+  --ph-photo: url("https://saralhelp.com/media/site/schemes-hero-harvest.v1.webp");
+  --ph-photo-sm: url("https://saralhelp.com/media/site/schemes-hero-harvest-960.v1.webp");
+  --ph-dock: right center;
+  --ph-dock-sm: 62% center;
+}
 
 /* Accent. Same specificity trick as sh-hero-plate.css: beat its
    `:root[data-theme] body .sh-hero-dark` token block. */
@@ -126,4 +133,119 @@ html body .sh-masthead.photo-hero .sr-beam:focus-within {
 
 @media (prefers-reduced-motion: reduce) {
   html body .sh-masthead.photo-hero .unified-plate::before { animation: none; transform: none; }
+}
+
+/* ===== Schemes extras: benefit strip + glass spotlight card (owner comp) ===== */
+html body .sh-masthead.sch-hero .sch-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 26px;
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, .16);
+  font: 500 12.5px/1.45 var(--ui);
+  color: #C2D3E3;
+}
+html body .sh-masthead.sch-hero .sch-metrics strong {
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 800;
+  margin-right: 4px;
+}
+html body .sh-masthead.sch-hero .sch-spot { display: none; }
+/* Two columns from 1100px: copy left, card right (the comp's layout). */
+@media (min-width: 1100px) {
+  html body .sh-masthead.sch-hero .v2-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    column-gap: 48px;
+    align-items: start;
+  }
+  html body .sh-masthead.sch-hero .v2-top > * { grid-column: 1; }
+  html body .sh-masthead.sch-hero .sch-spot {
+    display: block;
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    align-self: center;
+  }
+}
+html body .sh-masthead.sch-hero .sch-spot {
+  padding: 18px 18px 16px;
+  border-radius: 24px;
+  background: rgba(12, 16, 23, .68);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, .16);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .12);
+  color: #FFFFFF;
+  text-decoration: none;
+  transition: transform .35s var(--ab-ease, cubic-bezier(.22, 1, .36, 1)), border-color .25s ease;
+}
+html body .sh-masthead.sch-hero .sch-spot:hover,
+html body .sh-masthead.sch-hero .sch-spot:focus-visible {
+  transform: translateY(-3px);
+  border-color: rgba(255, 255, 255, .32);
+}
+html body .sh-masthead.sch-hero .sch-spot-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+html body .sh-masthead.sch-hero .sch-spot-badge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(52, 211, 153, .18);
+  border: 1px solid rgba(52, 211, 153, .3);
+  color: #6EE7B7;
+  font: 800 10px/1.5 var(--ui);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+html body .sh-masthead.sch-hero .sch-spot-live {
+  font: 600 11px/1.4 var(--ui);
+  color: #9FB2C6;
+}
+html body .sh-masthead.sch-hero .sch-spot-title {
+  display: block;
+  font: 800 17px/1.3 var(--ui);
+  letter-spacing: -.01em;
+}
+html body .sh-masthead.sch-hero .sch-spot-desc {
+  display: block;
+  margin-top: 6px;
+  font: 400 12.5px/1.5 var(--ui);
+  color: #CBD7E4;
+}
+html body .sh-masthead.sch-hero .sch-spot-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 13px;
+  border-top: 1px solid rgba(255, 255, 255, .14);
+}
+html body .sh-masthead.sch-hero .sch-spot-label {
+  display: block;
+  font: 700 10px/1.4 var(--ui);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #9FB2C6;
+}
+html body .sh-masthead.sch-hero .sch-spot-value {
+  display: block;
+  margin-top: 2px;
+  font: 800 22px/1.1 var(--ui);
+  letter-spacing: -.02em;
+}
+html body .sh-masthead.sch-hero .sch-spot-go {
+  font: 700 11.5px/1.2 var(--ui);
+  color: #6EE7B7;
+  white-space: nowrap;
+}
+@media (max-width: 720px) {
+  /* The phone plate carries the copy, the search and the widget row: the strip would crowd it. */
+  html body .sh-masthead.sch-hero .sch-metrics { display: none; }
 }
