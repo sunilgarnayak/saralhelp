@@ -127,9 +127,13 @@
       { q: 'Why do old-regime exemption limits change with age, and who should still use the old regime?',
         a: 'In the old regime the basic exemption is ₹2.5 lakh under 60, ₹3 lakh for senior citizens (60–79) and ₹5 lakh for very senior citizens (80+), with the ₹12,500 rebate up to ₹5 lakh taxable income unchanged. The old regime still wins when your real deductions — 80C, 80D, NPS 80CCD(1B), HRA, home-loan interest — exceed roughly ₹4.25 lakh, because the new regime allows none of them; at lower deduction levels the new-regime slabs are almost always cheaper.' }
     ];
+    function txFaq(id, items, prefix, cats, catOf, label) {
+      var host = document.getElementById(id); if (!host || !root.SHFaqGlass) return;
+      host.classList.add('fqg-host');
+      root.SHFaqGlass.mount(host, { prefix: prefix, items: items, cats: cats, catOf: catOf, aria: label || 'Tax FAQ categories', search: 'Search tax questions' });
+    }
     function renderFaq() {
-      var host = $('#txFaq'); if (!host) return;
-      host.innerHTML = FAQ_QA.map(function (x) { return '<details class="ab-faq-item"><summary>' + esc(x.q) + '</summary><p>' + esc(x.a) + '</p></details>'; }).join('');
+      txFaq('txFaq', FAQ_QA, 'tx', [{ id: 'c1', label: 'Slabs & rebate' }, { id: 'c2', label: 'Surcharge' }, { id: 'c3', label: 'Advance tax' }, { id: 'c4', label: 'Old vs new regime' }], ['c1', 'c1', 'c2', 'c3', 'c4'], 'Income tax FAQ categories');
     }
     function injectFaqCss() {
       if (document.getElementById('sh-tx-faq-css')) return;
@@ -161,37 +165,43 @@
 
     function renderIncomeTax() {
       var b = $('#txBody');
-      b.innerHTML = '<div class="ab-card"><div class="ab-tool-grid">' +
-        '<div class="ab-field"><label for="txGross">Annual gross salary / income (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="txGross" type="number" min="0" step="10000" value="1500000"></div></div>' +
-        '<div class="ab-field"><label for="txOther">Other income (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="txOther" type="number" min="0" step="5000" value="0"></div></div>' +
-        '<div class="ab-field"><label for="txDed">Deductions eligible in old regime (80C, 80D, NPS, HRA, home loan) (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="txDed" type="number" min="0" step="10000" value="150000"></div></div>' +
-        '<div class="ab-field"><label for="txAge">Age band (old regime exemption)</label><select class="ab-select" id="txAge"><option value="0">Below 60</option><option value="60">Senior citizen (60–79)</option><option value="80">Very senior (80+)</option></select></div></div>' +
-        '<div id="txKpis" class="ab-grid-3" style="margin-top:14px"></div>' +
-        '<div id="txIncomeOut" style="margin-top:14px"></div>' +
-        '<div class="ab-row" style="margin-top:12px;justify-content:flex-end"><button class="ab-btn ab-btn-sm" type="button" id="txCompPdf">Download CA computation sheet (PDF)</button></div></div>' +
-        '<div class="ab-card" style="margin-top:14px"><div class="ab-between"><h3 class="ab-card-title">Slab-wise tax staircase</h3><span class="ab-card-note">₹ taxed in each band at your current inputs</span></div><div class="ab-chart" style="height:200px;margin-top:8px"><canvas id="txStair" role="img" aria-label="Tax charged in each slab band for old and new regime"></canvas></div></div>' +
-        '<div class="ab-card" style="margin-top:14px"><div class="ab-between"><h3 class="ab-card-title">Break-even deduction curve</h3><span class="ab-card-note" id="txBeNote"></span></div><div class="ab-chart" style="height:220px;margin-top:8px"><canvas id="txBreven" role="img" aria-label="Old regime tax versus total deductions, against the fixed new regime tax"></canvas></div></div>' +
-        '<div class="ab-card" style="margin-top:14px"><div class="ab-between"><h3 class="ab-card-title">Advance tax &amp; 234B/234C scheduler</h3><span class="ab-card-note">15% Jun 15 · 45% Sep 15 · 75% Dec 15 · 100% Mar 15</span></div>' +
-          '<div class="ab-tool-grid" style="margin-top:12px">' +
+      b.innerHTML = '<div class="f16-grid">' +
+        '<div class="f16-card f16-hero f16-c4"><div class="f16-hero-top"><span class="f16-hero-badge" id="txHeroBadge">Winner</span><span class="f16-hero-win" id="txHeroWin"></span></div>' +
+          '<div class="f16-hero-amt" id="txHeroAmt">—</div><p class="f16-hero-sub" id="txHeroSub"></p>' +
+          '<div class="f16-hero-foot"><div><span class="f16-hero-k">Regime savings</span><span class="f16-hero-save" id="txHeroSave">—</span></div>' +
+          '<button class="f16-hero-btn" type="button" id="txCompPdf">Download CA computation sheet (PDF)</button></div></div>' +
+        '<div class="f16-card f16-c5"><div><h3 class="ab-card-title">Your income &amp; deductions</h3><span class="ab-card-note">Old-regime slabs move with age; the new regime uses the FY 2026-27 slab set.</span></div>' +
+          '<div class="ab-tool-grid" style="margin-top:2px">' +
+          '<div class="ab-field"><label for="txGross">Annual gross salary / income (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="txGross" type="number" min="0" step="10000" value="1500000"></div></div>' +
+          '<div class="ab-field"><label for="txOther">Other income (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="txOther" type="number" min="0" step="5000" value="0"></div></div>' +
+          '<div class="ab-field"><label for="txDed">Deductions eligible in old regime (80C, 80D, NPS, HRA, home loan) (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="txDed" type="number" min="0" step="10000" value="150000"></div></div>' +
+          '<div class="ab-field"><label for="txAge">Age band (old regime exemption)</label><select class="ab-select" id="txAge"><option value="0">Below 60</option><option value="60">Senior citizen (60-79)</option><option value="80">Very senior (80+)</option></select></div></div></div>' +
+        '<div class="f16-card f16-c3"><div class="ab-between"><h3 class="ab-card-title">This year</h3><span class="ab-badge ab-badge-teal">Live</span></div><div id="txKpis" class="f16-stats"></div></div>' +
+        '<div class="f16-c12" id="txIncomeOut"></div>' +
+        '<div class="f16-card f16-c6"><div class="ab-between"><h3 class="ab-card-title">Slab-wise tax staircase</h3><span class="ab-small ab-muted">₹ taxed in each band</span></div><div class="ab-chart" style="height:200px;margin-top:4px"><canvas id="txStair" role="img" aria-label="Tax charged in each slab band for old and new regime"></canvas></div></div>' +
+        '<div class="f16-card f16-c6"><div class="ab-between"><h3 class="ab-card-title">Break-even deduction curve</h3><span class="ab-small ab-muted" id="txBeNote"></span></div><div class="ab-chart" style="height:220px;margin-top:4px"><canvas id="txBreven" role="img" aria-label="Old regime tax versus total deductions, against the fixed new regime tax"></canvas></div></div>' +
+        '<div class="f16-card f16-c6"><div class="ab-between"><h3 class="ab-card-title">Advance tax &amp; 234B/234C scheduler</h3><span class="ab-small ab-muted">15% Jun 15 · 45% Sep 15 · 75% Dec 15 · 100% Mar 15</span></div>' +
+          '<div class="ab-tool-grid" style="margin-top:2px">' +
           '<div class="ab-field"><label for="advLiab">Estimated annual tax liability (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="advLiab" type="number" min="0" step="5000" value="180000"></div></div>' +
           '<div class="ab-field"><label for="advTds">TDS deducted so far (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="advTds" type="number" min="0" step="5000" value="120000"></div></div>' +
           '<div class="ab-field"><label for="advPaid">Advance tax paid till date (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="advPaid" type="number" min="0" step="5000" value="0"></div></div></div>' +
-          '<div id="txAdvOut" style="margin-top:12px"></div><p class="ab-small ab-muted" style="margin-top:8px">Interest is 1% per month (or part) on each instalment shortfall, computed to today on the assumption nothing was paid between due dates. Section 234B (1%/month from 1 April after the FY) applies only after 31 March if under 90% was paid. <a href="https://eportal.incometax.gov.in/" target="_blank" rel="noopener noreferrer">Open e-Pay Tax portal ↗</a></p></div>' +
-        '<div class="ab-card" style="margin-top:14px"><div class="ab-between"><h3 class="ab-card-title">What-if hike simulator</h3><span class="ab-card-note">Know the true in-hand value of your appraisal</span></div>' +
-          '<div class="ab-tool-grid" style="margin-top:12px">' +
+          '<div id="txAdvOut"></div><p class="ab-small ab-muted">Interest is 1% per month (or part) on each instalment shortfall, computed to today on the assumption nothing was paid between due dates. Section 234B (1%/month from 1 April after the FY) applies only after 31 March if under 90% was paid. <a href="https://eportal.incometax.gov.in/" target="_blank" rel="noopener noreferrer">Open e-Pay Tax portal ↗</a></p></div>' +
+        '<div class="f16-card f16-c6"><div class="ab-between"><h3 class="ab-card-title">What-if hike simulator</h3><span class="ab-small ab-muted">True in-hand value of your appraisal</span></div>' +
+          '<div class="ab-tool-grid" style="margin-top:2px">' +
           '<div class="ab-field"><label for="wifCtc">Current gross income (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="wifCtc" type="number" min="0" step="10000" value="1500000"></div></div>' +
           '<div class="ab-field"><label for="wifHike">Expected hike (%)</label><div class="ab-input-group"><input class="ab-input" id="wifHike" type="number" min="0" step="0.5" value="10"><span class="ab-suffix">%</span></div></div>' +
           '<div class="ab-field"><label for="wifBonus">One-time bonus (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="wifBonus" type="number" min="0" step="5000" value="0"></div></div></div>' +
-          '<div id="txWifOut" style="margin-top:12px"></div></div>' +
-        '<div class="ab-card" style="margin-top:14px"><div class="ab-between"><h3 class="ab-card-title">Deduction gap &amp; tax-saver planner (old regime)</h3><span class="ab-card-note">What you could still claim before 31 March</span></div>' +
-          '<div class="ab-tool-grid" style="margin-top:12px">' +
+          '<div id="txWifOut"></div></div>' +
+        '<div class="f16-card f16-c12"><div class="ab-between"><h3 class="ab-card-title">Deduction gap &amp; tax-saver planner (old regime)</h3><span class="ab-small ab-muted">What you could still claim before 31 March</span></div>' +
+          '<div class="ab-tool-grid" style="margin-top:2px;grid-template-columns:repeat(5,minmax(0,1fr))">' +
           '<div class="ab-field"><label for="gapGross">Gross income (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="gapGross" type="number" min="0" step="10000" value="1500000"></div></div>' +
           '<div class="ab-field"><label for="gapC80">80C already used (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="gapC80" type="number" min="0" step="5000" value="60000"></div></div>' +
           '<div class="ab-field"><label for="gapD80">80D already used (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="gapD80" type="number" min="0" step="1000" value="0"></div></div>' +
           '<div class="ab-field"><label for="gapNps">NPS 80CCD(1B) used (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="gapNps" type="number" min="0" step="5000" value="0"></div></div>' +
           '<div class="ab-field"><label for="gapHome">Home-loan interest 24(b) used (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="gapHome" type="number" min="0" step="5000" value="0"></div></div></div>' +
-          '<div id="txGapOut" style="margin-top:12px"></div></div>' +
-        '<section class="ab-section" aria-labelledby="txFaqTitle"><div class="ab-between"><h3 class="ab-card-title" id="txFaqTitle">FY 2026-27 rules, in plain terms</h3><span class="ab-small ab-muted">Slabs · 87A · surcharge · advance tax</span></div><div class="ab-faq" id="txFaq"></div></section>' +
+          '<div id="txGapOut"></div></div>' +
+        '</div>' +
+        '<section class="ab-section" aria-labelledby="txFaqTitle"><div class="ab-between"><h3 class="ab-card-title" id="txFaqTitle">FY 2026-27 rules, in plain terms</h3><span class="ab-small ab-muted">Slabs · 87A · surcharge · advance tax</span></div><div class="fqg-host" id="txFaq"></div></section>' +
         '<p class="ab-disclaimer">' + esc(rules.meta.status) + '. New regime allows standard deduction ₹75,000 and employer NPS 80CCD(2) (not modelled); other Chapter VI-A deductions and HRA apply to the old regime only. Surcharge on special-rate capital-gains income is capped at 15% for individuals (not modelled). Verify with your CA or the income-tax portal before filing.</p>';
       renderFaq(); injectFaqCss(); injectSchema();
       updateIncomeTax(); updateAdv(); updateWif(); updateGap();
@@ -206,11 +216,16 @@
       var eff = gross + other > 0 ? win.total / (gross + other) * 100 : 0;
       var takeHome = gross + other - win.total;
       var mth = Math.abs(o.total - n.total) / 12;
-      $('#txKpis').innerHTML =
-        '<div class="ab-kpi" data-accent="teal"><div class="ab-kpi-k">Winner · ' + (better === 'new' ? 'New' : 'Old') + ' regime</div><div class="ab-kpi-v">' + money(lose.total - win.total) + ' saved</div><div class="ab-kpi-sub">≈ ' + money(mth) + ' / month difference</div></div>' +
-        '<div class="ab-kpi" data-accent="indigo"><div class="ab-kpi-k">Tax at winning regime</div><div class="ab-kpi-v">' + money(win.total) + '</div><div class="ab-kpi-sub">Old ' + money(o.total) + ' · New ' + money(n.total) + '</div></div>' +
-        '<div class="ab-kpi" data-accent="amber"><div class="ab-kpi-k">Effective tax rate</div><div class="ab-kpi-v">' + pct(eff, 2) + '</div><div class="ab-kpi-sub">on gross ' + money(gross + other) + '</div></div>' +
-        '<div class="ab-kpi" data-accent="rose"><div class="ab-kpi-k">Yearly take-home</div><div class="ab-kpi-v">' + money(takeHome) + '</div><div class="ab-kpi-sub">≈ ' + money(takeHome / 12) + ' / month</div></div>';
+      var hb = $('#txHeroBadge'), ha = $('#txHeroAmt'), hs = $('#txHeroSub'), hw = $('#txHeroWin'), hsv = $('#txHeroSave');
+      if (hb) hb.textContent = (better === 'new' ? 'New' : 'Old') + ' regime wins';
+      if (ha) ha.textContent = money(win.total);
+      if (hw) hw.textContent = pct(eff, 2) + ' effective rate';
+      if (hs) hs.textContent = 'On ' + money(gross + other) + ' income the ' + better + ' regime charges ' + money(win.total) + ' against ' + money(lose.total) + ' — ' + money(lose.total - win.total) + ' lower.';
+      if (hsv) hsv.textContent = money(Math.abs(o.total - n.total));
+      if ($('#txKpis')) $('#txKpis').innerHTML =
+        '<div class="f16-stat"><div class="f16-stat-k">Yearly take-home</div><div class="f16-stat-v">' + money(takeHome) + '</div><div class="f16-stat-s">≈ ' + money(takeHome / 12) + ' / month</div></div>' +
+        '<div class="f16-stat"><div class="f16-stat-k">Deductions claimed (old)</div><div class="f16-stat-v">' + money(ded) + '</div><div class="f16-stat-s">Taxable ' + money(oldT) + ' old · ' + money(newT) + ' new</div></div>' +
+        '<div class="f16-stat f16-stat--indigo"><div class="f16-stat-k">Gap per month</div><div class="f16-stat-v">' + money(mth) + '</div></div>';
       function card(name, r, taxable) {
         return '<div class="ab-card" style="box-shadow:none;background:var(--ab-canvas)"><div class="ab-between"><h3 class="ab-card-title">' + name + ' regime</h3>' + (better === (name === 'New' ? 'new' : 'old') ? '<span class="ab-badge ab-badge-teal">Lower tax</span>' : '') + '</div>' +
           '<div class="ab-result-rows"><div><span>Taxable income</span><span>' + money(taxable) + '</span></div><div><span>Tax before rebate</span><span>' + money(r.slabTax) + '</span></div>' +
@@ -395,12 +410,33 @@
       ['Capital gains statement (if investing)', 'Broker P&L or CAS covers equity LTCG/STCG.'],
       ['Pre-validated bank account for refund', 'Refunds only issue to a pre-validated, PAN-linked account.']
     ];
-    function f16Tip(label, tip) { return '<span title="' + esc(tip) + '" style="cursor:help">' + esc(label) + ' <span aria-hidden="true" style="color:var(--ab-muted)">?</span></span>'; }
+    function f16Tip(label, tip) { return '<span title="' + esc(tip) + '" style="cursor:help">' + esc(label) + '\u00a0<span aria-hidden="true" style="color:var(--ab-muted)">?</span></span>'; }
     function renderForm16() {
       var b = $('#txBody');
       function f(id, label, val, step, tip) { return '<div class="ab-field"><label for="' + id + '">' + (tip ? f16Tip(label, tip) : esc(label)) + '</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" data-f16="' + id + '" id="' + id + '" type="number" min="0" step="' + (step || 10000) + '" value="' + val + '"></div></div>'; }
-      b.innerHTML = '<div class="ab-card" id="f16Banner" style="border-width:2px"></div>' +
-        '<div class="ab-card"><div class="ab-between"><div><h3 class="ab-card-title">Form 16 decoder — Part A &amp; B line mapper</h3><span class="ab-card-note">TRACES line items, keyed in from your Form 16. Nothing is uploaded, ever.</span></div><span class="ab-badge ab-badge-teal">100% browser-computed</span></div>' +
+      b.innerHTML = '<div class="f16-topbar"><div class="f16-tabs" role="tablist" aria-label="Form 16 workspace">' +
+        [['overview', 'Overview'], ['reconcile', 'AIS &amp; Job Switch'], ['itr', 'ITR &amp; Checklist'], ['receipts', 'Rent Receipts']].map(function (t, i) {
+          return '<button class="f16-tab" type="button" role="tab" id="f16t-' + t[0] + '" aria-controls="f16p-' + t[0] + '" aria-selected="' + (i === 0) + '" tabindex="' + (i === 0 ? 0 : -1) + '" data-f16tab="' + t[0] + '">' + t[1] + '</button>';
+        }).join('') +
+        '</div><span class="f16-notebar"><span class="ab-badge ab-badge-neutral">FY 2026-27 · AY 2027-28</span><span class="ab-badge ab-badge-teal">100% browser-computed</span></span></div>' +
+        // ---- tab 1: bento overview ----
+        '<section class="f16-panel" id="f16p-overview" role="tabpanel" aria-labelledby="f16t-overview"><div class="f16-grid">' +
+        '<div class="f16-card f16-hero f16-c5"><div class="f16-hero-top"><span class="f16-hero-badge" id="f16HeroBadge">Verdict</span><span class="f16-hero-win" id="f16HeroWinner"></span></div>' +
+          '<div class="f16-hero-amt" id="f16HeroAmt">—</div><p class="f16-hero-sub" id="f16HeroSub"></p>' +
+          '<div class="f16-hero-foot"><div><span class="f16-hero-k">Regime savings</span><span class="f16-hero-save" id="f16HeroSavings">—</span></div>' +
+          '<button class="f16-hero-btn" type="button" id="f16Pdf">Download pre-filing summary (PDF)</button></div></div>' +
+        '<div class="f16-card f16-c4"><div class="ab-between"><h3 class="ab-card-title">Where each figure sits</h3><span class="ab-small ab-muted">your Form 16</span></div><ul class="f16-where">' +
+          '<li><b>Part A</b><span>Quarterly TDS u/s 192, the employer TAN and your PAN — the certificate TRACES issues.</span></li>' +
+          '<li><b>Part B 1(a)</b><span>Gross salary u/s 17(1), before any exemption.</span></li>' +
+          '<li><b>Part B · 10</b><span>Exempt allowances under section 10 — that is where HRA received appears.</span></li>' +
+          '<li><b>AIS / 26AS</b><span>What the department already holds: salary reported, TDS credit, interest, dividends.</span></li></ul></div>' +
+        '<div class="f16-card f16-c3"><div class="ab-between"><h3 class="ab-card-title">Regime snapshot</h3><span class="ab-badge ab-badge-teal">Live</span></div>' +
+          '<div class="f16-stat"><div class="f16-stat-k">New regime tax</div><div class="f16-stat-v" id="f16SnapNew">—</div><div class="f16-stat-s" id="f16SnapNewT"></div></div>' +
+          '<div class="f16-stat"><div class="f16-stat-k">Old regime tax</div><div class="f16-stat-v" id="f16SnapOld">—</div><div class="f16-stat-s" id="f16SnapOldT"></div></div>' +
+          '<div class="f16-stat f16-stat--indigo"><div class="f16-stat-k">HRA exemption (old)</div><div class="f16-stat-v" id="f16SnapHra">—</div></div></div>' +
+        '<div class="f16-c12" id="txF16Out"></div>' +
+        '<div class="f16-card f16-c7"><div class="ab-between" style="align-items:flex-start"><div><h3 class="ab-card-title">Form 16 decoder — Part A &amp; B line mapper</h3><span class="ab-card-note">TRACES line items, keyed in from your Form 16. Nothing is uploaded, ever.</span></div>' +
+          '<label class="ab-compare-toggle"><input type="checkbox" id="txMetro" checked> Metro city (50% HRA)</label></div>' +
         '<div class="ab-tool-grid" style="margin-top:12px">' +
         f('f16Gross', '1(a) Gross salary u/s 17(1) — Part B', F16.gross, 10000, 'Part B line 1(a): total salary before exemptions, from your employer-issued Form 16.') +
         f('f16Basic', 'Basic salary + DA (for HRA)', F16.basic, 10000, 'Basic pay and dearness allowance as shown in the salary break-up; drives the HRA exemption test.') +
@@ -410,20 +446,39 @@
         f('f16Other', 'Interest / dividend you entered', F16.other, 5000, 'Interest and dividend you plan to report under other sources — checked against AIS below.') +
         f('f16C80', '10(a) 80C investments (PF, PPF, ELSS, LIC)', F16.c80) + f('f16D80', '80D health insurance', F16.d80, 1000, 'Chapter VI-A: health insurance premium, capped at ₹25,000 for self+family.') +
         f('f16Nps', '80CCD(1B) additional NPS', F16.nps, 5000, 'Chapter VI-A: extra ₹50,000 NPS deduction over and above the 80C limit.') +
-        f('f16Home', '24(b) home-loan interest', F16.home, 5000, 'Interest on self-occupied property, capped at ₹2 lakh.') + '</div>' +
-        '<label class="ab-compare-toggle" style="margin-top:10px"><input type="checkbox" id="txMetro" checked> Metro city (50% HRA limit)</label>' +
-        '<div id="txF16Out" style="margin-top:14px"></div>' +
-        '<div class="ab-grid-2" style="margin-top:10px"><div class="ab-card" style="box-shadow:none;background:var(--ab-canvas)"><div class="ab-between"><h4 class="ab-card-title" style="font-size:13px">Gross-to-taxable waterfall</h4><span class="ab-card-note">old regime route</span></div><div class="ab-chart" style="height:190px;margin-top:6px"><canvas id="f16Fall" role="img" aria-label="How gross salary reduces to taxable income after exemptions and deductions"></canvas></div></div>' +
-        '<div class="ab-card" style="box-shadow:none;background:var(--ab-canvas)"><div class="ab-between"><h4 class="ab-card-title" style="font-size:13px">TDS paid vs actual liability</h4><span class="ab-card-note">winning regime</span></div><div class="ab-chart" style="height:190px;margin-top:6px"><canvas id="f16TdsBar" role="img" aria-label="Total TDS paid against actual tax liability for the year"></canvas></div></div></div></div>' +
-        '<div class="ab-card" style="margin-top:14px"><div class="ab-between"><h3 class="ab-card-title">AIS / 26AS vs Form 16 — notice detector</h3><span class="ab-card-note">Sec 143(1) mismatch triggers · enter the figures from your AIS and 26AS downloads</span></div>' +
-          '<div class="ab-tool-grid" style="margin-top:12px">' +
+        f('f16Home', '24(b) home-loan interest', F16.home, 5000, 'Interest on self-occupied property, capped at ₹2 lakh.') + '</div></div>' +
+        '<div class="f16-col f16-c5"><div class="f16-card"><div class="ab-between"><h3 class="ab-card-title">Gross-to-taxable waterfall</h3><span class="ab-small ab-muted">old regime route</span></div><div class="ab-chart" style="height:180px;margin-top:4px"><canvas id="f16Fall" role="img" aria-label="How gross salary reduces to taxable income after exemptions and deductions"></canvas></div></div>' +
+        '<div class="f16-card"><div class="ab-between"><h3 class="ab-card-title">TDS paid vs actual liability</h3><span class="ab-small ab-muted">winning regime</span></div><div class="ab-chart" style="height:180px;margin-top:4px"><canvas id="f16TdsBar" role="img" aria-label="Total TDS paid against actual tax liability for the year"></canvas></div></div></div>' +
+        '</div></section>' +
+        // ---- tab 2: AIS / 26AS detector, job-switch consolidator, reconciler ----
+        '<section class="f16-panel" id="f16p-reconcile" role="tabpanel" aria-labelledby="f16t-reconcile" hidden><div class="f16-grid">' +
+        '<div class="f16-card f16-c6"><div><h3 class="ab-card-title">AIS / 26AS vs Form 16 — notice detector</h3><span class="ab-card-note">Sec 143(1) mismatch triggers · enter the figures from your AIS and 26AS downloads</span></div>' +
+          '<div class="ab-tool-grid" style="margin-top:2px">' +
           '<div class="ab-field"><label for="f16AisSal">AIS gross salary reported (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="f16AisSal" type="number" min="0" step="10000" value="1500000"></div></div>' +
           '<div class="ab-field"><label for="f16AisTds">26AS total TDS credit (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="f16AisTds" type="number" min="0" step="5000" value="180000"></div></div>' +
           '<div class="ab-field"><label for="f16AisInt">AIS savings + FD interest (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="f16AisInt" type="number" min="0" step="1000" value="18000"></div></div>' +
           '<div class="ab-field"><label for="f16AisDiv">AIS dividends (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="f16AisDiv" type="number" min="0" step="1000" value="4000"></div></div></div>' +
-          '<div id="f16MismatchOut" style="margin-top:12px"></div><p class="ab-small ab-muted" style="margin-top:8px">Files never leave your device — type the few totals from your AIS/26AS PDFs. CpC knows these figures too; unexplained gaps are what trigger 143(1) intimation adjustments.</p></div>' +
-        '<div class="ab-card" style="margin-top:14px"><div class="ab-between"><h3 class="ab-card-title">Which ITR form for FY 2026-27?</h3><span class="ab-card-note">AY 2027-28 · ITR-1 now allows two house properties and 112A LTCG up to ₹1.25L</span></div>' +
-          '<div class="ab-row" style="gap:8px;margin-top:12px;flex-wrap:wrap">' +
+          '<div id="f16MismatchOut"></div><p class="ab-small ab-muted">Files never leave your device — type the few totals from your AIS/26AS PDFs. CpC knows these figures too; unexplained gaps are what trigger 143(1) intimation adjustments.</p></div>' +
+        '<div class="f16-card f16-c6"><div><h3 class="ab-card-title">Job-switch consolidator</h3><span class="ab-card-note">Two or more Form 16s in one year — merge them before filing</span></div>' +
+          '<div class="ab-tool-grid" style="margin-top:2px">' +
+          '<div class="ab-field"><label for="jsG1">Employer 1 gross salary (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="jsG1" type="number" min="0" step="10000" value="900000"></div></div>' +
+          '<div class="ab-field"><label for="jsT1">Employer 1 TDS (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="jsT1" type="number" min="0" step="5000" value="60000"></div></div>' +
+          '<div class="ab-field"><label for="jsG2">Employer 2 gross salary (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="jsG2" type="number" min="0" step="10000" value="600000"></div></div>' +
+          '<div class="ab-field"><label for="jsT2">Employer 2 TDS (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="jsT2" type="number" min="0" step="5000" value="15000"></div></div>' +
+          '</div><div id="f16ConsolOut"></div><p class="ab-small ab-muted">Merged returns get one standard deduction (₹75,000) — each employer\'s Form 16 already deducts its own, which is why job switchers usually owe extra tax. Add interest via the income-tax optimizer if the gap is large.</p></div>' +
+        '<div class="f16-card f16-c12"><div class="ab-between"><div><h3 class="ab-card-title">TDS refund / self-assessment reconciler</h3><span class="ab-card-note">Liability vs tax already paid</span></div></div>' +
+          '<div class="ab-tool-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:2px">' +
+          '<div class="ab-field"><label for="trLiab">Total tax liability for the year (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="trLiab" type="number" min="0" step="5000" value="180000"></div></div>' +
+          '<div class="ab-field"><label for="trTds">TDS deducted (all Form 16s / 26AS) (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="trTds" type="number" min="0" step="5000" value="180000"></div></div>' +
+          '<div class="ab-field"><label for="trAdv">Advance tax paid (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="trAdv" type="number" min="0" step="5000" value="0"></div></div></div>' +
+          '<div id="txTrOut"></div><p class="ab-small ab-muted">A refund is issued by the department after your ITR is processed — file to claim it. Interest on refunds (234A/244A) is not modelled.</p></div>' +
+        '</div></section>' +
+        // ---- tab 3: filing plan, ITR form, checklist ----
+        '<section class="f16-panel" id="f16p-itr" role="tabpanel" aria-labelledby="f16t-itr" hidden><div class="f16-grid">' +
+        '<div class="f16-card f16-c12"><div class="ab-between"><h3 class="ab-card-title">5-step filing plan</h3><span class="ab-small ab-muted">Swipe for the full plan</span></div>' +
+          '<div class="ab-rail-wrap"><button class="ab-rail-btn prev" type="button" aria-label="Previous steps">' + ICON_L + '</button><div class="ab-rail" id="f16Steps"></div><button class="ab-rail-btn next" type="button" aria-label="Next steps">' + ICON_R + '</button></div></div>' +
+        '<div class="f16-card f16-c6"><div><h3 class="ab-card-title">Which ITR form for FY 2026-27?</h3><span class="ab-card-note">AY 2027-28 · ITR-1 now allows two house properties and 112A LTCG up to ₹1.25L</span></div>' +
+          '<div class="ab-row" style="gap:8px;flex-wrap:wrap">' +
           '<label class="ab-compare-toggle"><input type="checkbox" id="itrSal" checked> Salary / pension income</label>' +
           '<label class="ab-compare-toggle"><input type="checkbox" id="itrHP2"> Up to two house properties</label>' +
           '<label class="ab-compare-toggle"><input type="checkbox" id="itrHPmore"> More than two house properties</label>' +
@@ -431,26 +486,16 @@
           '<label class="ab-compare-toggle"><input type="checkbox" id="itrBiz"> Business / freelance / F&amp;O income</label>' +
           '<label class="ab-compare-toggle"><input type="checkbox" id="itrPres" checked> Presumptive scheme (44AD / 44ADA)</label>' +
           '<label class="ab-compare-toggle"><input type="checkbox" id="itrLo"> Foreign assets, company director, unlisted shares, or total income over ₹50 lakh</label></div>' +
-          '<div id="f16ItrOut" style="margin-top:12px"></div></div>' +
-        '<div class="ab-card" style="margin-top:14px"><div class="ab-between"><h3 class="ab-card-title">Job-switch consolidator</h3><span class="ab-card-note">Two or more Form 16s in one year — merge them before filing</span></div>' +
-          '<div class="ab-tool-grid" style="margin-top:12px">' +
-          '<div class="ab-field"><label for="jsG1">Employer 1 gross salary (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="jsG1" type="number" min="0" step="10000" value="900000"></div></div>' +
-          '<div class="ab-field"><label for="jsT1">Employer 1 TDS (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="jsT1" type="number" min="0" step="5000" value="60000"></div></div>' +
-          '<div class="ab-field"><label for="jsG2">Employer 2 gross salary (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="jsG2" type="number" min="0" step="10000" value="600000"></div></div>' +
-          '<div class="ab-field"><label for="jsT2">Employer 2 TDS (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="jsT2" type="number" min="0" step="5000" value="15000"></div></div>' +
-          '</div><div id="f16ConsolOut" style="margin-top:12px"></div><p class="ab-small ab-muted" style="margin-top:8px">Merged returns get one standard deduction (₹75,000) — each employer\'s Form 16 already deducts its own, which is why job switchers usually owe extra tax. Add interest via the income-tax optimizer if the gap is large.</p></div>' +
-        '<div class="ab-card" style="margin-top:14px"><div class="ab-between"><h3 class="ab-card-title">5-step filing plan &amp; document checklist</h3><span style="display:inline-flex;align-items:center;gap:10px"><span id="f16Ring" role="img" aria-label="Filing readiness" style="display:inline-flex;width:44px;height:44px;border-radius:50%;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;color:var(--ab-muted);background:conic-gradient(var(--ab-border) 0deg, var(--ab-border) 360deg)">0%</span><span class="ab-small ab-muted" id="f16RingNote"></span></span></div>' +
-          '<div class="ab-rail-wrap" style="margin-top:10px"><button class="ab-rail-btn prev" type="button" aria-label="Previous steps">' + ICON_L + '</button><div class="ab-rail" id="f16Steps"></div><button class="ab-rail-btn next" type="button" aria-label="Next steps">' + ICON_R + '</button></div>' +
-          '<div class="ab-stack" style="margin-top:14px" id="f16Checklist"></div>' +
-          '<p class="ab-small ab-muted" style="margin-top:8px">Checklist progress is saved in this browser only (localStorage). Official portals: <a href="https://incometax.gov.in/" target="_blank" rel="noopener noreferrer">incometax.gov.in</a> (AIS, ITR, e-verify) and <a href="https://tdscpc.gov.in/" target="_blank" rel="noopener noreferrer">tdscpc.gov.in</a> (Form 26AS / TRACES).</p></div>' +
-        '<div class="ab-card" style="margin-top:14px"><div class="ab-between"><h3 class="ab-card-title">TDS refund / self-assessment reconciler</h3><span class="ab-card-note">Liability vs tax already paid</span></div>' +
-          '<div class="ab-tool-grid" style="margin-top:12px">' +
-          '<div class="ab-field"><label for="trLiab">Total tax liability for the year (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="trLiab" type="number" min="0" step="5000" value="180000"></div></div>' +
-          '<div class="ab-field"><label for="trTds">TDS deducted (all Form 16s / 26AS) (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="trTds" type="number" min="0" step="5000" value="180000"></div></div>' +
-          '<div class="ab-field"><label for="trAdv">Advance tax paid (₹)</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" id="trAdv" type="number" min="0" step="5000" value="0"></div></div></div>' +
-          '<div id="txTrOut" style="margin-top:12px"></div><p class="ab-small ab-muted" style="margin-top:8px">A refund is issued by the department after your ITR is processed — file to claim it. Interest on refunds (234A/244A) is not modelled.</p></div>' +
-        '<div class="ab-card" style="margin-top:14px"><div class="ab-between"><h3 class="ab-card-title">Rent receipt generator (PDF)</h3><span class="ab-card-note">For HRA claims — landlord PAN required if annual rent exceeds ₹1,00,000</span></div>' +
-          '<div class="ab-tool-grid" style="margin-top:12px">' +
+          '<div id="f16ItrOut"></div></div>' +
+        '<div class="f16-card f16-c6"><div class="ab-between"><div><h3 class="ab-card-title">Filing document checklist</h3><span class="ab-card-note">Tick what you already have — saved in this browser</span></div>' +
+          '<span id="f16Ring" role="img" aria-label="Filing readiness" style="display:inline-flex;flex:0 0 44px;width:44px;height:44px;border-radius:50%;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;color:var(--ab-muted);background:conic-gradient(var(--ab-border) 0deg, var(--ab-border) 360deg)">0%</span></div>' +
+          '<div class="ab-stack" id="f16Checklist"></div>' +
+          '<p class="ab-small ab-muted"><span id="f16RingNote"></span> — progress is saved in this browser only (localStorage). Official portals: <a href="https://incometax.gov.in/" target="_blank" rel="noopener noreferrer">incometax.gov.in</a> (AIS, ITR, e-verify) and <a href="https://tdscpc.gov.in/" target="_blank" rel="noopener noreferrer">tdscpc.gov.in</a> (Form 26AS / TRACES).</p></div>' +
+        '</div></section>' +
+        // ---- tab 4: rent receipts ----
+        '<section class="f16-panel" id="f16p-receipts" role="tabpanel" aria-labelledby="f16t-receipts" hidden><div class="f16-grid">' +
+        '<div class="f16-card f16-c6"><div><h3 class="ab-card-title">Rent receipt generator (PDF)</h3><span class="ab-card-note">For HRA claims — landlord PAN required if annual rent exceeds ₹1,00,000</span></div>' +
+          '<div class="ab-tool-grid" style="margin-top:2px">' +
           '<div class="ab-field"><label for="rrTenant">Tenant name</label><input class="ab-input" id="rrTenant" type="text" value=""></div>' +
           '<div class="ab-field"><label for="rrLandlord">Landlord name</label><input class="ab-input" id="rrLandlord" type="text" value=""></div>' +
           '<div class="ab-field"><label for="rrPan">Landlord PAN</label><input class="ab-input" id="rrPan" type="text" style="text-transform:uppercase" maxlength="10" placeholder="e.g. ABCDE1234F"></div>' +
@@ -458,10 +503,17 @@
           '<div class="ab-field"><label for="rrStart">First month</label><input class="ab-input" id="rrStart" type="month" value="' + (function () { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); })() + '"></div>' +
           '<div class="ab-field"><label for="rrCount">Number of monthly receipts</label><div class="ab-input-group"><input class="ab-input" id="rrCount" type="number" min="1" max="12" step="1" value="3"><span class="ab-suffix">mo</span></div></div>' +
           '<div class="ab-field" style="grid-column:1/-1"><label for="rrAddr">Property address</label><input class="ab-input" id="rrAddr" type="text" value=""></div></div>' +
-          '<div id="txRrOut" style="margin-top:8px"></div><div class="ab-row" style="margin-top:10px;justify-content:flex-end"><button class="ab-btn ab-btn-sm" type="button" id="rrPdf">Download receipts (PDF)</button></div></div>' +
-        '<section class="ab-section" aria-labelledby="f16FaqTitle"><div class="ab-between"><h3 class="ab-card-title" id="f16FaqTitle">Form 16 &amp; ITR filing, in plain terms</h3><span class="ab-small ab-muted">Part A/B · 143(1) · ITR choice</span></div><div class="ab-faq" id="f16Faq"></div></section>' +
+          '<div id="txRrOut"></div><div class="ab-row" style="justify-content:flex-end"><button class="ab-btn ab-btn-sm" type="button" id="rrPdf">Download receipts (PDF)</button></div></div>' +
+        '<div class="f16-card f16-c6"><div><h3 class="ab-card-title">What a claim-ready receipt shows</h3><span class="ab-card-note">The portal will not accept less</span></div><ul class="f16-where">' +
+          '<li><b>Tenant, landlord and rent</b><span>Amount in figures, the month covered and the date of payment.</span></li>' +
+          '<li><b>Landlord PAN</b><span>Mandatory above ₹1,00,000 annual rent — HRA claims are rejected without it.</span></li>' +
+          '<li><b>Revenue stamp</b><span>A ₹1 stamp is normally used when rent above ₹5,000 is paid in cash.</span></li>' +
+          '<li><b>Rent only</b><span>Furniture, electricity, water and maintenance are not rent — keep them out of the figure.</span></li></ul>' +
+          '<p class="ab-small ab-muted">One receipt per month. The PDF is built in this browser; nothing is uploaded.</p></div>' +
+        '</div></section>' +
+        '<section class="ab-section" aria-labelledby="f16FaqTitle"><div class="ab-between"><h3 class="ab-card-title" id="f16FaqTitle">Form 16 &amp; ITR filing, in plain terms</h3><span class="ab-small ab-muted">Part A/B · 143(1) · ITR choice</span></div><div class="fqg-host" id="f16Faq"></div></section>' +
         '<p class="ab-disclaimer">Enter figures from your own Form 16, AIS and proofs; this is a calculator, not a parser of PDFs — nothing is uploaded. Deduction caps: 80C ₹1.5L, 80D ₹25k, NPS ₹50k, home-loan interest ₹2L. ITR-1 eligibility for FY 2026-27 reflects notified forms (two house properties, 112A LTCG ≤ ₹1.25L). Verify with your CA or the income-tax portal.</p>';
-      renderFaq16(); renderSteps(); renderChecklist(); injectFaqCss(); injectSchema16(); updateF16(); updateTr(); updateMismatch(); updateItr(); updateConsol();
+      renderFaq16(); renderSteps(); renderChecklist(); injectFaqCss(); injectF16Css(); injectSchema16(); updateF16(); updateTr(); updateMismatch(); updateItr(); updateConsol(); updateRr();
     }
     function renderSteps() {
       var host = $('#f16Steps'); if (!host) return;
@@ -506,7 +558,76 @@
     ];
     function renderFaq16() {
       var host = $('#f16Faq'); if (!host) return;
-      host.innerHTML = F16_FAQ.map(function (x) { return '<details class="ab-faq-item"><summary>' + esc(x.q) + '</summary><p>' + esc(x.a) + '</p></details>'; }).join('');
+      txFaq('f16Faq', F16_FAQ, 'f16', [{ id: 'c1', label: 'Part A & B' }, { id: 'c2', label: 'ITR forms' }, { id: 'c3', label: 'Job switch' }, { id: 'c4', label: 'Notices & e-verify' }], ['c1', 'c2', 'c3', 'c4', 'c4'], 'Form 16 FAQ categories');
+    }
+    function injectF16Css() {
+      if (document.getElementById('sh-f16-workspace-css')) return;
+      var s = document.createElement('style'); s.id = 'sh-f16-workspace-css';
+      s.textContent = '#bankingDash .f16-topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 0 18px}' +
+        '#bankingDash .f16-notebar{display:inline-flex;flex-wrap:wrap;gap:6px}' +
+        '#bankingDash .f16-tabs{display:inline-flex;align-items:center;gap:4px;padding:4px;max-width:100%;overflow-x:auto;scrollbar-width:none;border:1px solid var(--ab-border);border-radius:999px;background:var(--ab-canvas);box-shadow:var(--ab-shadow-sm)}' +
+        '#bankingDash .f16-tabs::-webkit-scrollbar{display:none}' +
+        '#bankingDash .f16-tab{appearance:none;border:1px solid transparent;border-radius:999px;background:transparent;color:var(--ab-muted);font-size:13px;font-weight:600;padding:7px 14px;white-space:nowrap;cursor:pointer;transition:color .18s var(--ab-ease),background .18s var(--ab-ease),box-shadow .18s var(--ab-ease)}' +
+        '#bankingDash .f16-tab:hover{color:var(--ab-text)}' +
+        '#bankingDash .f16-tab[aria-selected="true"]{background:var(--ab-card);border-color:var(--ab-border);color:var(--ab-text);box-shadow:var(--ab-shadow-sm)}' +
+        'html[data-theme="dark"] #bankingDash .f16-tab[aria-selected="true"]{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.16);box-shadow:none}' +
+        '#bankingDash .f16-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-items:stretch}' +
+        '#bankingDash .f16-card{display:flex;flex-direction:column;gap:12px;padding:20px;min-width:0;border:1px solid var(--ab-border);border-radius:var(--ab-radius-lg);background:var(--ab-glass);-webkit-backdrop-filter:var(--ab-blur);backdrop-filter:var(--ab-blur);box-shadow:var(--ab-shadow-glass)}' +
+        '#bankingDash .f16-col{display:flex;flex-direction:column;gap:16px}' +
+        '#bankingDash .f16-c3{grid-column:span 3}#bankingDash .f16-c4{grid-column:span 4}#bankingDash .f16-c5{grid-column:span 5}' +
+        '#bankingDash .f16-c6{grid-column:span 6}#bankingDash .f16-c7{grid-column:span 7}#bankingDash .f16-c12{grid-column:span 12}' +
+        '@media (max-width:1040px){#bankingDash .f16-c3,#bankingDash .f16-c4,#bankingDash .f16-c5,#bankingDash .f16-c6,#bankingDash .f16-c7{grid-column:span 12}' +
+        '#bankingDash .f16-card[style*="repeat(3"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}}' +
+        '@media (max-width:560px){#bankingDash .f16-card[style*="repeat(3"]{grid-template-columns:1fr!important}}' +
+        '#bankingDash .f16-hero{justify-content:flex-start;border-color:rgba(255,255,255,.14);background:linear-gradient(152deg,#0F172A 0%,#111C33 55%,#0B1220 100%);color:#F8FAFC;box-shadow:0 22px 48px -24px rgba(15,23,42,.55),inset 0 1px 0 rgba(255,255,255,.16)}' +
+        '#bankingDash .f16-hero-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}' +
+        '#bankingDash .f16-hero-badge{display:inline-flex;align-items:center;padding:4px 11px;border-radius:999px;background:rgba(255,255,255,.10);color:#5EEAD4;font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase}' +
+        '#bankingDash .f16-hero-badge.is-refund{color:#4ADE80}#bankingDash .f16-hero-badge.is-due{color:#FDA4AF}' +
+        '#bankingDash .f16-hero-win{font-size:12.5px;font-weight:600;color:#CBD5E1}' +
+        '#bankingDash .f16-hero-amt{font-size:clamp(28px,3.2vw,42px);font-weight:700;line-height:1.05;letter-spacing:-.02em;color:#fff}' +
+        '#bankingDash .f16-hero-sub{font-size:13px;line-height:1.55;color:#CBD5E1}' +
+        '#bankingDash .f16-hero-foot{display:flex;margin-top:auto;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;border-top:1px solid rgba(255,255,255,.12)}' +
+        '#bankingDash .f16-hero-k{display:block;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:#94A3B8}' +
+        '#bankingDash .f16-hero-save{font-size:17px;font-weight:700;color:#4ADE80}' +
+        '#bankingDash .f16-hero-btn{appearance:none;border:0;border-radius:999px;background:#fff;color:#0F172A;font-size:12.5px;font-weight:700;padding:9px 16px;cursor:pointer;transition:background .18s var(--ab-ease)}' +
+        '#bankingDash .f16-hero-btn:hover{background:#E2E8F0}' +
+        '#bankingDash .f16-stat{padding:11px 13px;border:1px solid var(--ab-border);border-radius:14px;background:var(--ab-canvas)}' +
+        '#bankingDash .f16-stat-k{font-size:11.5px;font-weight:600;color:var(--ab-muted)}' +
+        '#bankingDash .f16-stat-v{margin-top:3px;font-size:20px;font-weight:700;letter-spacing:-.01em;color:var(--ab-text)}' +
+        '#bankingDash .f16-stat-s{font-size:11px;color:var(--ab-muted)}' +
+        '#bankingDash .f16-stat--indigo{border-color:transparent;background:var(--ab-indigo-soft)}' +
+        '#bankingDash .f16-stat--indigo .f16-stat-k,#bankingDash .f16-stat--indigo .f16-stat-v{color:var(--ab-ink-indigo)}' +
+        '#bankingDash .f16-where{display:grid;gap:9px;margin:0;padding:0;list-style:none}' +
+        '#bankingDash .f16-where li{display:grid;gap:1px;padding-left:11px;border-left:2px solid var(--ab-border-strong)}' +
+        '#bankingDash .f16-where b{font-size:12px;color:var(--ab-text)}' +
+        '#bankingDash .f16-where span{font-size:11.5px;line-height:1.5;color:var(--ab-muted)}' +
+        '#bankingDash #txF16Out{display:grid;gap:10px}' +
+        '#bankingDash #txBody .ab-kpi-v{font-size:19px}' +
+        '#bankingDash .f16-stats{display:grid;gap:10px}' +
+        '#bankingDash #txBody .ab-card{background:var(--ab-glass);border:1px solid var(--ab-border);border-radius:var(--ab-radius-lg);padding:20px;box-shadow:var(--ab-shadow-glass);-webkit-backdrop-filter:var(--ab-blur);backdrop-filter:var(--ab-blur)}' +
+        '#bankingDash #txBody .ab-card .ab-card{background:var(--ab-canvas);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}' +
+        '#bankingDash .f16-card .ab-card{background:var(--ab-canvas);border-radius:var(--ab-radius);padding:14px;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}' +
+        '#bankingDash #txBody .ab-btn-sm{border-radius:999px}' +
+        '#bankingDash #txBody .ab-tool-grid[style*="repeat(5"]{grid-template-columns:repeat(3,minmax(0,1fr))!important}' +
+        '#bankingDash #f16Steps .ab-rail-card{display:flex;flex-direction:column;gap:4px}' +
+        '#bankingDash .f16-verdict{padding:11px 14px;border:1px solid color-mix(in srgb, var(--ab-teal) 32%, transparent);border-radius:14px;background:var(--ab-teal-soft);font-size:13px;font-weight:600;color:var(--ab-text)}' +
+        '#bankingDash .f16-panel>.f16-grid{margin-top:0}';
+      document.head.appendChild(s);
+    }
+    var F16_TABS = ['overview', 'reconcile', 'itr', 'receipts'];
+    function f16Tab(key, focus) {
+      F16_TABS.forEach(function (k) {
+        var t = $('#f16t-' + k), p = $('#f16p-' + k);
+        if (!t || !p) return;
+        var on = k === key;
+        t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on ? 0 : -1;
+        if (on) p.removeAttribute('hidden'); else p.setAttribute('hidden', '');
+        if (on && focus) t.focus();
+        if (on) { var box = t.parentNode, br = box.getBoundingClientRect(), tr = t.getBoundingClientRect(); if (tr.left < br.left || tr.right > br.right) box.scrollLeft += (tr.left - br.left) - 8; }
+      });
+      // charts and the step rail only measure correctly once their panel is visible
+      if (key === 'overview') updateF16();
+      else if (key === 'itr') { C.initCarousels(el); renderChecklist(); }
     }
     function injectSchema16() {
       if (document.getElementById('sh-f16-jsonld')) return;
@@ -538,16 +659,21 @@
       var tdsIn = Math.max(0, C.num($('#f16Tds').value));
       var winner = n.total <= o.total ? n : o, wname = n.total <= o.total ? 'new' : 'old';
       var balance = (tdsIn + 0) - winner.total;
-      var ver = $('#f16Banner');
-      if (ver) ver.innerHTML = '<div class="ab-between"><div><h3 class="ab-card-title">' + (balance > 500 ? 'Tax refund due: ' + money(balance) : balance < -500 ? 'Self-assessment tax payable: ' + money(-balance) : 'Zero balance — ready to file ✓') + '</h3><span class="ab-small ab-muted">' + esc(wname.charAt(0).toUpperCase() + wname.slice(1)) + ' regime is lower (' + money(winner.total) + ' tax) · TDS on record ' + money(tdsIn) + '</span></div><button class="ab-btn ab-btn-sm" type="button" id="f16Pdf">Download ITR pre-filing summary (PDF)</button></div>';
-      $('#txF16Out').innerHTML = '<div class="ab-grid-3">' +
-        '<div class="ab-kpi" data-accent="teal"><div class="ab-kpi-k">HRA exemption (old regime)</div><div class="ab-kpi-v">' + money(t.hraEx) + '</div><div class="ab-kpi-sub">Least of HRA received, rent − 10% basic, 50%/40% basic</div></div>' +
-        '<div class="ab-kpi" data-accent="amber"><div class="ab-kpi-k">Old regime tax</div><div class="ab-kpi-v">' + money(o.total) + '</div><div class="ab-kpi-sub">Taxable ' + money(t.oldTaxable) + '</div></div>' +
-        '<div class="ab-kpi" data-accent="indigo"><div class="ab-kpi-k">New regime tax</div><div class="ab-kpi-v">' + money(n.total) + '</div><div class="ab-kpi-sub">Taxable ' + money(t.newTaxable) + '</div></div></div>' +
-        '<div class="ab-verdict ab-mt">' + (n.total <= o.total ? 'New regime is lower by ' + money(o.total - n.total) + '.' : 'Old regime is lower by ' + money(n.total - o.total) + ' with these deductions.') + '</div>' +
-        (warnings.length ? '<div class="ab-alert ab-alert-amber" style="margin-top:10px"><div><strong>Deduction caps applied:</strong><br>' + warnings.map(esc).join('<br>') + '</div></div>' : '');
+      var badge = $('#f16HeroBadge'), amt = $('#f16HeroAmt'), sub = $('#f16HeroSub'), win = $('#f16HeroWinner'), save = $('#f16HeroSavings');
+      var isRefund = balance > 500, isDue = balance < -500, rname = wname === 'new' ? 'New' : 'Old';
+      if (amt) amt.textContent = isRefund ? money(balance) : isDue ? money(-balance) : '₹0';
+      if (badge) { badge.textContent = isRefund ? 'Tax refund due' : isDue ? 'Self-assessment payable' : 'Zero balance — ready to file'; badge.className = 'f16-hero-badge ' + (isRefund ? 'is-refund' : isDue ? 'is-due' : 'is-zero'); }
+      if (win) win.textContent = rname + ' regime wins';
+      if (sub) sub.textContent = rname + ' regime tax is ' + money(winner.total) + ' against ' + money(tdsIn) + ' TDS on record.';
+      if (save) save.textContent = money(Math.abs(o.total - n.total));
+      if ($('#f16SnapNew')) {
+        $('#f16SnapNew').textContent = money(n.total); $('#f16SnapNewT').textContent = 'Taxable ' + money(t.newTaxable);
+        $('#f16SnapOld').textContent = money(o.total); $('#f16SnapOldT').textContent = 'Taxable ' + money(t.oldTaxable);
+        $('#f16SnapHra').textContent = money(t.hraEx);
+      }
+      $('#txF16Out').innerHTML = '<div class="f16-verdict">' + (n.total <= o.total ? 'New regime is lower by ' + money(o.total - n.total) + '.' : 'Old regime is lower by ' + money(n.total - o.total) + ' with these deductions.') + '</div>' +
+        (warnings.length ? '<div class="ab-alert ab-alert-amber"><div><strong>Deduction caps applied:</strong><br>' + warnings.map(esc).join('<br>') + '</div></div>' : '');
       drawFall(v, t, o); drawTdsBar(tdsIn, winner, wname);
-      if ($('#f16Pdf')) { /* wired by click delegation */ }
       if ($('#f16AisSal')) updateMismatch();
     }
     function drawFall(v, t, o) {
@@ -1363,9 +1489,9 @@
       showGstTool('calc');
       injectGstSchema(); injectFaqCss();
       faq.className = 'ab-section'; faq.setAttribute('aria-labelledby', 'gstFaqTitle');
-      faq.innerHTML = '<div class="ab-between"><h3 class="ab-card-title" id="gstFaqTitle">GST rules, in plain terms</h3><span class="ab-small ab-muted">Slabs · Rule 88A · Sec 50 · 17(5) · RCM</span></div><div class="ab-faq" id="gstFaq"></div>';
+      faq.innerHTML = '<div class="ab-between"><h3 class="ab-card-title" id="gstFaqTitle">GST rules, in plain terms</h3><span class="ab-small ab-muted">Slabs · Rule 88A · Sec 50 · 17(5) · RCM</span></div><div class="fqg-host" id="gstFaq"></div>';
       $('#txBody').appendChild(faq);
-      $('#gstFaq').innerHTML = GST_FAQ.map(function (x) { return '<details class="ab-faq-item"><summary>' + esc(x.q) + '</summary><p>' + esc(x.a) + '</p></details>'; }).join('');
+      txFaq('gstFaq', GST_FAQ, 'gst', [{ id: 'c1', label: 'GST 2.0 rates' }, { id: 'c2', label: 'Input tax credit' }, { id: 'c3', label: 'Interest & late fees' }, { id: 'c4', label: 'Reverse charge' }], ['c1', 'c2', 'c3', 'c2', 'c4'], 'GST FAQ categories');
     }
 
     // ---- Salary & Gains (v9: 8-tool suite, 2 tracks) ----
@@ -1817,9 +1943,9 @@
       injectSgSchema(); injectFaqCss();
       var faq = document.createElement('section');
       faq.className = 'ab-section'; faq.setAttribute('aria-labelledby', 'sgFaqTitle');
-      faq.innerHTML = '<div class="ab-between"><h3 class="ab-card-title" id="sgFaqTitle">Salary &amp; gains rules, in plain terms</h3><span class="ab-small ab-muted">Rule 279 · 80CCD(2) · 112A · 112 · ESOP</span></div><div class="ab-faq" id="sgFaq"></div>';
+      faq.innerHTML = '<div class="ab-between"><h3 class="ab-card-title" id="sgFaqTitle">Salary &amp; gains rules, in plain terms</h3><span class="ab-small ab-muted">Rule 279 · 80CCD(2) · 112A · 112 · ESOP</span></div><div class="fqg-host" id="sgFaq"></div>';
       $('#txBody').appendChild(faq);
-      $('#sgFaq').innerHTML = SG_FAQ.map(function (x) { return '<details class="ab-faq-item"><summary>' + esc(x.q) + '</summary><p>' + esc(x.a) + '</p></details>'; }).join('');
+      txFaq('sgFaq', SG_FAQ, 'sg', [{ id: 'c1', label: 'HRA' }, { id: 'c2', label: 'Employer NPS' }, { id: 'c3', label: 'Capital gains' }, { id: 'c4', label: 'ESOPs & RSUs' }], ['c1', 'c2', 'c3', 'c3', 'c4'], 'Salary and gains FAQ categories');
     }
 
     function gstInput(e) {
@@ -1887,6 +2013,7 @@
 
     function renderSub(sub) {
       activeSub = sub;
+      injectF16Css();
       var titles = { 'income-tax': ['Income Tax', 'Compare the old and new regimes with slab-wise tax, 87A rebate, surcharge, charts and advance-tax planning.'], 'form-16-helper': ['Form 16 Helper', 'Enter Form 16 figures for regime analysis, TDS reconciliation and rent-receipt PDFs.'], 'gst-tools': ['GST Tools', 'Add or remove GST and check the current rate slabs.'], 'salary-gains': ['Salary & Gains', 'CTC-to-in-hand decoder, offer comparator, Rule 279 HRA, gratuity & leave, 112A harvester, property grandfathering, ESOP and asset matrix.'] };
       $('#txTitle').textContent = titles[sub][0]; $('#txSub').textContent = titles[sub][1];
       Object.keys(charts).forEach(killChart);
@@ -1920,11 +2047,20 @@
       else if (e.target.getAttribute && e.target.getAttribute('data-chk') != null) saveChecklist(C.num(e.target.getAttribute('data-chk')), e.target.checked);
     });
     el.addEventListener('click', function (e) {
+      var f16t = e.target.closest ? e.target.closest('[data-f16tab]') : null;
+      if (f16t) { f16Tab(f16t.getAttribute('data-f16tab'), true); return; }
       if (activeSub === 'gst-tools' && gstClick(e)) return;
       if (activeSub === 'salary-gains' && sgClick(e)) return;
       if (e.target.closest && e.target.closest('#txCompPdf')) { exportCompPdf(); return; }
       if (e.target.closest && e.target.closest('#rrPdf')) { exportRentReceipts(); return; }
       if (e.target.closest && e.target.closest('#f16Pdf')) { exportPreFilingPdf(); return; }
+    });
+    el.addEventListener('keydown', function (e) {
+      var f16t = e.target.closest ? e.target.closest('[data-f16tab]') : null;
+      if (!f16t || ['ArrowRight', 'ArrowLeft', 'Home', 'End'].indexOf(e.key) < 0) return;
+      var i = F16_TABS.indexOf(f16t.getAttribute('data-f16tab'));
+      var next = e.key === 'Home' ? 0 : e.key === 'End' ? F16_TABS.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : F16_TABS.length - 1)) % F16_TABS.length;
+      e.preventDefault(); f16Tab(F16_TABS[next], true);
     });
     document.addEventListener('sh-finance-route', function (e) { if (e.detail && e.detail.studio === 'tax') renderSub(e.detail.sub || 'income-tax'); });
     if (C.onThemeChange) C.onThemeChange(function () {
