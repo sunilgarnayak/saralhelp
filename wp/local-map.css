@@ -1,5 +1,5 @@
 /* SaralHelp Local — interactive map + civic directory below the /local/ hero (page 16).
-   Served from R2: https://saralhelp.com/media/site/local-map.v1.css
+   Served from R2: https://saralhelp.com/media/site/local-map.v6.css
    Apple-style floating glass UI on the Daylight Silkscreen paper canvas:
    Fraunces heading, Plus Jakarta Sans UI, IBM Plex Mono coordinates. */
 
@@ -16,10 +16,14 @@
   --shm-hover: rgba(15, 17, 21, 0.055);
   --shm-shadow: 0 18px 44px -20px rgba(15, 17, 21, 0.38), 0 2px 6px rgba(15, 17, 21, 0.08);
   --shm-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --shmap-gutter: max(14px, calc(50vw - 600px + 24px));
   position: relative;
   z-index: 1;
   width: 100vw !important;
   max-width: none !important;
+  margin-top: 0 !important;
+  margin-block-start: 0 !important;
+  margin-bottom: 0 !important;
   margin-left: calc(50% - 50vw) !important;
   margin-right: calc(50% - 50vw) !important;
   background: var(--shm-canvas);
@@ -33,11 +37,17 @@
 .shmap-section [hidden] { display: none !important; }
 .shmap-section { scroll-margin-top: 160px; }
 .shmap-inner {
-  max-width: 1200px;
+  width: 100%;
+  max-width: none;
   margin: 0 auto;
-  padding: clamp(34px, 4.2vw, 54px) 24px clamp(38px, 4.4vw, 60px);
+  padding: clamp(34px, 4.2vw, 54px) 0 clamp(38px, 4.4vw, 60px);
 }
-.shmap-head { max-width: 720px; margin: 0 0 24px; }
+.shmap-head {
+  width: calc(100% - 48px);
+  max-width: 1152px;
+  margin: 0 auto 24px;
+  box-sizing: border-box;
+}
 .shmap-head h2 {
   margin: 0 0 10px;
   font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
@@ -58,12 +68,16 @@
 /* ---------- Map frame ---------- */
 .shmap-frame {
   position: relative;
-  height: clamp(560px, 68vh, 670px);
-  border-radius: 28px;
+  width: 100%;
+  height: clamp(600px, 74vh, 740px);
+  margin: 0;
+  border-radius: 0;
   overflow: hidden;
   background: #E7E5E0;
-  border: 1px solid rgba(15, 17, 21, 0.13);
-  box-shadow: 0 42px 84px -56px rgba(15, 17, 21, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  border: 0;
+  border-top: 1px solid rgba(15, 17, 21, 0.13);
+  border-bottom: 1px solid rgba(15, 17, 21, 0.13);
+  box-shadow: none;
   isolation: isolate;
 }
 .shmap-frame:fullscreen { border-radius: 0; height: 100vh; width: 100vw; }
@@ -125,8 +139,8 @@
 .shmap-top {
   position: absolute;
   top: 14px;
-  left: 14px;
-  right: 14px;
+  left: var(--shmap-gutter, 14px);
+  right: var(--shmap-gutter, 14px);
   z-index: 30;
   display: flex;
   align-items: flex-start;
@@ -252,7 +266,7 @@
 .shmap-drawer {
   position: absolute;
   top: 76px;
-  left: 14px;
+  left: var(--shmap-gutter, 14px);
   bottom: 82px;
   width: 328px;
   max-width: calc(100% - 28px);
@@ -473,7 +487,7 @@
 /* ---------- Layer switcher (bottom-left) ---------- */
 .shmap-layers {
   position: absolute;
-  left: 14px;
+  left: var(--shmap-gutter, 14px);
   bottom: 14px;
   z-index: 20;
   display: flex;
@@ -520,7 +534,7 @@
 /* ---------- Right control stack ---------- */
 .shmap-ctrls {
   position: absolute;
-  right: 14px;
+  right: var(--shmap-gutter, 14px);
   bottom: 54px;
   z-index: 20;
   display: flex;
@@ -733,8 +747,8 @@
   .shmap-toast { top: 122px; }
 }
 @media (max-width: 760px) {
-  .shmap-inner { padding: 28px 14px 34px; }
-  .shmap-head { margin-bottom: 18px; }
+  .shmap-inner { padding: 28px 0 34px; }
+  .shmap-head { width: calc(100% - 28px); margin: 0 auto 18px; }
   .shmap-head p { font-size: 14.5px; }
   .shmap-frame { height: clamp(560px, 76svh, 680px); border-radius: 22px; }
   .shmap-top { top: 10px; left: 10px; right: 10px; }
