@@ -4,10 +4,12 @@
    <link> AFTER travel-hero.vN.css, so this lane never bumps the shared travel-masthead sheet.
    Scope: html body .sh-masthead.sh-travel-masthead — nothing outside /travel/ moves.
 
-   Composition: one real photograph (sunrise on the Ganges at Varanasi), bleeding off the right
+   Composition: one real photograph (the Taj Mahal at Agra), bleeding off the right
    edge and dissolving into a deep ink panel on the left. The desk's words, the search field and
    the helpline rail sit on the ink; the picture keeps its own light. Both themes stay ink here
    so contrast never depends on the photograph.
+   v6 (owner comp "Heritage Hero"): heritage photograph, orange accent on line two, the glowing
+   ring around the search bar, and the coverage strip.
    ===================================================================== */
 html body .sh-masthead.sh-travel-masthead {
   --ui: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, 'Noto Sans', Arial, sans-serif;
@@ -25,12 +27,13 @@ html body .sh-masthead.sh-travel-masthead {
   --mh-ink-2: #0B1C24;
   --mh-head: #FFFFFF;
   --mh-sand: #E9C28F;
+  --mh-accent: #FB923C;
   --mh-sub: rgba(255, 255, 255, 0.82);
   --mh-faint: rgba(255, 255, 255, 0.56);
 
   --mh-band: clamp(540px, 40vw, 660px);
   --mh-gutter: 40px;
-  --mh-art: url("https://saralhelp.com/media/site/travel-dawn.v1.webp");
+  --mh-art: url("https://saralhelp.com/media/site/travel-heritage.v1.webp");
   --art-url: var(--mh-art);
 
   padding: 0;
@@ -61,7 +64,21 @@ html body .sh-masthead.sh-travel-masthead .unified-plate {
   overflow: visible;
 }
 
-/* --- the band: ink on the left, the photograph on the right --- */
+/* wpautop wraps the block's leading <link>/<script> tags in one <p> and turns the line breaks
+   between them into <br>s: 259px of blank paper above the plate. Nothing visible lives there,
+   and the links/scripts keep working because the element is only collapsed, never hidden. */
+html body main:has(.sh-travel-masthead) .entry-content > p:has(> link) {
+  margin: 0;
+  font-size: 0;
+  line-height: 0;
+}
+
+/* --- the band: ink on the left, the photograph on the right --- *//* sh-hero-plate hides the photo band on /travel/ once the routes canvas exists; the owner's
+   heritage comp needs the photograph, so it comes back and the canvas goes. */
+html body .sh-masthead.sh-travel-masthead .shh-canvas { display: none !important; }
+html body .sh-masthead.sh-travel-masthead:has(.shh-canvas) .plate-art {
+  display: block !important;
+}
 html body .sh-masthead.sh-travel-masthead .plate-art {
   inset: 0 0 auto 0;
   height: var(--mh-band);
@@ -69,6 +86,7 @@ html body .sh-masthead.sh-travel-masthead .plate-art {
   overflow: hidden;
   background: var(--mh-ink);
 }
+/* --- the picture dissolves into the ink at its foot, not with a straight cut --- */
 html body .sh-masthead.sh-travel-masthead .plate-shot {
   position: absolute;
   inset: 0 0 0 auto;
@@ -80,8 +98,10 @@ html body .sh-masthead.sh-travel-masthead .plate-shot {
   transform: none;
   transition: none;
   /* the picture does not start anywhere: it comes up out of the ink */
-  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.45) 14%, #000 34%);
-  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.45) 14%, #000 34%);
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.45) 14%, #000 34%), linear-gradient(180deg, #000 78%, rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.45) 14%, #000 34%), linear-gradient(180deg, #000 78%, rgba(0, 0, 0, 0) 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
 }
 html body .sh-masthead.sh-travel-masthead .plate-shot:not(.a) { display: none; }
 /* Grade only: a warm floor at the bottom so the rail can overlap it, and a whisper of depth at
@@ -161,7 +181,7 @@ html body .sh-masthead.sh-travel-masthead .h1-line-2 {
   -webkit-background-clip: border-box;
   background-clip: border-box;
   -webkit-text-fill-color: currentColor;
-  color: var(--mh-sand);
+  color: var(--mh-accent);
   animation: none;
   filter: none;
   text-shadow: none;
@@ -185,17 +205,21 @@ html body .sh-masthead.sh-travel-masthead:not(.sh-search-lift) .v2-top > .search
   margin-inline: 0;
   max-width: 520px;
   padding: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 2px solid transparent;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.98);
+  /* owner comp: the paper bar sits in a glowing ring, not a hairline */
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.98)) padding-box,
+    linear-gradient(90deg, #F97316, #FACC15) border-box;
   box-shadow: 0 26px 60px -30px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.9);
   text-align: left;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 html[data-theme="dark"] body .sh-masthead.sh-travel-masthead:not(.sh-search-lift) .v2-top > .search-wrap {
-  background: rgba(17, 30, 35, 0.98);
-  border-color: rgba(255, 255, 255, 0.16);
+  background:
+    linear-gradient(rgba(17, 30, 35, 0.98), rgba(17, 30, 35, 0.98)) padding-box,
+    linear-gradient(90deg, #F97316, #FACC15) border-box;
 }
 html body .sh-masthead.sh-travel-masthead:not(.sh-search-lift) .v2-top > .search-wrap .sr-beam {
   box-shadow: none;
@@ -207,6 +231,23 @@ html body .sh-masthead.sh-travel-masthead .mh-hint {
   margin: 15px 0 0;
   font: 400 13px/1.5 var(--ui);
   color: var(--mh-faint);
+}
+/* --- coverage strip (owner comp): three facts the desk actually holds --- */
+html body .sh-masthead.sh-travel-masthead .v2-top > .mh-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 26px;
+  margin: 20px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  font: 500 12.5px/1.45 var(--ui);
+  color: var(--mh-sub);
+}
+html body .sh-masthead.sh-travel-masthead .v2-top > .mh-metrics strong {
+  margin-right: 4px;
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 800;
 }
 /* The site's spotlight pill pops to 1.5x when open; at this width that leaves the viewport.
    /travel/ reuses the phone treatment instead (no pop, taller inner) and lets the veil carry the
@@ -368,7 +409,7 @@ html body .sh-masthead.sh-travel-masthead .mh-credit {
   html body .sh-masthead.sh-travel-masthead {
     --mh-band: 300px;
     --mh-gutter: 20px;
-    --mh-art: url("https://saralhelp.com/media/site/travel-dawn-m.v1.webp");
+    --mh-art: url("https://saralhelp.com/media/site/travel-heritage-m.v1.webp");
     /* the band is ink all the way down, so the foot strip reads light */
     --tp-ink: #FFFFFF;
     --tp-muted: rgba(255, 255, 255, 0.62);
@@ -407,4 +448,23 @@ html body .sh-masthead.sh-travel-masthead .mh-credit {
 }
 @media (prefers-reduced-motion: reduce) {
   html body .sh-masthead.sh-travel-masthead .plate-shot { transition: none; }
+}
+
+/* =====================================================================
+   Flush top (owner comp): the floating pill sits over the picture and the ink band reaches the
+   viewport edge, the way /finance/, /education/ and /schemes/ already sit. Declared last so the
+   responsive stage rules above cannot win the cascade.
+   ===================================================================== */
+html body:has(.sh-travel-masthead) header { margin-bottom: 0 !important; }
+html body:has(.sh-travel-masthead) .sh-lg-header { padding-bottom: 0 !important; }
+html body main:has(.sh-travel-masthead) .entry-content.alignfull { margin-top: 0 !important; }
+@media (min-width: 768px) {
+  /* = header pill block height (14px top offset + 56px pill) */
+  html body .sh-masthead.sh-travel-masthead { margin-top: -70px !important; }
+  /* the copy hangs under the pill instead of being centred against the picture */
+  html body .sh-masthead.sh-travel-masthead .mh-stage {
+    justify-content: flex-start;
+    padding-top: clamp(40px, 5vh, 56px);
+    min-height: var(--mh-band);
+  }
 }
