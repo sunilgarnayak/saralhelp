@@ -1,37 +1,24 @@
-<!-- SaralHelp Local page content (page 16) - the news-page layout with the LOCAL identity restored.
-     Hero since 2026-12-24 (owner reference): "Orbital Horizon" hero (local-orbital.v1.css +
-     local-orbital.v1.js) - Earth-at-night photo layer, canvas stardust + light sweep, left
-     copy, gradient-ring search pill, trust strip, right Local Snapshot glass card.
-     Element ids on the hero/search are loc* so news-masthead.v10.js cannot overwrite them
-     with the news hero/search copy - do NOT rename them back.
-     The category bar + feed still come from the site-wide section-nav and news-feed scripts;
-     #arcStage must stay (the feed reads its data-api then removes it). -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- SaralHelp Local page content (page 16) - LOCal hero: Daylight Silkscreen edition.
+     Assets: silkscreen-local.v1.css/.js (R2), hero image local-orbital-horizon.v1.webp
+     (owner artwork, Gemini sparkle removed), self-hosted Fraunces / Plus Jakarta Sans / IBM Plex Mono.
+     Hero markup keeps .unified-plate, .v2-top, #locSrWrap/#locSrInput/#locSrClear, .loc-topics and
+     #arcStage so the site search combobox + feed scripts keep working. Keep ids loc* - news-masthead.js
+     must not overwrite them. -->
 <link rel="stylesheet" href="https://saralhelp.com/media/site/news-masthead.v12.css">
 <link rel="stylesheet" href="https://saralhelp.com/media/site/local-masthead.v9.css">
 <link rel="stylesheet" href="https://saralhelp.com/media/site/masthead-search.v1.css">
-<link rel="stylesheet" href="https://saralhelp.com/media/site/local-orbital.v1.css">
+<link rel="preload" href="https://saralhelp.com/media/site/hero/fonts/fraunces-700-800-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="https://saralhelp.com/media/site/silkscreen-local.v1.css">
 <script src="https://saralhelp.com/media/site/news-masthead.v10.js" defer></script>
 <script src="https://saralhelp.com/media/site/masthead-search.v1.js" defer></script>
 <script src="https://saralhelp.com/media/site/local-search.v3.js" defer></script>
-<script src="https://saralhelp.com/media/site/local-orbital.v1.js" defer></script>
-<section class="sh-masthead sh-local-masthead alignfull" aria-label="SaralHelp Local masthead">
+<script src="https://saralhelp.com/media/site/silkscreen-local.v1.js" defer></script>
+<section class="sh-masthead sh-local-masthead sh-daylight" data-page="local" aria-label="SaralHelp Local hero">
   <div class="unified-plate">
-    <div class="plate-art" aria-hidden="true">
-      <div class="oh-photo" id="locPhoto"></div>
-      <canvas class="oh-canvas" id="locHeroCanvas"></canvas>
-      <div class="oh-vignette"></div>
-    </div>
-
     <div class="v2-top">
-      <h1 class="hero-h1">
-        <span class="h1-line-1">Government services and schemes,</span>
-        <span class="h1-line-2" id="locLead">near you.</span>
-      </h1>
-      <p class="hero-line-3" id="locDek">Everyday essentials, weather, fuel prices, helplines, and civic support — search by PIN code or place.</p>
-
+      <p class="shd-kicker">Local · Pincode directory</p>
+      <h1 class="shd-h1">Government services and schemes, <span class="shd-accent">near you.</span></h1>
+      <p class="hero-line-3 shd-deck" id="locDek">Everyday essentials, weather, fuel prices, helplines, and civic support. Search by PIN code or place.</p>
       <div class="search-wrap" id="locSrWrap">
         <form class="sr-beam" action="/" method="get" role="search">
           <div class="sr-beam-inner">
@@ -39,34 +26,24 @@
             <label class="sh-sr-only" for="locSrInput">Search Local by PIN code, city or service</label>
             <input id="locSrInput" name="s" type="search" role="combobox" aria-expanded="false" aria-controls="locSrDropdown" aria-autocomplete="list" placeholder="Enter PIN code, city, or service..." autocomplete="off" enterkeyhint="search">
             <button class="sr-clear" id="locSrClear" type="button" aria-label="Clear search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+            <button class="shd-go" id="locFindBtn" type="submit">Search</button>
           </div>
         </form>
         <div class="sr-dropdown" id="locSrDropdown" role="listbox" aria-label="Search suggestions"></div>
       </div>
-
-      <div class="oh-trust" aria-label="Local coverage">
-        <div><span class="oh-num">19,000+</span> PIN Codes</div>
-        <div><span class="oh-num">Live</span> Weather &amp; Fuel</div>
-        <div><span class="oh-num">24×7</span> Civic Helplines</div>
-      </div>
+      <p class="shd-meta"><span><b>19,000+</b> PIN codes</span><span class="shd-dot" aria-hidden="true"></span><span><b>PIN</b> or place search</span><span class="shd-dot" aria-hidden="true"></span><span><b>24×7</b> civic helplines</span></p>
     </div>
 
-    <aside class="oh-spot" aria-label="Local snapshot">
-      <div class="oh-spot-card">
-        <div class="oh-spot-top"><span class="oh-spot-pill">Local Snapshot</span><span class="oh-spot-live">Live</span></div>
-        <p class="oh-spot-title">Odisha Essentials</p>
-        <p class="oh-spot-copy">Instant access to local weather, today’s petrol &amp; diesel rates, and nearest civic centres.</p>
-        <div class="oh-spot-foot">
-          <div><div class="oh-spot-k">Emergency</div><div class="oh-spot-num">112 / 108</div></div>
-          <button type="button" class="oh-spot-btn" id="locSpotBtn">Explore</button>
-        </div>
-      </div>
-    </aside>
+    <figure class="shd-art">
+      <span class="shd-imgwrap">
+        <img class="shd-img" src="https://saralhelp.com/media/site/hero/local-orbital-horizon.v1.webp" srcset="https://saralhelp.com/media/site/hero/local-orbital-horizon-960.v1.webp 960w, https://saralhelp.com/media/site/hero/local-orbital-horizon.v1.webp 1600w" sizes="(max-width: 980px) 100vw, 55vw" width="1600" height="900" fetchpriority="high" decoding="async" alt="Torn-paper collage of a coastal city map, a rooftop traveller, the Earth and orbit lines, cobalt and vermilion tape over a dotted halftone field">
+      </span>
+      <figcaption class="shd-cap"><span>Local Horizon</span><span>Plate 01 · SaralHelp</span></figcaption>
+    </figure>
 
     <h2 class="sh-sr-only">Local search</h2>
-    <!-- Real topic links only: hidden from the plate by our hero CSS but read by
-         masthead-search.v1.js as the search catalog - without it the script bails
-         ("nothing honest to suggest") and the combobox never wires. -->
+    <!-- Real topic links only: hidden from the plate but read by the search combobox scripts as the
+         honest catalog. Keep them in the DOM. -->
     <nav class="loc-topics" aria-label="Related local coverage">
       <a href="/category/india-civic/">India &amp; Civic</a>
       <a href="/category/travel-weather/">Travel &amp; Weather</a>
@@ -79,4 +56,4 @@
     </div>
   </div>
 </section>
-<p class="sh-sr-only" data-status="demo">Masthead artwork: an orbital Earth-at-night photograph (Pexels photo 220201, re-hosted), decorative only. The pincode/place search currently submits to the site search until the real Local directory exists.</p>
+<p class="sh-sr-only" data-status="demo">Hero artwork: bespoke torn-paper collage (owner-supplied). The pincode/place search currently submits to the site search until the real Local directory exists.</p>

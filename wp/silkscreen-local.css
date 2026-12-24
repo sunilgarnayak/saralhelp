@@ -1,0 +1,439 @@
+/* SaralHelp — Local hero, Daylight Silkscreen edition (page 16, /local/ only).
+   Served from R2: https://saralhelp.com/media/site/silkscreen-local.v1.css
+   Palette: canvas #FAF9F6, tint #F1EFEA, ink #0F1115, body #181A1F, secondary #373B42,
+   hairline #D8D3C8. Local accents: cobalt #1453D6, vermilion #E03A24, cyan #00B4D8
+   (accents on rules/blocks/large display only — never small text on canvas).
+   Fonts self-hosted: Fraunces 700-800, Plus Jakarta Sans variable, IBM Plex Mono 500. */
+
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 700 800;
+  font-display: swap;
+  src: url('https://saralhelp.com/media/site/hero/fonts/fraunces-700-800-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('https://saralhelp.com/media/site/hero/fonts/plus-jakarta-sans-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('https://saralhelp.com/media/site/hero/fonts/ibm-plex-mono-500-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+html body .sh-masthead.sh-daylight {
+  --shd-canvas: #FAF9F6;
+  --shd-tint: #F1EFEA;
+  --shd-ink: #0F1115;
+  --shd-body: #181A1F;
+  --shd-ink2: #373B42;
+  --shd-line: #D8D3C8;
+  --shd-cobalt: #1453D6;
+  --shd-vermilion: #E03A24;
+  --shd-cyan: #00B4D8;
+  --shd-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: var(--shd-canvas) !important;
+  color: var(--shd-body) !important;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+  text-align: left !important;
+  overflow: hidden;
+  border-bottom: 1px solid var(--shd-line);
+}
+html body:has(.sh-daylight) .sh-lg-header { padding-bottom: 0 !important; }
+html body:has(.sh-daylight) header { margin-bottom: 0 !important; }
+html body main:has(.sh-daylight) .entry-content.alignfull { margin-top: 0 !important; }
+
+/* ---------- Plate: two-column print layout, never overlay the collage ---------- */
+html body .sh-masthead.sh-daylight .unified-plate {
+  position: relative !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr) !important;
+  align-items: center !important;
+  gap: clamp(28px, 4.2vw, 64px) !important;
+  width: 100% !important;
+  max-width: 1200px !important;
+  min-height: 0 !important;
+  height: auto !important;
+  margin: 0 auto !important;
+  padding: clamp(26px, 3.6vw, 46px) 24px clamp(38px, 4.6vw, 60px) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+/* ---------- Copy column ---------- */
+html body .sh-masthead.sh-daylight .v2-top {
+  position: relative !important;
+  z-index: 3 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  width: 100% !important;
+  max-width: 560px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  text-align: left !important;
+}
+html body .sh-masthead.sh-daylight .shd-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 22px;
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--shd-ink2);
+}
+html body .sh-masthead.sh-daylight .shd-kicker::before {
+  content: '';
+  display: block;
+  width: 28px;
+  height: 3px;
+  background: var(--shd-cobalt);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 560ms var(--shd-ease) 80ms;
+}
+html body .sh-masthead.sh-daylight.is-in .shd-kicker::before { transform: scaleX(1); }
+html body .sh-masthead.sh-daylight .shd-h1 {
+  margin: 0 0 22px !important;
+  padding: 0 !important;
+  max-width: none !important;
+  font-family: 'Fraunces', Georgia, 'Times New Roman', serif !important;
+  font-weight: 800 !important;
+  font-size: clamp(2.55rem, 5.1vw, 4.4rem) !important;
+  line-height: 0.98 !important;
+  letter-spacing: -0.03em !important;
+  color: var(--shd-ink) !important;
+  text-align: left !important;
+  text-shadow: none !important;
+  text-wrap: balance;
+}
+html body .sh-masthead.sh-daylight .shd-h1 .shd-accent {
+  display: inline-block;
+  color: var(--shd-cobalt) !important;
+  -webkit-text-fill-color: var(--shd-cobalt) !important;
+  background: none !important;
+  animation: none !important;
+  filter: none !important;
+}
+html body .sh-masthead.sh-daylight .shd-deck {
+  display: block !important;
+  width: 100% !important;
+  max-width: 42ch !important;
+  margin: 0 0 28px !important;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+  font-size: clamp(1rem, 1.15vw, 1.075rem) !important;
+  font-weight: 400 !important;
+  line-height: 1.65 !important;
+  letter-spacing: -0.005em !important;
+  color: var(--shd-ink2) !important;
+  text-align: left !important;
+  text-shadow: none !important;
+}
+
+/* staggered entry: kicker -> h1 -> deck -> search (translateY 14px, opacity 0 -> 1) */
+html body .sh-masthead.sh-daylight .v2-top > * {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 680ms var(--shd-ease), transform 680ms var(--shd-ease);
+}
+html body .sh-masthead.sh-daylight.is-in .v2-top > * { opacity: 1; transform: none; }
+html body .sh-masthead.sh-daylight .v2-top > :nth-child(1) { transition-delay: 60ms; }
+html body .sh-masthead.sh-daylight .v2-top > :nth-child(2) { transition-delay: 130ms; }
+html body .sh-masthead.sh-daylight .v2-top > :nth-child(3) { transition-delay: 200ms; }
+html body .sh-masthead.sh-daylight .v2-top > :nth-child(4) { transition-delay: 270ms; }
+html body .sh-masthead.sh-daylight .v2-top > :nth-child(5) { transition-delay: 340ms; }
+
+/* ---------- Search: white square pill + ink Search button ---------- */
+html body .sh-masthead.sh-daylight .search-wrap {
+  position: relative !important;
+  width: 100% !important;
+  max-width: 470px !important;
+  margin: 0 0 18px !important;
+  text-align: left !important;
+}
+html body .sh-masthead.sh-daylight .sr-beam,
+html body .sh-masthead.sh-daylight .sr-beam:focus-within {
+  position: relative !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  transform: none !important;
+  outline: none !important;
+}
+html body .sh-masthead.sh-daylight .sr-beam::before { content: none !important; display: none !important; }
+html body .sh-masthead.sh-daylight .sr-beam-inner,
+html body #locSrWrap .sr-beam-inner {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  height: 54px !important;
+  min-height: 54px !important;
+  padding: 0 7px 0 16px !important;
+  border: 1.5px solid var(--shd-ink) !important;
+  border-radius: 0 !important;
+  background: #FFFFFF !important;
+  box-shadow: 4px 4px 0 var(--shd-cobalt) !important;
+  animation: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html body .sh-masthead.sh-daylight .sr-beam-inner:focus-within,
+html body #locSrWrap .sr-beam-inner:focus-within {
+  outline: 2px solid var(--shd-cobalt) !important;
+  outline-offset: 3px !important;
+}
+html body .sh-masthead.sh-daylight .sr-beam-inner > .ic,
+html body #locSrWrap .sr-beam-inner > .ic {
+  width: 17px !important;
+  height: 17px !important;
+  flex: none;
+  fill: var(--shd-ink) !important;
+  color: var(--shd-ink) !important;
+}
+html body .sh-masthead.sh-daylight .sr-beam input,
+html body .sh-masthead.sh-daylight .sr-beam-inner input,
+html body #locSrWrap .sr-beam input {
+  flex: 1;
+  min-width: 0;
+  height: 100% !important;
+  padding: 0 !important;
+  border: 0 !important;
+  outline: 0 !important;
+  background: transparent !important;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  line-height: 1.4 !important;
+  color: var(--shd-ink) !important;
+  caret-color: var(--shd-cobalt) !important;
+  -webkit-appearance: none;
+  appearance: none;
+}
+html body .sh-masthead.sh-daylight .sr-beam input::placeholder,
+html body #locSrWrap .sr-beam input::placeholder { color: #666A72 !important; opacity: 1 !important; }
+html body .sh-masthead.sh-daylight .sr-beam input:focus-visible,
+html body #locSrWrap .sr-beam input:focus-visible { outline: none !important; }
+html body .sh-masthead.sh-daylight .sr-beam input::-webkit-search-cancel-button,
+html body #locSrWrap .sr-beam input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+html body .sh-masthead.sh-daylight .sr-clear,
+html body #locSrWrap .sr-clear {
+  width: 34px !important;
+  height: 34px !important;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--shd-ink2) !important;
+  cursor: pointer;
+}
+html body .sh-masthead.sh-daylight .search-wrap.has-val .sr-clear,
+html body #locSrWrap.has-val .sr-clear { display: inline-flex !important; }
+html body .sh-masthead.sh-daylight .sr-clear .ic,
+html body #locSrWrap .sr-clear .ic { width: 15px !important; height: 15px !important; fill: var(--shd-ink2) !important; color: var(--shd-ink2) !important; }
+html body .sh-masthead.sh-daylight .sr-clear:hover { background: var(--shd-tint) !important; }
+html body .sh-masthead.sh-daylight .sr-clear:focus-visible { outline: 2px solid var(--shd-cobalt) !important; outline-offset: 2px; }
+html body #locSrWrap .shd-go {
+  flex: none;
+  height: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--shd-ink);
+  border-radius: 0;
+  background: var(--shd-ink);
+  color: var(--shd-canvas);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+html body #locSrWrap .shd-go:hover { background: var(--shd-cobalt); border-color: var(--shd-cobalt); color: #FFFFFF; }
+html body #locSrWrap .shd-go:focus-visible { outline: 2px solid var(--shd-cobalt); outline-offset: 2px; }
+
+/* suggestions panel: light daylight surface (also when the site search lift reparents it) */
+html body .sh-masthead.sh-daylight .sr-dropdown,
+html body #locSrDropdown {
+  background: #FAF9F6 !important;
+  border: 1px solid var(--shd-ink) !important;
+  border-radius: 0 !important;
+  color: var(--shd-ink) !important;
+  box-shadow: 6px 6px 0 rgba(20, 83, 214, 0.9) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html body .sh-masthead.sh-daylight .sr-item,
+html body #locSrDropdown .sr-item { color: var(--shd-ink) !important; }
+html body .sh-masthead.sh-daylight .sr-item small,
+html body #locSrDropdown .sr-item small { color: var(--shd-ink2) !important; }
+html body .sh-masthead.sh-daylight .sr-group-label,
+html body #locSrDropdown .sr-group-label { color: var(--shd-ink2) !important; }
+html body .sh-masthead.sh-daylight .sr-empty,
+html body #locSrDropdown .sr-empty { color: var(--shd-ink2) !important; }
+html body .sh-masthead.sh-daylight .sr-item:hover,
+html body .sh-masthead.sh-daylight .sr-item.active,
+html body #locSrDropdown .sr-item:hover,
+html body #locSrDropdown .sr-item.active { background: var(--shd-tint) !important; color: var(--shd-cobalt) !important; }
+html body .sh-search-lift.sh-masthead:has(#locSrWrap) {
+  left: 50% !important;
+  top: 18vh !important;
+  transform: translateX(-50%) !important;
+  max-width: calc(100vw - 2.5rem) !important;
+}
+
+/* under-search line: mono meta + meander rule */
+html body .sh-masthead.sh-daylight .shd-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 0;
+  padding-top: 16px;
+  width: 100%;
+  max-width: 470px;
+  border-top: 1px solid var(--shd-line);
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--shd-ink2);
+}
+html body .sh-masthead.sh-daylight .shd-meta b { color: var(--shd-ink); font-weight: 500; }
+html body .sh-masthead.sh-daylight .shd-meta .shd-dot { width: 6px; height: 6px; background: var(--shd-vermilion); display: inline-block; }
+
+/* ---------- Artwork column: the collage framed, never covered ---------- */
+html body .sh-masthead.sh-daylight .shd-art {
+  position: relative !important;
+  z-index: 2 !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  min-width: 0;
+}
+html body .sh-masthead.sh-daylight .shd-art::before {
+  content: '';
+  position: absolute;
+  right: -10px;
+  bottom: -10px;
+  width: 44%;
+  height: 40%;
+  background: var(--shd-cobalt);
+  z-index: 0;
+}
+html body .sh-masthead.sh-daylight .shd-art::after {
+  content: '';
+  position: absolute;
+  left: -12px;
+  top: -12px;
+  width: 74px;
+  height: 10px;
+  background: var(--shd-vermilion);
+  z-index: 2;
+}
+html body .sh-masthead.sh-daylight .shd-imgwrap {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--shd-tint);
+  border: 1px solid var(--shd-ink);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 780ms var(--shd-ease) 120ms;
+}
+html body .sh-masthead.sh-daylight.is-in .shd-imgwrap { clip-path: inset(0 0 0 0); }
+html body .sh-masthead.sh-daylight .shd-img {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  object-fit: cover;
+  object-position: center;
+  transform: scale(1.012);
+  transition: transform 1100ms var(--shd-ease);
+}
+html body .sh-masthead.sh-daylight.is-in .shd-img { transform: scale(1); }
+html body .sh-masthead.sh-daylight .shd-cap {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--shd-ink2);
+}
+html body .sh-masthead.sh-daylight .shd-cap span:last-child { color: var(--shd-ink); }
+
+/* hidden helpers, kept for the feed + search scripts */
+html body .sh-masthead.sh-daylight .loc-topics,
+html body .sh-masthead.sh-daylight .arc-stage,
+html body .sh-masthead.sh-daylight .arc-ctrl,
+html body .sh-masthead.sh-daylight .shw-row,
+html body .sh-masthead.sh-daylight .shw-dots,
+html body .sh-masthead.sh-daylight .plate-art,
+html body .sh-masthead.sh-daylight .local-aurora,
+html body .sh-masthead.sh-daylight .sh-ms-plate-scrim { display: none !important; }
+
+/* ---------- Breakpoints ---------- */
+@media (max-width: 980px) {
+  html body .sh-masthead.sh-daylight .unified-plate {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 34px !important;
+    padding: 28px 22px 42px !important;
+  }
+  html body .sh-masthead.sh-daylight .v2-top { max-width: 640px !important; }
+  html body .sh-masthead.sh-daylight .shd-h1 { font-size: clamp(2.4rem, 7.6vw, 3.6rem) !important; }
+  html body .sh-masthead.sh-daylight .shd-art { max-width: 640px; }
+}
+@media (max-width: 600px) {
+  html body .sh-masthead.sh-daylight .unified-plate { padding: 20px 16px 36px !important; gap: 26px !important; }
+  html body .sh-masthead.sh-daylight .shd-h1 { font-size: clamp(2.15rem, 11.4vw, 2.85rem) !important; margin-bottom: 16px !important; }
+  html body .sh-masthead.sh-daylight .shd-kicker { margin-bottom: 16px; font-size: 11px; }
+  html body .sh-masthead.sh-daylight .shd-deck { font-size: 15px !important; margin-bottom: 22px !important; }
+  html body .sh-masthead.sh-daylight .sr-beam-inner,
+  html body #locSrWrap .sr-beam-inner { height: 50px !important; min-height: 50px !important; padding: 0 6px 0 12px !important; gap: 8px !important; }
+  html body #locSrWrap .shd-go { height: 38px; padding: 0 12px; font-size: 12px; }
+  html body .sh-masthead.sh-daylight .shd-art::before { right: -6px; bottom: -6px; }
+  html body .sh-masthead.sh-daylight .shd-art::after { left: -6px; top: -6px; width: 48px; height: 8px; }
+  html body .sh-masthead.sh-daylight .shd-cap { margin-top: 14px; font-size: 10px; flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body .sh-masthead.sh-daylight .v2-top > *,
+  html body .sh-masthead.sh-daylight .shd-kicker::before,
+  html body .sh-masthead.sh-daylight .shd-imgwrap,
+  html body .sh-masthead.sh-daylight .shd-img { transition: none !important; transform: none !important; clip-path: none !important; opacity: 1 !important; }
+}
