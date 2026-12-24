@@ -2656,3 +2656,6 @@ RESULT 2026-12-24 - FD calculator restyle SHIPPED (live: dash-fd.v46.js, page 17
 ## CLAIM 2026-12-24 - dir v44->v45: one CSS line - #dirControls justify-content:center so the search + state select + chips group sits centred on the section width (owner ask). + page-17 ref v44->v45. Next free = dir v46.
 
 ## RESULT 2026-12-24 - dir v45 SHIPPED (live: dash-directory.v45.js, page 17 ref v45, verified in the owner's tab: justify-content center, group centre offset 0px vs the section width, wrapper still transparent, pill 340x40, 0 counts, 0 overflow). One-line change: #dirControls justify-content:center. <=820px unchanged (search full width; the state select and chips centre as they wrap). Next free = dir v46.
+
+NOTE 2026-12-24 (FD calc restyle) - commit 3702eca carries the v46 calculator restyle (wp/dash-fd.js + RESULT line); its parent is the morning data sync because a concurrent directory commit could not be rebased over uncommitted shared-tree changes - cherry-pick 3702eca onto main (it touches only wp/dash-fd.js + .ai/COORDINATION.md).
+

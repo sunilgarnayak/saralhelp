@@ -107,6 +107,19 @@
    v33: front-card logo vertically centred - the fixed top-33% logo band becomes a growing
    band (logo centres in the space above the text), name/meta/badge anchor at the card bottom;
    mobile body padding updated to match.
+   v40: owner layout — logo centred on the very top, identity block (name / category · HQ /
+   badges) on the left with the MD/CEO card on the right, then a BENTO GRID of the bank's real
+   figures (rates tile spans 2x2 with the brand-colour rule + 6% wash, founded / deposit cover /
+   regulator / customer care as single tiles, IFSC prefix and website as wide tiles, quick
+   actions full width). The business mix section and its bank-mix.json fetch were removed by
+   owner request (the JSON + agent/bank-mix pipeline stay in place, unreferenced by the UI).
+   v41-v42: owner ask — the view header block (kicker / title / sub / IFSC-data badge), the "Live API"
+   pill, the format hint line and the Try sample chips are gone; the lookup card is centred and its
+   field is the news masthead's search beam (conic rotating ring, 38px glass pill inside a 40px ring,
+   16px magnifier, clear button) matched to the live masthead's measured geometry, with the primary
+   "Look up IFSC" button beside it. An sr-only h2 keeps the view's heading for screen readers.
+   v43: owner ask — the glass panel around the Five banking pillars chart is gone; the chart sits
+   directly on the page at full section width.
    v4: dossier opens as a CENTERED modal (C.openModal + modalShell) with a 2-col grid:
    colourful fact tiles (Founded/Regulator/Cover/IFSC/helpline/website), an indicative
    rate-snapshot bar block (FD 3Y / FD special / home loan from — same modelled rates the
@@ -180,6 +193,7 @@
       'html[data-theme="dark"] #dirShowSec::before{background:radial-gradient(42% 70% at 12% 12%,rgba(56,189,248,.16) 0%,transparent 60%),radial-gradient(44% 72% at 88% 18%,rgba(139,92,246,.18) 0%,transparent 62%),radial-gradient(46% 70% at 78% 92%,rgba(244,114,182,.11) 0%,transparent 64%)}' +
       '.bcar-pop{min-width:0;height:760px;overflow:hidden auto;background:rgba(255,255,255,.84);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(15,23,42,.08);border-radius:22px;padding:20px 28px 16px;box-shadow:0 14px 34px rgba(15,23,42,.10);display:flex;flex-direction:column;justify-content:space-evenly;scrollbar-width:none;-ms-overflow-style:none}' +
       '.bcar-pop::-webkit-scrollbar{display:none}' +
+      '.bcar-pop>*{flex:0 0 auto;min-height:0}' +
       'html[data-theme="dark"] .bcar-pop{background:rgba(15,23,42,.55);border-color:rgba(255,255,255,.12)}' +
       '@media(max-width:1079px){.bcar-pop{height:auto;max-height:none}}' +
       '.bcar-pop.is-swap{animation:bcarPop .45s cubic-bezier(.22,1,.36,1)}' +
@@ -220,9 +234,11 @@
       '.bcar-pop .pop-col-actions .ab-btn{justify-content:center;font-size:12.5px;padding:8px 10px;height:38px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
       '@media(max-width:1079px){.bcar-pop .pop-cols{grid-template-columns:1fr;grid-template-areas:"facts" "rates" "actions"}}' +
       /* v34 dossier rebuild - flat institutional panel (owner-supplied design), namespaced dp-* */
-      '.bcar-pop .dp-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--ab-border,rgba(15,23,42,.08));margin-bottom:14px}' +
-      '.bcar-pop .dp-id{display:flex;align-items:center;gap:12px;min-width:0}' +
-      '.bcar-pop .dp-id .wvlogo,.bcar-pop .dp-id .bl{flex-shrink:0}' +
+      /* v40 owner layout: logo centred on top, then name/category/badges left with the MD/CEO card right */
+      '.bcar-pop .dp-logo{display:flex;justify-content:center;margin:0 0 12px}' +
+      '.bcar-pop .dp-logo img,.bcar-pop .dp-logo .bl{margin:0 auto}' +
+      '.bcar-pop .dp-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--ab-border,rgba(15,23,42,.08))}' +
+      '.bcar-pop .dp-id{min-width:0;flex:1 1 auto}' +
       '.bcar-pop .dp-name{margin:0;font-size:21px;font-weight:800;letter-spacing:-.02em;line-height:1.15;color:var(--ab-text,#0F172A);word-break:break-word}' +
       '.bcar-pop .dp-sub{margin:3px 0 0;font-size:12.5px;color:var(--ab-muted,#64748B)}' +
       '.bcar-pop .dp-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}' +
@@ -235,17 +251,28 @@
       '.bcar-pop .dp-leader-initials{width:40px;height:40px;border-radius:50%;flex:0 0 40px;display:inline-flex;align-items:center;justify-content:center;background:var(--ab-indigo,#4F46E5);color:#fff;font-size:13px;font-weight:700}' +
       '.bcar-pop .dp-leader-role{display:block;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ab-muted,#64748B)}' +
       '.bcar-pop .dp-leader-name{display:block;font-size:13.5px;font-weight:600;color:var(--ab-text,#0F172A);line-height:1.25}' +
-      '.bcar-pop .dp-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--ab-border,rgba(15,23,42,.08));border:1px solid var(--ab-border,rgba(15,23,42,.08));border-radius:10px;overflow:hidden;margin-bottom:14px}' +
-      '.bcar-pop .dp-cell{background:#fff;padding:11px 13px;min-width:0;display:block;color:inherit;text-decoration:none}' +
-      '.bcar-pop a.dp-cell:hover{background:var(--ab-canvas,#F8FAFC)}' +
-      '.bcar-pop .dp-cell-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}' +
-      '.bcar-pop .dp-cell-main{min-width:0}' +
+      /* v40 bento grid: mixed-size tiles holding the bank's real figures (rates / founded / cover /
+         regulator / care / IFSC / website) with the quick actions as the full-width last row. */
+      '.bcar-pop .dp-bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:dense;gap:10px;margin-top:14px}' +
+      '.bcar-pop .dp-b{min-width:0;border:1px solid var(--ab-border,rgba(15,23,42,.08));border-radius:12px;background:#fff;padding:12px 14px}' +
+      '.bcar-pop .dp-b-rates{grid-column:span 2;grid-row:span 2;border-top:3px solid var(--dp-acc,var(--ab-indigo,#4F46E5));background:color-mix(in srgb,var(--dp-acc,#4F46E5) 6%,#fff)}' +
+      '.bcar-pop .dp-b-ifsc,.bcar-pop .dp-b-site{grid-column:span 2}' +
+      /* no IFSC tile (NBFC/HFC) leaves the website tile alone on its row - let it fill */
+      '.bcar-pop .dp-b-wide{grid-column:1/-1}' +
+      '.bcar-pop .dp-b-actions{grid-column:1/-1}' +
+      '.bcar-pop a.dp-b{display:block;text-decoration:none;color:inherit}' +
+      '.bcar-pop a.dp-b:hover{background:var(--ab-canvas,#F8FAFC)}' +
       '.bcar-pop .dp-cell-l{font-size:10.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ab-muted,#64748B);margin:0}' +
-      '.bcar-pop .dp-cell-v{margin:4px 0 0;font-size:15px;font-weight:700;color:var(--ab-text,#0F172A);word-break:break-word}' +
+      '.bcar-pop .dp-big{margin:6px 0 0;font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.1;color:var(--ab-text,#0F172A);font-variant-numeric:tabular-nums;word-break:break-word}' +
+      '.bcar-pop .dp-b-ifsc .dp-big{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.04em}' +
+      '@media(max-width:520px){.bcar-pop .dp-b-site .dp-big,.bcar-pop .dp-b-ifsc .dp-big{font-size:18px}}' +
+      '.bcar-pop .dp-small{margin:3px 0 0;font-size:11.5px;line-height:1.35;color:var(--ab-muted,#64748B)}' +
+      '.bcar-pop .dp-b-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}' +
+      '.bcar-pop .dp-b-actions .dp-btns{grid-template-columns:repeat(3,minmax(0,1fr))}' +
+      '.bcar-pop .dp-b-rates .dp-rate{margin-bottom:10px}' +
+      '.bcar-pop .dp-b-rates .dp-rate:last-of-type{margin-bottom:0}' +
       '.bcar-pop .dp-copy{width:28px;height:28px;border-radius:6px;border:1px solid var(--ab-border,rgba(15,23,42,.1));background:var(--ab-canvas,#F8FAFC);color:var(--ab-muted,#64748B);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;padding:0;appearance:none}' +
       '.bcar-pop .dp-copy:hover{color:var(--ab-indigo,#4F46E5);background:#fff}' +
-      '.bcar-pop .dp-split{display:grid;grid-template-columns:1fr 1fr;gap:16px;flex:1;min-height:0;align-content:start}' +
-      '.bcar-pop .dp-actions{border-left:1px solid var(--ab-border,rgba(15,23,42,.08));padding-left:16px}' +
       '.bcar-pop .dp-h{font-size:13.5px;font-weight:700;color:var(--ab-text,#0F172A);margin:0 0 10px}' +
       '.bcar-pop .dp-h span{font-weight:500;color:var(--ab-muted,#64748B)}' +
       '.bcar-pop .dp-rate{margin-bottom:12px}' +
@@ -265,8 +292,11 @@
       '.bcar-pop .dp-arr{color:var(--ab-muted,#64748B);flex-shrink:0}' +
       '.bcar-pop .dp-btn-primary .dp-arr{color:rgba(255,255,255,.85)}' +
       '.bcar-pop .dp-pdf{margin-top:10px;width:100%;justify-content:center;gap:8px;background:var(--ab-canvas,#F8FAFC)}' +
-      'html[data-theme="dark"] .bcar-pop .dp-cell{background:rgba(255,255,255,.04)}' +
-      'html[data-theme="dark"] .bcar-pop a.dp-cell:hover{background:rgba(255,255,255,.09)}' +
+      'html[data-theme="dark"] .bcar-pop .dp-b{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.1)}' +
+      /* the brand wash turns muddy over the dark navy, so dark keeps the rule only */
+      'html[data-theme="dark"] .bcar-pop .dp-b-rates{background:rgba(255,255,255,.04)}' +
+      'html[data-theme="dark"] .bcar-pop .dp-rate-l{color:#CBD5E1}' +
+      'html[data-theme="dark"] .bcar-pop a.dp-b:hover{background:rgba(255,255,255,.09)}' +
       'html[data-theme="dark"] .bcar-pop .dp-badge-pos{background:rgba(16,185,129,.14);color:#6ee7b7;border-color:rgba(52,211,153,.3)}' +
       'html[data-theme="dark"] .bcar-pop .dp-badge-amber{background:rgba(245,158,11,.14);color:#fcd34d;border-color:rgba(251,191,36,.34)}' +
       'html[data-theme="dark"] .bcar-pop .dp-badge-neu{background:rgba(255,255,255,.07);color:#cbd5e1}' +
@@ -276,38 +306,26 @@
       'html[data-theme="dark"] .bcar-pop .dp-btn{background:rgba(255,255,255,.05)}' +
       'html[data-theme="dark"] .bcar-pop .dp-btn:hover{background:rgba(255,255,255,.1)}' +
       'html[data-theme="dark"] .bcar-pop .dp-pdf{background:rgba(255,255,255,.06)}' +
-      '@media(max-width:520px){.bcar-pop .dp-facts{grid-template-columns:1fr 1fr}.bcar-pop .dp-split{grid-template-columns:1fr}.bcar-pop .dp-actions{border-left:none;padding-left:0;border-top:1px solid var(--ab-border,rgba(15,23,42,.08));padding-top:14px}}' +
-      '.bcar-pop .dp-mix{border-top:1px solid var(--ab-border,rgba(15,23,42,.08));margin-top:14px;padding-top:12px}' +
-      '.bcar-pop .dp-mix[hidden]{display:none}' +
-      '.bcar-pop .dp-mix-h{margin-bottom:10px}' +
-      '.bcar-pop .dp-mixrow{display:grid;grid-template-columns:60px 1fr auto;gap:10px;align-items:center;margin-bottom:8px}' +
-      '.bcar-pop .dp-mixlbl{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ab-muted,#64748B);margin:10px 0 6px}' +
-      '.bcar-pop .dp-mixbar{display:flex;height:10px;border-radius:4px;overflow:hidden;gap:2px}' +
-      '.bcar-pop .dp-mixbar i{display:block;height:100%}' +
-      '.bcar-pop .dp-dep{background:var(--ab-indigo,#4F46E5)}' +
-      '.bcar-pop .dp-adv{background:#ea580c}' +
-      '.bcar-pop .dp-mixleg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:11px;color:var(--ab-muted,#64748B)}' +
-      /* v37: when dossier + business mix exceed the fixed 760px panel, children must keep their
-         natural size (flex-shrink:1 default, and dp-split's flex:1, both shrink and their content
-         overlaps siblings) — tall banks stack from the top and the panel scrolls inside instead.
-         These rules sit LAST so they override .dp-split{flex:1} etc. (same specificity). */
-      '.bcar-pop.is-tall{justify-content:flex-start}' +
-      '.bcar-pop.is-tall>*{flex:0 0 auto}' +
-      '.bcar-pop .dp-mixleg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}' +
+      '@media(max-width:520px){.bcar-pop .dp-head{flex-wrap:wrap}.bcar-pop .dp-leader{max-width:100%}.bcar-pop .dp-bento{grid-template-columns:repeat(2,minmax(0,1fr))}.bcar-pop .dp-b-rates{grid-column:span 2;grid-row:auto}.bcar-pop .dp-cell-l{font-size:10px;letter-spacing:.03em}.bcar-pop .dp-copy{width:24px;height:24px}.bcar-pop .dp-b-actions .dp-btns{grid-template-columns:1fr 1fr}.bcar-pop .dp-btn .dp-arr{display:none}.bcar-pop .dp-btn{justify-content:center}.bcar-pop .dp-btns [data-ifsc-prefix]{grid-column:1/-1}}' +
+      '@media(max-width:340px){.bcar-pop .dp-b-actions .dp-btns{grid-template-columns:1fr}}' +
       '.bcar-leader{display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:10px 12px;border-radius:14px;background:var(--ab-canvas,#F8FAFC);border:1px solid var(--ab-border,rgba(15,23,42,.08))}' +
       '.bcar-leader-photo{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:0 0 64px;background:#E2E8F0;display:block}' +
       '.bcar-leader-role{display:block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ab-muted,#64748B);font-weight:700;margin-bottom:2px}' +
       '.bcar-leader b{font-size:14px;color:var(--ab-text,#0F172A)}' +
       '@media(max-width:640px){.bcar{height:470px}.bcar .bcard{width:300px;height:212px}.bcar .bcard-body{padding:4px 12px 18px}.bcar .bcard-logo .bl{width:64px!important;height:64px!important}.bcar .bcard-logo img.wvlogo{max-height:64px!important;max-width:220px!important}.bcar .bcard.up-1{transform:translateY(-92px)}.bcar .bcard.down-1{transform:translateY(92px)}.bcar .bcard.up-2{transform:translateY(-168px)}.bcar .bcard.down-2{transform:translateY(168px)}}' +
       '@media (prefers-reduced-motion:reduce){.bcar .bcard,.bcar-btn{transition:none}.bcar-pop.is-swap{animation:none}}' +
-      /* Premium filter toolbar: one glass capsule, muted ink segmented tabs, hairline dividers */
-      '#bankingDash #dirControls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(255,255,255,.74);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(15,23,42,.08);border-radius:16px;padding:7px 8px;margin:0 0 20px;box-shadow:0 12px 30px -18px rgba(15,23,42,.35),inset 0 1px 0 rgba(255,255,255,.9)}' +
+      /* v44: no capsule behind the toolbar - the filter row sits directly on the section surface */
+      '#bankingDash #dirControls{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:none;border:0;padding:0;margin:0 0 20px}' +
       'html[data-theme="dark"] #bankingDash #dirControls{background:rgba(15,23,42,.6);border-color:rgba(255,255,255,.12)}' +
-      '#bankingDash #dirControls .dfr-search{flex:1 1 260px;min-width:200px;display:flex;align-items:center;gap:9px;padding:0 12px;height:40px;border-radius:11px;transition:background .18s ease,box-shadow .18s ease;cursor:text}' +
-      '#bankingDash #dirControls .dfr-search svg{width:16px;height:16px;flex:0 0 16px;color:var(--ab-muted,#64748B)}' +
-      '#bankingDash #dirControls .dfr-search input{flex:1;min-width:0;border:0;outline:none;background:transparent;font:inherit;font-size:14px;font-weight:500;color:var(--ab-text,#0F172A);height:100%;letter-spacing:-.005em}' +
-      '#bankingDash #dirControls .dfr-search input::placeholder{color:var(--ab-muted,#64748B);font-weight:400}' +
-      '#bankingDash #dirControls .dfr-search:focus-within{background:rgba(15,23,42,.045);box-shadow:inset 0 0 0 1px rgba(15,23,42,.12)}' +
+      /* v42: the search field adopts the /news/ masthead pill — 2px brand-gradient ring drawn with a
+         double background (padding-box surface + border-box gradient), 18px icon, 14.5px input.
+         Static ring, so reduced motion needs nothing. */
+      '#bankingDash #dirControls .dfr-search{flex:0 1 340px;min-width:190px;display:flex;align-items:center;gap:9px;padding:0 14px;height:40px;border-radius:999px;border:2px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,#4F46E5,#0D9488,#16A34A,#F59E0B,#F97316) border-box;box-shadow:0 1px 2px rgba(15,23,42,.05);transition:box-shadow .2s ease,transform .2s ease;cursor:text}' +
+      'html[data-theme="dark"] #bankingDash #dirControls .dfr-search{background:linear-gradient(rgba(17,24,39,.86),rgba(17,24,39,.86)) padding-box,linear-gradient(135deg,#818CF8,#2DD4BF,#4ADE80,#FBBF24,#FB923C) border-box}' +
+      '#bankingDash #dirControls .dfr-search svg{width:18px;height:18px;flex:0 0 18px;color:var(--ab-muted,#64748B)}' +
+      '#bankingDash #dirControls .dfr-search input{flex:1;min-width:0;border:0;outline:none;background:transparent;font:inherit;font-size:14.5px;font-weight:400;color:var(--ab-text,#0F172A);height:100%;caret-color:#4F46E5}' +
+      '#bankingDash #dirControls .dfr-search input::placeholder{color:var(--ab-muted,#64748B);opacity:1;font-weight:400}' +
+      '#bankingDash #dirControls .dfr-search:focus-within{transform:scale(1.005);box-shadow:0 0 0 3px rgba(79,70,229,.28)}' +
       '#bankingDash #dirControls .dfr-search input::-webkit-search-cancel-button{-webkit-appearance:none}' +
       '#bankingDash #dirControls .dfr-sep{width:1px;height:22px;background:rgba(15,23,42,.10);flex:0 0 1px}' +
       'html[data-theme="dark"] #bankingDash #dirControls .dfr-sep{background:rgba(255,255,255,.14)}' +
@@ -317,15 +335,14 @@
       '#bankingDash #dirControls .dfr-select svg{position:absolute;right:9px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--ab-muted,#64748B);pointer-events:none}' +
       '#bankingDash #dirControls .dfr-pills{display:flex;align-items:center;gap:2px;background:rgba(15,23,42,.05);border-radius:12px;padding:3px;flex-wrap:wrap}' +
       'html[data-theme="dark"] #bankingDash #dirControls .dfr-pills{background:rgba(255,255,255,.07)}' +
+      'html[data-theme="dark"] #bankingDash #dirControls .dfr-tab{color:#CBD5E1}' +
+      'html[data-theme="dark"] #bankingDash #dirControls .dfr-tab:hover{color:#fff;background:rgba(255,255,255,.12)}' +
       '#bankingDash #dirControls .dfr-tab{appearance:none;border:0;background:transparent;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:9px;font:inherit;font-size:12.5px;font-weight:600;letter-spacing:.005em;color:#475569;cursor:pointer;white-space:nowrap;transition:background .18s ease,color .18s ease,box-shadow .18s ease}' +
-      '#bankingDash #dirControls .dfr-tab em{font-style:normal;font-size:11px;font-weight:600;color:#94A3B8;font-variant-numeric:tabular-nums}' +
       '#bankingDash #dirControls .dfr-tab:hover{color:#0F172A;background:rgba(255,255,255,.65)}' +
       '#bankingDash #dirControls .dfr-tab[aria-pressed="true"]{background:#0F172A;color:#fff;box-shadow:0 6px 14px -6px rgba(15,23,42,.45)}' +
-      '#bankingDash #dirControls .dfr-tab[aria-pressed="true"] em{color:rgba(255,255,255,.62)}' +
       'html[data-theme="dark"] #bankingDash #dirControls .dfr-tab[aria-pressed="true"]{background:#fff;color:#0F172A}' +
-      'html[data-theme="dark"] #bankingDash #dirControls .dfr-tab[aria-pressed="true"] em{color:rgba(15,23,42,.55)}' +
       '#bankingDash #dirControls .dfr-tab:focus-visible,#bankingDash #dirControls .dfr-select select:focus-visible{outline:2px solid var(--ab-indigo,#4F46E5);outline-offset:2px}' +
-      '@media(max-width:820px){#bankingDash #dirControls{padding:8px;gap:8px}#bankingDash #dirControls .dfr-sep{display:none}#bankingDash #dirControls .dfr-search{flex-basis:100%}#bankingDash #dirControls .dfr-pills{width:100%;overflow-x:auto;flex-wrap:nowrap}}' +
+      '@media(max-width:820px){#bankingDash #dirControls{gap:8px}#bankingDash #dirControls .dfr-sep{display:none}#bankingDash #dirControls .dfr-search{flex-basis:100%}#bankingDash #dirControls .dfr-pills{width:100%;overflow-x:auto;flex-wrap:nowrap}}' +
       /* Five banking pillars - falling-bars chart (owner-supplied design, namespaced #fpil).
          Tokens mirror the source: light Frosted Porcelain, dark Aurora via html[data-theme=dark]. */
       '#fpil{--fpil-glass:rgba(255,255,255,.72);--fpil-glass-strong:rgba(255,255,255,.88);--fpil-track:rgba(15,23,42,.035);--fpil-border:rgba(255,255,255,.92);--fpil-border-subtle:rgba(15,23,42,.08);--fpil-grid:rgba(15,23,42,.075);--fpil-text:#0f172a;--fpil-text-2:#475569;--fpil-muted:#64748b;--fpil-axis:rgba(15,23,42,.22);--fpil-shadow:0 24px 60px -20px rgba(15,23,42,.10),0 1px 0 rgba(255,255,255,.95) inset;--fpil-shadow-pill:0 4px 16px -4px rgba(15,23,42,.08),0 1px 0 rgba(255,255,255,.9) inset;--fpil-shadow-bar:0 18px 34px -14px rgba(15,23,42,.24),0 1px 0 rgba(255,255,255,.45) inset;color:var(--fpil-text)}' +
@@ -333,7 +350,8 @@
       '#fpil .fpil-btn{appearance:none;border:1px solid var(--fpil-border);background:var(--fpil-glass-strong);color:var(--fpil-text);border-radius:9999px;padding:9px 16px;font:inherit;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:8px;cursor:pointer;box-shadow:var(--fpil-shadow-pill);transition:transform .16s ease,box-shadow .2s ease}' +
       '#fpil .fpil-btn:hover{transform:translateY(-1px)}' +
       '#fpil .fpil-btn:active{transform:scale(.96)}' +
-      '#fpil .fpil-card{border-radius:30px;background:var(--fpil-glass);border:1px solid var(--fpil-border);backdrop-filter:blur(26px) saturate(165%);-webkit-backdrop-filter:blur(26px) saturate(165%);box-shadow:var(--fpil-shadow);padding:26px 26px 28px;overflow:hidden}' +
+      /* v43 owner ask: no panel around the pillars chart - it sits straight on the page. */
+      '#fpil .fpil-card{background:none;border:0;border-radius:0;box-shadow:none;padding:0;overflow:hidden}' +
       '#fpil .fpil-viewport{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:stretch}' +
       '#fpil .fpil-yaxis{position:relative;height:410px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;padding-right:4px;font-size:12px;font-weight:600;color:var(--fpil-muted);font-variant-numeric:tabular-nums;user-select:none}' +
       '#fpil .fpil-yaxis span{transform:translateY(-50%);line-height:1}' +
@@ -375,12 +393,35 @@
       '#fpil .fpil-stat{display:flex;flex-direction:column;gap:2px}' +
       '#fpil .fpil-stat-l{font-size:11.2px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--fpil-muted)}' +
       '#fpil .fpil-stat-v{font-size:16.3px;font-weight:700;font-variant-numeric:tabular-nums}' +
-      '@media(max-width:780px){#fpil .fpil-card{padding:18px 14px 20px;border-radius:24px}#fpil .fpil-viewport{grid-template-columns:30px minmax(0,1fr);gap:6px}#fpil .fpil-yaxis,#fpil .fpil-stage{height:360px}#fpil .fpil-bars{gap:8px}#fpil .fpil-bar{padding:10px 8px;border-radius:0 0 16px 16px}#fpil .fpil-bar-code{font-size:11px}#fpil .fpil-largest{display:none}#fpil .fpil-tip-label{font-size:10.9px}#fpil .fpil-pill{font-size:9.3px;padding:2px 5px}}' +
+      '@media(max-width:780px){#fpil .fpil-card{padding:0}#fpil .fpil-viewport{grid-template-columns:30px minmax(0,1fr);gap:6px}#fpil .fpil-yaxis,#fpil .fpil-stage{height:360px}#fpil .fpil-bars{gap:8px}#fpil .fpil-bar{padding:10px 8px;border-radius:0 0 16px 16px}#fpil .fpil-bar-code{font-size:11px}#fpil .fpil-largest{display:none}#fpil .fpil-tip-label{font-size:10.9px}#fpil .fpil-pill{font-size:9.3px;padding:2px 5px}}' +
       '@media(max-width:520px){#fpil .fpil-pill .fpil-long{display:none}}' +
       '@media(min-width:521px){#fpil .fpil-pill .fpil-short{display:none}}' +
       '#fpil .fpil-stat-v.insured{color:#047857}#fpil .fpil-stat-v.uninsured{color:#b45309}' +
       'html[data-theme="dark"] #fpil .fpil-stat-v.insured{color:#6ee7b7}html[data-theme="dark"] #fpil .fpil-stat-v.uninsured{color:#fcd34d}' +
-      '@media (prefers-reduced-motion:reduce){#fpil .fpil-detail{animation:none}#fpil .fpil-btn,#fpil .fpil-track{transition:none}}';
+      '@media (prefers-reduced-motion:reduce){#fpil .fpil-detail{animation:none}#fpil .fpil-btn,#fpil .fpil-track{transition:none}}' +
+      /* v41 owner ask: IFSC lookup dock is centred and its field is the news masthead search beam
+         (.sh-masthead .sr-beam) rebuilt on studio tokens - conic ring on a 2px padding, 46px glass
+         pill, magnifier left, clear right. Masthead CSS is scoped to .sh-masthead, so it cannot reach
+         inside #bankingDash; these are the same values in studio variables. */
+      '.ab-ifsc-dock{text-align:center}' +
+      '.ab-ifsc-dock .ab-card-title{margin:0}' +
+      '.ab-ifsc-dock .ab-card-note{display:block;margin:4px auto 0;max-width:62ch}' +
+      '.difsc-form{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin-top:18px}' +
+      '.difsc-beam{position:relative;flex:0 1 320px;min-width:0;max-width:320px;margin:0;border-radius:999px;padding:1px;background:var(--ab-border-strong);overflow:hidden;isolation:isolate;box-shadow:var(--ab-shadow-md);transition:transform 220ms var(--ab-ease),box-shadow 220ms ease}' +
+      '.difsc-beam::before{content:"";position:absolute;left:50%;top:50%;width:104%;aspect-ratio:1;background:conic-gradient(from 0deg,var(--ab-indigo),var(--ab-teal),var(--ab-amber),var(--ab-rose),var(--ab-indigo));transform:translate(-50%,-50%) rotate(0deg);animation:difsc-spin 6s linear infinite;will-change:transform;pointer-events:none;z-index:0}' +
+      '@keyframes difsc-spin{to{transform:translate(-50%,-50%) rotate(360deg)}}' +
+      '.difsc-beam:focus-within{transform:scale(1.01);outline:2px solid var(--ab-indigo);outline-offset:3px}' +
+      '.difsc-beam-inner{position:relative;z-index:1;display:flex;align-items:center;gap:8px;height:38px;padding:0 4px 0 14px;border-radius:999px;background:var(--ab-card);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%)}' +
+      '.difsc-beam-inner .ic{width:16px;height:16px;flex:none;fill:var(--ab-muted)}' +
+      '.difsc-beam-inner input{flex:1;min-width:0;height:100%;border:0;border-radius:0;outline:0;padding:0;background:none;box-shadow:none;color:var(--ab-text);caret-color:var(--ab-indigo);font:400 14px/1.2 "Segoe UI Variable",Selawik,"Segoe UI",system-ui,"Noto Sans",sans-serif;appearance:none;-webkit-appearance:none}' +
+      '.difsc-beam-inner input::placeholder{color:var(--ab-muted);opacity:1}' +
+      '.difsc-beam-inner input:focus-visible{outline:none}' +
+      '.difsc-clear{display:none;align-items:center;justify-content:center;width:32px;height:32px;flex:none;padding:0;border:0;border-radius:50%;background:none;color:var(--ab-muted);cursor:pointer;transition:background 150ms,color 150ms}' +
+      '.difsc-clear:hover{color:var(--ab-text)}' +
+      '.difsc-clear .ic{width:15px;height:15px;fill:currentColor}' +
+      '.difsc-beam.has-text .difsc-clear{display:flex}' +
+      '.difsc-go{height:40px;border-radius:999px}' +
+      '@media (prefers-reduced-motion:reduce){.difsc-beam::before{animation:none}.difsc-beam{transition:none}}';
     doc.head.appendChild(dirCss);
   }
   root.SHDashboards = root.SHDashboards || {};
@@ -412,15 +453,19 @@
     STATES.sort();
 
     el.innerHTML =
-      '<div class="ab-head"><div><p class="ab-kicker">Banking · Bank Directory</p><h2 class="ab-title">Bank Directory &amp; IFSC Lookup</h2>' +
-      '<p class="ab-sub">Look up any 11-character IFSC code live, then explore all ' + banks.length + ' Indian banks and NBFCs by category, state, sponsor bank or name.</p></div>' +
-      '<span class="ab-badge ab-badge-teal">IFSC data: ifsc.razorpay.com</span></div>' +
+      '<h2 class="sh-sr-only">Bank Directory &amp; IFSC Lookup</h2>' +
 
-      '<section class="ab-section"><div class="ab-card ab-ifsc-card">' +
-        '<div class="ab-between"><div><h3 class="ab-card-title">Live IFSC lookup</h3><span class="ab-card-note">Bank, branch, address, MICR and payment rails (UPI, IMPS, NEFT, RTGS, SWIFT) for any IFSC code.</span></div><span class="ab-badge ab-badge-neutral">Live API</span></div>' +
-        '<form class="ab-ifsc-form" id="ifscForm" novalidate><div class="ab-input-group"><span class="ab-prefix">IFSC</span><input class="ab-input" id="ifscInput" type="text" maxlength="11" placeholder="e.g. SBIN0000300" autocomplete="off" spellcheck="false" aria-label="11-character IFSC code" aria-describedby="ifscHelp"></div><button class="ab-btn ab-btn-primary" type="submit" id="ifscSubmit">Look up IFSC</button></form>' +
-        '<p class="ab-small ab-muted" id="ifscHelp" style="margin-top:6px">Format: 4 letters + 0 + 6 alphanumeric characters (e.g. SBIN0000300).</p>' +
-        '<div class="ab-sample-chips"><span class="ab-small ab-muted">Try:</span>' + ['SBIN0000300', 'HDFC0000240', 'UBIN0530786', 'IOBA0000001'].map(function (c) { return '<button class="ab-pill ab-btn-sm" type="button" data-ifsc-sample="' + c + '">' + c + '</button>'; }).join('') + '</div>' +
+      '<section class="ab-section"><div class="ab-card ab-ifsc-card ab-ifsc-dock">' +
+        '<h3 class="ab-card-title">Live IFSC lookup</h3>' +
+        '<span class="ab-card-note">Bank, branch, address, MICR and payment rails (UPI, IMPS, NEFT, RTGS, SWIFT) for any IFSC code.</span>' +
+        '<form class="difsc-form" id="ifscForm" role="search" novalidate>' +
+          '<div class="difsc-beam" id="ifscBeam"><div class="difsc-beam-inner">' +
+            '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>' +
+            '<input id="ifscInput" type="text" maxlength="11" placeholder="e.g. SBIN0000300" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="11-character IFSC code">' +
+            '<button class="difsc-clear" id="ifscClear" type="button" aria-label="Clear IFSC code"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>' +
+          '</div></div>' +
+          '<button class="ab-btn ab-btn-primary difsc-go" type="submit" id="ifscSubmit">Look up IFSC</button>' +
+        '</form>' +
         '<div class="ab-ifsc-result" id="ifscResult" aria-live="polite"></div>' +
       '</div></section>' +
 
@@ -463,6 +508,12 @@
     var $ = function (s) { return el.querySelector(s); };
     var $$ = function (s) { return Array.prototype.slice.call(el.querySelectorAll(s)); };
 
+    function setIfscValue(v) {
+      var i = $('#ifscInput'), beam = $('#ifscBeam');
+      if (i) i.value = v;
+      if (beam) beam.classList.toggle('has-text', !!v);
+    }
+
     function bankForIfsc(ifsc) {
       if (!ifsc) return null;
       for (var i = 0; i < banks.length; i++) { var p = banks[i].ifsc_prefix; if (p && ifsc.indexOf(p) === 0) return banks[i]; }
@@ -497,7 +548,7 @@
         box.innerHTML = '<div class="ab-alert ab-alert-rose" role="alert"><span>Enter a valid 11-character IFSC code (4 letters, 0, 6 alphanumeric characters), e.g. SBIN0000300.</span></div>';
         return;
       }
-      st.ifsc = code; $('#ifscInput').value = code;
+      st.ifsc = code; setIfscValue(code);
       var btn = $('#ifscSubmit'); btn.disabled = true; btn.innerHTML = '<span class="ab-spin" aria-hidden="true"></span> Looking up…';
       box.innerHTML = '<div class="ab-card" style="box-shadow:none" aria-busy="true"><div class="ab-row" style="gap:12px"><span class="ab-skel" style="width:44px;height:44px;border-radius:10px"></span><div style="flex:1"><div class="ab-skel" style="width:40%;height:16px"></div><div class="ab-skel" style="width:25%;height:12px;margin-top:8px"></div></div></div><div class="ab-skel" style="height:12px;margin-top:16px"></div><div class="ab-skel" style="height:12px;width:78%;margin-top:8px"></div><div class="ab-skel" style="height:12px;width:56%;margin-top:8px"></div></div>';
       fetch('https://ifsc.razorpay.com/' + encodeURIComponent(code), { credentials: 'omit' })
@@ -637,7 +688,7 @@
     function renderPills() {
       var cats = meta.categories || [];
       function tab(id, label, count) {
-        return '<button class="dfr-tab" type="button" data-dircat="' + id + '" aria-pressed="' + (st.cat === id) + '"><span>' + esc(label) + '</span><em>' + count + '</em></button>';
+        return '<button class="dfr-tab" type="button" data-dircat="' + id + '" aria-pressed="' + (st.cat === id) + '" aria-label="' + esc(label + ' · ' + count + ' institutions') + '"><span>' + esc(label) + '</span></button>';
       }
       $('#dirPills').innerHTML = tab('all', 'All', banks.length) + cats.map(function (c) { return tab(c.id, c.short, c.count); }).join('');
     }
@@ -685,8 +736,6 @@
       if (pop.getAttribute('data-pop-id') === b.id) return;
       pop.setAttribute('data-pop-id', b.id);
       pop.innerHTML = dossierPop(b);
-      pop.classList.remove('is-tall');
-      dpMixLoad(b);
       if (B) B.hydrate(pop);
       pop.classList.remove('is-swap');
       void pop.offsetWidth;
@@ -770,14 +819,14 @@
         '</div>';
       return inner;
     }
-    /* Pop-only dossier (v34): rebuilt from the owner-supplied "Bank of India Profile Card" design —
-       flat institutional layout. Header: logo + name + category/badges left, leader pill right.
-       Then a hairline 3-col key-facts grid (copy buttons on IFSC/helpline, website as a link),
-       then rates (stacked label/value + flat 8px tracks) and quick actions split with a divider.
-       Same data + action hooks as before (data-copy / data-ifsc-prefix / data-close-on-nav /
-       data-dossier-pdf); modal dossierInner is untouched. */
+    /* Pop-only dossier (v40): owner layout — the logo sits centred on top; below it the identity
+       block (name / category · HQ / badges) on the LEFT with the MD/CEO card on the RIGHT; then a
+       bento grid of the bank's real figures (rates / founded / cover / regulator / care / IFSC /
+       website) with the quick actions as the full-width last row. The business mix section was
+       removed by owner request. Same action hooks as before (data-copy / data-ifsc-prefix /
+       data-close-on-nav / data-dossier-pdf); the modal dossierInner is untouched. */
     function dossierPop(b) {
-      var logo = bankLogo(b, 56);
+      var logo = bankLogo(b, 64);
       var hasCards = cardIssuers[b.name] || (b.short_name && b.short_name.length > 2 && Object.keys(cardIssuers).some(function (i) { return i.indexOf(b.short_name) > -1; }));
       var dicgcBadge = b.category === 'nbfc'
         ? '<span class="dp-badge dp-badge-amber">Not DICGC insured</span>'
@@ -791,14 +840,7 @@
         leader = '<div class="dp-leader">' + avatar + '<div><span class="dp-leader-role">' + esc(ld.role) + '</span><span class="dp-leader-name">' + esc(ld.name) + '</span></div></div>';
       }
       var COPY_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
-      var cells = [];
-      function cell(lbl, val, extra) { if (val && val !== '—') cells.push('<div class="dp-cell' + (extra ? ' dp-cell-row' : '') + '"><div class="dp-cell-main"><p class="dp-cell-l">' + esc(lbl) + '</p><p class="dp-cell-v">' + esc(val) + '</p></div>' + (extra || '') + '</div>'); }
-      cell('Founded', b.founded);
-      cell('Regulator', b.regulator || 'RBI');
-      cell('Deposit cover', b.category === 'nbfc' ? 'Not DICGC insured' : 'DICGC ₹5 lakh');
-      cell('IFSC prefix', b.ifsc_prefix, b.ifsc_prefix ? '<button type="button" class="dp-copy" data-copy="' + esc(b.ifsc_prefix) + '" aria-label="Copy IFSC prefix ' + esc(b.ifsc_prefix) + '">' + COPY_SVG + '</button>' : '');
-      cell('Customer care', b.helpline, b.helpline ? '<button type="button" class="dp-copy" data-copy="' + esc(b.helpline) + '" aria-label="Copy customer care number">' + COPY_SVG + '</button>' : '');
-      if (b.domain) cells.push('<a class="dp-cell dp-cell-row" href="https://' + esc(String(b.domain).replace(/^https?:\/\//, '')) + '" target="_blank" rel="noopener noreferrer"><div class="dp-cell-main"><p class="dp-cell-l">Website</p><p class="dp-cell-v">' + esc(b.domain) + '</p></div><span class="dp-copy" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M7 7h10v10"/></svg></span></a>');
+      var EXT_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M7 7h10v10"/></svg>';
       var fdr = M.fdRates(b, 'general');
       var lr = M.loanRate(b, 'home');
       function dpBar(lbl, rate, loan) {
@@ -810,70 +852,27 @@
         '<a class="dp-btn" href="#banking/loans-emi" data-close-on-nav><span>Calculate EMI</span><span class="dp-arr">→</span></a>' +
         (hasCards ? '<a class="dp-btn" href="#banking/credit-cards" data-close-on-nav><span>Credit cards</span><span class="dp-arr">→</span></a>' : '') +
         (b.netbanking ? '<a class="dp-btn" href="' + esc(b.netbanking) + '" target="_blank" rel="noopener noreferrer"><span>NetBanking</span><span class="dp-arr">↗</span></a>' : '') +
-        (b.helpline ? '<button type="button" class="dp-btn" data-copy="' + esc(b.helpline) + '"><span>Copy helpline</span>' + COPY_SVG.replace('<svg ', '<svg class="dp-arr" ') + '</button>' : '') +
         (b.ifsc_prefix ? '<button type="button" class="dp-btn" data-ifsc-prefix="' + esc(b.ifsc_prefix) + '"><span>Find ' + esc(b.ifsc_prefix) + ' branch</span><span class="dp-arr">→</span></button>' : '');
-      return '<div class="dp-head">' +
-          '<div class="dp-id">' + logo + '<div class="dp-id-txt"><h3 class="dp-name">' + esc(b.name) + '</h3><p class="dp-sub">' + esc(b.category_label) + ' · ' + esc(b.hq ? b.hq + ', ' + b.state : (b.state || '')) + '</p><div class="dp-badges">' + dicgcBadge + '<span class="dp-badge dp-badge-neu">RBI regulated</span></div></div></div>' +
+      function bigv(v) { return '<p class="dp-big">' + esc(v) + '</p>'; }
+      function copyBtn(val, label) { return '<button type="button" class="dp-copy" data-copy="' + esc(val) + '" aria-label="' + esc(label) + '">' + COPY_SVG + '</button>'; }
+      // brand_colour drives one low-alpha wash + the tile rule; the tile is the only tinted surface.
+      var brand = /^#[0-9a-f]{6}$/i.test(String(b.brand_color || '')) ? ' style="--dp-acc:' + b.brand_color + '"' : '';
+      var bento = '<div class="dp-bento"' + brand + '>' +
+        '<div class="dp-b dp-b-rates"><div class="dp-h">Indicative rates <span>% p.a.</span></div>' + dpBar('FD · 3 year', fdr.y3) + dpBar('FD · special', fdr.special) + dpBar('Home loan · from', lr, true) + '<p class="dp-note">Category-model rates — confirm with the bank before acting.</p></div>' +
+        '<div class="dp-b"><p class="dp-cell-l">Founded</p>' + bigv(b.founded || '—') + '</div>' +
+        '<div class="dp-b"><p class="dp-cell-l">Deposit cover</p>' + bigv(b.category === 'nbfc' ? 'None' : '₹5 lakh') + '<p class="dp-small">' + (b.category === 'nbfc' ? 'NBFC · outside DICGC' : 'DICGC insured') + '</p></div>' +
+        '<div class="dp-b"><p class="dp-cell-l">Regulator</p>' + bigv(b.regulator || 'RBI') + '</div>' +
+        '<div class="dp-b"><div class="dp-b-row"><p class="dp-cell-l">Customer care</p>' + (b.helpline ? copyBtn(b.helpline, 'Copy customer care number') : '') + '</div>' + bigv(b.helpline || '—') + '</div>' +
+        (b.ifsc_prefix ? '<div class="dp-b dp-b-ifsc"><div class="dp-b-row"><p class="dp-cell-l">IFSC prefix</p>' + copyBtn(b.ifsc_prefix, 'Copy IFSC prefix ' + b.ifsc_prefix) + '</div>' + bigv(b.ifsc_prefix) + '<p class="dp-small">First four characters of every branch code</p></div>' : '') +
+        (b.domain ? '<a class="dp-b dp-b-site' + (b.ifsc_prefix ? '' : ' dp-b-wide') + '" href="https://' + esc(String(b.domain).replace(/^https?:\/\//, '')) + '" target="_blank" rel="noopener noreferrer"><div class="dp-b-row"><div><p class="dp-cell-l">Website</p>' + bigv(b.domain) + '</div><span class="dp-copy" aria-hidden="true">' + EXT_SVG + '</span></div></a>' : '') +
+        '<div class="dp-b dp-b-actions"><div class="dp-h">Quick actions</div><div class="dp-btns">' + btns + '</div><button type="button" class="dp-btn dp-pdf" data-dossier-pdf="' + esc(b.id) + '"><span>Download summary PDF</span><span class="dp-arr">↓</span></button></div>' +
+        '</div>';
+      return '<div class="dp-logo">' + logo + '</div>' +
+        '<div class="dp-head">' +
+          '<div class="dp-id"><h3 class="dp-name">' + esc(b.name) + '</h3><p class="dp-sub">' + esc(b.category_label) + ' · ' + esc(b.hq ? b.hq + ', ' + b.state : (b.state || '')) + '</p><div class="dp-badges">' + dicgcBadge + '<span class="dp-badge dp-badge-neu">RBI regulated</span></div></div>' +
           leader +
         '</div>' +
-        '<div class="dp-facts">' + cells.join('') + '</div>' +
-        '<div class="dp-split">' +
-          '<div class="dp-rates"><div class="dp-h">Indicative rates <span>% p.a.</span></div>' + dpBar('FD · 3 year', fdr.y3) + dpBar('FD · special', fdr.special) + dpBar('Home loan · from', lr, true) + '<p class="dp-note">Indicative category-model rates — confirm with the bank before acting.</p></div>' +
-          '<div class="dp-actions"><div class="dp-h">Quick actions</div><div class="dp-btns">' + btns + '</div><button type="button" class="dp-btn dp-pdf" data-dossier-pdf="' + esc(b.id) + '"><span>Download summary PDF</span><span class="dp-arr">↓</span></button></div>' +
-        '</div>' +
-        '<div class="dp-mix" id="dpMix" hidden></div>';
-    }
-    /* Business mix (v35): fed by /media/site/bank-mix.json — a data endpoint that can be refreshed
-       (monthly updater / owner) without touching this code. Amounts are as published by each bank
-       (exchange filings / investor presentations). Banks without an entry render nothing. */
-    var mixData = null, mixFetch = null;
-    var MIX_OPS = [1, .62, .4, .26];
-    function dpMixLoad(b) {
-      var host = $('#dpMix'); if (!host) return;
-      if (!mixFetch) mixFetch = fetch('/media/site/bank-mix.json', { headers: { Accept: 'application/json' } }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { mixData = j; return j; }).catch(function () { return null; });
-      mixFetch.then(function (j) {
-        var host2 = $('#dpMix');
-        if (!host2) return;
-        var pop = host2.closest('.bcar-pop');
-        if (pop && pop.getAttribute('data-pop-id') !== b.id) return;
-        var m = j && j.banks && j.banks[b.id];
-        if (!m || (!m.depositsCr && !m.advancesCr && !m.aumCr)) { host2.hidden = true; return; }
-        dpMixRender(host2, m, j.sourceNote);
-        requestAnimationFrame(function () {
-          // flex children shrink to the fixed height, so scrollHeight lies; measure natural height instead
-          var p3 = host2.closest('.bcar-pop');
-          if (!p3) return;
-          var prev = p3.style.height;
-          p3.style.height = 'auto';
-          var natural = p3.scrollHeight;
-          p3.style.height = prev;
-          if (natural > p3.clientHeight + 2) p3.classList.add('is-tall');
-        });
-      });
-    }
-    function dpMixDate(iso) {
-      var p = String(iso || '').split('-'), MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-      return p.length === 3 ? (+p[2]) + ' ' + MO[+p[1] - 1] + ' ' + p[0] : String(iso || '');
-    }
-    function dpMixRender(host, m, srcNote) {
-      /* NBFCs/HFCs: loan book (aumCr) stands in for advances; deposits row only when the
-         institution actually reports a deposit book. Labels overridable per entry. */
-      var depVal = m.depositsCr || 0, advVal = m.advancesCr || m.aumCr || 0;
-      if (!depVal && !advVal) { host.hidden = true; return; }
-      var max = Math.max(depVal, advVal) || 1;
-      function segbar(mix, cls) {
-        if (!mix || !mix.length) return '';
-        return '<div class="dp-mixbar">' + mix.map(function (s, i) { return '<i class="' + cls + '" style="width:' + s.pct + '%;opacity:' + (MIX_OPS[i] || 1) + '" title="' + esc(s.label) + ' ' + s.pct + '%"></i>'; }).join('') + '</div>' +
-          '<div class="dp-mixleg">' + mix.map(function (s, i) { return '<span><i class="' + cls + '" style="opacity:' + (MIX_OPS[i] || 1) + '"></i>' + esc(s.label) + ' · ' + s.pct + '%</span>'; }).join('') + '</div>';
-      }
-      host.innerHTML =
-        '<div class="dp-h dp-mix-h">Business mix <span>as of ' + esc(dpMixDate(m.asOf)) + (m.status ? ' · ' + esc(m.status) : '') + '</span></div>' +
-        (depVal ? '<div class="dp-mixrow"><span class="dp-rate-l">' + esc(m.depLabel || 'Deposits') + '</span><span class="dp-track"><i style="width:' + Math.round((depVal / max) * 100) + '%"></i></span><span class="dp-rate-v">' + inr(depVal) + ' Cr</span></div>' : '') +
-        (advVal ? '<div class="dp-mixrow"><span class="dp-rate-l">' + esc(m.advLabel || 'Advances') + '</span><span class="dp-track is-loan"><i style="width:' + Math.round((advVal / max) * 100) + '%"></i></span><span class="dp-rate-v">' + inr(advVal) + ' Cr</span></div>' : '') +
-        (m.depositMix ? '<div class="dp-mixlbl">Deposit composition</div>' + segbar(m.depositMix, 'dp-dep') : '') +
-        (m.advanceMix ? '<div class="dp-mixlbl">' + esc(m.advMixLabel || 'Advances composition') + '</div>' + segbar(m.advanceMix, 'dp-adv') : '') +
-        '<p class="dp-note">' + esc(srcNote || 'Source: bank exchange filings / investor presentations') + ' — ' + esc(m.source || '') + '. Percentages are from, or derived from, the published figures.</p>';
-      host.hidden = false;
+        bento;
     }
     function openBank(id) {
       var b = banks.filter(function (x) { return x.id === id; })[0]; if (!b) return;
@@ -1048,23 +1047,24 @@
 
     // wiring
     $('#ifscForm').addEventListener('submit', function (e) { e.preventDefault(); ifscLookup($('#ifscInput').value); });
+    $('#ifscInput').addEventListener('input', function (e) { $('#ifscBeam').classList.toggle('has-text', !!e.target.value); });
+    $('#ifscClear').addEventListener('click', function () { setIfscValue(''); $('#ifscInput').focus(); });
     el.addEventListener('click', function (e) {
       var bcard = e.target.closest && e.target.closest('.bcard');
       if (bcard && !bcard.classList.contains('center')) { carIdx = +bcard.getAttribute('data-bci'); carPos(); return; }
       var carNext = e.target.closest && e.target.closest('[data-carnext]'); if (carNext) { carIdx += 1; carPos(); return; }
       var carPrev = e.target.closest && e.target.closest('[data-carprev]'); if (carPrev) { carIdx -= 1; carPos(); return; }
-      var sample = e.target.closest && e.target.closest('[data-ifsc-sample]'); if (sample) { ifscLookup(sample.getAttribute('data-ifsc-sample')); return; }
       var copy = e.target.closest && e.target.closest('[data-copy]'); if (copy) { C.copyText(copy.getAttribute('data-copy')); return; }
       var pillar = e.target.closest && e.target.closest('[data-pillar]'); if (pillar) { st.cat = pillar.getAttribute('data-pillar'); st.page = 1; renderPillars(); renderPills(); renderShow(); renderGrid(); var exp = $('#dirShowSec'); if (exp) window.scrollTo({ top: exp.getBoundingClientRect().top + window.pageYOffset - 110, behavior: C.reduce.matches ? 'auto' : 'smooth' }); return; }
       var cat = e.target.closest && e.target.closest('[data-dircat]'); if (cat) { st.cat = cat.getAttribute('data-dircat'); st.page = 1; renderPillars(); renderPills(); renderShow(); renderGrid(); return; }
       var bank = e.target.closest && e.target.closest('[data-bank]'); if (bank) { openBank(bank.getAttribute('data-bank')); return; }
       var pdf = e.target.closest && e.target.closest('[data-dossier-pdf]'); if (pdf) { var pb = banks.filter(function (x) { return x.id === pdf.getAttribute('data-dossier-pdf'); })[0]; if (pb) exportDossierPdf(pb); return; }
       var prefix = e.target.closest && e.target.closest('[data-ifsc-prefix]'); if (prefix) {
-        var inp = $('#ifscInput'); inp.value = prefix.getAttribute('data-ifsc-prefix');
+        setIfscValue(prefix.getAttribute('data-ifsc-prefix'));
         C.closeOverlay();
         var card = $('#ifscCard') || el.querySelector('.ab-ifsc-card');
         window.scrollTo({ top: card.getBoundingClientRect().top + window.pageYOffset - 140, behavior: C.reduce.matches ? 'auto' : 'smooth' });
-        inp.focus(); return;
+        $('#ifscInput').focus(); return;
       }
       if (e.target.closest && e.target.closest('[data-close-on-nav]')) { C.closeOverlay(); return; }
       if (e.target.closest && e.target.closest('[data-ab-close]')) { C.closeOverlay(); return; }
