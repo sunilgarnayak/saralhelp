@@ -305,150 +305,44 @@
       '.fn-scope ::selection{background:var(--f-brand150)}';
     if (!document.getElementById('sh-fd-fluent-tokens')) { var ft = document.createElement('style'); ft.id = 'sh-fd-fluent-tokens'; ft.textContent = FL_TOKENS_CSS; document.head.appendChild(ft); }
 
-    // Maturity & TDS calculator — Microsoft Fluent 2: Segoe UI, neutral grey ramp, brandWeb blue,
-    // 4-8px radii, stroke-based cards with layered ambient+key shadows, 150-250ms easy-ease motion.
+    // Maturity & TDS calculator: owner reference "Maturity & TDS Calculator (5).html" (Fluent 2 solids).
+    // Keeps ids/state/wiring (st, calcResult, data-prod/citizen/slab, chips, updateCalc).
     function injectCalcCss() {
       if (document.getElementById('sh-fd-calc-css')) return;
       var s = document.createElement('style'); s.id = 'sh-fd-calc-css';
-      s.textContent =
-        '#fdCalc .fdc-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}' +
-        '#fdCalc .fdc-grid>*{min-width:0}' +
-        '@media(min-width:980px){#fdCalc .fdc-grid{grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:16px}}' +
-        '#fdCalc .fdc-sheet,#fdCalc .fdc-card{background:var(--f-bg1);border:1px solid var(--f-stroke2);border-radius:8px;color:var(--f-ink1)}' +
-        '#fdCalc .fdc-sheet{padding:20px 20px 18px;box-shadow:var(--f-shadow4)}' +
-        '#fdCalc .fdc-right{display:flex;flex-direction:column;gap:16px;min-width:0}' +
-        '#fdCalc .fdc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px;min-height:24px}' +
-        '#fdCalc .fdc-title{margin:0;font-size:16px;line-height:22px;font-weight:600;letter-spacing:0}' +
-        '#fdCalc .fdc-rate{font-size:12px;line-height:16px;font-weight:600;color:var(--f-brand-ink);white-space:nowrap;padding:2px 8px;border-radius:4px;background:var(--f-brand-bg2);border:1px solid var(--f-brand150)}' +
-        'html[data-theme="dark"] #fdCalc .fdc-rate{border-color:var(--f-brand140)}' +
-        '#fdCalc .fdc-group{margin-bottom:12px}' +
-        '#fdCalc .fdc-lrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;min-height:18px}' +
-        '#fdCalc .fdc-label{display:block;font-size:12px;line-height:16px;font-weight:600;color:var(--f-ink1);margin-bottom:4px}' +
-        '#fdCalc .fdc-lrow .fdc-label{margin-bottom:0}' +
-        '#fdCalc .fdc-hint{font-size:12px;line-height:16px;color:var(--f-ink3);font-variant-numeric:tabular-nums}' +
-        '#fdCalc .fdc-seg{display:inline-flex;gap:2px;background:var(--f-bg4);border:1px solid var(--f-stroke2);border-radius:6px;padding:2px;max-width:100%}' +
-        '#fdCalc .fdc-segbtn{appearance:none;border:1px solid transparent;background:transparent;padding:4px 10px;min-height:24px;border-radius:4px;font:inherit;font-size:13px;line-height:16px;font-weight:400;color:var(--f-ink2);cursor:pointer;white-space:nowrap;transition:background-color var(--f-fast) var(--f-ease),color var(--f-fast) var(--f-ease)}' +
-        '#fdCalc .fdc-segbtn:hover{color:var(--f-ink1);background:var(--f-bg2)}' +
-        '#fdCalc .fdc-segbtn[aria-pressed="true"]{background:var(--f-bg1);color:var(--f-ink1);font-weight:600;border-color:var(--f-stroke1);box-shadow:var(--f-shadow2)}' +
-        'html[data-theme="dark"] #fdCalc .fdc-segbtn[aria-pressed="true"]{background:var(--f-bg3);border-color:var(--f-stroke1)}' +
-        '#fdCalc .fdc-segbtn:focus-visible,#fdCalc .fdc-chip:focus-visible,#fdCalc .fdc-select select:focus-visible{outline:none;box-shadow:var(--f-focus)}' +
-        '#fdCalc .fdc-range:focus-visible{outline:none}' +
-        '#fdCalc .fdc-div{border:0;border-top:1px solid var(--f-stroke3);margin:14px 0}' +
-        /* Fluent outline inputs */
-        '#fdCalc .fdc-inbox{display:flex;align-items:center;border:1px solid var(--f-stroke1);border-bottom-width:2px;border-bottom-color:var(--f-stroke1);border-radius:4px;background:var(--f-bg1);height:32px;padding:0 8px;transition:border-color var(--f-fast) var(--f-ease),background-color var(--f-fast) var(--f-ease)}' +
-        'html[data-theme="dark"] #fdCalc .fdc-inbox{background:var(--f-bg4)}' +
-        '#fdCalc .fdc-inbox:hover{border-color:var(--f-ink3)}' +
-        '#fdCalc .fdc-inbox:focus-within{border-color:var(--f-brand);border-bottom-width:2px}' +
-        '#fdCalc .fdc-affix{padding:0 4px 0 0;font-size:13px;line-height:16px;color:var(--f-ink2)}' +
-        '#fdCalc .fdc-suffix{padding:0 0 0 4px}' +
-        '#fdCalc .fdc-input{flex:1;min-width:0;border:0;outline:none;background:transparent;font:inherit;font-size:14px;line-height:20px;font-weight:400;color:var(--f-ink1);height:100%;font-variant-numeric:tabular-nums;padding:0}' +
-        '#fdCalc .fdc-input:disabled{color:var(--f-ink3);cursor:default}' +
-        '#fdCalc #fdcFields>.fdc-group:first-child>.fdc-inbox{height:36px}' +
-        '#fdCalc #fdcFields>.fdc-group:first-child>.fdc-inbox .fdc-input{font-size:16px;font-weight:600}' +
-        /* Fluent sliders: 4px track, 20px thumb ring */
-        '#fdCalc .fdc-range{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:2px;background:var(--f-stroke1);outline:none;cursor:pointer;margin:10px 0 6px}' +
-        '#fdCalc .fdc-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;background:var(--f-brand);border:4px solid var(--f-bg1);box-shadow:0 0 0 1px var(--f-stroke1);transition:box-shadow var(--f-fast) var(--f-ease)}' +
-        'html[data-theme="dark"] #fdCalc .fdc-range::-webkit-slider-thumb{border-color:var(--f-bg4);background:var(--f-brand)}' +
-        '#fdCalc .fdc-range:hover::-webkit-slider-thumb{box-shadow:0 0 0 1px var(--f-ink3)}' +
-        '#fdCalc .fdc-range:active::-webkit-slider-thumb{box-shadow:0 0 0 1px var(--f-ink3),0 0 0 5px var(--f-brand150)}' +
-        '#fdCalc .fdc-range::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:var(--f-brand);border:4px solid var(--f-bg1);box-shadow:0 0 0 1px var(--f-stroke1)}' +
-        '#fdCalc .fdc-chips{display:flex;flex-wrap:wrap;gap:4px}' +
-        '#fdCalc .fdc-chip{appearance:none;background:var(--f-bg1);border:1px solid var(--f-stroke1);padding:0 10px;min-height:24px;border-radius:4px;font:inherit;font-size:12px;line-height:16px;font-weight:400;color:var(--f-ink1);cursor:pointer;font-variant-numeric:tabular-nums;transition:background-color var(--f-fast) var(--f-ease),border-color var(--f-fast) var(--f-ease)}' +
-        'html[data-theme="dark"] #fdCalc .fdc-chip{background:var(--f-bg4)}' +
-        '#fdCalc .fdc-chip:hover{background:var(--f-bg3)}' +
-        '#fdCalc .fdc-chip[aria-pressed="true"]{background:var(--f-brand);border-color:var(--f-brand);color:#ffffff;font-weight:600}' +
-        'html[data-theme="dark"] #fdCalc .fdc-chip[aria-pressed="true"]{background:var(--f-brand80);color:#0b1f33}' +
-        '#fdCalc .fdc-twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px}' +
-        '#fdCalc .fdc-select{position:relative;display:flex;align-items:center;border:1px solid var(--f-stroke1);border-bottom-width:2px;border-radius:4px;height:32px;background:var(--f-bg1)}' +
-        'html[data-theme="dark"] #fdCalc .fdc-select{background:var(--f-bg4)}' +
-        '#fdCalc .fdc-select:hover{border-color:var(--f-ink3)}' +
-        '#fdCalc .fdc-select:focus-within{border-color:var(--f-brand)}' +
-        '#fdCalc .fdc-select select{appearance:none;-webkit-appearance:none;border:0;outline:none;background:transparent;font:inherit;font-size:14px;line-height:20px;color:var(--f-ink1);padding:0 28px 0 8px;height:100%;width:100%;cursor:pointer}' +
-        '#fdCalc .fdc-select svg{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--f-ink2);pointer-events:none}' +
-        '#fdCalc .fdc-select select:disabled{color:var(--f-ink3);cursor:default}' +
-        '#fdCalc .fdc-note{margin:8px 0 0;font-size:12px;line-height:16px;color:var(--f-ink3)}' +
-        /* Hero card: Fluent layer card, brand wash strip */
-        '#fdCalc .fdc-hero{position:relative;overflow:hidden;background:var(--f-bg1);border:1px solid var(--f-stroke2);border-radius:8px;padding:20px 20px 16px;color:var(--f-ink1);box-shadow:var(--f-shadow8)}' +
-        '#fdCalc .fdc-hero::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--f-brand)}' +
-        '#fdCalc .fhc-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:2px}' +
-        '#fdCalc .fhc-label{font-size:14px;line-height:20px;font-weight:600;color:var(--f-ink2)}' +
-        '#fdCalc .fhc-meta{font-size:12px;line-height:16px;color:var(--f-ink3);font-variant-numeric:tabular-nums}' +
-        '#fdCalc .fhc-big{margin:2px 0 0;font-size:40px;line-height:52px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--f-ink1)}' +
-        '@media(min-width:980px){#fdCalc .fhc-big{font-size:56px;line-height:64px}}' +
-        '#fdCalc .fhc-stats{display:flex;flex-wrap:wrap;gap:8px 32px;margin-top:12px;padding-top:12px;border-top:1px solid var(--f-stroke3)}' +
-        '#fdCalc .fhc-stats span{display:block;font-size:12px;line-height:16px;color:var(--f-ink3)}' +
-        '#fdCalc .fhc-stats strong{display:block;margin-top:2px;font-size:16px;line-height:22px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--f-ink1)}' +
-        '#fdCalc .fhc-extra{display:flex;gap:12px;flex-wrap:wrap;align-items:baseline;margin-top:10px;font-size:12px;line-height:16px;color:var(--f-ink3)}' +
-        '#fdCalc .fhc-extra:empty{display:none}' +
-        '#fdCalc .fhc-extra strong{font-weight:600;color:var(--f-ink1);font-variant-numeric:tabular-nums}' +
-        '#fdCalc .fhc-herometa{margin:10px 0 0;font-size:12px;line-height:16px;color:var(--f-ink3)}' +
-        /* Growth card */
-        '#fdCalc .fdc-card{padding:16px 20px 14px}' +
-        '#fdCalc .fdc-charthead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}' +
-        '#fdCalc .fdc-h4{margin:0;font-size:14px;line-height:20px;font-weight:600}' +
-        '#fdCalc .fdc-legend{display:flex;gap:14px;font-size:12px;line-height:16px;color:var(--f-ink2)}' +
-        '#fdCalc .fdc-legend span{display:inline-flex;align-items:center;gap:6px}' +
-        '#fdCalc .fdc-legend i{width:8px;height:8px;border-radius:2px;display:inline-block}' +
-        '#fdCalc .fdc-dot-em{background:var(--f-brand)}' +
-        '#fdCalc .fdc-dot-ink{background:var(--f-grey38)}' +
-        '#fdCalc .fdc-viz{width:100%;min-width:0;overflow:hidden}' +
-        '#fdCalc .fdc-svg{width:100%;max-width:100%;min-width:0;height:auto;display:block}' +
-        '#fdCalc .fdc-svg-grid{stroke:var(--f-stroke2);stroke-width:1}' +
-        '#fdCalc .fdc-svg-tick{fill:var(--f-ink3);font-size:11px;font-family:inherit;font-variant-numeric:tabular-nums}' +
-        '#fdCalc .fdc-svg-val{fill:var(--f-ink1);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}' +
-        '#fdCalc .fdc-svg-princ{fill:var(--f-grey38);transform-box:fill-box;transform-origin:50% 100%;animation:fdcBar 250ms var(--f-ease) both}' +
-        '#fdCalc .fdc-svg-int{fill:var(--f-brand);transform-box:fill-box;transform-origin:50% 100%;animation:fdcBar 250ms var(--f-ease) both;animation-delay:40ms}' +
-        'html[data-theme="dark"] #fdCalc .fdc-svg-princ{fill:var(--f-grey50)}' +
-        '@keyframes fdcBar{from{transform:scaleY(0)}to{transform:scaleY(1)}}' +
-        /* Post-tax strip: MessageBar-like */
-        '#fdCalc .fdc-posttax{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:1px solid var(--f-stroke2);border-left:3px solid var(--f-brand);border-radius:6px;padding:10px 14px;background:var(--f-bg2);color:var(--f-ink1)}' +
-        '#fdCalc .fdc-posttax[hidden]{display:none}' +
-        '#fdCalc .fdc-pt-title{margin:0;font-size:13px;line-height:18px;font-weight:600}' +
-        '#fdCalc .fdc-pt-sub{margin:2px 0 0;font-size:12px;line-height:16px;color:var(--f-ink3)}' +
-        '#fdCalc .fdc-pt-val{font-size:20px;line-height:28px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}' +
-        /* TDS card: Fluent data display */
-        '#fdCalc .fdc-tds-title{margin:0;font-size:14px;line-height:20px;font-weight:600}' +
-        '#fdCalc .fdc-tag{font-size:12px;line-height:16px;color:var(--f-ink3);white-space:nowrap}' +
-        '#fdCalc .fdc-tdsgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--f-stroke3);border-bottom:1px solid var(--f-stroke3);margin-top:10px}' +
-        '#fdCalc .fdc-metric{padding:12px 16px;border-left:1px solid var(--f-stroke3);min-width:0}' +
-        '#fdCalc .fdc-metric:first-child{border-left:0;padding-left:0}' +
-        '#fdCalc .fdc-metric span{display:block;font-size:12px;line-height:16px;color:var(--f-ink3)}' +
-        '#fdCalc .fdc-metric strong{display:block;margin-top:2px;font-size:20px;line-height:28px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}' +
-        '#fdCalc .fdc-metric .fdc-warn{color:#bc4b09}' +
-        'html[data-theme="dark"] #fdCalc .fdc-metric .fdc-warn{color:#fce100}' +
-        '#fdCalc .fdc-banner{display:flex;align-items:flex-start;gap:8px;margin-top:10px;font-size:12px;line-height:16px;color:var(--f-ink2)}' +
-        '#fdCalc .fdc-banner svg{width:16px;height:16px;flex:0 0 16px;margin-top:1px;color:var(--f-brand)}' +
-        '#fdCalc .fdc-banner.is-warn{padding:8px 12px;border-radius:4px;background:#fff4ce;border:1px solid #fde300;color:#5c4400}' +
-        'html[data-theme="dark"] #fdCalc .fdc-banner.is-warn{background:#433519;border-color:#7a5d00;color:#fce100}' +
-        '#fdCalc .fdc-banner.is-warn svg{color:inherit}' +
-        '@media(max-width:640px){#fdCalc .fdc-sheet,#fdCalc .fdc-card{padding:16px}#fdCalc .fdc-hero{padding:16px}#fdCalc .fdc-seg{flex-wrap:wrap}#fdCalc .fdc-segbtn{flex:1 1 auto}#fdCalc .fdc-tdsgrid{grid-template-columns:1fr}#fdCalc .fdc-metric{border-left:0;padding:10px 0}#fdCalc .fdc-metric+.fdc-metric{border-top:1px solid var(--f-stroke3)}}' +
-        '@media (prefers-reduced-motion:reduce){#fdCalc .fdc-svg-princ,#fdCalc .fdc-svg-int{animation:none}#fdCalc .fdc-range::-webkit-slider-thumb{transition:none}}';
+      s.textContent = "#fdCalc .fdc-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:stretch}#fdCalc .fdc-grid>*{min-width:0}@media(min-width:1024px){#fdCalc .fdc-grid{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}}#fdCalc .fdc-col{display:flex;flex-direction:column;gap:12px;min-width:0;height:100%}#fdCalc .fdc-card{background:var(--f-bg1);border:1px solid var(--f-stroke2);border-radius:8px;color:var(--f-ink1);padding:20px;box-shadow:var(--f-shadow2)}#fdCalc .fdc-grow{flex:1;display:flex;flex-direction:column;justify-content:space-between}#fdCalc .fdc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}#fdCalc .fdc-title{margin:0;font-size:18px;line-height:1.3;font-weight:600;letter-spacing:-.015em;flex:0 0 auto;white-space:nowrap}#fdCalc .fdc-card:first-child .fdc-head{align-items:flex-start}#fdCalc .fdc-card:first-child .fdc-rate{white-space:normal;text-align:right;line-height:1.25;max-width:48%}#fdCalc .fdc-title-sm{margin:0;font-size:18px;line-height:1.3;font-weight:600;letter-spacing:-.015em;display:flex;align-items:center;gap:8px}#fdCalc .fdc-rate{display:inline-flex;align-items:center;padding:3px 8px;border-radius:4px;font-size:12px;line-height:1.3;font-weight:600;white-space:nowrap;color:var(--f-brand-ink);background:var(--f-brand-bg2);border:1px solid var(--f-brand150)}html[data-theme=\"dark\"] #fdCalc .fdc-rate{border-color:var(--f-brand140)}#fdCalc .fdc-group{margin-bottom:14px}#fdCalc .fdc-group:last-child{margin-bottom:0}#fdCalc .fdc-lrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}#fdCalc .fdc-lrow-tight{margin-bottom:4px}#fdCalc .fdc-label{display:block;font-size:12px;font-weight:600;line-height:16px;color:var(--f-ink1);margin-bottom:6px}#fdCalc .fdc-lrow .fdc-label{margin-bottom:0}#fdCalc .fdc-sub{display:block;font-size:14px;font-weight:600;line-height:1.35}#fdCalc .fdc-hint{font-size:12px;line-height:16px;color:var(--f-ink2);font-variant-numeric:tabular-nums}#fdCalc .fdc-cap{font-size:12px;line-height:1.35;color:var(--f-ink3)}#fdCalc .fdc-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;padding:2px;background:var(--f-bg4);border-radius:4px}#fdCalc .fdc-seg[aria-labelledby=\"fdcLblType\"]{grid-template-columns:repeat(3,minmax(0,1fr))}#fdCalc .fdc-seg[aria-labelledby=\"fdcLblType\"] .fdc-segbtn{padding-left:4px;padding-right:4px}#fdCalc .fdc-segbtn{appearance:none;border:0;background:transparent;color:var(--f-ink2);font:inherit;font-size:12px;font-weight:400;padding:6px;border-radius:3px;cursor:pointer;white-space:nowrap;transition:background-color .16s var(--f-ease),color .16s var(--f-ease),box-shadow .16s var(--f-ease)}#fdCalc .fdc-segbtn:hover:not([aria-pressed=\"true\"]){color:var(--f-ink1);background:var(--f-bg5)}#fdCalc .fdc-segbtn[aria-pressed=\"true\"]{background:var(--f-brand);color:var(--f-on-brand);font-weight:600;box-shadow:var(--f-shadow2)}#fdCalc .fdc-segbtn:focus-visible,#fdCalc .fdc-chip:focus-visible,#fdCalc .fdc-select select:focus-visible{outline:none;box-shadow:var(--f-focus)}#fdCalc .fdc-range:focus-visible{outline:none}#fdCalc .fdc-div{height:1px;background:var(--f-stroke3);margin:14px 0;border:0}#fdCalc .fdc-inbox{display:flex;align-items:center;border:1px solid var(--f-stroke1);border-bottom:1px solid var(--f-ink3);border-radius:4px;background:var(--f-bg1);padding:0 10px;transition:border-color .15s ease}#fdCalc .fdc-inbox:hover{background:var(--f-bg2)}#fdCalc .fdc-inbox:focus-within{background:var(--f-bg1);border-bottom:2px solid var(--f-brand)}#fdCalc .fdc-affix{font-size:14px;font-weight:400;color:var(--f-ink2);user-select:none}#fdCalc .fdc-suffix{font-size:12px}#fdCalc .fdc-input{width:100%;flex:1;min-width:0;border:0;outline:none;background:transparent;font:inherit;font-size:16px;font-weight:600;color:var(--f-ink1);padding:7px 6px;font-variant-numeric:tabular-nums}#fdCalc .fdc-input-sm{font-size:14px;padding:6px 4px}#fdCalc .fdc-input:disabled{color:var(--f-ink3);cursor:default}#fdCalc .fdc-input::-webkit-outer-spin-button,#fdCalc .fdc-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}#fdCalc .fdc-input[type=number]{-moz-appearance:textfield;appearance:textfield}#fdCalc .fdc-amount{margin-top:6px}#fdCalc .fdc-slider{margin:12px 0 10px;display:flex;align-items:center}#fdCalc .fdc-slider-tight{margin:8px 0 0}#fdCalc .fdc-range{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:2px;background:var(--f-stroke1);outline:none;cursor:pointer}#fdCalc .fdc-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;background:var(--f-brand);border:4px solid var(--f-bg1);box-shadow:0 0 0 1px var(--f-stroke1);cursor:pointer;transition:transform .14s var(--f-ease),background-color .14s ease}#fdCalc .fdc-range::-webkit-slider-thumb:hover{background:var(--f-brand-hover);transform:scale(1.1)}#fdCalc .fdc-range::-webkit-slider-thumb:active{background:var(--f-brand-pressed);transform:scale(.95)}#fdCalc .fdc-range::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--f-brand);border:4px solid var(--f-bg1);box-shadow:0 0 0 1px var(--f-stroke1);cursor:pointer}#fdCalc .fdc-chips{display:flex;flex-wrap:wrap;gap:6px}#fdCalc .fdc-chips-top{margin-top:10px}#fdCalc .fdc-chip{appearance:none;border:1px solid var(--f-stroke1);background:var(--f-bg1);color:var(--f-ink1);font:inherit;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;padding:5px 10px;border-radius:4px;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease}#fdCalc .fdc-chip:hover:not([aria-pressed=\"true\"]):not(:disabled){background:var(--f-bg2);border-color:var(--f-stroke1)}#fdCalc .fdc-chip:disabled{opacity:.45;cursor:not-allowed}#fdCalc .fdc-chip[aria-pressed=\"true\"]{background:var(--f-brand);border-color:var(--f-brand);color:var(--f-on-brand)}#fdCalc [data-fdcamt][aria-pressed=\"true\"]{background:#5c2e91;border-color:#5c2e91}#fdCalc [data-fdcyrs][aria-pressed=\"true\"]{background:#038387;border-color:#038387}html[data-theme=\"dark\"] #fdCalc [data-fdcamt][aria-pressed=\"true\"]{background:#8764b8;border-color:#8764b8;color:#fff}html[data-theme=\"dark\"] #fdCalc [data-fdcyrs][aria-pressed=\"true\"]{background:#0b8f93;border-color:#0b8f93;color:#fff}#fdCalc .fdc-twocol{display:grid;grid-template-columns:1fr 1fr;gap:10px}#fdCalc .fdc-select{position:relative;display:flex;align-items:center}#fdCalc .fdc-select select{appearance:none;-webkit-appearance:none;width:100%;border:1px solid var(--f-stroke1);border-bottom:1px solid var(--f-ink3);border-radius:4px;background:var(--f-bg1);font:inherit;font-size:13px;font-weight:400;color:var(--f-ink1);padding:7px 10px;cursor:pointer;outline:none}#fdCalc .fdc-select select:focus{border-bottom:2px solid var(--f-brand)}#fdCalc .fdc-select select:disabled{color:var(--f-ink3);cursor:default}#fdCalc .fdc-select svg{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--f-ink2);pointer-events:none}#fdCalc .fdc-note{margin:8px 0 0;font-size:12px;line-height:1.35;color:var(--f-ink3)}#fdCalc .fdc-hero{position:relative;overflow:hidden;background:var(--f-bg1);border:1px solid var(--f-stroke2);border-radius:8px;padding:20px;color:var(--f-ink1);box-shadow:var(--f-shadow4)}#fdCalc .fdc-hero::before{content:\"\";position:absolute;left:0;right:0;top:0;height:4px;background:var(--f-brand)}#fdCalc .fhc-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}#fdCalc .fhc-label{font-size:12px;font-weight:600;color:var(--f-ink2)}#fdCalc .fhc-meta{font-size:12px;color:var(--f-ink3);font-variant-numeric:tabular-nums}#fdCalc .fhc-big{margin:10px 0 14px;font-size:40px;line-height:1.1;font-weight:600;letter-spacing:-.025em;font-variant-numeric:tabular-nums}#fdCalc .fhc-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-top:12px;border-top:1px solid var(--f-stroke3)}#fdCalc .fhc-stats span{display:block;font-size:12px;color:var(--f-ink2);margin-bottom:2px}#fdCalc .fhc-stats strong{display:block;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}#fdCalc .fhc-extra{display:flex;gap:12px;flex-wrap:wrap;align-items:baseline;margin-top:10px;font-size:12px;color:var(--f-ink2)}#fdCalc .fhc-extra:empty{display:none}#fdCalc .fhc-extra strong{font-weight:600;color:var(--f-ink1);font-variant-numeric:tabular-nums}#fdCalc .fhc-herometa{margin:10px 0 0;font-size:12px;color:var(--f-ink3)}#fdCalc .fdc-charthead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}#fdCalc .fdc-h4{margin:0;font-size:18px;font-weight:600;letter-spacing:-.015em;line-height:1.3}#fdCalc .fdc-legend{display:flex;align-items:center;gap:16px;font-size:12px;color:var(--f-ink2)}#fdCalc .fdc-legend span{display:inline-flex;align-items:center;gap:6px}#fdCalc .fdc-legend i{width:10px;height:10px;border-radius:2px;display:inline-block}#fdCalc .fdc-dot-em{background:#0078d4}#fdCalc .fdc-dot-ink{background:#2b3a4a}html[data-theme=\"dark\"] #fdCalc .fdc-dot-ink{background:#7a8796}#fdCalc .fdc-viz{width:100%;min-width:0;overflow:hidden}#fdCalc .fdc-svg{width:100%;max-width:100%;min-width:0;height:auto;display:block}#fdCalc .fdc-svg-grid{stroke:var(--f-stroke3);stroke-width:1}#fdCalc .fdc-svg-tick{fill:var(--f-ink3);font-size:11px;font-family:inherit;font-variant-numeric:tabular-nums}#fdCalc .fdc-svg-x{font-size:12px}#fdCalc .fdc-svg-val{fill:#8764b8;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}html[data-theme=\"dark\"] #fdCalc .fdc-svg-val{fill:#c3a6e8}#fdCalc .fdc-svg-princ{fill:#2b3a4a;transform-box:fill-box;transform-origin:50% 100%;animation:fdcBar .55s var(--f-ease) both}#fdCalc .fdc-svg-int{fill:#0078d4;transform-box:fill-box;transform-origin:50% 100%;animation:fdcBar .55s var(--f-ease) both}html[data-theme=\"dark\"] #fdCalc .fdc-svg-princ{fill:#7a8796}@keyframes fdcBar{from{transform:scaleY(0);opacity:.25}to{transform:scaleY(1);opacity:1}}#fdCalc .fdc-posttax{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:1px solid var(--f-stroke2);border-left:4px solid var(--f-brand);border-radius:4px;padding:10px 14px;background:var(--f-bg2);color:var(--f-ink1)}#fdCalc .fdc-posttax[hidden]{display:none}#fdCalc .fdc-pt-title{margin:0;font-size:13px;line-height:18px;font-weight:600}#fdCalc .fdc-pt-sub{margin:2px 0 0;font-size:12px;line-height:16px;color:var(--f-ink3)}#fdCalc .fdc-pt-val{font-size:20px;line-height:28px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.015em}#fdCalc .fdc-tds-title{margin:0;font-size:18px;line-height:1.3;font-weight:600;letter-spacing:-.015em}#fdCalc .fdc-tag{display:inline-flex;align-items:center;padding:3px 8px;border-radius:4px;font-size:12px;font-weight:600;line-height:1.3;white-space:nowrap;background:#fff4ce;color:#8a5300;border:1px solid #e6b800}html[data-theme=\"dark\"] #fdCalc .fdc-tag{background:#433519;color:#fce100;border-color:#7a5d00}#fdCalc .fdc-tdsgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}#fdCalc .fdc-metric{background:var(--f-bg2);border:1px solid var(--f-stroke2);border-left:4px solid var(--f-stroke1);border-radius:4px;padding:12px 16px;min-width:0;transition:background-color .18s var(--f-ease),border-color .18s var(--f-ease),box-shadow .18s var(--f-ease),transform .18s var(--f-ease)}#fdCalc .fdc-metric:hover{transform:translateY(-1px);box-shadow:var(--f-shadow2)}#fdCalc .fdc-metric span{display:block;font-size:12px;font-weight:400;color:var(--f-ink2);margin-bottom:4px}#fdCalc .fdc-metric strong{display:block;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.015em;color:var(--f-ink1)}#fdCalc .fdc-m-azure{background:var(--f-brand-bg2);border-color:var(--f-brand150);border-left-color:var(--f-brand)}#fdCalc .fdc-m-azure strong{color:var(--f-brand-ink)}#fdCalc .fdc-m-grape{background:#f6f2fa;border-color:#d6c7e8;border-left-color:#8764b8}#fdCalc .fdc-m-grape strong{color:#5c2e91}#fdCalc .fdc-m-success{background:#f1faf1;border-color:#9fd89f;border-left-color:#107c10}#fdCalc .fdc-m-success strong{color:#107c10}#fdCalc .fdc-m-danger{background:#fdf3f2;border-color:#f1bbbc;border-left-color:#c50f1f}#fdCalc .fdc-m-danger strong{color:#c50f1f}html[data-theme=\"dark\"] #fdCalc .fdc-m-azure{background:#0a2e4a;border-color:#115ea3;border-left-color:#62abf5}html[data-theme=\"dark\"] #fdCalc .fdc-m-azure strong{color:#8ec5f8}html[data-theme=\"dark\"] #fdCalc .fdc-m-grape{background:#2a1f3a;border-color:#5c3d86;border-left-color:#a78bda}html[data-theme=\"dark\"] #fdCalc .fdc-m-grape strong{color:#c9b2ee}html[data-theme=\"dark\"] #fdCalc .fdc-m-success{background:#142a14;border-color:#2f6b2f;border-left-color:#5cc45c}html[data-theme=\"dark\"] #fdCalc .fdc-m-success strong{color:#7fd67f}html[data-theme=\"dark\"] #fdCalc .fdc-m-danger{background:#33130f;border-color:#7a2a24;border-left-color:#f1707f}html[data-theme=\"dark\"] #fdCalc .fdc-m-danger strong{color:#ff9aa4}#fdCalc .fdc-msg{padding:10px 14px;border-radius:4px;font-size:13px;font-weight:400;border:1px solid #9fd89f;background:#f1faf1;color:#0c5e0c}#fdCalc .fdc-msg.is-warn{border-color:#f1bbbc;background:#fdf3f2;color:#a80d1a}html[data-theme=\"dark\"] #fdCalc .fdc-msg{background:#142a14;border-color:#2f6b2f;color:#9be09b}html[data-theme=\"dark\"] #fdCalc .fdc-msg.is-warn{background:#33130f;border-color:#7a2a24;color:#ffb0b8}@media(max-width:1024px){#fdCalc .fdc-card{padding:16px}}@media(max-width:680px){#fdCalc .fdc-tdsgrid{grid-template-columns:1fr}#fdCalc .fhc-big{font-size:32px}}@media(prefers-reduced-motion:reduce){#fdCalc .fdc-svg-princ,#fdCalc .fdc-svg-int{animation:none}#fdCalc .fdc-range::-webkit-slider-thumb,#fdCalc .fdc-metric{transition:none}}";
       document.head.appendChild(s);
     }
     function buildCalcShell() {
       var host = $('#fdCalc'); if (!host) return;
       host.innerHTML = '<div class="fdc-grid fn-scope">' +
-        '<section class="fdc-sheet" aria-label="Deposit parameters">' +
-          '<div class="fdc-head"><h3 class="fdc-title">Maturity &amp; TDS calculator</h3><span class="fdc-rate" id="fdRateTag">—</span></div>' +
-          '<div class="fdc-group"><span class="fdc-label" id="fdcLblType">Deposit type</span><div class="fdc-seg" role="group" aria-labelledby="fdcLblType">' +
-            '<button type="button" class="fdc-segbtn" data-prod="fd" aria-pressed="true">Fixed deposit</button>' +
-            '<button type="button" class="fdc-segbtn" data-prod="rd" aria-pressed="false">Recurring</button>' +
-            '<button type="button" class="fdc-segbtn" data-prod="taxsaver" aria-pressed="false">Tax-saver 80C</button></div></div>' +
-          '<div class="fdc-group"><div class="fdc-lrow"><span class="fdc-label" id="fdcLblTier">Citizen tier</span><span class="fdc-hint" id="fdTierHint">Base rate</span></div><div class="fdc-seg" role="group" aria-labelledby="fdcLblTier">' +
-            '<button type="button" class="fdc-segbtn" data-citizen="general" aria-pressed="true">General</button>' +
-            '<button type="button" class="fdc-segbtn" data-citizen="senior" aria-pressed="false">Senior 60+</button>' +
-            '<button type="button" class="fdc-segbtn" data-citizen="super" aria-pressed="false">Super 80+</button></div></div>' +
-          '<div class="fdc-group"><div class="fdc-lrow"><span class="fdc-label" id="fdcLblSlab">Income tax slab</span><span class="fdc-hint" id="fdSlabHint">Post-tax projection</span></div><div class="fdc-seg" role="group" aria-labelledby="fdcLblSlab">' +
-            '<button type="button" class="fdc-segbtn" data-slab="0" aria-pressed="true">0%</button>' +
-            '<button type="button" class="fdc-segbtn" data-slab="10" aria-pressed="false">10%</button>' +
-            '<button type="button" class="fdc-segbtn" data-slab="20" aria-pressed="false">20%</button>' +
-            '<button type="button" class="fdc-segbtn" data-slab="30" aria-pressed="false">30%</button></div></div>' +
-          '<hr class="fdc-div">' +
-          '<div id="fdcFields"></div>' +
-          '<div class="fdc-group"><label class="fdc-label" for="fdPayout">Interest payout</label><div class="fdc-select"><select id="fdPayout"><option value="cumulative">Cumulative, quarterly compounding</option><option value="monthly">Monthly payout, simple interest</option><option value="quarterly">Quarterly payout, simple interest</option></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div></div>' +
-          '<p class="fdc-note" id="fdProductNote"></p>' +
-        '</section>' +
-        '<div class="fdc-right">' +
+        '<div class="fdc-col">' +
+          '<section class="fdc-card" aria-label="Calculator setup">' +
+            '<div class="fdc-head"><h3 class="fdc-title">Maturity &amp; TDS<br>calculator</h3><span class="fdc-rate" id="fdRateTag">—</span></div>' +
+            '<div class="fdc-group"><div class="fdc-lrow"><span class="fdc-label" id="fdcLblType">Deposit type</span></div><div class="fdc-seg" role="group" aria-labelledby="fdcLblType">' +
+              '<button type="button" class="fdc-segbtn" data-prod="fd" aria-pressed="true">Fixed deposit</button>' +
+              '<button type="button" class="fdc-segbtn" data-prod="rd" aria-pressed="false">Recurring</button>' +
+              '<button type="button" class="fdc-segbtn" data-prod="taxsaver" aria-pressed="false">Tax-saver 80C</button></div></div>' +
+            '<div class="fdc-group"><div class="fdc-lrow"><span class="fdc-label" id="fdcLblTier">Citizen tier</span><span class="fdc-hint" id="fdTierHint">Base rate</span></div><div class="fdc-seg" role="group" aria-labelledby="fdcLblTier">' +
+              '<button type="button" class="fdc-segbtn" data-citizen="general" aria-pressed="true">General</button>' +
+              '<button type="button" class="fdc-segbtn" data-citizen="senior" aria-pressed="false">Senior 60+</button>' +
+              '<button type="button" class="fdc-segbtn" data-citizen="super" aria-pressed="false">Super 80+</button></div></div>' +
+            '<div class="fdc-group"><div class="fdc-lrow"><span class="fdc-label" id="fdcLblSlab">Income tax slab</span><span class="fdc-hint" id="fdSlabHint">Post-tax projection</span></div><div class="fdc-seg" role="group" aria-labelledby="fdcLblSlab">' +
+              '<button type="button" class="fdc-segbtn" data-slab="0" aria-pressed="true">0%</button>' +
+              '<button type="button" class="fdc-segbtn" data-slab="10" aria-pressed="false">10%</button>' +
+              '<button type="button" class="fdc-segbtn" data-slab="20" aria-pressed="false">20%</button>' +
+              '<button type="button" class="fdc-segbtn" data-slab="30" aria-pressed="false">30%</button></div></div>' +
+          '</section>' +
+          '<section class="fdc-card fdc-grow" aria-label="Deposit parameters">' +
+            '<div><div id="fdcFields"></div></div>' +
+            '<div>' +
+              '<hr class="fdc-div">' +
+              '<div class="fdc-group"><label class="fdc-label" for="fdPayout">Interest payout</label><div class="fdc-select"><select id="fdPayout"><option value="cumulative">Cumulative, quarterly compounding</option><option value="monthly">Monthly payout</option><option value="quarterly">Quarterly payout</option></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div></div>' +
+              '<p class="fdc-note" id="fdProductNote"></p>' +
+            '</div>' +
+          '</section>' +
+        '</div>' +
+        '<div class="fdc-col">' +
           '<section class="fdc-hero" aria-label="Maturity value">' +
             '<div class="fhc-top"><span class="fhc-label">Maturity value</span><span class="fhc-meta" id="fdGrowthNote">—</span></div>' +
             '<p class="fhc-big" id="fdResultBig">—</p>' +
@@ -459,10 +353,10 @@
             '<div class="fhc-extra" id="fdResultRows"></div>' +
             '<p class="fhc-herometa" id="fdHeroMeta">—</p>' +
           '</section>' +
-          '<section class="fdc-card" aria-label="Year-by-year growth">' +
-            '<div class="fdc-charthead"><h4 class="fdc-h4">Year-by-year growth</h4>' +
+          '<section class="fdc-card fdc-grow" aria-label="Year-by-year growth">' +
+            '<div><div class="fdc-charthead"><h4 class="fdc-h4">Year-by-year growth</h4>' +
               '<div class="fdc-legend"><span><i class="fdc-dot-em"></i>Interest</span><span><i class="fdc-dot-ink"></i>Principal</span></div></div>' +
-            '<div class="fdc-viz" id="fdGrowthChart" role="img" aria-label="Stacked bars of principal and interest by year"></div>' +
+              '<div class="fdc-viz" id="fdGrowthChart" role="img" aria-label="Stacked bars of principal and interest by year"></div></div>' +
             '<p class="fdc-note">Each column stacks your principal with the interest it has earned by that year. Cumulative deposits compound quarterly at rate ÷ 4; payout modes pay simple interest.</p>' +
           '</section>' +
           '<section class="fdc-posttax" id="fdPostTax" aria-label="Post-tax maturity estimate" hidden></section>' +
@@ -487,19 +381,20 @@
       injectCalcCss();
       var box = $('#fdcFields'); if (!box) return;
       var eff = (typeof st.rateAdj === 'number' && isFinite(st.rateAdj)) ? st.rateAdj : calcModelRate();
+      var effClamped = Number(Math.min(15, Math.max(2, eff))).toFixed(2);
       var rateGroup = '<div class="fdc-group"><div class="fdc-lrow"><label class="fdc-label" for="fdRateInput">Interest rate</label><span class="fdc-hint">What-if, defaults to the indicative rate</span></div>' +
-        '<div class="fdc-inbox"><input class="fdc-input" id="fdRateInput" type="number" min="2" max="15" step="0.05" value="' + Number(eff).toFixed(2) + '" inputmode="decimal"><span class="fdc-affix fdc-suffix">%</span></div>' +
-        '<input class="fdc-range" id="fdRateR" type="range" min="2" max="15" step="0.05" value="' + Number(Math.min(15, Math.max(2, eff))).toFixed(2) + '" aria-label="Interest rate slider"></div>';
+        '<div class="fdc-inbox"><input class="fdc-input fdc-input-sm fdc-rate-input" id="fdRateInput" type="number" min="2" max="15" step="0.05" value="' + Number(eff).toFixed(2) + '" inputmode="decimal"><span class="fdc-affix fdc-suffix">%</span></div>' +
+        '<div class="fdc-slider"><input class="fdc-range" id="fdRateR" type="range" min="2" max="15" step="0.05" value="' + effClamped + '" aria-label="Interest rate slider"></div></div>';
       if (st.product === 'rd') {
         box.innerHTML =
-          '<div class="fdc-group"><label class="fdc-label" for="fdRdMonthly">Monthly deposit</label>' +
-            '<div class="fdc-inbox"><span class="fdc-affix">₹</span><input class="fdc-input" id="fdRdMonthly" type="number" min="500" step="500" value="' + st.rdMonthly + '" inputmode="numeric"></div>' +
-            '<input class="fdc-range" id="fdRdMonthlyR" type="range" min="500" max="100000" step="500" value="' + Math.min(100000, Math.max(500, st.rdMonthly)) + '" aria-label="Monthly deposit slider">' +
-            '<div class="fdc-chips" role="group" aria-label="Monthly deposit presets">' + fdcChips('data-fdcrdm', [['5000', '₹5k'], ['10000', '₹10k'], ['25000', '₹25k'], ['50000', '₹50k']]) + '</div></div>' +
-          '<div class="fdc-group"><label class="fdc-label" for="fdRdMonths">Tenure</label>' +
-            '<div class="fdc-inbox"><input class="fdc-input" id="fdRdMonths" type="number" min="6" max="120" step="3" value="' + st.rdMonths + '" inputmode="numeric"><span class="fdc-affix fdc-suffix">months</span></div>' +
-            '<input class="fdc-range" id="fdRdMonthsR" type="range" min="6" max="120" step="3" value="' + Math.min(120, Math.max(6, st.rdMonths)) + '" aria-label="RD tenure slider">' +
-            '<div class="fdc-chips" role="group" aria-label="Tenure presets">' + fdcChips('data-fdcrdmo', [['12', '1Y'], ['24', '2Y'], ['36', '3Y'], ['60', '5Y']]) + '</div></div>' +
+          '<div class="fdc-group"><div class="fdc-lrow"><label class="fdc-sub" for="fdRdMonthly">Monthly deposit</label><span class="fdc-cap" id="fdAmtHint">₹500 – ₹1,00,000 / mo</span></div>' +
+            '<div class="fdc-inbox fdc-amount"><span class="fdc-affix">₹</span><input class="fdc-input" id="fdRdMonthly" type="number" min="500" step="500" value="' + st.rdMonthly + '" inputmode="numeric"></div>' +
+            '<div class="fdc-slider"><input class="fdc-range" id="fdRdMonthlyR" type="range" min="500" max="100000" step="500" value="' + Math.min(100000, Math.max(500, st.rdMonthly)) + '" aria-label="Monthly deposit slider"></div>' +
+            '<div class="fdc-chips fdc-chips-top" role="group" aria-label="Monthly deposit presets">' + fdcChips('data-fdcrdm', [['5000', '₹5k'], ['10000', '₹10k'], ['25000', '₹25k'], ['50000', '₹50k']]) + '</div></div>' +
+          '<div class="fdc-group"><div class="fdc-lrow"><label class="fdc-label" for="fdRdMonths">Tenure</label><span class="fdc-cap">6 – 120 months</span></div>' +
+            '<div class="fdc-inbox"><input class="fdc-input fdc-input-sm" id="fdRdMonths" type="number" min="6" max="120" step="3" value="' + st.rdMonths + '" inputmode="numeric"><span class="fdc-affix fdc-suffix">months</span></div>' +
+            '<div class="fdc-slider"><input class="fdc-range" id="fdRdMonthsR" type="range" min="6" max="120" step="3" value="' + Math.min(120, Math.max(6, st.rdMonths)) + '" aria-label="RD tenure slider"></div>' +
+            '<div class="fdc-chips fdc-chips-top" role="group" aria-label="Tenure presets">' + fdcChips('data-fdcrdmo', [['12', '1Y'], ['24', '2Y'], ['36', '3Y'], ['60', '5Y']]) + '</div></div>' +
           rateGroup;
         $('#fdPayout').disabled = true; $('#fdPayout').value = 'cumulative';
         $('#fdProductNote').textContent = 'Each monthly instalment compounds quarterly for the months it stays invested. Minimum shown is 6 months.';
@@ -508,19 +403,18 @@
         var amtChips = isTax ? [['100000', '₹1L'], ['150000', '₹1.5L']] : [['100000', '₹1L'], ['250000', '₹2.5L'], ['500000', '₹5L'], ['1000000', '₹10L'], ['2500000', '₹25L']];
         var yrs = isTax ? Math.max(5, st.years) : st.years;
         box.innerHTML =
-          '<div class="fdc-group"><div class="fdc-lrow"><label class="fdc-label" for="fdAmount">' + (isTax ? 'Deposit amount, max ₹1.5L for 80C' : 'Deposit amount') + '</label><span class="fdc-hint" id="fdAmtHint">' + (isTax ? '₹1,000 – ₹1,50,000' : '₹1,000 – ₹1 crore') + '</span></div>' +
-            '<div class="fdc-inbox"><span class="fdc-affix">₹</span><input class="fdc-input" id="fdAmount" type="number" min="1000" step="5000" value="' + st.amount + '" inputmode="numeric"></div>' +
-            '<input class="fdc-range" id="fdAmountR" type="range" min="10000" max="5000000" step="10000" value="' + Math.min(5000000, Math.max(10000, Math.round(st.amount / 10000) * 10000)) + '" aria-label="Deposit amount slider">' +
+          '<div class="fdc-group"><div class="fdc-lrow"><label class="fdc-sub" for="fdAmount">' + (isTax ? 'Deposit amount, max ₹1.5L for 80C' : 'Deposit amount') + '</label><span class="fdc-cap" id="fdAmtHint">' + (isTax ? '₹1,000 – ₹1,50,000' : '₹1,000 – ₹1 crore') + '</span></div>' +
+            '<div class="fdc-inbox fdc-amount"><span class="fdc-affix">₹</span><input class="fdc-input" id="fdAmount" type="number" min="1000" step="5000" value="' + st.amount + '" inputmode="numeric"></div>' +
+            '<div class="fdc-slider"><input class="fdc-range" id="fdAmountR" type="range" min="10000" max="5000000" step="10000" value="' + Math.min(5000000, Math.max(10000, Math.round(st.amount / 10000) * 10000)) + '" aria-label="Deposit amount slider"></div>' +
             '<div class="fdc-chips" role="group" aria-label="Deposit amount presets">' + fdcChips('data-fdcamt', amtChips) + '</div></div>' +
           '<div class="fdc-twocol">' +
-            '<div class="fdc-group"><label class="fdc-label" for="fdYears">Tenure</label><div class="fdc-inbox"><input class="fdc-input" id="fdYears" type="number" min="' + (isTax ? 5 : 1) + '" max="20" step="1" value="' + yrs + '"' + (isTax ? ' disabled' : '') + ' inputmode="numeric"><span class="fdc-affix fdc-suffix">yrs</span></div></div>' +
-            '<div class="fdc-group"><label class="fdc-label" for="fdRateInput">Interest rate</label><div class="fdc-inbox"><input class="fdc-input" id="fdRateInput" type="number" min="2" max="15" step="0.05" value="' + Number(eff).toFixed(2) + '" inputmode="decimal"><span class="fdc-affix fdc-suffix">%</span></div></div>' +
+            '<div class="fdc-group"><div class="fdc-lrow fdc-lrow-tight"><label class="fdc-label" for="fdYears">Tenure</label><span class="fdc-cap">' + (isTax ? '5Y lock-in' : 'Flexible') + '</span></div><div class="fdc-inbox"><input class="fdc-input fdc-input-sm" id="fdYears" type="number" min="' + (isTax ? 5 : 1) + '" max="20" step="1" value="' + yrs + '"' + (isTax ? ' disabled' : '') + ' inputmode="numeric"><span class="fdc-affix fdc-suffix">yrs</span></div></div>' +
+            '<div class="fdc-group"><div class="fdc-lrow fdc-lrow-tight"><label class="fdc-label" for="fdRateInput">Interest rate</label></div><div class="fdc-inbox"><input class="fdc-input fdc-input-sm fdc-rate-input" id="fdRateInput" type="number" min="2" max="15" step="0.05" value="' + Number(eff).toFixed(2) + '" inputmode="decimal"><span class="fdc-affix fdc-suffix">%</span></div></div>' +
           '</div>' +
           (isTax ? '<p class="fdc-note" style="margin:0 0 12px">Tax-saver FD has a 5-year lock-in and qualifies under Section 80C (old regime) up to ₹1.5 lakh.</p>' :
-            '<div class="fdc-group"><input class="fdc-range" id="fdYearsR" type="range" min="1" max="20" step="1" value="' + Math.min(20, Math.max(1, yrs)) + '" aria-label="Tenure slider" style="margin-top:0">' +
-            '<div class="fdc-chips" role="group" aria-label="Tenure presets">' + fdcChips('data-fdcyrs', [['1', '1Y'], ['3', '3Y'], ['5', '5Y'], ['7', '7Y'], ['10', '10Y']]) + '</div></div>') +
+            '<div class="fdc-group"><div class="fdc-chips fdc-chips-top" role="group" aria-label="Tenure presets">' + fdcChips('data-fdcyrs', [['1', '1Y'], ['3', '3Y'], ['5', '5Y'], ['7', '7Y'], ['10', '10Y']]) + '</div></div>') +
           '<div class="fdc-group"><div class="fdc-lrow"><label class="fdc-label" for="fdRateR">Adjust rate</label><span class="fdc-hint" id="fdRateVal"></span></div>' +
-            '<input class="fdc-range" id="fdRateR" type="range" min="2" max="15" step="0.05" value="' + Number(Math.min(15, Math.max(2, eff))).toFixed(2) + '" aria-label="Interest rate slider" style="margin-top:0"></div>';
+            '<div class="fdc-slider fdc-slider-tight"><input class="fdc-range" id="fdRateR" type="range" min="2" max="15" step="0.05" value="' + effClamped + '" aria-label="Interest rate slider"></div></div>';
         $('#fdPayout').disabled = isTax;
         $('#fdPayout').value = isTax ? 'cumulative' : st.payout;
         $('#fdProductNote').textContent = isTax ? 'Interest is compounded quarterly; tenure is fixed at the 5-year 80C lock-in.' : 'Cumulative uses quarterly compounding; monthly or quarterly payout pays simple interest.';
@@ -553,78 +447,84 @@
         if (nl[nl.length - 1] !== labels[labels.length - 1]) { nl.push(labels[labels.length - 1]); nv.push(vals[vals.length - 1]); np.push(principal[principal.length - 1]); }
         labels = nl; vals = nv; principal = np;
       }
-      var n = labels.length, W = 560, H = 200, padL = 40, padR = 14, padT = 28, padB = 26;
-      var max = Math.max.apply(null, vals) * 1.04 || 1;
+      var n = labels.length, W = 640, H = 290, padL = 52, padR = 10, padT = 36, padB = 30;
+      function niceStep(v) {
+        var raw = Math.max(1, v) / 3, pow = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), f = raw / pow;
+        return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * pow;
+      }
+      var stepV = niceStep(Math.max.apply(null, vals) || 1), niceMax = stepV * 3;
       var innerW = W - padL - padR, innerH = H - padT - padB;
-      function yOf(v) { return padT + innerH - (v / max) * innerH; }
-      function shortInr(v) { return v >= 100000 ? '₹' + (v / 100000).toFixed(1).replace(/\.0$/, '') + 'L' : '₹' + Math.round(v / 1000) + 'k'; }
-      var colW = innerW / n, barW = Math.min(44, Math.max(10, colW * 0.46));
+      function yOf(v) { return padT + innerH - (v / niceMax) * innerH; }
+      function shortInr(v) { return v >= 10000000 ? '₹' + (v / 10000000).toFixed(1).replace(/\.0$/, '') + 'Cr' : v >= 100000 ? '₹' + (v / 100000).toFixed(1).replace(/\.0$/, '') + 'L' : v >= 1000 ? '₹' + Math.round(v / 1000) + 'k' : '₹' + Math.round(v); }
+      var colW = innerW / n, barW = Math.min(60, Math.max(10, colW * 0.5));
       var svg = '<svg class="fdc-svg" viewBox="0 0 ' + W + ' ' + H + '" role="presentation" focusable="false">';
       for (var g = 0; g <= 3; g++) {
-        var gv = (max * g) / 3, gy = yOf(gv);
+        var gv = (niceMax * g) / 3, gy = yOf(gv);
         svg += '<line class="fdc-svg-grid" x1="' + padL + '" x2="' + (W - padR) + '" y1="' + gy.toFixed(1) + '" y2="' + gy.toFixed(1) + '"></line>' +
-          '<text class="fdc-svg-tick" x="' + (padL - 6) + '" y="' + (gy + 3).toFixed(1) + '" text-anchor="end">' + shortInr(gv) + '</text>';
+          '<text class="fdc-svg-tick" x="' + (padL - 10) + '" y="' + (gy + 4).toFixed(1) + '" text-anchor="end">' + shortInr(gv) + '</text>';
       }
       for (var c = 0; c < n; c++) {
         var cx = padL + c * colW + colW / 2, bx = cx - barW / 2;
         var base = padT + innerH;
         var yTot = yOf(vals[c]), yPr = yOf(principal[c]);
-        var intH = Math.max(1.5, yPr - yTot), prH = Math.max(1.5, base - yPr);
+        var intH = Math.max(2, yPr - yTot), prH = Math.max(2, base - yPr);
         svg += '<g><title>' + esc('Year ' + labels[c].replace('Y', '') + ': ' + inr(vals[c]) + ' (' + inr(principal[c]) + ' principal + ' + inr(vals[c] - principal[c]) + ' interest)') + '</title>' +
           '<rect class="fdc-svg-int" x="' + bx.toFixed(1) + '" y="' + yTot.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + intH.toFixed(1) + '" rx="3"></rect>' +
           '<rect class="fdc-svg-princ" x="' + bx.toFixed(1) + '" y="' + yPr.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + prH.toFixed(1) + '" rx="2"></rect>' +
-          '<text class="fdc-svg-tick" x="' + cx.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + esc(labels[c]) + '</text></g>';
+          '<text class="fdc-svg-tick fdc-svg-x" x="' + cx.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + esc(labels[c]) + '</text></g>';
       }
       var lx = padL + (n - 1) * colW + colW / 2;
-      svg += '<text class="fdc-svg-val" x="' + lx.toFixed(1) + '" y="' + (yOf(vals[n - 1]) - 9).toFixed(1) + '" text-anchor="middle">' + esc(inr(vals[n - 1])) + '</text>';
+      svg += '<text class="fdc-svg-val" x="' + lx.toFixed(1) + '" y="' + (yOf(vals[n - 1]) - 6).toFixed(1) + '" text-anchor="middle">' + esc(inr(vals[n - 1])) + '</text>';
       svg += '</svg>';
       box.innerHTML = svg;
     }
 
     function syncCalcUi(res) {
-      function fill(r) {
-        if (!r) return;
-        var span = (+r.max - +r.min) || 1, p = Math.max(0, Math.min(100, ((+r.value - +r.min) / span) * 100));
-        r.style.background = 'linear-gradient(to right, var(--c-ink) 0%, var(--c-ink) ' + p.toFixed(1) + '%, var(--c-line) ' + p.toFixed(1) + '%, var(--c-line) 100%)';
-      }
       var host = $('#fdCalc'); if (!host) return;
-      var isRd = st.product === 'rd';
-      if (isRd) {
+      if (st.product === 'rd') {
         var m = $('#fdRdMonthly'); if (m && document.activeElement !== m) m.value = st.rdMonthly;
-        var mR = $('#fdRdMonthlyR'); if (mR) { mR.value = Math.min(100000, Math.max(500, st.rdMonthly)); fill(mR); }
+        var mR = $('#fdRdMonthlyR'); if (mR) mR.value = Math.min(100000, Math.max(500, st.rdMonthly));
         var mo = $('#fdRdMonths'); if (mo && document.activeElement !== mo) mo.value = st.rdMonths;
-        var moR = $('#fdRdMonthsR'); if (moR) { moR.value = Math.min(120, Math.max(6, st.rdMonths)); fill(moR); }
+        var moR = $('#fdRdMonthsR'); if (moR) moR.value = Math.min(120, Math.max(6, st.rdMonths));
       } else {
         var a = $('#fdAmount'); if (a && document.activeElement !== a) a.value = st.amount;
-        var aR = $('#fdAmountR'); if (aR) { aR.value = Math.min(5000000, Math.max(10000, Math.round(st.amount / 10000) * 10000)); fill(aR); }
+        var aR = $('#fdAmountR'); if (aR) aR.value = Math.min(5000000, Math.max(10000, Math.round(st.amount / 10000) * 10000));
         var y = $('#fdYears'); if (y && document.activeElement !== y) y.value = st.product === 'taxsaver' ? Math.max(5, st.years) : st.years;
-        var yR = $('#fdYearsR'); if (yR) { yR.value = Math.min(20, Math.max(1, st.years)); fill(yR); }
+        var yR = $('#fdYearsR'); if (yR) yR.value = Math.min(20, Math.max(1, st.years));
       }
       var ri = $('#fdRateInput'); if (ri && document.activeElement !== ri) ri.value = Number(res.rate).toFixed(2);
-      var rr = $('#fdRateR'); if (rr) { rr.value = Number(Math.min(15, Math.max(2, res.rate))).toFixed(2); fill(rr); }
+      var rr = $('#fdRateR'); if (rr) rr.value = Number(Math.min(15, Math.max(2, res.rate))).toFixed(2);
       var rv = $('#fdRateVal'); if (rv) rv.textContent = C.pct(res.rate, 2);
       Array.prototype.forEach.call(host.querySelectorAll('[data-fdcamt]'), function (b) { b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-fdcamt')) === st.amount)); });
       Array.prototype.forEach.call(host.querySelectorAll('[data-fdcyrs]'), function (b) { b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-fdcyrs')) === st.years)); });
       Array.prototype.forEach.call(host.querySelectorAll('[data-fdcrdm]'), function (b) { b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-fdcrdm')) === st.rdMonthly)); });
       Array.prototype.forEach.call(host.querySelectorAll('[data-fdcrdmo]'), function (b) { b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-fdcrdmo')) === st.rdMonths)); });
       var th = $('#fdTierHint'); if (th) th.textContent = st.citizen === 'super' ? 'Bonus +0.65%' : st.citizen === 'senior' ? 'Bonus +0.50%' : 'Base rate';
+      var sh = $('#fdSlabHint');
+      if (sh) {
+        if (st.slab > 0 && res) {
+          var afterTax = res.interest * (1 - st.slab / 100);
+          sh.textContent = 'Post-tax int: ' + inr(afterTax);
+        } else sh.textContent = 'Post-tax projection';
+      }
     }
     function updateCalc() {
       var res = calcResult();
       var overridden = (typeof st.rateAdj === 'number' && isFinite(st.rateAdj));
-      var tierName = st.citizen === 'super' ? 'Super senior' : st.citizen === 'senior' ? 'Senior' : 'General';
-      var tag = $('#fdRateTag'); if (tag) tag.textContent = (overridden ? 'What-if ' : 'Indicative ') + C.pct(res.rate, 2) + ' p.a. · ' + tierName;
+      var tierName = st.citizen === 'super' ? 'Super senior 80+' : st.citizen === 'senior' ? 'Senior 60+' : 'General';
+      var tag = $('#fdRateTag'); if (tag) tag.textContent = (overridden ? 'What-if ' : 'Indicative ') + C.pct(res.rate, 2) + ' · ' + tierName;
       var big = $('#fdResultBig'); if (big) C.animateNumber(big, res.maturity, function (v) { return inr(v); });
       var pi = $('#fdPillInterest'); if (pi) pi.textContent = '+' + inr(res.interest);
       var py = $('#fdPillYield'); if (py) py.textContent = C.pct(res.yieldPct, 2);
       var pp = $('#fdPillPrincipal'); if (pp) pp.textContent = inr(res.principal);
       var rows = $('#fdResultRows');
       if (rows) rows.innerHTML = res.payout !== 'cumulative' ? '<span>' + (res.payout === 'monthly' ? 'Monthly payout' : 'Quarterly payout') + '</span><strong>' + inr(res.payoutPerPeriod) + '</strong>' : '';
-      var tenureTxt = st.product === 'rd' ? st.rdMonths + ' months' : res.years + ' years';
+      var tenureTxt = st.product === 'rd' ? (st.rdMonths === 1 ? '1 month' : st.rdMonths + ' months') : (res.years === 1 ? '1 year' : res.years + ' years');
       var kindTxt = st.product === 'rd' ? 'Recurring deposit' : st.product === 'taxsaver' ? 'Tax-saver fixed deposit' : 'Fixed deposit';
-      var modeTxt = res.payout === 'cumulative' ? 'quarterly compounding' : (res.payout === 'monthly' ? 'monthly payout, simple interest' : 'quarterly payout, simple interest');
+      var modeTxt = res.payout === 'cumulative' ? 'quarterly compounding' : (res.payout === 'monthly' ? 'monthly payout' : 'quarterly payout');
       var hm = $('#fdHeroMeta'); if (hm) hm.textContent = kindTxt + ' at ' + C.pct(res.rate, 2) + ' p.a. for ' + tenureTxt + ', ' + modeTxt;
-      var gn = $('#fdGrowthNote'); if (gn) gn.textContent = res.kind + ', ' + tenureTxt;
+      var kindShort = st.product === 'rd' ? 'RD' : st.product === 'taxsaver' ? '80C FD' : 'FD';
+      var gn = $('#fdGrowthNote'); if (gn) gn.textContent = kindShort + ' · ' + tenureTxt;
       var pt = $('#fdPostTax');
       if (pt) {
         if (st.slab > 0) {
@@ -638,14 +538,11 @@
       var ti = D.tdsInfo(annualInterest, isSenior());
       var tds = $('#fdTds');
       if (tds) {
-        var icon = ti.applicable
-          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>'
-          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>';
         tds.innerHTML = '<div class="fdc-tdsgrid">' +
-          '<div class="fdc-metric"><span>Annual interest</span><strong>' + inr(annualInterest) + '</strong></div>' +
-          '<div class="fdc-metric"><span>Threshold, ' + (isSenior() ? 'senior 60+' : 'general') + '</span><strong>' + inr(ti.threshold) + '</strong></div>' +
-          '<div class="fdc-metric"><span>Est. TDS per year</span><strong class="' + (ti.applicable ? 'fdc-warn' : '') + '">' + inr(ti.tds10) + '</strong></div>' +
-          '</div><div class="fdc-banner' + (ti.applicable ? ' is-warn' : '') + '">' + icon + '<span>' + esc(ti.note) + '</span></div>';
+          '<div class="fdc-metric fdc-m-azure"><span>Annual interest</span><strong>' + inr(annualInterest) + '</strong></div>' +
+          '<div class="fdc-metric fdc-m-grape"><span>Threshold, ' + (isSenior() ? 'senior' : 'general') + '</span><strong>' + inr(ti.threshold) + '</strong></div>' +
+          '<div class="fdc-metric ' + (ti.applicable ? 'fdc-m-danger' : 'fdc-m-success') + '"><span>Est. TDS per year</span><strong>' + inr(ti.tds10) + '</strong></div>' +
+          '</div><div class="fdc-msg' + (ti.applicable ? ' is-warn' : '') + '">' + esc(ti.note) + '</div>';
       }
       syncCalcUi(res);
       updateGrowth(res);
