@@ -418,7 +418,7 @@
         [['overview', 'Overview'], ['reconcile', 'AIS &amp; Job Switch'], ['itr', 'ITR &amp; Checklist'], ['receipts', 'Rent Receipts']].map(function (t, i) {
           return '<button class="f16-tab" type="button" role="tab" id="f16t-' + t[0] + '" aria-controls="f16p-' + t[0] + '" aria-selected="' + (i === 0) + '" tabindex="' + (i === 0 ? 0 : -1) + '" data-f16tab="' + t[0] + '">' + t[1] + '</button>';
         }).join('') +
-        '</div><span class="f16-notebar"><span class="ab-badge ab-badge-neutral">FY 2026-27 · AY 2027-28</span><span class="ab-badge ab-badge-teal">100% browser-computed</span></span></div>' +
+        '</div></div>' +
         // ---- tab 1: bento overview ----
         '<section class="f16-panel" id="f16p-overview" role="tabpanel" aria-labelledby="f16t-overview"><div class="f16-grid">' +
         '<div class="f16-card f16-hero f16-c5"><div class="f16-hero-top"><span class="f16-hero-badge" id="f16HeroBadge">Verdict</span><span class="f16-hero-win" id="f16HeroWinner"></span></div>' +
@@ -563,8 +563,9 @@
     function injectF16Css() {
       if (document.getElementById('sh-f16-workspace-css')) return;
       var s = document.createElement('style'); s.id = 'sh-f16-workspace-css';
-      s.textContent = '#bankingDash .f16-topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 0 18px}' +
-        '#bankingDash .f16-notebar{display:inline-flex;flex-wrap:wrap;gap:6px}' +
+      s.textContent = '#bankingDash .f16-topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin:0 0 18px}' +
+        '#bankingDash .ab-head.is-center{flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;margin:6px 0 20px}' +
+        '#bankingDash .ab-head.is-center #txSub:empty{display:none}' +
         '#bankingDash .f16-tabs{display:inline-flex;align-items:center;gap:4px;padding:4px;max-width:100%;overflow-x:auto;scrollbar-width:none;border:1px solid var(--ab-border);border-radius:999px;background:var(--ab-canvas);box-shadow:var(--ab-shadow-sm)}' +
         '#bankingDash .f16-tabs::-webkit-scrollbar{display:none}' +
         '#bankingDash .f16-tab{appearance:none;border:1px solid transparent;border-radius:999px;background:transparent;color:var(--ab-muted);font-size:13px;font-weight:600;padding:7px 14px;white-space:nowrap;cursor:pointer;transition:color .18s var(--ab-ease),background .18s var(--ab-ease),box-shadow .18s var(--ab-ease)}' +
@@ -2014,8 +2015,9 @@
     function renderSub(sub) {
       activeSub = sub;
       injectF16Css();
-      var titles = { 'income-tax': ['Income Tax', 'Compare the old and new regimes with slab-wise tax, 87A rebate, surcharge, charts and advance-tax planning.'], 'form-16-helper': ['Form 16 Helper', 'Enter Form 16 figures for regime analysis, TDS reconciliation and rent-receipt PDFs.'], 'gst-tools': ['GST Tools', 'Add or remove GST and check the current rate slabs.'], 'salary-gains': ['Salary & Gains', 'CTC-to-in-hand decoder, offer comparator, Rule 279 HRA, gratuity & leave, 112A harvester, property grandfathering, ESOP and asset matrix.'] };
+      var titles = { 'income-tax': ['Income Tax', 'Compare the old and new regimes with slab-wise tax, 87A rebate, surcharge, charts and advance-tax planning.'], 'form-16-helper': ['Form 16 Helper', ''], 'gst-tools': ['GST Tools', 'Add or remove GST and check the current rate slabs.'], 'salary-gains': ['Salary & Gains', 'CTC-to-in-hand decoder, offer comparator, Rule 279 HRA, gratuity & leave, 112A harvester, property grandfathering, ESOP and asset matrix.'] };
       $('#txTitle').textContent = titles[sub][0]; $('#txSub').textContent = titles[sub][1];
+      var hd = $('.ab-head'); if (hd) hd.classList.toggle('is-center', sub === 'form-16-helper');
       Object.keys(charts).forEach(killChart);
       if (sub === 'gst-tools') withRules(renderGst);
       else if (sub === 'form-16-helper') withRules(renderForm16);
