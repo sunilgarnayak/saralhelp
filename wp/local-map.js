@@ -1,5 +1,5 @@
 /* SaralHelp Local — interactive map + civic directory below the /local/ hero (page 16).
-   Served from R2: https://saralhelp.com/media/site/local-map.v1.js
+   Served from R2: https://saralhelp.com/media/site/local-map.v4.js
    MapLibre GL is self-hosted (media/site/maplibre.v1.css|.js) and lazy-loaded when the map section
    approaches the viewport. Basemaps: OpenFreeMap (positron / dark / liberty 3D) + Esri satellite.
    Live civic offices come from the OpenStreetMap Overpass API (multi-mirror fallback); place and
@@ -37,6 +37,16 @@
   var STYLE_LIBERTY = 'https://tiles.openfreemap.org/styles/liberty';
   var SATELLITE_STYLE = {
     version: 8,
+    projection: { type: 'globe' },
+    sky: {
+      'sky-color': '#0B1220',
+      'horizon-color': '#1B2A41',
+      'fog-color': '#0B1220',
+      'sky-horizon-blend': 0.55,
+      'horizon-fog-blend': 0.6,
+      'fog-ground-blend': 0.4,
+      'atmosphere-blend': 0.9
+    },
     sources: {
       'esri-imagery': {
         type: 'raster',
@@ -53,12 +63,14 @@
       }
     },
     layers: [
+      { id: 'space', type: 'background', paint: { 'background-color': '#0B1220' } },
       { id: 'esri-imagery-layer', type: 'raster', source: 'esri-imagery' },
       { id: 'esri-ref-layer', type: 'raster', source: 'esri-ref', paint: { 'raster-opacity': 0.88 } }
     ]
   };
-  var DEFAULT_CENTER = [77.209, 28.6139];
-  var DEFAULT_ZOOM = 13.2;
+  var DEFAULT_CENTER = [82.2, 21.6];
+  var DEFAULT_ZOOM = 1.7;
+  var LOCAL_DIR_URL = 'https://saralhelp.com/media/site/data/local-directory.v2.json';
   var OVERPASS_MIRRORS = [
     'https://overpass.openstreetmap.fr/api/interpreter',
     'https://overpass.osm.ch/api/interpreter',
@@ -98,10 +110,10 @@
   var compassNeedle = $('shmapCompassNeedle'), btn3D = $('shmap3D'), btnStreetView = $('shmapStreetView'), btnLocate = $('shmapLocate');
   var frameEl = section;
 
-  var map = null, currentLayer = 'street', activeCategory = 'all';
+  var map = null, currentLayer = 'satellite', activeCategory = 'all';
   var poiCache = {}, currentPois = [], poiMarkers = [], searchMarker = null, locMarker = null, contextPopup = null;
   var activeController = null, hasMoved = false, searchDebounce = null, toastTimer = null;
-  var svToolActive = false;
+  var svToolActive = false, pendingTarget = null, mapData = null, mapDataPromise = null;
 
   function toast(msg, ms) {
     if (!toastEl) return;
@@ -189,16 +201,26 @@
     io.observe(section);
   } else start();
 
+  // hero directory lookup (PIN / place / post office) tells the map where to fly
+  window.addEventListener('shmap:flyto', function (ev) {
+    var t = ev && ev.detail;
+    if (!t || t.lat == null || t.lng == null) return;
+    var target = { lat: +t.lat, lng: +t.lng, zoom: t.zoom || 14.2, label: t.label || '' };
+    if (!map) { pendingTarget = target; start(); return; }
+    if (!map.loaded()) { pendingTarget = target; return; }
+    flyToTarget(target);
+  });
+
   function initMap() {
     if (map) return;
     loadCss(MAPLIBRE_CSS);
     try {
       map = new maplibregl.Map({
         container: 'shmap',
-        style: baseLayerForTheme() === 'dark' ? STYLE_DARK : STYLE_STREET,
+        style: SATELLITE_STYLE,
         center: DEFAULT_CENTER,
         zoom: DEFAULT_ZOOM,
-        minZoom: 3,
+        minZoom: 0.8,
         maxZoom: 20,
         maxPitch: 65,
         pitch: 0,
@@ -207,7 +229,7 @@
         attributionControl: true
       });
     } catch (e) { fallback('WebGL is unavailable, so the map cannot render here.'); return; }
-    currentLayer = baseLayerForTheme();
+    currentLayer = 'satellite';
     updateLayerButtons();
 
     if (fallbackEl) fallbackEl.hidden = true;
@@ -216,12 +238,15 @@
 
     map.on('load', function () {
       updateReadout();
-      if (isMobile()) setDrawer(false); else setDrawer(true);
-      fetchPois();
+      setDrawer(false);
+      if (pendingTarget) {
+        var t = pendingTarget; pendingTarget = null;
+        flyToTarget(t);
+      } else fetchPois();
     });
     map.on('move', updateReadout);
     map.on('moveend', function () {
-      if (hasMoved) { areaBtn.hidden = false; }
+      if (hasMoved && map.getZoom() >= 11) { areaBtn.hidden = false; }
       hasMoved = true;
     });
     map.on('contextmenu', function (e) { e.preventDefault(); openPinPopup(e.lngLat); });
@@ -263,7 +288,7 @@
         map.easeTo({ pitch: 55, zoom: Math.max(map.getZoom(), 14.8), duration: 650 });
         btn3D.setAttribute('aria-pressed', 'true');
         map.once('idle', add3DBuildings);
-      } else setLayer(baseLayerForTheme());
+      } else setLayer(map.getZoom() < 6 ? 'satellite' : baseLayerForTheme());
     });
 
     var layerBtns = section.querySelectorAll('.shmap-layer');
@@ -282,7 +307,7 @@
       }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     }
     // initial style may already be loaded before handlers attached
-    if (map.loaded()) { updateReadout(); fetchPois(); }
+    if (map.loaded()) { updateReadout(); if (pendingTarget) { var t0 = pendingTarget; pendingTarget = null; flyToTarget(t0); } else fetchPois(); }
   }
   var closeDrawerOnMapClick = false;
 
@@ -330,14 +355,20 @@
   function applyStyle(key) {
     currentLayer = key;
     updateLayerButtons();
-    if (key === 'satellite') { map.setStyle(SATELLITE_STYLE); map.easeTo({ pitch: 0, bearing: 0, duration: 550 }); return; }
+    if (key === 'satellite') {
+      map.setStyle(SATELLITE_STYLE);
+      map.easeTo({ pitch: 0, bearing: 0, duration: 550 });
+      return;
+    }
     if (key === 'vector3d') {
       map.setStyle(STYLE_LIBERTY);
-      map.once('style.load', function () { add3DBuildings(); });
-      map.easeTo({ pitch: 55, zoom: Math.max(map.getZoom(), 14.8), duration: 700 });
+      map.once('style.load', function () { map.setProjection({ type: 'mercator' }); add3DBuildings(); });
+      if (map.getZoom() < 6) map.easeTo({ center: [77.209, 28.6139], zoom: 14.8, pitch: 55, duration: 1400 });
+      else map.easeTo({ pitch: 55, zoom: Math.max(map.getZoom(), 14.8), duration: 700 });
       return;
     }
     map.setStyle(key === 'dark' ? STYLE_DARK : STYLE_STREET);
+    map.once('style.load', function () { map.setProjection({ type: 'mercator' }); });
     map.easeTo({ pitch: 0, bearing: 0, duration: 500 });
   }
   function setLayer(key) {
@@ -428,8 +459,8 @@
     errorEl.hidden = true;
 
     if (map.getZoom() < 11) {
-      drawEmpty('Zoom in closer to load government offices and civic services around this area.', true);
-      drawerSub.textContent = 'Zoom 11 or closer for offices';
+      drawEmpty('Search a place or PIN code, then the civic offices around it load here.', false);
+      drawerSub.textContent = 'Search a place or PIN code';
       clearMarkers();
       return;
     }
@@ -592,10 +623,63 @@
   }
 
   /* ---------- Place / PIN search ---------- */
+  function loadLocalData() {
+    if (mapData) return Promise.resolve(mapData);
+    if (!mapDataPromise) {
+      mapDataPromise = fetch(LOCAL_DIR_URL, { headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { mapData = d; return d; })
+        .catch(function () { return null; });
+    }
+    return mapDataPromise;
+  }
+  function localSearch(q) {
+    var out = [];
+    if (!mapData) return out;
+    var ql = q.toLowerCase();
+    if (/^\d{6}$/.test(q) && mapData.pins && mapData.pins[q] && mapData.pinCoords && mapData.pinCoords[q]) {
+      out.push({ title: 'PIN ' + q + ' · ' + mapData.pins[q][0], subtitle: mapData.pins[q][1], lat: mapData.pinCoords[q][0], lng: mapData.pinCoords[q][1], zoom: 13.4 });
+    }
+    var places = mapData.places || [];
+    for (var i = 0; i < places.length && out.length < 5; i++) {
+      var nm = places[i][0];
+      if (nm && nm.toLowerCase().indexOf(ql) === 0 && places[i][2] != null) {
+        out.push({ title: nm + ', ' + places[i][1], subtitle: 'Place in ' + places[i][1], lat: places[i][2], lng: places[i][3], zoom: 13.2 });
+      }
+    }
+    return out;
+  }
   function localMatches(q) {
     var l = q.toLowerCase();
     return LOCAL_PLACES.filter(function (p) { return p.name.toLowerCase().indexOf(l) > -1 || p.detail.toLowerCase().indexOf(l) > -1 || p.pin.indexOf(l) > -1; })
-      .map(function (p) { return { title: p.name, subtitle: p.detail, lat: p.lat, lng: p.lng }; });
+      .map(function (p) { return { title: p.name, subtitle: p.detail, lat: p.lat, lng: p.lng, zoom: 13.2 }; });
+  }
+  function flyToTarget(item) {
+    if (!item || item.lat == null || item.lng == null) return;
+    if (!map) { pendingTarget = item; start(); return; }
+    if (!map.loaded()) { pendingTarget = item; return; }
+    var fromEarth = map.getZoom() < 6;
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    areaBtn.hidden = true;
+    detailEl.hidden = true;
+    if (searchMarker) searchMarker.remove();
+    var pin = document.createElement('div'); pin.className = 'shmap-search-pin';
+    searchMarker = new maplibregl.Marker({ element: pin }).setLngLat([item.lng, item.lat]).addTo(map);
+    var side = !isMobile() && (fromEarth || drawerOpen()) ? 340 : 0;
+    var opts = { center: [item.lng, item.lat], zoom: item.zoom || 14.2, essential: true, padding: { left: side, top: 30, right: 0, bottom: 20 } };
+    if (fromEarth && !reduced) {
+      opts.duration = 4600; opts.curve = 1.42; opts.pitch = 48; opts.bearing = -16;
+      toast('Zooming to ' + (item.label || item.title || 'your place'), 3600);
+    } else {
+      opts.duration = reduced ? 0 : 1900; opts.speed = 1.3;
+    }
+    map.flyTo(opts);
+    map.once('moveend', function () {
+      setTimeout(function () {
+        fetchPois();
+        if (fromEarth && !isMobile()) setDrawer(true);
+      }, fromEarth ? 450 : 200);
+    });
   }
   function renderSearch(list, query) {
     searchDrop.innerHTML = '';
@@ -618,53 +702,51 @@
   function doSearch(q) {
     if (!q || q.length < 2) { searchDrop.hidden = true; searchSpin.hidden = true; return; }
     searchSpin.hidden = false;
-    var results = [];
-    fetchTimeout('https://photon.komoot.io/api/?q=' + encodeURIComponent(q) + '&limit=6&lang=en', {}, 4800)
+    if (/^\d{6}$/.test(q)) {
+      loadLocalData().then(function () {
+        if (searchInput.value.trim() !== q) return;
+        searchSpin.hidden = true;
+        renderSearch(localSearch(q), q);
+      });
+      return;
+    }
+    var netP = fetchTimeout('https://photon.komoot.io/api/?q=' + encodeURIComponent(q) + '&limit=6&lang=en', {}, 4800)
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
-        if (d && d.features) {
-          results = d.features.map(function (f) {
-            var p = f.properties || {};
-            var title = p.name || p.city || p.postcode || q;
-            var sub = [p.city, p.state, p.postcode, p.country].filter(Boolean).join(', ');
-            return { title: title, subtitle: sub || title, lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0] };
-          });
-        }
-      }, function () {})
-      .then(function () {
-        if (results.length) return null;
-        return fetchTimeout('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&q=' + encodeURIComponent(q), { headers: { Accept: 'application/json' } }, 4800)
-          .then(function (r) { return r.ok ? r.json() : null; })
-          .then(function (d) {
-            if (Array.isArray(d)) results = d.map(function (x) {
-              return { title: String(x.display_name || q).split(',')[0], subtitle: x.display_name || q, lat: parseFloat(x.lat), lng: parseFloat(x.lon) };
-            });
-          }, function () {});
-      })
-      .then(function () {
-        var locals = localMatches(q);
-        if (!results.length) results = locals;
-        else locals.forEach(function (lm) {
-          if (!results.some(function (r) { return r.title.toLowerCase() === lm.title.toLowerCase(); })) results.unshift(lm);
-        });
-        searchSpin.hidden = true;
-        // ignore late responses for an old query
-        if (searchInput.value.trim() !== q) return;
-        renderSearch(results, q);
-      });
+        return (d && d.features) ? d.features.map(function (f) {
+          var p = f.properties || {};
+          var title = p.name || p.city || p.postcode || q;
+          var sub = [p.city, p.state, p.postcode, p.country].filter(Boolean).join(', ');
+          return { title: title, subtitle: sub || title, lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0] };
+        }) : [];
+      }, function () { return []; });
+    var localP = loadLocalData().then(function () { return localSearch(q); }, function () { return []; });
+    Promise.all([localP, netP]).then(function (res) {
+      var local = res[0] || [], net = res[1] || [];
+      if (net.length) return { local: local, net: net };
+      return fetchTimeout('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&q=' + encodeURIComponent(q), { headers: { Accept: 'application/json' } }, 4800)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          var arr = Array.isArray(d) ? d.map(function (x) {
+            return { title: String(x.display_name || q).split(',')[0], subtitle: x.display_name || q, lat: parseFloat(x.lat), lng: parseFloat(x.lon) };
+          }) : [];
+          return { local: local, net: arr };
+        }, function () { return { local: local, net: [] }; });
+    }).then(function (o) {
+      var results = (o.local || []).concat(o.net || []);
+      if (!results.length) results = localMatches(q);
+      searchSpin.hidden = true;
+      if (searchInput.value.trim() !== q) return;
+      renderSearch(results, q);
+    });
   }
   function chooseResult(item) {
     searchInput.value = item.title;
     searchClear.hidden = false;
     searchDrop.hidden = true;
-    if (searchMarker) searchMarker.remove();
-    var pin = document.createElement('div'); pin.className = 'shmap-search-pin';
-    searchMarker = new maplibregl.Marker({ element: pin }).setLngLat([item.lng, item.lat]).addTo(map);
-    detailEl.hidden = true;
-    var pad = (!isMobile() && drawerOpen()) ? 330 : 0;
-    map.flyTo({ center: [item.lng, item.lat], zoom: 14.5, speed: 1.5, essential: true, padding: { left: pad, top: 40, right: 0, bottom: 20 } });
-    map.once('moveend', fetchPois);
+    flyToTarget({ lat: item.lat, lng: item.lng, zoom: item.zoom || 14.2, label: item.title });
   }
+  searchInput.addEventListener('focus', function () { loadLocalData(); });
   searchInput.addEventListener('input', function () {
     var v = searchInput.value.trim();
     searchClear.hidden = v.length === 0;

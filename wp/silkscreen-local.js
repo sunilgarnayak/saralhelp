@@ -1,10 +1,9 @@
-/* SaralHelp Local — Daylight Silkscreen hero v2 (page 16 only).
-   Served from R2: https://saralhelp.com/media/site/silkscreen-local.v2.js
+/* SaralHelp Local — Daylight Silkscreen hero (page 16 only).
+   Served from R2: https://saralhelp.com/media/site/silkscreen-local.v5.js
    - adds .is-in for the entrance choreography
    - local directory lookup: PIN code or place -> district, state and post offices
-     (real data: India Post offices + pincodes compiled from data.gov.in, 2026-12-22);
-     MLA/MP/municipal contacts are not part of that open dataset, so the panel says so
-     and links the official portals instead of printing unverified names or numbers.
+     (real data: India Post offices + pincodes compiled from data.gov.in, 2026-12-22)
+   - tells the map below where to fly (CustomEvent shmap:flyto) when a PIN / place / office matches
    Lazy-loads the compact directory JSON on the first query (never on page load). */
 (function () {
   'use strict';
@@ -16,7 +15,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', reveal, { once: true });
   else reveal();
 
-  var INFO_URL = 'https://saralhelp.com/media/site/data/local-directory.v1.json';
+  var INFO_URL = 'https://saralhelp.com/media/site/data/local-directory.v2.json';
   var wrap = document.getElementById('locSrWrap');
   var input = document.getElementById('locSrInput');
   var info = document.getElementById('locInfo');
@@ -43,10 +42,12 @@
   function show(html) { info.innerHTML = html; info.classList.add('is-on'); wrap.classList.add('has-info'); }
   function hide() { info.classList.remove('is-on'); info.innerHTML = ''; wrap.classList.remove('has-info'); }
 
-  var REP_CARD = '<div class="shd-info-card"><div class="shd-info-label">MLA · MP · Municipal</div>' +
-    '<p class="shd-info-note">Representative and municipal office contacts are not in the open pin-code dataset yet. Verify on the official portals.</p>' +
-    '<p class="shd-info-links"><a href="https://sansad.in/ls/members" target="_blank" rel="noopener noreferrer">Lok Sabha members</a> · ' +
-    '<a href="https://www.eci.gov.in" target="_blank" rel="noopener noreferrer">Election Commission</a></p></div>';
+  function syncMap(lat, lng, label, zoom) {
+    if (lat == null || lng == null || isNaN(lat) || isNaN(lng)) return;
+    try {
+      window.dispatchEvent(new CustomEvent('shmap:flyto', { detail: { lat: +lat, lng: +lng, label: label || '', zoom: zoom || 14.2 } }));
+    } catch (e) { /* map is optional */ }
+  }
 
   function renderOffices(title, sub, offices) {
     var list = offices.length
@@ -59,7 +60,6 @@
       '<p class="shd-info-sub">' + esc(sub) + '</p>' +
       '<div class="shd-info-grid">' +
         '<div class="shd-info-card"><div class="shd-info-label">Post offices · local offices</div>' + list + '</div>' +
-        REP_CARD +
       '</div>');
   }
 
@@ -78,6 +78,8 @@
         var names = (d.byPin && d.byPin[pin]) || [];
         renderOffices('PIN ' + pin + ' · ' + meta[0], meta[1] + ' · ' + names.length + (names.length === 1 ? ' post office' : ' post offices') + (names.length > 8 ? ' (showing 8)' : ''),
           names.map(function (n) { return [n, pin]; }));
+        var pinC = d.pinCoords && d.pinCoords[pin];
+        if (pinC) syncMap(pinC[0], pinC[1], 'PIN ' + pin + ' · ' + meta[0], 13.4);
         return;
       }
       var ql = q.toLowerCase();
@@ -92,11 +94,14 @@
         var more = places.length > 1 ? ' · also: ' + places.slice(1).map(function (p) { return p[0]; }).join(', ') : '';
         renderOffices(p0[0] + ', ' + p0[1], 'Place in ' + p0[1] + more + (hits.length ? ' · ' + hits.length + ' matching post offices' : ''),
           hits.map(function (h) { return [h[0], h[1]]; }));
+        if (p0[2] != null && p0[3] != null) syncMap(p0[2], p0[3], p0[0] + ', ' + p0[1], 13.2);
         return;
       }
       if (hits.length) {
         renderOffices('Post offices matching “' + q + '”', hits.length + ' match' + (hits.length === 1 ? '' : 'es') + ' in the India Post directory',
           hits.map(function (h) { return [h[0], h[1]]; }));
+        var hitC = d.pinCoords && d.pinCoords[hits[0][1]];
+        if (hitC) syncMap(hitC[0], hitC[1], hits[0][0], 14.6);
         return;
       }
       show('<div class="shd-info-head"><i></i> Local directory</div><p class="shd-info-title">No match for “' + esc(q) + '”</p>' +

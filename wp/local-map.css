@@ -1,5 +1,5 @@
 /* SaralHelp Local — interactive map + civic directory below the /local/ hero (page 16).
-   Served from R2: https://saralhelp.com/media/site/local-map.v6.css
+   Served from R2: https://saralhelp.com/media/site/local-map.v7.css
    Apple-style floating glass UI on the Daylight Silkscreen paper canvas:
    Fraunces heading, Plus Jakarta Sans UI, IBM Plex Mono coordinates. */
 
@@ -44,9 +44,10 @@
 }
 .shmap-head {
   width: calc(100% - 48px);
-  max-width: 1152px;
-  margin: 0 auto 24px;
+  max-width: 760px;
+  margin: 0 auto 26px;
   box-sizing: border-box;
+  text-align: center;
 }
 .shmap-head h2 {
   margin: 0 0 10px;
@@ -58,8 +59,8 @@
   color: var(--shm-ink);
 }
 .shmap-head p {
-  margin: 0;
-  max-width: 62ch;
+  margin: 0 auto;
+  max-width: 58ch;
   font-size: 15.5px;
   line-height: 1.6;
   color: var(--shm-ink2);
@@ -73,7 +74,7 @@
   margin: 0;
   border-radius: 0;
   overflow: hidden;
-  background: #E7E5E0;
+  background: #0B1220;
   border: 0;
   border-top: 1px solid rgba(15, 17, 21, 0.13);
   border-bottom: 1px solid rgba(15, 17, 21, 0.13);
@@ -81,7 +82,7 @@
   isolation: isolate;
 }
 .shmap-frame:fullscreen { border-radius: 0; height: 100vh; width: 100vw; }
-#shmap { position: absolute; inset: 0; background: #E7E5E0; }
+#shmap { position: absolute; inset: 0; background: #0B1220; }
 #shmap .maplibregl-canvas { outline: none; }
 #shmap.shmap-streetview .maplibregl-canvas { cursor: crosshair !important; }
 .shmap-fallback[hidden] { display: none; }
@@ -94,8 +95,8 @@
   padding: 24px;
   text-align: center;
   font-size: 14px;
-  color: var(--shm-ink2);
-  background: #EFEDE8;
+  color: #DCE6F2;
+  background: #0B1220;
 }
 
 /* ---------- Glass primitives ---------- */

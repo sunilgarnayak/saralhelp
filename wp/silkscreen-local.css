@@ -1,5 +1,5 @@
 /* SaralHelp — Local hero, Daylight Silkscreen v4 (page 16, /local/ only).
-   Served from R2: https://saralhelp.com/media/site/silkscreen-local.v11.css
+   Served from R2: https://saralhelp.com/media/site/silkscreen-local.v12.css
    Full-bleed collage: image covers the whole hero horizontally and vertically (no blank
    bands, no crop on 16:9 desktops since plate height = 56.25vw). Copy sits on a paper
    scrim at left (no box over the art), hover zooms/saturates the plate. Conic Aurora Ring
@@ -471,7 +471,7 @@ html body .sh-masthead.sh-daylight .shd-cap span:last-child { color: var(--shd-i
   color: #0F1115;
 }
 #locInfo .shd-info-sub { margin: 0 0 12px; color: #373B42; font-size: 12.5px; }
-#locInfo .shd-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+#locInfo .shd-info-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
 #locInfo .shd-info-card {
   padding: 12px 13px;
   border-radius: 12px;

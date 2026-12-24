@@ -2,7 +2,7 @@
      covering the whole hero width+height, paper scrim at left, copy directly on scrim with no box,
      hover zoom, animated gradient accent, Conic Aurora search, liquid-glass directory panel with
      PIN / place -> district, state, post offices + official MLA/MP portal links).
-     Assets: silkscreen-local.v11.css + v4.js (R2), data local-directory.v1.json (lazy), hero image
+     Assets: silkscreen-local.v12.css + v4.js (R2), data local-directory.v1.json (lazy), hero image
      local-orbital-horizon.v1.webp (owner artwork, Gemini sparkle removed), self-hosted fonts.
      Hero markup keeps .unified-plate, .v2-top, #locSrWrap/#locSrInput/#locSrClear/#locInfo, .loc-topics
      and #arcStage so the site search combobox + feed scripts keep working. Keep ids loc*. -->
@@ -10,11 +10,11 @@
 <link rel="stylesheet" href="https://saralhelp.com/media/site/local-masthead.v9.css">
 <link rel="stylesheet" href="https://saralhelp.com/media/site/masthead-search.v1.css">
 <link rel="preload" href="https://saralhelp.com/media/site/hero/fonts/fraunces-700-800-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="https://saralhelp.com/media/site/silkscreen-local.v11.css">
+<link rel="stylesheet" href="https://saralhelp.com/media/site/silkscreen-local.v12.css">
 <script src="https://saralhelp.com/media/site/news-masthead.v10.js" defer></script>
 <script src="https://saralhelp.com/media/site/masthead-search.v1.js" defer></script>
 <script src="https://saralhelp.com/media/site/local-search.v3.js" defer></script>
-<script src="https://saralhelp.com/media/site/silkscreen-local.v4.js" defer></script>
+<script src="https://saralhelp.com/media/site/silkscreen-local.v5.js" defer></script>
 <section class="sh-masthead sh-local-masthead sh-daylight" data-page="local" aria-label="SaralHelp Local hero">
   <div class="unified-plate">
     <div class="shd-bgwrap">
@@ -56,11 +56,11 @@
 </section>
 
 <!-- Local map + civic directory (below the hero): Apple-style glass UI over MapLibre.
-     Assets: local-map.v6.css + local-map.v2.js on R2; MapLibre self-hosted maplibre.v1.css/.js
+     Assets: local-map.v7.css + local-map.v4.js on R2; MapLibre self-hosted maplibre.v1.css/.js
      (lazy-loaded when the map scrolls near). Data: OpenFreeMap basemaps, Esri satellite,
      OpenStreetMap Overpass live civic offices, Photon/Nominatim place search. -->
-<link rel="stylesheet" href="https://saralhelp.com/media/site/local-map.v6.css">
-<script src="https://saralhelp.com/media/site/local-map.v2.js" defer></script>
+<link rel="stylesheet" href="https://saralhelp.com/media/site/local-map.v7.css">
+<script src="https://saralhelp.com/media/site/local-map.v4.js" defer></script>
 <section class="shmap-section" id="local-map" aria-labelledby="shmap-title">
   <div class="shmap-inner">
     <div class="shmap-head">
@@ -120,8 +120,8 @@
       </aside>
 
       <div class="shmap-layers shmap-glass" role="group" aria-label="Map layers">
-        <button type="button" class="shmap-layer" data-layer="street" aria-pressed="true"><span class="shmap-swatch street"></span>Street</button>
-        <button type="button" class="shmap-layer" data-layer="satellite" aria-pressed="false"><span class="shmap-swatch satellite"></span>Satellite</button>
+        <button type="button" class="shmap-layer" data-layer="street" aria-pressed="false"><span class="shmap-swatch street"></span>Street</button>
+        <button type="button" class="shmap-layer" data-layer="satellite" aria-pressed="true"><span class="shmap-swatch satellite"></span>Satellite</button>
         <button type="button" class="shmap-layer" data-layer="dark" aria-pressed="false"><span class="shmap-swatch dark"></span>Dark</button>
         <button type="button" class="shmap-layer" data-layer="vector3d" aria-pressed="false"><span class="shmap-swatch three">3D</span>3D map</button>
       </div>
@@ -144,4 +144,4 @@
     </div>
   </div>
 </section>
-<p class="sh-sr-only" data-status="demo">Hero artwork: bespoke torn-paper collage (owner-supplied). Local directory lookup uses the India Post PIN code and post office dataset (data.gov.in, compiled 2026-12-22). MLA, MP and municipal office contacts are not in that open dataset; official portal links are shown instead.</p>
+<p class="sh-sr-only" data-status="demo">Hero artwork: bespoke torn-paper collage (owner-supplied). Local directory lookup uses the India Post PIN code and post office dataset (data.gov.in, compiled 2026-12-22). Representative and municipal contacts are not included.</p>
