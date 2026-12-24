@@ -56,11 +56,11 @@
 </section>
 
 <!-- Local map + civic directory (below the hero): Apple-style glass UI over MapLibre.
-     Assets: local-map.v7.css + local-map.v5.js on R2; MapLibre self-hosted maplibre.v1.css/.js
+     Assets: local-map.v8.css + local-map.v6.js on R2; MapLibre self-hosted maplibre.v1.css/.js
      (lazy-loaded when the map scrolls near). Data: OpenFreeMap basemaps, Esri satellite,
      OpenStreetMap Overpass live civic offices, Photon/Nominatim place search. -->
-<link rel="stylesheet" href="https://saralhelp.com/media/site/local-map.v7.css">
-<script src="https://saralhelp.com/media/site/local-map.v5.js" defer></script>
+<link rel="stylesheet" href="https://saralhelp.com/media/site/local-map.v8.css">
+<script src="https://saralhelp.com/media/site/local-map.v6.js" defer></script>
 <section class="shmap-section" id="local-map" aria-labelledby="shmap-title">
   <div class="shmap-inner">
     <div class="shmap-head">
@@ -203,8 +203,13 @@
       <div class="shmap-readout shmap-glass" aria-hidden="true">
         <span id="shmapCoords">28.6139° N, 77.2090° E</span><i>|</i><span id="shmapZoom">Z 13.2</span><i>|</i><span class="hint">Right-click for Street View</span>
       </div>
+      <a class="shmap-brand" href="/" aria-label="Saral Help home" title="Map data © OpenStreetMap contributors, Esri, OpenFreeMap">
+        <img src="https://saralhelp.com/media/site/logo-mark.v1.webp" alt="" width="26" height="26" decoding="async">
+        <span>Saral Help</span>
+      </a>
       <div class="shmap-toast" id="shmapToast" role="status" aria-live="polite"></div>
     </div>
+    <p class="shmap-credits">Map data © OpenStreetMap contributors · Imagery © Esri, Maxar, Earthstar Geographics · Tiles © OpenFreeMap</p>
   </div>
 </section>
 <p class="sh-sr-only" data-status="demo">Hero artwork: bespoke torn-paper collage (owner-supplied). Local directory lookup uses the India Post PIN code and post office dataset (data.gov.in, compiled 2026-12-22). Representative and municipal contacts are not included.</p>

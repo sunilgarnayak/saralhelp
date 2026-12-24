@@ -1,5 +1,5 @@
 /* SaralHelp Local — interactive map + civic directory below the /local/ hero (page 16).
-   Served from R2: https://saralhelp.com/media/site/local-map.v4.js
+   Served from R2: https://saralhelp.com/media/site/local-map.v6.js
    MapLibre GL is self-hosted (media/site/maplibre.v1.css|.js) and lazy-loaded when the map section
    approaches the viewport. Basemaps: OpenFreeMap (positron / dark / liberty 3D) + Esri satellite.
    Live civic offices come from the OpenStreetMap Overpass API (multi-mirror fallback); place and
@@ -227,7 +227,7 @@
         pitch: 0,
         bearing: 0,
         antialias: true,
-        attributionControl: true
+        attributionControl: false
       });
     } catch (e) { fallback('WebGL is unavailable, so the map cannot render here.'); return; }
     currentLayer = 'satellite';

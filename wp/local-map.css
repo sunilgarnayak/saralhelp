@@ -1,5 +1,5 @@
 /* SaralHelp Local — interactive map + civic directory below the /local/ hero (page 16).
-   Served from R2: https://saralhelp.com/media/site/local-map.v7.css
+   Served from R2: https://saralhelp.com/media/site/local-map.v8.css
    Apple-style floating glass UI on the Daylight Silkscreen paper canvas:
    Fraunces heading, Plus Jakarta Sans UI, IBM Plex Mono coordinates. */
 
@@ -35,6 +35,9 @@
 .shmap-section *::before,
 .shmap-section *::after { box-sizing: border-box; }
 .shmap-section [hidden] { display: none !important; }
+
+@property --shm-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+@keyframes shmap-ring-spin { to { --shm-angle: 360deg; } }
 .shmap-section { scroll-margin-top: 160px; }
 .shmap-inner {
   width: 100%;
@@ -149,16 +152,42 @@
   pointer-events: none;
 }
 .shmap-top > * { pointer-events: auto; }
-.shmap-searchwrap { position: relative; width: min(332px, 100%); flex: 0 0 auto; }
+/* Masthead-style Conic Aurora search ring (same language as the Local hero search) */
+.shmap-searchwrap {
+  position: relative;
+  width: min(366px, 100%);
+  flex: 0 0 auto;
+  padding: 1.5px;
+  border-radius: 9999px;
+  isolation: isolate;
+}
+.shmap-searchwrap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  opacity: 0.6;
+  background: conic-gradient(from var(--shm-angle), transparent, #4F46E5 60deg, #0284C7 130deg, #0D9488 200deg, #E11D48 270deg, transparent 350deg);
+  animation: shmap-ring-spin 7s linear infinite;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+.shmap-searchwrap:focus-within::before { opacity: 1; animation-duration: 4.5s; }
 .shmap-search {
   display: flex;
   align-items: center;
   gap: 4px;
-  height: 48px;
-  padding: 0 8px 0 8px;
-  border-radius: 16px;
+  height: 52px;
+  padding: 0 8px 0 9px;
+  border-radius: 9999px;
+  background: #FFFFFF;
+  border: 0;
+  box-shadow: 0 18px 40px -22px rgba(15, 17, 21, 0.42), 0 2px 6px rgba(15, 17, 21, 0.06);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
-.shmap-search > .shmap-sicon { width: 17px; height: 17px; flex: none; margin: 0 2px 0 2px; color: var(--shm-muted); display: block; }
+.shmap-search > .shmap-sicon { width: 18px; height: 18px; flex: none; margin: 0 3px 0 3px; color: var(--shm-ink2); opacity: 0.72; display: block; }
 #shmapSearchInput {
   flex: 1;
   min-width: 0;
@@ -168,18 +197,17 @@
   outline: 0;
   background: transparent;
   font-family: inherit;
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 500;
   color: var(--shm-ink);
 }
-#shmapSearchInput::placeholder { color: var(--shm-muted); font-weight: 400; opacity: 1; }
+#shmapSearchInput::placeholder { color: #5B6068; font-weight: 400; opacity: 1; }
 #shmapSearchInput:focus-visible { outline: none; }
-.shmap-search:focus-within { outline: 2px solid rgba(20, 83, 214, 0.55); outline-offset: 2px; }
 .shmap-search-drop {
   position: absolute;
   top: calc(100% + 8px);
-  left: 0;
-  right: 0;
+  left: 1.5px;
+  right: 1.5px;
   max-height: 320px;
   overflow-y: auto;
   padding: 6px;
@@ -584,6 +612,46 @@
 .shmap-zoom svg { width: 16px; height: 16px; }
 
 /* ---------- Coordinates readout ---------- */
+/* Brand mark in the old attribution corner + tiny credits line under the map */
+.shmap-brand {
+  position: absolute;
+  right: var(--shmap-gutter, 14px);
+  bottom: 14px;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 4px 13px 4px 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(15, 17, 21, 0.1);
+  box-shadow: 0 14px 34px -18px rgba(15, 17, 21, 0.4), 0 1px 3px rgba(15, 17, 21, 0.08);
+  text-decoration: none;
+  color: var(--shm-ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition: background-color 140ms ease;
+}
+.shmap-brand:hover { background: #FFFFFF; }
+.shmap-brand img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; display: block; flex: none; }
+.shmap-credits {
+  width: calc(100% - 48px);
+  max-width: 1152px;
+  margin: 10px auto 0;
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  color: #6B6F76;
+  text-align: right;
+}
+
 .shmap-readout {
   position: absolute;
   left: 50%;
@@ -763,6 +831,9 @@
   .shmap-frame:has(.shmap-drawer[data-collapsed="false"]) .shmap-area-btn,
   .shmap-frame:has(.shmap-drawer[data-collapsed="false"]) .shmap-ctrls,
   .shmap-frame:has(.shmap-drawer[data-collapsed="false"]) .shmap-layers { display: none !important; }
+  .shmap-brand { right: 10px; bottom: 10px; height: 32px; padding: 3px 10px 3px 4px; font-size: 11.5px; gap: 5px; }
+  .shmap-brand img { width: 24px; height: 24px; }
+  .shmap-credits { width: calc(100% - 28px); margin-top: 8px; font-size: 9px; text-align: center; }
   .shmap-layers { left: 10px; bottom: 10px; padding: 5px; }
   .shmap-layer { padding: 4px 6px 3px; font-size: 9.5px; }
   .shmap-swatch { width: 28px; height: 19px; }
