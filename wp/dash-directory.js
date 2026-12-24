@@ -120,6 +120,10 @@
    "Look up IFSC" button beside it. An sr-only h2 keeps the view's heading for screen readers.
    v43: owner ask — the glass panel around the Five banking pillars chart is gone; the chart sits
    directly on the page at full section width.
+   v45: owner ask — the IFSC lookup card has no panel either, so the dock sits straight on the page,
+   and the beam's motion is fixed: a conic gradient on a square pseudo-element only ever read as a
+   static rainbow outline at a 320x40 aspect, so a gradient strip now runs along the 2px frame
+   (transform only, paused under prefers-reduced-motion).
    v4: dossier opens as a CENTERED modal (C.openModal + modalShell) with a 2-col grid:
    colourful fact tiles (Founded/Regulator/Cover/IFSC/helpline/website), an indicative
    rate-snapshot bar block (FD 3Y / FD special / home loan from — same modelled rates the
@@ -315,7 +319,7 @@
       '@media(max-width:640px){.bcar{height:470px}.bcar .bcard{width:300px;height:212px}.bcar .bcard-body{padding:4px 12px 18px}.bcar .bcard-logo .bl{width:64px!important;height:64px!important}.bcar .bcard-logo img.wvlogo{max-height:64px!important;max-width:220px!important}.bcar .bcard.up-1{transform:translateY(-92px)}.bcar .bcard.down-1{transform:translateY(92px)}.bcar .bcard.up-2{transform:translateY(-168px)}.bcar .bcard.down-2{transform:translateY(168px)}}' +
       '@media (prefers-reduced-motion:reduce){.bcar .bcard,.bcar-btn{transition:none}.bcar-pop.is-swap{animation:none}}' +
       /* v44: no capsule behind the toolbar - the filter row sits directly on the section surface */
-      '#bankingDash #dirControls{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:none;border:0;padding:0;margin:0 0 20px}' +
+      '#bankingDash #dirControls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:none;border:0;padding:0;margin:0 0 20px}' +
       'html[data-theme="dark"] #bankingDash #dirControls{background:rgba(15,23,42,.6);border-color:rgba(255,255,255,.12)}' +
       /* v42: the search field adopts the /news/ masthead pill — 2px brand-gradient ring drawn with a
          double background (padding-box surface + border-box gradient), 18px icon, 14.5px input.
@@ -399,19 +403,20 @@
       '#fpil .fpil-stat-v.insured{color:#047857}#fpil .fpil-stat-v.uninsured{color:#b45309}' +
       'html[data-theme="dark"] #fpil .fpil-stat-v.insured{color:#6ee7b7}html[data-theme="dark"] #fpil .fpil-stat-v.uninsured{color:#fcd34d}' +
       '@media (prefers-reduced-motion:reduce){#fpil .fpil-detail{animation:none}#fpil .fpil-btn,#fpil .fpil-track{transition:none}}' +
-      /* v41 owner ask: IFSC lookup dock is centred and its field is the news masthead search beam
-         (.sh-masthead .sr-beam) rebuilt on studio tokens - conic ring on a 2px padding, 46px glass
-         pill, magnifier left, clear right. Masthead CSS is scoped to .sh-masthead, so it cannot reach
-         inside #bankingDash; these are the same values in studio variables. */
+      /* v41-v45 owner asks: the dock is centred and its field looks like the masthead search beam
+         (.sh-masthead .sr-beam, which cannot reach inside #bankingDash), then its card panel went away,
+         then the beam got a real motion - a gradient strip translated across the pill and visible only
+         in the 2px ring, because the inner 36px surface covers the middle. */
+      '.ab-ifsc-card.ab-card{background:none;border:0;border-radius:0;box-shadow:none;padding:0}' +
       '.ab-ifsc-dock{text-align:center}' +
       '.ab-ifsc-dock .ab-card-title{margin:0}' +
       '.ab-ifsc-dock .ab-card-note{display:block;margin:4px auto 0;max-width:62ch}' +
       '.difsc-form{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin-top:18px}' +
-      '.difsc-beam{position:relative;flex:0 1 320px;min-width:0;max-width:320px;margin:0;border-radius:999px;padding:1px;background:var(--ab-border-strong);overflow:hidden;isolation:isolate;box-shadow:var(--ab-shadow-md);transition:transform 220ms var(--ab-ease),box-shadow 220ms ease}' +
-      '.difsc-beam::before{content:"";position:absolute;left:50%;top:50%;width:104%;aspect-ratio:1;background:conic-gradient(from 0deg,var(--ab-indigo),var(--ab-teal),var(--ab-amber),var(--ab-rose),var(--ab-indigo));transform:translate(-50%,-50%) rotate(0deg);animation:difsc-spin 6s linear infinite;will-change:transform;pointer-events:none;z-index:0}' +
-      '@keyframes difsc-spin{to{transform:translate(-50%,-50%) rotate(360deg)}}' +
+      '.difsc-beam{position:relative;flex:0 1 320px;min-width:0;max-width:320px;margin:0;border-radius:999px;padding:2px;background:var(--ab-border-strong);overflow:hidden;isolation:isolate;box-shadow:var(--ab-shadow-md);transition:transform 220ms var(--ab-ease),box-shadow 220ms ease}' +
+      '.difsc-beam::before{content:"";position:absolute;top:0;bottom:0;left:-50%;width:50%;z-index:0;pointer-events:none;background:linear-gradient(90deg,transparent,var(--ab-indigo) 25%,var(--ab-teal) 50%,var(--ab-amber) 75%,transparent);animation:difsc-sweep 3.2s linear infinite;will-change:transform}' +
+      '@keyframes difsc-sweep{0%{transform:translateX(-100%)}62%{transform:translateX(400%)}100%{transform:translateX(400%)}}' +
       '.difsc-beam:focus-within{transform:scale(1.01);outline:2px solid var(--ab-indigo);outline-offset:3px}' +
-      '.difsc-beam-inner{position:relative;z-index:1;display:flex;align-items:center;gap:8px;height:38px;padding:0 4px 0 14px;border-radius:999px;background:var(--ab-card);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%)}' +
+      '.difsc-beam-inner{position:relative;z-index:1;display:flex;align-items:center;gap:8px;height:36px;padding:0 4px 0 14px;border-radius:999px;background:var(--ab-card);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%)}' +
       '.difsc-beam-inner .ic{width:16px;height:16px;flex:none;fill:var(--ab-muted)}' +
       '.difsc-beam-inner input{flex:1;min-width:0;height:100%;border:0;border-radius:0;outline:0;padding:0;background:none;box-shadow:none;color:var(--ab-text);caret-color:var(--ab-indigo);font:400 14px/1.2 "Segoe UI Variable",Selawik,"Segoe UI",system-ui,"Noto Sans",sans-serif;appearance:none;-webkit-appearance:none}' +
       '.difsc-beam-inner input::placeholder{color:var(--ab-muted);opacity:1}' +
@@ -421,7 +426,7 @@
       '.difsc-clear .ic{width:15px;height:15px;fill:currentColor}' +
       '.difsc-beam.has-text .difsc-clear{display:flex}' +
       '.difsc-go{height:40px;border-radius:999px}' +
-      '@media (prefers-reduced-motion:reduce){.difsc-beam::before{animation:none}.difsc-beam{transition:none}}';
+      '@media (prefers-reduced-motion:reduce){.difsc-beam::before{animation:none;display:none}.difsc-beam{transition:none}}';
     doc.head.appendChild(dirCss);
   }
   root.SHDashboards = root.SHDashboards || {};
