@@ -1,9 +1,9 @@
-/* SaralHelp — Local hero, Daylight Silkscreen v2 (page 16, /local/ only).
-   Served from R2: https://saralhelp.com/media/site/silkscreen-local.v2.css
-   Full-bleed collage artwork (animated on hover), subtle liquid-glass copy slab, animated
-   gradient on the accent line, Conic Aurora Ring search (owner snippet), local directory
-   panel (PIN code / place -> district, state, post offices; honest note for MLA/MP data).
-   Fonts self-hosted: Fraunces 700-800, Plus Jakarta Sans variable, IBM Plex Mono 500. */
+/* SaralHelp — Local hero, Daylight Silkscreen v3 (page 16, /local/ only).
+   Served from R2: https://saralhelp.com/media/site/silkscreen-local.v5.css
+   Layout: copy on paper canvas (two-column editorial head) + FULL 16:9 collage below,
+   never cropped and never covered. Hover tilts/lifts the plate. Conic Aurora Ring search
+   (owner snippet) with lift-safe #locSrWrap styles; liquid-glass directory panel on
+   PIN / place lookup. Fonts self-hosted: Fraunces 700-800, Plus Jakarta Sans, IBM Plex Mono. */
 
 @font-face {
   font-family: 'Fraunces';
@@ -30,14 +30,15 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* Conic Aurora Ring (owner snippet) — properties + keyframes */
 @property --angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
 @keyframes au-spin { to { --angle: 360deg; } }
-
-/* animated gradient for the accent headline line */
 @keyframes shdFlow {
   0%, 100% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }
+}
+@keyframes locInfoIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
 }
 
 html body .sh-masthead.sh-daylight {
@@ -51,13 +52,6 @@ html body .sh-masthead.sh-daylight {
   --shd-vermilion: #E03A24;
   --shd-cyan: #00B4D8;
   --shd-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  /* aurora search palette */
-  --au-bg: #FFFFFF;
-  --au-fg: #1D1D1F;
-  --au-c1: #4F46E5;
-  --au-c2: #0284C7;
-  --au-c3: #0D9488;
-  --au-c4: #E11D48;
   position: relative;
   width: 100% !important;
   max-width: none !important;
@@ -70,99 +64,67 @@ html body .sh-masthead.sh-daylight {
   overflow: hidden;
   border-bottom: 1px solid var(--shd-line);
 }
-html[data-theme="dark"] .sh-masthead.sh-daylight {
-  --au-bg: #0B0B0E;
-  --au-fg: #F5F5F7;
-  --au-c1: #6366F1;
-  --au-c2: #38BDF8;
-  --au-c3: #2DD4BF;
-  --au-c4: #F472B6;
-}
 html body:has(.sh-daylight) .sh-lg-header { padding-bottom: 0 !important; }
 html body:has(.sh-daylight) header { margin-bottom: 0 !important; }
 html body main:has(.sh-daylight) .entry-content.alignfull { margin-top: 0 !important; }
 
-/* ---------- Full-bleed plate: the collage fills the hero ---------- */
+/* ---------- Plate ---------- */
 html body .sh-masthead.sh-daylight .unified-plate {
   position: relative !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
+  display: block !important;
   width: 100% !important;
   max-width: none !important;
-  min-height: clamp(580px, 82svh, 820px) !important;
+  min-height: 0 !important;
   height: auto !important;
   margin: 0 !important;
-  padding: clamp(44px, 5vw, 66px) 24px clamp(44px, 5vw, 66px) max(24px, calc(50vw - 600px + 24px)) !important;
+  padding: 0 !important;
   border-radius: 0 !important;
   background: var(--shd-canvas) !important;
   box-shadow: none !important;
   overflow: hidden !important;
 }
-html body .sh-masthead.sh-daylight .shd-bgwrap {
-  position: absolute !important;
-  inset: 0 !important;
-  z-index: 0 !important;
-  width: auto !important;
-  height: auto !important;
-  overflow: hidden !important;
-  pointer-events: none !important;
-}
-html body .sh-masthead.sh-daylight .shd-bg {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100% !important;
-  height: 100% !important;
-  max-width: none !important;
-  object-fit: cover !important;
-  object-position: center 48%;
-  transform: scale(1.015);
-  transition: transform 1.7s cubic-bezier(0.22, 1, 0.36, 1), filter 500ms ease;
-  will-change: transform;
-}
-html body .sh-masthead.sh-daylight .unified-plate:hover .shd-bg,
-html body .sh-masthead.sh-daylight .unified-plate:focus-within .shd-bg {
-  transform: scale(1.07) translate3d(-0.7%, -0.5%, 0);
-  filter: saturate(1.08) contrast(1.02);
-}
-html body .sh-masthead.sh-daylight .shd-scrim {
-  position: absolute !important;
-  inset: 0 !important;
-  z-index: 1 !important;
-  width: auto !important;
-  height: auto !important;
-  pointer-events: none !important;
-  background: linear-gradient(90deg, rgba(250, 249, 246, 0.98) 0%, rgba(250, 249, 246, 0.93) 24%, rgba(250, 249, 246, 0.62) 42%, rgba(250, 249, 246, 0.08) 62%, rgba(250, 249, 246, 0) 78%);
-}
 
-/* ---------- Copy slab: subtle liquid glass ---------- */
+/* ---------- Editorial head on paper (no box over the art) ---------- */
 html body .sh-masthead.sh-daylight .v2-top {
   position: relative !important;
   z-index: 3 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: flex-start !important;
-  justify-content: center !important;
-  width: min(100%, 560px) !important;
-  max-width: 560px !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr) !important;
+  column-gap: clamp(28px, 4.2vw, 64px) !important;
+  row-gap: 0 !important;
+  align-items: end !important;
+  width: 100% !important;
+  max-width: 1200px !important;
   height: auto !important;
   min-height: 0 !important;
-  margin: 0 !important;
-  padding: clamp(22px, 2.8vw, 34px) !important;
+  margin: 0 auto !important;
+  padding: clamp(26px, 3.4vw, 44px) 24px clamp(24px, 3vw, 38px) !important;
   text-align: left !important;
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.74), rgba(250, 249, 246, 0.58)) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
-  backdrop-filter: blur(18px) saturate(150%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.8) !important;
-  border-radius: 22px !important;
-  box-shadow: 0 24px 60px -30px rgba(15, 17, 21, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html body .sh-masthead.sh-daylight .v2-top > #locSrWrap { grid-column: 2; }
+html body .sh-masthead.sh-daylight .shd-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+html body .sh-masthead.sh-daylight .shd-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  min-width: 0;
 }
 html body .sh-masthead.sh-daylight .shd-kicker {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  margin: 0 0 20px;
+  margin: 0 0 18px;
   font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace !important;
   font-size: 12px;
   font-weight: 500;
@@ -182,12 +144,12 @@ html body .sh-masthead.sh-daylight .shd-kicker::before {
 }
 html body .sh-masthead.sh-daylight.is-in .shd-kicker::before { transform: scaleX(1); }
 html body .sh-masthead.sh-daylight .shd-h1 {
-  margin: 0 0 20px !important;
+  margin: 0 !important;
   padding: 0 !important;
-  max-width: none !important;
+  max-width: 14ch !important;
   font-family: 'Fraunces', Georgia, 'Times New Roman', serif !important;
   font-weight: 800 !important;
-  font-size: clamp(2.45rem, 4.9vw, 4.2rem) !important;
+  font-size: clamp(2.45rem, 4.6vw, 4rem) !important;
   line-height: 0.99 !important;
   letter-spacing: -0.03em !important;
   color: var(--shd-ink) !important;
@@ -211,353 +173,34 @@ html body .sh-masthead.sh-daylight .shd-deck {
   display: block !important;
   width: 100% !important;
   max-width: 42ch !important;
-  margin: 0 0 24px !important;
+  margin: 0 0 20px !important;
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
   font-size: clamp(1rem, 1.1vw, 1.06rem) !important;
   font-weight: 400 !important;
-  line-height: 1.65 !important;
+  line-height: 1.6 !important;
   letter-spacing: -0.005em !important;
   color: var(--shd-ink2) !important;
   text-align: left !important;
   text-shadow: none !important;
 }
 
-/* staggered entry: kicker -> h1 -> deck -> search -> meta */
-html body .sh-masthead.sh-daylight .v2-top > * {
+/* staggered entry */
+html body .sh-masthead.sh-daylight .shd-copy > *,
+html body .sh-masthead.sh-daylight .shd-side > * {
   opacity: 0;
   transform: translateY(14px);
   transition: opacity 680ms var(--shd-ease), transform 680ms var(--shd-ease);
 }
-html body .sh-masthead.sh-daylight.is-in .v2-top > * { opacity: 1; transform: none; }
-html body .sh-masthead.sh-daylight .v2-top > :nth-child(1) { transition-delay: 60ms; }
-html body .sh-masthead.sh-daylight .v2-top > :nth-child(2) { transition-delay: 130ms; }
-html body .sh-masthead.sh-daylight .v2-top > :nth-child(3) { transition-delay: 200ms; }
-html body .sh-masthead.sh-daylight .v2-top > :nth-child(4) { transition-delay: 270ms; }
-html body .sh-masthead.sh-daylight .v2-top > :nth-child(5) { transition-delay: 340ms; }
-html body .sh-masthead.sh-daylight .v2-top > :nth-child(6) { transition-delay: 410ms; }
+html body .sh-masthead.sh-daylight.is-in .shd-copy > *,
+html body .sh-masthead.sh-daylight.is-in .shd-side > * { opacity: 1; transform: none; }
+html body .sh-masthead.sh-daylight .shd-copy > :nth-child(1) { transition-delay: 60ms; }
+html body .sh-masthead.sh-daylight .shd-copy > :nth-child(2) { transition-delay: 130ms; }
+html body .sh-masthead.sh-daylight .shd-side > :nth-child(1) { transition-delay: 180ms; }
+html body .sh-masthead.sh-daylight .shd-side > :nth-child(2) { transition-delay: 240ms; }
+html body .sh-masthead.sh-daylight .shd-side > :nth-child(3) { transition-delay: 300ms; }
 
-/* ---------- Search: Conic Aurora Ring (owner snippet adapted to #locSrWrap) ---------- */
-html body .sh-masthead.sh-daylight .search-wrap {
-  position: relative !important;
-  width: 100% !important;
-  max-width: 470px !important;
-  margin: 0 0 16px !important;
-  text-align: left !important;
-}
-html body .sh-masthead.sh-daylight .sr-beam.au-shell,
-html body #locSrWrap .sr-beam.au-shell {
-  position: relative !important;
-  display: block !important;
-  width: 100% !important;
-  max-width: 470px !important;
-  margin: 0 !important;
-  padding: 1.5px !important;
-  border: 0 !important;
-  border-radius: 9999px !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  overflow: visible !important;
-  isolation: isolate;
-  transform: none !important;
-  outline: none !important;
-}
-html body .sh-masthead.sh-daylight .au-shell::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  width: auto;
-  height: auto;
-  aspect-ratio: auto !important;
-  transform: none !important;
-  border-radius: inherit;
-  z-index: -1;
-  opacity: .45;
-  background: conic-gradient(from var(--angle), transparent, var(--au-c1) 60deg, var(--au-c2) 130deg, var(--au-c3) 200deg, var(--au-c4) 270deg, transparent 350deg);
-  animation: au-spin 7s linear infinite;
-  transition: opacity .4s;
-  pointer-events: none;
-}
-html body .sh-masthead.sh-daylight .au-shell:focus-within::before {
-  opacity: 1;
-  animation-duration: 4.5s;
-}
-html body .sh-masthead.sh-daylight .sr-beam.au-shell::before { content: ""; display: block; }
-html body .sh-masthead.sh-daylight .sr-beam-inner.au-inner,
-html body #locSrWrap .sr-beam-inner.au-inner {
-  position: relative;
-  display: flex !important;
-  align-items: center !important;
-  gap: 0 !important;
-  height: 52px !important;
-  min-height: 52px !important;
-  padding: 0 14px 0 18px !important;
-  border: 0 !important;
-  border-radius: inherit !important;
-  background: var(--au-bg) !important;
-  color: var(--au-fg) !important;
-  box-shadow: 0 20px 44px -22px rgba(15, 17, 21, 0.38) !important;
-  animation: none !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-}
-html body .sh-masthead.sh-daylight .au-inner > .ic,
-html body #locSrWrap .au-inner > .ic {
-  width: 18px !important;
-  height: 18px !important;
-  flex: none;
-  fill: none !important;
-  stroke: currentColor !important;
-  color: var(--au-fg) !important;
-  opacity: 0.72;
-}
-html body .sh-masthead.sh-daylight .au-input,
-html body .sh-masthead.sh-daylight .sr-beam .au-input,
-html body #locSrWrap .sr-beam .au-input {
-  flex: 1;
-  min-width: 0;
-  height: 100% !important;
-  padding: 0 0 0 12px !important;
-  border: 0 !important;
-  outline: 0 !important;
-  background: transparent !important;
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
-  font-size: 14.5px !important;
-  font-weight: 400 !important;
-  line-height: 1.4 !important;
-  color: var(--au-fg) !important;
-  caret-color: var(--au-c1) !important;
-  -webkit-appearance: none;
-  appearance: none;
-}
-html body .sh-masthead.sh-daylight .au-input::placeholder,
-html body #locSrWrap .au-input::placeholder { color: currentColor !important; opacity: .52 !important; }
-html body .sh-masthead.sh-daylight .au-input:focus-visible,
-html body #locSrWrap .au-input:focus-visible { outline: none !important; }
-html body .sh-masthead.sh-daylight .au-input::-webkit-search-cancel-button,
-html body #locSrWrap .au-input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
-html body .sh-masthead.sh-daylight .sr-clear,
-html body #locSrWrap .sr-clear {
-  width: 34px !important;
-  height: 34px !important;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--au-fg) !important;
-  cursor: pointer;
-  opacity: .8;
-}
-html body .sh-masthead.sh-daylight .search-wrap.has-val .sr-clear,
-html body #locSrWrap.has-val .sr-clear { display: inline-flex !important; }
-html body .sh-masthead.sh-daylight .sr-clear .ic,
-html body #locSrWrap .sr-clear .ic { width: 15px !important; height: 15px !important; fill: currentColor !important; color: var(--au-fg) !important; opacity: .7; }
-html body .sh-masthead.sh-daylight .sr-clear:hover { background: rgba(127, 127, 127, 0.14) !important; }
-html body .sh-masthead.sh-daylight .sr-clear:focus-visible { outline: 2px solid var(--au-c2); outline-offset: 2px; }
-
-/* suggestions panel: light daylight surface (also when the site search lift reparents it) */
-html body .sh-masthead.sh-daylight .sr-dropdown,
-html body #locSrDropdown {
-  background: #FAF9F6 !important;
-  border: 1px solid var(--shd-ink) !important;
-  border-radius: 14px !important;
-  color: var(--shd-ink) !important;
-  box-shadow: 6px 6px 0 rgba(20, 83, 214, 0.85) !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-}
-html body .sh-masthead.sh-daylight .sr-item,
-html body #locSrDropdown .sr-item { color: var(--shd-ink) !important; }
-html body .sh-masthead.sh-daylight .sr-item small,
-html body #locSrDropdown .sr-item small { color: var(--shd-ink2) !important; }
-html body .sh-masthead.sh-daylight .sr-group-label,
-html body #locSrDropdown .sr-group-label { color: var(--shd-ink2) !important; }
-html body .sh-masthead.sh-daylight .sr-empty,
-html body #locSrDropdown .sr-empty { color: var(--shd-ink2) !important; }
-html body .sh-masthead.sh-daylight .sr-item:hover,
-html body .sh-masthead.sh-daylight .sr-item.active,
-html body #locSrDropdown .sr-item:hover,
-html body #locSrDropdown .sr-item.active { background: var(--shd-tint) !important; color: var(--shd-cobalt) !important; }
-html body .sh-search-lift.sh-masthead:has(#locSrWrap) {
-  left: 50% !important;
-  top: 18vh !important;
-  transform: translateX(-50%) !important;
-  max-width: calc(100vw - 2.5rem) !important;
-}
-
-/* meta line */
-html body .sh-masthead.sh-daylight .shd-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-  margin: 0;
-  padding-top: 14px;
-  width: 100%;
-  max-width: 470px;
-  border-top: 1px solid var(--shd-line);
-  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace !important;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  color: var(--shd-ink2);
-}
-html body .sh-masthead.sh-daylight .shd-meta b { color: var(--shd-ink); font-weight: 500; }
-html body .sh-masthead.sh-daylight .shd-meta .shd-dot { width: 5px; height: 5px; background: var(--shd-vermilion); display: inline-block; }
-
-/* ---------- Local directory panel (liquid glass, shown on PIN / place search) ---------- */
-html body .sh-masthead.sh-daylight .shd-info {
-  display: none;
-  width: 100%;
-  max-width: 520px;
-  margin-top: 14px;
-  padding: 16px 18px;
-  border-radius: 18px;
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.78), rgba(250, 249, 246, 0.62));
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  backdrop-filter: blur(20px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.86);
-  box-shadow: 0 20px 48px -24px rgba(15, 17, 21, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.92);
-  color: var(--shd-ink);
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  font-size: 13px;
-  line-height: 1.5;
-  text-align: left;
-}
-html body .sh-masthead.sh-daylight .shd-info.is-on { display: block; }
-html body .sh-masthead.sh-daylight .shd-info-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 6px;
-  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10.5px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--shd-ink2);
-}
-html body .sh-masthead.sh-daylight .shd-info-head i {
-  display: inline-block;
-  width: 16px;
-  height: 3px;
-  background: var(--shd-vermilion);
-}
-html body .sh-masthead.sh-daylight .shd-info-title {
-  margin: 0 0 2px;
-  font-family: 'Fraunces', Georgia, serif;
-  font-size: 21px;
-  font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.015em;
-  color: var(--shd-ink);
-}
-html body .sh-masthead.sh-daylight .shd-info-sub { margin: 0 0 12px; color: var(--shd-ink2); font-size: 12.5px; }
-html body .sh-masthead.sh-daylight .shd-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-html body .sh-masthead.sh-daylight .shd-info-card {
-  padding: 12px 13px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.56);
-  border: 1px solid var(--shd-line);
-  min-width: 0;
-}
-html body .sh-masthead.sh-daylight .shd-info-label {
-  margin: 0 0 6px;
-  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--shd-ink2);
-}
-html body .sh-masthead.sh-daylight .shd-info-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 5px; }
-html body .sh-masthead.sh-daylight .shd-info-list li { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; line-height: 1.35; }
-html body .sh-masthead.sh-daylight .shd-info-list li span:first-child { min-width: 0; overflow-wrap: anywhere; }
-html body .sh-masthead.sh-daylight .shd-info-list li span:last-child { flex: none; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; color: var(--shd-ink2); }
-html body .sh-masthead.sh-daylight .shd-info-note { margin: 0 0 6px; font-size: 12px; line-height: 1.45; color: var(--shd-ink2); }
-html body .sh-masthead.sh-daylight .shd-info-links { margin: 0; font-size: 12px; line-height: 1.5; }
-html body .sh-masthead.sh-daylight .shd-info-links a { color: var(--shd-cobalt); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 2px; }
-html body .sh-masthead.sh-daylight .shd-info-links a:hover { color: var(--shd-ink); }
-html body .sh-masthead.sh-daylight .shd-info-empty { margin: 0; font-size: 12.5px; color: var(--shd-ink2); }
-
-/* caption chip + hidden helpers */
-html body .sh-masthead.sh-daylight .shd-cap {
-  position: absolute !important;
-  right: 22px !important;
-  bottom: 18px !important;
-  top: auto !important;
-  left: auto !important;
-  z-index: 3 !important;
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  padding: 7px 12px;
-  border-radius: 999px;
-  background: rgba(250, 249, 246, 0.62);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  backdrop-filter: blur(14px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.78);
-  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace !important;
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--shd-ink2);
-}
-html body .sh-masthead.sh-daylight .shd-cap span:last-child { color: var(--shd-ink); }
-html body .sh-masthead.sh-daylight .loc-topics,
-html body .sh-masthead.sh-daylight .arc-stage,
-html body .sh-masthead.sh-daylight .arc-ctrl,
-html body .sh-masthead.sh-daylight .shw-row,
-html body .sh-masthead.sh-daylight .shw-dots,
-html body .sh-masthead.sh-daylight .plate-art,
-html body .sh-masthead.sh-daylight .local-aurora,
-html body .sh-masthead.sh-daylight .sh-ms-plate-scrim { display: none !important; }
-
-/* ---------- Breakpoints ---------- */
-@media (max-width: 980px) {
-  html body .sh-masthead.sh-daylight .unified-plate {
-    padding: 28px 22px 40px !important;
-    min-height: clamp(540px, 82svh, 760px) !important;
-    align-items: flex-end !important;
-  }
-  html body .sh-masthead.sh-daylight .shd-scrim {
-    background: linear-gradient(180deg, rgba(250, 249, 246, 0.86) 0%, rgba(250, 249, 246, 0.66) 34%, rgba(250, 249, 246, 0.16) 58%, rgba(250, 249, 246, 0) 80%);
-  }
-  html body .sh-masthead.sh-daylight .v2-top { width: 100% !important; max-width: 640px !important; }
-  html body .sh-masthead.sh-daylight .shd-h1 { font-size: clamp(2.3rem, 7.2vw, 3.4rem) !important; }
-  html body .sh-masthead.sh-daylight .shd-cap { display: none; }
-}
-@media (max-width: 600px) {
-  html body .sh-masthead.sh-daylight .unified-plate { padding: 18px 14px 22px !important; min-height: clamp(560px, 86svh, 720px) !important; }
-  html body .sh-masthead.sh-daylight .v2-top { padding: 18px 16px !important; border-radius: 18px !important; }
-  html body .sh-masthead.sh-daylight .shd-h1 { font-size: clamp(2.05rem, 11vw, 2.7rem) !important; margin-bottom: 14px !important; }
-  html body .sh-masthead.sh-daylight .shd-kicker { margin-bottom: 14px; font-size: 10.5px; }
-  html body .sh-masthead.sh-daylight .shd-deck { font-size: 14.5px !important; margin-bottom: 18px !important; }
-  html body .sh-masthead.sh-daylight .sr-beam-inner.au-inner,
-  html body #locSrWrap .sr-beam-inner.au-inner { height: 50px !important; min-height: 50px !important; padding: 0 8px 0 14px !important; }
-  html body .sh-masthead.sh-daylight .shd-info { padding: 14px; }
-  html body .sh-masthead.sh-daylight .shd-info-grid { grid-template-columns: 1fr; }
-}
-@media (prefers-reduced-motion: reduce) {
-  html body .sh-masthead.sh-daylight .v2-top > *,
-  html body .sh-masthead.sh-daylight .shd-kicker::before,
-  html body .sh-masthead.sh-daylight .shd-bg,
-  html body .sh-masthead.sh-daylight .shd-info { transition: none !important; transform: none !important; opacity: 1 !important; }
-  html body .sh-masthead.sh-daylight .shd-h1 .shd-accent { animation: none !important; }
-  html body .sh-masthead.sh-daylight .au-shell::before { animation: none !important; }
-  html body #locSrWrap .au-shell::before { animation: none !important; }
-}
-
-/* =====================================================================
-   v2.1 — lift-safe styles. liquid-glass.js moves #locSrWrap onto <body>
-   (.sh-search-lift) while the bar is in use, outside .sh-daylight, so the
-   search pill, aurora ring and directory panel are keyed on #locSrWrap /
-   #locInfo directly as well. The site dropdown is hidden while the local
-   directory result is on (one result surface, no overlap).
-   ===================================================================== */
+/* ---------- Search: Conic Aurora Ring (owner snippet), keyed on #locSrWrap so it
+   survives liquid-glass.js lifting the bar to <body> ---------- */
 html body #locSrWrap {
   --au-bg: #FFFFFF;
   --au-fg: #1D1D1F;
@@ -568,7 +211,7 @@ html body #locSrWrap {
   position: relative !important;
   width: 100% !important;
   max-width: 470px !important;
-  margin: 0 0 16px !important;
+  margin: 0 0 14px !important;
   text-align: left !important;
 }
 html[data-theme="dark"] body #locSrWrap {
@@ -579,11 +222,7 @@ html[data-theme="dark"] body #locSrWrap {
   --au-c3: #2DD4BF;
   --au-c4: #F472B6;
 }
-html body .sh-search-lift #locSrWrap {
-  width: 100% !important;
-  max-width: none !important;
-  margin: 0 !important;
-}
+html body .sh-search-lift #locSrWrap { width: 100% !important; max-width: none !important; margin: 0 !important; }
 html body #locSrWrap .sr-beam.au-shell {
   position: relative !important;
   display: block !important;
@@ -601,8 +240,7 @@ html body #locSrWrap .sr-beam.au-shell {
   transform: none !important;
   outline: none !important;
 }
-html body #locSrWrap .sr-beam.au-shell::before,
-html body #locSrWrap .au-shell::before {
+html body #locSrWrap .sr-beam.au-shell::before {
   content: "" !important;
   display: block !important;
   position: absolute !important;
@@ -702,8 +340,104 @@ html body #locSrWrap.has-info .sr-dropdown {
   opacity: 0 !important;
   pointer-events: none !important;
 }
+html body #locSrWrap .sr-item { color: #0F1115 !important; }
+html body #locSrWrap .sr-item small,
+html body #locSrWrap .sr-group-label,
+html body #locSrWrap .sr-empty { color: #373B42 !important; }
+html body #locSrWrap .sr-item:hover,
+html body #locSrWrap .sr-item.active,
+html body #locSrWrap .sr-item[aria-selected="true"] { background: #F1EFEA !important; color: #1453D6 !important; }
+html body .sh-search-lift.sh-masthead:has(#locSrWrap) {
+  left: 50% !important;
+  top: 18vh !important;
+  transform: translateX(-50%) !important;
+  max-width: calc(100vw - 2.5rem) !important;
+}
 
-/* directory panel (in flow inside #locSrWrap, so it follows the bar when lifted) */
+/* meta line */
+html body .sh-masthead.sh-daylight .shd-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0;
+  padding-top: 13px;
+  width: 100%;
+  max-width: 470px;
+  border-top: 1px solid var(--shd-line);
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--shd-ink2);
+}
+html body .sh-masthead.sh-daylight .shd-meta b { color: var(--shd-ink); font-weight: 500; }
+html body .sh-masthead.sh-daylight .shd-meta .shd-dot { width: 5px; height: 5px; background: var(--shd-vermilion); display: inline-block; }
+
+/* ---------- Full 16:9 artwork plate below the head: whole image, never cropped ---------- */
+html body .sh-masthead.sh-daylight .shd-art {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+  max-width: 1600px !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  background: var(--shd-canvas) !important;
+}
+html body .sh-masthead.sh-daylight .shd-art::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--shd-cobalt) 0%, var(--shd-vermilion) 50%, var(--shd-cobalt) 100%);
+  z-index: 3;
+  pointer-events: none;
+}
+html body .sh-masthead.sh-daylight .shd-bg {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 16 / 9;
+  object-fit: contain !important;
+  object-position: center;
+  transform: translateY(0);
+  transition: transform 1100ms cubic-bezier(0.22, 1, 0.36, 1), filter 500ms ease, box-shadow 700ms ease;
+  box-shadow: 0 0 0 rgba(15, 17, 21, 0);
+}
+html body .sh-masthead.sh-daylight .shd-art:hover .shd-bg,
+html body .sh-masthead.sh-daylight .shd-art:focus-within .shd-bg {
+  transform: translateY(-6px);
+  filter: saturate(1.09) contrast(1.02);
+  box-shadow: 0 26px 46px -32px rgba(15, 17, 21, 0.42);
+}
+html body .sh-masthead.sh-daylight .shd-cap {
+  position: static !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto !important;
+  padding: 12px 24px 18px !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--shd-ink2);
+}
+html body .sh-masthead.sh-daylight .shd-cap span:last-child { color: var(--shd-ink); }
+
+/* ---------- Directory panel (liquid glass; follows the bar when lifted) ---------- */
 #locInfo {
   display: none;
   width: 100%;
@@ -722,7 +456,6 @@ html body #locSrWrap.has-info .sr-dropdown {
   text-align: left;
   animation: locInfoIn 360ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-@keyframes locInfoIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 #locInfo.is-on { display: block; }
 #locInfo .shd-info-head {
   display: flex;
@@ -774,12 +507,45 @@ html body #locSrWrap.has-info .sr-dropdown {
 #locInfo .shd-info-links a:hover { color: #0F1115; }
 #locInfo .shd-info-links a:focus-visible { outline: 2px solid #1453D6; outline-offset: 2px; }
 #locInfo .shd-info-empty { margin: 0; font-size: 12.5px; color: #373B42; }
+
+/* hidden helpers kept for the search + feed scripts */
+html body .sh-masthead.sh-daylight .loc-topics,
+html body .sh-masthead.sh-daylight .arc-stage,
+html body .sh-masthead.sh-daylight .arc-ctrl,
+html body .sh-masthead.sh-daylight .shw-row,
+html body .sh-masthead.sh-daylight .shw-dots,
+html body .sh-masthead.sh-daylight .plate-art,
+html body .sh-masthead.sh-daylight .local-aurora,
+html body .sh-masthead.sh-daylight .sh-ms-plate-scrim { display: none !important; }
+
+/* ---------- Breakpoints ---------- */
+@media (max-width: 980px) {
+  html body .sh-masthead.sh-daylight .v2-top {
+    grid-template-columns: minmax(0, 1fr) !important;
+    row-gap: 22px !important;
+    padding: 26px 22px 26px !important;
+  }
+  html body .sh-masthead.sh-daylight .v2-top > #locSrWrap { grid-column: 1; }
+  html body .sh-masthead.sh-daylight .shd-h1 { max-width: 16ch !important; font-size: clamp(2.3rem, 6.6vw, 3.3rem) !important; }
+  html body .sh-masthead.sh-daylight .shd-deck { max-width: 48ch !important; }
+  html body .sh-masthead.sh-daylight .shd-cap { padding: 10px 22px 16px !important; }
+}
 @media (max-width: 600px) {
+  html body .sh-masthead.sh-daylight .v2-top { padding: 20px 16px 22px !important; row-gap: 18px !important; }
+  html body .sh-masthead.sh-daylight .shd-h1 { font-size: clamp(2.05rem, 10.6vw, 2.7rem) !important; margin-bottom: 0 !important; }
+  html body .sh-masthead.sh-daylight .shd-kicker { margin-bottom: 14px; font-size: 10.5px; }
+  html body .sh-masthead.sh-daylight .shd-deck { font-size: 14.5px !important; margin-bottom: 16px !important; }
+  html body .sh-masthead.sh-daylight .shd-cap { display: none !important; }
   #locInfo { padding: 14px; }
   #locInfo .shd-info-grid { grid-template-columns: 1fr; }
   html body #locSrWrap .sr-beam-inner.au-inner { height: 50px !important; min-height: 50px !important; padding: 0 8px 0 14px !important; }
 }
 @media (prefers-reduced-motion: reduce) {
+  html body .sh-masthead.sh-daylight .shd-copy > *,
+  html body .sh-masthead.sh-daylight .shd-side > *,
+  html body .sh-masthead.sh-daylight .shd-kicker::before,
+  html body .sh-masthead.sh-daylight .shd-bg { transition: none !important; transform: none !important; opacity: 1 !important; }
+  html body .sh-masthead.sh-daylight .shd-h1 .shd-accent { animation: none !important; }
+  html body #locSrWrap .sr-beam.au-shell::before { animation: none !important; }
   #locInfo { animation: none; }
-  html body #locSrWrap .au-shell::before { animation: none !important; }
 }
