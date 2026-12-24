@@ -1,0 +1,337 @@
+/* SaralHelp Local — MLA / MP profiles below the map (page 16).
+   Served from R2: https://saralhelp.com/media/site/local-reps.v2.js
+   Fetches the MyNeta (ADR) index from R2 on the first shmap:place event (same event the map and
+   widgets use), matches district / constituency / PC, and renders the MLA and MP cards with
+   affidavit data: age, party, education, relatives, professions, assets, liabilities, ITR income
+   and criminal cases. Fields not present in affidavits (attendance, fund utilisation, contact)
+   are shown as not published instead of being estimated. */
+(function () {
+  'use strict';
+  var BASE = 'https://saralhelp.com/media/site/data/reps/';
+  var root = document.getElementById('local-reps');
+  if (!root) return;
+  var $ = function (id) { return document.getElementById(id); };
+  var subEl = $('shrep-sub'), tagEl = $('shrepTag'), pickersEl = $('shrepPickers'), mlaPills = $('shrepMlaPills'), mpPills = $('shrepMpPills');
+  var gridEl = $('shrepGrid'), emptyEl = $('shrepEmpty');
+
+  var indexPromise = null, indexData = null, detailCache = {};
+  var state = { mlas: [], mps: [], mpFallback: false, selMla: null, selMp: null, place: '', stateName: '', loading: 0 };
+
+  var PARTY_COLORS = {
+    'BJP': '#C2410C', 'INC': '#1453D6', 'INDIAN NATIONAL CONGRESS': '#1453D6', 'CONGRESS': '#1453D6', 'BJD': '#0F7A55',
+    'AITC': '#0F766E', 'TMC': '#0F766E', 'DMK': '#9E1734', 'AIADMK': '#0F6B4A', 'ADMK': '#0F6B4A', 'AAP': '#1453D6',
+    'TDP': '#B45309', 'YSRCP': '#9E1734', 'JDU': '#0F766E', 'RJD': '#0F6B4A', 'SHS': '#C2410C', 'NCP': '#0F766E',
+    'SP': '#9E1734', 'BSP': '#1453D6', 'JMM': '#0F766E', 'BRS': '#B45309', 'TRS': '#B45309', 'CPI(M)': '#9E1734',
+    'CPI': '#9E1734', 'JDS': '#0F6B4A', 'ZPM': '#0F766E', 'NPP': '#0F766E', 'SKM': '#0F766E', 'AGP': '#0F766E',
+    'AINRC': '#B45309', 'AIMIM': '#0F6B4A', 'IND': '#6B6F76', 'INDEPENDENT': '#6B6F76', 'OTHER': '#6B6F76'
+  };
+  var FALLBACK_PARTY = ['#1453D6', '#0F7A55', '#B45309', '#9E1734', '#0F766E', '#4F46E5', '#C2410C'];
+
+  function partyColor(p) {
+    p = String(p || '').trim();
+    if (!p) return '#6B6F76';
+    var up = p.toUpperCase();
+    if (PARTY_COLORS[up]) return PARTY_COLORS[up];
+    for (var k in PARTY_COLORS) {
+      if (PARTY_COLORS.hasOwnProperty(k) && (up.indexOf(k) > -1) && k.length >= 3) return PARTY_COLORS[k];
+    }
+    var h = 0;
+    for (var i = 0; i < p.length; i++) h = (h * 31 + p.charCodeAt(i)) >>> 0;
+    return FALLBACK_PARTY[h % FALLBACK_PARTY.length];
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function norm(s) { return String(s || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim(); }
+  function money(n) {
+    if (n == null || isNaN(n)) return '--';
+    n = Number(n);
+    if (n >= 1e7) return '₹' + (n / 1e7).toFixed(2) + ' Cr';
+    if (n >= 1e5) return '₹' + (n / 1e5).toFixed(2) + ' L';
+    if (n >= 1000) return '₹' + Math.round(n).toLocaleString('en-IN');
+    return '₹' + Math.round(n).toLocaleString('en-IN');
+  }
+  function exactMoney(n) {
+    if (n == null || isNaN(n)) return '--';
+    return '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+  }
+  function initials(name) {
+    var skip = /^(prof|dr|shri|smt|mr|mrs|ms|late|adv|er|sri|kumari|km)\.?$/i;
+    var words = String(name || '').replace(/\([^)]*\)/g, ' ').split(/\s+/).filter(function (w) { return w && !skip.test(w); });
+    return ((words[0] || '?')[0] + ((words[1] || '')[0] || '')).toUpperCase();
+  }
+  function prettyState(s) {
+    s = String(s || '').trim();
+    if (!s) return '';
+    if (s === s.toUpperCase()) return s.toLowerCase().replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); });
+    return s;
+  }
+
+  function loadIndex() {
+    if (indexData) return Promise.resolve(indexData);
+    if (!indexPromise) {
+      indexPromise = fetch(BASE + 'index.json', { headers: { Accept: 'application/json' } })
+        .then(function (r) { if (!r.ok) throw new Error('index ' + r.status); return r.json(); })
+        .then(function (d) { indexData = d.records || []; return indexData; });
+    }
+    return indexPromise;
+  }
+  function loadGroup(g) {
+    if (!detailCache[g]) {
+      detailCache[g] = fetch(BASE + g + '.json', { headers: { Accept: 'application/json' } }).then(function (r) {
+        if (!r.ok) throw new Error('group ' + r.status);
+        return r.json();
+      });
+    }
+    return detailCache[g];
+  }
+
+  function matchIndex(records, placeRaw, stateRaw) {
+    var q = norm(placeRaw);
+    var st = norm(stateRaw);
+    var aliases = { bangalore: 'bengaluru', mysore: 'mysuru', baroda: 'vadodara', poona: 'pune', calcutta: 'kolkata', bombay: 'mumbai', madras: 'chennai', trivandrum: 'thiruvananthapuram', cochin: 'kochi', gurgaon: 'gurugram', allahabad: 'prayagraj', faizabad: 'ayodhya' };
+    var generic = /^(district|city|town|rural|urban|tehsil|taluk|division|region|nagar)$/;
+    var stTokens = st ? st.split(' ') : [];
+    var tokens = q.split(' ').filter(function (t) {
+      if (t.length < 2 || generic.test(t)) return false;
+      if (stTokens.indexOf(t) > -1) return false;
+      return true;
+    }).map(function (t) { return aliases[t] || t; });
+    // keep the full phrase too
+    var extra = aliases[q];
+    if (extra && tokens.indexOf(extra) === -1) tokens.push(extra);
+
+    function stateOk(r) {
+      if (!st) return true;
+      var a = norm(r.s), b = st;
+      if (!a) return false;
+      if (a === b || a.indexOf(b) > -1 || b.indexOf(a) > -1) return true;
+      var ax = a.replace(/\band\b/g, ' ').replace(/\s+/g, ' ').trim();
+      var bx = b.replace(/\band\b/g, ' ').replace(/\s+/g, ' ').trim();
+      if (ax === bx) return true;
+      if (a.indexOf(b + ' ') === 0 || b.indexOf(a + ' ') === 0) return true;
+      return false;
+    }
+    function hit(value) {
+      var n = norm(value);
+      if (!n) return false;
+      if (q && (n === q || n.indexOf(q) > -1 || q.indexOf(n) > -1)) return true;
+      if (tokens.length) return tokens.some(function (t) { return n.indexOf(t) > -1; });
+      return false;
+    }
+    function score(r) {
+      var c = norm(r.c), d = norm(r.d || '');
+      if (c === q) return 100;
+      if (d && d === q) return 90;
+      if (c.indexOf(q) === 0) return 80;
+      if (d && d.indexOf(q) === 0) return 75;
+      if (c.indexOf(q) > -1) return 65;
+      if (d && d.indexOf(q) > -1) return 55;
+      if (tokens.some(function (t) { return c.indexOf(t) > -1; })) return 45;
+      if (tokens.some(function (t) { return d && d.indexOf(t) > -1; })) return 40;
+      if (q.indexOf(c) > -1) return 35;
+      return 10;
+    }
+    function sortFn(a, b) { return score(b) - score(a) || a.n.localeCompare(b.n); }
+
+    var mlas = records.filter(function (r) { return r.h === 'MLA' && stateOk(r) && (hit(r.d) || hit(r.c)); }).sort(sortFn).slice(0, 32);
+    var mps = records.filter(function (r) { return r.h === 'MP' && stateOk(r) && hit(r.c); }).sort(sortFn);
+    var mpFallback = false;
+    if (!mps.length && st) {
+      var stMps = records.filter(function (r) { return r.h === 'MP' && stateOk(r); }).sort(function (a, b) { return a.c.localeCompare(b.c); });
+      if (stMps.length && stMps.length <= 45) { mps = stMps; mpFallback = true; }
+    }
+    mps = mps.slice(0, 45);
+    return { mlas: mlas, mps: mps, mpFallback: mpFallback };
+  }
+
+  function photoHtml(r) {
+    var init = initials(r.name);
+    if (!r.photo) return '<div class="shrep-photo">' + esc(init) + '</div>';
+    return '<div class="shrep-photo" data-initials="' + esc(init) + '"><img src="' + esc(r.photo) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.textContent=this.parentNode.getAttribute(\'data-initials\')"></div>';
+  }
+  function barRow(label, value, max, color) {
+    if (value == null || isNaN(value)) return '';
+    var pct = max > 0 ? Math.max(2, Math.min(100, value / max * 100)) : 0;
+    return '<div class="shrep-bar-row"><span>' + esc(label) + '</span><div class="shrep-track"><i style="width:' + pct.toFixed(1) + '%;--bar:' + color + '"></i></div><b title="' + esc(exactMoney(value)) + '">' + esc(money(value)) + '</b></div>';
+  }
+  function uniqueCases(cases) {
+    var seen = {}, out = [];
+    (cases || []).forEach(function (c) {
+      var key = [c.type || '', c.fir || '', c.case_no || '', c.sections || '', c.court || ''].join('|').toLowerCase();
+      if (seen[key]) return;
+      seen[key] = 1; out.push(c);
+    });
+    return out;
+  }
+  function cardHtml(r) {
+    var color = partyColor(r.party);
+    var role = r.house === 'MLA' ? 'MLA' : 'MP';
+    var place = r.house === 'MLA' ? (r.constituency + (r.district ? ' · ' + r.district : '')) : (r.constituency + (r.state ? ' · ' + r.state : ''));
+    var cases = uniqueCases(r.cases);
+    var cr = Number(r.crime_count) || cases.length || 0;
+    var crimeCls = cr === 0 ? 'zero' : (cr <= 2 ? 'low' : 'high');
+    var assets = r.assets, liab = r.liabilities || 0;
+    var maxW = Math.max(assets || 0, liab, r.immovable_assets || 0, r.movable_assets || 0, 1);
+    var net = (assets != null ? assets : 0) - liab;
+    var selfItr = (r.itr || []).filter(function (x) { return x.relation === 'self' && x.income > 0; }).slice(0, 4);
+    var maxItr = selfItr.reduce(function (m, x) { return Math.max(m, x.income || 0); }, 0) || 1;
+
+    var crimeHtml;
+    if (!cr && !cases.length) {
+      crimeHtml = '<p class="shrep-ok">No criminal cases declared in the affidavit.</p>';
+    } else {
+      crimeHtml = '<ul class="shrep-cases">' + cases.slice(0, 12).map(function (c) {
+        var title = c.fir || c.case_no || 'Case';
+        var bits = [];
+        if (c.type) bits.push(c.type);
+        if (c.sections) bits.push(c.sections);
+        if (c.other) bits.push(c.other);
+        var meta = [];
+        if (c.court) meta.push(c.court);
+        if (c.charges_framed) meta.push('Charges framed: ' + c.charges_framed);
+        if (c.status) meta.push('Status: ' + c.status);
+        if (c.punishment) meta.push('Punishment: ' + c.punishment);
+        return '<li><strong>' + esc(title) + '</strong>' + (bits.length ? '<span>' + esc(bits.join(' · ')) + '</span>' : '') + (meta.length ? '<small>' + esc(meta.join(' · ')) + '</small>' : '') + '</li>';
+      }).join('') + '</ul>' + (cases.length > 12 ? '<p class="shrep-cases-more">+' + (cases.length - 12) + ' more cases on the affidavit page.</p>' : '');
+    }
+
+    var itrHtml = selfItr.length
+      ? selfItr.map(function (x) { return barRow(x.fy, x.income, maxItr, '#B45309'); }).join('')
+      : '<p class="shrep-note">No self ITR income declared in the affidavit.</p>';
+
+    var pl = r.house === 'MLA' ? 'MLA local area fund utilisation' : 'MPLADS fund utilisation';
+    var conviction = 'None declared';
+    if (cases.some(function (c) { return /convict/i.test([c.status, c.punishment, c.charges_framed].join(' ')); })) conviction = 'Conviction mentioned in affidavit';
+    else if (cr > 0) conviction = 'Not stated in affidavit';
+
+    return '<article class="shrep-card" style="--party:' + color + '">' +
+      '<div class="shrep-card-top">' + photoHtml(r) +
+        '<div class="shrep-id"><div class="shrep-tags"><span class="shrep-house">' + role + '</span><span class="shrep-party">' + esc(r.party || 'Independent') + '</span><span class="shrep-const">' + esc(place) + '</span></div>' +
+        '<h3 class="shrep-name">' + esc(r.name) + '</h3>' +
+        '<p class="shrep-meta">' + (r.age ? 'Age ' + r.age + ' · ' : '') + esc(r.election || '') + (r.source ? ' · <a href="' + esc(r.source) + '" target="_blank" rel="noopener noreferrer">View affidavit on MyNeta</a>' : '') + '</p></div>' +
+      '</div>' +
+      '<div class="shrep-facts">' +
+        (r.age ? '<div><span>Age</span><strong>' + r.age + '</strong></div>' : '') +
+        '<div><span>Education</span><strong>' + esc(r.education || 'Not stated') + '</strong>' + (r.education_detail ? '<small title="' + esc(r.education_detail) + '">' + esc(r.education_detail.length > 90 ? r.education_detail.slice(0, 88) + '…' : r.education_detail) + '</small>' : '') + '</div>' +
+        '<div><span>Father / spouse (as declared)</span><strong>' + esc(r.relative_name || 'Not stated') + '</strong></div>' +
+        '<div><span>Self profession</span><strong>' + esc(r.self_profession || 'Not stated') + '</strong></div>' +
+        '<div><span>Spouse profession</span><strong>' + esc(r.spouse_profession || 'Not stated') + '</strong></div>' +
+        '<div><span>Election</span><strong>' + esc(r.election || 'Not stated') + '</strong></div>' +
+      '</div>' +
+      '<div class="shrep-block"><div class="shrep-block-head"><h4>Assets &amp; liabilities</h4><span class="shrep-badge">Net worth ' + esc(net < 0 ? '-' + money(Math.abs(net)) : money(net)) + '</span></div>' +
+        barRow('Total assets', assets, maxW, '#1453D6') +
+        barRow('Movable', r.movable_assets, maxW, '#0E7490') +
+        barRow('Immovable', r.immovable_assets, maxW, '#C2410C') +
+        barRow('Liabilities', liab, maxW, '#9F1239') +
+        '<p class="shrep-note">Totals: assets ' + esc(exactMoney(assets)) + ', liabilities ' + esc(exactMoney(liab)) + '. Movable is derived as total assets minus immovable assets from the affidavit tables.</p>' +
+      '</div>' +
+      '<div class="shrep-two">' +
+        '<div class="shrep-block"><div class="shrep-block-head"><h4>Criminal cases</h4><span class="shrep-crime-chip ' + crimeCls + '">' + cr + ' declared</span></div>' + crimeHtml + '</div>' +
+        '<div class="shrep-block"><div class="shrep-block-head"><h4>Declared ITR income</h4><span class="shrep-badge">self</span></div>' + itrHtml + (selfItr.length ? '<p class="shrep-note">Income declared in self income-tax returns across recent years.</p>' : '') + '</div>' +
+      '</div>' +
+      '<div class="shrep-account">' +
+        '<div><span>Attendance in House</span><strong class="shrep-na">Not published in affidavit</strong></div>' +
+        '<div><span>' + pl + '</span><strong class="shrep-na">Not published in affidavit</strong></div>' +
+        '<div><span>Convictions</span><strong>' + esc(conviction) + '</strong></div>' +
+        '<div><span>Public email / phone</span><strong class="shrep-na">Not published in affidavit</strong></div>' +
+      '</div>' +
+      '<p class="shrep-src">Source: Election Commission affidavit filed for ' + esc(r.election || 'the election') + ', archived by <a href="' + esc(r.source || 'https://www.myneta.info/') + '" target="_blank" rel="noopener noreferrer">MyNeta (ADR)</a>. Self-declared data; attendance, fund utilisation and contact details are not part of the affidavit and are shown as not published rather than estimated.</p>' +
+      '</article>';
+  }
+
+  function setPickers() {
+    var showMla = state.mlas.length > 1, showMp = state.mps.length > 1;
+    if (!showMla && !showMp) { pickersEl.hidden = true; return; }
+    pickersEl.hidden = false;
+    function fill(container, list, selId, attr) {
+      container.innerHTML = list.map(function (r) {
+        var on = r.id === selId;
+        return '<button type="button" class="shrep-pill" ' + attr + '="' + esc(r.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" title="' + esc(r.n + ' · ' + r.p) + '">' + esc(r.c) + (r.p ? ' · ' + esc(r.p) : '') + '</button>';
+      }).join('');
+    }
+    fill(mlaPills, state.mlas, state.selMla, 'data-mla');
+    fill(mpPills, state.mps, state.selMp, 'data-mp');
+    pickersEl.hidden = false;
+    var mlaRow = mlaPills.parentElement, mpRow = mpPills.parentElement;
+    if (mlaRow) mlaRow.hidden = !showMla;
+    if (mpRow) mpRow.hidden = !showMp;
+  }
+  function bindPickers() {
+    mlaPills.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-mla]'); if (!b) return;
+      state.selMla = b.getAttribute('data-mla'); renderSelected();
+    });
+    mpPills.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-mp]'); if (!b) return;
+      state.selMp = b.getAttribute('data-mp'); renderSelected();
+    });
+  }
+  var cardsById = {};
+  function renderSelected() {
+    setPickers();
+    var a = state.mlas.filter(function (r) { return r.id === state.selMla; })[0];
+    var b = state.mps.filter(function (r) { return r.id === state.selMp; })[0];
+    var html = '';
+    if (a && cardsById[a.id]) html += cardHtml(cardsById[a.id]);
+    if (b && cardsById[b.id]) html += cardHtml(cardsById[b.id]);
+    else if (!b && state.mpFallback) {
+      html += '<article class="shrep-card shrep-mp-choose"><div class="shrep-choose"><span class="shrep-house">MP</span><h4>Choose your Lok Sabha constituency</h4><p>A district can span several parliamentary seats, and the seat for this search was not matched by name. Pick your seat from the MP list above to open that MP\'s affidavit card.</p></div></article>';
+    }
+    gridEl.innerHTML = html;
+    emptyEl.hidden = true;
+  }
+
+  function show(detail) {
+    if (!detail || detail.lat == null) return;
+    var placeRaw = prettyState(detail.place || detail.label || '');
+    var stateRaw = prettyState(detail.state || '');
+    if (!placeRaw) return;
+    var key = norm(placeRaw) + '|' + norm(stateRaw);
+    if (root.dataset.shrepKey === key && gridEl.children.length) return;
+    root.dataset.shrepKey = key;
+    state.place = placeRaw; state.stateName = stateRaw;
+    tagEl.hidden = false; tagEl.textContent = placeRaw + (stateRaw ? ' · ' + stateRaw : '');
+    subEl.textContent = 'Loading the latest affidavit records for this area…';
+    emptyEl.hidden = true;
+    gridEl.innerHTML = '<div class="shrep-loading"><i></i>Looking up MLAs and MPs for ' + esc(placeRaw) + '…</div>';
+
+    loadIndex().then(function (records) {
+      var m = matchIndex(records, placeRaw, stateRaw);
+      if (!m.mlas.length && !m.mps.length) {
+        subEl.textContent = 'No elected representative matched ' + placeRaw + (stateRaw ? ', ' + stateRaw : '') + ' in the current dataset.';
+        gridEl.innerHTML = '';
+        emptyEl.hidden = false;
+        emptyEl.classList.remove('is-error');
+        emptyEl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg><span>No MLA or MP matched <strong>' + esc(placeRaw) + '</strong> exactly in the current index (Lok Sabha 2024 and the latest state assemblies). Try a district or constituency name.</span>';
+        return;
+      }
+      state.mlas = m.mlas; state.mps = m.mps; state.mpFallback = m.mpFallback;
+      state.selMla = m.mlas.length ? m.mlas[0].id : null;
+      state.selMp = m.mps.length ? (m.mpFallback ? null : m.mps[0].id) : null;
+      var groups = {};
+      m.mlas.concat(m.mps).forEach(function (r) { groups[r.g] = 1; });
+      return Promise.all(Object.keys(groups).map(function (g) { return loadGroup(g).then(function (obj) { for (var k in obj) cardsById[k] = obj[k]; }); })).then(function () {
+        cardsById = cardsById || {};
+        var mlaNote = m.mlas.length
+          ? (m.mlas.length === 1 ? 'MLA for ' + m.mlas[0].c : m.mlas.length + ' MLAs in this district' + (stateRaw ? ', ' + stateRaw : ''))
+          : 'No MLA matched';
+        var mpNote = m.mps.length
+          ? (m.mpFallback ? 'MPs for ' + stateRaw : (m.mps.length === 1 ? 'MP for ' + m.mps[0].c : 'MPs matched to this area'))
+          : 'No MP matched';
+        subEl.textContent = mlaNote + ' · ' + mpNote + (m.mlas.length > 1 || m.mps.length > 1 ? '. Pick a name to switch the card.' : '.');
+        renderSelected();
+      });
+    }).catch(function () {
+      subEl.textContent = 'The representatives data could not load.';
+      gridEl.innerHTML = '';
+      emptyEl.hidden = false;
+      emptyEl.classList.add('is-error');
+      emptyEl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg><span>Representatives data could not load from the network. It will try again on your next search.</span>';
+      root.dataset.shrepKey = '';
+    });
+  }
+
+  bindPickers();
+  window.addEventListener('shmap:place', function (ev) { show(ev.detail); });
+})();

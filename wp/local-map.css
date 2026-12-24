@@ -155,6 +155,7 @@
 /* Masthead-style Conic Aurora search ring (same language as the Local hero search) */
 .shmap-searchwrap {
   position: relative;
+  z-index: 45;
   width: min(366px, 100%);
   flex: 0 0 auto;
   padding: 1.5px;
