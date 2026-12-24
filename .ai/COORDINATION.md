@@ -2798,3 +2798,6 @@ RESULT 2026-12-24 - Local hero v4/v5 (owner: no blank space above; image as back
 
 RESULT 2026-12-24 - Local hero slop cleanup (owner screenshots): removed the kicker row (— LOCAL · PINCODE DIRECTORY), the mono stat meta row (19,561 PIN codes ■ 1.53 lakh post offices ■ PIN or place lookup) and the floating caption chip (LOCAL HORIZON · PLATE 01 · SARALHELP) from page 16 hero markup + template; CSS v10 unchanged (dead selectors harmless). Verified live 1440: none of the three in DOM, h1/deck/search intact, plate full-bleed 1440x810 from y=0, overflow 0, PIN lookup works, 0 errors. Commit follows.
 
+
+RESULT 2026-12-24 - Local hero text legibility (owner: texts not visible properly): stronger paper scrim behind copy (desktop .95->0 by 89%, mobile .92->.14), deck switched to ink #0F1115 with paper halo, h1 halo strengthened, 'near you.' gradient darkened to #0F3FC4/#B3261E/#0A5F63 (all >=5:1 on scrim), placeholder opacity .62. Live silkscreen-local.v11.css + v4.js; page 16 + template synced. Verified 1440 + 375 screenshots: deck/h1/gradient clearly readable over city art, image still fills hero behind header, 0 errors. Commit follows.
+

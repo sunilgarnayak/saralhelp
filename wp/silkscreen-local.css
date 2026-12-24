@@ -1,5 +1,5 @@
 /* SaralHelp — Local hero, Daylight Silkscreen v4 (page 16, /local/ only).
-   Served from R2: https://saralhelp.com/media/site/silkscreen-local.v7.css
+   Served from R2: https://saralhelp.com/media/site/silkscreen-local.v11.css
    Full-bleed collage: image covers the whole hero horizontally and vertically (no blank
    bands, no crop on 16:9 desktops since plate height = 56.25vw). Copy sits on a paper
    scrim at left (no box over the art), hover zooms/saturates the plate. Conic Aurora Ring
@@ -121,7 +121,7 @@ html body .sh-masthead.sh-daylight .shd-scrim {
   width: auto !important;
   height: auto !important;
   pointer-events: none !important;
-  background: linear-gradient(90deg, rgba(250, 249, 246, 0.88) 0%, rgba(250, 249, 246, 0.8) 24%, rgba(250, 249, 246, 0.62) 42%, rgba(250, 249, 246, 0.26) 60%, rgba(250, 249, 246, 0.04) 76%, rgba(250, 249, 246, 0) 88%);
+  background: linear-gradient(90deg, rgba(250, 249, 246, 0.95) 0%, rgba(250, 249, 246, 0.9) 30%, rgba(250, 249, 246, 0.78) 45%, rgba(250, 249, 246, 0.38) 61%, rgba(250, 249, 246, 0.06) 77%, rgba(250, 249, 246, 0) 89%);
 }
 
 /* ---------- Copy column: on the scrim, no box ---------- */
@@ -181,7 +181,7 @@ html body .sh-masthead.sh-daylight .shd-h1 {
   letter-spacing: -0.03em !important;
   color: var(--shd-ink) !important;
   text-align: left !important;
-  text-shadow: 0 2px 18px rgba(250, 249, 246, 0.92), 0 1px 2px rgba(250, 249, 246, 0.7) !important;
+  text-shadow: 0 0 24px rgba(250, 249, 246, 0.98), 0 2px 5px rgba(250, 249, 246, 0.9), 0 1px 1px rgba(250, 249, 246, 0.95) !important;
   text-wrap: balance;
 }
 html body .sh-masthead.sh-daylight .shd-h1 .shd-accent {
@@ -189,7 +189,7 @@ html body .sh-masthead.sh-daylight .shd-h1 .shd-accent {
   text-shadow: none !important;
   padding-right: 0.06em;
   color: var(--shd-cobalt) !important;
-  background-image: linear-gradient(100deg, #1453D6 0%, #1453D6 18%, #E03A24 42%, #0D7377 64%, #1453D6 86%, #1453D6 100%) !important;
+  background-image: linear-gradient(100deg, #0F3FC4 0%, #0F3FC4 18%, #B3261E 42%, #0A5F63 64%, #0F3FC4 86%, #0F3FC4 100%) !important;
   background-size: 230% 100% !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
@@ -207,9 +207,9 @@ html body .sh-masthead.sh-daylight .shd-deck {
   font-weight: 400 !important;
   line-height: 1.62 !important;
   letter-spacing: -0.005em !important;
-  color: var(--shd-ink2) !important;
+  color: var(--shd-ink) !important;
   text-align: left !important;
-  text-shadow: 0 1px 12px rgba(250, 249, 246, 0.95), 0 1px 2px rgba(250, 249, 246, 0.8) !important;
+  text-shadow: 0 0 16px rgba(250, 249, 246, 1), 0 1px 3px rgba(250, 249, 246, 0.98), 0 0 2px rgba(250, 249, 246, 0.95) !important;
 }
 
 /* staggered entry */
@@ -329,7 +329,7 @@ html body #locSrWrap .sr-beam .au-input {
   -webkit-appearance: none;
   appearance: none;
 }
-html body #locSrWrap .au-input::placeholder { color: currentColor !important; opacity: .52 !important; }
+html body #locSrWrap .au-input::placeholder { color: currentColor !important; opacity: .62 !important; }
 html body #locSrWrap .au-input:focus-visible { outline: none !important; }
 html body #locSrWrap .au-input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
 html body #locSrWrap .sr-clear {
@@ -517,7 +517,7 @@ html body .sh-masthead.sh-daylight .sh-ms-plate-scrim { display: none !important
     padding: calc(28px + 70px) 22px 34px !important;
   }
   html body .sh-masthead.sh-daylight .shd-scrim {
-    background: linear-gradient(180deg, rgba(250, 249, 246, 0.84) 0%, rgba(250, 249, 246, 0.78) 30%, rgba(250, 249, 246, 0.62) 58%, rgba(250, 249, 246, 0.34) 82%, rgba(250, 249, 246, 0.08) 100%);
+      background: linear-gradient(180deg, rgba(250, 249, 246, 0.92) 0%, rgba(250, 249, 246, 0.88) 30%, rgba(250, 249, 246, 0.76) 56%, rgba(250, 249, 246, 0.48) 80%, rgba(250, 249, 246, 0.14) 100%);
   }
   html body .sh-masthead.sh-daylight .v2-top { width: 100% !important; max-width: 640px !important; }
   html body .sh-masthead.sh-daylight .shd-h1 { font-size: clamp(2.3rem, 7.2vw, 3.4rem) !important; }
