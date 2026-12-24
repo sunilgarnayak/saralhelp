@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23T09:02:36+05:30",
+  "updated_at": "2026-12-24T09:07:29+05:30",
   "source": "Open-Meteo forecast + air quality (open-meteo.com); IMD alerts pending",
   "stale": false,
   "data": [
@@ -8,36 +8,36 @@
       "district": "New Delhi",
       "lat": 28.6139,
       "lon": 77.209,
-      "temp_c": 14.7,
-      "feels_like_c": 15.7,
-      "humidity_pct": 95,
-      "wind_kmph": 1.9,
-      "condition_code": "45",
-      "condition_text": "Fog",
+      "temp_c": 15.2,
+      "feels_like_c": 15.6,
+      "humidity_pct": 92,
+      "wind_kmph": 6.1,
+      "condition_code": "0",
+      "condition_text": "Clear sky",
       "rain_probability_pct": 0,
-      "aqi_us": 398,
+      "aqi_us": 406,
       "aqi_band": "Hazardous",
       "forecast_3day": [
         {
-          "date": "2026-12-23",
-          "min_c": 12.9,
-          "max_c": 21.5,
-          "rain_mm": 0,
-          "condition": "Fog"
-        },
-        {
           "date": "2026-12-24",
-          "min_c": 12.8,
+          "min_c": 12.7,
           "max_c": 23.2,
           "rain_mm": 0,
           "condition": "Partly cloudy"
         },
         {
           "date": "2026-12-25",
-          "min_c": 14.6,
-          "max_c": 24.4,
+          "min_c": 14.2,
+          "max_c": 24.2,
           "rain_mm": 0,
-          "condition": "Partly cloudy"
+          "condition": "Clear sky"
+        },
+        {
+          "date": "2026-12-26",
+          "min_c": 15.5,
+          "max_c": 24.6,
+          "rain_mm": 0,
+          "condition": "Overcast"
         }
       ],
       "imd_alert": {
@@ -51,34 +51,34 @@
       "district": "Mumbai",
       "lat": 19.076,
       "lon": 72.8777,
-      "temp_c": 23.5,
-      "feels_like_c": 24.4,
-      "humidity_pct": 56,
-      "wind_kmph": 3.3,
-      "condition_code": "1",
-      "condition_text": "Mainly clear",
+      "temp_c": 23.9,
+      "feels_like_c": 25.6,
+      "humidity_pct": 62,
+      "wind_kmph": 3,
+      "condition_code": "0",
+      "condition_text": "Clear sky",
       "rain_probability_pct": 0,
-      "aqi_us": 159,
+      "aqi_us": 153,
       "aqi_band": "Unhealthy",
       "forecast_3day": [
         {
-          "date": "2026-12-23",
-          "min_c": 20.9,
-          "max_c": 32,
-          "rain_mm": 0,
-          "condition": "Partly cloudy"
-        },
-        {
           "date": "2026-12-24",
           "min_c": 21.1,
-          "max_c": 30.3,
+          "max_c": 31.5,
           "rain_mm": 0,
           "condition": "Clear sky"
         },
         {
           "date": "2026-12-25",
-          "min_c": 21.7,
-          "max_c": 29,
+          "min_c": 22.1,
+          "max_c": 29.6,
+          "rain_mm": 0,
+          "condition": "Overcast"
+        },
+        {
+          "date": "2026-12-26",
+          "min_c": 22.1,
+          "max_c": 28,
           "rain_mm": 0,
           "condition": "Overcast"
         }
@@ -94,36 +94,36 @@
       "district": "Kolkata",
       "lat": 22.5726,
       "lon": 88.3639,
-      "temp_c": 19.2,
-      "feels_like_c": 20.8,
+      "temp_c": 19.8,
+      "feels_like_c": 21.5,
       "humidity_pct": 77,
-      "wind_kmph": 0.6,
+      "wind_kmph": 1.6,
       "condition_code": "3",
       "condition_text": "Overcast",
       "rain_probability_pct": 0,
-      "aqi_us": 234,
+      "aqi_us": 237,
       "aqi_band": "Very unhealthy",
       "forecast_3day": [
         {
-          "date": "2026-12-23",
-          "min_c": 16.4,
-          "max_c": 24.1,
-          "rain_mm": 0,
-          "condition": "Overcast"
-        },
-        {
           "date": "2026-12-24",
-          "min_c": 15.6,
-          "max_c": 25,
+          "min_c": 15.7,
+          "max_c": 24.8,
           "rain_mm": 0,
           "condition": "Overcast"
         },
         {
           "date": "2026-12-25",
-          "min_c": 15.3,
-          "max_c": 25,
+          "min_c": 15.4,
+          "max_c": 24.8,
           "rain_mm": 0,
-          "condition": "Mainly clear"
+          "condition": "Overcast"
+        },
+        {
+          "date": "2026-12-26",
+          "min_c": 15.8,
+          "max_c": 25.3,
+          "rain_mm": 0,
+          "condition": "Overcast"
         }
       ],
       "imd_alert": {
@@ -137,36 +137,36 @@
       "district": "Chennai",
       "lat": 13.0827,
       "lon": 80.2707,
-      "temp_c": 27.3,
-      "feels_like_c": 28.8,
-      "humidity_pct": 59,
-      "wind_kmph": 11.2,
+      "temp_c": 27.9,
+      "feels_like_c": 28.7,
+      "humidity_pct": 53,
+      "wind_kmph": 12.3,
       "condition_code": "1",
       "condition_text": "Mainly clear",
       "rain_probability_pct": 0,
-      "aqi_us": 125,
+      "aqi_us": 126,
       "aqi_band": "Unhealthy for sensitive groups",
       "forecast_3day": [
         {
-          "date": "2026-12-23",
-          "min_c": 24.6,
-          "max_c": 28.9,
-          "rain_mm": 0,
-          "condition": "Partly cloudy"
-        },
-        {
           "date": "2026-12-24",
-          "min_c": 24.4,
-          "max_c": 29.6,
+          "min_c": 25.3,
+          "max_c": 29.5,
           "rain_mm": 0,
           "condition": "Overcast"
         },
         {
           "date": "2026-12-25",
-          "min_c": 24.2,
-          "max_c": 29.8,
+          "min_c": 25.2,
+          "max_c": 29.3,
           "rain_mm": 0,
           "condition": "Overcast"
+        },
+        {
+          "date": "2026-12-26",
+          "min_c": 24.5,
+          "max_c": 29.5,
+          "rain_mm": 0.1,
+          "condition": "Light drizzle"
         }
       ],
       "imd_alert": {
@@ -180,34 +180,34 @@
       "district": "Bengaluru",
       "lat": 12.9716,
       "lon": 77.5946,
-      "temp_c": 19.3,
-      "feels_like_c": 19.3,
-      "humidity_pct": 70,
-      "wind_kmph": 7.7,
-      "condition_code": "1",
-      "condition_text": "Mainly clear",
+      "temp_c": 19.4,
+      "feels_like_c": 18.8,
+      "humidity_pct": 67,
+      "wind_kmph": 10.3,
+      "condition_code": "0",
+      "condition_text": "Clear sky",
       "rain_probability_pct": 0,
-      "aqi_us": 97,
+      "aqi_us": 96,
       "aqi_band": "Moderate",
       "forecast_3day": [
         {
-          "date": "2026-12-23",
-          "min_c": 16.4,
-          "max_c": 27.5,
-          "rain_mm": 0,
-          "condition": "Fog"
-        },
-        {
           "date": "2026-12-24",
-          "min_c": 15.2,
-          "max_c": 27.3,
+          "min_c": 15.6,
+          "max_c": 27,
           "rain_mm": 0,
           "condition": "Overcast"
         },
         {
           "date": "2026-12-25",
-          "min_c": 15.9,
-          "max_c": 27.8,
+          "min_c": 16.5,
+          "max_c": 29.4,
+          "rain_mm": 0,
+          "condition": "Overcast"
+        },
+        {
+          "date": "2026-12-26",
+          "min_c": 17,
+          "max_c": 29.3,
           "rain_mm": 0,
           "condition": "Overcast"
         }
@@ -223,34 +223,34 @@
       "district": "Hyderabad",
       "lat": 17.385,
       "lon": 78.4867,
-      "temp_c": 21.9,
-      "feels_like_c": 22.9,
-      "humidity_pct": 67,
-      "wind_kmph": 5.2,
+      "temp_c": 21.3,
+      "feels_like_c": 22.2,
+      "humidity_pct": 75,
+      "wind_kmph": 9.6,
       "condition_code": "1",
       "condition_text": "Mainly clear",
       "rain_probability_pct": 0,
-      "aqi_us": 144,
+      "aqi_us": 136,
       "aqi_band": "Unhealthy for sensitive groups",
       "forecast_3day": [
         {
-          "date": "2026-12-23",
-          "min_c": 18.9,
-          "max_c": 29,
-          "rain_mm": 0,
-          "condition": "Overcast"
-        },
-        {
           "date": "2026-12-24",
-          "min_c": 18.9,
-          "max_c": 27.7,
+          "min_c": 18.6,
+          "max_c": 27.5,
           "rain_mm": 0,
           "condition": "Overcast"
         },
         {
           "date": "2026-12-25",
-          "min_c": 17.6,
-          "max_c": 27.5,
+          "min_c": 18,
+          "max_c": 27.7,
+          "rain_mm": 0,
+          "condition": "Overcast"
+        },
+        {
+          "date": "2026-12-26",
+          "min_c": 18,
+          "max_c": 27.6,
           "rain_mm": 0,
           "condition": "Overcast"
         }
@@ -266,36 +266,36 @@
       "district": "Ahmedabad",
       "lat": 23.0225,
       "lon": 72.5714,
-      "temp_c": 17.8,
-      "feels_like_c": 16.9,
-      "humidity_pct": 58,
-      "wind_kmph": 4.7,
+      "temp_c": 17.9,
+      "feels_like_c": 17.1,
+      "humidity_pct": 55,
+      "wind_kmph": 3.1,
       "condition_code": "0",
       "condition_text": "Clear sky",
       "rain_probability_pct": 0,
-      "aqi_us": 102,
+      "aqi_us": 116,
       "aqi_band": "Unhealthy for sensitive groups",
       "forecast_3day": [
         {
-          "date": "2026-12-23",
-          "min_c": 16.2,
-          "max_c": 27.7,
+          "date": "2026-12-24",
+          "min_c": 16.1,
+          "max_c": 28.9,
+          "rain_mm": 0,
+          "condition": "Clear sky"
+        },
+        {
+          "date": "2026-12-25",
+          "min_c": 17,
+          "max_c": 27.9,
           "rain_mm": 0,
           "condition": "Partly cloudy"
         },
         {
-          "date": "2026-12-24",
-          "min_c": 16.4,
-          "max_c": 29.2,
+          "date": "2026-12-26",
+          "min_c": 15.8,
+          "max_c": 24.6,
           "rain_mm": 0,
           "condition": "Overcast"
-        },
-        {
-          "date": "2026-12-25",
-          "min_c": 16.6,
-          "max_c": 27.8,
-          "rain_mm": 0,
-          "condition": "Mainly clear"
         }
       ],
       "imd_alert": {
@@ -309,34 +309,34 @@
       "district": "Pune",
       "lat": 18.5204,
       "lon": 73.8567,
-      "temp_c": 21.9,
+      "temp_c": 20.9,
       "feels_like_c": 21.1,
-      "humidity_pct": 43,
-      "wind_kmph": 3.2,
+      "humidity_pct": 56,
+      "wind_kmph": 2.6,
       "condition_code": "0",
       "condition_text": "Clear sky",
       "rain_probability_pct": 0,
-      "aqi_us": 147,
+      "aqi_us": 110,
       "aqi_band": "Unhealthy for sensitive groups",
       "forecast_3day": [
         {
-          "date": "2026-12-23",
-          "min_c": 17.2,
-          "max_c": 31.6,
-          "rain_mm": 0,
-          "condition": "Partly cloudy"
-        },
-        {
           "date": "2026-12-24",
           "min_c": 17.6,
-          "max_c": 31.7,
+          "max_c": 31.8,
           "rain_mm": 0,
           "condition": "Clear sky"
         },
         {
           "date": "2026-12-25",
-          "min_c": 17.5,
-          "max_c": 30.9,
+          "min_c": 17.4,
+          "max_c": 31,
+          "rain_mm": 0,
+          "condition": "Overcast"
+        },
+        {
+          "date": "2026-12-26",
+          "min_c": 18.7,
+          "max_c": 30.8,
           "rain_mm": 0,
           "condition": "Overcast"
         }
