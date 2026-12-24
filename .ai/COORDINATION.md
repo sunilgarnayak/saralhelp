@@ -2659,3 +2659,5 @@ RESULT 2026-12-24 - FD calculator restyle SHIPPED (live: dash-fd.v46.js, page 17
 
 NOTE 2026-12-24 (FD calc restyle) - commit 3702eca carries the v46 calculator restyle (wp/dash-fd.js + RESULT line); its parent is the morning data sync because a concurrent directory commit could not be rebased over uncommitted shared-tree changes - cherry-pick 3702eca onto main (it touches only wp/dash-fd.js + .ai/COORDINATION.md).
 
+
+## RESULT 2026-12-24 - pillars panel removed, SHIPPED inside dir v44 (commit 4a5a905). No key of mine: the v44 upload from the toolbar session carried it. Verified live anon on dash-directory.v44.js at 1440 / 768 / 375 / 320 in light and dark: #fpil .fpil-card background rgba(0,0,0,0), border 0px, box-shadow none, border-radius 0px, padding 0px; the chart stage now spans the section width (1044px of a 1100px section at 1440, y-axis column at the section edge) instead of sitting inside a 30px-radius glass card; doc overflow 0 at every width; IFSC dock (difsc beam) still present in the same bytes. Unchanged: bar geometry, tooltips, the selected-bar detail panel (still its own glass panel on purpose). Next free = dir v45.
