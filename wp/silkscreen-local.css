@@ -1,9 +1,10 @@
-/* SaralHelp — Local hero, Daylight Silkscreen v3 (page 16, /local/ only).
-   Served from R2: https://saralhelp.com/media/site/silkscreen-local.v5.css
-   Layout: copy on paper canvas (two-column editorial head) + FULL 16:9 collage below,
-   never cropped and never covered. Hover tilts/lifts the plate. Conic Aurora Ring search
-   (owner snippet) with lift-safe #locSrWrap styles; liquid-glass directory panel on
-   PIN / place lookup. Fonts self-hosted: Fraunces 700-800, Plus Jakarta Sans, IBM Plex Mono. */
+/* SaralHelp — Local hero, Daylight Silkscreen v4 (page 16, /local/ only).
+   Served from R2: https://saralhelp.com/media/site/silkscreen-local.v7.css
+   Full-bleed collage: image covers the whole hero horizontally and vertically (no blank
+   bands, no crop on 16:9 desktops since plate height = 56.25vw). Copy sits on a paper
+   scrim at left (no box over the art), hover zooms/saturates the plate. Conic Aurora Ring
+   search (owner snippet, lift-safe #locSrWrap). Liquid-glass directory panel on PIN/place.
+   Fonts self-hosted: Fraunces 700-800, Plus Jakarta Sans, IBM Plex Mono. */
 
 @font-face {
   font-family: 'Fraunces';
@@ -55,7 +56,9 @@ html body .sh-masthead.sh-daylight {
   position: relative;
   width: 100% !important;
   max-width: none !important;
-  margin: 0 !important;
+  /* pull the hero up under the 70px floating site header so the collage runs edge-to-edge
+     from the very top of the viewport, behind the header capsule */
+  margin: -70px 0 0 !important;
   padding: 0 !important;
   background: var(--shd-canvas) !important;
   color: var(--shd-body) !important;
@@ -68,69 +71,93 @@ html body:has(.sh-daylight) .sh-lg-header { padding-bottom: 0 !important; }
 html body:has(.sh-daylight) header { margin-bottom: 0 !important; }
 html body main:has(.sh-daylight) .entry-content.alignfull { margin-top: 0 !important; }
 
-/* ---------- Plate ---------- */
+/* ---------- Full-bleed plate: image covers width AND height ---------- */
 html body .sh-masthead.sh-daylight .unified-plate {
   position: relative !important;
-  display: block !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
   width: 100% !important;
   max-width: none !important;
-  min-height: 0 !important;
+  min-height: clamp(560px, 56.25vw, 980px) !important;
   height: auto !important;
   margin: 0 !important;
-  padding: 0 !important;
+  padding: calc(clamp(34px, 4vw, 56px) + 70px) 24px clamp(34px, 4vw, 56px) max(24px, calc(50vw - 600px + 24px)) !important;
   border-radius: 0 !important;
   background: var(--shd-canvas) !important;
   box-shadow: none !important;
   overflow: hidden !important;
 }
+html body .sh-masthead.sh-daylight .shd-bgwrap {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+}
+html body .sh-masthead.sh-daylight .shd-bg {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  object-fit: cover !important;
+  object-position: center 48%;
+  transform: scale(1.01);
+  transition: transform 1.3s cubic-bezier(0.22, 1, 0.36, 1), filter 500ms ease;
+}
+html body .sh-masthead.sh-daylight .unified-plate:hover .shd-bg,
+html body .sh-masthead.sh-daylight .unified-plate:focus-within .shd-bg {
+  transform: scale(1.055);
+  filter: saturate(1.08) contrast(1.02);
+}
+html body .sh-masthead.sh-daylight .shd-scrim {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 1 !important;
+  width: auto !important;
+  height: auto !important;
+  pointer-events: none !important;
+  background: linear-gradient(90deg, rgba(250, 249, 246, 0.88) 0%, rgba(250, 249, 246, 0.8) 24%, rgba(250, 249, 246, 0.62) 42%, rgba(250, 249, 246, 0.26) 60%, rgba(250, 249, 246, 0.04) 76%, rgba(250, 249, 246, 0) 88%);
+}
 
-/* ---------- Editorial head on paper (no box over the art) ---------- */
+/* ---------- Copy column: on the scrim, no box ---------- */
 html body .sh-masthead.sh-daylight .v2-top {
   position: relative !important;
   z-index: 3 !important;
-  display: grid !important;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr) !important;
-  column-gap: clamp(28px, 4.2vw, 64px) !important;
-  row-gap: 0 !important;
-  align-items: end !important;
-  width: 100% !important;
-  max-width: 1200px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  width: min(100%, 560px) !important;
+  max-width: 560px !important;
   height: auto !important;
   min-height: 0 !important;
-  margin: 0 auto !important;
-  padding: clamp(26px, 3.4vw, 44px) 24px clamp(24px, 3vw, 38px) !important;
+  margin: 0 !important;
+  padding: 0 !important;
   text-align: left !important;
   background: transparent !important;
   border: 0 !important;
+  border-radius: 0 !important;
   box-shadow: none !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
-}
-html body .sh-masthead.sh-daylight .v2-top > #locSrWrap { grid-column: 2; }
-html body .sh-masthead.sh-daylight .shd-copy {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  min-width: 0;
-}
-html body .sh-masthead.sh-daylight .shd-side {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-end;
-  min-width: 0;
 }
 html body .sh-masthead.sh-daylight .shd-kicker {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  margin: 0 0 18px;
+  margin: 0 0 20px;
   font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace !important;
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--shd-ink2);
+  text-shadow: 0 1px 10px rgba(250, 249, 246, 0.9);
 }
 html body .sh-masthead.sh-daylight .shd-kicker::before {
   content: '';
@@ -144,21 +171,22 @@ html body .sh-masthead.sh-daylight .shd-kicker::before {
 }
 html body .sh-masthead.sh-daylight.is-in .shd-kicker::before { transform: scaleX(1); }
 html body .sh-masthead.sh-daylight .shd-h1 {
-  margin: 0 !important;
+  margin: 0 0 20px !important;
   padding: 0 !important;
-  max-width: 14ch !important;
+  max-width: none !important;
   font-family: 'Fraunces', Georgia, 'Times New Roman', serif !important;
   font-weight: 800 !important;
-  font-size: clamp(2.45rem, 4.6vw, 4rem) !important;
+  font-size: clamp(2.35rem, 4.8vw, 4.05rem) !important;
   line-height: 0.99 !important;
   letter-spacing: -0.03em !important;
   color: var(--shd-ink) !important;
   text-align: left !important;
-  text-shadow: none !important;
+  text-shadow: 0 2px 18px rgba(250, 249, 246, 0.92), 0 1px 2px rgba(250, 249, 246, 0.7) !important;
   text-wrap: balance;
 }
 html body .sh-masthead.sh-daylight .shd-h1 .shd-accent {
   display: inline-block;
+  text-shadow: none !important;
   padding-right: 0.06em;
   color: var(--shd-cobalt) !important;
   background-image: linear-gradient(100deg, #1453D6 0%, #1453D6 18%, #E03A24 42%, #0D7377 64%, #1453D6 86%, #1453D6 100%) !important;
@@ -173,31 +201,29 @@ html body .sh-masthead.sh-daylight .shd-deck {
   display: block !important;
   width: 100% !important;
   max-width: 42ch !important;
-  margin: 0 0 20px !important;
+  margin: 0 0 22px !important;
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
   font-size: clamp(1rem, 1.1vw, 1.06rem) !important;
   font-weight: 400 !important;
-  line-height: 1.6 !important;
+  line-height: 1.62 !important;
   letter-spacing: -0.005em !important;
   color: var(--shd-ink2) !important;
   text-align: left !important;
-  text-shadow: none !important;
+  text-shadow: 0 1px 12px rgba(250, 249, 246, 0.95), 0 1px 2px rgba(250, 249, 246, 0.8) !important;
 }
 
 /* staggered entry */
-html body .sh-masthead.sh-daylight .shd-copy > *,
-html body .sh-masthead.sh-daylight .shd-side > * {
+html body .sh-masthead.sh-daylight .v2-top > * {
   opacity: 0;
   transform: translateY(14px);
   transition: opacity 680ms var(--shd-ease), transform 680ms var(--shd-ease);
 }
-html body .sh-masthead.sh-daylight.is-in .shd-copy > *,
-html body .sh-masthead.sh-daylight.is-in .shd-side > * { opacity: 1; transform: none; }
-html body .sh-masthead.sh-daylight .shd-copy > :nth-child(1) { transition-delay: 60ms; }
-html body .sh-masthead.sh-daylight .shd-copy > :nth-child(2) { transition-delay: 130ms; }
-html body .sh-masthead.sh-daylight .shd-side > :nth-child(1) { transition-delay: 180ms; }
-html body .sh-masthead.sh-daylight .shd-side > :nth-child(2) { transition-delay: 240ms; }
-html body .sh-masthead.sh-daylight .shd-side > :nth-child(3) { transition-delay: 300ms; }
+html body .sh-masthead.sh-daylight.is-in .v2-top > * { opacity: 1; transform: none; }
+html body .sh-masthead.sh-daylight .v2-top > :nth-child(1) { transition-delay: 60ms; }
+html body .sh-masthead.sh-daylight .v2-top > :nth-child(2) { transition-delay: 130ms; }
+html body .sh-masthead.sh-daylight .v2-top > :nth-child(3) { transition-delay: 200ms; }
+html body .sh-masthead.sh-daylight .v2-top > :nth-child(4) { transition-delay: 270ms; }
+html body .sh-masthead.sh-daylight .v2-top > :nth-child(5) { transition-delay: 340ms; }
 
 /* ---------- Search: Conic Aurora Ring (owner snippet), keyed on #locSrWrap so it
    survives liquid-glass.js lifting the bar to <body> ---------- */
@@ -361,7 +387,7 @@ html body .sh-masthead.sh-daylight .shd-meta {
   align-items: center;
   gap: 6px 12px;
   margin: 0;
-  padding-top: 13px;
+  padding-top: 14px;
   width: 100%;
   max-width: 470px;
   border-top: 1px solid var(--shd-line);
@@ -370,66 +396,31 @@ html body .sh-masthead.sh-daylight .shd-meta {
   font-weight: 500;
   letter-spacing: 0.02em;
   color: var(--shd-ink2);
+  text-shadow: 0 1px 10px rgba(250, 249, 246, 0.95);
 }
 html body .sh-masthead.sh-daylight .shd-meta b { color: var(--shd-ink); font-weight: 500; }
 html body .sh-masthead.sh-daylight .shd-meta .shd-dot { width: 5px; height: 5px; background: var(--shd-vermilion); display: inline-block; }
 
-/* ---------- Full 16:9 artwork plate below the head: whole image, never cropped ---------- */
-html body .sh-masthead.sh-daylight .shd-art {
-  position: relative !important;
-  display: block !important;
-  width: 100% !important;
-  max-width: 1600px !important;
-  margin: 0 auto !important;
-  padding: 0 !important;
-  background: var(--shd-canvas) !important;
-}
-html body .sh-masthead.sh-daylight .shd-art::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--shd-cobalt) 0%, var(--shd-vermilion) 50%, var(--shd-cobalt) 100%);
-  z-index: 3;
-  pointer-events: none;
-}
-html body .sh-masthead.sh-daylight .shd-bg {
-  display: block !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  height: auto !important;
-  aspect-ratio: 16 / 9;
-  object-fit: contain !important;
-  object-position: center;
-  transform: translateY(0);
-  transition: transform 1100ms cubic-bezier(0.22, 1, 0.36, 1), filter 500ms ease, box-shadow 700ms ease;
-  box-shadow: 0 0 0 rgba(15, 17, 21, 0);
-}
-html body .sh-masthead.sh-daylight .shd-art:hover .shd-bg,
-html body .sh-masthead.sh-daylight .shd-art:focus-within .shd-bg {
-  transform: translateY(-6px);
-  filter: saturate(1.09) contrast(1.02);
-  box-shadow: 0 26px 46px -32px rgba(15, 17, 21, 0.42);
-}
+/* caption chip */
 html body .sh-masthead.sh-daylight .shd-cap {
-  position: static !important;
+  position: absolute !important;
+  right: 22px !important;
+  bottom: 18px !important;
+  top: auto !important;
+  left: auto !important;
+  z-index: 3 !important;
   display: flex !important;
-  justify-content: space-between !important;
+  gap: 10px;
   align-items: center;
-  gap: 12px;
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto !important;
-  padding: 12px 24px 18px !important;
-  background: transparent !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+  margin: 0 !important;
+  padding: 7px 12px !important;
+  border-radius: 999px !important;
+  background: rgba(250, 249, 246, 0.7) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.78) !important;
   font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace !important;
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 500;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -520,29 +511,30 @@ html body .sh-masthead.sh-daylight .sh-ms-plate-scrim { display: none !important
 
 /* ---------- Breakpoints ---------- */
 @media (max-width: 980px) {
-  html body .sh-masthead.sh-daylight .v2-top {
-    grid-template-columns: minmax(0, 1fr) !important;
-    row-gap: 22px !important;
-    padding: 26px 22px 26px !important;
+  html body .sh-masthead.sh-daylight .unified-plate {
+    align-items: flex-start !important;
+    min-height: clamp(560px, 84svh, 760px) !important;
+    padding: calc(28px + 70px) 22px 34px !important;
   }
-  html body .sh-masthead.sh-daylight .v2-top > #locSrWrap { grid-column: 1; }
-  html body .sh-masthead.sh-daylight .shd-h1 { max-width: 16ch !important; font-size: clamp(2.3rem, 6.6vw, 3.3rem) !important; }
-  html body .sh-masthead.sh-daylight .shd-deck { max-width: 48ch !important; }
-  html body .sh-masthead.sh-daylight .shd-cap { padding: 10px 22px 16px !important; }
+  html body .sh-masthead.sh-daylight .shd-scrim {
+    background: linear-gradient(180deg, rgba(250, 249, 246, 0.84) 0%, rgba(250, 249, 246, 0.78) 30%, rgba(250, 249, 246, 0.62) 58%, rgba(250, 249, 246, 0.34) 82%, rgba(250, 249, 246, 0.08) 100%);
+  }
+  html body .sh-masthead.sh-daylight .v2-top { width: 100% !important; max-width: 640px !important; }
+  html body .sh-masthead.sh-daylight .shd-h1 { font-size: clamp(2.3rem, 7.2vw, 3.4rem) !important; }
+  html body .sh-masthead.sh-daylight .shd-cap { display: none !important; }
 }
 @media (max-width: 600px) {
-  html body .sh-masthead.sh-daylight .v2-top { padding: 20px 16px 22px !important; row-gap: 18px !important; }
-  html body .sh-masthead.sh-daylight .shd-h1 { font-size: clamp(2.05rem, 10.6vw, 2.7rem) !important; margin-bottom: 0 !important; }
+  html body .sh-masthead.sh-daylight { margin-top: -66px !important; }
+  html body .sh-masthead.sh-daylight .unified-plate { min-height: clamp(560px, 86svh, 740px) !important; padding: calc(18px + 66px) 14px 22px !important; }
+  html body .sh-masthead.sh-daylight .shd-h1 { font-size: clamp(2.05rem, 11vw, 2.7rem) !important; margin-bottom: 14px !important; }
   html body .sh-masthead.sh-daylight .shd-kicker { margin-bottom: 14px; font-size: 10.5px; }
-  html body .sh-masthead.sh-daylight .shd-deck { font-size: 14.5px !important; margin-bottom: 16px !important; }
-  html body .sh-masthead.sh-daylight .shd-cap { display: none !important; }
+  html body .sh-masthead.sh-daylight .shd-deck { font-size: 14.5px !important; margin-bottom: 18px !important; }
   #locInfo { padding: 14px; }
   #locInfo .shd-info-grid { grid-template-columns: 1fr; }
   html body #locSrWrap .sr-beam-inner.au-inner { height: 50px !important; min-height: 50px !important; padding: 0 8px 0 14px !important; }
 }
 @media (prefers-reduced-motion: reduce) {
-  html body .sh-masthead.sh-daylight .shd-copy > *,
-  html body .sh-masthead.sh-daylight .shd-side > *,
+  html body .sh-masthead.sh-daylight .v2-top > *,
   html body .sh-masthead.sh-daylight .shd-kicker::before,
   html body .sh-masthead.sh-daylight .shd-bg { transition: none !important; transform: none !important; opacity: 1 !important; }
   html body .sh-masthead.sh-daylight .shd-h1 .shd-accent { animation: none !important; }
