@@ -1,0 +1,147 @@
+<!-- SaralHelp Local page content (page 16) - Local hero: Daylight Silkscreen v4 + interactive map below the hero (full-bleed collage
+     covering the whole hero width+height, paper scrim at left, copy directly on scrim with no box,
+     hover zoom, animated gradient accent, Conic Aurora search, liquid-glass directory panel with
+     PIN / place -> district, state, post offices + official MLA/MP portal links).
+     Assets: silkscreen-local.v11.css + v4.js (R2), data local-directory.v1.json (lazy), hero image
+     local-orbital-horizon.v1.webp (owner artwork, Gemini sparkle removed), self-hosted fonts.
+     Hero markup keeps .unified-plate, .v2-top, #locSrWrap/#locSrInput/#locSrClear/#locInfo, .loc-topics
+     and #arcStage so the site search combobox + feed scripts keep working. Keep ids loc*. -->
+<link rel="stylesheet" href="https://saralhelp.com/media/site/news-masthead.v12.css">
+<link rel="stylesheet" href="https://saralhelp.com/media/site/local-masthead.v9.css">
+<link rel="stylesheet" href="https://saralhelp.com/media/site/masthead-search.v1.css">
+<link rel="preload" href="https://saralhelp.com/media/site/hero/fonts/fraunces-700-800-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="https://saralhelp.com/media/site/silkscreen-local.v11.css">
+<script src="https://saralhelp.com/media/site/news-masthead.v10.js" defer></script>
+<script src="https://saralhelp.com/media/site/masthead-search.v1.js" defer></script>
+<script src="https://saralhelp.com/media/site/local-search.v3.js" defer></script>
+<script src="https://saralhelp.com/media/site/silkscreen-local.v4.js" defer></script>
+<section class="sh-masthead sh-local-masthead sh-daylight" data-page="local" aria-label="SaralHelp Local hero">
+  <div class="unified-plate">
+    <div class="shd-bgwrap">
+      <img class="shd-bg" src="https://saralhelp.com/media/site/hero/local-orbital-horizon.v1.webp" srcset="https://saralhelp.com/media/site/hero/local-orbital-horizon-960.v1.webp 960w, https://saralhelp.com/media/site/hero/local-orbital-horizon.v1.webp 1600w" sizes="100vw" width="1600" height="900" fetchpriority="high" decoding="async" alt="Torn-paper collage of a coastal city map, a rooftop traveller, the Earth and orbit lines, cobalt and vermilion tape over a dotted halftone field">
+    </div>
+    <div class="shd-scrim" aria-hidden="true"></div>
+
+    <div class="v2-top">
+      <h1 class="shd-h1">Government services and schemes, <span class="shd-accent">near you.</span></h1>
+      <p class="hero-line-3 shd-deck" id="locDek">Everyday essentials, weather, fuel prices, helplines, and civic support. Search by PIN code or place.</p>
+      <div class="search-wrap" id="locSrWrap">
+        <form class="sr-beam au-shell" action="/" method="get" role="search">
+          <div class="sr-beam-inner au-inner">
+            <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <label class="sh-sr-only" for="locSrInput">Search Local by PIN code or place name</label>
+            <input id="locSrInput" class="au-input" name="s" type="search" role="combobox" aria-expanded="false" aria-controls="locSrDropdown" aria-autocomplete="list" placeholder="Enter PIN code or place name..." autocomplete="off" enterkeyhint="search">
+            <button class="sr-clear" id="locSrClear" type="button" aria-label="Clear search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+          </div>
+        </form>
+        <div class="sr-dropdown" id="locSrDropdown" role="listbox" aria-label="Search suggestions"></div>
+        <div class="shd-info" id="locInfo" role="region" aria-live="polite" aria-label="Local directory result"></div>
+      </div>
+    </div>
+
+    <h2 class="sh-sr-only">Local search</h2>
+    <!-- Real topic links only: hidden from the plate but read by the search combobox scripts as the
+         honest catalog. Keep them in the DOM. -->
+    <nav class="loc-topics" aria-label="Related local coverage">
+      <a href="/category/india-civic/">India &amp; Civic</a>
+      <a href="/category/travel-weather/">Travel &amp; Weather</a>
+    </nav>
+    <div class="arc-stage" id="arcStage" data-api="https://saralhelp.com/wp-json/wp/v2"></div>
+    <div class="arc-ctrl" id="arcCtrl">
+      <div class="arc-slider" id="arcSliderWrap">
+        <input class="arc-range" id="arcSlider" type="range" min="0" max="0" step="1" value="0" aria-label="Latest news card position">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Local map + civic directory (below the hero): Apple-style glass UI over MapLibre.
+     Assets: local-map.v5.css + local-map.v2.js on R2; MapLibre self-hosted maplibre.v1.css/.js
+     (lazy-loaded when the map scrolls near). Data: OpenFreeMap basemaps, Esri satellite,
+     OpenStreetMap Overpass live civic offices, Photon/Nominatim place search. -->
+<link rel="stylesheet" href="https://saralhelp.com/media/site/local-map.v5.css">
+<script src="https://saralhelp.com/media/site/local-map.v2.js" defer></script>
+<section class="shmap-section" id="local-map" aria-labelledby="shmap-title">
+  <div class="shmap-inner">
+    <div class="shmap-head">
+      <h2 id="shmap-title">Explore your area</h2>
+      <p>Search a city, landmark or PIN code, then browse live government offices, police stations, hospitals, post offices, banks, schools and courts from OpenStreetMap.</p>
+    </div>
+    <div class="shmap-frame" id="shmapFrame">
+      <div id="shmap" role="application" aria-label="Interactive map of civic offices and services"></div>
+      <div class="shmap-fallback" id="shmapFallback">Loading map...</div>
+
+      <div class="shmap-top">
+        <div class="shmap-searchwrap">
+          <div class="shmap-search shmap-glass">
+            <button type="button" class="shmap-icon-btn" id="shmapDrawerToggle" aria-label="Hide directory" aria-expanded="true" aria-controls="shmapDrawer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h11"/></svg></button>
+            <svg class="shmap-sicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="shmapSearchInput" type="text" placeholder="Search city, landmark, or PIN code" autocomplete="off" aria-label="Search places or PIN codes" enterkeyhint="search">
+            <span class="shmap-spinner" id="shmapSpinner" hidden></span>
+            <button type="button" class="shmap-icon-btn" id="shmapClear" aria-label="Clear search" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+          </div>
+          <div class="shmap-search-drop shmap-glass-strong" id="shmapSearchDrop" hidden></div>
+        </div>
+        <div class="shmap-cats shmap-glass" id="shmapCats" role="group" aria-label="Filter civic offices">
+          <button type="button" class="shmap-cat" data-cat="all" aria-pressed="true" style="--c:#1453D6"><i></i>All civic</button>
+          <button type="button" class="shmap-cat" data-cat="government" aria-pressed="false" style="--c:#4F46E5"><i></i>Govt offices</button>
+          <button type="button" class="shmap-cat" data-cat="police" aria-pressed="false" style="--c:#0284C7"><i></i>Police</button>
+          <button type="button" class="shmap-cat" data-cat="hospital" aria-pressed="false" style="--c:#BE1E44"><i></i>Hospitals</button>
+          <button type="button" class="shmap-cat" data-cat="post_office" aria-pressed="false" style="--c:#B45309"><i></i>Post offices</button>
+          <button type="button" class="shmap-cat" data-cat="bank" aria-pressed="false" style="--c:#0F7A55"><i></i>Banks</button>
+          <button type="button" class="shmap-cat" data-cat="school" aria-pressed="false" style="--c:#6D28D9"><i></i>Schools</button>
+          <button type="button" class="shmap-cat" data-cat="courthouse" aria-pressed="false" style="--c:#C2410C"><i></i>Courts</button>
+        </div>
+      </div>
+
+      <button type="button" class="shmap-area-btn shmap-glass-strong" id="shmapAreaBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>Search this area</button>
+
+      <aside class="shmap-drawer shmap-glass" id="shmapDrawer" data-collapsed="true" aria-label="Civic directory">
+        <div class="shmap-drawer-head">
+          <div>
+            <div class="shmap-drawer-title-row"><h3 id="shmapDrawerTitle">Civic directory</h3><span class="shmap-badge" id="shmapCount">0</span></div>
+            <p id="shmapDrawerSub">Live OpenStreetMap data</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:4px">
+            <span class="shmap-spinner" id="shmapOverpassSpin" hidden></span>
+            <button type="button" class="shmap-icon-btn" id="shmapDrawerClose" aria-label="Collapse directory"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg></button>
+          </div>
+        </div>
+        <div class="shmap-drawer-filter"><input id="shmapFilter" type="text" placeholder="Filter listed offices by name" autocomplete="off" aria-label="Filter listed offices by name"></div>
+        <div class="shmap-error" id="shmapError" hidden><span>Live directory is busy. Try again.</span><button type="button" id="shmapRetry">Retry</button></div>
+        <div class="shmap-list" id="shmapList"><div class="shmap-empty">Loading nearby offices from OpenStreetMap...</div></div>
+        <div class="shmap-detail" id="shmapDetail" hidden>
+          <div class="shmap-detail-head">
+            <button type="button" class="shmap-icon-btn" id="shmapBack" aria-label="Back to directory"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg></button>
+            <span>Place details</span>
+          </div>
+          <div class="shmap-detail-body" id="shmapDetailBody"></div>
+        </div>
+      </aside>
+
+      <div class="shmap-layers shmap-glass" role="group" aria-label="Map layers">
+        <button type="button" class="shmap-layer" data-layer="street" aria-pressed="true"><span class="shmap-swatch street"></span>Street</button>
+        <button type="button" class="shmap-layer" data-layer="satellite" aria-pressed="false"><span class="shmap-swatch satellite"></span>Satellite</button>
+        <button type="button" class="shmap-layer" data-layer="dark" aria-pressed="false"><span class="shmap-swatch dark"></span>Dark</button>
+        <button type="button" class="shmap-layer" data-layer="vector3d" aria-pressed="false"><span class="shmap-swatch three">3D</span>3D map</button>
+      </div>
+
+      <div class="shmap-ctrls">
+        <button type="button" class="shmap-ctrl-btn" id="shmapStreetView" aria-pressed="false" aria-label="Drop a Street View pin" title="Drop a Street View pin (or right-click the map)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><path d="M9 11.5a3 3 0 0 1 6 0V15l-1.5 1v5h-3v-5L9 15v-3.5Z"/></svg></button>
+        <button type="button" class="shmap-ctrl-btn" id="shmap3D" aria-pressed="false" aria-label="Toggle 3D view" title="Toggle 3D view and buildings">3D</button>
+        <button type="button" class="shmap-ctrl-btn" id="shmapCompass" aria-label="Reset north and tilt" title="Reset north and tilt"><svg id="shmapCompassNeedle" viewBox="0 0 24 24" fill="none"><polygon points="12,3 15.5,12 12,10.5 8.5,12" fill="#C93824"/><polygon points="12,21 15.5,12 12,13.5 8.5,12" fill="currentColor" opacity="0.55"/></svg></button>
+        <button type="button" class="shmap-ctrl-btn" id="shmapLocate" aria-label="Find my location" title="Find my location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+        <div class="shmap-zoom">
+          <button type="button" id="shmapZoomIn" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button type="button" id="shmapZoomOut" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+        </div>
+      </div>
+
+      <div class="shmap-readout shmap-glass" aria-hidden="true">
+        <span id="shmapCoords">28.6139° N, 77.2090° E</span><i>|</i><span id="shmapZoom">Z 13.2</span><i>|</i><span class="hint">Right-click for Street View</span>
+      </div>
+      <div class="shmap-toast" id="shmapToast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+<p class="sh-sr-only" data-status="demo">Hero artwork: bespoke torn-paper collage (owner-supplied). Local directory lookup uses the India Post PIN code and post office dataset (data.gov.in, compiled 2026-12-22). MLA, MP and municipal office contacts are not in that open dataset; official portal links are shown instead.</p>
