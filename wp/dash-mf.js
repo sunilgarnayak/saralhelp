@@ -307,6 +307,8 @@
         '<p class="ab-small ab-muted" style="margin-top:8px">FY 2026-27 tax on equity funds: STCG 20% within 12 months; LTCG 12.5% on gains above ₹1.25L per year after 12 months (+4% cess). The erosion above is pre-tax; redemption gains also attract the above tax regardless of plan.</p></div>' +
         '<p class="ab-disclaimer">NAV history for ' + (HIST ? Object.keys(HIST.map).length + ' flagship Direct-Growth schemes (bundled ' + esc(String(HIST.generated_at).slice(0, 10)) + ')' : 'flagship schemes (loading…)') + ' via api.mfapi.in (AMFI), spliced with the daily AMFI NAV sync; other schemes show latest published NAV only. Volatility, Sharpe, Sortino, drawdown and the Riskometer gauge are computed from realised NAVs and are indicative, not advice; the official Riskometer is set by each AMC. Past performance does not guarantee future returns. Not investment advice.</p>' +
         '<script type="application/ld+json">' + JSON.stringify(ldJson()) + '</' + 'script>';
+      b.insertAdjacentHTML('beforeend', faqSecHtml('mfFaq', 'Mutual fund rules, in plain terms'));
+      mountFaq('mfFaq', 'mf');
       renderResults();
       updateDragOut();
       refreshQuant();
@@ -647,6 +649,8 @@
         }).join('') + '</div><div id="sxTool" style="margin-top:14px"></div></div>' +
         '<script type="application/ld+json">' + JSON.stringify(sxLd()) + '</' + 'script>' +
         '<p class="ab-disclaimer">All figures are computed in your browser from your own assumptions — nothing is sent anywhere. Monthly compounding uses the Indian mutual-fund convention (rate ÷ 12, instalments at the start of each month); step-up applies from the start of the next year. Equity-fund tax follows FY 2026-27 rules: STCG 20% within 12 months, LTCG 12.5% above ₹1.25 lakh a year (+4% cess), debt and non-equity gains at slab. Illustrative only — actual returns, expense ratios and taxes vary; not investment advice.</p>';
+      $('#mfBody').insertAdjacentHTML('beforeend', faqSecHtml('sxFaq', 'SIP & XIRR rules, in plain terms'));
+      mountFaq('sxFaq', 'sx');
       renderSxTool();
     }
     function sxChartHtml(note) {
@@ -682,17 +686,18 @@
         },
       });
     }
-    function sxLd() {
+      var SX_FAQ = [
+      { q: 'How does a step-up SIP change my corpus?', a: 'A step-up SIP raises your monthly instalment by a fixed percentage every year — for example 10% more each January. Because each year\u2019s instalments compound for the full remaining horizon, even a 5-10% annual increase typically lifts the final corpus by 30-60% over 15-20 years versus a flat SIP. The SIP Studio here applies the increase at the start of the next year and compounds monthly at your assumed return.' },
+      { q: 'What is XIRR and how is it solved?', a: 'XIRR is the single annualised rate that makes all your dated cashflows — investments as outflows, withdrawals and the current value as inflows — net to zero. Mathematically it solves sum of CF_i / (1+r)^t_i = 0 for irregularly dated flows. This workbench uses the Newton-Raphson method on the NPV curve (with an analytic derivative), falling back to bisection only if the curve is non-monotonic, so the answer converges to machine precision on realistic cashflows.' },
+      { q: 'When does an SWP become perpetual?', a: 'An SWP never depletes the corpus while the monthly withdrawal stays below the monthly growth. If your assumed return is 9% and you withdraw less than the corpus earns each month, the balance keeps growing despite withdrawals — the simulator marks that as perpetual. Withdrawing more than growth, or adding an annual inflation step-up on the withdrawal, shortens the runway; the curve shows the exact depletion month.' },
+      { q: 'How does LTCG harvesting save tax on mutual funds?', a: 'For FY 2026-27, long-term gains on equity mutual funds up to ₹1.25 lakh per financial year are exempt, and the balance above that is taxed at 12.5% plus 4% cess. Realising up to ₹1.25 lakh of gains every March and immediately reinvesting resets your holding without leaving the market, so the exemption is used every year instead of once at the end — saving 12.5% × ₹1.25L × 1.04 = ₹16,250 per year, legally.' },
+      { q: 'Why does the Regular plan cost so much over decades?', a: 'Regular plans carry a higher expense ratio than Direct plans for the identical portfolio — commonly around 1-1.2 percentage points more per year. That gap compounds against you every month, so over 20-25 years a SIP can lose 10-18% of its final corpus to distribution commissions. The Direct-vs-Regular tool lets you set both TERs and see the exact rupee gap and erosion percentage on your own SIP.' }
+    ];
+  function sxLd() {
       return { '@context': 'https://schema.org', '@graph': [
         { '@type': 'WebApplication', name: 'SaralHelp SIP & XIRR Wealth Workbench', applicationCategory: 'FinanceApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: 0, priceCurrency: 'INR' }, description: 'Seven free calculators for Indian mutual funds: SIP with annual step-up and inflation-adjusted real value, reverse-SIP goal planner, SWP longevity simulator, dated-cashflow Newton-Raphson XIRR, cost of delay, FY 2026-27 LTCG tax harvester and Direct-vs-Regular expense-ratio drag — all computed in the browser.' },
         { '@type': 'FinancialProduct', name: 'SaralHelp SIP & XIRR Workbench', description: 'Free browser-side planning tools for Indian mutual fund investors; no recommendation, ranking or investment advice.', provider: { '@type': 'Organization', name: 'SaralHelp' } },
-        { '@type': 'FAQPage', mainEntity: [
-          { '@type': 'Question', name: 'How does a step-up SIP change my corpus?', acceptedAnswer: { '@type': 'Answer', text: 'A step-up SIP raises your monthly instalment by a fixed percentage every year — for example 10% more each January. Because each year\u2019s instalments compound for the full remaining horizon, even a 5-10% annual increase typically lifts the final corpus by 30-60% over 15-20 years versus a flat SIP. The SIP Studio here applies the increase at the start of the next year and compounds monthly at your assumed return.' } },
-          { '@type': 'Question', name: 'What is XIRR and how is it solved?', acceptedAnswer: { '@type': 'Answer', text: 'XIRR is the single annualised rate that makes all your dated cashflows — investments as outflows, withdrawals and the current value as inflows — net to zero. Mathematically it solves sum of CF_i / (1+r)^t_i = 0 for irregularly dated flows. This workbench uses the Newton-Raphson method on the NPV curve (with an analytic derivative), falling back to bisection only if the curve is non-monotonic, so the answer converges to machine precision on realistic cashflows.' } },
-          { '@type': 'Question', name: 'When does an SWP become perpetual?', acceptedAnswer: { '@type': 'Answer', text: 'An SWP never depletes the corpus while the monthly withdrawal stays below the monthly growth. If your assumed return is 9% and you withdraw less than the corpus earns each month, the balance keeps growing despite withdrawals — the simulator marks that as perpetual. Withdrawing more than growth, or adding an annual inflation step-up on the withdrawal, shortens the runway; the curve shows the exact depletion month.' } },
-          { '@type': 'Question', name: 'How does LTCG harvesting save tax on mutual funds?', acceptedAnswer: { '@type': 'Answer', text: 'For FY 2026-27, long-term gains on equity mutual funds up to ₹1.25 lakh per financial year are exempt, and the balance above that is taxed at 12.5% plus 4% cess. Realising up to ₹1.25 lakh of gains every March and immediately reinvesting resets your holding without leaving the market, so the exemption is used every year instead of once at the end — saving 12.5% × ₹1.25L × 1.04 = ₹16,250 per year, legally.' } },
-          { '@type': 'Question', name: 'Why does the Regular plan cost so much over decades?', acceptedAnswer: { '@type': 'Answer', text: 'Regular plans carry a higher expense ratio than Direct plans for the identical portfolio — commonly around 1-1.2 percentage points more per year. That gap compounds against you every month, so over 20-25 years a SIP can lose 10-18% of its final corpus to distribution commissions. The Direct-vs-Regular tool lets you set both TERs and see the exact rupee gap and erosion percentage on your own SIP.' } },
-        ] },
+        { '@type': 'FAQPage', mainEntity: SX_FAQ.map(function (x) { return { '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } }; }) },
       ] };
     }
     function htmlSip() {
@@ -1237,6 +1242,8 @@
         tcTable(list) +
         '<p class="ab-disclaimer">Curated flagship Direct-Growth schemes across 8 SEBI categories; ' + (HIST ? Object.keys(HIST.map).length + ' carry full bundled NAV history and compute CAGR, volatility, drawdown and rolling returns live; the rest show latest AMFI NAV only.' : 'quant metrics load with NAV history.') + ' TER, exit load, AUM, minimum SIP and the official Riskometer are NOT published in AMFI data and are deliberately not shown — verify them in each scheme\'s factsheet. The Riskometer and all metrics here are computed from realised NAVs and are indicative, not advice; past performance does not guarantee future returns. Not investment advice.</p>' +
         '<script type="application/ld+json">' + JSON.stringify(tcLd()) + '</' + 'script>';
+      b.insertAdjacentHTML('beforeend', faqSecHtml('tcFaq', 'Category rules, in plain terms'));
+      mountFaq('tcFaq', 'tc');
       tcWirePager(list);
       if (HIST) { tcBarDraw(st.cat); tcBarNote(); }
       else {
@@ -1424,6 +1431,8 @@
         bar +
         '<p class="ab-disclaimer">Fund houses and scheme counts are derived from the live AMFI NAV list (regrouped where AMFI lists scheme series under legacy house lines — e.g. Reliance-prefixed FMPs under Nippon India, which runs them). AAUM and market share are from AMFI\u2019s Q2 FY 2026-27 (Jul-Sep 2026) quarterly average-AUM disclosure, checked 13 Dec 2026; industry strip figures are from AMFI\u2019s November 2026 monthly report. RTA mapping follows the public CAMS/KFintech list (Jul 2026) and is shown for investor servicing only — verify with the AMC before transacting. Leadership, HQ, TER and AUM-weighted asset mixes are not published in AMFI NAV data and are deliberately not shown. The scheme-category mix is computed by scheme count, not by AUM. Information is not investment advice.</p>' +
         '<script type="application/ld+json">' + JSON.stringify(amcLd()) + '</' + 'script>';
+      b.insertAdjacentHTML('beforeend', faqSecHtml('amcFaq', 'Fund house rules, in plain terms'));
+      mountFaq('amcFaq', 'amc');
       amcBarDraw();
     }
     function amcBarDraw() {
@@ -1521,6 +1530,24 @@
       C.toast('AMC dossier PDF downloaded');
     }
 
+    function faqSecHtml(id, title) {
+      return '<section class="ab-section" aria-labelledby="' + id + 'Title"><h3 class="ab-card-title" id="' + id + 'Title" style="text-align:center">' + title + '</h3><div id="' + id + '" class="fqg-host"></div></section>';
+    }
+    function faqCats(labels) {
+      var ids = ['c1', 'c2', 'c3', 'c4', 'c5'];
+      return { cats: labels.map(function (x, i) { return { id: ids[i], label: x }; }), catOf: [] };
+    }
+    var MF_FQ_SETS = {
+      mf: { prefix: 'mf', items: MF_FAQ, cats: [{ id: 'c1', label: 'Risk metrics' }, { id: 'c2', label: 'Plans & costs' }, { id: 'c3', label: 'Taxation' }, { id: 'c4', label: 'Riskometer' }], catOf: ['c1', 'c1', 'c2', 'c3', 'c4'], aria: 'Mutual fund FAQ categories', search: 'Search mutual fund questions' },
+      sx: { prefix: 'sx', items: SX_FAQ, cats: [{ id: 'c1', label: 'Step-up SIP' }, { id: 'c2', label: 'XIRR' }, { id: 'c3', label: 'SWP' }, { id: 'c4', label: 'Tax & costs' }], catOf: ['c1', 'c2', 'c3', 'c4', 'c4'], aria: 'SIP and XIRR FAQ categories', search: 'Search SIP questions' },
+      tc: { prefix: 'tc', items: TC_FAQ, cats: [{ id: 'c1', label: 'Categories' }, { id: 'c2', label: 'Direct plans' }, { id: 'c3', label: 'Choosing a fund' }, { id: 'c4', label: 'ELSS & 80C' }, { id: 'c5', label: 'Data limits' }], catOf: ['c1', 'c2', 'c3', 'c4', 'c5'], aria: 'Category FAQ categories', search: 'Search category questions' },
+      amc: { prefix: 'amc', items: AMC_FAQ, cats: [{ id: 'c1', label: 'AMC basics' }, { id: 'c2', label: 'CAMS & KFintech' }, { id: 'c3', label: 'Average AUM' }, { id: 'c4', label: 'Plans & data' }], catOf: ['c1', 'c2', 'c3', 'c4', 'c4'], aria: 'AMC FAQ categories', search: 'Search AMC questions' }
+    };
+    function mountFaq(id, key) {
+      var host = document.getElementById(id), set = MF_FQ_SETS[key];
+      if (!host || !set || !root.SHFaqGlass) return;
+      root.SHFaqGlass.mount(host, { prefix: set.prefix, items: set.items, cats: set.cats, catOf: set.catOf, aria: set.aria, search: set.search });
+    }
     function renderSub(sub) {
       active = sub;
       var titles = { 'fund-compare': ['Fund Compare', 'Search schemes, dock up to four, and read quant metrics from real NAV history.'], 'sip-xirr': ['SIP & XIRR', 'Seven-tool wealth workbench: step-up SIP, goal planner, SWP longevity, true XIRR, cost of delay, LTCG harvester and TER drag.'], 'top-categories': ['Top Categories', 'SEBI Category Explorer: mandates, live NAVs, real NAV-history CAGR, volatility, drawdown, rolling returns and a fund tearsheet.'], 'amc-directory': ['AMC Directory', 'Indian fund houses with AMFI quarterly AAUM, CAMS/KFintech RTA mapping, scheme counts and live scheme dossiers.'], };

@@ -267,6 +267,28 @@
 
     /* ---------- sub routing ---------- */
     var TOOL_PILLS = [['snapshot', 'Snapshot'], ['presets', 'Industry presets'], ['builder', 'DPR builder'], ['projections', '5-yr projections'], ['schedules', 'Loan schedules'], ['eligibility', 'Eligibility & list']];
+    function faqSecHtml(id, title) {
+      return '<section class="ab-section" aria-labelledby="' + id + 'Title"><h3 class="ab-card-title" id="' + id + 'Title" style="text-align:center">' + title + '</h3><div id="' + id + '" class="fqg-host"></div></section>';
+    }
+    var TPL_FAQ = [
+      { q: 'What are these templates and checklists for?', a: 'They are general bank-document outlines for the PMEGP, Mudra and MSME project-report routes. Each card lists the documents a lender typically asks for at application, and each can be downloaded as a PDF for offline reference.' },
+      { q: 'Are these official government or bank forms?', a: 'No. No official forms are reproduced here. The exact format, annexures and numbering depend on the scheme portal, bank and state nodal agency, so always use the current official form from the portal or branch.' },
+      { q: 'How do I download a checklist?', a: 'Click Download PDF on any checklist card. The PDF is generated in your browser from the checklist items with the site header and disclaimer; nothing is uploaded or stored on a server.' },
+      { q: 'Do these checklists guarantee loan approval?', a: 'No. They only help you gather documents; eligibility, subsidy and sanction are decided by the lender or nodal agency under the scheme rules. Use the PMEGP, Mudra or MSME workbench to draft the project figures first.' },
+      { q: 'Which scheme workbench should I start with?', a: 'For a new manufacturing or service unit under PMEGP, start with the PMEGP DPR workbench. For micro-enterprise loans under PMMY, use the Mudra Loan DPR workbench. For CGTMSE, PM Vishwakarma or PM-FME cases, use MSME & Others. The checklists then help you assemble the paperwork.' }
+    ];
+    var DPR_FQ_SETS = {
+      pmegp: { prefix: 'pm', items: FAQ_QA, cats: [{ id: 'c1', label: 'Margin money' }, { id: 'c2', label: 'Project cost' }, { id: 'c3', label: 'Subsidy TDR' }, { id: 'c4', label: 'Eligibility & collateral' }], catOf: ['c1', 'c2', 'c3', 'c4', 'c4'], aria: 'PMEGP FAQ categories', search: 'Search PMEGP questions' },
+      mudra: { prefix: 'mu', items: MUDRA_FAQ, cats: [{ id: 'c1', label: 'Loan categories' }, { id: 'c2', label: 'Collateral' }, { id: 'c3', label: 'Interest & card' }, { id: 'c4', label: 'Eligibility & where' }], catOf: ['c1', 'c2', 'c3', 'c3', 'c4'], aria: 'Mudra FAQ categories', search: 'Search Mudra questions' },
+      msme: { prefix: 'ms', items: function () { return MSME_FAQ; }, cats: [{ id: 'c1', label: 'CGTMSE cover' }, { id: 'c2', label: 'PM Vishwakarma' }, { id: 'c3', label: 'PM-FME subsidy' }], catOf: ['c1', 'c1', 'c1', 'c2', 'c3'], aria: 'MSME FAQ categories', search: 'Search MSME questions' },
+      tpl: { prefix: 'tpl', items: TPL_FAQ, cats: [{ id: 'c1', label: 'Using checklists' }, { id: 'c2', label: 'Official forms' }, { id: 'c3', label: 'Downloads' }, { id: 'c4', label: 'Which scheme' }], catOf: ['c1', 'c2', 'c3', 'c1', 'c4'], aria: 'Checklist FAQ categories', search: 'Search checklist questions' }
+    };
+    function mountFaq(id, key) {
+      var host = document.getElementById(id), set = DPR_FQ_SETS[key];
+      if (!host || !set || !root.SHFaqGlass) return;
+      var items = typeof set.items === 'function' ? set.items() : set.items;
+      root.SHFaqGlass.mount(host, { prefix: set.prefix, items: items, cats: set.cats, catOf: set.catOf, aria: set.aria, search: set.search });
+    }
     function renderSub(sub) {
       active = sub;
       var titles = { 'pmegp-dpr': ['PMEGP DPR', 'Bankability workbench for KVIC / PMEGP margin-money subsidy projects.'], 'mudra-dpr': ['Mudra Loan DPR', 'PMMY workbench: tier caps, Mudra Card split, daily break-even, DSCR and bank-ready PDF.'], 'msme-others': ['MSME & Others', 'MSME term-loan CMA workbench: CGTMSE cover, Stand-Up India, PM Vishwakarma, PM-FME and state subsidy math.'], 'templates-checklists': ['Templates & Checklists', 'Ready-to-download formats and bank document checklists.'] };
@@ -283,6 +305,8 @@
         '<div class="ab-row" style="margin-top:14px"><button class="ab-btn ab-btn-sm ab-btn-primary" type="button" id="pmPdf">Download 8-page DPR (PDF)</button><button class="ab-btn ab-btn-sm" type="button" id="pmReset">Reset draft</button></div>' +
         '<p class="ab-disclaimer">' + esc(SCHEMES['pmegp-dpr'].note) + ' All figures are browser-computed drafts for discussion with your bank and the KVIC/DIC office — not an official sanction or filing.</p>' +
         '<script type="application/ld+json" id="pmLd">' + JSON.stringify(ldJson()) + '</' + 'script>';
+      $('#prBody').insertAdjacentHTML('beforeend', faqSecHtml('pmFaq', 'PMEGP DPR rules, in plain terms'));
+      mountFaq('pmFaq', 'pmegp');
       markPills(); renderTool();
     }
     function ldJson() {
@@ -673,6 +697,8 @@
         '<div class="ab-row" style="margin-top:14px"><button class="ab-btn ab-btn-sm ab-btn-primary" type="button" id="muPdf">Download Mudra DPR (PDF)</button><button class="ab-btn ab-btn-sm" type="button" id="muPdf1">1-Page Application Summary</button><button class="ab-btn ab-btn-sm" type="button" id="muReset">Reset draft</button></div>' +
         '<p class="ab-disclaimer">' + esc(SCHEMES['mudra-dpr'].note) + ' Interest rates shown are indicative compiled ranges — confirm the card rate with the lender. This is a browser-computed draft for your bank discussion, not a sanction or official filing.</p>' +
         '<script type="application/ld+json" id="muLd">' + JSON.stringify(ldJsonM()) + '</' + 'script>';
+      $('#prBody').insertAdjacentHTML('beforeend', faqSecHtml('muFaq', 'Mudra loan rules, in plain terms'));
+      mountFaq('muFaq', 'mudra');
       markMuPills(); renderMuKpis(); renderMTool();
     }
     function ldJsonM() {
@@ -1222,6 +1248,8 @@
         '<div class="ab-row" style="margin-top:14px"><button class="ab-btn ab-btn-sm ab-btn-primary" type="button" id="msPdf">Download 10-page CMA & DPR (PDF)</button><button class="ab-btn ab-btn-sm" type="button" id="msReset">Reset draft</button></div>' +
         '<p class="ab-disclaimer">' + esc(SCHEMES['msme-others'].note) + ' Ratios use a simplified CMA model (pre-tax, operating-margin based) — your CA builds the statutory CMA forms. Scheme terms change; confirm with the lender, DIC or the official portal before applying.</p>' +
         '<script type="application/ld+json" id="msLd">' + JSON.stringify(ldJsonMs()) + '</' + 'script>';
+      $('#prBody').insertAdjacentHTML('beforeend', faqSecHtml('msFaq', 'MSME & scheme rules, in plain terms'));
+      mountFaq('msFaq', 'msme');
       markMsPills(); renderMsKpis(); renderMsTool();
     }
     function ldJsonMs() {
@@ -1676,6 +1704,8 @@
       b.innerHTML = '<div class="ab-grid-2">' + Object.keys(CHECKLISTS).map(function (k) {
         return '<div class="ab-card"><div class="ab-between"><h3 class="ab-card-title">' + esc(k) + '</h3><button class="ab-btn ab-btn-sm" type="button" data-prdl="' + esc(k) + '">Download PDF</button></div><ul style="margin:12px 0 0 18px;padding:0;color:var(--ab-muted);font-size:13.5px;line-height:1.8">' + CHECKLISTS[k].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
       }).join('') + '</div><p class="ab-disclaimer">Checklists are general bank-document outlines; the actual format depends on the scheme portal, bank and state nodal agency. No official forms are reproduced here.</p>';
+      b.insertAdjacentHTML('beforeend', faqSecHtml('tplFaq', 'Checklist rules, in plain terms'));
+      mountFaq('tplFaq', 'tpl');
     }
     function downloadTemplate(name) {
       var t = C.pdfOpen(name, 'Document checklist outline — ' + CHECKLISTS[name].length + ' items, general bank-document outline only.');

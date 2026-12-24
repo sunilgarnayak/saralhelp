@@ -13,7 +13,8 @@
     var names = { 'live-indices': 'Live Indices', 'stock-fundamentals': 'Stock Fundamentals', 'gold-silver': 'Gold & Silver', 'ipos-etfs': 'IPOs & ETFs' };
 
     el.innerHTML = '<div class="ab-head"><div><p class="ab-kicker">Markets</p><h2 class="ab-title" id="mkTitle" style="font-family:var(--ab-serif)">Live Indices</h2><p class="ab-sub" id="mkSub">NIFTY 50, Sensex and Bank NIFTY with live prices and a one-month trend.</p></div><span class="ab-badge ab-badge-amber">Yahoo Finance quotes · refreshed ~30 min</span></div>' +
-      '<div id="mkBody"></div>';
+      '<div id="mkBody"></div>' +
+      '<section class="ab-section" aria-labelledby="mkFaqTitle"><h3 class="ab-card-title" id="mkFaqTitle" style="text-align:center">Market data rules, in plain terms</h3><div id="mkFaq" class="fqg-host"></div></section>';
 
     var $ = function (s) { return el.querySelector(s); };
     function fmt(n, d) { return isFinite(n) ? Number(n).toLocaleString('en-IN', { minimumFractionDigits: d == null ? 2 : d, maximumFractionDigits: d == null ? 2 : d }) : '—'; }
@@ -128,6 +129,62 @@
       }).catch(function (e) { b.innerHTML = '<div class="ab-alert ab-alert-rose"><span>ETF prices could not be loaded (' + esc(e.message || 'network') + ').</span></div>'; });
     }
 
+    var MK_FQ_SETS = {
+      'live-indices': {
+        title: 'Market data rules, in plain terms', prefix: 'mkli',
+        cats: [{ id: 'c1', label: 'Data source' }, { id: 'c2', label: 'Movers' }, { id: 'c3', label: 'Charts' }, { id: 'c4', label: 'Disclaimer' }],
+        catOf: ['c1', 'c2', 'c3', 'c1', 'c4'],
+        items: [
+          { q: 'Where do the live index and stock quotes come from?', a: 'Index levels (NIFTY 50, Sensex, Bank NIFTY, S&P 500), heavyweight prices and the one-month trend sparklines come from a scheduled Yahoo Finance snapshot published about every 30 minutes. Prices are delayed or exchange-dependent, so treat them as indicative.' },
+          { q: 'Why do the top gainers and losers show only seven stocks?', a: 'The snapshot covers 40+ liquid NSE symbols, but the gainers and losers lists are deliberately limited to seven NIFTY heavyweights — RELIANCE, TCS, HDFCBANK, ICICIBANK, INFY, ITC and SBIN. They are a quick read on the largest names, not the full 50-stock index.' },
+          { q: 'What does the one-month trend sparkline show?', a: 'Each sparkline plots the recent price series packaged with the same Yahoo Finance snapshot as the quote. It shows the shape of the month without axis labels; the current price and day change beside it come from the same snapshot.' },
+          { q: 'How often does the quote snapshot refresh?', a: 'A scheduled job publishes the snapshot about every 30 minutes, and the timestamp above the cards shows when the data was last refreshed. The Refresh quotes button re-reads the published snapshot rather than calling the exchange directly.' },
+          { q: 'Is this market data investment advice?', a: 'No. The Markets studio is an educational quote viewer built from delayed Yahoo Finance data. It does not rank, recommend or forecast securities — verify prices with your broker or the exchange before acting.' }
+        ]
+      },
+      'stock-fundamentals': {
+        title: 'Stock quote rules, in plain terms', prefix: 'mksf',
+        cats: [{ id: 'c1', label: 'Symbol coverage' }, { id: 'c2', label: 'Fundamentals' }, { id: 'c3', label: 'Price ranges' }, { id: 'c4', label: 'Data delay' }],
+        catOf: ['c1', 'c2', 'c3', 'c4', 'c3'],
+        items: [
+          { q: 'Which NSE symbols can I look up?', a: 'Enter any NSE symbol such as RELIANCE, TCS or INFY — .NS is appended automatically — and the quote is read from the published snapshot. The snapshot covers 40+ liquid NSE symbols; a symbol outside that list shows an honest "no quote in the current snapshot" message instead of an estimate.' },
+          { q: 'Why are P/E, ROE and annual-report fundamentals not shown?', a: 'Those ratios need a company filings or fundamentals feed, which this site does not subscribe to. Rather than show estimated ratios as if they were reported, the panel shows only the quote data it actually has: price, day range, previous close, 52-week range and the one-month trend.' },
+          { q: 'How are the day range and 52-week range calculated?', a: 'Both ranges come from the same Yahoo Finance quote snapshot as the price. The bar below the facts shows where the current price sits between the 52-week low and high on a 0–100 scale.' },
+          { q: 'Are the stock prices real-time?', a: 'No. Quotes come from the scheduled snapshot refreshed about every 30 minutes, and Yahoo Finance may itself be delayed or exchange-dependent. Use them for context and confirm live prices with your broker or the exchange.' },
+          { q: 'Where does the one-month price chart come from?', a: 'The chart plots the recent price series included in the same snapshot as the quote. It is drawn in your browser with the site\u2019s charting library and is separate from the fundamentals the page does not have.' }
+        ]
+      },
+      'gold-silver': {
+        title: 'Bullion data rules, in plain terms', prefix: 'mkgd',
+        cats: [{ id: 'c1', label: 'Calculation' }, { id: 'c2', label: 'Retail rates' }, { id: 'c3', label: 'Exchange rate' }],
+        catOf: ['c1', 'c2', 'c1', 'c3', 'c2'],
+        items: [
+          { q: 'How are the gold and silver prices on this page calculated?', a: 'The page takes live COMEX gold (GC=F) and silver (SI=F) futures prices in US dollars and converts them to rupees at the live USD/INR rate. One troy ounce equals 31.1034768 grams; gold is shown per 10 g (24K) with a 22K equivalent at 22/24, and silver per kg and per gram.' },
+          { q: 'Why do these prices differ from my jeweller or city rate?', a: 'These are international futures converted at the live exchange rate and exclude customs duty, GST, refinery premium and dealer spread, so Indian retail city rates are higher. They are a global benchmark, not a local jewellery quote.' },
+          { q: 'What does the XAU proxy badge mean?', a: 'COMEX gold futures (GC=F) track the international gold benchmark closely, so the card labels the converted figure as an XAU proxy rather than an official LBMA or MCX spot price.' },
+          { q: 'Where does the USD/INR rate come from?', a: 'The USD/INR card uses the Yahoo Finance INR=X quote from the same scheduled snapshot, refreshed about every 30 minutes. The timestamp at the bottom of the page shows when the snapshot was last updated.' },
+          { q: 'Are city-wise 24K and 22K retail tables available here?', a: 'Not yet. City retail tables need a licensed bullion feed (such as GOLDAPI_KEY or METALS_DEV_KEY), which is not configured, so the page shows only the international-futures conversion and says so.' }
+        ]
+      },
+      'ipos-etfs': {
+        title: 'IPO & ETF rules, in plain terms', prefix: 'mkie',
+        cats: [{ id: 'c1', label: 'ETF coverage' }, { id: 'c2', label: 'IPOs & GMP' }, { id: 'c3', label: 'Pricing' }, { id: 'c4', label: 'Disclaimer' }],
+        catOf: ['c1', 'c2', 'c3', 'c3', 'c4'],
+        items: [
+          { q: 'Which ETFs does this page track?', a: 'Six NSE-listed ETFs: Nippon India Nifty 50 ETF (NIFTYBEES), Nippon India Gold BeES (GOLDBEES), Nippon India Bank BeES (BANKBEES), Nippon India Nifty Next 50 ETF (JUNIORBEES), Nippon India Nifty IT ETF (ITBEES) and Motilal Oswal Nasdaq 100 ETF (MON100). The table shows each fund\u2019s tracked exposure beside its exchange symbol.' },
+          { q: 'Why are no IPO rows or grey-market premium (GMP) figures shown?', a: 'No exchange IPO or GMP feed is configured (NSE/BSE IPO APIs need a licensed data source). To avoid publishing unverified grey-market numbers, the IPO card shows an honest notice instead of guessed issues or premiums.' },
+          { q: 'Are the ETF prices shown NAV or market price?', a: 'They are the ETF\u2019s exchange-traded price and day change from the Yahoo Finance snapshot, not the fund house\u2019s official end-of-day NAV. ETFs can trade slightly above or below NAV depending on liquidity and demand.' },
+          { q: 'How fresh are the ETF prices?', a: 'Prices come from the same scheduled snapshot that refreshes about every 30 minutes; the timestamp on the table shows the snapshot time. ETF prices are indicative and may be delayed.' },
+          { q: 'Is this a list of recommended ETFs or IPOs?', a: 'No. The list is a fixed set of large, well-known ETFs shown for tracking context, and the IPO section deliberately stays empty without a verified feed. This is educational information, not investment advice.' }
+        ]
+      }
+    };
+    function renderMkFaq(sub) {
+      var host = document.getElementById('mkFaq'), set = MK_FQ_SETS[sub] || MK_FQ_SETS['live-indices'];
+      var title = document.getElementById('mkFaqTitle');
+      if (title) title.textContent = set.title;
+      if (host && root.SHFaqGlass) root.SHFaqGlass.mount(host, { prefix: set.prefix, items: set.items, cats: set.cats, catOf: set.catOf, aria: 'Markets FAQ categories', search: 'Search market questions' });
+    }
     function renderSub(sub) {
       active = sub;
       var titles = { 'live-indices': ['Live Indices', 'NIFTY 50, Sensex and Bank NIFTY with live prices and a one-month trend.'], 'stock-fundamentals': ['Stock Fundamentals', 'Look up a live NSE quote with day and 52-week ranges.'], 'gold-silver': ['Gold & Silver', 'Live international bullion futures converted at USD/INR.'], 'ipos-etfs': ['IPOs & ETFs', 'Live ETF prices; IPOs shown only with a verified exchange feed.'] };
@@ -136,6 +193,7 @@
       else if (sub === 'stock-fundamentals') { $('#mkBody').innerHTML = ''; loadStock('RELIANCE'); }
       else if (sub === 'gold-silver') loadGold();
       else loadIpos();
+      renderMkFaq(sub);
       $('#mkBody').scrollIntoView({ block: 'nearest' });
     }
 
