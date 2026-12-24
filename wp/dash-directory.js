@@ -410,6 +410,7 @@
       '.ab-ifsc-card.ab-card{background:none;border:0;border-radius:0;box-shadow:none;padding:0}' +
       '.ab-ifsc-dock{text-align:center}' +
       '.ab-ifsc-dock .ab-card-title{margin:0}' +
+      '.difsc-live{display:inline-block;margin-right:8px;padding:2px 9px 3px;border-radius:999px;background:#E11D48;color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;line-height:1.5;vertical-align:1px}' +
       '.ab-ifsc-dock .ab-card-note{display:block;margin:4px auto 0;max-width:62ch}' +
       '.difsc-form{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin-top:18px}' +
       '.difsc-beam{position:relative;flex:0 1 320px;min-width:0;max-width:320px;margin:0;border-radius:999px;padding:2px;background:var(--ab-border-strong);overflow:hidden;isolation:isolate;box-shadow:var(--ab-shadow-md);transition:transform 220ms var(--ab-ease),box-shadow 220ms ease}' +
@@ -461,7 +462,7 @@
       '<h2 class="sh-sr-only">Bank Directory &amp; IFSC Lookup</h2>' +
 
       '<section class="ab-section"><div class="ab-card ab-ifsc-card ab-ifsc-dock">' +
-        '<h3 class="ab-card-title">Live IFSC lookup</h3>' +
+        '<h3 class="ab-card-title"><span class="difsc-live">Live</span> IFSC lookup</h3>' +
         '<span class="ab-card-note">Bank, branch, address, MICR and payment rails (UPI, IMPS, NEFT, RTGS, SWIFT) for any IFSC code.</span>' +
         '<form class="difsc-form" id="ifscForm" role="search" novalidate>' +
           '<div class="difsc-beam" id="ifscBeam"><div class="difsc-beam-inner">' +
