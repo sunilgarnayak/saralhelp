@@ -1750,3 +1750,9 @@ Chosen: the plate recipe is unchanged (plate-match.css geometry, search componen
 Rejected: the comp's mock navbar, Tailwind CDN, Plus Jakarta Sans (site tokens and type stay), its animated <canvas> dust and mousemove parallax (CSS keyframes + a reduced-motion fallback are enough; no new JS). Gradient text stays banned - the amber line is a solid hue.
 Sub-decision: the hero-dark token scope makes --ink near-white while the search pill and dropdown stay light, so typed text, results and the placeholder were white-on-white on every dark masthead. Fixed inside the finance scope only (--ink/--ink2/--muted re-inked on .sr-beam-inner and .sr-dropdown); the site-wide fix belongs to the masthead session.
 
+
+## 2026-12-24 - The photo hero becomes one shared, variable-driven recipe (education joins finance)
+Owner: 'USE THIS AS THE HERO MAST SECTION IN EDUCATION PAGE', comp = 'Saral Help Education - Graduation Hero.html' - the same cinematic recipe as the finance gold hero with a different photo and copy.
+Chosen: rather than copy the finance stylesheet, the recipe moved to wp/photo-hero.css and is driven by variables set in per-section blocks (.fin-hero, .edu-hero: --ph-accent, --ph-photo, --ph-photo-sm, --ph-dock, --ph-dock-sm). Page markup only gains the classes; /finance/ was migrated onto the same file (its look verified unchanged). A third section hero is now a 7-line block, and the search-pill ink fix travels with the recipe instead of being re-scoped per page.
+Copy: comp headline adopted ('Exams, colleges and careers,' + amber 'made clear.'), comp dek rejected - 'Track board & entrance exam dates, compare colleges, and find scholarships in one place' promises tools /education/ does not have, so the truthful live dek stays. Comp's mock navbar, Tailwind, Plus Jakarta Sans, canvas motes and mousemove parallax dropped, as on finance (CSS-only motion + reduced-motion fallback).
+

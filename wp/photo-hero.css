@@ -1,0 +1,129 @@
+/* SaralHelp cinematic photo heroes — shared recipe for the section mastheads whose owner comps use a
+   full-bleed photo plate (finance gold bullion, education graduation). Loaded after the section
+   masthead CSS on pages whose masthead carries `.photo-hero` plus its section class.
+   The plate keeps the shared geometry (plate-match.css); this file swaps the starfield canvas for a
+   photo, pins the copy left and takes the hero accent from --ph-accent (flat hue, no gradient text).
+   Served from R2 at media/site/photo-hero.vN.css (immutable; bump the version on every change). */
+
+/* Per-section values. A new photo hero = one block like these. */
+.sh-masthead.fin-hero {
+  --ph-accent: #F59E0B;
+  --ph-photo: url("https://saralhelp.com/media/site/finance-hero-gold.v1.webp");
+  --ph-photo-sm: url("https://saralhelp.com/media/site/finance-hero-gold-960.v1.webp");
+  --ph-dock: right center;
+  --ph-dock-sm: 74% center;
+}
+.sh-masthead.edu-hero {
+  --ph-accent: #F59E0B;
+  --ph-photo: url("https://saralhelp.com/media/site/education-hero-graduation.v1.webp");
+  --ph-photo-sm: url("https://saralhelp.com/media/site/education-hero-graduation-960.v1.webp");
+  --ph-dock: right center;
+  --ph-dock-sm: 60% center;
+}
+
+/* Accent. Same specificity trick as sh-hero-plate.css: beat its
+   `:root[data-theme] body .sh-hero-dark` token block. */
+:root[data-theme] body .sh-masthead.photo-hero {
+  --h1-grad: linear-gradient(90deg, var(--ph-accent) 0%, var(--ph-accent) 100%);
+}
+
+/* 1. Photo layer. Pseudos stay clear of news-masthead's `.unified-plate > *:not(...)` z-index cap. */
+html body .sh-masthead.photo-hero .unified-plate::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: #020305 var(--ph-photo-sm) var(--ph-dock-sm) / cover no-repeat;
+  filter: contrast(1.05) brightness(.92);
+  animation: photo-hero-pan 28s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@media (min-width: 721px) {
+  html body .sh-masthead.photo-hero .unified-plate::before {
+    background-image: var(--ph-photo);
+    background-position: var(--ph-dock);
+  }
+}
+@keyframes photo-hero-pan {
+  from { transform: scale(1.02) translate3d(0, 0, 0); }
+  to   { transform: scale(1.09) translate3d(-1.4%, -1%, 0); }
+}
+
+/* 2. Left vignette for copy legibility + a faint dust field + a soft land into the page canvas. */
+html body .sh-masthead.photo-hero .unified-plate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(0deg, rgba(3, 4, 7, .94) 0%, rgba(3, 4, 7, .55) 64px, rgba(3, 4, 7, 0) 170px),
+    radial-gradient(128% 124% at 12% 44%, rgba(2, 3, 5, .95) 0%, rgba(2, 3, 5, .74) 34%, rgba(2, 3, 5, .28) 64%, rgba(2, 3, 5, .04) 100%),
+    radial-gradient(circle, rgba(253, 224, 71, .42) 1px, transparent 1.7px),
+    radial-gradient(circle, rgba(253, 224, 71, .24) 1px, transparent 1.6px);
+  background-size: 100% 100%, 100% 100%, 173px 173px, 311px 311px;
+  background-position: 0 0, 0 0, 0 0, 60px 90px;
+  background-repeat: no-repeat, no-repeat, repeat, repeat;
+}
+
+/* 3. The starfield canvas is what the photo replaces. */
+html body .sh-masthead.photo-hero .unified-plate > .shh-canvas { display: none !important; }
+/* Nothing shows through the opaque photo: drop the glass backdrop filter (it costs compositing). */
+html body .sh-masthead.photo-hero .unified-plate {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* 4. Copy: left-aligned, larger, accent second line. */
+html body .sh-masthead.photo-hero .v2-top {
+  height: auto !important;
+  align-items: flex-start;
+  text-align: left;
+}
+/* Clear the floating header pill before the headline starts (sh-hero-plate sets this too). */
+@media (min-width: 721px) {
+  html body .sh-masthead.photo-hero .v2-top { padding-top: clamp(84px, 9vh, 132px) !important; }
+}
+html body .sh-masthead.photo-hero h1.hero-h1 {
+  max-width: 15em;
+  font-size: clamp(34px, 4.4vw, 62px);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+html body .sh-masthead.photo-hero .hero-line-3 {
+  max-width: 40ch;
+  font-size: 16.5px;
+  color: #CBD7E4;
+}
+/* masthead-search.v1.css centres the bar with auto margins; the hero copy is left-aligned. */
+html body .sh-masthead.photo-hero .search-wrap { max-width: 420px; margin-inline: 0; }
+/* The hero-dark token scope turns --ink near-white while the search pill and its dropdown
+   stay light: typed text, results and the placeholder were white-on-white. Re-ink the
+   light surfaces. shortcut: photo heroes only; every dark masthead shows the same defect. */
+html body .sh-masthead.photo-hero .sr-beam-inner,
+html body .sh-masthead.photo-hero .sr-dropdown {
+  --ink: #0F1B2A;
+  --ink2: #475569;
+  --muted: #526478;
+}
+html body .sh-masthead.photo-hero .sr-beam:focus-within {
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, .55), var(--sh-md);
+}
+
+@media (max-width: 720px) {
+  html body .sh-masthead.photo-hero h1.hero-h1 { max-width: 100%; }
+  html body .sh-masthead.photo-hero .unified-plate::before { filter: contrast(1.05) brightness(.86); }
+  /* One flat scrim on phones: the photo is narrow, the copy needs the whole width. */
+  html body .sh-masthead.photo-hero .unified-plate::after {
+    background-image:
+      linear-gradient(0deg, rgba(3, 4, 7, .94) 0%, rgba(3, 4, 7, 0) 130px),
+      radial-gradient(160% 120% at 12% 34%, rgba(2, 3, 5, .95) 0%, rgba(2, 3, 5, .8) 46%, rgba(2, 3, 5, .55) 100%);
+    background-size: 100% 100%, 100% 100%;
+    background-repeat: no-repeat, no-repeat;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .sh-masthead.photo-hero .unified-plate::before { animation: none; transform: none; }
+}
