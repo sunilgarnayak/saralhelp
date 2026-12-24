@@ -319,7 +319,7 @@
       '@media(max-width:640px){.bcar{height:470px}.bcar .bcard{width:300px;height:212px}.bcar .bcard-body{padding:4px 12px 18px}.bcar .bcard-logo .bl{width:64px!important;height:64px!important}.bcar .bcard-logo img.wvlogo{max-height:64px!important;max-width:220px!important}.bcar .bcard.up-1{transform:translateY(-92px)}.bcar .bcard.down-1{transform:translateY(92px)}.bcar .bcard.up-2{transform:translateY(-168px)}.bcar .bcard.down-2{transform:translateY(168px)}}' +
       '@media (prefers-reduced-motion:reduce){.bcar .bcard,.bcar-btn{transition:none}.bcar-pop.is-swap{animation:none}}' +
       /* v44: no capsule behind the toolbar - the filter row sits directly on the section surface */
-      '#bankingDash #dirControls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:none;border:0;padding:0;margin:0 0 20px}' +
+      '#bankingDash #dirControls{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:none;border:0;padding:0;margin:0 0 20px}' +
       'html[data-theme="dark"] #bankingDash #dirControls{background:rgba(15,23,42,.6);border-color:rgba(255,255,255,.12)}' +
       /* v42: the search field adopts the /news/ masthead pill — 2px brand-gradient ring drawn with a
          double background (padding-box surface + border-box gradient), 18px icon, 14.5px input.
