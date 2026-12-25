@@ -80,11 +80,15 @@
       fib: svg('<path d="M4 5.5h12M4 9.17h9.5M4 12.83h7M4 14.5h12"/>'),
       undo: svg('<path d="M5 8.5h7.5a3.5 3.5 0 0 1 0 7H9"/><path d="M7.5 5L4 8.5 7.5 12"/>'),
       clear: svg('<path d="M4 6h12M8 6V4.5h4V6M6 6l.6 9.5A1.5 1.5 0 0 0 8.1 17h3.8a1.5 1.5 0 0 0 1.5-1.5L14 6"/>'),
+      del: svg('<path d="M4 6h12M8 6V4.5h4V6M6 6l.6 9.5A1.5 1.5 0 0 0 8.1 17h3.8a1.5 1.5 0 0 0 1.5-1.5L14 6"/><path d="M8.4 9.4l3.2 3.2M11.6 9.4l-3.2 3.2"/>'),
       full: svg('<path d="M8 3.5H3.5V8M12 3.5h4.5V8M8 16.5H3.5V12M12 16.5h4.5V12"/>'),
       ind: svg('<path d="M3.5 7h13M3.5 13h13"/><circle cx="8" cy="7" r="1.9"/><circle cx="12.5" cy="13" r="1.9"/>')
     };
     var TOOLS = [['', 'Cursor'], ['trend', 'Trend line'], ['hline', 'Horizontal line'], ['vline', 'Vertical line'], ['rect', 'Rectangle'], ['fib', 'Fib retracement']];
-    var drawings = [], tool = '', drawPrim = null, drawReq = null, drawnDrag = null, drawInk = '#0F1115', drawCard = '#FFFFFF';
+    var tool = '', drawInk = '#0F1115', drawCard = '#FFFFFF';
+    var mainDrawer = null, activeDrawer = null;
+    /* 4-chart full-screen layout: four independent panes, each with its own index picker and drawer. */
+    var grid = { on: false, pref: '1', syms: ['^NSEI', '^GSPC', '^GDAXI', '^N225'], panes: [] };
     function intraday(n) { return n <= 4; }
 
     function css() {
@@ -172,6 +176,23 @@
         '.mk-fs .mk-ind{top:16px;left:58px}' +
         '.mk-fs .mk-chartwrap{display:flex;flex-direction:column}' +
         '.mk-fs .mk-chart{flex:1 1 auto;min-height:0;height:auto}' +
+        /* 4-chart layout: the control appears only in full screen; the grid sits where the single chart was. */
+        '.mk-lay{display:none}' +
+        '.mk-ison .mk-lay{display:inline-flex}' +
+        '.mk-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;flex:1 1 auto;min-height:0}' +
+        '.mk-grid[hidden]{display:none}' +
+        '.mk-gridon .mk-chart,.mk-gridon .mk-rsi,.mk-gridon .mk-legend{display:none}' +
+        '.mk-pane{position:relative;display:flex;flex-direction:column;min-height:0;min-width:0;border:1px solid var(--mk-hair);border-radius:14px;background:rgba(255,255,255,.34);overflow:hidden}' +
+        'html[data-theme="dark"] .mk-pane{background:rgba(255,255,255,.03)}' +
+        '.mk-pane[data-active]{border-color:var(--mk-hair2)}' +
+        '.mk-phead{display:flex;align-items:center;gap:8px;padding:7px 10px 5px;min-width:0}' +
+        '.mk-psel{min-width:0;max-width:62%;height:26px;padding:0 22px 0 8px;border:1px solid var(--mk-hair);border-radius:8px;background:var(--mk-panel);color:var(--mk-ink);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;text-overflow:ellipsis;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mk-sub) 50%),linear-gradient(135deg,var(--mk-sub) 50%,transparent 50%);background-position:calc(100% - 13px) 11px,calc(100% - 9px) 11px;background-size:4px 4px,4px 4px;background-repeat:no-repeat}' +
+        '.mk-psel:focus-visible{outline:2px solid var(--mk-up);outline-offset:1px}' +
+        '.mk-ppx{margin-left:auto;font-size:12px;color:var(--mk-sub);white-space:nowrap}' +
+        '.mk-ppx b{color:var(--mk-ink);font-weight:600}' +
+        '.mk-pchart{flex:1 1 auto;min-height:0;position:relative}' +
+        '.mk-pchart[data-tool]{cursor:crosshair}' +
+        '@media(max-width:640px){.mk-grid{grid-template-columns:1fr;grid-template-rows:repeat(4,1fr);gap:6px}}' +
         '.mk-legend{position:absolute;left:6px;top:8px;z-index:3;pointer-events:none;font-size:11.5px;line-height:1.6;color:var(--mk-sub);font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace}' +
         '.mk-legend b{color:var(--mk-ink);font-weight:600}' +
         '.mk-lgbar{margin-left:8px}' +
@@ -288,7 +309,8 @@
       if (intraday(tf) && type >= 3) { o.hour = '2-digit'; o.minute = '2-digit'; } else { o.day = 'numeric'; o.month = 'short'; }
       return new Date(t * 1000).toLocaleString('en-IN', o);
     }
-    function symCur(c) { return c === 'INR' ? '\u20b9' : c === 'USD' ? '$' : ''; }
+    var CUR_SYM = { INR: '\u20b9', USD: '$', EUR: '\u20ac', GBP: '\u00a3', JPY: '\u00a5', HKD: 'HK$', CNY: '\u00a5', KRW: '\u20a9', TWD: 'NT$', BRL: 'R$', CAD: 'C$', AUD: 'A$', NZD: 'NZ$', SGD: 'S$', CHF: 'CHF ', SEK: 'kr ', MYR: 'RM ', THB: '\u0e3f', MXN: 'MX$', IDR: 'Rp', EGP: 'E\u00a3', SAR: 'SR ', ILS: '\u20aa' };
+    function symCur(c) { return CUR_SYM[c] || (c ? c + ' ' : ''); }
 
     function loadLC() {
       if (root.LightweightCharts) return Promise.resolve();
@@ -302,12 +324,13 @@
       }
       return lcPromise;
     }
-    function loadDataset() {
-      var file = TFS[tf][1], perIndex = intraday(tf);
+    function loadDataset(sym, tfi) {
+      sym = sym || curSym; tfi = tfi == null ? tf : tfi;
+      var file = TFS[tfi][1], perIndex = intraday(tfi);
       // intraday intervals are published one file per index, so the key carries the symbol too
-      var key = perIndex ? file + '|' + curSym : file;
+      var key = perIndex ? file + '|' + sym : file;
       if (datasets[key]) return Promise.resolve(datasets[key]);
-      var url = CHART_BASE + (perIndex ? file + '/' + curSym.replace(/[^A-Za-z0-9._-]/g, '_') + '.json' : file + '.json');
+      var url = CHART_BASE + (perIndex ? file + '/' + sym.replace(/[^A-Za-z0-9._-]/g, '_') + '.json' : file + '.json');
       // one retry: a large file over a flaky QUIC connection fails occasionally, and a silent
       // blank chart is worse than a second request
       var get = function (left) {
@@ -320,6 +343,13 @@
           });
       };
       return get(1);
+    }
+    function loadSd(sym, tfi) {
+      return loadDataset(sym, tfi).then(function (j) {
+        var sd = j.series && j.series[sym];
+        if (!sd) throw new Error('no series for ' + sym);
+        return sd;
+      });
     }
 
     /* 10m is built here: two 5m bars become one. Deterministic from our own published data. */
@@ -396,23 +426,236 @@
       return zs.length;
     }
     /* ---- Drawing tools: trend, horizontal, vertical, rectangle and Fibonacci ------------------------
-       Drawings are anchored to a bar index and a price, so zoom, pan and interval changes keep them
-       in place. They live in localStorage per index; nothing is sent anywhere. */
-    function drawKey() { return 'mkdraw:' + curSym; }
-    function loadDrawings() {
-      drawings = [];
-      try {
-        var raw = window.localStorage.getItem(drawKey());
-        if (raw) drawings = (JSON.parse(raw) || []).filter(function (d) {
-          return d && d.a && typeof d.a.l === 'number' && typeof d.a.p === 'number';
+       Each chart owns one drawer: drawings are anchored to a bar index and a price, so zoom, pan and
+       interval changes keep them in place, and they are stored per index only in this browser.
+       With the cursor tool a click selects a drawing, dragging its body moves it, a handle adjusts
+       it, and Delete/Backspace (or the rail bin) removes the selection. */
+    function mkDrawer(getChart, getSeries, getHost, getSym, onState) {
+      var self = { items: [], sel: -1, prim: null, req: null, drag: null };
+      function chart() { return getChart(); }
+      function series() { return getSeries(); }
+      function host() { return typeof getHost === 'function' ? getHost() : getHost; }
+      function load() {
+        self.items = []; self.sel = -1;
+        try {
+          var raw = window.localStorage.getItem('mkdraw:' + getSym());
+          if (raw) self.items = (JSON.parse(raw) || []).filter(function (d) {
+            return d && d.a && typeof d.a.l === 'number' && typeof d.a.p === 'number';
+          });
+        } catch (e) {}
+      }
+      function save() {
+        try {
+          if (self.items.length) window.localStorage.setItem('mkdraw:' + getSym(), JSON.stringify(self.items));
+          else window.localStorage.removeItem('mkdraw:' + getSym());
+        } catch (e) {}
+      }
+      function refresh() { if (self.req) self.req(); }
+      function notify() { if (onState) onState(self); }
+
+      function paint(target) {
+        if (!self.items.length || !chart() || !series()) return;
+        var ts = chart().timeScale(), s = series();
+        target.useBitmapCoordinateSpace(function (scope) {
+          var ctx = scope.context, hr = scope.horizontalPixelRatio, vr = scope.verticalPixelRatio;
+          var W = scope.bitmapSize.width, H = scope.bitmapSize.height;
+          var R = W - chart().priceScale('right').width() * hr - 3 * hr;
+          var ink, card = drawCard, LV = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
+          var hair = Math.max(1, Math.round(vr));
+          var accent = isDark() ? '#8FB0FF' : '#0F3FC4';
+          ctx.save();
+          ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+          ctx.font = '500 ' + Math.round(10 * vr) + 'px ui-monospace,SFMono-Regular,Menlo,monospace';
+          /* One label style everywhere: card surface, hairline border, mono text - the chip of a terminal, not a sticker. */
+          function tag(text, x, y, right) {
+            var w = ctx.measureText(text).width + 10 * hr, h = 15 * vr, tx = right ? x - w : x, ty = y - h * 0.5 - hair;
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = card;
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(tx, ty, w, h, 2.5 * vr); else ctx.rect(tx, ty, w, h);
+            ctx.fill();
+            ctx.globalAlpha = 0.22; ctx.strokeStyle = ink; ctx.lineWidth = hair; ctx.stroke();
+            ctx.globalAlpha = 0.92; ctx.fillStyle = ink;
+            ctx.fillText(text, tx + 5 * hr, ty + h * 0.5 + 3.4 * vr);
+          }
+          function line(x1, y1, x2, y2, alpha, width) {
+            ctx.globalAlpha = alpha; ctx.strokeStyle = ink;
+            ctx.lineWidth = Math.max(hair, Math.round(width * vr));
+            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+          }
+          function dot(x, y) {
+            var sz = 2.9 * vr;
+            ctx.globalAlpha = 1; ctx.fillStyle = card;
+            ctx.beginPath(); ctx.arc(x, y, sz, 0, 6.2832); ctx.fill();
+            ctx.globalAlpha = 0.85; ctx.strokeStyle = ink; ctx.lineWidth = Math.max(hair, Math.round(1.1 * vr)); ctx.stroke();
+          }
+          function handle(x, y) {
+            var sz = 7 * vr;
+            ctx.globalAlpha = 1; ctx.fillStyle = card; ctx.fillRect(x - sz / 2, y - sz / 2, sz, sz);
+            ctx.globalAlpha = 1; ctx.strokeStyle = accent; ctx.lineWidth = Math.max(hair, Math.round(1.5 * vr)); ctx.strokeRect(x - sz / 2, y - sz / 2, sz, sz);
+          }
+          self.items.forEach(function (d, di) {
+            var selected = di === self.sel;
+            ink = selected ? accent : drawInk;
+            var x1 = ts.logicalToCoordinate(d.a.l), y1 = s.priceToCoordinate(d.a.p);
+            if (x1 == null || y1 == null) return;
+            var X1 = x1 * hr, Y1 = y1 * vr, x2, y2, X2, Y2, lo, hi, i, py, Y, lastY = -99;
+            if (d.t === 'hline') {
+              line(0, Y1, R, Y1, selected ? 1 : 0.85, selected ? 1.6 : 1);
+              tag(fmt(d.a.p), R / hr, Y1, true);
+              if (selected) handle(R - 8 * hr, Y1);
+              return;
+            }
+            if (d.t === 'vline') {
+              line(X1, 0, X1, H, selected ? 1 : 0.85, selected ? 1.6 : 1);
+              if (selected) handle(X1, 14 * vr);
+              return;
+            }
+            if (!d.b) return;
+            x2 = ts.logicalToCoordinate(d.b.l); y2 = s.priceToCoordinate(d.b.p);
+            if (x2 == null || y2 == null) return;
+            X2 = x2 * hr; Y2 = y2 * vr;
+            if (d.t === 'rect') {
+              ctx.globalAlpha = selected ? 0.10 : 0.07; ctx.fillStyle = ink;
+              ctx.fillRect(X1, Y1, X2 - X1, Y2 - Y1);
+              ctx.globalAlpha = selected ? 1 : 0.85; ctx.strokeStyle = ink;
+              ctx.lineWidth = Math.max(hair, Math.round((selected ? 1.6 : 1.1) * vr));
+              ctx.strokeRect(X1, Y1, X2 - X1, Y2 - Y1);
+              if (selected) { handle(X1, Y1); handle(X2, Y2); } else { dot(X1, Y1); dot(X2, Y1); dot(X1, Y2); dot(X2, Y2); }
+            } else if (d.t === 'fib') {
+              lo = Math.min(d.a.p, d.b.p); hi = Math.max(d.a.p, d.b.p);
+              line(Math.min(X1, X2), Y1, Math.max(X1, X2), Y1, 0.5, 1);
+              line(Math.min(X1, X2), Y2, Math.max(X1, X2), Y2, 0.5, 1);
+              for (i = 0; i < LV.length; i++) {
+                py = s.priceToCoordinate(hi - (hi - lo) * LV[i]);
+                if (py == null) continue;
+                Y = py * vr;
+                var edge = LV[i] === 0 || LV[i] === 1;
+                line(0, Y, R, Y, edge ? 0.72 : (LV[i] === 0.5 ? 0.5 : 0.32), LV[i] === 0.5 ? 1.4 : 1);
+                if (Math.abs(Y - lastY) > 15 * vr) {
+                  tag(LV[i] === 0 || LV[i] === 1 ? LV[i].toFixed(3) : LV[i].toFixed(2) + '  ' + fmt(hi - (hi - lo) * LV[i]), R / hr, Y, true);
+                  lastY = Y;
+                }
+              }
+              if (selected) { handle(X1, Y1); handle(X2, Y2); } else { dot(X1, Y1); dot(X2, Y2); }
+            } else {
+              line(X1, Y1, X2, Y2, selected ? 1 : 0.9, selected ? 1.8 : 1.25);
+              if (selected) { handle(X1, Y1); handle(X2, Y2); } else { dot(X1, Y1); dot(X2, Y2); }
+            }
+          });
+          ctx.restore();
         });
-      } catch (e) {}
-    }
-    function saveDrawings() {
-      try {
-        if (drawings.length) window.localStorage.setItem(drawKey(), JSON.stringify(drawings));
-        else window.localStorage.removeItem(drawKey());
-      } catch (e) {}
+      }
+
+      function attach() {
+        if (self.prim || !series()) return;
+        self.prim = {
+          attached: function (p) { self.req = p.requestUpdate; },
+          detached: function () { self.req = null; },
+          paneViews: function () {
+            return [{ zOrder: function () { return 'top'; }, renderer: function () { return { draw: paint }; } }];
+          }
+        };
+        series().attachPrimitive(self.prim);
+      }
+
+      /* Nearest drawing under the pointer: endpoints win (adjust), then the body (move). */
+      function hitTest(px, py) {
+        if (!chart() || !series()) return null;
+        var ts = chart().timeScale(), s = series(), i, d, x1, y1, x2, y2;
+        function distSeg(ax, ay, bx, by) {
+          var dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+          var t = l2 ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / l2)) : 0;
+          return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+        }
+        for (i = self.items.length - 1; i >= 0; i--) {
+          d = self.items[i];
+          x1 = ts.logicalToCoordinate(d.a.l); y1 = s.priceToCoordinate(d.a.p);
+          if (x1 == null || y1 == null) continue;
+          if (d.t === 'hline') { if (Math.abs(py - y1) <= 6) return { i: i, part: 'body' }; continue; }
+          if (d.t === 'vline') { if (Math.abs(px - x1) <= 6) return { i: i, part: 'body' }; continue; }
+          if (!d.b) continue;
+          x2 = ts.logicalToCoordinate(d.b.l); y2 = s.priceToCoordinate(d.b.p);
+          if (x2 == null || y2 == null) continue;
+          if (Math.hypot(px - x1, py - y1) <= 8) return { i: i, part: 'a' };
+          if (Math.hypot(px - x2, py - y2) <= 8) return { i: i, part: 'b' };
+          if (d.t === 'rect' || d.t === 'fib') {
+            if (px >= Math.min(x1, x2) - 5 && px <= Math.max(x1, x2) + 5 && py >= Math.min(y1, y2) - 5 && py <= Math.max(y1, y2) + 5) return { i: i, part: 'body' };
+          } else if (distSeg(x1, y1, x2, y2) <= 6) return { i: i, part: 'body' };
+        }
+        return null;
+      }
+
+      function select(i) { if (self.sel === i) return; self.sel = i; refresh(); notify(); }
+      function del(i) {
+        if (i == null) i = self.sel;
+        if (i < 0 || i >= self.items.length) return false;
+        self.items.splice(i, 1); self.sel = -1; save(); refresh(); notify(); return true;
+      }
+      function undo() { if (!self.items.length) return; self.items.pop(); self.sel = -1; save(); refresh(); notify(); }
+      function clearAll() { if (!self.items.length) return; self.items = []; self.sel = -1; save(); refresh(); notify(); }
+
+      var h = host();
+      if (h) {
+        function pts(e) {
+          var r = h.getBoundingClientRect();
+          var cx = e.clientX - r.left, cy = e.clientY - r.top;
+          var l = chart().timeScale().coordinateToLogical(cx);
+          var p = series().coordinateToPrice(cy);
+          return (l == null || p == null) ? null : { l: +l.toFixed(3), p: p, x: cx, y: cy };
+        }
+        h.addEventListener('pointerdown', function (e) {
+          if (e.button || !chart() || !series()) return;
+          activeDrawer = self;
+          var p = pts(e); if (!p) return;
+          if (tool) {
+            e.preventDefault(); e.stopPropagation();
+            if (tool === 'hline') { self.items.push({ t: 'hline', a: { l: p.l, p: p.p } }); self.sel = self.items.length - 1; save(); refresh(); notify(); return; }
+            if (tool === 'vline') { self.items.push({ t: 'vline', a: { l: p.l, p: p.p } }); self.sel = self.items.length - 1; save(); refresh(); notify(); return; }
+            self.drag = { mode: 'resize', part: 'b', idx: self.items.length, a: { l: p.l, p: p.p }, b: { l: p.l, p: p.p }, l0: p.l, p0: p.p };
+            self.items.push({ t: tool, a: { l: p.l, p: p.p }, b: { l: p.l, p: p.p } });
+            self.sel = self.drag.idx;
+            try { h.setPointerCapture(e.pointerId); } catch (err) {}
+            refresh();
+            return;
+          }
+          var hit = hitTest(p.x, p.y);
+          if (!hit) { if (self.sel > -1) select(-1); return; }
+          e.preventDefault(); e.stopPropagation();
+          self.sel = hit.i;
+          var it = self.items[hit.i];
+          self.drag = { mode: hit.part === 'body' ? 'move' : 'resize', part: hit.part, idx: hit.i, a: { l: it.a.l, p: it.a.p }, b: it.b ? { l: it.b.l, p: it.b.p } : null, l0: p.l, p0: p.p };
+          try { h.setPointerCapture(e.pointerId); } catch (err) {}
+          refresh(); notify();
+        }, true);
+        h.addEventListener('pointermove', function (e) {
+          var drag = self.drag; if (!drag) return;
+          var p = pts(e); if (!p) return;
+          e.preventDefault(); e.stopPropagation();
+          var it = self.items[drag.idx]; if (!it) { self.drag = null; return; }
+          var dl = p.l - drag.l0, dp = p.p - drag.p0;
+          if (drag.mode === 'move') {
+            it.a = { l: +(drag.a.l + dl).toFixed(3), p: drag.a.p + dp };
+            if (drag.b) it.b = { l: +(drag.b.l + dl).toFixed(3), p: drag.b.p + dp };
+          } else if (drag.part === 'a') it.a = { l: +(drag.a.l + dl).toFixed(3), p: drag.a.p + dp };
+          else if (drag.part === 'b' && it.b) it.b = { l: +(drag.b.l + dl).toFixed(3), p: drag.b.p + dp };
+          refresh();
+        }, true);
+        function endDrag() {
+          var drag = self.drag; if (!drag) return;
+          self.drag = null;
+          var it = self.items[drag.idx];
+          if (it && it.b && Math.abs(it.b.l - it.a.l) < 1 && Math.abs(it.b.p - it.a.p) < 1e-9) { self.items.splice(drag.idx, 1); self.sel = -1; }
+          save(); refresh(); notify();
+        }
+        h.addEventListener('pointerup', endDrag, true);
+        h.addEventListener('pointercancel', endDrag, true);
+      }
+
+      self.load = load; self.save = save; self.refresh = refresh; self.attach = attach;
+      self.select = select; self.del = del; self.undo = undo; self.clearAll = clearAll;
+      self.hitTest = hitTest; self.paint = paint;
+      return self;
     }
     function isFull() { var s = $('#mkStage'); return !!(s && s.classList.contains('mk-fs')); }
     function syncFull() {
@@ -423,171 +666,175 @@
       btn.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen');
       btn.innerHTML = on ? svg('<path d="M4 4l4.6 4.6M8.6 8.6V4.4M8.6 8.6H4.4M16 16l-4.6-4.6M11.4 11.4v4.2M11.4 11.4h4.2"/>') : ICONS.full;
     }
-    /* In full screen the search field and the interval row stay visible: .mk-top becomes a fixed bar and the
-       stage starts below it. The bar wraps on narrow screens, so its own height decides the offset. */
     function fitFs() {
       var st = $('#mkStage'), bar = el.querySelector('.mk-top'), on = isFull();
       el.classList.toggle('mk-ison', on);
       if (st) st.style.paddingTop = on && bar ? (bar.offsetHeight + 12) + 'px' : '';
+    }
+    function syncLay() {
+      Array.prototype.forEach.call(el.querySelectorAll('[data-lay]'), function (b) {
+        b.setAttribute('aria-pressed', b.getAttribute('data-lay') === grid.pref ? 'true' : 'false');
+      });
+    }
+    function loadGridCfg() {
+      try {
+        var j = JSON.parse(window.localStorage.getItem('shmk-grid') || '0') || {};
+        if (j.pref === '1' || j.pref === '4') grid.pref = j.pref;
+        if (Array.isArray(j.syms) && j.syms.length === 4) grid.syms = j.syms.map(String);
+      } catch (e) {}
+    }
+    function saveGridCfg() {
+      try { window.localStorage.setItem('shmk-grid', JSON.stringify({ pref: grid.pref, syms: grid.syms })); } catch (e) {}
     }
     function toggleFull() {
       var st = $('#mkStage'); if (!st) return;
       var on = st.classList.toggle('mk-fs');
       document.documentElement.classList.toggle('mk-noscroll', on);
       if (on) { tool = ''; applyTool(); }
+      gridShow(on && grid.pref === '4');
       fitFs();
       syncFull();
     }
-    /* Vertical rail inside the chart, the way a charting terminal does it: one icon per tool,
-       active state filled, undo/clear separated at the bottom. Nothing sits above the chart. */
+    /* ---- 4-chart layout (full screen): four independent panes, each with its own index picker,
+       candles, drawing drawer and live refresh. Sits where the single chart sat. */
+    function gridFillSelects() {
+      var sels = el.querySelectorAll('#mkGrid .mk-psel'); if (!sels.length || !mkIdx.length) return;
+      var regions = [], by = {};
+      mkIdx.forEach(function (x) { var r = x.region || 'Other'; if (!by[r]) { by[r] = []; regions.push(r); } by[r].push(x); });
+      var html = regions.map(function (r) {
+        return '<optgroup label="' + esc(r) + '">' + by[r].map(function (x) { return '<option value="' + esc(x.sym) + '">' + esc(x.name) + '</option>'; }).join('') + '</optgroup>';
+      }).join('');
+      Array.prototype.forEach.call(sels, function (s, i) {
+        s.innerHTML = html;
+        s.value = grid.syms[i];
+        if (s.value !== grid.syms[i]) s.selectedIndex = 0;
+      });
+    }
+    function gridDispose() {
+      grid.panes.forEach(function (p) {
+        if (p.chart) { try { p.chart.remove(); } catch (e) {} }
+        p.chart = null; p.series = null; p.drawer = null; p.bars = null;
+        if (p.host) p.host.innerHTML = '';
+      });
+      grid.panes = [];
+      if (activeDrawer && activeDrawer !== mainDrawer) activeDrawer = mainDrawer;
+      drawToolbar();
+    }
+    function gridShow(on) {
+      var host = $('#mkGrid'), st = $('#mkStage'); if (!host) return;
+      grid.on = !!on;
+      if (st) st.classList.toggle('mk-gridon', !!on);
+      host.hidden = !on;
+      if (!on) { gridDispose(); return; }
+      buildGrid();
+    }
+    function paneInit(p) {
+      if (p.chart || !root.LightweightCharts) return;
+      p.host.innerHTML = '';
+      var P = pal();
+      P.chart.rightPriceScale = { borderVisible: false, minimumWidth: 62, scaleMargins: { top: 0.1, bottom: 0.08 } };
+      p.chart = root.LightweightCharts.createChart(p.host, P.chart);
+      p.series = p.chart.addCandlestickSeries(P.main);
+      p.drawer = mkDrawer(function () { return p.chart; }, function () { return p.series; }, p.host, function () { return grid.syms[p.i]; }, drawToolbar);
+      p.drawer.load();
+      p.drawer.attach();
+    }
+    function paneHead(p) {
+      var sym = grid.syms[p.i], mv = moverOf(sym), q = snap && snap[sym];
+      var last = p.bars && p.bars.length ? p.bars[p.bars.length - 1] : null;
+      var px = q ? q.price : last ? last[4] : mv ? mv.price : null;
+      var base = q ? q.previous_close : mv ? mv.prev : last ? last[1] : null;
+      var cur = (q && q.currency) || (mv && mv.currency) || '';
+      var out = el.querySelector('.mk-ppx[data-ppx="' + p.i + '"]'); if (!out) return;
+      if (px == null) { out.textContent = ''; return; }
+      var chg = base ? px - base : 0, pct = base ? (chg / base) * 100 : 0;
+      out.innerHTML = '<b>' + symCur(cur) + fmt(px) + '</b> <span class="' + (chg >= 0 ? 'mk-up' : 'mk-down') + '">' + (chg >= 0 ? '+' : '\u2212') + fmt(Math.abs(pct)) + '%</span>';
+    }
+    function paneData(p) {
+      var sym = grid.syms[p.i], tfi = tf;
+      loadSd(sym, tfi).then(function (sd) {
+        if (!p.chart || grid.syms[p.i] !== sym) return;
+        p.bars = AGG[tfi] ? aggregate(sd.bars, AGG[tfi]) : sd.bars;
+        p.chart.applyOptions({ timeScale: { timeVisible: intraday(tfi) } });
+        p.series.setData(p.bars.map(function (b) { return { time: b[0], open: b[1], high: b[2], low: b[3], close: b[4] }; }));
+        if (p.bars.length > 300) p.chart.timeScale().setVisibleLogicalRange({ from: p.bars.length - 160, to: p.bars.length + 4 });
+        else p.chart.timeScale().fitContent();
+        p.drawer.refresh();
+        paneHead(p);
+      }).catch(function () {
+        var h = el.querySelector('.mk-ppx[data-ppx="' + p.i + '"]');
+        if (h) h.textContent = 'unavailable';
+      });
+    }
+    function paneSetSym(p, sym) {
+      if (!p || !sym || sym === grid.syms[p.i]) return;
+      grid.syms[p.i] = sym;
+      saveGridCfg();
+      if (p.drawer) { p.drawer.drag = null; p.drawer.load(); p.drawer.refresh(); }
+      if (p.chart) paneData(p); else { paneInit(p); paneData(p); }
+      activeDrawer = p.drawer || activeDrawer;
+      drawToolbar();
+    }
+    function buildGrid() {
+      var host = $('#mkGrid'); if (!host) return;
+      if (!grid.panes.length) {
+        host.innerHTML = grid.syms.map(function (s, i) {
+          return '<div class="mk-pane" data-pane="' + i + '">' +
+            '<div class="mk-phead"><select class="mk-psel" data-pane="' + i + '" aria-label="Index in pane ' + (i + 1) + '"></select>' +
+            '<span class="mk-ppx mk-mono" data-ppx="' + i + '"></span></div>' +
+            '<div class="mk-pchart" id="mkPChart' + i + '"></div></div>';
+        }).join('');
+        grid.panes = [0, 1, 2, 3].map(function (i) {
+          return { i: i, host: document.getElementById('mkPChart' + i), chart: null, series: null, drawer: null, bars: null };
+        });
+        gridFillSelects();
+      }
+      var first = null;
+      grid.panes.forEach(function (p) { paneInit(p); if (!first) first = p.drawer; paneData(p); });
+      activeDrawer = first || mainDrawer;
+      applyScroll();
+      drawToolbar();
+    }
+
+    /* The rail is shared: it acts on the chart that last took a pointer (the single chart or one of
+       the four panes). The bin removes the selected drawing; Delete and Backspace do the same. */
     function drawToolbar() {
       var bar = $('#mkTools'); if (!bar) return;
-      var n = drawings.length;
+      var d = activeDrawer, n = d ? d.items.length : 0, sel = !!(d && d.sel > -1);
       bar.innerHTML = TOOLS.map(function (t) {
-        return '<button type="button" class="mk-tool" data-tool="' + t[0] + '" aria-pressed="' + (tool === t[0] ? 'true' : 'false') + '" aria-label="' + t[1] + '" title="' + t[1] + (t[0] ? ' \u00b7 drag on the chart' : ' \u00b7 pan the chart') + '">' + ICONS[t[0]] + '</button>';
+        return '<button type="button" class="mk-tool" data-tool="' + t[0] + '" aria-pressed="' + (tool === t[0] ? 'true' : 'false') + '" aria-label="' + t[1] + '" title="' + t[1] + (t[0] ? ' \u00b7 drag on the chart' : ' \u00b7 pan and select') + '">' + ICONS[t[0]] + '</button>';
       }).join('') +
         '<span class="mk-rail-sep" role="separator"></span>' +
-        '<button type="button" class="mk-tool" id="mkIndBtn" aria-expanded="false" aria-controls="mkInd" aria-label="Indicators and settings" title="Indicators">' + ICONS.ind + '</button>' +
+        '<button type="button" class="mk-tool" id="mkIndBtn" data-ind aria-expanded="false" aria-controls="mkInd" aria-label="Indicators and settings" title="Indicators">' + ICONS.ind + '</button>' +
         '<span class="mk-rail-sep" role="separator"></span>' +
+        '<button type="button" class="mk-tool" id="mkDel"' + (sel ? '' : ' disabled') + ' aria-label="Delete selected drawing" title="Delete selected (Del)">' + ICONS.del + '</button>' +
         '<button type="button" class="mk-tool" id="mkUndo"' + (n ? '' : ' disabled') + ' aria-label="Undo last drawing" title="Undo">' + ICONS.undo + '</button>' +
         '<button type="button" class="mk-tool" id="mkClear"' + (n ? '' : ' disabled') + ' aria-label="Clear all drawings on this index" title="Clear all">' + ICONS.clear + '</button>' +
         '<span class="mk-rail-sep" role="separator"></span>' +
         '<button type="button" class="mk-tool" id="mkFull" aria-pressed="false" aria-label="Full screen" title="Full screen">' + ICONS.full + '</button>';
-      var host = $('#mkChart');
-      if (host) { if (tool) host.setAttribute('data-tool', tool); else host.removeAttribute('data-tool'); }
-      syncFull();
-    }
-    function paintDraw(target) {
-      if (!drawings.length || !chartApi || !mainSeries) return;
-      var ts = chartApi.timeScale();
-      target.useBitmapCoordinateSpace(function (scope) {
-        var ctx = scope.context, hr = scope.horizontalPixelRatio, vr = scope.verticalPixelRatio;
-        var W = scope.bitmapSize.width, H = scope.bitmapSize.height;
-        var R = W - chartApi.priceScale('right').width() * hr - 3 * hr;
-        var ink = drawInk, card = drawCard, LV = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
-        var hair = Math.max(1, Math.round(vr));
-        ctx.save();
-        ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-        ctx.font = '500 ' + Math.round(10 * vr) + 'px ui-monospace,SFMono-Regular,Menlo,monospace';
-        /* One label style everywhere: card surface, hairline border, mono text - the chip of a terminal, not a sticker. */
-        function tag(text, x, y, right) {
-          var w = ctx.measureText(text).width + 10 * hr, h = 15 * vr, tx = right ? x - w : x, ty = y - h * 0.5 - hair;
-          ctx.globalAlpha = 1;
-          ctx.fillStyle = card;
-          ctx.beginPath();
-          if (ctx.roundRect) ctx.roundRect(tx, ty, w, h, 2.5 * vr); else ctx.rect(tx, ty, w, h);
-          ctx.fill();
-          ctx.globalAlpha = 0.22; ctx.strokeStyle = ink; ctx.lineWidth = hair; ctx.stroke();
-          ctx.globalAlpha = 0.92; ctx.fillStyle = ink;
-          ctx.fillText(text, tx + 5 * hr, ty + h * 0.5 + 3.4 * vr);
-        }
-        function line(x1, y1, x2, y2, alpha, width) {
-          ctx.globalAlpha = alpha; ctx.strokeStyle = ink;
-          ctx.lineWidth = Math.max(hair, Math.round(width * vr));
-          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-        }
-        function dot(x, y) {
-          var s = 2.9 * vr;
-          ctx.globalAlpha = 1; ctx.fillStyle = card;
-          ctx.beginPath(); ctx.arc(x, y, s, 0, 6.2832); ctx.fill();
-          ctx.globalAlpha = 0.85; ctx.strokeStyle = ink; ctx.lineWidth = Math.max(hair, Math.round(1.1 * vr)); ctx.stroke();
-        }
-        drawings.forEach(function (d) {
-          var x1 = ts.logicalToCoordinate(d.a.l), y1 = mainSeries.priceToCoordinate(d.a.p);
-          if (x1 == null || y1 == null) return;
-          var X1 = x1 * hr, Y1 = y1 * vr, x2, y2, X2, Y2, lo, hi, i, py, Y, lastY = -99;
-          if (d.t === 'hline') {
-            line(0, Y1, R, Y1, 0.85, 1);
-            tag(fmt(d.a.p), R / hr, Y1, true);
-            return;
-          }
-          if (d.t === 'vline') {
-            line(X1, 0, X1, H, 0.85, 1);
-            return;
-          }
-          if (!d.b) return;
-          x2 = ts.logicalToCoordinate(d.b.l); y2 = mainSeries.priceToCoordinate(d.b.p);
-          if (x2 == null || y2 == null) return;
-          X2 = x2 * hr; Y2 = y2 * vr;
-          if (d.t === 'rect') {
-            ctx.globalAlpha = 0.07; ctx.fillStyle = ink;
-            ctx.fillRect(X1, Y1, X2 - X1, Y2 - Y1);
-            ctx.globalAlpha = 0.85; ctx.strokeStyle = ink;
-            ctx.lineWidth = Math.max(hair, Math.round(1.1 * vr));
-            ctx.strokeRect(X1, Y1, X2 - X1, Y2 - Y1);
-            dot(X1, Y1); dot(X2, Y1); dot(X1, Y2); dot(X2, Y2);
-          } else if (d.t === 'fib') {
-            lo = Math.min(d.a.p, d.b.p); hi = Math.max(d.a.p, d.b.p);
-            line(Math.min(X1, X2), Y1, Math.max(X1, X2), Y1, 0.5, 1);
-            line(Math.min(X1, X2), Y2, Math.max(X1, X2), Y2, 0.5, 1);
-            for (i = 0; i < LV.length; i++) {
-              py = mainSeries.priceToCoordinate(hi - (hi - lo) * LV[i]);
-              if (py == null) continue;
-              Y = py * vr;
-              var edge = LV[i] === 0 || LV[i] === 1;
-              line(0, Y, R, Y, edge ? 0.72 : (LV[i] === 0.5 ? 0.5 : 0.32), LV[i] === 0.5 ? 1.4 : 1);
-              if (Math.abs(Y - lastY) > 15 * vr) {
-                tag(LV[i] === 0 || LV[i] === 1 ? LV[i].toFixed(3) : LV[i].toFixed(2) + '  ' + fmt(hi - (hi - lo) * LV[i]), R / hr, Y, true);
-                lastY = Y;
-              }
-            }
-            dot(X1, Y1); dot(X2, Y2);
-          } else {
-            line(X1, Y1, X2, Y2, 0.9, 1.25);
-            dot(X1, Y1); dot(X2, Y2);
-          }
-        });
-        ctx.restore();
+      var hosts = el.querySelectorAll('#mkChart, #mkGrid .mk-pchart');
+      Array.prototype.forEach.call(hosts, function (host) {
+        if (tool) host.setAttribute('data-tool', tool); else host.removeAttribute('data-tool');
       });
+      Array.prototype.forEach.call(el.querySelectorAll('#mkGrid .mk-pane'), function (pane, i) {
+        if (grid.panes[i] && grid.panes[i].drawer === activeDrawer) pane.setAttribute('data-active', ''); else pane.removeAttribute('data-active');
+      });
+      syncFull();
+      syncLay();
     }
-    function attachDraw() {
-      drawPrim = {
-        attached: function (p) { drawReq = p.requestUpdate; },
-        detached: function () { drawReq = null; },
-        paneViews: function () {
-          return [{ zOrder: function () { return 'top'; }, renderer: function () { return { draw: paintDraw }; } }];
-        }
-      };
-      mainSeries.attachPrimitive(drawPrim);
-      return drawPrim;
+    function applyScroll() {
+      var hs = { pressedMouseMove: !tool, mouseWheel: true, horzTouchDrag: !tool, vertTouchDrag: false };
+      if (chartApi) chartApi.applyOptions({ handleScroll: hs });
+      grid.panes.forEach(function (p) { if (p.chart) p.chart.applyOptions({ handleScroll: hs }); });
     }
-    function refreshDraw() { if (drawReq) drawReq(); }
     function applyTool() {
       drawToolbar();
-      if (chartApi) chartApi.applyOptions({ handleScroll: { pressedMouseMove: !tool, mouseWheel: true, horzTouchDrag: !tool, vertTouchDrag: false } });
+      applyScroll();
     }
-    function wireDraw(host) {
-      function pts(e) {
-        var r = host.getBoundingClientRect();
-        var l = chartApi.timeScale().coordinateToLogical(e.clientX - r.left);
-        var p = mainSeries.coordinateToPrice(e.clientY - r.top);
-        return (l == null || p == null) ? null : { l: +l.toFixed(3), p: p };
-      }
-      host.addEventListener('pointerdown', function (e) {
-        if (!tool || e.button) return;
-        var p1 = pts(e); if (!p1) return;
-        e.preventDefault();
-        if (tool === 'hline') { drawings.push({ t: 'hline', a: p1 }); saveDrawings(); drawToolbar(); refreshDraw(); return; }
-        if (tool === 'vline') { drawings.push({ t: 'vline', a: p1 }); saveDrawings(); drawToolbar(); refreshDraw(); return; }
-        drawnDrag = { t: tool, a: p1, b: p1 };
-        drawings.push(drawnDrag);
-        try { host.setPointerCapture(e.pointerId); } catch (err) {}
-      });
-      host.addEventListener('pointermove', function (e) {
-        if (!drawnDrag) return;
-        var p2 = pts(e);
-        if (!p2) return;
-        drawnDrag.b = p2;
-        refreshDraw();
-      });
-      ['pointerup', 'pointercancel'].forEach(function (ev) {
-        host.addEventListener(ev, function () {
-          if (!drawnDrag) return;
-          var d = drawnDrag; drawnDrag = null;
-          if (Math.abs(d.b.l - d.a.l) < 1 && Math.abs(d.b.p - d.a.p) < 1e-9) drawings.pop();
-          saveDrawings(); drawToolbar(); refreshDraw();
-        });
-      });
+    function deleteSelected() {
+      var d = activeDrawer;
+      if (!d || d.sel < 0) return false;
+      return d.del();
     }
 
     function sma(bars, n) {
@@ -760,13 +1007,17 @@
       return (meta && meta.name) || sym;
     }
     function moverOf(sym) { var out = null; ((mvData && mvData.movers) || []).forEach(function (m) { if (m.sym === sym) out = m; }); return out; }
+    /* The searchable list is the published universe (movers.json, all 42), not the loaded candle
+       file: intraday files hold one index, so reading the list from them showed only that one. */
     function fillPicker(ds) {
-      mkIdx = Object.keys(ds.series).map(function (k) {
-        var sd = ds.series[k] || {};
-        return { sym: k, name: sd.name || k, region: sd.region || 'Other' };
-      }).sort(function (a, b) { return a.name.localeCompare(b.name); });
+      var all = (mvData && mvData.movers) || [], src;
+      if (all.length) src = all.map(function (m) { return { sym: m.sym, name: m.name, region: m.region || 'Other' }; });
+      else if (ds && ds.series) src = Object.keys(ds.series).map(function (k) { var sd = ds.series[k] || {}; return { sym: k, name: sd.name || k, region: sd.region || 'Other' }; });
+      else src = mkIdx;
+      if (src.length) mkIdx = src.slice().sort(function (a, b) { return a.name.localeCompare(b.name); });
       var q = $('#mkQuery');
-      if (q && document.activeElement !== q) q.value = mkName(curSym);
+      if (q && document.activeElement !== q && curSym) q.value = mkName(curSym);
+      gridFillSelects();
     }
     function mkOpen(val) {
       var list = $('#mkList'), inp = $('#mkQuery'), wrap = $('#mkFocusWrap');
@@ -809,19 +1060,22 @@
       var q = $('#mkQuery'); if (had && q) q.focus();
     }
 
+    function resetMainDrawer() {
+      if (mainDrawer) { mainDrawer.prim = null; mainDrawer.req = null; mainDrawer.drag = null; }
+    }
     function drawChart(keep) {
       var host = $('#mkChart'); if (!host) return;
       host.setAttribute('aria-busy', 'true');
-      loadLC().then(loadDataset).then(function (ds) {
+      loadLC().then(function () { return loadDataset(); }).then(function (ds) {
         fillPicker(ds);
         host.removeAttribute('aria-busy');
         var sd = ds.series[curSym];
         if (!sd || !sd.bars || !sd.bars.length) {
-          if (chartApi) { chartApi.remove(); chartApi = null; drawPrim = null; drawReq = null; }
+          if (chartApi) { chartApi.remove(); chartApi = null; resetMainDrawer(); }
           host.innerHTML = '<p class="mk-fail">No candles were published for ' + esc(curSym) + ' in the ' + TFS[tf][0] + ' window. Pick another index.</p>';
           return;
         }
-        if (chartApi && !host.querySelector('canvas')) { chartApi.remove(); chartApi = null; drawPrim = null; drawReq = null; }
+        if (chartApi && !host.querySelector('canvas')) { chartApi.remove(); chartApi = null; resetMainDrawer(); }
         if (!chartApi) {
           host.innerHTML = '';
           var P = pal();
@@ -838,17 +1092,19 @@
           bbM = chartApi.addLineSeries({ color: C.bb, lineWidth: 1, lineStyle: 3, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
           bbL = chartApi.addLineSeries({ color: C.bb, lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
           chartApi.subscribeCrosshairMove(onCross);
-          wireDraw(host);
         }
+        if (!mainDrawer) mainDrawer = mkDrawer(function () { return chartApi; }, function () { return mainSeries; }, host, function () { return curSym; }, drawToolbar);
+        if (!grid.on) activeDrawer = mainDrawer;
+        resetMainDrawer();
         meta = sd;
-        loadDrawings();
+        mainDrawer.load();
         curBars = AGG[tf] ? aggregate(sd.bars, AGG[tf]) : sd.bars;
         chartApi.applyOptions({ timeScale: { timeVisible: intraday(tf) } });
         mainSeries.setData(curBars.map(function (b) { return { time: b[0], open: b[1], high: b[2], low: b[3], close: b[4] }; }));
         applyStudies();
         drawOB();
-        if (!drawPrim) attachDraw();
-        refreshDraw();
+        mainDrawer.attach();
+        mainDrawer.refresh();
         drawToolbar();
         if (!keep) {
           // deep history: open on the last ~160 bars instead of squeezing 60 days into the width
@@ -874,7 +1130,11 @@
           '<input id="mkQuery" type="text" role="combobox" aria-expanded="false" aria-controls="mkList" aria-autocomplete="list" aria-label="Search and choose an index" autocomplete="off" spellcheck="false" placeholder="Search 42 indices \u2014 NIFTY, DAX, Nikkei\u2026" value="' + esc(mkName(curSym)) + '">' +
           '<button type="button" class="mk-sclear" id="mkSClear" aria-label="Clear the search">' + svg('<path d="M6 6l8 8M14 6l-8 8"/>') + '</button>' +
           '</div><ul class="mk-list" id="mkList" role="listbox" aria-label="Indices" hidden></ul></div>' +
-          '<div class="mk-topright"><div class="mk-seg" role="group" aria-label="Chart interval">' + TFS.map(function (t, n) {
+          '<div class="mk-topright"><div class="mk-seg mk-lay" role="group" aria-label="Chart layout">' +
+            '<button class="mk-tf" type="button" data-lay="1" aria-pressed="' + (grid.pref === '1' ? 'true' : 'false') + '" title="Single chart">1 chart</button>' +
+            '<button class="mk-tf" type="button" data-lay="4" aria-pressed="' + (grid.pref === '4' ? 'true' : 'false') + '" title="Four charts side by side">4 charts</button>' +
+          '</div>' +
+          '<div class="mk-seg" role="group" aria-label="Chart interval">' + TFS.map(function (t, n) {
             return '<button class="mk-tf" type="button" data-tf="' + n + '" aria-pressed="' + (n === tf ? 'true' : 'false') + '">' + t[0] + '</button>';
           }).join('') + '</div>' +
           '<div class="mk-togs"><label class="mk-tog"><input type="checkbox" id="mkSma"' + (smaOn ? ' checked' : '') + '>MA</label>' +
@@ -899,9 +1159,9 @@
       var base = q ? q.previous_close : (mv ? mv.prev : last[1]);
       var chg = px - base, pct = base ? (chg / base) * 100 : 0;
       var cls = chg >= 0 ? 'mk-up' : 'mk-down', sign = chg >= 0 ? '+' : '\u2212';
-      var cur = (q && q.currency) || (meta && meta.currency) || '';
+      var cur = (q && q.currency) || (mv && mv.currency) || (meta && meta.currency) || '';
       var ex = (q && q.exchange) || (meta && meta.exchange) || '';
-      pxHost.innerHTML = '<span class="mk-eyebrow">' + esc((meta && meta.name) || curSym) + (ex ? ' \u00b7 ' + esc(ex) : '') + '</span>' +
+      pxHost.innerHTML = '<span class="mk-eyebrow">' + esc((meta && meta.name) || (mv && mv.name) || curSym) + (ex ? ' \u00b7 ' + esc(ex) : '') + '</span>' +
         '<div class="mk-price mk-mono">' + symCur(cur) + fmt(px) + '</div>' +
         '<div class="mk-delta"><span class="' + cls + '">' + sign + fmt(Math.abs(chg)) + '</span>' +
         '<span class="' + cls + '">' + sign + fmt(Math.abs(pct)) + '%</span>' +
@@ -946,7 +1206,13 @@
           .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
           .catch(function (e) { console.error('markets panel', u, e); return null; });
       };
-      Promise.all([one(MOVERS), one(MEMBERS_URL)]).then(function (a) { mvData = a[0]; memData = a[1]; renderPanels(); renderFan(true); });
+      Promise.all([one(MOVERS), one(MEMBERS_URL)]).then(function (a) {
+        mvData = a[0]; memData = a[1];
+        fillPicker(null);
+        renderPanels(); renderFan(true);
+        stripPrices();
+        grid.panes.forEach(function (p) { paneHead(p); });
+      });
     }
     function heatCol(p) { return (p >= 0 ? 'rgba(15,107,74,' : 'rgba(214,31,38,') + (0.12 + Math.min(1, Math.abs(p) / 1.8) * 0.42).toFixed(2) + ')'; }
     function tile(m, own) {
@@ -1017,7 +1283,7 @@
       host.innerHTML = '<div class="mk-ftrack">' + list.map(function (m) {
         return '<button type="button" class="mk-fcard" data-fan="' + esc(m.sym) + '" aria-label="' + esc(m.name) + ', ' + esc(m.region) + ', ' + esc(m.currency) + ' ' + fmt(m.price) + ', ' + (m.pct >= 0 ? 'up' : 'down') + ' ' + fmt(Math.abs(m.pct)) + ' percent. Load in the chart">' +
           '<span><span class="mk-freg mk-mono">' + esc(String(m.sym).replace(/^\^/, '')) + '</span><span class="mk-fname">' + esc(m.name) + '</span></span>' +
-          '<span class="mk-fnum"><span class="mk-fpx mk-mono">' + fmt(m.price) + '</span><span class="mk-fchg mk-mono ' + (m.pct >= 0 ? 'mk-up' : 'mk-down') + '">' + arrow(m.pct) + ' ' + fmt(Math.abs(m.pct)) + '%</span></span></button>';
+          '<span class="mk-fnum"><span class="mk-fpx mk-mono">' + symCur(m.currency) + fmt(m.price) + '</span><span class="mk-fchg mk-mono ' + (m.pct >= 0 ? 'mk-up' : 'mk-down') + '">' + arrow(m.pct) + ' ' + fmt(Math.abs(m.pct)) + '%</span></span></button>';
       }).join('') + '</div>';
       Array.prototype.forEach.call(host.querySelectorAll('[data-fan]'), function (b) {
         b.addEventListener('click', function () { selectSym(b.getAttribute('data-fan')); });
@@ -1083,6 +1349,7 @@
     function liveView() {
       css();
       loadInd();
+      loadGridCfg();
       el.classList.add('mk');
       var b = $('#mkBody');
       b.innerHTML = '<div id="mkFan" class="mk-fan"></div>' +
@@ -1092,7 +1359,8 @@
         '<div class="mk-ind" id="mkInd" role="group" aria-label="Indicators" hidden></div>' +
         '<div class="mk-chart" id="mkChart" role="img" aria-label="Candlestick chart with volume, studies and drawing tools"></div>' +
         '<div class="mk-rsi" id="mkRsi" aria-label="RSI pane" hidden></div>' +
-        '<div class="mk-legend" id="mkLegend"></div></div></div>' +
+        '<div class="mk-legend" id="mkLegend"></div>' +
+        '<div class="mk-grid" id="mkGrid" hidden></div></div></div>' +
         '<div id="mkMetrics"></div>' +
         '<div id="mkPanels"></div>' +
         '<div id="mkLive"></div>' +
@@ -1107,6 +1375,11 @@
         if (!intraday(tf)) return;
         delete datasets[TFS[tf][1] + '|' + curSym];
         drawChart(true);
+        grid.panes.forEach(function (p) {
+          var s = grid.syms[p.i];
+          if (s) delete datasets[TFS[tf][1] + '|' + s];
+          if (p.chart) paneData(p);
+        });
         loadPanels(); // fresh snapshot for the fan and the heat map
       }, 5 * 60000);
       if (!root.__mkFanResize) root.__mkFanResize = root.addEventListener('resize', function () { fanPlace(); fitFs(); });
@@ -1209,7 +1482,7 @@
           { q: 'Which indices can the chart show?', a: 'Forty-two benchmarks from every region, grouped in the Index picker: NIFTY 50, Sensex, Bank NIFTY, NIFTY IT, NIFTY Next 50, NIFTY Smallcap 100 and India VIX; Nikkei 225, Hang Seng, SSE Composite, KOSPI, TAIEX, ASX 200, Straits Times and more; FTSE 100, DAX, CAC 40, EURO STOXX 50, SMI, IBEX 35 and others; the S&amp;P 500, Dow Jones, Nasdaq Composite, Russell 2000, TSX, BOVESPA and IPC Mexico; plus Tel Aviv, EGX 30 and Tadawul.' },
           { q: 'Which intervals can the chart show, and how fresh are they?', a: 'Eight, in a TradingView-style interval row: 1m, 5m, 10m, 15m, 1h, 1D, 1W and 1M. One-minute bars cover the latest session, five- and ten-minute bars five sessions, fifteen-minute bars five sessions, hourly bars a month, and the daily, weekly and monthly bars carry a year, five years and the full history. 1m, 5m and 10m are republished about every five minutes and the open chart re-reads them on the same cadence; 15m, 1h and the longer intervals refresh about every 30 minutes. Yahoo publishes no ten-minute interval, so 10m bars are built by pairing our 5m bars. The chart opens on 5m. Drag to pan, scroll or pinch to zoom, and hover for the open, high, low and close of any bar.' },
           { q: 'How often does the quote snapshot refresh?', a: 'A scheduled job publishes the snapshot about every 30 minutes, and the timestamp above the cards shows when the data was last refreshed. The refresh link re-reads the published snapshot rather than calling the exchange directly.' },
-          { q: 'What can I draw on the chart?', a: 'Six tools sit in a rail inside the chart, on its left edge: Cursor (back to panning), Trend for a line between two points, H line for a horizontal level, V line for a vertical one, Rectangle for a box and Fib for a retracement between two prices with the 0, 23.6, 38.2, 50, 61.8, 78.6 and 100% levels labelled. Pick a tool, then drag on the chart; Undo removes the last drawing and Clear removes all of them. The last icon in the same rail fills the screen with the chart and every tool, and Esc or the same icon brings the page back. Drawings are anchored to a bar and a price, so they survive zooming, interval changes and full screen, and they are stored only in your own browser, per index.' },
+          { q: 'What can I draw on the chart?', a: 'Six tools sit in a rail inside the chart, on its left edge: Cursor (back to panning), Trend for a line between two points, H line for a horizontal level, V line for a vertical one, Rectangle for a box and Fib for a retracement between two prices with the 0, 23.6, 38.2, 50, 61.8, 78.6 and 100% levels labelled. Pick a tool, then drag on the chart. With Cursor, click a drawing to select it, drag its body to move it or a handle to adjust it, and press Delete or Backspace (or the bin in the rail) to remove the selection; Undo removes the last drawing and Clear removes all of them. The last icon in the same rail fills the screen with the chart and every tool, and Esc or the same icon brings the page back; in full screen the 1 chart / 4 charts switch at the top shows four indices side by side, each with its own picker and drawings. Drawings are anchored to a bar and a price, so they survive zooming, interval changes and full screen, and they are stored only in your own browser, per index.' },
           { q: 'What does the OB toggle draw?', a: 'Order blocks — a smart-money concept drawn from these same candles. When a bar’s body is at least 1.8 times the average body of the previous fourteen bars, the last opposite-coloured candle before it is marked as a zone; the zone is extended to the right and removed once a later close trades through it. That is a simple, published heuristic computed in your browser, not a proprietary vendor indicator and not a signal to trade. The MA toggle draws the 20- and 50-bar simple moving averages.' },
           { q: 'Is this market data investment advice?', a: 'No. The Markets studio is an educational quote and chart viewer built from this site’s own published candles, TradingView’s open-source chart engine and Yahoo Finance snapshot quotes. It does not rank, recommend or forecast securities — verify prices with your broker or the exchange before acting.' }
         ]
@@ -1285,20 +1558,33 @@
       var tb = e.target.closest && e.target.closest('[data-tool]');
       if (tb) { tool = tb.getAttribute('data-tool') || ''; applyTool(); return; }
       // icon buttons: the click lands on the <svg>, so resolve the button first
-      var ib = e.target.closest && e.target.closest('#mkUndo,#mkClear,#mkFull,#mkIndBtn'), ibId = ib ? ib.id : e.target.id;
+      var ib = e.target.closest && e.target.closest('#mkUndo,#mkClear,#mkDel,#mkFull,#mkIndBtn'), ibId = ib ? ib.id : e.target.id;
       if (ibId === 'mkIndBtn') { openInd(); return; }
-      if (ibId === 'mkUndo') { drawings.pop(); saveDrawings(); drawToolbar(); refreshDraw(); return; }
-      if (ibId === 'mkClear') { drawings = []; saveDrawings(); drawToolbar(); refreshDraw(); return; }
+      if (ibId === 'mkUndo') { if (activeDrawer) activeDrawer.undo(); return; }
+      if (ibId === 'mkDel') { deleteSelected(); return; }
+      if (ibId === 'mkClear') { if (activeDrawer) activeDrawer.clearAll(); return; }
       if (ibId === 'mkFull') { toggleFull(); return; }
-      var tfb = e.target.closest && e.target.closest('.mk-tf');
+      var lb = e.target.closest && e.target.closest('[data-lay]');
+      if (lb) {
+        var lp = lb.getAttribute('data-lay');
+        grid.pref = lp === '4' ? '4' : '1'; saveGridCfg(); syncLay();
+        if (isFull()) gridShow(grid.pref === '4');
+        return;
+      }
+      var tfb = e.target.closest && e.target.closest('[data-tf]');
       if (tfb) {
         tf = Number(tfb.getAttribute('data-tf')) || 0;
-        [].forEach.call(el.querySelectorAll('.mk-tf'), function (x) { x.setAttribute('aria-pressed', x === tfb ? 'true' : 'false'); });
+        [].forEach.call(el.querySelectorAll('[data-tf]'), function (x) { x.setAttribute('aria-pressed', x === tfb ? 'true' : 'false'); });
         curBars = []; renderStrip(); drawChart();
+        if (grid.on) grid.panes.forEach(function (p) { paneData(p); });
       }
     });
     el.addEventListener('change', function (e) {
       var t = e.target;
+      if (t.classList && t.classList.contains('mk-psel')) {
+        var pi = Number(t.getAttribute('data-pane'));
+        paneSetSym(grid.panes[pi], t.value); return;
+      }
       if (t.id === 'mkSma') { smaOn = !!t.checked; var pc = $('#mkIn-sma'); if (pc) pc.checked = smaOn; saveInd(); applyStudies(); return; }
       if (t.id === 'mkOb') { obOn = !!t.checked; drawChart(true); return; }
       if (t.getAttribute && t.getAttribute('data-on')) {
@@ -1335,16 +1621,25 @@
       if (e.key === 'Enter' && e.target.id === 'mkStockInput') { e.preventDefault(); loadStock(e.target.value); }
     });
     // Esc leaves full screen from anywhere on the page, not just while a control has focus
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && isFull()) toggleFull(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && isFull()) { toggleFull(); return; }
+      if (e.key !== 'Delete' && e.key !== 'Backspace') return;
+      var t = e.target, tag = t && t.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+      if (deleteSelected()) e.preventDefault();
+    });
     document.addEventListener('sh-finance-route', function (e) { if (e.detail && e.detail.studio === 'markets') renderSub(e.detail.sub || 'live-indices'); });
     // The chart is built once with the ink of the theme it was born in, so a live theme switch rebuilds it.
     var themeDark = isDark();
     new MutationObserver(function () {
       if (isDark() === themeDark) return;
       themeDark = isDark();
-      if (chartApi) { chartApi.remove(); chartApi = null; drawPrim = null; drawReq = null; }
+      if (chartApi) { chartApi.remove(); chartApi = null; resetMainDrawer(); }
       if (rsiApi) { try { rsiApi.remove(); } catch (e) {} rsiApi = null; rsiS = null; rsiLines = []; }
+      var wasGrid = grid.on;
+      if (wasGrid) gridDispose();
       if (el.querySelector('#mkChart')) drawChart();
+      if (wasGrid) gridShow(true);
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
     function show(sub) { renderSub(sub || 'live-indices'); }
