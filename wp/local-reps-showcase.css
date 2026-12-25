@@ -1,0 +1,158 @@
+/* SaralHelp Local — MLA / MP showcase cards (page 16).
+   Served from R2: https://saralhelp.com/media/site/local-reps-showcase.v2.css
+   Each MLA and MP is shown as a full-width showcase card (same design language as the leaders
+   showcase): data on the left, portrait in the centre, stat cards + index on the right, and a
+   "Full affidavit details" disclosure holding the complete bento data. MLA first, MP below.
+   Local (Orbital Horizon) palette: Cobalt #1453D6 · Vermilion #E03A24 · Cyan #00B4D8. */
+
+.shrep-section.is-results { max-width: 1220px; }
+.shrep-grid { grid-template-columns: 1fr; gap: 24px; }
+.shrep-show { outline: none; scroll-margin-top: 110px; }
+.shrep-show:focus-visible { outline: 2px solid #1453D6; outline-offset: 4px; border-radius: 36px; }
+.shrep-show .shlead-shell { min-height: 640px; }
+.shrep-show .shlead-title.is-long { font-size: clamp(1.75rem, 2.35vw, 2.35rem); line-height: 0.98; letter-spacing: -0.03em; }
+.shrep-show .shlead-title.is-long .shlead-l2 { overflow-wrap: anywhere; }
+.shrep-show .shlead-photo { min-height: 540px; }
+.shrep-show .shlead-photo::after { z-index: 2; }
+.shrep-show .shlead-photo-cap { z-index: 3; }
+.shrep-show .shlead-photo img { z-index: 1; }
+.shrep-noimg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
+  font-weight: 800;
+  font-size: clamp(72px, 9vw, 112px);
+  letter-spacing: -0.02em;
+  color: rgba(255, 255, 255, 0.3);
+  background: radial-gradient(120% 100% at 30% 0%, #1B2740 0%, #0F1420 70%);
+}
+.shlead-avatar > span {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #FFFFFF;
+  background: #1B2740;
+}
+.shrep-show .shlead-switch-text strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* dark stat cards (right column) */
+.shrep-statcard {
+  background: radial-gradient(110% 120% at 100% 0%, rgba(0, 180, 216, 0.22) 0%, rgba(0, 180, 216, 0) 56%), #0F1420;
+  justify-content: flex-end;
+  min-height: 178px;
+}
+.shrep-statcard::after {
+  background: linear-gradient(135deg, rgba(15, 20, 32, 0) 42%, rgba(20, 83, 214, 0.18) 100%);
+}
+.shlead-statval {
+  display: block;
+  margin: 2px 0 6px;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-weight: 800;
+  font-size: clamp(1.5rem, 1.9vw, 1.9rem);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  color: #FFFFFF;
+}
+.shrep-statcard .shlead-card-sub { max-width: 78%; }
+.shlead-arrow[disabled] { opacity: 0.35; cursor: default; pointer-events: none; }
+
+/* ---------- Full affidavit details disclosure ---------- */
+.shrep-det {
+  grid-column: 1 / -1;
+  margin-top: 2px;
+  padding-top: 18px;
+  border-top: 1px solid var(--shl-hair, #D8D3C8);
+}
+.shrep-det > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 16px;
+  border-radius: 14px;
+  border: 1px solid #D3D3DB;
+  background: rgba(255, 255, 255, 0.8);
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+.shrep-det > summary::-webkit-details-marker { display: none; }
+.shrep-det > summary:hover { border-color: var(--shl-cobalt, #1453D6); background: #FFFFFF; }
+.shrep-det > summary:focus-visible { outline: 2px solid var(--shl-cobalt, #1453D6); outline-offset: 2px; }
+.shrep-det-ic {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--shl-cobalt, #1453D6);
+  color: #FFFFFF;
+}
+.shrep-det-ic svg { width: 16px; height: 16px; }
+.shrep-det-sum { min-width: 0; line-height: 1.32; }
+.shrep-det-sum strong { display: block; font-size: 13.5px; font-weight: 700; color: var(--shl-ink, #0F1115); }
+.shrep-det-sum small { display: block; font-size: 11.5px; color: var(--shl-muted, #6B6F76); }
+.shrep-det-chev {
+  flex: none;
+  margin-left: auto;
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid #D8D3C8;
+  color: var(--shl-ink, #0F1115);
+  transition: transform 200ms ease;
+}
+.shrep-det-chev svg { width: 15px; height: 15px; }
+.shrep-det[open] .shrep-det-chev { transform: rotate(180deg); }
+.shrep-det-body { padding-top: 16px; animation: shleadPhotoIn 360ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.shrep-det-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.shrep-det-grid .shrep-block { margin: 0; }
+.shrep-det-body .shrep-contacts { margin-top: 12px; }
+.shrep-det-body .shrep-account { margin-top: 12px; }
+.shrep-det-body .shrep-pin-line { margin: 12px 0 0; }
+.shrep-det-body .shrep-src { margin: 12px 2px 0; }
+
+/* details tiles follow the Local Orbital Horizon palette (cobalt / vermilion / cyan) */
+.shrep-show .shrep-badge { color: var(--shl-cobalt, #1453D6); }
+.shrep-show .shrep-ok { color: #075E70; }
+.shrep-show .shrep-crime-chip.zero { background: rgba(0, 180, 216, 0.14); color: #075E70; }
+.shrep-show .shrep-crime-chip.low { background: rgba(224, 58, 36, 0.1); color: #B3261E; }
+.shrep-show .shrep-crime-chip.high { background: rgba(224, 58, 36, 0.16); color: #A31F10; }
+.shrep-show .shrep-fund { background: #0F1420; border-color: #0F1420; }
+.shrep-show .shrep-fund-pct { color: #00B4D8; }
+.shrep-show .shrep-fund-meter { background: rgba(255, 255, 255, 0.14); }
+.shrep-show .shrep-fund-meter i { background: linear-gradient(90deg, #00B4D8, #1453D6); }
+.shrep-show .shrep-fund .shrep-bar-row b { color: #FFFFFF; }
+.shrep-show .shrep-fund .shrep-note { color: rgba(255, 255, 255, 0.7); }
+
+@media (max-width: 1080px) {
+  .shrep-show .shlead-shell { min-height: 0; }
+  .shrep-show .shlead-photo { min-height: 0; height: 470px; }
+  .shlead-statval { font-size: 1.55rem; }
+}
+@media (max-width: 760px) {
+  .shrep-grid { gap: 18px; }
+  .shrep-show .shlead-photo { height: 360px; }
+  .shrep-det > summary { padding: 10px 12px; gap: 10px; align-items: flex-start; }
+  .shrep-det-chev { width: 28px; height: 28px; }
+  .shrep-det-grid { grid-template-columns: 1fr; }
+  .shrep-det-body .shrep-account { grid-template-columns: 1fr 1fr; }
+  .shrep-statcard { min-height: 146px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shrep-det-chev, .shrep-det-body { transition: none !important; animation: none !important; }
+}

@@ -1,5 +1,5 @@
 ﻿/* SaralHelp Local — MLA / MP profiles below the map (page 16).
-   Served from R2: https://saralhelp.com/media/site/local-reps.v8.js
+   Served from R2: https://saralhelp.com/media/site/local-reps.v10.js
    Before any PIN/place search it shows the President, Prime Minister and Vice President of India
    in the leaders showcase (wp/local-leaders.css). On the first shmap:place event (same event the
    map and widgets use) it fetches the MyNeta (ADR) index from R2, matches district / constituency /
@@ -17,7 +17,7 @@
   var gridEl = $('shrepGrid'), emptyEl = $('shrepEmpty');
 
   var indexPromise = null, indexData = null, detailCache = {}, pinsPromise = null, pinsData = null;
-  var state = { mlas: [], mps: [], mlcs: [], mpFallback: false, mlaFallback: false, selMla: null, selMp: null, selMlc: null, place: '', stateName: '', councilState: '', loading: 0, pinLabel: '', pinGeo: '', pinMlasEmpty: false, pinMpsEmpty: false };
+  var state = { mlas: [], mps: [], mlcs: [], showList: [], mpFallback: false, mlaFallback: false, selMla: null, selMp: null, selMlc: null, place: '', stateName: '', councilState: '', loading: 0, pinLabel: '', pinGeo: '', pinMlasEmpty: false, pinMpsEmpty: false };
 
   // Constitutional leaders shown under MyNeta before a PIN/place search. Facts checked against
   // presidentofindia.nic.in, vicepresidentofindia.nic.in and pmindia.gov.in (updated 25 Dec 2026).
@@ -223,18 +223,36 @@
     return out;
   }
   function cardHtml(r) {
+    var isMla = r.house === 'MLA';
+    var role = isMla ? 'MLA' : 'MP';
+    var roleSlug = role.toLowerCase();
+    var stateNm0 = r.state || '';
+    var eyebrowTxt = isMla ? (stateNm0 ? stateNm0 + ' Legislative Assembly' : 'Member of Legislative Assembly') : ('Lok Sabha' + (stateNm0 ? ' · ' + stateNm0 : ''));
     var color = partyColor(r.party);
-    var role = r.house === 'MLA' ? 'MLA' : 'MP';
-    var place = r.house === 'MLA' ? (r.constituency + (r.district ? ' · ' + r.district : '')) : (r.constituency + (r.state ? ' · ' + r.state : ''));
     var cases = uniqueCases(r.cases);
     var cr = Number(r.crime_count) || cases.length || 0;
     var crimeCls = cr === 0 ? 'zero' : (cr <= 2 ? 'low' : 'high');
     var assets = r.assets, liab = r.liabilities || 0;
     var maxW = Math.max(assets || 0, liab, r.immovable_assets || 0, r.movable_assets || 0, 1);
-    var net = (assets != null ? assets : 0) - liab;
+    var hasAssets = assets != null;
+    var net = hasAssets ? assets - liab : null;
     var selfItr = (r.itr || []).filter(function (x) { return x.relation === 'self' && x.income > 0; }).slice(0, 4);
     var maxItr = selfItr.reduce(function (m, x) { return Math.max(m, x.income || 0); }, 0) || 1;
+    var contacts = r.contacts || {};
+    var emails = (contacts.emails || []).slice(0, 2), phones = (contacts.phones || []).slice(0, 2);
+    var list = state.showList || [];
+    var other = null;
+    for (var li = 0; li < list.length; li++) if (list[li].id !== r.id) { other = list[li]; break; }
+    var houses = [
+      { h: 'MLA', label: 'MLA', no: 1, card: 'shlead-card-mla', present: list.some(function (x) { return x.house === 'MLA'; }) },
+      { h: 'MP', label: 'MP', no: 2, card: 'shlead-card-mp', present: list.some(function (x) { return x.house === 'MP'; }) }
+    ].filter(function (x) { return x.present; });
+    var myPos = 0;
+    for (var hi = 0; hi < houses.length; hi++) if (houses[hi].h === r.house) myPos = hi;
+    var prevHouse = myPos > 0 ? houses[myPos - 1] : null;
+    var nextHouse = myPos < houses.length - 1 ? houses[myPos + 1] : null;
 
+    // ---- details (full affidavit) blocks ----
     var crimeHtml;
     if (!cr && !cases.length) {
       crimeHtml = '<p class="shrep-ok">No criminal cases declared in the affidavit.</p>';
@@ -253,14 +271,10 @@
         return '<li><strong>' + esc(title) + '</strong>' + (bits.length ? '<span>' + esc(bits.join(' · ')) + '</span>' : '') + (meta.length ? '<small>' + esc(meta.join(' · ')) + '</small>' : '') + '</li>';
       }).join('') + '</ul>' + (cases.length > 12 ? '<p class="shrep-cases-more">+' + (cases.length - 12) + ' more cases on the affidavit page.</p>' : '');
     }
-
     var itrHtml = selfItr.length
-      ? selfItr.map(function (x) { return barRow(x.fy, x.income, maxItr, '#B45309'); }).join('')
+      ? selfItr.map(function (x) { return barRow(x.fy, x.income, maxItr, '#1453D6'); }).join('')
       : '<p class="shrep-note">No self ITR income declared in the affidavit.</p>';
-
-    var pl = r.house === 'MLA' ? 'MLA local area fund utilisation' : 'MPLADS fund utilisation';
-    var contacts = r.contacts || {};
-    var emails = (contacts.emails || []).slice(0, 2), phones = (contacts.phones || []).slice(0, 2);
+    var pl = isMla ? 'MLA local area fund utilisation' : 'MPLADS fund utilisation';
     var contactsHtml = '';
     if (emails.length || phones.length) {
       contactsHtml = '<div class="shrep-contacts">' +
@@ -269,7 +283,7 @@
         '</div>';
     }
     var fundHtml = '';
-    if (r.house === 'MP' && r.mplads) {
+    if (!isMla && r.mplads) {
       var f = r.mplads;
       var util = Number(f.utilizationPct), expPct = Number(f.expenditurePct);
       var maxF = Math.max(f.allocated || 0, f.recommended || 0, f.spent || 0, 1);
@@ -282,13 +296,13 @@
           '<div><span>Spent</span><strong>' + esc(money(f.spent)) + '</strong></div>' +
           '<div><span>Unspent</span><strong>' + esc(money(f.unspent)) + '</strong></div>' +
         '</div>' +
-        barRow('Recommended', f.recommended, maxF, '#FFFFFF') +
-        barRow('Spent', f.spent, maxF, '#F7C948') +
-        barRow('Unspent', f.unspent, maxF, '#FFB48A') +
+        barRow('Recommended', f.recommended, maxF, '#00B4D8') +
+        barRow('Spent', f.spent, maxF, '#FFFFFF') +
+        barRow('Unspent', f.unspent, maxF, '#E03A24') +
         '<p class="shrep-note">' + (f.worksRecommended || 0) + ' works recommended, ' + (f.worksCompleted || 0) + ' completed, ' + (f.pendingWorks || 0) + ' pending. Utilisation is the recommended amount against allocation, as published on MPLADS (mplads.mospi.gov.in) via empoweredindian.in' + (isFinite(expPct) ? '; expenditure is ' + expPct.toFixed(1) + '% of allocation' : '') + '.</p></div>';
     } else {
-      fundHtml = '<div class="shrep-block shrep-fund shrep-fund-na"><div class="shrep-block-head"><h4>' + (r.house === 'MLA' ? 'MLA local area fund' : 'MPLADS fund utilisation') + '</h4><span class="shrep-fund-pct">--</span></div>' +
-        '<p class="shrep-note">' + (r.house === 'MLA' ? 'MLA local area fund utilisation is published by state legislatures, not in the affidavit or a national API, so it is not shown yet.' : 'MPLADS record not matched for this MP yet.') + '</p></div>';
+      fundHtml = '<div class="shrep-block shrep-fund shrep-fund-na"><div class="shrep-block-head"><h4>' + (isMla ? 'MLA local area fund' : 'MPLADS fund utilisation') + '</h4><span class="shrep-fund-pct">--</span></div>' +
+        '<p class="shrep-note">' + (isMla ? 'MLA local area fund utilisation is published by state legislatures, not in the affidavit or a national API, so it is not shown yet.' : 'MPLADS record not matched for this MP yet.') + '</p></div>';
     }
     var contactTile = (emails.length || phones.length)
       ? '<div><span>Public email / phone</span><strong>Listed on sansad.in</strong></div>'
@@ -297,46 +311,125 @@
     if (cases.some(function (c) { return /convict/i.test([c.status, c.punishment, c.charges_framed].join(' ')); })) conviction = 'Conviction mentioned in affidavit';
     else if (cr > 0) conviction = 'Not stated in affidavit';
 
-    return '<article class="shrep-card" style="--party:' + color + '">' +
-      '<div class="shrep-bento">' +
-        '<div class="shrep-photo-wrap">' + photoHtml(r) + '<button type="button" class="shrep-photo-btn" data-photo-size="compact" aria-pressed="false" aria-label="Show a compact photo"><span aria-hidden="true">⤢</span> Compact</button><div class="shrep-photo-cap"><span class="shrep-house">' + role + '</span><span>' + esc(r.constituency) + '</span></div></div>' +
-        '<div class="shrep-main">' +
-          '<header class="shrep-id-tile">' +
-            '<div class="shrep-tags"><span class="shrep-party">' + esc(r.party || 'Independent') + '</span><span class="shrep-const">' + esc(place) + '</span></div>' +
-            '<h3 class="shrep-name">' + esc(r.name) + '</h3>' +
-            '<p class="shrep-meta">' + (r.age ? 'Age ' + r.age + ' · ' : '') + esc(r.election || '') + (r.source ? ' · <a href="' + esc(r.source) + '" target="_blank" rel="noopener noreferrer">View affidavit on MyNeta</a>' : '') + '</p>' +
-          '</header>' +
-          '<div class="shrep-facts">' +
-            '<div><span>Age</span><strong>' + (r.age || 'Not stated') + '</strong></div>' +
-            '<div><span>Education</span><strong>' + esc(r.education || 'Not stated') + '</strong>' + (r.education_detail ? '<small title="' + esc(r.education_detail) + '">' + esc(r.education_detail.length > 80 ? r.education_detail.slice(0, 78) + '…' : r.education_detail) + '</small>' : '') + '</div>' +
-            '<div><span>Father / spouse (as declared)</span><strong>' + esc(r.relative_name || 'Not stated') + '</strong></div>' +
-            '<div><span>Self profession</span><strong>' + esc(r.self_profession || 'Not stated') + '</strong></div>' +
-            '<div><span>Spouse profession</span><strong>' + esc(r.spouse_profession || 'Not stated') + '</strong></div>' +
-            '<div><span>Election</span><strong>' + esc(r.election || 'Not stated') + '</strong></div>' +
-          '</div>' + contactsHtml +
-          '<div class="shrep-bento-grid">' +
-            '<section class="shrep-block shrep-wealth"><div class="shrep-block-head"><h4>Assets &amp; liabilities</h4><span class="shrep-badge">Net worth ' + esc(net < 0 ? '-' + money(Math.abs(net)) : money(net)) + '</span></div>' +
-              barRow('Total assets', assets, maxW, '#60A5FA') +
-              barRow('Movable', r.movable_assets, maxW, '#2DD4BF') +
-              barRow('Immovable', r.immovable_assets, maxW, '#FB923C') +
-              barRow('Liabilities', liab, maxW, '#FB7185') +
-              '<p class="shrep-note">Totals: assets ' + esc(exactMoney(assets)) + ', liabilities ' + esc(exactMoney(liab)) + '. Movable is derived as total assets minus immovable assets from the affidavit tables.</p>' +
-            '</section>' +
-            fundHtml +
-            '<section class="shrep-block shrep-crime-tile"><div class="shrep-block-head"><h4>Criminal cases</h4><span class="shrep-crime-chip ' + crimeCls + '">' + cr + ' declared</span></div>' + crimeHtml + '</section>' +
-            '<section class="shrep-block shrep-itr-tile"><div class="shrep-block-head"><h4>Declared ITR income</h4><span class="shrep-badge">self</span></div>' + itrHtml + (selfItr.length ? '<p class="shrep-note">Income declared in self income-tax returns across recent years.</p>' : '') + '</section>' +
+    // ---- hero data ----
+    var consti = String(r.constituency || '');
+    var isLong = consti.length > 12;
+    var stateNm = r.state || '';
+    var factsHtml =
+      '<div><span>Age</span><strong>' + esc(r.age || 'Not stated') + '</strong></div>' +
+      '<div><span>Education</span><strong>' + esc(r.education || 'Not stated') + '</strong></div>' +
+      '<div><span>Election</span><strong>' + esc(r.election || 'Not stated') + '</strong></div>';
+    var intro;
+    if (hasAssets) {
+      intro = role + ' for ' + consti + (stateNm ? ', ' + stateNm : '') + '. Party: ' + (r.party || 'Independent') + '. Declared in the ' + (r.election || 'ECI') + ' affidavit: assets ' + money(assets) + ', liabilities ' + money(liab) + ' and ' + cr + ' criminal case' + (cr === 1 ? '' : 's') + '.';
+    } else {
+      intro = role + ' for ' + consti + (stateNm ? ', ' + stateNm : '') + '. Party: ' + (r.party || 'Not stated') + ' · ' + (r.election || 'Election') + '. Affidavit figures are not in the current dataset.';
+    }
+    var srcIsNeta = /myneta/i.test(r.source || '');
+    var srcLabel = srcIsNeta ? 'View affidavit' : 'View source';
+    var srcUrl = r.source || 'https://www.myneta.info/';
+
+    // dark stat cards on the right
+    var stat1Label = 'Assets & liabilities';
+    var stat1Val = hasAssets ? (net < 0 ? '-' + money(Math.abs(net)) : money(net)) : '--';
+    var stat1Sub = hasAssets ? ('Net worth · assets ' + money(assets) + ' · liabilities ' + money(liab)) : 'Not in the current affidavit dataset';
+    var stat2Label, stat2Val, stat2Sub;
+    if (!isMla && r.mplads) {
+      var pu = Number(r.mplads.utilizationPct);
+      stat2Label = 'MPLADS utilisation';
+      stat2Val = isFinite(pu) ? pu.toFixed(1) + '%' : '--';
+      stat2Sub = 'Recommended ' + money(r.mplads.recommended) + ' · spent ' + money(r.mplads.spent);
+    } else if (!isMla) {
+      stat2Label = 'MPLADS utilisation'; stat2Val = '--'; stat2Sub = 'MPLADS record not matched for this MP';
+    } else {
+      stat2Label = 'Criminal cases';
+      stat2Val = cr + ' declared';
+      stat2Sub = cr ? 'Cases listed in the ECI affidavit' : 'No criminal cases declared in the affidavit';
+    }
+    var indexHtml = houses.map(function (x) {
+      return '<li><button type="button" data-jump="' + x.card + '" aria-current="' + (x.h === r.house ? 'true' : 'false') + '" aria-label="Jump to the ' + x.label + ' card">0' + x.no + '</button></li>';
+    }).join('');
+    var dotsHtml = houses.map(function (x) {
+      return '<button type="button" class="shlead-dot" data-jump="' + x.card + '" aria-label="Jump to the ' + x.label + ' card" aria-current="' + (x.h === r.house ? 'true' : 'false') + '"></button>';
+    }).join('');
+    var chevron = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+    var docIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>';
+    var initialsTxt = initials(r.name);
+    var otherSwitch = other ? '<div class="shlead-switch">' +
+        '<div class="shlead-avs"><button type="button" class="shlead-avatar" data-jump="' + (other.house === 'MLA' ? 'shlead-card-mla' : 'shlead-card-mp') + '" aria-label="Jump to ' + esc(other.house + ' ' + other.name) + '">' + (other.photo ? '<img src="' + esc(other.photo) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '<span>' + esc(initials(other.name)) + '</span>') + '</button></div>' +
+        '<div class="shlead-switch-text"><strong>Switch to ' + esc(other.house) + '</strong><span>' + esc(other.name) + ' · ' + esc(other.constituency) + '</span></div>' +
+        '<button type="button" class="shlead-nextbtn" data-jump="' + (other.house === 'MLA' ? 'shlead-card-mla' : 'shlead-card-mp') + '" aria-label="Jump to ' + esc(other.house) + ' ' + esc(other.name) + '">' + LEADER_ARROW + '</button>' +
+      '</div>' : '';
+
+    var contactBtns = '';
+    if (emails[0]) contactBtns += '<a class="shlead-contact" href="mailto:' + esc(emails[0]) + '">Email</a>';
+    if (phones[0]) contactBtns += '<a class="shlead-contact" href="tel:' + esc(String(phones[0]).replace(/[^\d+]/g, '')) + '">Call</a>';
+
+    return '<article class="shlead shrep-show" id="shlead-card-' + roleSlug + '" tabindex="-1" style="--party:' + color + '">' +
+      '<div class="shlead-shell shrep-show-shell">' +
+        '<div class="shlead-left">' +
+          '<p class="shlead-eyebrow">' + esc(eyebrowTxt) + '</p>' +
+          '<h3 class="shlead-title' + (isLong ? ' is-long' : '') + '"><span class="shlead-l1">' + role + '</span><span class="shlead-l2">' + esc(consti) + '</span></h3>' +
+          '<p class="shlead-person">' + esc(r.name) + '</p>' +
+          '<p class="shlead-intro">' + esc(intro) + '</p>' +
+          '<div class="shlead-actions">' +
+            '<a class="shlead-cta" href="' + esc(srcUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(srcLabel) + '<span class="shlead-cta-i">' + LEADER_ARROW + '</span></a>' +
+            contactBtns +
           '</div>' +
-          '<div class="shrep-account">' +
-            '<div><span>Attendance in House</span><strong class="shrep-na">Not published in affidavit</strong></div>' +
-            '<div><span>' + pl + '</span><strong class="shrep-na">' + (r.house === 'MP' && r.mplads ? 'Shown in the MPLADS tile above' : 'Not published in affidavit') + '</strong></div>' +
-            '<div><span>Convictions</span><strong>' + esc(conviction) + '</strong></div>' +
-            contactTile +
+          '<div class="shlead-facts">' + factsHtml + '</div>' +
+          otherSwitch +
+        '</div>' +
+        '<div class="shlead-center">' +
+          '<figure class="shlead-photo">' +
+            '<span class="shrep-noimg" aria-hidden="true">' + esc(initialsTxt) + '</span>' +
+            (r.photo ? '<img src="' + esc(r.photo) + '" alt="Portrait of ' + esc(r.name) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">' : '') +
+            '<figcaption class="shlead-photo-cap"><span class="shlead-photo-role">' + role + ' · ' + esc(consti) + '</span>' + (r.election ? '<span class="shlead-photo-since">' + esc(r.election) + '</span>' : '') + '</figcaption>' +
+          '</figure>' +
+        '</div>' +
+        '<div class="shlead-right">' +
+          '<ol class="shlead-index">' + indexHtml + '</ol>' +
+          '<div class="shlead-cards">' +
+            '<button type="button" class="shlead-card shrep-statcard" data-open-det="' + roleSlug + '" aria-label="Open full affidavit details: assets and liabilities">' +
+              '<span class="shlead-card-role">' + esc(stat1Label) + '</span><span class="shlead-statval">' + esc(stat1Val) + '</span><span class="shlead-card-sub">' + esc(stat1Sub) + '</span><span class="shlead-card-arrow" aria-hidden="true">' + LEADER_ARROW + '</span>' +
+            '</button>' +
+            '<button type="button" class="shlead-card shrep-statcard" data-open-det="' + roleSlug + '" aria-label="Open full affidavit details: ' + esc(stat2Label) + '">' +
+              '<span class="shlead-card-role">' + esc(stat2Label) + '</span><span class="shlead-statval">' + esc(stat2Val) + '</span><span class="shlead-card-sub">' + esc(stat2Sub) + '</span><span class="shlead-card-arrow" aria-hidden="true">' + LEADER_ARROW + '</span>' +
+            '</button>' +
+          '</div>' +
+          '<div class="shlead-nav">' +
+            '<button type="button" class="shlead-arrow" data-jump="' + (prevHouse ? prevHouse.card : '') + '" aria-label="Previous card"' + (prevHouse ? '' : ' disabled') + '>' + LEADER_PREV + '</button>' +
+            '<div class="shlead-dots">' + dotsHtml + '</div>' +
+            '<button type="button" class="shlead-arrow" data-jump="' + (nextHouse ? nextHouse.card : '') + '" aria-label="Next card"' + (nextHouse ? '' : ' disabled') + '>' + LEADER_ARROW + '</button>' +
           '</div>' +
         '</div>' +
+        '<details class="shrep-det" id="shrep-det-' + roleSlug + '">' +
+          '<summary><span class="shrep-det-ic">' + docIcon + '</span><span class="shrep-det-sum"><strong>Full affidavit details</strong><small>Assets &amp; liabilities, ' + (isMla ? '' : 'MPLADS fund, ') + 'criminal cases, ITR income' + ((emails.length || phones.length) ? ' & contacts' : '') + '</small></span><span class="shrep-det-chev">' + chevron + '</span></summary>' +
+          '<div class="shrep-det-body">' +
+            '<div class="shrep-det-grid">' +
+              '<section class="shrep-block shrep-wealth"><div class="shrep-block-head"><h4>Assets &amp; liabilities</h4><span class="shrep-badge">Net worth ' + esc(hasAssets ? (net < 0 ? '-' + money(Math.abs(net)) : money(net)) : '--') + '</span></div>' +
+                barRow('Total assets', assets, maxW, '#1453D6') +
+                barRow('Movable', r.movable_assets, maxW, '#00B4D8') +
+                barRow('Immovable', r.immovable_assets, maxW, '#6B6F76') +
+                barRow('Liabilities', liab, maxW, '#E03A24') +
+                '<p class="shrep-note">Totals: assets ' + esc(exactMoney(assets)) + ', liabilities ' + esc(exactMoney(liab)) + '. Movable is derived as total assets minus immovable assets from the affidavit tables.</p>' +
+              '</section>' +
+              fundHtml +
+              '<section class="shrep-block shrep-crime-tile"><div class="shrep-block-head"><h4>Criminal cases</h4><span class="shrep-crime-chip ' + crimeCls + '">' + cr + ' declared</span></div>' + crimeHtml + '</section>' +
+              '<section class="shrep-block shrep-itr-tile"><div class="shrep-block-head"><h4>Declared ITR income</h4><span class="shrep-badge">self</span></div>' + itrHtml + (selfItr.length ? '<p class="shrep-note">Income declared in self income-tax returns across recent years.</p>' : '') + '</section>' +
+            '</div>' +
+            contactsHtml +
+            '<div class="shrep-account">' +
+              '<div><span>Attendance in House</span><strong class="shrep-na">Not published in affidavit</strong></div>' +
+              '<div><span>' + pl + '</span><strong class="shrep-na">' + (!isMla && r.mplads ? 'Shown in the MPLADS tile above' : 'Not published in affidavit') + '</strong></div>' +
+              '<div><span>Convictions</span><strong>' + esc(conviction) + '</strong></div>' +
+              contactTile +
+            '</div>' +
+            (state.pinLabel ? '<p class="shrep-pin-line">' + esc(state.pinLabel) + '</p>' : '') +
+            '<p class="shrep-src">Source: Election Commission affidavit filed for ' + esc(r.election || 'the election') + ', archived by <a href="' + esc(r.source || 'https://www.myneta.info/') + '" target="_blank" rel="noopener noreferrer">MyNeta (ADR)</a>' + (r.mplads ? '; fund utilisation from MPLADS via empoweredindian.in' : '') + (contacts.official ? '; official contacts from <a href="' + esc(contacts.official) + '" target="_blank" rel="noopener noreferrer">sansad.in</a>' : '') + '. Self-declared affidavit data; fields not present in the affidavit are shown as not published rather than estimated.</p>' +
+          '</div>' +
+        '</details>' +
       '</div>' +
-      (state.pinLabel ? '<p class="shrep-pin-line">' + esc(state.pinLabel) + '</p>' : '') +
-      '<p class="shrep-src">Source: Election Commission affidavit filed for ' + esc(r.election || 'the election') + ', archived by <a href="' + esc(r.source || 'https://www.myneta.info/') + '" target="_blank" rel="noopener noreferrer">MyNeta (ADR)</a>' + (r.mplads ? '; fund utilisation from MPLADS via empoweredindian.in' : '') + (contacts.official ? '; official contacts from <a href="' + esc(contacts.official) + '" target="_blank" rel="noopener noreferrer">sansad.in</a>' : '') + '. Self-declared affidavit data; fields not present in the affidavit are shown as not published rather than estimated.</p>' +
-      '</article>';
+    '</article>';
   }
 
   var LEADERS_SUB = 'Search a PIN code or place name above for your MLA, MP and MLC — or read about the President, Prime Minister and Vice President of India below.';
@@ -402,6 +495,7 @@
     '<p class="shlead-hint">' + LEADER_PIN + '<span><strong>Search a PIN code or place name</strong> above to see your MLA, MP and MLC for that area.</span></p>';
     leadEl.hidden = false;
     root.classList.add('is-leaders');
+    root.classList.remove('is-results');
     if (gridEl) { gridEl.hidden = true; gridEl.innerHTML = ''; }
     if (emptyEl) emptyEl.hidden = true;
     if (pickersEl) pickersEl.hidden = true;
@@ -471,6 +565,9 @@
     var html = '';
     var mlaRec = a ? (cardsById[a.id] || null) : null;
     var mpRec = b ? (cardsById[b.id] || null) : null;
+    state.showList = [];
+    if (mlaRec) state.showList.push(mlaRec);
+    if (mpRec) state.showList.push(mpRec);
     function roleHtml(rec, house) {
       if (rec) return cardHtml(rec);
       var msg = house === 'MLA'
@@ -519,6 +616,7 @@
     root.dataset.shrepKey = key;
     if (leadEl) leadEl.hidden = true;
     root.classList.remove('is-leaders');
+    root.classList.add('is-results');
     gridEl.hidden = false;
     // One render at a time: a newer search bumps seq so a slow earlier lookup cannot overwrite it.
     var seq = (show._seq = (show._seq || 0) + 1);
@@ -619,6 +717,30 @@
   initLeaders();
   bindPickers();
   gridEl.addEventListener('click', function (e) {
+    var j = e.target.closest('[data-jump]');
+    if (j) {
+      var jid = j.getAttribute('data-jump');
+      if (!jid) return;
+      var target = document.getElementById(jid);
+      if (target) {
+        var red = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        target.scrollIntoView({ behavior: red ? 'auto' : 'smooth', block: 'start' });
+        try { target.focus({ preventScroll: true }); } catch (err) { target.focus(); }
+      }
+      return;
+    }
+    var od = e.target.closest('[data-open-det]');
+    if (od) {
+      var det = document.getElementById('shrep-det-' + od.getAttribute('data-open-det'));
+      if (det) {
+        det.open = true;
+        var red2 = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        det.scrollIntoView({ behavior: red2 ? 'auto' : 'smooth', block: 'nearest' });
+        var sm = det.querySelector('summary');
+        if (sm) { try { sm.focus({ preventScroll: true }); } catch (err) { sm.focus(); } }
+      }
+      return;
+    }
     var b = e.target.closest('[data-photo-size]');
     if (!b) return;
     var card = b.closest('.shrep-card');
