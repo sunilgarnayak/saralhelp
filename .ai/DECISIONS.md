@@ -1855,3 +1855,17 @@ Consequences:
 - Auto-advance pauses on hover, focus, hidden tab, full screen and for 7 s after a card is clicked, so a click never fights the timer.
 - renderFan(true) rides the existing 5-minute loadPanels() tick; there is no second timer for prices.
 - The fan reads movers.json only. If a region has fewer than two movers, the deck falls back to the focused index alone rather than inventing peers.
+
+## 2026-12-25 (later) — Live Indices deck follows the Loan EMI carousel; picker is a search field
+
+Decision: the snapshot deck uses the Loan EMI carousel grammar (upright centre card, smaller and lower cards tucked either side, no caption, no arrows), the section title is centred, the index picker is a masthead-style search pill with a listbox, and the freshness block is gone.
+
+Why: the owner asked for exactly those four changes after seeing the previous fan ("THE CARAIUSAL SHOULD BE LIKE THE LOAN EMI ACARAOUSAL ... MAKE THAT LIVE INDICES TEXT CENTERED ... LIKE A SEARCH BAR WHERE PEOPLE CAN TYPE ALSO AND DROP DOWN ... REMOVE THIS").
+
+Alternatives rejected: deep tucking (60-90px overlap like the reference) - the reference cards keep their type in the lower-left with an empty right column, so a heavy overlap here put the neighbour's ticker and price behind the card in front; a <select> with a filter input - no native pattern, and the masthead search is the site's own idiom.
+
+Consequences:
+- Card count is now computed from the measured card width and the column width (only whole cards are shown), so the deck is 5 cards at 1440, 3 at 1000/768 and 1 below 560px - no card is ever clipped by the column edge.
+- No visible prev/next: cards are buttons in the tab order and the deck answers ArrowLeft/ArrowRight, while auto-advance keeps cycling and still pauses on hover, focus, hidden tab, full screen and for 7s after a click.
+- The freshness read-out ("Feed idle - 5m", newest candle, quote time) is removed from the price block at the owner's request. The quote source and the republish cadence remain in the paragraph under the chart, so nothing is claimed that the page does not say.
+- Selecting an index now has one path (search pick, card click or a [data-pick] tile), all through selectSym, which keeps the deck, the search field and the chart in step.
