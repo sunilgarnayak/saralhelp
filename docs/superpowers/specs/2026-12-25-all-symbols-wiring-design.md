@@ -37,7 +37,7 @@ working 597-symbol path.
 
 ## Constraints (verified 2026-12-25)
 
-- `data/finance/universe.v1.json` = 597 items (567 equity / 18 index / 12 ETF). Live keys per board: `dash-markets.v68` (next free v69), `stock-fundamentals.v9.css + v12.js` (next free css v10 / js v13), `mk-movers` v10.css live per page-17 template (untouched by this design).
+- `data/finance/universe.v1.json` = 597 items (567 equity / 18 index / 12 ETF). Live keys per board: `dash-markets.v71` live (glass plate, commit `0119abb`; next free v72), `stock-fundamentals.v9.css + v12.js` (next free css v10 / js v13), `mk-movers` v10.css live per page-17 template (untouched by this design). **Ownership:** Finance session owns `wp/dash-markets.js` and already confirmed the v68 picker regression (search feeds off the single-symbol candle file; their planned fix lists from `movers.json` + per-index currency). This design's manifest picker **is** that fix, widened: `indices.json` superset of `movers.json` (adds region/exchange + post-expansion indices). At build time the `dash-markets.js` change is claimed jointly on the board and executed single-owner (page-17 swaps are one-at-a-time per the Finance session's own blocker note) — no parallel edits.
 - Free bulk sources probed from this machine: **SEC `company_tickers.json` → 200, 789,602 B** (all NASDAQ/NYSE/AMEX tickers + names; needs declared UA `SaralHelp research …`; ticker uses `/` e.g. `BRK/B`, Yahoo wants `BRK-B`). **NSE archive `nsearchives…/content/indices/ind_nifty500list.csv` → 200** (the pattern `build-universe.mjs` + `chart-series.mjs` members already use). NSE all-equities `EQUITIES.csv` → 404 at both tried hosts today; NASDAQ list API → timeout from here. Design therefore treats each source as an adapter: tried at build time, failures logged + skipped, never fabricated. US floor = SEC; India floor = NSE index constituents (NIFTY 500 list proven today via `build-universe.mjs:6`; the four members lists at `chart-series.mjs:145-150` — nifty50/bank/it/smallcap100 — are the pattern for adding Next 50/Midcap150/Smallcap250 archive CSVs at build time).
 - Yahoo chart API works from the publisher (42/42 verified in board RESULTs); there is no bulk "all symbols" Yahoo endpoint, and no 10m interval (browser builds it from 5m — existing pattern).
 - R2 write volume: the 5-minute intraday job at 42 indices already writes ≈726k objects/mo (board note); with the 30-min job's 15m/60m files the current 42 total ≈847k writes/mo — inside R2's 1M/month free Class A tier, i.e. **$0**. Owner constraint (2026-12-25): symbols free to download and wire — so publishing must stay inside the free tier (see §4 tiers). Directory JSONs are publicly readable from R2 like the existing `media/site/data/*.json` (no key, no login, no per-symbol fee anywhere in the chain).
@@ -161,7 +161,7 @@ time, and 99% of files are never opened. B gives the same user-visible result.
   region, currency, exchange} from the verified set. Correction (builder-check):
   `dash-markets.js` has **no** built-in picker list today — the picker derives
   from the loaded dataset's `series` keys (`:763-767`) and per-index files load
-  single-symbol (`:305-310`). So v69 **creates** the fallback: freeze today's
+  single-symbol (`:305-310`). So v72 **creates** the fallback: freeze today's
   42 as a constant in `dash-markets.js`, repoint `fillPicker` at the manifest
   (fallback = frozen 42 when the manifest fetch fails) — after this one change,
   future index adds need zero UI deploys. Region optgroup labels come from the
@@ -176,7 +176,7 @@ time, and 99% of files are never opened. B gives the same user-visible result.
     `chart-series.mjs` + `.github/workflows/finance-chart-hourly.yml`
     (`0 * * * *`, timeout-capped like intraday). Their 1m/5m/10m/15m buttons
     need **new** fallback code (builder-check: `loadDataset` `:306-322` just
-    404s today) — v69 adds it: missing per-index file → substitute the
+    404s today) — v72 adds it: missing per-index file → substitute the
     hourly/daily dataset and label the substitution in the feed-status dot;
     no interval is promised that has no file or fallback.
   - `movers.json` + heat map + members logic unchanged (members stay
@@ -231,7 +231,7 @@ the owner's Workers-Edit token.
    round) → chart loads on 1D/1M/1Y **and** its 1m button shows the honest
    fallback label (no blank 404 chart). Overflow 0 at 1440/768/375/320,
    light + dark, 0 console/page errors from this code.
-4. Deploy per protocol: claim → bump versions (dash-markets **v69 required**
+4. Deploy per protocol: claim → bump versions (dash-markets **v72 required**
    — manifest picker + interval fallback; mu-plugin is file-deploy, no
    version) → purge LiteSpeed + CF → verify served bytes contain the change
    → commit → board RESULT entry.
@@ -240,8 +240,8 @@ the owner's Workers-Edit token.
 
 All new keys (`symbols/*`, `chart/indices.json`) + additive mu-plugin
 fallback. Rollback: revert mu-plugin edit (search returns to 597-only) and
-revert `dash-markets` to the pre-v69 file (picker derives from dataset again;
-the frozen-42 constant only exists in v69+); directory/indices files
+revert `dash-markets` to the pre-v72 file (picker derives from dataset again;
+the frozen-42 constant only exists in v72+); directory/indices files
 on R2 are inert without readers. No data migration, no schema change.
 
 ## Open calls (builder's, flagged for approval)
@@ -285,7 +285,7 @@ NEW `agent/finance/build-all-symbols.mjs`, `.github/workflows/all-symbols-refres
 `cloudflare/quotes-worker.mjs` (paste-ready spec; deploy needs owner's Workers-Edit token);
 EDIT `agent/finance/chart-series.mjs` (+ `hourly` mode), `.github/workflows/finance-chart-intraday.yml`
 (concurrency guard only), `mu-plugins/saralhelp-markets-fundamentals.php`,
-`wp/dash-markets.js` → **v69 required** (manifest picker + interval fallback),
+`wp/dash-markets.js` → **v72 required** (manifest picker + interval fallback),
 page-17 refs for changed assets only, `data/finance/universe.v1.json` untouched,
 `.ai/DECISIONS.md` + `.ai/COORDINATION.md` entries. No edits to
 `finance-menu.*`, `aurora-banking.css`, `finance-core.js`, `mk-movers.*`,
