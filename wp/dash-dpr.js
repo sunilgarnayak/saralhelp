@@ -15,8 +15,7 @@
    required for manufacturing projects above ₹10L / service above ₹5L; EDP 10 days >₹5L, 5 days ≤₹5L,
    not insisted up to ₹2L; cost of land is not admissible; only new units, one unit per beneficiary.
    Depreciation (IT Act WDV): plant & machinery 15%, furniture & fittings 10%, non-residential building 10%.
-   Not built by design: React/ECharts/framer-motion port (WP-vanilla + Chart.js 4.4.7), NVIDIA cron
-   (extractive-only rule), pdfjs document parsing. */
+   Not built by design: React/ECharts/framer-motion port (WP-vanilla + Chart.js 4.4.7), pdfjs document parsing. */
 (function (root) {
   'use strict';
   root.SHDashboards = root.SHDashboards || {};
@@ -142,22 +141,152 @@
     { q: 'Who can apply, and where?', a: 'Any non-corporate, non-farm micro or small enterprise — shopkeepers, vendors, artisans, service units and allied-agriculture activities like dairy, poultry, fishery and beekeeping (core crop farming is excluded). Individuals aged 18–65 with no loan defaults apply through udyamimitra.in, jansamarth.in or any bank branch; Udyam/Udyam Assist registration is strongly recommended.' },
   ];
 
-  var PALETTE = ['#6366f1', '#14b8a6', '#f59e0b', '#f43f5e', '#8b5cf6', '#0ea5e9'];
   var DRAFT_KEY = 'sh-dpr-pmegp-draft-v4', CK_KEY = 'sh-dpr-pmegp-ck-v4';
+
+  /* Studio style layer, scoped to [data-dpr] so no other finance studio's ab-* look changes. */
+  var DPR_CSS = `
+[data-dpr] {
+  --dpr-paper: #FBF9F4; --dpr-tile: #F1EBE0; --dpr-card: #FFFFFF;
+  --dpr-ink: #17140F; --dpr-muted: #5A5348; --dpr-line: #E3DACB;
+  --dpr-acc: #C0411A; --dpr-acc-ink: #8A2D0F; --dpr-pos: #1B6B3F; --dpr-neg: #A3272B; --dpr-on: #FFFFFF; --dpr-on-soft: #FFEDE4;
+  --dpr-serif: "Source Serif 4", "Noto Serif", Georgia, serif;
+}
+html[data-theme="dark"] [data-dpr] {
+  --dpr-paper: #131418; --dpr-tile: #1C1D22; --dpr-card: #191A1F;
+  --dpr-ink: #F2EDE6; --dpr-muted: #A9ADB5; --dpr-line: #2F323A;
+  --dpr-acc: #E2703F; --dpr-acc-ink: #F0A886; --dpr-pos: #6FBF8E; --dpr-neg: #EE8A8D; --dpr-on: #131418; --dpr-on-soft: #131418;
+}
+[data-dpr] :focus-visible { outline: 2px solid var(--dpr-acc); outline-offset: 2px; border-radius: 8px; }
+
+/* head */
+[data-dpr] .ab-head { align-items: flex-end; gap: 12px 28px; margin: 4px 0 22px; padding-bottom: 18px; border-bottom: 1px solid var(--dpr-line); }
+[data-dpr] .ab-kicker { display: inline-flex; align-items: center; gap: 9px; font-size: 11.5px; font-weight: 600; letter-spacing: .01em; color: var(--dpr-acc-ink); margin-bottom: 10px; }
+[data-dpr] .ab-kicker::before { content: ""; width: 22px; height: 2px; background: currentColor; }
+[data-dpr] .ab-title { font-family: var(--dpr-serif); font-size: clamp(30px, 4.4vw, 46px); font-weight: 600; line-height: 1.02; letter-spacing: -0.025em; color: var(--dpr-ink); text-wrap: balance; }
+[data-dpr] .ab-sub { margin-top: 10px; max-width: 62ch; color: var(--dpr-muted); font-size: 14.5px; line-height: 1.6; }
+[data-dpr] .ab-badge { padding: 5px 11px; border-radius: 999px; background: transparent; border: 1px solid var(--dpr-line); color: var(--dpr-muted); font-size: 11.5px; font-weight: 600; }
+
+/* shell: trust chips + note + tool rail */
+[data-dpr] .dpr-shell { display: flex; flex-direction: column; gap: 14px; margin-bottom: 18px; }
+[data-dpr] .dpr-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+[data-dpr] .dpr-chip { display: inline-flex; align-items: center; gap: 7px; min-height: 28px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--dpr-line); background: var(--dpr-card); color: var(--dpr-muted); font-size: 11.5px; font-weight: 600; }
+[data-dpr] .dpr-chip i { width: 6px; height: 6px; border-radius: 50%; background: var(--dpr-pos); flex: none; }
+[data-dpr] .dpr-note { margin-left: auto; font-size: 12px; color: var(--dpr-muted); font-variant-numeric: tabular-nums; }
+[data-dpr] .dpr-lbl { font-size: 11.5px; font-weight: 600; color: var(--dpr-muted); margin-bottom: -4px; }
+[data-dpr] .dpr-seg { display: flex; flex-wrap: wrap; gap: 7px; }
+[data-dpr] .dpr-rail { display: flex; gap: 4px; padding: 5px; border-radius: 15px; background: var(--dpr-tile); border: 1px solid var(--dpr-line); overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+[data-dpr] .dpr-rail::-webkit-scrollbar { display: none; }
+[data-dpr] .dpr-tab { appearance: none; display: inline-flex; align-items: center; gap: 8px; flex: none; min-height: 40px; padding: 0 14px; border: 0; border-radius: 11px; background: transparent; color: var(--dpr-muted); font: inherit; font-size: 13px; font-weight: 600; line-height: 1; white-space: nowrap; cursor: pointer; transition: background-color .16s ease, color .16s ease; }
+[data-dpr] .dpr-tab:hover { color: var(--dpr-ink); background: color-mix(in srgb, var(--dpr-card) 60%, transparent); }
+[data-dpr] .dpr-tab-i { font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums; opacity: .7; }
+[data-dpr] .dpr-tab[aria-pressed="true"] { background: var(--dpr-card); color: var(--dpr-ink); box-shadow: 0 1px 2px rgba(23, 20, 15, .14); }
+html[data-theme="dark"] [data-dpr] .dpr-tab[aria-pressed="true"] { background: var(--dpr-ink); color: var(--dpr-paper); box-shadow: none; }
+html[data-theme="dark"] [data-dpr] .dpr-tab[aria-pressed="true"] .dpr-tab-i { color: var(--dpr-acc-ink); }
+[data-dpr] .dpr-tab[aria-pressed="true"] .dpr-tab-i { color: var(--dpr-acc); opacity: 1; }
+
+/* pill/segment active state — aurora only styled .is-active, so nothing ever looked selected */
+[data-dpr] .ab-pill.active, [data-dpr] .ab-pill.is-active, [data-dpr] .ab-pill[aria-pressed="true"] { background: var(--dpr-ink); border-color: var(--dpr-ink); color: var(--dpr-card); }
+[data-dpr] .ab-pill { border-radius: 11px; border-color: var(--dpr-line); color: var(--dpr-muted); background: var(--dpr-card); min-height: 36px; }
+[data-dpr] .ab-pill:hover { color: var(--dpr-ink); border-color: var(--dpr-ink); }
+
+/* stat tiles: sand / vermilion / ink */
+[data-dpr] .ab-kpis { gap: 12px; }
+[data-dpr] .ab-kpi { padding: 18px 18px 16px; border-radius: 20px; background: var(--dpr-tile); border: 1px solid transparent; box-shadow: none; }
+[data-dpr] .ab-kpi::before { display: none; }
+[data-dpr] .ab-kpi-k { font-size: 12px; font-weight: 600; color: var(--dpr-muted); gap: 7px; }
+[data-dpr] .ab-kpi-k::before { width: 6px; height: 6px; border-radius: 50%; background: var(--dpr-acc); }
+[data-dpr] .ab-kpi-v { margin-top: 12px; font-family: var(--dpr-serif); font-size: clamp(27px, 3.1vw, 40px); font-weight: 600; line-height: 1.05; letter-spacing: -0.03em; color: var(--dpr-ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+[data-dpr] .ab-kpi-sub { margin-top: 8px; font-size: 11.5px; line-height: 1.45; color: var(--dpr-muted); }
+[data-dpr] .ab-kpi-v-txt { font-size: clamp(19px, 2.2vw, 27px); letter-spacing: -0.02em; }
+[data-dpr] .ab-kpi[data-accent="rose"] .ab-kpi-v { color: var(--dpr-neg); }
+[data-dpr] .ab-kpi[data-accent="teal"] { background: var(--dpr-acc); }
+[data-dpr] .ab-kpi[data-accent="amber"] { background: var(--dpr-ink); }
+[data-dpr] .ab-kpi[data-accent="teal"] .ab-kpi-v, [data-dpr] .ab-kpi[data-accent="amber"] .ab-kpi-v { color: var(--dpr-on); }
+[data-dpr] .ab-kpi[data-accent="teal"] .ab-kpi-k, [data-dpr] .ab-kpi[data-accent="teal"] .ab-kpi-sub,
+[data-dpr] .ab-kpi[data-accent="amber"] .ab-kpi-k, [data-dpr] .ab-kpi[data-accent="amber"] .ab-kpi-sub { color: var(--dpr-on-soft); }
+[data-dpr] .ab-kpi[data-accent="teal"] .ab-kpi-k::before, [data-dpr] .ab-kpi[data-accent="amber"] .ab-kpi-k::before { background: var(--dpr-on); }
+[data-dpr] .ab-kpi[data-accent="rose"] .ab-kpi-k::before { background: var(--dpr-neg); }
+
+/* verdict band */
+[data-dpr] .ab-verdict { padding: 15px 18px; border-radius: 16px; font-size: 13.5px; font-weight: 500; line-height: 1.6; color: var(--dpr-ink); background: color-mix(in srgb, var(--dpr-pos) 8%, var(--dpr-card)); border: 1px solid color-mix(in srgb, var(--dpr-pos) 24%, transparent); border-left: 3px solid var(--dpr-pos); }
+[data-dpr] .ab-verdict.is-neg { background: color-mix(in srgb, var(--dpr-neg) 8%, var(--dpr-card)); border-color: color-mix(in srgb, var(--dpr-neg) 24%, transparent); border-left-color: var(--dpr-neg); color: var(--dpr-ink); }
+[data-dpr] .dpr-vk { font-size: 11.5px; font-weight: 700; letter-spacing: .01em; color: var(--dpr-pos); margin-bottom: 5px; }
+[data-dpr] .ab-verdict.is-neg .dpr-vk { color: var(--dpr-neg); }
+[data-dpr] .dpr-vt { margin: 0; }
+
+/* cards & tables */
+[data-dpr] .ab-chart-box { position: relative; height: 250px; }
+[data-dpr] .ab-chart-box canvas { max-height: 250px; }
+[data-dpr] .ab-card { border-radius: 20px; border: 1px solid var(--dpr-line); background: var(--dpr-card); box-shadow: 0 1px 2px rgba(23, 20, 15, .04), 0 20px 42px -36px rgba(23, 20, 15, .55); }
+[data-dpr] .ab-card-title { font-family: var(--dpr-serif); font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: var(--dpr-ink); }
+[data-dpr] .ab-table th { background: var(--dpr-tile); color: var(--dpr-muted); }
+[data-dpr] .ab-table th, [data-dpr] .ab-table td { border-bottom-color: var(--dpr-line); }
+[data-dpr] .ab-table tbody tr:hover td { background: color-mix(in srgb, var(--dpr-acc) 5%, transparent); }
+
+/* buttons */
+[data-dpr] .ab-btn { border-radius: 12px; border-color: var(--dpr-line); background: var(--dpr-card); color: var(--dpr-ink); }
+[data-dpr] .ab-btn:hover { border-color: var(--dpr-ink); color: var(--dpr-ink); }
+[data-dpr] .ab-btn-primary { background: var(--dpr-acc); border-color: var(--dpr-acc); color: #fff; }
+[data-dpr] .ab-btn-primary:hover { background: var(--dpr-acc-ink); border-color: var(--dpr-acc-ink); color: #fff; }
+html[data-theme="dark"] [data-dpr] .ab-btn-primary { color: var(--dpr-on); }
+[data-dpr] .dpr-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--dpr-line); }
+[data-dpr] .dpr-actions .ab-btn { min-height: 44px; padding: 0 20px; }
+
+@media (max-width: 900px) {
+  [data-dpr] .ab-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-dpr] .dpr-note { margin-left: 0; flex-basis: 100%; }
+}
+@media (max-width: 560px) {
+  [data-dpr] .ab-kpis { grid-template-columns: 1fr; }
+  [data-dpr] .ab-title { font-size: 30px; }
+  [data-dpr] .ab-kpi-v { font-size: 30px; }
+  [data-dpr] .dpr-tab { min-height: 42px; padding: 0 12px; font-size: 12.5px; }
+}
+`;
 
   function mount(el, ctx) {
     var C = root.SHCore, E = root.SHEmiEngine; var esc = C.esc;
     var active = 'pmegp-dpr';
     var charts = {}, tool = 'snapshot', sector = 'all', presetQ = '';
     var state = null;
-    el.innerHTML = '<div class="ab-head"><div><p class="ab-kicker">Project Reports</p><h2 class="ab-title" id="prTitle">PMEGP DPR</h2><p class="ab-sub" id="prSub">KVIC / PMEGP margin-money subsidy report.</p></div><span class="ab-badge ab-badge-amber">Draft estimator · verify with bank / KVIC</span></div><div id="prBody"></div>';
+    el.setAttribute('data-dpr', '');
+    if (!document.getElementById('dprStudioCss')) {
+      var sheet = document.createElement('style'); sheet.id = 'dprStudioCss'; sheet.textContent = DPR_CSS;
+      document.head.appendChild(sheet);
+    }
+    el.innerHTML = '<div class="ab-head"><div><p class="ab-kicker">Project Reports</p><h2 class="ab-title" id="prTitle">PMEGP DPR</h2><p class="ab-sub" id="prSub">KVIC / PMEGP margin-money subsidy report.</p></div><span class="ab-badge">Draft estimator · verify with bank / KVIC</span></div><div id="prBody"></div>';
     var $ = function (s) { return el.querySelector(s); };
+    /* shell parts shared by the three workbenches */
+    function metaRow(noteId, note, saved) {
+      return '<div class="dpr-meta">' +
+        ['Runs in your browser', saved || 'Auto-saved on this device', 'Bank-ready draft'].map(function (t) {
+          return '<span class="dpr-chip"><i aria-hidden="true"></i>' + esc(t) + '</span>';
+        }).join('') + '<span class="dpr-note" id="' + noteId + '">' + esc(note) + '</span></div>';
+    }
+    function rail(list, attr, cur, label) {
+      return '<div class="dpr-rail" role="group" aria-label="' + esc(label) + '">' + list.map(function (p, i) {
+        var n = (i < 9 ? '0' : '') + (i + 1);
+        return '<button type="button" class="dpr-tab" data-' + attr + '="' + p[0] + '" aria-pressed="' + (p[0] === cur) + '"><span class="dpr-tab-i" aria-hidden="true">' + n + '</span>' + esc(p[1]) + '</button>';
+      }).join('') + '</div>';
+    }
+    /* keep the selected step visible when the rail overflows on phones */
+    function revealTab() {
+      var r = el.querySelector('.dpr-rail'); if (!r) return;
+      var b = r.querySelector('.dpr-tab[aria-pressed="true"]'); if (!b) return;
+      if (b.offsetLeft < r.scrollLeft) r.scrollLeft = b.offsetLeft - 8;
+      else if (b.offsetLeft + b.offsetWidth > r.scrollLeft + r.clientWidth) r.scrollLeft = b.offsetLeft + b.offsetWidth - r.clientWidth + 8;
+    }
     function money(n) { return isFinite(n) ? '₹' + Math.round(n).toLocaleString('en-IN') : '—'; }
     function moneyP(n) { return isFinite(n) ? 'Rs ' + Math.round(n).toLocaleString('en-IN') : '—'; }
     function themeColors() {
       var cs = getComputedStyle(el);
       function v(n, fb) { return cs.getPropertyValue(n).trim() || fb; }
-      return { text: v('--ab-text', '#111827'), muted: v('--ab-muted', '#64748B'), grid: v('--ab-border', '#E2E8F0'), indigo: v('--ab-indigo', '#4F46E5'), amber: v('--ab-amber', '#D97706'), teal: v('--ab-teal', '#0D9488'), rose: v('--ab-rose', '#E11D48') };
+      return { text: v('--dpr-ink', '#17140F'), muted: v('--dpr-muted', '#5A5348'), grid: v('--dpr-line', '#E3DACB'), indigo: v('--dpr-ink', '#17140F'), amber: v('--dpr-acc', '#C0411A'), teal: v('--dpr-pos', '#1B6B3F'), rose: v('--dpr-neg', '#A3272B') };
+    }
+    /* Series colours in the studio palette: accent, ink, tan, green, stone — theme-aware. */
+    function seriesColors() {
+      var c = themeColors(), dk = (document.documentElement.getAttribute('data-theme') || '').indexOf('dark') >= 0;
+      return dk ? [c.amber, c.text, '#C79A63', c.teal, '#A9ADB5', '#8E8578'] : ['#C0411A', '#17140F', '#B08A5A', '#1B6B3F', '#8E8578', '#6B5B4B'];
     }
     function killChart(id) { if (charts[id]) { charts[id].destroy(); delete charts[id]; } }
     function killAll() { Object.keys(charts).forEach(killChart); }
@@ -299,16 +428,16 @@
     function renderWorkbench() {
       loadDraft();
       $('#prBody').innerHTML =
-        '<div class="ab-card" style="padding:12px 16px"><div class="ab-between" style="flex-wrap:wrap;gap:8px"><span class="ab-badge ab-badge-amber" style="white-space:normal;max-width:100%">🔒 100% Browser-Computed • Bank-Ready PMEGP DPR • Auto-Saved Locally</span><span class="ab-small ab-muted">Subsidy ' + subsidyPct() + '% · own contribution ' + ownPct() + '% · ceiling ' + (state.kind === 'service' ? '₹20L service' : '₹50L manufacturing') + '</span></div>' +
-        '<div class="ab-pill-row" style="margin-top:10px">' + TOOL_PILLS.map(function (p) { return '<button type="button" class="ab-pill" data-pmtool="' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div></div>' +
-        '<div id="pmBody"></div>' +
-        '<div class="ab-row" style="margin-top:14px"><button class="ab-btn ab-btn-sm ab-btn-primary" type="button" id="pmPdf">Download 8-page DPR (PDF)</button><button class="ab-btn ab-btn-sm" type="button" id="pmReset">Reset draft</button></div>' +
+        '<div class="dpr-shell">' + metaRow('pmNote', pmNote()) + rail(TOOL_PILLS, 'pmtool', tool, 'PMEGP workbench steps') + '</div>' +
+        '<div id="pmBody" class="dpr-body"></div>' +
+        '<div class="dpr-actions"><button class="ab-btn ab-btn-primary" type="button" id="pmPdf">Download 8-page DPR (PDF)</button><button class="ab-btn" type="button" id="pmReset">Reset draft</button></div>' +
         '<p class="ab-disclaimer">' + esc(SCHEMES['pmegp-dpr'].note) + ' All figures are browser-computed drafts for discussion with your bank and the KVIC/DIC office — not an official sanction or filing.</p>' +
         '<script type="application/ld+json" id="pmLd">' + JSON.stringify(ldJson()) + '</' + 'script>';
       $('#prBody').insertAdjacentHTML('beforeend', faqSecHtml('pmFaq', 'PMEGP DPR rules, in plain terms'));
       mountFaq('pmFaq', 'pmegp');
       markPills(); renderTool();
     }
+    function pmNote() { return 'Subsidy ' + subsidyPct() + '% · own contribution ' + ownPct() + '% · ceiling ' + (state.kind === 'service' ? '₹20L service' : '₹50L manufacturing'); }
     function ldJson() {
       return { '@context': 'https://schema.org', '@graph': [
         { '@type': 'WebApplication', name: 'SaralHelp PMEGP DPR & Bankability Workbench', applicationCategory: 'FinanceApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: 0, priceCurrency: 'INR' }, description: 'Browser-computed PMEGP project report: margin-money subsidy (15/25/35%), means of finance, 5-year CMA projections, DSCR, break-even, amortisation with subsidy TDR and eligibility checks.' },
@@ -317,7 +446,8 @@
       ] };
     }
     function markPills() {
-      el.querySelectorAll('[data-pmtool]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-pmtool') === tool); });
+      el.querySelectorAll('[data-pmtool]').forEach(function (b) { var on = b.getAttribute('data-pmtool') === tool; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
+      revealTab();
     }
     function renderTool() {
       if (tool === 'snapshot') renderSnapshot(); else if (tool === 'presets') renderPresets(); else if (tool === 'builder') renderBuilder(); else if (tool === 'projections') renderProjections(); else if (tool === 'schedules') renderSchedules(); else renderEligibility();
@@ -332,7 +462,7 @@
         : dscrV >= 1.5 ? 'Adequate cover: DSCR ' + dscrV.toFixed(2) + ' meets the common norm, but keep the ceiling and promoter margin clean before filing.'
         : dscrV >= 1 ? 'Tight: DSCR ' + dscrV.toFixed(2) + ' only just covers debt service — banks prefer 1.5+. Improve margins or reduce the loan.'
         : 'Not bankable yet: average DSCR ' + dscrV.toFixed(2) + ' is below 1 — the projection does not service the EMI.';
-      $('#pmBody').innerHTML = '<div class="ab-verdict ' + (dscrV >= 1.5 && !over ? '' : ' is-neg') + '">' + esc(verdict) + '</div>' +
+      $('#pmBody').innerHTML = '<div class="ab-verdict ' + (dscrV >= 1.5 && !over ? '' : 'is-neg') + '"><p class="dpr-vk">Bankability verdict</p><p class="dpr-vt">' + esc(verdict) + '</p></div>' +
         '<div class="ab-kpis ab-mt">' +
         kpi('Project cost', m.total, 'Fixed ₹' + inL(m.fixed) + ' + pre-op ₹' + inL(m.pre) + ' + WC margin ₹' + inL(m.wc), 'indigo') +
         kpi('Margin money subsidy (' + m.sp + '%)', m.subsidy, '3-yr TDR · bank charges interest on loan minus TDR', 'teal') +
@@ -351,21 +481,21 @@
       drawCostChart(m); drawMofChart(m);
     }
     function kpi(k, v, sub, acc) { return '<div class="ab-kpi" data-accent="' + acc + '"><div class="ab-kpi-k">' + esc(k) + '</div><div class="ab-kpi-v">' + money(v) + '</div><div class="ab-kpi-sub">' + esc(sub) + '</div></div>'; }
-    function kpiTxt(k, txt, sub, acc) { return '<div class="ab-kpi" data-accent="' + acc + '"><div class="ab-kpi-k">' + esc(k) + '</div><div class="ab-kpi-v">' + esc(txt) + '</div><div class="ab-kpi-sub">' + esc(sub) + '</div></div>'; }
-    function row(label, val, bad) { return '<tr><td>' + esc(label) + '</td><td class="ab-right" style="color:' + (bad ? 'var(--ab-rose,#e11d48)' : 'var(--ab-teal,#0d9488)') + '">' + esc(val) + '</td></tr>'; }
+    function kpiTxt(k, txt, sub, acc) { return '<div class="ab-kpi" data-accent="' + acc + '"><div class="ab-kpi-k">' + esc(k) + '</div><div class="ab-kpi-v ab-kpi-v-txt">' + esc(txt) + '</div><div class="ab-kpi-sub">' + esc(sub) + '</div></div>'; }
+    function row(label, val, bad) { return '<tr><td>' + esc(label) + '</td><td class="ab-right" style="color:' + (bad ? 'var(--dpr-neg,#A3272B)' : 'var(--dpr-pos,#1B6B3F)') + '">' + esc(val) + '</td></tr>'; }
     function inL(n) { return n >= 100000 ? (n / 100000).toFixed(1).replace(/\.0$/, '') + 'L' : Math.round(n).toLocaleString('en-IN'); }
     function drawCostChart(m) {
       var cv = document.getElementById('pmCost'); if (!root.Chart || !cv) return;
       killChart('cost'); var col = themeColors();
-      charts.cost = new root.Chart(cv, { type: 'doughnut', data: { labels: ['Plant & machinery', 'Building', 'Furniture', 'Pre-operative', 'WC margin'], datasets: [{ data: [m.pm, m.b, m.f, m.pre, m.wc], backgroundColor: PALETTE, borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'bottom', labels: { color: col.muted, boxWidth: 10, font: { size: 10 } } }, tooltip: { callbacks: { label: function (c) { return c.label + ': ' + money(c.raw); } } } } } });
+      charts.cost = new root.Chart(cv, { type: 'doughnut', data: { labels: ['Plant & machinery', 'Building', 'Furniture', 'Pre-operative', 'WC margin'], datasets: [{ data: [m.pm, m.b, m.f, m.pre, m.wc], backgroundColor: seriesColors(), borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'bottom', labels: { color: col.muted, boxWidth: 10, font: { size: 10 } } }, tooltip: { callbacks: { label: function (c) { return c.label + ': ' + money(c.raw); } } } } } });
     }
     function drawMofChart(m) {
       var cv = document.getElementById('pmMof'); if (!root.Chart || !cv) return;
       killChart('mof'); var col = themeColors();
       charts.mof = new root.Chart(cv, { type: 'bar', data: { labels: ['Project cost'], datasets: [
-        { label: 'Own contribution ' + m.op + '%', data: [m.own], backgroundColor: col.indigo },
-        { label: 'Subsidy ' + m.sp + '% (TDR)', data: [m.subsidy], backgroundColor: col.teal },
-        { label: 'Term loan', data: [m.tl], backgroundColor: col.amber }] },
+        { label: 'Own contribution ' + m.op + '%', data: [m.own], backgroundColor: seriesColors()[2] },
+        { label: 'Subsidy ' + m.sp + '% (TDR)', data: [m.subsidy], backgroundColor: seriesColors()[0] },
+        { label: 'Term loan', data: [m.tl], backgroundColor: seriesColors()[1] }] },
         options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: col.muted, boxWidth: 10, font: { size: 10 } } }, tooltip: { callbacks: { label: function (c) { return c.dataset.label + ': ' + money(c.raw); } } } },
         scales: { x: { stacked: true, ticks: { color: col.muted, callback: function (v) { return '₹' + inL(v); }, font: { size: 10 } }, grid: { color: col.grid } }, y: { stacked: true, display: false } } } });
     }
@@ -402,9 +532,8 @@
       C.toast('Preset loaded: ' + p.n);
     }
     function renderWorkbenchShellRefresh() {
-      // refresh the shell note (subsidy line depends on state) and re-render tool body
-      var note = $('#pmBody').previousElementSibling;
-      if (note && note.querySelector('.ab-small')) note.querySelector('.ab-small').textContent = 'Subsidy ' + subsidyPct() + '% · own contribution ' + ownPct() + '% · ceiling ' + (state.kind === 'service' ? '₹20L service' : '₹50L manufacturing');
+      var note = document.getElementById('pmNote');
+      if (note) note.textContent = pmNote();
       killAll(); markPills(); renderTool();
     }
 
@@ -485,7 +614,7 @@
       var cv = document.getElementById('pmPl'); if (!root.Chart || !cv) return;
       killChart('pl'); var col = themeColors();
       charts.pl = new root.Chart(cv, { type: 'line', data: { labels: pl.out.map(function (r) { return 'Yr ' + r.yr; }), datasets: [
-        { label: 'Turnover', data: pl.out.map(function (r) { return Math.round(r.turn); }), borderColor: col.indigo, backgroundColor: 'rgba(99,102,241,.12)', fill: true, tension: .3, pointRadius: 0, borderWidth: 2 },
+        { label: 'Turnover', data: pl.out.map(function (r) { return Math.round(r.turn); }), borderColor: col.indigo, backgroundColor: 'rgba(192,65,26,.12)', fill: true, tension: .3, pointRadius: 0, borderWidth: 2 },
         { label: 'Cash surplus', data: pl.out.map(function (r) { return Math.round(r.surplus); }), borderColor: col.teal, fill: false, tension: .3, pointRadius: 3, borderWidth: 2 }] },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: col.muted, boxWidth: 10, font: { size: 10 } } }, tooltip: { callbacks: { label: function (c) { return c.dataset.label + ': ' + money(c.raw); } } } },
         scales: { x: { ticks: { color: col.muted, font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: col.muted, callback: function (v) { return '₹' + inL(v); }, font: { size: 10 } }, grid: { color: col.grid } } } } });
@@ -687,14 +816,14 @@
       mLoad();
       var T = mTierObj();
       $('#prBody').innerHTML =
-        '<div class="ab-card" style="padding:12px 16px"><div class="ab-between" style="flex-wrap:wrap;gap:8px"><span class="ab-badge ab-badge-amber" style="white-space:normal;max-width:100%">🔒 100% Browser-Computed • Bank-Ready PMMY Mudra DPR • Auto-Saved Locally</span><span class="ab-small ab-muted">Tier ' + T.n + ' · ' + T.band + ' · CGFMU collateral-free</span></div>' +
-        '<div class="ab-pill-row" style="margin-top:10px">' + MUDRA_TIERS.map(function (t) {
+        '<div class="dpr-shell">' + metaRow('muNote', 'Tier ' + T.n + ' · ' + T.band + ' · CGFMU collateral-free', 'Auto-saved on this device') +
+        '<p class="dpr-lbl">Loan tier</p><div class="dpr-seg">' + MUDRA_TIERS.map(function (t) {
           return '<button type="button" class="ab-pill" data-mutier="' + t.k + '" title="' + esc(t.note) + '">' + t.n + ' · ' + t.band + '</button>';
         }).join('') + '</div>' +
-        '<div class="ab-kpis" style="margin-top:12px" id="muKpis"></div>' +
-        '<div class="ab-pill-row" style="margin-top:12px">' + MU_TOOLS.map(function (p) { return '<button type="button" class="ab-pill" data-mutool="' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div></div>' +
+        '<div class="ab-kpis" id="muKpis"></div>' +
+        rail(MU_TOOLS, 'mutool', mtool, 'Mudra workbench steps') + '</div>' +
         '<div id="muBody"></div>' +
-        '<div class="ab-row" style="margin-top:14px"><button class="ab-btn ab-btn-sm ab-btn-primary" type="button" id="muPdf">Download Mudra DPR (PDF)</button><button class="ab-btn ab-btn-sm" type="button" id="muPdf1">1-Page Application Summary</button><button class="ab-btn ab-btn-sm" type="button" id="muReset">Reset draft</button></div>' +
+        '<div class="dpr-actions"><button class="ab-btn ab-btn-primary" type="button" id="muPdf">Download Mudra DPR (PDF)</button><button class="ab-btn" type="button" id="muPdf1">1-Page Application Summary</button><button class="ab-btn" type="button" id="muReset">Reset draft</button></div>' +
         '<p class="ab-disclaimer">' + esc(SCHEMES['mudra-dpr'].note) + ' Interest rates shown are indicative compiled ranges — confirm the card rate with the lender. This is a browser-computed draft for your bank discussion, not a sanction or official filing.</p>' +
         '<script type="application/ld+json" id="muLd">' + JSON.stringify(ldJsonM()) + '</' + 'script>';
       $('#prBody').insertAdjacentHTML('beforeend', faqSecHtml('muFaq', 'Mudra loan rules, in plain terms'));
@@ -709,18 +838,19 @@
       ] };
     }
     function markMuPills() {
-      el.querySelectorAll('[data-mutier]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-mutier') === mstate.tier); });
-      el.querySelectorAll('[data-mutool]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-mutool') === mtool); });
+      el.querySelectorAll('[data-mutier]').forEach(function (b) { var on = b.getAttribute('data-mutier') === mstate.tier; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
+      el.querySelectorAll('[data-mutool]').forEach(function (b) { var on = b.getAttribute('data-mutool') === mtool; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
+      revealTab();
     }
     function renderMuKpis() {
       var m = mModel();
-      var dscrTxt = m.dscr >= 1.5 ? m.dscr.toFixed(2) + '× — Strong ✓' : m.dscr >= 1.25 ? m.dscr.toFixed(2) + '× — Adequate' : m.dscr.toFixed(2) + '× — Tight';
+      var dscrTxt = m.dscr >= 1.5 ? 'Strong' : m.dscr >= 1.25 ? 'Adequate' : 'Tight';
       var host = document.getElementById('muKpis'); if (!host) return;
       host.innerHTML =
         kpi('Mudra exposure (TL + CC)', m.exposure, 'Tier cap ' + money(m.cap) + (m.exposure > m.cap ? ' — OVER CAP' : ''), m.exposure > m.cap ? 'rose' : 'indigo') +
         kpi('Monthly EMI (term loan)', m.emi, 'Over ' + mstate.tenure + ' yrs @ ' + mstate.rate + '%', 'amber') +
-        kpi('Break-even sales', money(m.beDaily) + ' / day', 'Cushion ' + m.cushion.toFixed(0) + '% over your ' + money(C.num(mstate.daily)) + ' estimate', 'teal') +
-        kpiTxt('DSCR & readiness', dscrTxt, 'Cash-flow DSCR · bank norm ≥ 1.25–1.5', m.dscr >= 1.5 ? 'teal' : m.dscr >= 1.25 ? 'amber' : 'rose');
+        kpiTxt('Break-even sales', money(m.beDaily) + ' / day', 'Cushion ' + m.cushion.toFixed(0) + '% over your ' + money(C.num(mstate.daily)) + ' estimate', 'teal') +
+        kpiTxt('DSCR & readiness', m.dscr.toFixed(2) + '×', dscrTxt + ' · cash-flow DSCR, bank norm ≥ 1.25–1.5', m.dscr >= 1.5 ? 'indigo' : 'rose');
     }
     function renderMTool() {
       if (mtool === 'presets') renderMu0(); else if (mtool === 'builder') renderMu1(); else if (mtool === 'cash') renderMu2(); else if (mtool === 'proj') renderMu3(); else if (mtool === 'card') renderMu4(); else if (mtool === 'banks') renderMu5(); else renderMu6();
@@ -879,7 +1009,7 @@
       var cv = document.getElementById('muProj'); if (!root.Chart || !cv) return;
       killChart('mProj'); var col = themeColors();
       charts.mProj = new root.Chart(cv, { data: { labels: m.out.map(function (r) { return 'Yr ' + r.yr; }), datasets: [
-        { type: 'bar', label: 'Revenue', data: m.out.map(function (r) { return Math.round(r.rev); }), backgroundColor: 'rgba(99,102,241,.75)', borderRadius: 4, maxBarThickness: 34 },
+        { type: 'bar', label: 'Revenue', data: m.out.map(function (r) { return Math.round(r.rev); }), backgroundColor: 'rgba(192,65,26,.75)', borderRadius: 4, maxBarThickness: 34 },
         { type: 'line', label: 'Net surplus', data: m.out.map(function (r) { return Math.round(r.net); }), borderColor: col.teal, fill: false, tension: .3, pointRadius: 3, borderWidth: 2 }] },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: col.muted, boxWidth: 10, font: { size: 10 } } }, tooltip: { callbacks: { label: function (c) { return c.dataset.label + ': ' + money(c.raw); } } } },
         scales: { x: { ticks: { color: col.muted, font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: col.muted, callback: function (v) { return '₹' + inL(v); }, font: { size: 10 } }, grid: { color: col.grid } } } } });
@@ -1238,14 +1368,14 @@
       msLoadDraft();
       var S = msSchemeObj();
       $('#prBody').innerHTML =
-        '<div class="ab-card" style="padding:12px 16px"><div class="ab-between" style="flex-wrap:wrap;gap:8px"><span class="ab-badge ab-badge-amber" style="white-space:normal;max-width:100%">🔒 100% Browser-Computed • Bank-Ready MSME CMA & DPR • Auto-Saved Locally</span><span class="ab-small ab-muted">' + esc(S.n) + ' · ' + esc(S.band) + '</span></div>' +
-        '<div class="ab-pill-row" style="margin-top:10px">' + MSME_SCHEMES.map(function (s) {
+        '<div class="dpr-shell">' + metaRow('msNote', S.n + ' · ' + S.band) +
+        '<p class="dpr-lbl">Scheme</p><div class="dpr-seg">' + MSME_SCHEMES.map(function (s) {
           return '<button type="button" class="ab-pill" data-msch="' + s.k + '" title="' + esc(s.note) + '">' + esc(s.n) + '</button>';
         }).join('') + '</div>' +
-        '<div class="ab-kpis" style="margin-top:12px" id="msKpis"></div>' +
-        '<div class="ab-pill-row" style="margin-top:12px">' + MS_TOOLS.map(function (p) { return '<button type="button" class="ab-pill" data-mstool="' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div></div>' +
+        '<div class="ab-kpis" id="msKpis"></div>' +
+        rail(MS_TOOLS, 'mstool', mstool, 'MSME workbench steps') + '</div>' +
         '<div id="msBody"></div>' +
-        '<div class="ab-row" style="margin-top:14px"><button class="ab-btn ab-btn-sm ab-btn-primary" type="button" id="msPdf">Download 10-page CMA & DPR (PDF)</button><button class="ab-btn ab-btn-sm" type="button" id="msReset">Reset draft</button></div>' +
+        '<div class="dpr-actions"><button class="ab-btn ab-btn-primary" type="button" id="msPdf">Download 10-page CMA & DPR (PDF)</button><button class="ab-btn" type="button" id="msReset">Reset draft</button></div>' +
         '<p class="ab-disclaimer">' + esc(SCHEMES['msme-others'].note) + ' Ratios use a simplified CMA model (pre-tax, operating-margin based) — your CA builds the statutory CMA forms. Scheme terms change; confirm with the lender, DIC or the official portal before applying.</p>' +
         '<script type="application/ld+json" id="msLd">' + JSON.stringify(ldJsonMs()) + '</' + 'script>';
       $('#prBody').insertAdjacentHTML('beforeend', faqSecHtml('msFaq', 'MSME & scheme rules, in plain terms'));
@@ -1260,20 +1390,21 @@
       ] };
     }
     function markMsPills() {
-      el.querySelectorAll('[data-msch]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-msch') === msstate.scheme); });
-      el.querySelectorAll('[data-mstool]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-mstool') === mstool); });
+      el.querySelectorAll('[data-msch]').forEach(function (b) { var on = b.getAttribute('data-msch') === msstate.scheme; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
+      el.querySelectorAll('[data-mstool]').forEach(function (b) { var on = b.getAttribute('data-mstool') === mstool; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
+      revealTab();
     }
     function renderMsKpis() {
       var m = msModel(), S = msSchemeObj();
-      var dscrTxt = m.dscr.toFixed(2) + '× ' + (m.dscr >= 1.5 ? '✓' : m.dscr >= 1.25 ? '~' : '✗');
-      var crTxt = m.cr.toFixed(2) + '× ' + (m.cr >= 1.33 ? '✓' : '~');
+      var dscrTxt = m.dscr >= 1.5 ? 'Passes the 1.5× SIDBI norm' : m.dscr >= 1.25 ? 'Below the 1.5× norm — banks often accept 1.25×' : 'Below 1.25× — projected cash cannot service the EMI';
+      var crTxt = m.cr >= 1.33 ? 'Meets the 1.33× Tandon benchmark' : 'Below the 1.33× Tandon benchmark';
       var subTxt = m.subsidy > 0 ? money(m.subsidy) : (msstate.scheme === 'msme' ? 'CGTMSE cover' : 'Rate concession');
       var host = document.getElementById('msKpis'); if (!host) return;
       host.innerHTML =
         kpi('Total project cost', m.tpc, 'Fixed capital + WC margin', 'indigo') +
         kpiTxt('Subsidy / guarantee', subTxt, m.subNote || '75–90% of default covered by CGTMSE', 'amber') +
-        kpiTxt('Avg DSCR', dscrTxt, 'Bank norm ≥ 1.5× (SIDBI standard)', m.dscr >= 1.5 ? 'teal' : m.dscr >= 1.25 ? 'amber' : 'rose') +
-        kpiTxt('Current ratio (Yr 1)', crTxt, 'RBI/Tandon benchmark ≥ 1.33×', m.cr >= 1.33 ? 'teal' : 'amber');
+        kpiTxt('Avg DSCR', m.dscr.toFixed(2) + '×', dscrTxt, m.dscr >= 1.5 ? 'indigo' : 'rose') +
+        kpiTxt('Current ratio (Yr 1)', m.cr.toFixed(2) + '×', crTxt, m.cr >= 1.33 ? 'indigo' : 'rose');
     }
     function renderMsTool() {
       if (mstool === 'presets') renderMs0(); else if (mstool === 'builder') renderMs1(); else if (mstool === 'cma') renderMs2(); else if (mstool === 'cgtmse') renderMs3(); else if (mstool === 'schemes') renderMs4(); else if (mstool === 'mpbf') renderMs5(); else renderMs6();
@@ -1348,7 +1479,7 @@
       charts.xMof = new root.Chart(cv, { type: 'bar', data: { labels: ['Project cost'], datasets: [
         { label: 'Promoter equity', data: [m.equity], backgroundColor: col.indigo },
         { label: 'Govt subsidy', data: [m.subsidy], backgroundColor: col.amber },
-        { label: 'Bank term loan', data: [m.tl], backgroundColor: col.rose },
+        { label: 'Bank term loan', data: [m.tl], backgroundColor: seriesColors()[5] },
         { label: 'Working-capital CC', data: [m.cc], backgroundColor: col.teal }] },
         options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: col.muted, boxWidth: 10, font: { size: 10 } } }, tooltip: { callbacks: { label: function (c) { return c.dataset.label + ': ' + money(c.raw); } } } },
         scales: { x: { stacked: true, ticks: { color: col.muted, callback: function (v) { return '₹' + inL(v); }, font: { size: 10 } }, grid: { color: col.grid } }, y: { stacked: true, display: false } } } });
@@ -1388,7 +1519,7 @@
       if (root.Chart && cv) {
         killChart('xCma');
         charts.xCma = new root.Chart(cv, { data: { labels: m.rows.map(function (r) { return 'Yr ' + r.y; }), datasets: [
-          { type: 'bar', label: 'Revenue', data: m.rows.map(function (r) { return Math.round(r.rev); }), backgroundColor: 'rgba(99,102,241,.75)', borderRadius: 4, maxBarThickness: 30 },
+          { type: 'bar', label: 'Revenue', data: m.rows.map(function (r) { return Math.round(r.rev); }), backgroundColor: 'rgba(192,65,26,.75)', borderRadius: 4, maxBarThickness: 30 },
           { type: 'line', label: 'EBITDA', data: m.rows.map(function (r) { return Math.round(r.ebitda); }), borderColor: col.amber, tension: .3, pointRadius: 3, borderWidth: 2 },
           { type: 'line', label: 'PAT', data: m.rows.map(function (r) { return Math.round(r.pat); }), borderColor: col.teal, tension: .3, pointRadius: 3, borderWidth: 2 }] },
           options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: col.muted, boxWidth: 10, font: { size: 10 } } }, tooltip: { callbacks: { label: function (c) { return c.dataset.label + ': ' + money(c.raw); } } } },
