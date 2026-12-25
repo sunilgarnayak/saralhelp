@@ -1,5 +1,5 @@
 ﻿/* SaralHelp Local — MLA / MP profiles below the map (page 16).
-   Served from R2: https://saralhelp.com/media/site/local-reps.v6.js
+   Served from R2: https://saralhelp.com/media/site/local-reps.v8.js
    Before any PIN/place search it shows the President, Prime Minister and Vice President of India
    in the leaders showcase (wp/local-leaders.css). On the first shmap:place event (same event the
    map and widgets use) it fetches the MyNeta (ADR) index from R2, matches district / constituency /
@@ -401,6 +401,7 @@
     '<p class="shlead-src">Profiles: <a href="https://presidentofindia.nic.in/" target="_blank" rel="noopener noreferrer">President of India</a> · <a href="https://vicepresidentofindia.nic.in/" target="_blank" rel="noopener noreferrer">Vice President of India</a> · <a href="https://www.pmindia.gov.in/" target="_blank" rel="noopener noreferrer">PMIndia</a> official websites; portraits via <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>. Verified 25 Dec 2026.</p>' +
     '<p class="shlead-hint">' + LEADER_PIN + '<span><strong>Search a PIN code or place name</strong> above to see your MLA, MP and MLC for that area.</span></p>';
     leadEl.hidden = false;
+    root.classList.add('is-leaders');
     if (gridEl) { gridEl.hidden = true; gridEl.innerHTML = ''; }
     if (emptyEl) emptyEl.hidden = true;
     if (pickersEl) pickersEl.hidden = true;
@@ -411,7 +412,7 @@
   function initLeaders() {
     if (!gridEl || !gridEl.parentNode) return;
     leadEl = document.createElement('div');
-    leadEl.className = 'shlead-wrap';
+    leadEl.className = 'shlead-wrap shlead';
     leadEl.id = 'shleadWrap';
     gridEl.parentNode.insertBefore(leadEl, gridEl);
     leadEl.addEventListener('click', function (e) {
@@ -517,6 +518,7 @@
     if (root.dataset.shrepKey === key && gridEl.children.length) return;
     root.dataset.shrepKey = key;
     if (leadEl) leadEl.hidden = true;
+    root.classList.remove('is-leaders');
     gridEl.hidden = false;
     // One render at a time: a newer search bumps seq so a slow earlier lookup cannot overwrite it.
     var seq = (show._seq = (show._seq || 0) + 1);
