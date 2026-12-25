@@ -1,8 +1,9 @@
-/* SaralHelp Local — live weather, air quality and fuel price widgets above the map (page 16).
-   Served from R2: https://saralhelp.com/media/site/local-widgets.v5.js
-   Data: Open-Meteo forecast + air-quality (no key), and /wp-json/local/v1/prices (server-cached
-   goodreturns city pages via mu-plugin saralhelp-local-prices.php). Updates on shmap:place events
-   from the hero directory search and the map search; refreshes weather/AQI every 10 min, fuel 30 min. */
+/* SaralHelp Local — live weather, air quality, fuel and gold/silver widgets above the map (page 16).
+   Served from R2: https://saralhelp.com/media/site/local-widgets.v6.js
+   Data: Open-Meteo forecast + air-quality (no key), and /wp-json/local/v1/prices + /bullion
+   (server-cached goodreturns city pages via mu-plugin saralhelp-local-prices.php). Updates on
+   shmap:place events from the hero directory search and the map search; refreshes weather/AQI
+   every 10 min, fuel/bullion 30 min. */
 (function () {
   'use strict';
   var root = document.getElementById('shmapWidgets');
@@ -16,6 +17,27 @@
   var aqiNum = $('shwAqiNum'), aqiCat = $('shwAqiCat'), aqiNote = $('shwAqiNote'), aqiPm = $('shwAqiPm'), gaugeArc = $('shwGaugeArc'), gaugeKnob = $('shwGaugeKnob');
   var fuelPlace = $('shwFuelPlace'), fuelSrc = $('shwFuelSrc');
   var vals = { petrol: $('shwPetrol'), diesel: $('shwDiesel'), cng: $('shwCng'), lpg: $('shwLpg'), petrolD: $('shwPetrolDelta'), dieselD: $('shwDieselDelta'), cngD: $('shwCngDelta'), lpgD: $('shwLpgDelta') };
+
+  /* ---------- Gold & silver card (owner 2026-12-25: right of the fuel card, state-wise) ---------- */
+  var bullCard = null, bullPlace = null, bullSrc = null, bvals = {};
+  if (fuelCard && fuelCard.parentNode) {
+    bullCard = document.createElement('article');
+    bullCard.className = 'shw-card shw-bullion is-loading';
+    bullCard.setAttribute('aria-labelledby', 'shwBullTitle');
+    bullCard.innerHTML =
+      '<div class="shw-head"><h3 id="shwBullTitle">Gold &amp; silver</h3>' +
+      '<div class="shw-head-right"><span class="shw-pill" id="shwBullPlace">New Delhi</span>' +
+      '<span class="shw-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.2v9.6M9.4 9.4c.6-.8 1.5-1.2 2.6-1.2 1.4 0 2.3.7 2.3 1.6 0 2.2-4.8 1.3-4.8 3.4 0 1 1 1.7 2.5 1.7 1.2 0 2-.4 2.6-1.1"/></svg></span></div></div>' +
+      '<div class="shw-fuel-grid shw-bull-grid">' +
+      '<div class="shw-tile shw-tile-gold24"><span class="shw-tile-name">Gold 24K</span><span class="shw-tile-val" id="shwGold24">--</span><span class="shw-tile-foot"><span>/ gram</span><em id="shwGold24Delta"></em></span></div>' +
+      '<div class="shw-tile shw-tile-gold22"><span class="shw-tile-name">Gold 22K</span><span class="shw-tile-val" id="shwGold22">--</span><span class="shw-tile-foot"><span>/ gram</span><em id="shwGold22Delta"></em></span></div>' +
+      '<div class="shw-tile shw-tile-silver"><span class="shw-tile-name">Silver</span><span class="shw-tile-val" id="shwSilver">--</span><span class="shw-tile-foot"><span>/ gram</span><em id="shwSilverDelta"></em></span></div>' +
+      '</div>' +
+      '<div class="shw-fuel-src" id="shwBullSrc"></div>';
+    fuelCard.parentNode.insertBefore(bullCard, fuelCard.nextSibling);
+    bullPlace = $('shwBullPlace'); bullSrc = $('shwBullSrc');
+    bvals = { gold24: $('shwGold24'), gold22: $('shwGold22'), silver: $('shwSilver'), gold24D: $('shwGold24Delta'), gold22D: $('shwGold22Delta'), silverD: $('shwSilverDelta') };
+  }
 
   var ICONS = {
     sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.2V4.4M12 19.6V21.8M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2.2 12H4.4M19.6 12H21.8M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"/></svg>',
@@ -151,8 +173,10 @@
     if (delta != null && isFinite(d)) txt = (d === 0) ? 'no change' : (d > 0 ? '+' : '-') + '₹' + Math.abs(d).toFixed(2);
     vals[key + 'D'].textContent = txt;
   }
-  function setFuelSource(refCity, when, iso) {
-    fuelSrc.textContent = '';
+  function setFuelSource(refCity, when, iso, el) {
+    var target = el || fuelSrc;
+    if (!target) return;
+    target.textContent = '';
     var lead = document.createElement('span');
     lead.className = 'shw-src-lead';
     if (refCity) {
@@ -165,15 +189,15 @@
     src.className = 'shw-src-name';
     src.textContent = 'goodreturns.in';
     lead.appendChild(src);
-    fuelSrc.appendChild(lead);
+    target.appendChild(lead);
     if (when) {
       var t = document.createElement('time');
       t.className = 'shw-src-time';
       if (iso) t.dateTime = iso;
       t.textContent = when + ' IST';
-      fuelSrc.appendChild(t);
+      target.appendChild(t);
     }
-    fuelSrc.title = (refCity ? refCity + ' rate · ' : '') + 'goodreturns.in' + (when ? ' · ' + when + ' IST' : '');
+    target.title = (refCity ? refCity + ' rate · ' : '') + 'goodreturns.in' + (when ? ' · ' + when + ' IST' : '');
   }
   function loadFuel(place, stateName, reqId) {
     fuelCard.classList.add('is-loading'); fuelCard.classList.remove('is-error');
@@ -215,6 +239,61 @@
       });
   }
 
+  /* ---------- Gold & silver prices ---------- */
+  function money0(v) {
+    if (v == null) return '--';
+    var n = Number(v);
+    if (!isFinite(n)) return '--';
+    return '₹' + Math.round(n).toLocaleString('en-IN');
+  }
+  function setBull(key, val, delta) {
+    if (!bvals[key]) return;
+    bvals[key].textContent = money0(val);
+    var dEl = bvals[key + 'D'];
+    if (!dEl) return;
+    var d = Number(delta);
+    dEl.textContent = (delta == null || !isFinite(d)) ? '' : (d === 0 ? 'no change' : (d > 0 ? '+' : '-') + '₹' + Math.abs(d).toLocaleString('en-IN'));
+  }
+  function loadBullion(place, stateName, reqId) {
+    if (!bullCard) return;
+    bullCard.classList.add('is-loading'); bullCard.classList.remove('is-error');
+    var scope = stateName || place;
+    bullSrc.removeAttribute('title');
+    bullSrc.textContent = 'Loading ' + scope + ' rates...';
+    var url = stateName
+      ? '/wp-json/local/v1/bullion?state=' + encodeURIComponent(stateName)
+      : '/wp-json/local/v1/bullion?city=' + encodeURIComponent(place);
+    fetchJson(url, 16000)
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j }; }); })
+      .then(function (res) {
+        if (reqId !== state.reqId) return;
+        if (!res.ok || !res.j || !res.j.data) {
+          if (res.status === 404) {
+            bullCard.classList.remove('is-loading'); bullCard.classList.add('is-error');
+            ['gold24', 'gold22', 'silver'].forEach(function (k) { setBull(k, null, null); });
+            bullSrc.removeAttribute('title');
+            bullSrc.textContent = 'No gold/silver prices listed for ' + scope + ' yet.';
+            return;
+          }
+          throw new Error('bullion ' + res.status);
+        }
+        var d = res.j.data;
+        setBull('gold24', d.gold24, d.gold24_delta);
+        setBull('gold22', d.gold22, d.gold22_delta);
+        setBull('silver', d.silver, d.silver_delta);
+        var upd = res.j.updated_at ? new Date(res.j.updated_at) : null;
+        var when = upd ? upd.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }) : '';
+        var ref = res.j.state ? res.j.ref_city : '';
+        setFuelSource(ref, when, res.j.updated_at || '', bullSrc);
+        bullCard.classList.remove('is-loading');
+      }).catch(function () {
+        if (reqId !== state.reqId) return;
+        bullCard.classList.remove('is-loading'); bullCard.classList.add('is-error');
+        bullSrc.removeAttribute('title');
+        bullSrc.textContent = 'Gold/silver prices could not load. They refresh on the next search.';
+      });
+  }
+
   /* ---------- State + events ---------- */
   var state = { lat: 28.6139, lng: 77.2090, place: 'New Delhi', stateName: 'Delhi', key: '', reqId: 0, started: false };
   function update(detail) {
@@ -230,9 +309,14 @@
     wxPlace.textContent = place;
     fuelPlace.textContent = stateName || place;
     fuelPlace.title = stateName ? stateName + ' state fuel rates' : place + ' fuel rates';
+    if (bullPlace) {
+      bullPlace.textContent = stateName || place;
+      bullPlace.title = stateName ? stateName + ' gold/silver rates' : place + ' gold/silver rates';
+    }
     wxIcon.title = place;
     loadWeather(state.lat, state.lng, state.reqId);
     loadFuel(place, stateName, state.reqId);
+    loadBullion(place, stateName, state.reqId);
   }
 
   window.addEventListener('shmap:place', function (ev) { update(ev.detail); });
@@ -260,5 +344,6 @@
     if (!state.started || document.visibilityState !== 'visible') return;
     state.reqId += 1;
     loadFuel(state.place, state.stateName, state.reqId);
+    loadBullion(state.place, state.stateName, state.reqId);
   }, 30 * 60 * 1000);
 })();

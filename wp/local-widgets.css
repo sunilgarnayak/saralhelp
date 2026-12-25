@@ -294,3 +294,25 @@
 @media (prefers-reduced-motion: reduce) {
   .shmap-widgets *, .shmap-widgets *::before, .shmap-widgets *::after { transition-duration: 1ms !important; animation: none !important; }
 }
+
+/* ---------- Gold & silver (right of fuel) ---------- */
+.shw-tile-gold24 { background: linear-gradient(135deg, #b7791f, #8a5a12); color: #ffffff; }
+.shw-tile-gold22 { background: linear-gradient(135deg, #d9a441, #b07d1e); color: #ffffff; }
+.shw-tile-silver { background: #e8e9eb; color: #111214; }
+.shw-bullion .shw-bull-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1040px) {
+  .shw-bullion { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  .shw-bullion .shw-bull-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 360px) {
+  .shw-bullion .shw-bull-grid { grid-template-columns: 1fr; }
+}
+/* Desktop: four cards in one row (weather | AQI | fuel | gold & silver) — owner: bullion
+   right of the fuel widget. Tiles stack 1-wide inside the narrower fourth card. */
+@media (min-width: 1041px) {
+  .shmap-widgets { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .shw-bullion .shw-bull-grid { grid-template-columns: 1fr; }
+  .shw-bullion .shw-tile { min-height: 52px; }
+}
