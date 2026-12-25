@@ -1,5 +1,5 @@
 /* SaralHelp Local — MLA / MP profiles below the map (page 16).
-   Served from R2: https://saralhelp.com/media/site/local-reps.v5.css
+   Served from R2: https://saralhelp.com/media/site/local-reps.v6.css
    Light editorial bento cards on the Daylight Silkscreen canvas, driven by the same shmap:place
    search event as the map and widgets. Data: MyNeta (ADR) ECI affidavit archive. */
 
@@ -29,14 +29,18 @@
   font-size: clamp(1.75rem, 2.8vw, 2.35rem);
   line-height: 1.05;
   letter-spacing: -0.02em;
-  /* masthead "near you." accent gradient (.shd-accent), self-contained so hero changes can't drop it */
   color: #0F3FC4;
-  background-image: linear-gradient(100deg, #0F3FC4 0%, #0F3FC4 18%, #B3261E 42%, #0A5F63 64%, #0F3FC4 86%, #0F3FC4 100%);
-  background-size: 230% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: shrepHeadFlow 9s ease-in-out infinite;
+}
+/* masthead "near you." accent gradient (.shd-accent), self-contained so hero changes can't drop it.
+   High specificity + !important so theme/global h2 colour rules can never repaint it black. */
+.shrep-section .shrep-head h2 {
+  color: #0F3FC4 !important;
+  background-image: linear-gradient(100deg, #0F3FC4 0%, #0F3FC4 18%, #B3261E 42%, #0A5F63 64%, #0F3FC4 86%, #0F3FC4 100%) !important;
+  background-size: 230% 100% !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  animation: shrepHeadFlow 9s ease-in-out infinite !important;
 }
 @keyframes shrepHeadFlow {
   0%, 100% { background-position: 0% 50%; }
@@ -513,4 +517,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .shrep-section *, .shrep-section *::before, .shrep-section *::after { transition-duration: 1ms !important; animation: none !important; }
+  .shrep-section .shrep-head h2 { animation: none !important; background-position: 0% 50% !important; }
 }

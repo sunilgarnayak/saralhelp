@@ -1,5 +1,5 @@
 /* SaralHelp Local — tab bar below the map section (page 16).
-   Served from R2: https://saralhelp.com/media/site/local-tabs.v2.css
+   Served from R2: https://saralhelp.com/media/site/local-tabs.v3.css
    Pills: white capsule with solid ink active pill (matches the news section bar).
    Panels: MyNeta (existing MLA/MP/MLC section) + live OpenStreetMap service lists. */
 
@@ -85,14 +85,18 @@
   font-size: clamp(1.75rem, 2.8vw, 2.35rem);
   line-height: 1.05;
   letter-spacing: -0.02em;
-  /* masthead "near you." accent gradient (.shd-accent), shared by every service tab heading */
   color: #0F3FC4;
-  background-image: linear-gradient(100deg, #0F3FC4 0%, #0F3FC4 18%, #B3261E 42%, #0A5F63 64%, #0F3FC4 86%, #0F3FC4 100%);
-  background-size: 230% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: shsvcHeadFlow 9s ease-in-out infinite;
+}
+/* masthead "near you." accent gradient (.shd-accent), shared by every service tab heading.
+   High specificity + !important so theme/global h2 colour rules can never repaint it black. */
+.shsvc-panel .shsvc-head h2 {
+  color: #0F3FC4 !important;
+  background-image: linear-gradient(100deg, #0F3FC4 0%, #0F3FC4 18%, #B3261E 42%, #0A5F63 64%, #0F3FC4 86%, #0F3FC4 100%) !important;
+  background-size: 230% 100% !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  animation: shsvcHeadFlow 9s ease-in-out infinite !important;
 }
 @keyframes shsvcHeadFlow {
   0%, 100% { background-position: 0% 50%; }
@@ -268,4 +272,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .shtabs *, .shsvc-panel *, .shsvc-panel *::before, .shsvc-panel *::after { transition-duration: 1ms !important; animation: none !important; scroll-behavior: auto !important; }
+  .shsvc-panel .shsvc-head h2 { animation: none !important; background-position: 0% 50% !important; }
 }
