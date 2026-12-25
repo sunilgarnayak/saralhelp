@@ -186,6 +186,7 @@
     var meta = [];
     var tel = telOf(p);
     if (tel && String(p.phone).replace(/\D/g, '').length >= 6) meta.push('<a href="' + esc(tel) + '">' + esc(p.phone) + '</a>');
+    if (p.email && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(p.email))) meta.push('<a href="mailto:' + esc(p.email) + '">' + esc(p.email) + '</a>');
     if (p.hours) meta.push(esc(p.hours));
     var web = safeUrl(p.website);
     if (web) meta.push('<a href="' + esc(web) + '" target="_blank" rel="noopener noreferrer">' + (/wikipedia\.org/i.test(web) ? 'Wikipedia' : 'Website') + '</a>');

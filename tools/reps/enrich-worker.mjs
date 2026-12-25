@@ -1,9 +1,15 @@
-// Drains the on-demand representatives enrichment queue (MilesWeb WP option via REST) with NVIDIA NIM.
-// For each queued MLA/MP: fetches public evidence pages (MyNeta affidavit, sansad.in, PRS/official sites
-// found via Bing), asks Nemotron (thinking off) to extract attendance / local-area fund / convictions /
-// public email-phone as strict JSON, then keeps a field ONLY if its quote is literally in the fetched
-// evidence and its source URL is one we actually fetched. Verified results are written to
-// data/reps/verified-fields.json + data/reps/out/verified-fields.v1.json and uploaded to R2.
+// Enriches Indian MPs / MLAs / MLCs with NVIDIA NIM, verified-quote-only.
+// Two modes:
+//  - queue (default): drains the on-demand MilesWeb WP queue (a rep viewed on the site).
+//  - sweep (--all=1): re-checks EVERY representative in data/reps/out/index.json, oldest-checked first,
+//    skipping records checked within --days (default 25) and sharding with --shard=i/n so GitHub Actions
+//    can run one monthly sweep across many parallel jobs. Sweep mode writes
+//    data/reps/out/verified-fields.shard-<i>.json for tools/reps/merge-verified.mjs to union + publish.
+// For each person: fetches public evidence pages (MyNeta affidavit, sansad.in, PRS/official sites found via
+// Bing), asks Nemotron (thinking off) to extract attendance / local-area fund / convictions / public
+// email-phone as strict JSON, then keeps a field ONLY if its quote is literally in the fetched evidence and
+// the source URL is one we actually fetched. Verified results go to data/reps/verified-fields.json plus
+// data/reps/out/verified-fields.v1.json (R2 media/site/data/reps/verified-fields.v1.json).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,10 +22,15 @@ const STORE = path.join(ROOT, 'data/reps/verified-fields.json');
 const QUEUE_URL = 'https://saralhelp.com/wp-json/local/v1/enrich-queue';
 const R2_KEY = 'media/site/data/reps/verified-fields.v1.json';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
-const ALLOW_HOST = /(^|\.)(myneta\.info|sansad\.in|prsindia\.org|gov\.in|nic\.in|ac\.in|india\.gov\.in)$/i;
+const ALLOW_HOST = /(^|\.)(myneta\.info|sansad\.in|prsindia\.org|gov\.in|nic\.in|ac\.in|india\.gov\.in|wikipedia\.org)$/i;
 const arg = (name, def) => { const a = process.argv.find(x => x.startsWith('--' + name + '=')); return a ? a.split('=')[1] : def; };
 const LIMIT = Math.max(1, Number(arg('limit', 6)));
+const SWEEP = arg('all', '0') === '1';
+const DAYS = Math.max(1, Number(arg('days', 25)));
+const CONC = Math.max(1, Math.min(8, Number(arg('concurrency', 3))));
+const [SHARD_I, SHARD_N] = String(arg('shard', '1/1')).split('/').map(Number);
 const FIELDS = ['attendance', 'fund', 'convictions', 'email', 'phone'];
+const ROLE_Q = { MP: 'Lok Sabha MP', MLC: 'MLC member of the state Legislative Council', MLA: 'MLA' };
 
 const clean = s => String(s || '').replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ')
   .replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"')
@@ -107,10 +118,10 @@ async function enrichOne(rec, item) {
   const official = rec && rec.contacts && rec.contacts.official;
   if (official && official !== (rec && rec.source)) addEv(official, await fetchText(official), 'S' + n++);
   // 2) search public official sources for the remaining fields
-  const name = (rec && rec.name) || item.name || '';
-  const role = (rec && rec.house) || item.house || 'MLA';
-  const consti = (rec && rec.constituency) || item.constituency || '';
-  const q = `"${name}" ${consti} ${role === 'MP' ? 'Lok Sabha MP' : 'MLA'} attendance local area fund convictions email phone`;
+  const name = (rec && rec.name) || item.name || item.n || '';
+  const role = (rec && (rec.house || rec.h)) || item.house || item.h || 'MLA';
+  const consti = (rec && rec.constituency) || item.constituency || item.c || '';
+  const q = `"${name}" ${consti} ${ROLE_Q[role] || 'MLA'} attendance local area fund convictions email phone`;
   let extra = [];
   try { extra = await bingSearch(q); } catch (e) {}
   for (const u of extra.slice(0, 3)) {
@@ -139,34 +150,77 @@ async function enrichOne(rec, item) {
   return out;
 }
 
-async function main() {
-  const store = fs.existsSync(STORE) ? JSON.parse(fs.readFileSync(STORE, 'utf8')) : {};
-  const qj = await (await fetch(QUEUE_URL + '?cb=' + Date.now(), { headers: { accept: 'application/json', 'user-agent': 'SaralHelp-enrich-worker/1.0' } })).json();
-  const queue = Array.isArray(qj.queue) ? qj.queue : [];
+function detailMap() {
   const details = {};
   for (const f of fs.readdirSync(OUT)) {
-    if (!/^(mla|mp)-.*\.json$/.test(f)) continue;
+    if (!/^(mla|mp|mlc)-.*\.json$/.test(f)) continue;
     try { const g = JSON.parse(fs.readFileSync(path.join(OUT, f), 'utf8')); for (const id of Object.keys(g)) details[id] = g[id]; } catch (e) {}
   }
-  const pending = queue.filter(x => x && x.id && !store[x.id]).slice(0, LIMIT);
-  console.log('queue', queue.length, 'pending', pending.length, 'limit', LIMIT);
-  let withFields = 0;
-  for (const item of pending) {
-    const rec = details[item.id] || item;
-    try {
-      const fields = await enrichOne(rec, item);
-      store[item.id] = {
-        name: rec.name || item.name || '', house: rec.house || item.house || '', constituency: rec.constituency || item.constituency || '',
-        state: rec.state || item.state || '', checked: new Date().toISOString(), model: LIGHTNING_MODEL, fields
-      };
-      if (Object.keys(fields).length) withFields++;
-      fs.writeFileSync(STORE, JSON.stringify(store, null, 1));
-      fs.writeFileSync(path.join(OUT, 'verified-fields.v1.json'), JSON.stringify(store));
-      console.log('done', item.id, (rec.name || item.name || ''), '=>', Object.entries(fields).map(([k, v]) => k + ': ' + v.value).join(' | ') || '(no verified value)');
-    } catch (e) {
-      console.log('fail', item.id, String(e.message).slice(0, 140));
+  return details;
+}
+
+// Sweep roster: every rep in the published index, minus anyone checked inside --days, sliced to this shard.
+function sweepRoster(store) {
+  const j = JSON.parse(fs.readFileSync(path.join(OUT, 'index.json'), 'utf8'));
+  const cutoff = Date.now() - DAYS * 86400000;
+  return (j.records || []).filter((r) => {
+    const v = store[r.id];
+    if (!v) return true;
+    const t = Date.parse(v.checked || 0);
+    return !isFinite(t) || t < cutoff;
+  }).sort((a, b) => String(a.id).localeCompare(String(b.id))).filter((r, i) => i % SHARD_N === SHARD_I - 1);
+}
+
+// Bounded pool: CONC items in flight, results land in store + sink.
+async function drain(items, details, store, sink) {
+  let cursor = 0, done = 0, withFields = 0;
+  const list = items.slice(0, LIMIT);
+  async function worker() {
+    while (cursor < list.length) {
+      const item = list[cursor++];
+      const rec = details[item.id] || item;
+      try {
+        const fields = await enrichOne(rec, item);
+        const entry = {
+          name: rec.name || item.n || '', house: rec.house || item.h || '', constituency: rec.constituency || item.c || '',
+          state: rec.state || item.s || '', checked: new Date().toISOString(), model: LIGHTNING_MODEL, fields
+        };
+        store[item.id] = entry;
+        if (sink) sink[item.id] = entry;
+        done++;
+        if (Object.keys(fields).length) withFields++;
+        console.log('done', item.id, entry.name, '=>', Object.entries(fields).map(([k, v]) => k + ': ' + v.value).join(' | ') || '(no verified value)');
+      } catch (e) {
+        console.log('fail', item.id, String(e.message).slice(0, 140));
+      }
     }
   }
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(CONC, list.length)) }, worker));
+  return { done, withFields };
+}
+
+async function main() {
+  const store = fs.existsSync(STORE) ? JSON.parse(fs.readFileSync(STORE, 'utf8')) : {};
+  const details = detailMap();
+
+  if (SWEEP) {
+    const items = sweepRoster(store);
+    console.log('sweep shard', SHARD_I + '/' + SHARD_N, '| due', items.length, '| concurrency', CONC, '| days', DAYS);
+    // Stagger parallel shards so Bing/MyNeta do not see all of them at 0s.
+    await new Promise(r => setTimeout(r, Math.floor(Math.random() * 45000)));
+    const sink = {};
+    const { done, withFields } = await drain(items, details, store, sink);
+    const file = path.join(OUT, 'verified-fields.shard-' + SHARD_I + '.json');
+    fs.writeFileSync(file, JSON.stringify(sink, null, 1));
+    console.log('shard', SHARD_I, 'checked', done, 'with fields', withFields, '->', path.basename(file));
+    return;
+  }
+
+  const qj = await (await fetch(QUEUE_URL + '?cb=' + Date.now(), { headers: { accept: 'application/json', 'user-agent': 'SaralHelp-enrich-worker/1.0' } })).json();
+  const queue = Array.isArray(qj.queue) ? qj.queue : [];
+  const pending = queue.filter(x => x && x.id && !store[x.id]).slice(0, LIMIT);
+  console.log('queue', queue.length, 'pending', pending.length, 'limit', LIMIT);
+  const { withFields } = await drain(pending, details, store, null);
   if (pending.length) {
     fs.writeFileSync(STORE, JSON.stringify(store, null, 1));
     fs.writeFileSync(path.join(OUT, 'verified-fields.v1.json'), JSON.stringify(store));

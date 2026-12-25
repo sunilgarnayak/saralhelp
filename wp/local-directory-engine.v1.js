@@ -344,7 +344,7 @@
       id: 'osm-' + el.type + '-' + el.id, name: String(nm).trim(), category: c.mapCategory, mapCategory: c.mapCategory, tabGroup: c.tabGroup, subType: c.subType,
       address: addressOf(t), lat: +lat, lon: +lng,
       distanceKm: haversineKm(originLat, originLng, +lat, +lng),
-      source: 'OpenStreetMap', phone: t.phone || t['contact:phone'] || '', website: t.website || t['contact:website'] || '',
+      source: 'OpenStreetMap', phone: t.phone || t['contact:phone'] || t['contact:mobile'] || t.mobile || '', email: t.email || t['contact:email'] || '', website: t.website || t['contact:website'] || '',
       hours: t.opening_hours || '', operator: t.operator || '', imageUrl: '', summary: ''
     };
   }

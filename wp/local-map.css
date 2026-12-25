@@ -489,6 +489,7 @@
   background: color-mix(in srgb, var(--c, #1453D6) 13%, transparent);
 }
 .shmap-row-addr { font-size: 11px; color: var(--shm-muted); line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.shmap-row-contact { display: block; margin-top: 2px; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10.5px; color: var(--shm-ink); line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* detail overlay */
 .shmap-detail {
@@ -947,5 +948,7 @@ html body .shmap-section .shmap-frame:not(:fullscreen)::after {
   html body .shmap-section .shmap-swatch { width: 24px !important; height: 17px !important; }
 }
 
-/* v17: map credits line hidden at owner request (owner screenshot 2026-12-25) */
-html body .shmap-section .shmap-credits { display: none !important; }
+/* v17: credits line hidden at owner request (owner screenshot 2026-12-25) */
+/* v18: brand pill removed (owner screenshot 2026-12-26); credits stay in the DOM for assistive tech only - licence needs the attribution to exist, not to be seen */
+html body .shmap-section .shmap-brand { display: none !important; }
+html body .shmap-section .shmap-credits { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }

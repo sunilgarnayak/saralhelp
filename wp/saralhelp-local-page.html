@@ -57,12 +57,12 @@
 </section>
 
 <!-- Local map + civic directory (below the hero): Apple-style glass UI over MapLibre.
-     Assets: local-map.v17.css + local-map.v12.js on R2; MapLibre self-hosted maplibre.v1.css/.js
+     Assets: local-map.v18.css + local-map.v13.js on R2; MapLibre self-hosted maplibre.v1.css/.js
      (lazy-loaded when the map scrolls near). Data: OpenFreeMap basemaps, Esri satellite,
      OpenStreetMap Overpass live civic offices, Photon/Nominatim place search. -->
-<link rel="stylesheet" href="https://saralhelp.com/media/site/local-map.v17.css">
-<script src="https://saralhelp.com/media/site/local-directory-engine.v15.js" defer></script>
-<script src="https://saralhelp.com/media/site/local-map.v12.js" defer></script>
+<link rel="stylesheet" href="https://saralhelp.com/media/site/local-map.v18.css">
+<script src="https://saralhelp.com/media/site/local-directory-engine.v16.js" defer></script>
+<script src="https://saralhelp.com/media/site/local-map.v13.js" defer></script>
 <section class="shmap-section" id="local-map" aria-labelledby="shmap-title">
   <div class="shmap-inner">
     <div class="shmap-head">
@@ -81,7 +81,7 @@
           </div>
         </div>
         <div class="shw-wx-main">
-          <div class="shw-stat"><strong id="shwTemp">--°</strong><span id="shwCond">Loading...</span></div>
+          <div class="shw-stat"><strong id="shwTemp">--Â°</strong><span id="shwCond">Loading...</span></div>
           <p class="shw-sub" id="shwWxSub">Live conditions from Open-Meteo</p>
         </div>
         <div class="shw-bars" role="group" aria-label="Humidity, rain chance and cloud cover">
@@ -206,15 +206,11 @@
       </div>
 
       <div class="shmap-readout shmap-glass" aria-hidden="true">
-        <span id="shmapCoords">28.6139° N, 77.2090° E</span><i>|</i><span id="shmapZoom">Z 13.2</span><i>|</i><span class="hint">Right-click for Street View</span>
+        <span id="shmapCoords">28.6139Â° N, 77.2090Â° E</span><i>|</i><span id="shmapZoom">Z 13.2</span><i>|</i><span class="hint">Right-click for Street View</span>
       </div>
-      <a class="shmap-brand" href="/" aria-label="Saral Help home" title="Map data © OpenStreetMap contributors, Esri, OpenFreeMap">
-        <img src="https://saralhelp.com/media/site/logo-mark.v1.webp" alt="" width="26" height="26" decoding="async">
-        <span>Saral Help</span>
-      </a>
       <div class="shmap-toast" id="shmapToast" role="status" aria-live="polite"></div>
     </div>
-    <p class="shmap-credits">Map data © OpenStreetMap contributors · Imagery © Esri, Maxar, Earthstar Geographics · Tiles © OpenFreeMap</p>
+    <p class="shmap-credits">Map data Â© OpenStreetMap contributors Â· Imagery Â© Esri, Maxar, Earthstar Geographics Â· Tiles Â© OpenFreeMap</p>
     <nav class="shtabs" id="localTabs" aria-label="Local services and representatives">
       <div class="shtabs-track" role="tablist" aria-label="Local services and representatives">
         <button type="button" class="shtab is-active" role="tab" id="shtab-myneta" aria-selected="true" aria-controls="local-reps" data-ltab="myneta">MyNeta</button>
@@ -231,7 +227,7 @@
 <link rel="stylesheet" href="https://saralhelp.com/media/site/local-affidavit-dash.v2.css">
 <link rel="stylesheet" href="https://saralhelp.com/media/site/local-tabs.v10.css">
 <script src="https://saralhelp.com/media/site/local-reps.v15.js" defer></script>
-<script src="https://saralhelp.com/media/site/local-tabs.v7.js" defer></script>
+<script src="https://saralhelp.com/media/site/local-tabs.v8.js" defer></script>
     <section class="shrep-section" id="local-reps" aria-labelledby="shrep-title">
       <div class="shrep-head">
         <div>

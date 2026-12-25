@@ -242,7 +242,7 @@
   function engineMapPoi(p) {
     return {
       id: p.id, name: p.name, category: p.mapCategory || p.category, lat: +p.lat, lng: +(p.lon != null ? p.lon : p.lng),
-      address: p.address || '', phone: p.phone || '', website: p.website || '', openingHours: p.hours || '',
+      address: p.address || '', phone: p.phone || '', email: p.email || '', website: p.website || '', openingHours: p.hours || '',
       operator: p.operator || '', distanceKm: +p.distanceKm || 0, subType: p.subType || '', tabGroup: p.tabGroup || '',
       summary: p.summary || '', imageUrl: p.imageUrl || '', source: p.source || ''
     };
@@ -552,7 +552,8 @@
           name: tags.name || tags['name:en'] || (CATEGORIES[cat].label + ' (unnamed)'),
           category: cat, lat: lat, lng: lon,
           address: addressOf(tags),
-          phone: tags.phone || tags['contact:phone'] || '',
+          phone: tags.phone || tags['contact:phone'] || tags['contact:mobile'] || tags.mobile || '',
+      email: tags.email || tags['contact:email'] || '',
           website: tags.website || tags['contact:website'] || '',
           openingHours: tags.opening_hours || '',
           operator: tags.operator || '',
@@ -614,6 +615,8 @@
       row.querySelector('.shmap-row-dist').textContent = fmtDist(poi.distanceKm);
       row.querySelector('.shmap-tag').textContent = poi.subType || meta.label;
       row.querySelector('.shmap-row-addr').textContent = poi.address || poi.source || '';
+      var contact = [poi.phone, poi.email].filter(Boolean).join(' · ');
+      if (contact) { var cl = document.createElement('span'); cl.className = 'shmap-row-contact'; cl.textContent = contact; row.querySelector('.shmap-row-body').appendChild(cl); }
       row.addEventListener('click', function () { selectPoi(poi); });
       frag.appendChild(row);
     });
@@ -651,6 +654,7 @@
     }
     field('Address', poi.address);
     if (poi.phone) { var tel = 'tel:' + poi.phone.replace(/[^\d+]/g, ''); field('Phone', poi.phone, tel); }
+    if (poi.email) field('Email', poi.email, 'mailto:' + poi.email);
     if (poi.openingHours) field('Hours', poi.openingHours);
     if (poi.website) { var wu = safeUrl(poi.website); if (wu) field('Website', wu.replace(/^https?:\/\//, '').replace(/\/$/, ''), wu, true); }
     var crow = document.createElement('div'); crow.className = 'shmap-coord-row';

@@ -66,5 +66,39 @@
     "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
    }
   }
+ },
+ "mla-andhrapradesh2024-102": {
+  "name": "Jyothula Nehru",
+  "house": "MLA",
+  "constituency": "Jaggampeta",
+  "state": "Andhra Pradesh",
+  "checked": "2026-12-25T19:08:36.956Z",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "fields": {
+   "convictions": {
+    "value": "No convictions recorded in the affidavit",
+    "source": "https://www.myneta.info/AndhraPradesh2024/candidate.php?candidate_id=102",
+    "quote": "Cases where Convicted Serial No. Case No. Court IPC Sections Applicable Other Details / Other Acts / Sections Applicable Punishment Imposed Date on which convicted Appeal Filed Details and present status of appeal --------- No Cases -------",
+    "checked": "2026-12-25T19:08:36.955Z",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+   }
+  }
+ },
+ "mla-andhrapradesh2024-101": {
+  "name": "Galla Madhavi",
+  "house": "MLA",
+  "constituency": "Guntur West",
+  "state": "Andhra Pradesh",
+  "checked": "2026-12-25T19:08:37.854Z",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "fields": {
+   "convictions": {
+    "value": "No convictions recorded in the affidavit",
+    "source": "https://www.myneta.info/AndhraPradesh2024/candidate.php?candidate_id=101",
+    "quote": "No Cases",
+    "checked": "2026-12-25T19:08:37.854Z",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+   }
+  }
  }
 }

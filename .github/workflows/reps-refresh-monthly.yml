@@ -1,0 +1,88 @@
+name: Reps monthly public-record sweep (MP MLA MLC)
+
+# Owner: every MP / MLA / MLC re-checked against the open internet once a month with all NVIDIA keys.
+# Each matrix job is a shard of the roster: tools/reps/enrich-worker.mjs --all=1 --shard=i/10 --days=25.
+# Fields are kept only when the model's quote is verbatim in a page we fetched (no invention).
+on:
+  schedule:
+    - cron: "30 2 1 * *" # 1st of every month, 08:00 IST
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Re-check records older than this many days"
+        default: "25"
+      limit:
+        description: "Max representatives per shard (0 = no cap)"
+        default: "900"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: reps-monthly
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    env:
+      NVIDIA_KEY_1: ${{ secrets.NVIDIA_KEY_1 }}
+      NVIDIA_KEY_2: ${{ secrets.NVIDIA_KEY_2 }}
+      NVIDIA_KEY_3: ${{ secrets.NVIDIA_KEY_3 }}
+      NVIDIA_KEY_4: ${{ secrets.NVIDIA_KEY_4 }}
+      NVIDIA_KEY_5: ${{ secrets.NVIDIA_KEY_5 }}
+      NVIDIA_KEY_6: ${{ secrets.NVIDIA_KEY_6 }}
+      NVIDIA_KEY_7: ${{ secrets.NVIDIA_KEY_7 }}
+      NVIDIA_KEY_8: ${{ secrets.NVIDIA_KEY_8 }}
+      NVIDIA_KEY_9: ${{ secrets.NVIDIA_KEY_9 }}
+      NVIDIA_KEY_10: ${{ secrets.NVIDIA_KEY_10 }}
+      NVIDIA_KEY_11: ${{ secrets.NVIDIA_KEY_11 }}
+      NVIDIA_KEY_12: ${{ secrets.NVIDIA_KEY_12 }}
+      NVIDIA_KEY_13: ${{ secrets.NVIDIA_KEY_13 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Sweep shard ${{ matrix.shard }} of 10
+        run: node tools/reps/enrich-worker.mjs --all=1 --shard=${{ matrix.shard }}/10 --days=${{ github.event.inputs.days || '25' }} --limit=${{ github.event.inputs.limit || '900' }} --concurrency=3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reps-shard-${{ matrix.shard }}
+          path: data/reps/out/verified-fields.shard-*.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+  merge:
+    needs: sweep
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY: ${{ secrets.R2_ACCESS_KEY }}
+      R2_SECRET_KEY: ${{ secrets.R2_SECRET_KEY }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: reps-shard-*
+          path: data/reps/out
+          merge-multiple: true
+      - name: Merge shards, publish to R2
+        run: node tools/reps/merge-verified.mjs
+      - name: Commit verified fields
+        run: |
+          git config user.name "saralhelp-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/reps/verified-fields.json data/reps/out/verified-fields.v1.json
+          git diff --cached --quiet && echo "no changes" || git commit -m "chore(reps): monthly public-record sweep (MP MLA MLC)"
+          for i in 1 2 3; do git push && break || { git pull --rebase && sleep 5; }; done
