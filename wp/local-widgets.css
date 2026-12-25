@@ -1,10 +1,12 @@
 /* SaralHelp Local — live weather, air quality and fuel price widgets above the map (page 16).
-   Served from R2: https://saralhelp.com/media/site/local-widgets.v5.css
+   Served from R2: https://saralhelp.com/media/site/local-widgets.v6.css
    Three dark cards in a centred row, styled after the reference dashboard tiles:
-   near-black surfaces, striped muted slots, orange/yellow/white accents, a semicircular AQI gauge.
+   near-black surfaces, striped muted slots, Local palette accents, a semicircular AQI gauge.
    v4 (2026-12-25): compact pass at owner request — row 1080px/244px cards shrunk to a
    900px row with 192px cards, smaller stats, bars, gauge and fuel tiles throughout.
-   v5 (2026-12-25): fuel source line wraps at 8.5px instead of truncating the timestamp. */
+   v5 (2026-12-25): fuel source line wraps at 8.5px instead of truncating the timestamp.
+   v6 (2026-12-25): Local palette accents — Cobalt #1453D6 / Vermilion #E03A24 / Electric
+   Cyan #00B4D8 (humidity cyan, rain + diesel cobalt, petrol vermilion; AQI ramp in JS). */
 
 .shmap-widgets {
   display: grid;
@@ -14,6 +16,9 @@
   max-width: 900px;
   margin: 0 auto 18px;
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --shw-cobalt: #1453D6;
+  --shw-vermilion: #E03A24;
+  --shw-cyan: #00B4D8;
 }
 .shmap-widgets *,
 .shmap-widgets *::before,
@@ -118,8 +123,8 @@
   border-radius: 8px;
   transition: height 760ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.shw-bar.hum .shw-bar-fill { background: #ff5122; }
-.shw-bar.rain .shw-bar-fill { background: #f5c518; }
+.shw-bar.hum .shw-bar-fill { background: var(--shw-cyan); }
+.shw-bar.rain .shw-bar-fill { background: var(--shw-cobalt); }
 .shw-bar.cloud .shw-bar-fill { background: #ededed; }
 .shw-bar.is-loading .shw-bar-fill { opacity: 0.35; }
 .shw-bar-meta { display: flex; flex-direction: column; gap: 0; padding: 4px 1px 0; }
@@ -147,8 +152,8 @@
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.01em;
-  color: #46d38a;
-  background: rgba(70, 211, 138, 0.14);
+  color: var(--shw-cyan);
+  background: color-mix(in srgb, var(--shw-cyan) 16%, transparent);
   white-space: nowrap;
   margin-bottom: 2px;
 }
@@ -194,8 +199,8 @@
 }
 .shw-tile-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; font-size: 9px; opacity: 0.82; }
 .shw-tile-foot em { font-style: normal; font-weight: 700; white-space: nowrap; }
-.shw-tile-petrol { background: #ff5122; color: #ffffff; }
-.shw-tile-diesel { background: #f5c518; color: #111214; }
+.shw-tile-petrol { background: var(--shw-vermilion); color: #ffffff; }
+.shw-tile-diesel { background: var(--shw-cobalt); color: #ffffff; }
 .shw-tile-cng { background: #ededed; color: #111214; }
 .shw-tile-lpg {
   background: repeating-linear-gradient(135deg, #27292e 0 6px, #1d1f23 6px 12px);

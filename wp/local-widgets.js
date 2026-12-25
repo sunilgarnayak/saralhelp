@@ -1,5 +1,5 @@
 /* SaralHelp Local — live weather, air quality and fuel price widgets above the map (page 16).
-   Served from R2: https://saralhelp.com/media/site/local-widgets.v3.js
+   Served from R2: https://saralhelp.com/media/site/local-widgets.v4.js
    Data: Open-Meteo forecast + air-quality (no key), and /wp-json/local/v1/prices (server-cached
    goodreturns city pages via mu-plugin saralhelp-local-prices.php). Updates on shmap:place events
    from the hero directory search and the map search; refreshes weather/AQI every 10 min, fuel 30 min. */
@@ -41,13 +41,14 @@
     if (code >= 95) return { key: 'thunder', label: 'Thunderstorm' };
     return { key: 'cloud', label: 'Cloudy' };
   }
+  /* Local palette ramp (owner palette 2026-12-25): Electric Cyan -> Cobalt -> Vermilion shades. */
   function aqiInfo(v) {
-    if (v <= 20) return { label: 'Good', color: '#46d38a', note: 'Air is clean right now.' };
-    if (v <= 40) return { label: 'Fair', color: '#9ddf5a', note: 'Air is fair. A good time to be outdoors.' };
-    if (v <= 60) return { label: 'Moderate', color: '#f5c518', note: 'Moderate air. Sensitive groups should ease off long outdoor effort.' };
-    if (v <= 80) return { label: 'Poor', color: '#ff9f43', note: 'Poor air. Limit long or intense outdoor activity.' };
-    if (v <= 100) return { label: 'Very poor', color: '#ff5122', note: 'Very poor air. Keep outdoor time short.' };
-    return { label: 'Extremely poor', color: '#e5484d', note: 'Extremely poor air. Stay indoors where possible.' };
+    if (v <= 20) return { label: 'Good', color: '#00B4D8', note: 'Air is clean right now.' };
+    if (v <= 40) return { label: 'Fair', color: '#1453D6', note: 'Air is fair. A good time to be outdoors.' };
+    if (v <= 60) return { label: 'Moderate', color: '#EB7F71', note: 'Moderate air. Sensitive groups should ease off long outdoor effort.' };
+    if (v <= 80) return { label: 'Poor', color: '#E03A24', note: 'Poor air. Limit long or intense outdoor activity.' };
+    if (v <= 100) return { label: 'Very poor', color: '#B3261E', note: 'Very poor air. Keep outdoor time short.' };
+    return { label: 'Extremely poor', color: '#862316', note: 'Extremely poor air. Stay indoors where possible.' };
   }
   function pretty(s) {
     s = String(s || '').trim();
