@@ -3082,3 +3082,6 @@ RESULT-ADDENDUM 2026-12-25 - Local hero glass v18 committed as 579d7fe (wp/silks
 
 RESULT 2026-12-25 - Local hero glass v19 (owner: shadow should fuse elegantly, shows like a line). Removed the two edge lines: tight 0 1px 2px shadow and inset dark bottom hairline rgba(15,17,21,.06) on .unified-plate::after (both light+dark). Shadow now only diffuse ambient: 0 12px 36px -6px rgba(15,17,21,.08) + 0 36px 84px -16px rgba(15,17,21,.10); dark 0 12px 36px -6px rgba(0,0,0,.40) + 0 36px 84px -16px rgba(0,0,0,.34). Rim/glass sheen/image sharpness unchanged. Live key silkscreen-local.v19.css, page 16 + template refs synced and verified; computed shadow confirmed, after inset only white highlight + white ring, borderBottom 0; scrolled screenshot shows fade that blends into page white with no line.
 
+
+RESULT-ADDENDUM 2026-12-25 - Local hero glass v19 committed as 28b161e (wp/silkscreen-local.css + wp/saralhelp-local-page.html + claim/result above). Live key silkscreen-local.v19.css; next free v20.
+
