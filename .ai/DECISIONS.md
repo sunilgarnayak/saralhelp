@@ -1882,3 +1882,16 @@ Consequences:
 - The bar's height drives the stage offset (fitFs), so narrow widths where the row wraps to three lines still leave the chart fully visible; it is re-measured on window resize.
 - The full-screen overlay keeps z-index 9000 and the bar 9001, so the search dropdown paints above the chart.
 - Interval buttons are 28px min-width with 6px padding under 560px, which was also clipping 1M/OB outside full screen.
+
+## 2026-12-25 (deck) — snapshot deck rebuilt as a 620px-perspective coverflow
+
+Decision: the index snapshot uses the Loan EMI coverflow geometry (turn away, shrink, drop, dim) with a spacing rule that guarantees no card's text is ever overlapped.
+
+Why: the owner rejected the flat overlapping row twice ("make these beautiful like the loan and EMI"). The reference look depends on the cards being seen in 3D, not on heavy overlap - in the reference the overlap is ~15% of a 340px portrait card, and here the same ratio on a 232px landscape card covered the neighbour's ticker and price.
+
+Alternatives rejected: copying the reference's 0.72-of-a-width step - measured, it hid ~50px of the next card, which is its whole left column of text; keeping the earlier 880px perspective with a 40 degree turn - the projection was too weak to read at 232x130 and the deck still looked like a flat row.
+
+Consequences:
+- Card count is computed from the measured card width and the column width with a 0.56 coverage factor for a turned card: 5 at >= 1100px, 3 at 768-1000px, 1 below 560px.
+- The lift (ambient shadow + inner highlight) is duplicated for dark mode, where a white inner highlight would read as a rim light.
+- No drag gesture was added: the deck keeps auto-advance, card click, and ArrowLeft/ArrowRight when a card has focus.

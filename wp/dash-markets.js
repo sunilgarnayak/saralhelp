@@ -177,10 +177,12 @@
         '.mk-flow{background-image:linear-gradient(100deg,#0F3FC4 0%,#0F3FC4 18%,#B3261E 42%,#0A5F63 64%,#0F3FC4 86%,#0F3FC4 100%);background-size:230% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:mkHeadFlow 9s ease-in-out infinite}' +
         'html[data-theme="dark"] .mk-flow{background-image:linear-gradient(100deg,#8FB0FF 0%,#8FB0FF 18%,#FF9A91 42%,#7FE3DD 64%,#8FB0FF 86%,#8FB0FF 100%)}' +
         '@keyframes mkHeadFlow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}' +
-        '.mk-fan{position:relative;height:190px;margin:4px 0 18px;overflow:hidden}' +
-        '.mk-ftrack{position:absolute;inset:0;pointer-events:none}' +
-        '.mk-fcard{position:absolute;left:50%;top:26px;width:240px;height:124px;margin-left:-120px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;padding:13px 16px 14px;border:1px solid var(--mk-hair);border-radius:16px;background:var(--mk-panel);color:var(--mk-ink);text-align:left;font:inherit;cursor:pointer;box-shadow:0 14px 30px -24px rgba(8,12,20,.5);will-change:transform,opacity;transition:transform .62s cubic-bezier(.22,1,.36,1),opacity .4s,box-shadow .4s}' +
-        '.mk-fcard[data-on]{border-color:var(--mk-hair2);box-shadow:0 30px 54px -36px rgba(8,12,20,.62),0 2px 6px -3px rgba(8,12,20,.12);cursor:default}' +
+        '.mk-fan{position:relative;height:192px;margin:8px 0 20px;overflow:hidden;perspective:620px;perspective-origin:50% 44%}' +
+        '.mk-ftrack{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}' +
+        '.mk-fcard{position:absolute;left:50%;top:32px;width:232px;height:130px;margin-left:-116px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;padding:14px 17px 15px;border:1px solid var(--mk-hair);border-radius:18px;background:var(--mk-panel);color:var(--mk-ink);text-align:left;font:inherit;cursor:pointer;backface-visibility:hidden;box-shadow:0 20px 44px -26px rgba(8,12,20,.5),inset 0 1px 0 rgba(255,255,255,.75);will-change:transform,opacity;transition:transform .62s cubic-bezier(.22,1,.36,1),opacity .4s,box-shadow .4s}' +
+        '.mk-fcard[data-on]{border-color:var(--mk-hair2);box-shadow:0 32px 60px -30px rgba(8,12,20,.55),0 0 0 1px rgba(8,12,20,.03),inset 0 1px 0 rgba(255,255,255,.9);cursor:default}' +
+        'html[data-theme="dark"] .mk-fcard{box-shadow:0 22px 44px -28px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.06)}' +
+        'html[data-theme="dark"] .mk-fcard[data-on]{border-color:var(--mk-hair2);box-shadow:0 34px 62px -30px rgba(0,0,0,1),inset 0 1px 0 rgba(255,255,255,.09)}' +
         '.mk-fcard:focus-visible{outline:2px solid var(--mk-up);outline-offset:3px}' +
         '.mk-freg{display:block;font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mk-ter)}' +
         '.mk-fname{display:block;font-size:15.5px;font-weight:600;letter-spacing:-.01em;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
@@ -207,7 +209,7 @@
         '.mk-empty{padding:12px 11px;font-size:13px;color:var(--mk-ter)}' +
         '@media(max-width:1000px){.mk-stats{grid-template-columns:repeat(2,1fr)}.mk-cell:nth-child(3){border-left:0;padding-left:0}.mk-cell:nth-child(n+3){border-top:1px solid var(--mk-hair)}.mk-lists{grid-template-columns:1fr;gap:10px}}' +
         '@media(max-width:760px){.mk-top{align-items:flex-start}.mk-seg{max-width:100%;overflow-x:auto}.mk-chart{height:400px}.mk-hgrid{grid-template-columns:repeat(auto-fill,minmax(136px,1fr))}}' +
-        '@media(max-width:560px){.mk-tf{min-width:28px;padding:0 6px}.mk-chart{height:360px}.mk-price{font-size:34px}.mk-cell{padding:16px 14px}.mk-hgrid{grid-template-columns:1fr 1fr}.mk-fan{height:164px}.mk-fcard{top:18px;height:116px}.mk-fpx{font-size:20px}.mk-legend{font-size:10.5px;left:54px;top:12px}.mk-lgt,.mk-o,.mk-h,.mk-l{display:none}.mk-tool{width:30px;height:30px}.mk-tools{left:6px;top:6px;padding:4px}}' +
+        '@media(max-width:560px){.mk-tf{min-width:28px;padding:0 6px}.mk-chart{height:360px}.mk-price{font-size:34px}.mk-cell{padding:16px 14px}.mk-hgrid{grid-template-columns:1fr 1fr}.mk-fan{height:176px}.mk-fcard{top:28px;width:246px;height:118px;margin-left:-123px}.mk-fpx{font-size:20px}.mk-legend{font-size:10.5px;left:54px;top:12px}.mk-lgt,.mk-o,.mk-h,.mk-l{display:none}.mk-tool{width:30px;height:30px}.mk-tools{left:6px;top:6px;padding:4px}}' +
         '@media(prefers-reduced-motion:reduce){.mk-htile,.mk-tf,.mk-tool{transition:none}.mk-htile:hover{transform:none}.mk-flow{animation:none;background-position:30% 50%}.mk-fcard{transition:opacity .2s}.mk-beam{transition:none}}';
       document.head.appendChild(s);
     }
@@ -846,15 +848,21 @@
       /* as many cards as fit without ever covering another card's text: the overlap stays inside the
          card's own padding, so 5 cards from about 980px, 3 from about 560px, a single card below that. */
       /* cards overlap by about a quarter of their width, the outermost one allowed to run off the edge */
-      var cardW = (cards[0] && cards[0].offsetWidth) || 240, step = cardW - 18;
-      var SC = [1, 0.90, 0.82, 0.76], OP = [1, 1, 0.88, 0.62], far = 0, room = w / 2 - 2;
-      // only as many cards as fit whole: a card is never allowed to be clipped by the column edge
-      for (var k = 1; k <= 3; k++) { if (k * step + (cardW * SC[k]) / 2 > room) break; far = k; }
+      /* Coverflow, the Loan EMI grammar: the loaded index faces you, its peers turn away and step back.
+         POS is in card widths and grows faster than one width, so a turned card's near edge only ever
+         laps the next card's own padding - every ticker, name and figure stays readable. */
+      var cardW = (cards[0] && cards[0].offsetWidth) || 232, step = cardW * 0.90;
+      var SC = [1, 0.80, 0.70, 0.62], OP = [1, 0.98, 0.9, 0.78], far = 0, room = w / 2 - 6;
+      // the first peer sits one step out, each further one another 0.85 of a step: 0.56 of the card width
+      // is what a card turned 40 degrees still covers, so the check below never hides a visible figure
+      var pos = function (n) { return n <= 1 ? n : 1 + (n - 1) * 0.88; };
+      for (var k = 1; k <= 3; k++) { if (pos(k) * step + (cardW * SC[k]) * 0.56 > room) break; far = k; }
       Array.prototype.forEach.call(cards, function (c, i) {
         var half = Math.floor(cards.length / 2);
-        var d = ((i - fanOn + half + cards.length) % cards.length) - half, ad = Math.abs(d), on = ad <= far;
-        c.style.transform = 'translate3d(' + (d * step).toFixed(1) + 'px,' + (ad * 13) + 'px,0) scale(' + (SC[ad] || 0.76) + ')';
-        c.style.opacity = on ? String(OP[ad] || 0.62) : '0';
+        var d = ((i - fanOn + half + cards.length) % cards.length) - half, ad = Math.abs(d), on = ad <= far, n = Math.min(ad, 3);
+        var x = d === 0 ? 0 : (d < 0 ? -1 : 1) * pos(n) * step;
+        c.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + (ad * 9).toFixed(1) + 'px,0) rotateY(' + Math.max(-52, Math.min(52, -d * 44)).toFixed(1) + 'deg) scale(' + SC[n] + ')';
+        c.style.opacity = on ? String(OP[n]) : '0';
         c.style.zIndex = String(50 - ad);
         c.style.pointerEvents = on ? 'auto' : 'none';
         c.tabIndex = on ? 0 : -1;
