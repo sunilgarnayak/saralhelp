@@ -1,12 +1,14 @@
 /* SaralHelp Local — interactive map + civic directory below the /local/ hero (page 16).
-   Served from R2: https://saralhelp.com/media/site/local-map.v14.css
+   Served from R2: https://saralhelp.com/media/site/local-map.v16.css
    Apple-style floating glass UI on the Daylight Silkscreen paper canvas:
    Fraunces heading, Plus Jakarta Sans UI, IBM Plex Mono coordinates.
    v10 (2026-12-25): map heading takes the hero accent gradient (owner request).
    v11 (2026-12-25): globe space scene on the frame background — starfield, sun glow
    and one slow comet behind the transparent globe canvas (owner request).
    v12 (2026-12-25): sun moved into the open right-hand space; comet slimmed and softened.
-   v13 (2026-12-25): comet removed at owner request; starfield + sun remain. */
+   v13 (2026-12-25): comet removed at owner request; starfield + sun remain.
+   v15 (2026-12-25): map frame becomes an inset rounded glass slab matching the hero glass.
+   v16 (2026-12-25): <=380 slimmer layer switcher so the inset frame never overlaps the brand pill. */
 
 .shmap-section {
   --shm-canvas: #FCFCFA;
@@ -899,4 +901,47 @@
   .shmap-section *,
   .shmap-section *::before,
   .shmap-section *::after { transition-duration: 1ms !important; animation: none !important; }
+}
+
+/* ===== Apple-grade glass slab for the interactive globe map (v15, owner 2026-12-25) =====
+   Same treatment as the /local/ hero glass (silkscreen-local v19) and section mastheads
+   (silkscreen-heroes v8): the dark map frame is a glass slab inset 12px (8px <=600) from
+   the page edge with rounded corners, a white glass rim, restrained specular sheen and a
+   diffuse ambient shadow that fuses into #FCFCFA. Globe canvas stays crisp (no blur); the
+   overlay sits above the canvas but below the search/category/controls layer. */
+html body .shmap-section .shmap-frame:not(:fullscreen) {
+  width: calc(100% - 24px);
+  max-width: none;
+  margin-left: auto;
+  margin-right: auto;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-bottom: 0;
+  border-radius: 28px;
+  box-shadow: 0 12px 36px -6px rgba(15, 17, 21, 0.08), 0 36px 84px -16px rgba(15, 17, 21, 0.10);
+  --shmap-gutter: max(12px, calc(50vw - 600px + 12px));
+}
+html body .shmap-section .shmap-frame:not(:fullscreen)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(118deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.04) 21%, rgba(255, 255, 255, 0) 46%, rgba(255, 255, 255, 0.06) 82%, rgba(255, 255, 255, 0.14) 100%);
+  -webkit-backdrop-filter: saturate(106%);
+  backdrop-filter: saturate(106%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+@media (max-width: 600px) {
+  html body .shmap-section .shmap-frame:not(:fullscreen) {
+    width: calc(100% - 16px);
+    border-radius: 22px;
+  }
+}
+
+/* <=380: slimmer layer switcher so the inset slab never pushes it under the brand pill */
+@media (max-width: 380px) {
+  html body .shmap-section .shmap-layers { padding: 4px !important; gap: 1px !important; }
+  html body .shmap-section .shmap-layer { padding: 4px 3px 3px !important; font-size: 8.5px !important; }
+  html body .shmap-section .shmap-swatch { width: 24px !important; height: 17px !important; }
 }
