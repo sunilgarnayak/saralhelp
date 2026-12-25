@@ -1,5 +1,5 @@
 /* SaralHelp Local — multi-source local directory engine (page 16).
-   Served from R2: https://saralhelp.com/media/site/local-directory-engine.v13.js
+   Served from R2: https://saralhelp.com/media/site/local-directory-engine.v14.js
    Shared dataset for the map Civic directory/pins and the bottom service tabs:
    PIN/place resolution (India Post + Nominatim/Photon), OpenStreetMap Overpass (5→15→25→40 km with
    mirror fallback), Wikipedia GeoSearch enrichment for Tourist Attractions, India Post post offices
@@ -21,7 +21,7 @@
   var WIKI = 'https://en.wikipedia.org/w/api.php';
   var INDIA_POST = 'https://api.postalpincode.in/pincode/';
   var CACHE_TTL = 24 * 3600 * 1000;
-  var CACHE_PREFIX = 'shlocaldir:v3:';
+  var CACHE_PREFIX = 'shlocaldir:v4:';
   var LS_MAX = 500; // cache cap per tab after dedupe
 
   // mapCategory -> tabGroup + labels/colours (map pills use mapCategory keys)
@@ -603,7 +603,14 @@
         var list = (byTab[k] || []).sort(function (a, b) { return a.distanceKm - b.distanceKm; });
         // Nearby local records (<= 45 km), nearest first; capped for DOM speed, the full state DB stays on R2.
         var cap = k === 'tourism' ? 300 : 250;
-        list.filter(function (p) { return p.distanceKm <= 45; }).slice(0, cap).forEach(function (p) { tabs[k].push(p); });
+        var taken = {};
+        list.filter(function (p) { return p.distanceKm <= 45; }).slice(0, cap).forEach(function (p) { tabs[k].push(p); taken[p.id] = 1; });
+        // Statewide festivals and culture stay visible even when a metro has hundreds of closer sights.
+        if (k === 'tourism') {
+          list.filter(function (p) { return /festival|culture|fair/i.test(String(p.subType || '')); }).slice(0, 28).forEach(function (p) {
+            if (taken[p.id]) return; taken[p.id] = 1; tabs[k].push(p);
+          });
+        }
       });
       // The India Post entries were pre-settled before the Overpass waves; drop duplicates by id after merge.
       return items;
