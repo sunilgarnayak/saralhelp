@@ -1,5 +1,5 @@
 /* SaralHelp Local — interactive map + civic directory below the /local/ hero (page 16).
-   Served from R2: https://saralhelp.com/media/site/local-map.v9.js
+   Served from R2: https://saralhelp.com/media/site/local-map.v11.js
    MapLibre GL is self-hosted (media/site/maplibre.v1.css|.js) and lazy-loaded when the map section
    approaches the viewport. Basemaps: OpenFreeMap (positron / dark / liberty 3D) + Esri satellite.
    Live civic offices come from the OpenStreetMap Overpass API (multi-mirror fallback); place and
@@ -81,11 +81,14 @@
     all: { label: 'All civic', color: '#1453D6', svg: '<circle cx="12" cy="12" r="4" fill="currentColor"/>' },
     government: { label: 'Govt office', color: '#4F46E5', svg: '<path d="M3 21h18M4 10h16M5 6l7-3 7 3M6 10v8M10 10v8M14 10v8M18 10v8"/>' },
     police: { label: 'Police', color: '#0284C7', svg: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>' },
+    fire: { label: 'Fire station', color: '#DC2626', svg: '<path d="M12 22c3.8 0 6.5-2.6 6.5-6 0-2.6-1.5-4.6-3.4-6.2-.3 1.4-1.1 2.3-2 2.7.2-2.9-1.2-6.1-4.1-8.5.2 2.7-1.1 4.6-2.6 6.4C5.2 12 5.5 13.8 5.5 16c0 3.4 2.7 6 6.5 6z"/>' },
     hospital: { label: 'Hospital', color: '#BE1E44', svg: '<path d="M12 5v14M5 12h14"/>' },
     post_office: { label: 'Post office', color: '#B45309', svg: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>' },
     bank: { label: 'Bank', color: '#0F7A55', svg: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>' },
-    school: { label: 'School', color: '#6D28D9', svg: '<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>' },
-    courthouse: { label: 'Court', color: '#C2410C', svg: '<path d="M12 3v18M5 7h14M5 7l-2 6h4l-2-6zM19 7l-2 6h4l-2-6z"/>' }
+    school: { label: 'School / College', color: '#6D28D9', svg: '<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>' },
+    courthouse: { label: 'Court', color: '#C2410C', svg: '<path d="M12 3v18M5 7h14M5 7l-2 6h4l-2-6zM19 7l-2 6h4l-2-6z"/>' },
+    utility: { label: 'Utility', color: '#0E7490', svg: '<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/>' },
+    tourism: { label: 'Tourist spot', color: '#0F7A55', svg: '<path d="M3 21h18M5 21V10M19 21V10M3 10l9-6 9 6M9 21v-5h6v5"/>' }
   };
   var LOCAL_PLACES = [
     { name: 'New Delhi', detail: 'New Delhi, Delhi 110001, India', lat: 28.6139, lng: 77.2090, pin: '110001', state: 'Delhi' },
@@ -112,6 +115,7 @@
 
   var map = null, currentLayer = 'satellite', activeCategory = 'all';
   var poiCache = {}, currentPois = [], poiMarkers = [], searchMarker = null, locMarker = null, contextPopup = null;
+  var engineData = null, externalCats = null, engineMode = false;
   var activeController = null, hasMoved = false, searchDebounce = null, toastTimer = null;
   var svToolActive = false, pendingTarget = null, mapData = null, mapDataPromise = null;
 
@@ -217,7 +221,60 @@
   window.addEventListener('shmap:focus', function (ev) {
     var t = ev && ev.detail;
     if (!t || t.lat == null || t.lng == null) return;
+    if (t.poi && engineData) {
+      // make sure the pin is rendered (clear map pill/tab filters if needed), then select + popup
+      var target = null;
+      for (var k = 0; k < currentPois.length; k++) if (currentPois[k].id === t.poi.id) { target = currentPois[k]; break; }
+      if (!target) {
+        activeCategory = 'all'; externalCats = null;
+        var cbs = section.querySelectorAll('.shmap-cat');
+        for (var c0 = 0; c0 < cbs.length; c0++) cbs[c0].setAttribute('aria-pressed', cbs[c0].getAttribute('data-cat') === 'all' ? 'true' : 'false');
+        applyEnginePois();
+        for (var k2 = 0; k2 < currentPois.length; k2++) if (currentPois[k2].id === t.poi.id) { target = currentPois[k2]; break; }
+      }
+      selectPoi(target || engineMapPoi(t.poi));
+      return;
+    }
     flyToTarget({ lat: +t.lat, lng: +t.lng, zoom: t.zoom || 16, label: t.label || '', place: t.label || '', state: t.state || '', _fromHero: true });
+  });
+
+  /* ---------- Shared local directory dataset (local-directory-engine.v1.js) ---------- */
+  function engineMapPoi(p) {
+    return {
+      id: p.id, name: p.name, category: p.mapCategory || p.category, lat: +p.lat, lng: +(p.lon != null ? p.lon : p.lng),
+      address: p.address || '', phone: p.phone || '', website: p.website || '', openingHours: p.hours || '',
+      operator: p.operator || '', distanceKm: +p.distanceKm || 0, subType: p.subType || '', tabGroup: p.tabGroup || '',
+      summary: p.summary || '', imageUrl: p.imageUrl || '', source: p.source || ''
+    };
+  }
+  function setPill(name) {
+    activeCategory = name || 'all';
+    var cbs = section.querySelectorAll('.shmap-cat');
+    for (var k = 0; k < cbs.length; k++) cbs[k].setAttribute('aria-pressed', cbs[k].getAttribute('data-cat') === activeCategory ? 'true' : 'false');
+  }
+  function applyEnginePois() {
+    if (!engineData) return;
+    if (activeController) activeController.abort();
+    areaBtn.hidden = true; errorEl.hidden = true; oSpin.hidden = true;
+    engineMode = true;
+    var list = (engineData.all || []).map(engineMapPoi);
+    if (activeCategory && activeCategory !== 'all') list = list.filter(function (p) { return p.category === activeCategory; });
+    if (externalCats && externalCats.length) list = list.filter(function (p) { return externalCats.indexOf(p.category) > -1; });
+    list.sort(function (a, b) { return a.distanceKm - b.distanceKm; });
+    currentPois = list;
+    renderPois();
+  }
+  window.addEventListener('shlocaldir:update', function (ev) {
+    engineData = ev && ev.detail || null;
+    if (engineData && map) applyEnginePois();
+  });
+  window.addEventListener('shlocaldir:tabfilter', function (ev) {
+    var d = ev && ev.detail || {};
+    externalCats = d.cats || null;
+    if (engineData && map) {
+      setPill('all');
+      applyEnginePois();
+    }
   });
 
   function initMap() {
@@ -255,7 +312,7 @@
     });
     map.on('move', updateReadout);
     map.on('moveend', function () {
-      if (hasMoved && map.getZoom() >= 11) { areaBtn.hidden = false; }
+      if (hasMoved && map.getZoom() >= 11 && !engineData) { areaBtn.hidden = false; }
       hasMoved = true;
     });
     map.on('contextmenu', function (e) { e.preventDefault(); openPinPopup(e.lngLat); });
@@ -462,10 +519,12 @@
   }
   function fetchPois() {
     if (!map) return;
+    if (engineData) { applyEnginePois(); return; }
     if (activeController) activeController.abort();
     activeController = new AbortController();
     areaBtn.hidden = true;
     errorEl.hidden = true;
+    engineMode = false;
 
     if (map.getZoom() < 11) {
       drawEmpty('Search a place or PIN code, then the civic offices around it load here.', false);
@@ -517,8 +576,16 @@
       return p.name.toLowerCase().indexOf(q) > -1 || p.address.toLowerCase().indexOf(q) > -1 || (CATEGORIES[p.category].label + 's').toLowerCase().indexOf(q) > -1;
     }) : currentPois;
     countEl.textContent = String(visible.length);
-    drawerTitle.textContent = activeCategory === 'all' ? 'Civic directory' : CATEGORIES[activeCategory].label + 's';
-    drawerSub.textContent = visible.length ? visible.length + ' places in current view' : 'No places in this view';
+    if (engineMode && engineData && engineData.place) {
+      var eName = engineData.place.name || engineData.query || 'your area';
+      drawerTitle.textContent = activeCategory === 'all' ? 'Civic directory' : CATEGORIES[activeCategory].label + 's';
+      drawerSub.textContent = visible.length
+        ? visible.length + ' places near ' + eName + ' · within ' + (engineData.radiusKm || 25) + ' km · nearest first'
+        : 'No places match this filter near ' + eName;
+    } else {
+      drawerTitle.textContent = activeCategory === 'all' ? 'Civic directory' : CATEGORIES[activeCategory].label + 's';
+      drawerSub.textContent = visible.length ? visible.length + ' places in current view' : 'No places in this view';
+    }
 
     if (!visible.length) {
       listEl.innerHTML = '';
@@ -545,8 +612,8 @@
         '<span class="shmap-row-meta"><span class="shmap-tag"></span><span class="shmap-row-addr"></span></span></span>';
       row.querySelector('.shmap-row-name').textContent = poi.name;
       row.querySelector('.shmap-row-dist').textContent = fmtDist(poi.distanceKm);
-      row.querySelector('.shmap-tag').textContent = meta.label;
-      row.querySelector('.shmap-row-addr').textContent = poi.address;
+      row.querySelector('.shmap-tag').textContent = poi.subType || meta.label;
+      row.querySelector('.shmap-row-addr').textContent = poi.address || poi.source || '';
       row.addEventListener('click', function () { selectPoi(poi); });
       frag.appendChild(row);
     });
@@ -565,10 +632,11 @@
     detailBody.innerHTML = '';
     var tag = document.createElement('span'); tag.className = 'shmap-detail-tag'; tag.style.setProperty('--c', meta.color);
     tag.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' + meta.svg + '</svg><span></span>';
-    tag.querySelector('span').textContent = meta.label;
+    tag.querySelector('span').textContent = poi.subType || meta.label;
     detailBody.appendChild(tag);
     var h = document.createElement('h4'); h.textContent = poi.name; detailBody.appendChild(h);
     if (poi.operator) { var op = document.createElement('p'); op.className = 'shmap-detail-op'; op.textContent = poi.operator; detailBody.appendChild(op); }
+    if (poi.summary) { var sm = document.createElement('p'); sm.className = 'shmap-detail-op'; sm.textContent = poi.summary; detailBody.appendChild(sm); }
     var actions = document.createElement('div'); actions.className = 'shmap-detail-actions';
     var a1 = document.createElement('a'); a1.className = 'shmap-btn-amber'; a1.href = sv; a1.target = '_blank'; a1.rel = 'noopener noreferrer'; a1.textContent = 'Street View'; actions.appendChild(a1);
     var a2 = document.createElement('a'); a2.className = 'shmap-btn-primary'; a2.href = dir; a2.target = '_blank'; a2.rel = 'noopener noreferrer'; a2.textContent = 'Directions'; actions.appendChild(a2);
@@ -593,6 +661,14 @@
     detailBody.appendChild(fields);
     detailEl.hidden = false;
     detailBody.scrollTop = 0;
+    // open a compact map popup at the POI as well
+    try {
+      if (contextPopup) contextPopup.remove();
+      var pw = document.createElement('div'); pw.className = 'shmap-pop';
+      pw.innerHTML = '<div class="shmap-pop-head"><i></i><span></span></div><div class="shmap-pop-links"><div class="row"><a class="dir" target="_blank" rel="noopener noreferrer" href="' + dir + '">Directions</a></div></div>';
+      pw.querySelector('span').textContent = poi.name;
+      contextPopup = new maplibregl.Popup({ offset: 16, maxWidth: '240px' }).setLngLat([poi.lng, poi.lat]).setDOMContent(pw).addTo(map);
+    } catch (e) {}
   }
   detailBack.addEventListener('click', function () {
     detailEl.hidden = true;
@@ -625,6 +701,7 @@
       b.addEventListener('click', function () {
         for (var k = 0; k < catBtns.length; k++) catBtns[k].setAttribute('aria-pressed', catBtns[k] === b ? 'true' : 'false');
         activeCategory = b.getAttribute('data-cat');
+        externalCats = null;
         detailEl.hidden = true;
         fetchPois();
       });
