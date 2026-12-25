@@ -1,5 +1,5 @@
 ﻿/* SaralHelp Local — MLA / MP profiles below the map (page 16).
-   Served from R2: https://saralhelp.com/media/site/local-reps.v11.js
+   Served from R2: https://saralhelp.com/media/site/local-reps.v14.js
    Before any PIN/place search it shows the President, Prime Minister and Vice President of India
    in the leaders showcase (wp/local-leaders.css). On the first shmap:place event (same event the
    map and widgets use) it fetches the MyNeta (ADR) index from R2, matches district / constituency /
@@ -254,6 +254,7 @@
     var isMla = r.house === 'MLA';
     var role = isMla ? 'MLA' : 'MP';
     var roleSlug = role.toLowerCase();
+    var chevron = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
     var stateNm0 = r.state || '';
     var eyebrowTxt = isMla ? (stateNm0 ? stateNm0 + ' Legislative Assembly' : 'Member of Legislative Assembly') : ('Lok Sabha' + (stateNm0 ? ' · ' + stateNm0 : ''));
     var color = partyColor(r.party);
@@ -290,23 +291,72 @@
     if (!cr && !cases.length) {
       crimeHtml = '<p class="shrep-ok">No criminal cases declared in the affidavit.</p>';
     } else {
-      crimeHtml = '<ul class="shrep-cases">' + cases.slice(0, 12).map(function (c) {
-        var title = c.fir || c.case_no || 'Case';
-        var bits = [];
-        if (c.type) bits.push(c.type);
-        if (c.sections) bits.push(c.sections);
-        if (c.other) bits.push(c.other);
-        var meta = [];
-        if (c.court) meta.push(c.court);
-        if (c.charges_framed) meta.push('Charges framed: ' + c.charges_framed);
-        if (c.status) meta.push('Status: ' + c.status);
-        if (c.punishment) meta.push('Punishment: ' + c.punishment);
-        return '<li><strong>' + esc(title) + '</strong>' + (bits.length ? '<span>' + esc(bits.join(' · ')) + '</span>' : '') + (meta.length ? '<small>' + esc(meta.join(' · ')) + '</small>' : '') + '</li>';
-      }).join('') + '</ul>' + (cases.length > 12 ? '<p class="shrep-cases-more">+' + (cases.length - 12) + ' more cases on the affidavit page.</p>' : '');
+      crimeHtml = '<div class="shrep-case-list">' + cases.slice(0, 12).map(function (c, ci) {
+        var title = c.fir || c.case_no || ('Case ' + (ci + 1));
+        var secs = [];
+        if (c.sections) String(c.sections).split(/[,\s]+/).forEach(function (x) { x = x.replace(/[^\w()\/.-]/g, ''); if (x && !/^(ipc|bns)$/i.test(x)) secs.push((c.type || 'IPC') + ' ' + x); });
+        if (c.other) String(c.other).split(/[,\s]+/).forEach(function (x) { x = x.replace(/[^\w()\/.-]/g, ''); if (x && /^\d/.test(x)) secs.push((c.type || 'IPC') + ' ' + x); });
+        secs = secs.filter(function (x, i, a) { return a.indexOf(x) === i; }).slice(0, 12);
+        var framed = /^yes$/i.test(String(c.charges_framed || '').trim());
+        var framedKnown = /^(yes|no)$/i.test(String(c.charges_framed || '').trim());
+        var chip = framedKnown ? '<span class="shrep-case-chip ' + (framed ? 'is-yes' : 'is-no') + '">Charges framed: ' + (framed ? 'Yes' : 'No') + '</span>' : '';
+        var subBits = [];
+        if (c.court) subBits.push('Court: <b>' + esc(String(c.court).replace(/\.\s*$/, '')) + '</b>');
+        if (secs.length) subBits.push(secs.length + ' ' + (c.type || 'IPC') + ' section' + (secs.length === 1 ? '' : 's'));
+        if (c.status) subBits.push('Status: ' + esc(c.status));
+        if (c.punishment) subBits.push('Punishment: ' + esc(c.punishment));
+        var secChips = secs.length ? '<p class="shrep-case-label">' + esc(c.type || 'IPC') + ' sections invoked</p><div class="shrep-case-secs">' + secs.map(function (s, si) { return '<span class="shrep-case-sec' + (si === secs.length - 1 && secs.length > 3 ? ' is-alert' : '') + '">' + esc(s) + '</span>'; }).join('') + '</div>' : '';
+        return '<div class="shrep-case-card">' +
+          '<button type="button" class="shrep-case-toggle" aria-expanded="' + (ci === 0 ? 'true' : 'false') + '" aria-controls="shrep-case-body-' + roleSlug + '-' + ci + '">' +
+            '<span class="shrep-case-head"><span class="shrep-case-title">' + esc(title) + '</span>' + chip + '</span>' +
+            (subBits.length ? '<span class="shrep-case-sub">' + subBits.join(' · ') + '</span>' : '') +
+            '<span class="shrep-case-chev" aria-hidden="true">' + chevron + '</span>' +
+          '</button>' +
+          '<div class="shrep-case-body" id="shrep-case-body-' + roleSlug + '-' + ci + '"' + (ci === 0 ? '' : ' hidden') + '>' + secChips + '</div>' +
+        '</div>';
+      }).join('') + '</div>' + (cases.length > 12 ? '<p class="shrep-cases-more">+' + (cases.length - 12) + ' more cases on the affidavit page.</p>' : '');
     }
-    var itrHtml = selfItr.length
-      ? selfItr.map(function (x) { return barRow(x.fy, x.income, maxItr, '#1453D6'); }).join('')
-      : '<p class="shrep-note">No self ITR income declared in the affidavit.</p>';
+    // ---- declared ITR income: bars + trend line/area (chronological) ----
+    var itrYears = selfItr.slice().reverse();
+    var itrPeak = 0;
+    for (var yi = 1; yi < itrYears.length; yi++) if (itrYears[yi].income > itrYears[itrPeak].income) itrPeak = yi;
+    var itrBars = '', itrTrend = '', itrAvg = 0;
+    if (itrYears.length) {
+      itrBars = '<div class="shrep-itr-bars">' + itrYears.slice().reverse().map(function (x) {
+        var i = itrYears.indexOf(x);
+        var pct = Math.max(2, Math.min(100, x.income / maxItr * 100));
+        var peak = i === itrPeak && itrYears.length > 1;
+        return '<div class="shrep-itr-row' + (peak ? ' is-peak' : '') + '"><span class="shrep-itr-fy">' + esc(x.fy) + '</span>' +
+          '<span class="shrep-itr-track"><i style="width:' + pct.toFixed(1) + '%"></i></span>' +
+          '<b>' + esc(money(x.income)) + '</b></div>';
+      }).join('') + '</div>';
+      itrAvg = itrYears.reduce(function (a, x) { return a + x.income; }, 0) / itrYears.length;
+      var W = 440, H = 165, x0 = 58, x1 = 402, yTop = 30, yBot = 124;
+      var yMax = Math.max.apply(null, itrYears.map(function (x) { return x.income; })) || 1;
+      yMax = yMax * 1.12;
+      var n = itrYears.length;
+      var pts = itrYears.map(function (x, i) {
+        var px = n === 1 ? (x0 + x1) / 2 : x0 + (x1 - x0) * i / (n - 1);
+        var py = yBot - (yBot - yTop) * (x.income / yMax);
+        return { x: px, y: py, d: x };
+      });
+      var line = pts.map(function (p, i) { return (i ? 'L' : 'M') + ' ' + p.x.toFixed(1) + ' ' + p.y.toFixed(1); }).join(' ');
+      var area = line + ' L ' + pts[pts.length - 1].x.toFixed(1) + ' ' + yBot + ' L ' + pts[0].x.toFixed(1) + ' ' + yBot + ' Z';
+      var gy = [yTop, (yTop + yBot) / 2, yBot].map(function (y) { return '<line x1="' + (x0 - 14) + '" y1="' + y + '" x2="' + x1 + '" y2="' + y + '" stroke="#E2E8F0" stroke-dasharray="3 3" stroke-width="1"/>'; }).join('');
+      var yl = [[yTop, yMax], [(yTop + yBot) / 2, yMax * 0.6], [yBot, 0]].map(function (a) { return '<text x="' + (x0 - 22) + '" y="' + (a[0] + 3) + '" text-anchor="end" class="shrep-itr-axis">' + esc(money(a[1]).replace('₹', '₹')) + '</text>'; }).join('');
+      var nodes = pts.map(function (p, i) {
+        var pk = i === itrPeak && n > 1;
+        var lab = p.d.fy.replace(/^(\d{4})-(\d{4})$/, function (m, a, b) { return a.slice(2) + '–' + b.slice(2); });
+        return '<g><circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (pk ? 6 : 5) + '" fill="' + (pk ? '#1453D6' : '#FFFFFF') + '" stroke="' + (pk ? '#FFFFFF' : '#1453D6') + '" stroke-width="2.5"/>' +
+          (pk ? '<text x="' + p.x.toFixed(1) + '" y="' + (p.y - 12).toFixed(1) + '" text-anchor="middle" class="shrep-itr-peak">Peak ' + esc(money(p.d.income)) + '</text>' : '') +
+          '<text x="' + p.x.toFixed(1) + '" y="' + (H - 22) + '" text-anchor="middle" class="shrep-itr-xl' + (pk ? ' is-peak' : '') + '">' + esc(lab) + '</text></g>';
+      }).join('');
+      itrTrend = '<div class="shrep-itr-trend" hidden><svg viewBox="0 0 ' + W + ' ' + H + '" class="shrep-itr-svg" role="img" aria-label="Declared ITR income trend">' +
+        '<defs><linearGradient id="shrepItrGrad-' + roleSlug + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1453D6" stop-opacity="0.18"/><stop offset="100%" stop-color="#1453D6" stop-opacity="0"/></linearGradient></defs>' +
+        gy + yl + '<path d="' + area + '" fill="url(#shrepItrGrad-' + roleSlug + ')"/><path d="' + line + '" fill="none" stroke="#1453D6" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/>' + nodes + '</svg></div>';
+    } else {
+      itrBars = '<p class="shrep-note">No self ITR income declared in the affidavit.</p>';
+    }
     var pl = isMla ? 'MLA local area fund utilisation' : 'MPLADS fund utilisation';
     var contactsHtml = '';
     if (emails.length || phones.length) {
@@ -315,13 +365,21 @@
         (phones.length ? '<div class="shrep-contact"><span>Public phone</span>' + phones.map(function (p) { return '<a href="tel:' + esc(String(p).replace(/[^\d+]/g, '')) + '">' + esc(p) + '</a>'; }).join('') + '</div>' : '') +
         '</div>';
     }
+    function dBar(label, value, max, cls, exact, share) {
+      if (value == null || isNaN(value)) return '';
+      var pct = max > 0 ? Math.max(2, Math.min(100, value / max * 100)) : 0;
+      var tip = esc(label + ' · ' + exact + (share ? ' · ' + share : ''));
+      return '<div class="shrep-dbar ' + cls + '" title="' + tip + '" aria-label="' + tip + '"><span class="shrep-dbar-l">' + esc(label) + '</span>' +
+        '<span class="shrep-dbar-track"><i style="width:' + pct.toFixed(1) + '%"></i></span>' +
+        '<b class="shrep-dbar-v">' + esc(money(value)) + '</b></div>';
+    }
     var fundHtml = '';
     if (!isMla && r.mplads) {
       var f = r.mplads;
       var util = Number(f.utilizationPct), expPct = Number(f.expenditurePct);
       var maxF = Math.max(f.allocated || 0, f.recommended || 0, f.spent || 0, 1);
       var utilClamped = Math.max(0, Math.min(100, isFinite(util) ? util : 0));
-      fundHtml = '<div class="shrep-block shrep-fund"><div class="shrep-block-head"><h4>MPLADS fund utilisation</h4><span class="shrep-fund-pct">' + (isFinite(util) ? util.toFixed(1) + '%' : '--') + '</span></div>' +
+      fundHtml = '<div class="shrep-dcard shrep-d-fund shrep-d-fund-mp"><div class="shrep-dhead"><h4>MPLADS fund utilisation</h4><span class="shrep-dpill is-cyan-pill"><i></i>' + (isFinite(util) ? util.toFixed(1) + '%' : '--') + '</span></div>' +
         '<div class="shrep-fund-meter" role="img" aria-label="MPLADS utilisation ' + (isFinite(util) ? util.toFixed(1) + ' percent' : 'not available') + '"><i style="width:' + utilClamped.toFixed(1) + '%"></i></div>' +
         '<div class="shrep-fund-stats">' +
           '<div><span>Allocated</span><strong>' + esc(money(f.allocated)) + '</strong></div>' +
@@ -329,13 +387,21 @@
           '<div><span>Spent</span><strong>' + esc(money(f.spent)) + '</strong></div>' +
           '<div><span>Unspent</span><strong>' + esc(money(f.unspent)) + '</strong></div>' +
         '</div>' +
-        barRow('Recommended', f.recommended, maxF, '#00B4D8') +
-        barRow('Spent', f.spent, maxF, '#FFFFFF') +
-        barRow('Unspent', f.unspent, maxF, '#E03A24') +
+        '<div class="shrep-dbars">' +
+          dBar('Recommended', f.recommended, maxF, 'is-cyan', exactMoney(f.recommended), f.allocated ? Math.round(f.recommended / f.allocated * 100) + '% of allocated' : '') +
+          dBar('Spent', f.spent, maxF, 'is-cobalt', exactMoney(f.spent), f.allocated ? (f.spent / f.allocated * 100).toFixed(1) + '% of allocated' : '') +
+          dBar('Unspent', f.unspent, maxF, 'is-rose', exactMoney(f.unspent), f.allocated ? (f.unspent / f.allocated * 100).toFixed(1) + '% of allocated' : '') +
+        '</div>' +
         '<p class="shrep-note">' + (f.worksRecommended || 0) + ' works recommended, ' + (f.worksCompleted || 0) + ' completed, ' + (f.pendingWorks || 0) + ' pending. Utilisation is the recommended amount against allocation, as published on MPLADS (mplads.mospi.gov.in) via empoweredindian.in' + (isFinite(expPct) ? '; expenditure is ' + expPct.toFixed(1) + '% of allocation' : '') + '.</p></div>';
+    } else if (!isMla) {
+      fundHtml = '<div class="shrep-dcard shrep-d-fund shrep-d-fund-na"><div class="shrep-dhead"><h4>MPLADS fund utilisation</h4><span class="shrep-dpill is-amber"><i></i>MPLADS</span></div>' +
+        '<div class="shrep-dempty"><span class="shrep-dempty-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M4 18h16M6 18V9m4 9V9m4 9V9m4 9V9M3 9l9-5 9 5"/></svg></span>' +
+        '<strong>Not matched yet</strong><p>MPLADS record is not matched for this MP in the current dataset.</p></div></div>';
     } else {
-      fundHtml = '<div class="shrep-block shrep-fund shrep-fund-na"><div class="shrep-block-head"><h4>' + (isMla ? 'MLA local area fund' : 'MPLADS fund utilisation') + '</h4><span class="shrep-fund-pct">--</span></div>' +
-        '<p class="shrep-note">' + (isMla ? 'MLA local area fund utilisation is published by state legislatures, not in the affidavit or a national API, so it is not shown yet.' : 'MPLADS record not matched for this MP yet.') + '</p></div>';
+      fundHtml = '<div class="shrep-dcard shrep-d-fund shrep-d-fund-na"><div class="shrep-dhead"><h4>MLA local area fund</h4><span class="shrep-dpill is-amber"><i></i>External registry</span></div>' +
+        '<div class="shrep-dempty"><span class="shrep-dempty-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M4 18h16M6 18V9m4 9V9m4 9V9m4 9V9M3 9l9-5 9 5"/></svg></span>' +
+        '<strong>Not included in election affidavit</strong><p>MLA local area fund utilisation is published by state legislatures, not in the affidavit or a national API, so it is not shown yet.</p></div>' +
+        '<details class="shrep-dnote"><summary>Data coverage note<span aria-hidden="true">⌄</span></summary><p>ECI Form 26 affidavits capture personal assets, liabilities, criminal history and ITR filings. MLALAD fund releases and utilisation certificates are maintained separately by the ' + esc(stateNm || 'state') + ' Legislative Assembly and district planning offices.</p></details></div>';
     }
     var hasSansadContact = (contacts.emails && contacts.emails.length) || (contacts.phones && contacts.phones.length);
     var verifiedContact = vf.email || vf.phone;
@@ -387,7 +453,6 @@
     var dotsHtml = houses.map(function (x) {
       return '<button type="button" class="shlead-dot" data-jump="' + x.card + '" aria-label="Jump to the ' + x.label + ' card" aria-current="' + (x.h === r.house ? 'true' : 'false') + '"></button>';
     }).join('');
-    var chevron = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
     var docIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>';
     var initialsTxt = initials(r.name);
     var otherSwitch = other ? '<div class="shlead-switch">' +
@@ -437,20 +502,32 @@
             '<button type="button" class="shlead-arrow" data-jump="' + (nextHouse ? nextHouse.card : '') + '" aria-label="Next card"' + (nextHouse ? '' : ' disabled') + '>' + LEADER_ARROW + '</button>' +
           '</div>' +
         '</div>' +
-        '<details class="shrep-det" id="shrep-det-' + roleSlug + '">' +
-          '<summary><span class="shrep-det-ic">' + docIcon + '</span><span class="shrep-det-sum"><strong>Full affidavit details</strong><small>Assets &amp; liabilities, ' + (isMla ? '' : 'MPLADS fund, ') + 'criminal cases, ITR income' + ((emails.length || phones.length) ? ' & contacts' : '') + '</small></span><span class="shrep-det-chev">' + chevron + '</span></summary>' +
+        '<details class="shrep-det shrep-dash" id="shrep-det-' + roleSlug + '">' +
+          '<summary><span class="shrep-det-ic">' + docIcon + '</span><span class="shrep-det-sum"><strong>Full affidavit details</strong><small>Assets &amp; liabilities, criminal cases, ITR income' + ((emails.length || phones.length) ? ', contacts' : '') + '</small></span><span class="shrep-det-chev">' + chevron + '</span></summary>' +
           '<div class="shrep-det-body">' +
-            '<div class="shrep-det-grid">' +
-              '<section class="shrep-block shrep-wealth"><div class="shrep-block-head"><h4>Assets &amp; liabilities</h4><span class="shrep-badge">Net worth ' + esc(hasAssets ? (net < 0 ? '-' + money(Math.abs(net)) : money(net)) : '--') + '</span></div>' +
-                barRow('Total assets', assets, maxW, '#1453D6') +
-                barRow('Movable', r.movable_assets, maxW, '#00B4D8') +
-                barRow('Immovable', r.immovable_assets, maxW, '#6B6F76') +
-                barRow('Liabilities', liab, maxW, '#E03A24') +
-                '<p class="shrep-note">Totals: assets ' + esc(exactMoney(assets)) + ', liabilities ' + esc(exactMoney(liab)) + '. Movable is derived as total assets minus immovable assets from the affidavit tables.</p>' +
+            '<div class="shrep-dash-grid">' +
+              '<section class="shrep-dcard shrep-d-wealth">' +
+                '<div class="shrep-dhead"><h4>Assets &amp; liabilities</h4><span class="shrep-dpill is-cobalt"><i class="is-ok"></i>Net worth ' + esc(hasAssets ? (net < 0 ? '-' + money(Math.abs(net)) : money(net)) : '--') + '</span></div>' +
+                '<div class="shrep-dbars">' +
+                  (hasAssets
+                    ? dBar('Total assets', assets, maxW, 'is-cobalt', exactMoney(assets), hasAssets && assets ? Math.round(assets / assets * 100) + '% of total assets' : '') +
+                      dBar('Immovable', r.immovable_assets, maxW, 'is-slate', exactMoney(r.immovable_assets), hasAssets && r.immovable_assets != null ? (r.immovable_assets / assets * 100).toFixed(1) + '% of total assets' : '') +
+                      dBar('Movable', r.movable_assets, maxW, 'is-cyan', exactMoney(r.movable_assets), hasAssets && r.movable_assets != null ? (r.movable_assets / assets * 100).toFixed(1) + '% of total assets' : '') +
+                      dBar('Liabilities', liab, maxW, 'is-rose', exactMoney(liab), hasAssets && assets ? (liab / assets * 100).toFixed(1) + '% of total assets' : '')
+                    : '<p class="shrep-note">Asset figures are not in the current affidavit dataset for this representative.</p>') +
+                '</div>' +
+                '<p class="shrep-dfoot">Totals: assets <b>' + esc(exactMoney(assets)) + '</b>, liabilities <b>' + esc(exactMoney(liab)) + '</b>. Movable is derived as total assets minus immovable assets from the affidavit tables.</p>' +
               '</section>' +
               fundHtml +
-              '<section class="shrep-block shrep-crime-tile"><div class="shrep-block-head"><h4>Criminal cases</h4><span class="shrep-crime-chip ' + crimeCls + '">' + cr + ' declared</span></div>' + crimeHtml + '</section>' +
-              '<section class="shrep-block shrep-itr-tile"><div class="shrep-block-head"><h4>Declared ITR income</h4><span class="shrep-badge">self</span></div>' + itrHtml + (selfItr.length ? '<p class="shrep-note">Income declared in self income-tax returns across recent years.</p>' : '') + '</section>' +
+              '<section class="shrep-dcard shrep-d-crime">' +
+                '<div class="shrep-dhead"><h4>Criminal cases</h4><span class="shrep-dpill ' + (cr === 0 ? 'is-ok-pill' : 'is-rose-pill') + '"><i></i>' + cr + ' declared</span></div>' + crimeHtml +
+              '</section>' +
+              '<section class="shrep-dcard shrep-d-itr">' +
+                '<div class="shrep-dhead"><h4>Declared ITR income <span class="shrep-dtag">Self</span></h4>' +
+                  (selfItr.length > 1 ? '<div class="shrep-seg" role="tablist" aria-label="ITR view mode"><button type="button" role="tab" aria-selected="true" data-itr="bars">Bars</button><button type="button" role="tab" aria-selected="false" data-itr="trend">Trend</button></div>' : '') +
+                '</div>' + itrBars + itrTrend +
+                (selfItr.length ? '<div class="shrep-dfoot shrep-dfoot-row"><span>Income declared in self income-tax returns across recent years.</span><span class="shrep-dpill is-plain">' + itrYears.length + '-yr avg: ' + esc(money(itrAvg)) + '</span></div>' : '') +
+              '</section>' +
             '</div>' +
             contactsHtml +
             '<div class="shrep-account">' +
@@ -753,6 +830,25 @@
   initLeaders();
   bindPickers();
   gridEl.addEventListener('click', function (e) {
+    var ct = e.target.closest('.shrep-case-toggle');
+    if (ct) {
+      var openNow = ct.getAttribute('aria-expanded') === 'true';
+      ct.setAttribute('aria-expanded', openNow ? 'false' : 'true');
+      var body = document.getElementById(ct.getAttribute('aria-controls'));
+      if (body) body.hidden = openNow;
+      return;
+    }
+    var it = e.target.closest('[data-itr]');
+    if (it) {
+      var tile = it.closest('.shrep-d-itr'); if (!tile) return;
+      var mode = it.getAttribute('data-itr');
+      var segBtns = tile.querySelectorAll('.shrep-seg button');
+      for (var si = 0; si < segBtns.length; si++) segBtns[si].setAttribute('aria-selected', segBtns[si] === it ? 'true' : 'false');
+      var barsV = tile.querySelector('.shrep-itr-bars'), trendV = tile.querySelector('.shrep-itr-trend');
+      if (barsV) barsV.hidden = mode !== 'bars';
+      if (trendV) trendV.hidden = mode !== 'trend';
+      return;
+    }
     var j = e.target.closest('[data-jump]');
     if (j) {
       var jid = j.getAttribute('data-jump');
@@ -787,6 +883,17 @@
     b.setAttribute('aria-label', compact ? 'Show the full-height photo' : 'Show a compact photo');
     b.innerHTML = '<span aria-hidden="true">⤢</span> ' + (compact ? 'Full photo' : 'Compact');
   });
+  // details disclosure: replay the dashboard entrance/bars/shimmer each time it opens
+  root.addEventListener('toggle', function (e) {
+    var d = e.target;
+    if (!d || !d.classList || !d.classList.contains('shrep-det')) return;
+    if (d.open) {
+      d.classList.add('shrep-details-open');
+      setTimeout(function () { d.classList.remove('shrep-details-open'); }, 1400);
+    } else {
+      d.classList.remove('shrep-details-open');
+    }
+  }, true);
   loadVerified().then(function () {
     verifiedLoaded = true;
     if (state.showList && state.showList.length) {
