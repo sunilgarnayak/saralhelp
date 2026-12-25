@@ -38,7 +38,9 @@
         Tax / Project Reports) with its own tab bar, so the news category bar is suppressed
         there; every other page keeps its existing bar.
    v30: /schemes/ carries its own Government Schemes portal menu (schemes-menu.v1.css|.js, page 18),
-        so the news category bar is suppressed there too; every other page keeps its existing bar. */
+        so the news category bar is suppressed there too; every other page keeps its existing bar.
+   v31: /local/ drops the news category bar and its news feed (owner: remove the India / International /
+        Top Stories + news cards strip from the Local page); Local keeps its own map, widgets and tabs. */
 (function () {
   var C = function (t, h) { return { t: t, h: h }; };
   var TOP = C('Top Stories', '/category/top-stories/');
@@ -64,7 +66,7 @@
   var PAGES = {
     '/news/': { regions: NEWS_REGIONS },
     '/finance/': false,   // v29: finance has its own studios tab bar + workspaces
-    '/local/': { regions: NEWS_REGIONS },
+    '/local/': false,     // v31: local has its own map/directory, no news category bar + feed
     '/schemes/': false,   // v30: schemes has its own Government Schemes portal menu
     '/education/': { regions: NEWS_REGIONS },
     '/travel/': { items: [C('Train', '#train'), C('Flight', '#flight'), C('Bus', '#bus'),
