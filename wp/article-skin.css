@@ -27,7 +27,7 @@
 
 /* ---------- tokens ---------- */
 .sh-article-art {
-  --sha-bg: #f8f8ff;
+  --sha-bg: #FCFCFA;
   --sha-page-glow: radial-gradient(58vw 58vw at -6% -10%, #ededff 0%, rgba(237, 237, 255, 0) 68%), radial-gradient(52vw 52vw at 106% 2%, #f2f6ff 0%, rgba(242, 246, 255, 0) 68%), radial-gradient(54vw 54vw at 14% 114%, #fafaff 0%, rgba(250, 250, 255, 0) 70%), radial-gradient(48vw 48vw at 92% 108%, #f6f3ff 0%, rgba(246, 243, 255, 0) 70%);
   --sha-surface: #fcfcff; --sha-surface-2: #eef3fa; --sha-tint: #eef3fa;
   --sha-ink: #0a1f33; --sha-ink-2: #34485c; --sha-muted: #566a7f;
@@ -55,7 +55,7 @@
   --sha-desk: #0b5fff; --sha-desk-fg: #ffffff; --sha-desk-hi: var(--sha-desk);
   --sha-desk-soft: color-mix(in srgb, var(--sha-desk) 10%, transparent);
   /* legacy --sh-* harmony: visuals (news-visuals.v5.css) + news-rewrite widgets inside the article */
-  --sh-ink: #0a1f33; --sh-muted: #566a7f; --sh-surface: #fcfcff; --sh-bg: #f8f8ff;
+  --sh-ink: #0a1f33; --sh-muted: #566a7f; --sh-surface: #fcfcff; --sh-bg: #FCFCFA;
   --sh-line: rgba(10, 31, 51, .08); --sh-accent: #0b5fff;
   color: var(--sha-ink);
 }

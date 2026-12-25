@@ -28,7 +28,7 @@
   --f-glass-blur: blur(18px) saturate(1.6);
   --f-chip-ink: #2D4358;
   /* sports band (Fluent 2): neutrals, brand ramp and the red liquid-glass pane */
-  --f-band-bg: #F3F3F3;
+  --f-band-bg: #FCFCFA;
   --f-band-pane: rgba(252, 252, 255, 0.82);
   --f-band-edge: rgba(252, 252, 255, 0.70);
   --f-band-ink: #242424;
@@ -648,7 +648,7 @@ html[data-theme="dark"] h2.wp-block-post-title > a:hover { color: #5B9BFF; }
   --sp-edge: rgba(8, 26, 44, 0.55);
   --sp-edge-dark: rgba(246, 235, 200, 0.18);
   --sp-ground: #0B1622;
-  --sp-paper: #FCFCFF;
+  --sp-paper: #FCFCFA;
   --sp-cream: #F6EBC8;
   --sp-cream-hover: #FFF7DF;
   --sp-cream-press: #EADFB6;

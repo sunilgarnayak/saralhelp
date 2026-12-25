@@ -1,5 +1,5 @@
 /* SaralHelp Liquid Glass header + footer styles (source: Liquid Glass Headers/Footers HTMLs).
-   Served from R2 at https://saralhelp.com/media/site/liquid-glass.v53.css (immutable; bump the version on every change). */
+   Served from R2 at https://saralhelp.com/media/site/liquid-glass.v55.css (immutable; bump the version on every change). */
 /* Theme tokens: keep quiet-newsroom (--sh-*) and liquid glass (data-theme) in step. */
 
 /* ===== Site-wide layout column (binding: .ai/DESIGN_SPEC.md) =====
@@ -42,9 +42,9 @@ body:has(.sh-page-shell) .alignfull,
 body:has(.sh-masthead) .alignfull { margin-inline: 0 !important; }
   html[data-theme="light"] {
     color-scheme: light;
-    --sh-ink: #1b1f23; --sh-muted: #5b6670; --sh-surface: #ffffff; --sh-bg: #f6f5f2;
+    --sh-ink: #1b1f23; --sh-muted: #5b6670; --sh-surface: #ffffff; --sh-bg: #FCFCFA;
     --sh-line: #d9d6cf; --sh-accent: #0b5c8a; --sh-pos: #1e6b3a; --sh-neg: #a1262c;
-    --sh-lg-canvas: #EEF4FC;
+    --sh-lg-canvas: #FCFCFA;
     --sh-lg-orb-1: rgba(11, 95, 255, 0.24);
     --sh-lg-orb-2: rgba(0, 128, 143, 0.20);
     --sh-lg-orb-3: rgba(255, 176, 0, 0.20);
@@ -1491,14 +1491,14 @@ body .sh-lg [data-sh-theme]:active > .ic {
 
 /* ===== v20 - Page canvas: flat ghost-white on every page (light theme) =====
    Requested 2026-12-19: flat canvas, no gradient wash. Recoloured 2026-12-22 (D-108: owner asked
-   for the footer glass islands' tone): #F8F8FF -> #FCFCFF on every page. !important because
+   for the footer glass islands' tone): #F8F8FF -> #FCFCFA single premium white on every page (2026-12-25). !important because
    page-bg.v1.css (another session, loaded last in snippet #29) tints this same canvas; their file
    stays untouched. Dark theme keeps its own #07121E canvas.
    To restore the tinted version, delete this block and bump the version. */
 html[data-theme="light"] body,
 html:not([data-theme]) body {
-  --sh-lg-canvas: #FCFCFF;
-  background-color: #FCFCFF !important;
+  --sh-lg-canvas: #FCFCFA;
+  background-color: #FCFCFA !important;
   background-image: none !important;
 }
 
@@ -1535,7 +1535,7 @@ html[data-theme="dark"] .sh-lg-header .v1-capsule {
 
 /* ===== v53: news-page + article canvas = MSN white (owner request 2026-12-22) =====
    Owner picked MSN's article background for the news pages and the post template; measured live
-   on msn.com (en-in news consumption feed): pure white rgb(255,255,255) across top/side/mid.
+   on msn.com (en-in news consumption feed): pure white rgb(255,255,255) across top/side/mid. Unified to #FCFCFA single premium white 2026-12-25.
    Pages 15-19 = the news-layout pages (/news/ + the four D-051 replicas); body.sh-art-v2 = the
    article template body class (saralhelp-article-skin.php). Light theme only - dark keeps
    #07121E. Overrides the v51 #FCFCFF site canvas on exactly these pages; specificity (0,2,2)
@@ -1552,5 +1552,5 @@ html:not([data-theme]) body.page-id-17,
 html:not([data-theme]) body.page-id-18,
 html:not([data-theme]) body.page-id-19,
 html:not([data-theme]) body.sh-art-v2 {
-  background-color: #FFFFFF !important;
+  background-color: #FCFCFA !important;
 }

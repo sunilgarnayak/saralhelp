@@ -19,7 +19,7 @@
 .sx-cmp-bar,
 .sx-kbd-fab {
   /* surfaces (also scoped to the body-appended dialog + scrim, which live outside .sx) */
-  --sx-canvas: #F6F5F1;
+  --sx-canvas: #FCFCFA;
   --sx-card: #FFFFFF;
   --sx-dialog: #FFFFFF;
   --sx-glass: #FFFFFF;

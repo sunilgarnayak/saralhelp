@@ -890,6 +890,13 @@ html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-r
 html body .sh-masthead.sh-travel-masthead .unified-plate .mh-foot {
   display: none;
 }
+
+/* v22: single premium white body background on /travel/ (outranks the
+   travel-masthead v42 #FCFCFF body rule at equal specificity, later sheet). */
+html[data-theme="light"] body.page-id-20,
+html:not([data-theme]) body.page-id-20 {
+  background-color: #FCFCFA !important;
+}
 @media (min-width: 961px) {
   html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid {
     gap: 10px !important;
