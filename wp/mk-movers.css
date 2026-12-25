@@ -22,7 +22,6 @@ html body #mkMoversHost .mkm-deck.mkm-gainers .mkm-title { color: #0F6B4A; }
 html body #mkMoversHost .mkm-deck.mkm-losers .mkm-title { color: #D61F26; }
 html[data-theme="dark"] body #mkMoversHost .mkm-deck.mkm-gainers .mkm-title { color: #4ECB9A; }
 html[data-theme="dark"] body #mkMoversHost .mkm-deck.mkm-losers .mkm-title { color: #FB7185; }
-html body #mkMoversHost .mkm-count { font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ab-muted, #64748B); white-space: nowrap; }
 html body #mkMoversHost .mkm-track { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
 
 html body #mkMoversHost .mkm-card {

@@ -108,7 +108,7 @@
     }).join('');
     var dots = rows.map(function (r, i) { return '<button type="button" class="mkm-dot" data-mkm-dot="' + i + '" aria-label="Show ' + esc(r.name) + '"' + (i === 0 ? ' aria-current="true"' : '') + '></button>'; }).join('');
     return '<section class="mkm-deck mkm-' + kind + '" data-mkm-deck="' + esc(deckId) + '" aria-label="' + esc(title) + '">' +
-      '<div class="mkm-deck-head"><span class="mkm-count">' + rows.length + ' companies</span><h3 class="mkm-title">' + esc(title) + '</h3></div>' +
+      '<div class="mkm-deck-head"><h3 class="mkm-title">' + esc(title) + '</h3></div>' +
       '<div class="mkm-stage" data-mkm-stage><div class="mkm-track" data-mkm-track>' + cards + '</div></div>' +
       '<div class="mkm-deck-foot"><span class="mkm-dots" role="tablist" aria-label="' + esc(title) + ' cards">' + dots + '</span>' +
       '<span class="mkm-nav"><button type="button" class="mkm-arrow" data-mkm-prev aria-label="Previous company in ' + esc(title) + '">' + IC_L + '</button><button type="button" class="mkm-arrow" data-mkm-next aria-label="Next company in ' + esc(title) + '">' + IC_R + '</button></span></div>' +
