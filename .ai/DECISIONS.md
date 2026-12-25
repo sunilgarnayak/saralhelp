@@ -1895,3 +1895,17 @@ Consequences:
 - Card count is computed from the measured card width and the column width with a 0.56 coverage factor for a turned card: 5 at >= 1100px, 3 at 768-1000px, 1 below 560px.
 - The lift (ambient shadow + inner highlight) is duplicated for dark mode, where a white inner highlight would read as a rim light.
 - No drag gesture was added: the deck keeps auto-advance, card click, and ArrowLeft/ArrowRight when a card has focus.
+
+## 2026-12-25 (indicators) - studies are computed in-browser and RSI gets its own synced pane
+
+Decision: SMA, EMA, Bollinger Bands, Volume and RSI are calculated from the candle files already on screen (no vendor study series), configured from one in-chart panel, and the RSI lives in its own Lightweight Charts instance whose time scale is linked to the price chart in both directions.
+
+Why: the owner asked for a TradingView-like study menu that the viewer configures, on a page that must stay free and licence-free. Computing from our own bars keeps every line auditable ("computed here from the candles on screen"), and a second pane is the only way to give RSI a fixed 0-100 scale without squeezing the price pane.
+
+Alternatives rejected: a TradingView embed widget (licensed, and we already vendored Lightweight Charts); drawing RSI into the price pane (0-100 does not share a price axis with a 25,000 index); one chart with a separate price scale id for RSI (Lightweight Charts v4 pans them together but cannot stack the scale under the pane with its own axis height).
+
+Consequences:
+- Both charts reserve minimumWidth 86 on the price axis, otherwise the RSI plot starts ~14px left of the candle plot.
+- The price chart's time scale is hidden while the RSI pane is open and the RSI chart carries the one time axis, so there is a single row of dates.
+- Volume is only drawn when the current file has volume; the row states "no volume in this file" instead of promising bars that do not exist.
+- Settings are per browser, not per index, under 'shmk-ind' ('mkind' collides with another key the site deletes).

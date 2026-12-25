@@ -55,10 +55,14 @@
     var CHART_BASE = 'https://saralhelp.com/media/site/data/chart/';
     /* TradingView-style intervals. Yahoo has no 10-minute interval, so 10m pairs two of our 5m bars. */
     var TFS = [['1m', '1d-1m'], ['5m', '5d-5m'], ['10m', '5d-5m'], ['15m', '5d-15m'], ['1h', '1mo-60m'], ['1D', '1y-1d'], ['1W', '5y-1wk'], ['1M', 'max-1mo']];
-    var COL = { up: '#0F6B4A', down: '#D61F26', s20: '#B7791F', s50: '#5B6472' };
+    var COL = { up: '#0F6B4A', down: '#D61F26', s20: '#B7791F', s50: '#5B6472', e1: '#0F3FC4', e2: '#0A5F63', bb: '#8E8E93' };
+    /* Studies the viewer switches on, with their own periods. SMA has its own on/off (the MA toggle
+       above the chart); the rest live here and are remembered on this device. */
+    var ST = { sma: [20, 50], ema: [9, 21], bb: [20, 2], rsi: [14, 70, 30], on: { ema: false, bb: false, rsi: false, vol: true } };
     var AGG = { 2: 2 }; // 10m = two 5m bars
     var MOVERS = 'https://saralhelp.com/media/site/data/chart/movers.json';
     var lcPromise = null, chartApi = null, mainSeries = null, volSeries = null, line20 = null, line50 = null;
+    var emaA = null, emaB = null, bbU = null, bbM = null, bbL = null, rsiApi = null, rsiS = null, rsiLines = [], syncing = false, indLab = '';
     var datasets = {}, curSym = '^NSEI', tf = 1, curBars = [], snap = null, smaOn = true, obOn = false, obPrim = null, meta = null;
     /* Drawings are anchored to bar index + price, so they stay put through zoom, pan and interval
        changes; they are kept per index in localStorage. */
@@ -76,7 +80,8 @@
       fib: svg('<path d="M4 5.5h12M4 9.17h9.5M4 12.83h7M4 14.5h12"/>'),
       undo: svg('<path d="M5 8.5h7.5a3.5 3.5 0 0 1 0 7H9"/><path d="M7.5 5L4 8.5 7.5 12"/>'),
       clear: svg('<path d="M4 6h12M8 6V4.5h4V6M6 6l.6 9.5A1.5 1.5 0 0 0 8.1 17h3.8a1.5 1.5 0 0 0 1.5-1.5L14 6"/>'),
-      full: svg('<path d="M8 3.5H3.5V8M12 3.5h4.5V8M8 16.5H3.5V12M12 16.5h4.5V12"/>')
+      full: svg('<path d="M8 3.5H3.5V8M12 3.5h4.5V8M8 16.5H3.5V12M12 16.5h4.5V12"/>'),
+      ind: svg('<path d="M3.5 7h13M3.5 13h13"/><circle cx="8" cy="7" r="1.9"/><circle cx="12.5" cy="13" r="1.9"/>')
     };
     var TOOLS = [['', 'Cursor'], ['trend', 'Trend line'], ['hline', 'Horizontal line'], ['vline', 'Vertical line'], ['rect', 'Rectangle'], ['fib', 'Fib retracement']];
     var drawings = [], tool = '', drawPrim = null, drawReq = null, drawnDrag = null, drawInk = '#0F1115', drawCard = '#FFFFFF';
@@ -137,6 +142,25 @@
         '.mk.mk-ison .mk-topright{gap:12px}' +
         'html.mk-noscroll,html.mk-noscroll body{overflow:hidden}' +
         '.mk-chart[aria-busy="true"]{opacity:.55}' +
+        '.mk-ind{position:absolute;left:52px;top:12px;z-index:6;width:252px;padding:12px 13px 11px;border:1px solid var(--mk-hair);border-radius:13px;background:var(--mk-panel);box-shadow:0 24px 54px -26px rgba(8,12,20,.6),0 2px 6px -3px rgba(8,12,20,.12)}' +
+        'html[data-theme="dark"] .mk-ind{box-shadow:0 26px 56px -26px rgba(0,0,0,.9),0 1px 3px rgba(0,0,0,.5)}' +
+        '.mk-ind[hidden]{display:none}' +
+        '.mk-indh{margin:0 0 6px;font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mk-ter)}' +
+        '.mk-inrow{display:flex;align-items:center;gap:7px;min-height:32px;font-size:13px;color:var(--mk-ink)}' +
+        '.mk-inrow>input[type="checkbox"]{flex:none;margin:0;width:15px;height:15px;accent-color:#0F6B4A;cursor:pointer}' +
+        '.mk-inm{flex:1 1 auto;font-weight:500;cursor:pointer}' +
+        '.mk-innum{flex:none;width:46px;height:26px;padding:0 4px;text-align:center;border:1px solid var(--mk-hair2);border-radius:7px;background:transparent;color:var(--mk-ink);font:inherit;font-size:12px;font-variant-numeric:tabular-nums;-moz-appearance:textfield}' +
+        '.mk-innum:focus-visible{outline:2px solid var(--mk-up);outline-offset:1px}' +
+        '.mk-insub{gap:6px}' +
+        '.mk-inlab2{font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--mk-ter)}' +
+        '.mk-insub .mk-inlab2:first-child{flex:1 1 auto}' +
+        '.mk-inf{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--mk-hair);font-size:11px;line-height:1.45;color:var(--mk-ter)}' +
+      '.mk-volno{margin-left:auto;font-size:10px;color:var(--mk-ter)}' +
+        '.mk-rsi{height:132px;margin-top:4px;flex:none}' +
+        '.mk-rsi[hidden]{display:none}' +
+        '.mk-fs .mk-ind{top:16px;left:58px}' +
+        '.mk-fs .mk-chartwrap{display:flex;flex-direction:column}' +
+        '.mk-fs .mk-chart{flex:1 1 auto;min-height:0;height:auto}' +
         '.mk-legend{position:absolute;left:66px;top:16px;z-index:3;pointer-events:none;font-size:11.5px;line-height:1.6;color:var(--mk-sub);font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace}' +
         '.mk-legend b{color:var(--mk-ink);font-weight:600}' +
         '.mk-lgbar{margin-left:8px}' +
@@ -209,7 +233,7 @@
         '.mk-empty{padding:12px 11px;font-size:13px;color:var(--mk-ter)}' +
         '@media(max-width:1000px){.mk-stats{grid-template-columns:repeat(2,1fr)}.mk-cell:nth-child(3){border-left:0;padding-left:0}.mk-cell:nth-child(n+3){border-top:1px solid var(--mk-hair)}.mk-lists{grid-template-columns:1fr;gap:10px}}' +
         '@media(max-width:760px){.mk-top{align-items:flex-start}.mk-seg{max-width:100%;overflow-x:auto}.mk-chart{height:400px}.mk-hgrid{grid-template-columns:repeat(auto-fill,minmax(136px,1fr))}}' +
-        '@media(max-width:560px){.mk-tf{min-width:28px;padding:0 6px}.mk-chart{height:360px}.mk-price{font-size:34px}.mk-cell{padding:16px 14px}.mk-hgrid{grid-template-columns:1fr 1fr}.mk-fan{height:176px}.mk-fcard{top:28px;width:246px;height:118px;margin-left:-123px}.mk-fpx{font-size:20px}.mk-legend{font-size:10.5px;left:54px;top:12px}.mk-lgt,.mk-o,.mk-h,.mk-l{display:none}.mk-tool{width:30px;height:30px}.mk-tools{left:6px;top:6px;padding:4px}}' +
+        '@media(max-width:560px){.mk-tf{min-width:28px;padding:0 6px}.mk-chart{height:360px}.mk-price{font-size:34px}.mk-cell{padding:16px 14px}.mk-hgrid{grid-template-columns:1fr 1fr}.mk-fan{height:176px}.mk-fcard{top:28px;width:246px;height:118px;margin-left:-123px}.mk-fpx{font-size:20px}.mk-legend{font-size:10.5px;left:54px;top:12px}.mk-lgt,.mk-o,.mk-h,.mk-l{display:none}.mk-tool{width:30px;height:30px}.mk-tools{left:6px;top:6px;padding:4px}.mk-ind{left:46px;top:6px;width:min(252px,calc(100vw - 58px))}.mk-rsi{height:104px}}' +
         '@media(prefers-reduced-motion:reduce){.mk-htile,.mk-tf,.mk-tool{transition:none}.mk-htile:hover{transform:none}.mk-flow{animation:none;background-position:30% 50%}.mk-fcard{transition:opacity .2s}.mk-beam{transition:none}}';
       document.head.appendChild(s);
     }
@@ -236,7 +260,7 @@
           autoSize: true,
           layout: { background: { type: 'solid', color: 'transparent' }, textColor: dark ? '#8E8E93' : '#86868B', fontFamily: '"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace', fontSize: 11, attributionLogo: false },
           grid: { vertLines: { color: grid }, horzLines: { color: grid } },
-          rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.08, bottom: 0.26 } },
+          rightPriceScale: { borderVisible: false, minimumWidth: 86, scaleMargins: { top: 0.08, bottom: 0.26 } },
           timeScale: { borderVisible: false, timeVisible: true, secondsVisible: false, rightOffset: 3, tickMarkFormatter: tickLabel },
           crosshair: { mode: root.LightweightCharts.CrosshairMode.Normal, vertLine: { color: ch, width: 1, style: 2, labelBackgroundColor: chip }, horzLine: { color: ch, width: 1, style: 2, labelBackgroundColor: chip } },
           localization: { locale: 'en-IN', timeFormatter: istTime, priceFormatter: function (p) { return fmt(p); } },
@@ -409,6 +433,8 @@
         return '<button type="button" class="mk-tool" data-tool="' + t[0] + '" aria-pressed="' + (tool === t[0] ? 'true' : 'false') + '" aria-label="' + t[1] + '" title="' + t[1] + (t[0] ? ' \u00b7 drag on the chart' : ' \u00b7 pan the chart') + '">' + ICONS[t[0]] + '</button>';
       }).join('') +
         '<span class="mk-rail-sep" role="separator"></span>' +
+        '<button type="button" class="mk-tool" id="mkIndBtn" aria-expanded="false" aria-controls="mkInd" aria-label="Indicators and settings" title="Indicators">' + ICONS.ind + '</button>' +
+        '<span class="mk-rail-sep" role="separator"></span>' +
         '<button type="button" class="mk-tool" id="mkUndo"' + (n ? '' : ' disabled') + ' aria-label="Undo last drawing" title="Undo">' + ICONS.undo + '</button>' +
         '<button type="button" class="mk-tool" id="mkClear"' + (n ? '' : ' disabled') + ' aria-label="Clear all drawings on this index" title="Clear all">' + ICONS.clear + '</button>' +
         '<span class="mk-rail-sep" role="separator"></span>' +
@@ -560,6 +586,148 @@
       return out;
     }
 
+    /* ---- Studies the viewer tunes from the indicator menu ------------------------------------------
+       EMA, Bollinger Bands, volume and RSI (with overbought / oversold levels). Everything is computed
+       in the browser from the candles on screen; nothing is a vendor series. */
+    function emaS(bars, n) {
+      var out = [], k = 2 / (n + 1), e = null, i;
+      for (i = 0; i < bars.length; i++) {
+        e = e == null ? bars[i][4] : bars[i][4] * k + e * (1 - k);
+        if (i >= n - 1) out.push({ time: bars[i][0], value: e });
+      }
+      return out;
+    }
+    function boll(bars, n, m) {
+      var up = [], mid = [], lo = [], sum = 0, sq = 0, i, mean, sd;
+      for (i = 0; i < bars.length; i++) {
+        sum += bars[i][4]; sq += bars[i][4] * bars[i][4];
+        if (i >= n) { sum -= bars[i - n][4]; sq -= bars[i - n][4] * bars[i - n][4]; }
+        if (i < n - 1) continue;
+        mean = sum / n; sd = Math.sqrt(Math.max(0, sq / n - mean * mean));
+        mid.push({ time: bars[i][0], value: mean });
+        up.push({ time: bars[i][0], value: mean + m * sd });
+        lo.push({ time: bars[i][0], value: mean - m * sd });
+      }
+      return { up: up, mid: mid, lo: lo };
+    }
+    /* Wilder's RSI, 0-100. */
+    function rsiVal(bars, n) {
+      var out = [], g = 0, l = 0, i, ch, gain, loss;
+      for (i = 1; i < bars.length; i++) {
+        ch = bars[i][4] - bars[i - 1][4]; gain = ch > 0 ? ch : 0; loss = ch < 0 ? -ch : 0;
+        if (i <= n) { g += gain; l += loss; if (i < n) continue; g /= n; l /= n; }
+        else { g = (g * (n - 1) + gain) / n; l = (l * (n - 1) + loss) / n; }
+        out.push({ time: bars[i][0], value: l === 0 ? 100 : 100 - 100 / (1 + g / l) });
+      }
+      return out;
+    }
+    /* Study ink per theme: the light values are too dark on the dark canvas. */
+    function indInk() {
+      var d = isDark();
+      return { s20: d ? '#D8A63F' : '#B7791F', s50: d ? '#A1A1A6' : '#5B6472', e1: d ? '#7EA2FF' : '#0F3FC4', e2: d ? '#6FD3C9' : '#0A5F63', bb: d ? '#9AA0AA' : '#8E8E93' };
+    }
+    function applyStudies() {
+      if (!chartApi || !mainSeries) return;
+      var C = indInk(), hasVol = curBars.some(function (b) { return b[5] > 0; }), showVol = hasVol && ST.on.vol;
+      volSeries.setData(showVol ? curBars.map(function (b) { var vc = volC(); return { time: b[0], value: b[5] || 0, color: b[4] >= b[1] ? vc[0] : vc[1] }; }) : []);
+      chartApi.priceScale('vol').applyOptions({ scaleMargins: { top: showVol ? 0.80 : 1, bottom: 0 } });
+      chartApi.priceScale('right').applyOptions({ scaleMargins: { top: 0.08, bottom: showVol ? 0.26 : 0.08 } });
+      line20.setData(smaOn ? sma(curBars, ST.sma[0]) : []);
+      line50.setData(smaOn ? sma(curBars, ST.sma[1]) : []);
+      emaA.setData(ST.on.ema ? emaS(curBars, ST.ema[0]) : []);
+      emaB.setData(ST.on.ema ? emaS(curBars, ST.ema[1]) : []);
+      var bb = ST.on.bb ? boll(curBars, ST.bb[0], ST.bb[1]) : null;
+      bbU.setData(bb ? bb.up : []); bbM.setData(bb ? bb.mid : []); bbL.setData(bb ? bb.lo : []);
+      rsiPane();
+      indLab = (smaOn ? '<span style="color:' + C.s20 + '">SMA ' + ST.sma[0] + '</span> <span style="color:' + C.s50 + '">SMA ' + ST.sma[1] + '</span>' : '') +
+        (ST.on.ema ? ' <span style="color:' + C.e1 + '">EMA ' + ST.ema[0] + '</span> <span style="color:' + C.e2 + '">EMA ' + ST.ema[1] + '</span>' : '') +
+        (ST.on.bb ? ' <span style="color:' + C.bb + '">BB ' + ST.bb[0] + ' \u00b7 ' + ST.bb[1] + '</span>' : '') +
+        (ST.on.rsi ? ' <span style="color:' + C.s20 + '">RSI ' + ST.rsi[0] + ' \u00b7 ' + ST.rsi[2] + '/' + ST.rsi[1] + '</span>' : '');
+      onCross(null);
+    }
+    /* RSI gets its own pane under the price chart, the way a terminal stacks studies, and the two
+       panes share one time scale so panning either moves both. */
+    function linkRange(a, b) {
+      if (!a || !b) return;
+      a.timeScale().subscribeVisibleLogicalRangeChange(function (r) {
+        if (syncing || !r || !b) return;
+        syncing = true; try { b.timeScale().setVisibleLogicalRange(r); } catch (e) {} syncing = false;
+      });
+    }
+    function rsiPane() {
+      var host = $('#mkRsi'), on = ST.on.rsi && curBars.length > 1;
+      if (!host) return;
+      if (!on) {
+        if (rsiApi) { try { rsiApi.remove(); } catch (e) {} rsiApi = null; rsiS = null; rsiLines = []; }
+        host.hidden = true;
+        if (chartApi) chartApi.timeScale().applyOptions({ visible: true });
+        return;
+      }
+      host.hidden = false;
+      chartApi.timeScale().applyOptions({ visible: false });
+      if (!rsiApi) {
+        var c = pal().chart;
+        c.rightPriceScale = { borderVisible: false, minimumWidth: 86, scaleMargins: { top: 0.06, bottom: 0.06 } };
+        c.timeScale = { borderVisible: false, visible: true, timeVisible: intraday(tf), secondsVisible: false, rightOffset: 3, tickMarkFormatter: tickLabel };
+        c.grid = { vertLines: c.grid.vertLines, horzLines: { visible: false } };
+        rsiApi = root.LightweightCharts.createChart(host, c);
+        rsiS = rsiApi.addLineSeries({ color: indInk().s20, lineWidth: 1.5, priceLineVisible: false, lastValueVisible: true, priceFormat: { type: 'price', precision: 1, minMove: 0.1 } });
+        rsiS.applyOptions({ autoscaleInfoProvider: function () { return { priceRange: { minValue: 0, maxValue: 100 } }; } });
+        linkRange(chartApi, rsiApi); linkRange(rsiApi, chartApi);
+        var r = chartApi.timeScale().getVisibleLogicalRange();
+        if (r) { syncing = true; try { rsiApi.timeScale().setVisibleLogicalRange(r); } catch (e) {} syncing = false; }
+      }
+      rsiApi.timeScale().applyOptions({ timeVisible: intraday(tf) });
+      rsiS.applyOptions({ color: indInk().s20 });
+      rsiS.setData(rsiVal(curBars, ST.rsi[0]));
+      rsiLines.forEach(function (l) { try { rsiS.removePriceLine(l); } catch (e) {} });
+      rsiLines = [
+        rsiS.createPriceLine({ price: ST.rsi[1], color: 'rgba(214,31,38,.6)', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: 'OB' }),
+        rsiS.createPriceLine({ price: ST.rsi[2], color: 'rgba(15,107,74,.6)', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: 'OS' })
+      ];
+    }
+
+    /* ---- Indicator menu: one row per study, each with its own numbers ------------------------------- */
+    function saveInd() {
+      try { window.localStorage.setItem('shmk-ind', JSON.stringify({ sma: smaOn, on: ST.on, n: { sma: ST.sma, ema: ST.ema, bb: ST.bb, rsi: ST.rsi } })); } catch (e) {}
+    }
+    function loadInd() {
+      try {
+        var j = JSON.parse(window.localStorage.getItem('shmk-ind') || '0') || {};
+        if (typeof j.sma === 'boolean') smaOn = j.sma;
+        if (j.on) Object.keys(ST.on).forEach(function (k) { if (typeof j.on[k] === 'boolean') ST.on[k] = j.on[k]; });
+        if (j.n) Object.keys(j.n).forEach(function (k) { if (ST[k] && Array.isArray(j.n[k]) && j.n[k].length === ST[k].length) ST[k] = j.n[k].map(Number); });
+      } catch (e) {}
+    }
+    function indNum(k, i, lo, hi, step) {
+      return '<input class="mk-innum" type="number" inputmode="decimal" min="' + lo + '" max="' + hi + '" step="' + (step || 1) + '" value="' + ST[k][i] +
+        '" data-num="' + k + ':' + i + '" aria-label="' + k.toUpperCase() + ' setting ' + (i + 1) + '">';
+    }
+    function drawInd() {
+      var p = $('#mkInd'); if (!p) return;
+      var row = function (k, label) {
+        return '<div class="mk-inrow"><input type="checkbox" id="mkIn-' + k + '" data-on="' + k + '"' + ((k === 'sma' ? smaOn : ST.on[k]) ? ' checked' : '') +
+          '><label class="mk-inm" for="mkIn-' + k + '">' + label + '</label>';
+      };
+      p.innerHTML = '<p class="mk-indh">Indicators</p>' +
+        row('sma', 'SMA') + indNum('sma', 0, 2, 400) + indNum('sma', 1, 2, 400) + '</div>' +
+        row('ema', 'EMA') + indNum('ema', 0, 2, 400) + indNum('ema', 1, 2, 400) + '</div>' +
+        row('bb', 'Bollinger') + indNum('bb', 0, 2, 400) + indNum('bb', 1, 0.5, 5, 0.5) + '</div>' +
+        (curBars.some(function (b) { return b[5] > 0; }) ? row('vol', 'Volume') : row('vol', 'Volume').replace(' checked', '').replace('><label', ' disabled><label')) + (curBars.some(function (b) { return b[5] > 0; }) ? '' : '<span class="mk-volno">no volume in this file</span>') + '</div>' +
+        row('rsi', 'RSI') + indNum('rsi', 0, 2, 100) + '</div>' +
+        '<div class="mk-inrow mk-insub"><span class="mk-inlab2">Overbought</span>' + indNum('rsi', 1, 51, 99) +
+        '<span class="mk-inlab2">Oversold</span>' + indNum('rsi', 2, 1, 49) + '</div>' +
+        '<p class="mk-inf">Every line is computed here from the candles on screen. Your settings stay on this device.</p>';
+    }
+    function openInd(on) {
+      var p = $('#mkInd'); if (!p) return;
+      if (on === undefined) on = p.hidden;
+      if (on) drawInd();
+      p.hidden = !on;
+      var b = $('#mkIndBtn'); if (b) b.setAttribute('aria-expanded', on ? 'true' : 'false');
+      if (on) { var f = p.querySelector('input'); if (f) f.focus(); }
+    }
+
     function onCross(b) {
       var lg = document.getElementById('mkLegend'); if (!lg) return;
       var last = curBars.length ? curBars[curBars.length - 1] : null;
@@ -567,7 +735,8 @@
       var v = d || (last ? { open: last[1], high: last[2], low: last[3], close: last[4] } : null);
       if (!v) { lg.textContent = ''; return; }
       lg.innerHTML = '<b>' + esc((meta && meta.name) || curSym) + '</b><span class="mk-lgbar"><span class="mk-o">O ' + fmt(v.open) + '</span> <span class="mk-h">H ' + fmt(v.high) + '</span> <span class="mk-l">L ' + fmt(v.low) + '</span> <b class="' + (v.close >= v.open ? 'ab-pos' : 'ab-neg') + '">' + fmt(v.close) + '</b></span>' +
-        (b && b.time ? '<span class="mk-lgt">' + esc(istTime(b.time)) + '</span>' : '');
+        (b && b.time ? '<span class="mk-lgt">' + esc(istTime(b.time)) + '</span>' : '') +
+        (indLab ? '<span class="mk-lgbar">' + indLab + '</span>' : '');
     }
 
     /* Index search: type to filter the 42 published markets, arrow keys and Enter to pick one. */
@@ -648,6 +817,12 @@
           chartApi.priceScale('vol').applyOptions({ scaleMargins: { top: 0.80, bottom: 0 } });
           line20 = chartApi.addLineSeries({ color: COL.s20, lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
           line50 = chartApi.addLineSeries({ color: COL.s50, lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+          var C = indInk();
+          emaA = chartApi.addLineSeries({ color: C.e1, lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+          emaB = chartApi.addLineSeries({ color: C.e2, lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+          bbU = chartApi.addLineSeries({ color: C.bb, lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+          bbM = chartApi.addLineSeries({ color: C.bb, lineWidth: 1, lineStyle: 3, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+          bbL = chartApi.addLineSeries({ color: C.bb, lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
           chartApi.subscribeCrosshairMove(onCross);
           wireDraw(host);
         }
@@ -655,13 +830,8 @@
         loadDrawings();
         curBars = AGG[tf] ? aggregate(sd.bars, AGG[tf]) : sd.bars;
         chartApi.applyOptions({ timeScale: { timeVisible: intraday(tf) } });
-        var hasVol = curBars.some(function (b) { return b[5] > 0; });
         mainSeries.setData(curBars.map(function (b) { return { time: b[0], open: b[1], high: b[2], low: b[3], close: b[4] }; }));
-        volSeries.setData(hasVol ? curBars.map(function (b) { var vc = volC(); return { time: b[0], value: b[5] || 0, color: b[4] >= b[1] ? vc[0] : vc[1] }; }) : []);
-        chartApi.priceScale('vol').applyOptions({ scaleMargins: { top: hasVol ? 0.80 : 1, bottom: 0 } });
-        chartApi.priceScale('right').applyOptions({ scaleMargins: { top: 0.08, bottom: hasVol ? 0.26 : 0.08 } });
-        line20.setData(smaOn ? sma(curBars, 20) : []);
-        line50.setData(smaOn ? sma(curBars, 50) : []);
+        applyStudies();
         drawOB();
         if (!drawPrim) attachDraw();
         refreshDraw();
@@ -894,18 +1064,21 @@
 
     function liveView() {
       css();
+      loadInd();
       el.classList.add('mk');
       var b = $('#mkBody');
       b.innerHTML = '<div id="mkFan" class="mk-fan"></div>' +
         '<div id="mkStrip"></div>' +
         '<div class="mk-stage" id="mkStage">' +
         '<div class="mk-chartwrap"><div class="mk-tools" id="mkTools" role="toolbar" aria-label="Drawing tools"></div>' +
-        '<div class="mk-chart" id="mkChart" role="img" aria-label="Candlestick chart with volume and drawing tools"></div>' +
+        '<div class="mk-ind" id="mkInd" role="group" aria-label="Indicators" hidden></div>' +
+        '<div class="mk-chart" id="mkChart" role="img" aria-label="Candlestick chart with volume, studies and drawing tools"></div>' +
+        '<div class="mk-rsi" id="mkRsi" aria-label="RSI pane" hidden></div>' +
         '<div class="mk-legend" id="mkLegend"></div></div></div>' +
         '<div id="mkMetrics"></div>' +
         '<div id="mkPanels"></div>' +
         '<div id="mkLive"></div>' +
-        '<p class="mk-note" style="margin-top:34px;max-width:82ch">Candles for 42 indices across every region in eight intervals, drawn in your browser with TradingView’s open-source Lightweight Charts engine and this site’s own published data — free, unlimited, no per-view cap and no symbol lock. Drag to pan, scroll or pinch to zoom, hover for the OHLC read-out, draw with the tool rail inside the chart, and switch MA for moving averages or OB for order blocks (both off by default). 1m, 5m and 10m candles republish about every 5 minutes; 15m, 1h, daily, weekly and monthly about every 30. The index snapshot fan above reads Yahoo Finance quotes and follows whichever index is in the chart. Educational viewer, not investment advice.</p>';
+        '<p class="mk-note" style="margin-top:34px;max-width:82ch">Candles for 42 indices across every region in eight intervals, drawn in your browser with TradingView’s open-source Lightweight Charts engine and this site’s own published data — free, unlimited, no per-view cap and no symbol lock. Drag to pan, scroll or pinch to zoom, hover for the OHLC read-out, draw with the tool rail inside the chart, open the indicator menu in the rail for SMA, EMA, Bollinger Bands, volume and RSI with your own overbought and oversold levels, and switch OB for order blocks (off by default). 1m, 5m and 10m candles republish about every 5 minutes; 15m, 1h, daily, weekly and monthly about every 30. The index snapshot fan above reads Yahoo Finance quotes and follows whichever index is in the chart. Educational viewer, not investment advice.</p>';
       renderStrip();
       drawToolbar();
       drawChart();
@@ -1090,10 +1263,12 @@
       if (opt) { mkPick(opt.getAttribute('data-opt')); return; }
       if (e.target.closest && e.target.closest('#mkSClear')) { var sq = $('#mkQuery'); if (sq) { sq.value = ''; sq.focus(); mkOpen(''); } return; }
       if (!(e.target.closest && e.target.closest('#mkFocusWrap'))) mkClose();
+      if (!(e.target.closest && e.target.closest('#mkInd,#mkIndBtn'))) openInd(false);
       var tb = e.target.closest && e.target.closest('[data-tool]');
       if (tb) { tool = tb.getAttribute('data-tool') || ''; applyTool(); return; }
       // icon buttons: the click lands on the <svg>, so resolve the button first
-      var ib = e.target.closest && e.target.closest('#mkUndo,#mkClear,#mkFull'), ibId = ib ? ib.id : e.target.id;
+      var ib = e.target.closest && e.target.closest('#mkUndo,#mkClear,#mkFull,#mkIndBtn'), ibId = ib ? ib.id : e.target.id;
+      if (ibId === 'mkIndBtn') { openInd(); return; }
       if (ibId === 'mkUndo') { drawings.pop(); saveDrawings(); drawToolbar(); refreshDraw(); return; }
       if (ibId === 'mkClear') { drawings = []; saveDrawings(); drawToolbar(); refreshDraw(); return; }
       if (ibId === 'mkFull') { toggleFull(); return; }
@@ -1105,8 +1280,22 @@
       }
     });
     el.addEventListener('change', function (e) {
-      if (e.target.id === 'mkSma') { smaOn = !!e.target.checked; drawChart(true); return; }
-      if (e.target.id === 'mkOb') { obOn = !!e.target.checked; drawChart(true); return; }
+      var t = e.target;
+      if (t.id === 'mkSma') { smaOn = !!t.checked; var pc = $('#mkIn-sma'); if (pc) pc.checked = smaOn; saveInd(); applyStudies(); return; }
+      if (t.id === 'mkOb') { obOn = !!t.checked; drawChart(true); return; }
+      if (t.getAttribute && t.getAttribute('data-on')) {
+        var k = t.getAttribute('data-on');
+        if (k === 'sma') { smaOn = !!t.checked; var top = $('#mkSma'); if (top) top.checked = smaOn; }
+        else ST.on[k] = !!t.checked;
+        saveInd(); applyStudies(); return;
+      }
+      if (t.getAttribute && t.getAttribute('data-num')) {
+        var kn = t.getAttribute('data-num').split(':'), key = kn[0], i = Number(kn[1]);
+        var v = Number(t.value), lo = Number(t.min), hi = Number(t.max);
+        if (!isFinite(v)) v = ST[key][i];
+        v = Math.max(lo, Math.min(hi, v)); t.value = v; ST[key][i] = v;
+        saveInd(); applyStudies(); return;
+      }
     });
     el.addEventListener('input', function (e) {
       if (e.target.id !== 'mkQuery') return;
@@ -1122,6 +1311,8 @@
         if (e.key === 'Escape' && open) { e.preventDefault(); mkClose(); return; }
         if (e.key === 'Tab') mkClose();
       }
+      var ip = $('#mkInd');
+      if (e.key === 'Escape' && ip && !ip.hidden) { e.stopPropagation(); openInd(false); var ib2 = $('#mkIndBtn'); if (ib2) ib2.focus(); return; }
       if (e.key === 'Escape' && tool && !isFull()) { tool = ''; applyTool(); return; }
       if (e.key === 'Enter' && e.target.id === 'mkStockInput') { e.preventDefault(); loadStock(e.target.value); }
     });
@@ -1134,6 +1325,7 @@
       if (isDark() === themeDark) return;
       themeDark = isDark();
       if (chartApi) { chartApi.remove(); chartApi = null; drawPrim = null; drawReq = null; }
+      if (rsiApi) { try { rsiApi.remove(); } catch (e) {} rsiApi = null; rsiS = null; rsiLines = []; }
       if (el.querySelector('#mkChart')) drawChart();
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
