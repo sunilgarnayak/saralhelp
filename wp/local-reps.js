@@ -157,8 +157,9 @@
 
   function photoHtml(r) {
     var init = initials(r.name);
-    if (!r.photo) return '<div class="shrep-photo" data-initials="' + esc(init) + '">' + esc(init) + '</div>';
-    return '<div class="shrep-photo" data-initials="' + esc(init) + '"><img src="' + esc(r.photo) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.textContent=this.parentNode.getAttribute(\'data-initials\')"></div>';
+    if (!r.photo) return '<div class="shrep-photo">' + esc(init) + '</div>';
+    // Initials sit behind the absolute-fill photo so the tile is never blank while it loads or if it fails.
+    return '<div class="shrep-photo" data-initials="' + esc(init) + '">' + esc(init) + '<img src="' + esc(r.photo) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'"></div>';
   }
   function barRow(label, value, max, color) {
     if (value == null || isNaN(value)) return '';
@@ -426,6 +427,13 @@
         return Promise.all(Object.keys(groups).map(function (g) { return loadGroup(g).then(function (obj) { for (var k in obj) cardsById[k] = obj[k]; }); })).then(function () {
           if (seq !== show._seq) return;
           cardsById = cardsById || {};
+          if (pe) {
+            state.pinGeo = pe.a + ' assembly · ' + pe.p + ' Lok Sabha';
+            state.pinMlasEmpty = !pinMlas.length; state.pinMpsEmpty = !pinMps.length;
+            state.pinLabel = 'Tagged to PIN ' + pin + ' → ' + pe.a + ' assembly constituency · ' + pe.p + ' Lok Sabha constituency.' +
+              (pinMlas.length ? '' : ' No MLA record for this seat is available in the current dataset, so district/state MLAs are shown.') +
+              (pinMps.length ? '' : ' No MP record for this seat is available in the current dataset, so the state MP list is shown.');
+          }
           var noteState = seatState || stateRaw;
           var mlaNote;
           if (mlas.length === 1) mlaNote = 'MLA for ' + mlas[0].c;
@@ -437,6 +445,7 @@
           else if (mps.length === 1) mpNote = 'MP for ' + mps[0].c;
           else mpNote = 'MPs matched to this area';
           subEl.textContent = mlaNote + ' · ' + mpNote + (mlas.length > 1 || mps.length > 1 ? '. Pick a name to switch the card.' : '.');
+          if (seq !== show._seq) return;
           renderSelected();
         });
       });

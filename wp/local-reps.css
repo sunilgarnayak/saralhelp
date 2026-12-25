@@ -402,11 +402,11 @@
 .shrep-fund-na .shrep-fund-pct { color: #9A978F; }
 .shrep-fund-meter { height: 10px; border-radius: 999px; background: rgba(250, 249, 246, 0.16); overflow: hidden; }
 .shrep-fund-meter i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #F7C948, #FFB48A); transition: width 720ms cubic-bezier(0.22, 1, 0.36, 1); }
-.shrep-fund-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 9px 0 7px; }
+.shrep-fund-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 10px; margin: 10px 0 8px; }
 .shrep-fund-stats > div { min-width: 0; }
 .shrep-fund-stats span { display: block; font-size: 9.5px; font-weight: 600; color: rgba(250, 249, 246, 0.62); margin-bottom: 1px; }
-.shrep-fund-stats strong { display: block; font-size: 11px; font-weight: 700; color: #FAF9F6; white-space: nowrap; }
-.shrep-fund .shrep-bar-row { grid-template-columns: 76px minmax(0, 1fr) auto; color: rgba(250, 249, 246, 0.82); }
+.shrep-fund-stats strong { display: block; font-size: 11.5px; font-weight: 700; color: #FAF9F6; white-space: nowrap; }
+.shrep-fund .shrep-bar-row { grid-template-columns: 96px minmax(0, 1fr) auto; color: rgba(250, 249, 246, 0.82); }
 .shrep-fund .shrep-track { background: rgba(250, 249, 246, 0.16); }
 .shrep-fund .shrep-bar-row b { color: #FAF9F6; }
 .shrep-pin-line {
@@ -496,7 +496,6 @@
   .shrep-bento-grid { grid-template-columns: 1fr; }
   .shrep-account { grid-template-columns: 1fr; }
   .shrep-contacts { grid-template-columns: 1fr; }
-  .shrep-fund-stats { grid-template-columns: 1fr 1fr; }
   .shrep-pin-line { margin: 10px 14px 0; }
   .shrep-src { margin: 10px 14px 14px; }
   .shrep-bar-row { grid-template-columns: 68px minmax(0, 1fr) auto; gap: 8px; }
