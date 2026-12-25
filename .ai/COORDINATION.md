@@ -3073,3 +3073,6 @@ RESULT 2026-12-25 - Centre reps/service headings SHIPPED (page 16, owner screens
 
 RESULT 2026-12-25 - Local hero glass v18 FIX (owner: WHY THE IMAGE OF HEAD IS BLUR, SHADOWS PATHETIC). Root cause: v17 .unified-plate::after applied backdrop-filter blur(14px) over the hero collage plus a milky white veil and heavy 0 24px 48px -24px/.28 shadow. Fix in silkscreen-local v18 live (page 16 + template): blur removed completely (after backdrop-filter only saturate(106%)), milk veil replaced with restrained diagonal specular sheen white .20->0->.14 + inset 1px white rim .90/.22 highlight, outer rim border white .72, shadow replaced with layered soft ambient (0 1px 2px .04, 0 14px 34px -14px .12, 0 36px 72px -36px .10), dark-theme variants matched; hero image crisp (img filter none). Verified live 1440: v18 css, sec 12,0 1416x811 radius 28, afterBackdrop saturate(1.06), new shadow computed, gap 16, overflowX 0; 375: rect left 8 w359 h699 radius 22, overflowX 0, image sharp through card; screenshots show razor-sharp collage on glass slab with subtle rim/shadow.
 
+
+RESULT-ADDENDUM 2026-12-25 - Local hero glass v18 committed as 579d7fe (wp/silkscreen-local.css + wp/saralhelp-local-page.html + claim/result above). Live key silkscreen-local.v18.css; next free v19.
+
