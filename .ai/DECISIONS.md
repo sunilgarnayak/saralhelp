@@ -1999,3 +1999,9 @@ Owner: move the option chain below the chart. ensureHost() in mk-options.js now 
 
 ## 2026-12-25 - Position and trend: stronger card sub-lines, no bars/interval meta
 Owner asked to make the Low/High and 50-bar sub-lines a little more visible and remove the "N bars · 5m · computed in your browser" line. .mk #mkMetrics .mk-csub bumped to 13px / 500 / #48484A (dark #C7C7CC); the meta span is removed from metrics() markup. Live: mk-movers.v20.css, dash-markets.v79.js. Template ref fixed from a stale dash-markets.v5.js to v79.
+
+## 2026-12-25 - Option chain table headers louder (mk-options v4.css)
+Context: owner screenshot of the option-chain column labels (CE LTP / CE CHG % / STRIKE / PE CHG % / PE LTP) with "MAKE THESE MORE LOUDER AND VISBLE". They were 10px, weight 600, muted grey #64748B on white with no band.
+Decision: CSS-only change in wp/mk-options.css (v4.css; JS untouched at v4.js). Table header cells now sit on a solid band (light #EDF1F6, dark #1C2839) with 12px weight 700 uppercase ink (#0F172A / #F1F5F9), 0.05em tracking and 11px padding; the strike column's vertical dividers and the header bottom rule use a stronger th-line tone (rgba(15,23,42,.18) light / rgba(255,255,255,.20) dark). Mobile <=720px: 11px, 0.04em, 9px padding. Data cells, ATM tint, flash and polling unchanged.
+Consequence: verified live computed styles 12px/700/ink/bold on band light+dark (375/320: 11px), overflowX 0, 0 console errors; screenshots hdr-1440-light/dark, hdr-375-light.
+
