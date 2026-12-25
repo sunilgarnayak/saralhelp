@@ -1,0 +1,131 @@
+/* SaralHelp Markets — Index option chain panel directly above Top Gainers / Top Losers (page 17).
+   Source: wp/mk-options.css. R2: media/site/mk-options.vN.css (immutable; bump every change).
+   v1 (2026-12-25): owner: "JUST ABOVE TOP GAINERS AND TOP LOSERS CAN WE SHOW THE OPTIONS LIST
+   WITH PRICE LIVE UPDATED, ON LEFT CE ON RIGHT PE". Quiet card matching the Markets studio:
+   white surface, hairline border, radius 20, Fraunces title, IBM Plex Mono figures; CE on the
+   left, strike in the centre, PE on the right; ATM strike row tinted; status dot; brief tint
+   flash on updated figures. Scoped to #mkOptionsHost.mko-host so nothing else is touched. */
+
+#mkOptionsHost.mko-host {
+  --mko-surface: #FFFFFF;
+  --mko-ink: #0F172A;
+  --mko-muted: #64748B;
+  --mko-border: rgba(15, 23, 42, 0.10);
+  --mko-border-soft: rgba(15, 23, 42, 0.07);
+  --mko-soft: rgba(15, 23, 42, 0.035);
+  --mko-pos: #0F6B4A;
+  --mko-neg: #D61F26;
+  --mko-warn: #B7791F;
+  --mko-atm: rgba(183, 121, 31, 0.10);
+  --mko-atm-ink: #8A5A12;
+  --mko-up-wash: rgba(15, 107, 74, 0.18);
+  --mko-down-wash: rgba(214, 31, 38, 0.16);
+  margin: 0 0 18px;
+  border: 1px solid var(--mko-border);
+  border-radius: 20px;
+  background: var(--mko-surface);
+  color: var(--mko-ink);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 18px 36px -30px rgba(15, 23, 42, 0.35);
+  overflow: hidden;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+#mkOptionsHost.mko-host [hidden] { display: none !important; }
+#mkOptionsHost .mko-sr { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+html[data-theme="dark"] #mkOptionsHost.mko-host {
+  --mko-surface: #111A28;
+  --mko-ink: #F1F5F9;
+  --mko-muted: #94A3B8;
+  --mko-border: rgba(255, 255, 255, 0.10);
+  --mko-border-soft: rgba(255, 255, 255, 0.07);
+  --mko-soft: rgba(255, 255, 255, 0.05);
+  --mko-pos: #4ECB9A;
+  --mko-neg: #FB7185;
+  --mko-warn: #E0A84A;
+  --mko-atm: rgba(224, 168, 74, 0.13);
+  --mko-atm-ink: #F0C674;
+  --mko-up-wash: rgba(78, 203, 154, 0.20);
+  --mko-down-wash: rgba(251, 113, 133, 0.18);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 18px 36px -30px rgba(0, 0, 0, 0.8);
+}
+
+#mkOptionsHost .mko-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; padding: 18px 20px 12px; }
+#mkOptionsHost .mko-head-l { min-width: 0; }
+#mkOptionsHost .mko-title { margin: 0; font-family: 'Fraunces', 'Source Serif 4', Georgia, serif; font-size: clamp(20px, 2vw, 24px); font-weight: 700; line-height: 1.15; letter-spacing: -0.012em; color: var(--mko-ink); }
+#mkOptionsHost .mko-sub { margin: 5px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; font-size: 11.5px; line-height: 1.45; color: var(--mko-muted); }
+#mkOptionsHost .mko-sep { opacity: 0.55; }
+#mkOptionsHost .mko-head-r { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; text-align: right; min-width: 0; }
+#mkOptionsHost .mko-quote { display: flex; align-items: baseline; justify-content: flex-end; flex-wrap: wrap; gap: 2px 8px; }
+#mkOptionsHost .mko-quote-name { font-size: 10.5px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--mko-muted); }
+#mkOptionsHost .mko-quote-ltp { font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 19px; font-weight: 600; letter-spacing: -0.02em; color: var(--mko-ink); }
+#mkOptionsHost .mko-quote-chg { font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; }
+#mkOptionsHost .is-up { color: var(--mko-pos); }
+#mkOptionsHost .is-down { color: var(--mko-neg); }
+#mkOptionsHost .mko-status { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--mko-muted); }
+#mkOptionsHost .mko-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--mko-muted); }
+#mkOptionsHost .mko-dot[data-state="live"] { background: var(--mko-pos); }
+#mkOptionsHost .mko-dot[data-state="warn"] { background: var(--mko-warn); }
+#mkOptionsHost .mko-dot[data-state="error"] { background: var(--mko-neg); }
+
+#mkOptionsHost .mko-body { padding: 0 12px 6px; }
+#mkOptionsHost .mko-table-wrap { overflow: hidden; }
+#mkOptionsHost .mko-table { width: 100%; border-collapse: collapse; }
+#mkOptionsHost .mko-th { padding: 8px 10px 9px; border-bottom: 1px solid var(--mko-border); font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mko-muted); white-space: nowrap; }
+#mkOptionsHost .mko-th:nth-child(1) { text-align: left; }
+#mkOptionsHost .mko-th:nth-child(2) { text-align: right; }
+#mkOptionsHost .mko-th:nth-child(3) { text-align: center; }
+#mkOptionsHost .mko-th:nth-child(4) { text-align: left; }
+#mkOptionsHost .mko-th:nth-child(5) { text-align: right; }
+#mkOptionsHost .mko-th:nth-child(3),
+#mkOptionsHost .mko-row .mko-td:nth-child(3) { border-left: 1px solid var(--mko-border-soft); border-right: 1px solid var(--mko-border-soft); }
+#mkOptionsHost .mko-td { padding: 9px 10px; border-bottom: 1px solid var(--mko-border-soft); vertical-align: middle; white-space: nowrap; }
+#mkOptionsHost .mko-row:last-child .mko-td { border-bottom: 0; }
+#mkOptionsHost .mko-row .mko-td:nth-child(1) { text-align: left; }
+#mkOptionsHost .mko-row .mko-td:nth-child(2) { text-align: right; }
+#mkOptionsHost .mko-row .mko-td:nth-child(3) { text-align: center; }
+#mkOptionsHost .mko-row .mko-td:nth-child(4) { text-align: left; }
+#mkOptionsHost .mko-row .mko-td:nth-child(5) { text-align: right; }
+#mkOptionsHost .mko-ltp { font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13.5px; font-weight: 600; color: var(--mko-ink); letter-spacing: -0.01em; }
+#mkOptionsHost .mko-pct { font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 500; }
+#mkOptionsHost .mko-strike b { font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; font-weight: 700; color: var(--mko-ink); letter-spacing: -0.01em; }
+#mkOptionsHost .mko-atm { display: inline-block; margin-left: 6px; padding: 2px 5px; border-radius: 999px; background: var(--mko-atm); color: var(--mko-atm-ink); font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 8.5px; font-weight: 600; letter-spacing: 0.06em; vertical-align: 1px; }
+#mkOptionsHost .mko-row.is-atm .mko-td { background: var(--mko-atm); }
+#mkOptionsHost .mko-row.is-atm .mko-td:first-child { box-shadow: inset 2px 0 0 var(--mko-warn); }
+#mkOptionsHost .mko-row.is-atm .mko-td:last-child { box-shadow: inset -2px 0 0 var(--mko-warn); }
+@media (hover: hover) {
+  #mkOptionsHost .mko-row:not(.is-atm):hover .mko-td { background: var(--mko-soft); }
+}
+#mkOptionsHost .mko-msg { padding: 18px 12px 22px; text-align: center; font-size: 12.5px; color: var(--mko-muted); }
+#mkOptionsHost .mko-foot { margin: 0; padding: 8px 20px 14px; border-top: 1px solid var(--mko-border-soft); font-size: 11px; line-height: 1.5; color: var(--mko-muted); }
+
+@keyframes mkoFlashUp { from { background-color: var(--mko-up-wash); } to { background-color: transparent; } }
+@keyframes mkoFlashDown { from { background-color: var(--mko-down-wash); } to { background-color: transparent; } }
+@keyframes mkoFlashUpAtm { from { background-color: var(--mko-up-wash); } to { background-color: var(--mko-atm); } }
+@keyframes mkoFlashDownAtm { from { background-color: var(--mko-down-wash); } to { background-color: var(--mko-atm); } }
+#mkOptionsHost .mko-td.mko-flash-up { animation: mkoFlashUp 0.75s ease-out; }
+#mkOptionsHost .mko-td.mko-flash-down { animation: mkoFlashDown 0.75s ease-out; }
+#mkOptionsHost .mko-row.is-atm .mko-td.mko-flash-up { animation-name: mkoFlashUpAtm; }
+#mkOptionsHost .mko-row.is-atm .mko-td.mko-flash-down { animation-name: mkoFlashDownAtm; }
+
+@media (max-width: 720px) {
+  #mkOptionsHost.mko-host { border-radius: 18px; }
+  #mkOptionsHost .mko-head { padding: 15px 14px 10px; align-items: flex-start; gap: 8px 14px; }
+  #mkOptionsHost .mko-head-r { align-items: flex-start; text-align: left; }
+  #mkOptionsHost .mko-quote { justify-content: flex-start; }
+  #mkOptionsHost .mko-quote-ltp { font-size: 18px; }
+  #mkOptionsHost .mko-body { padding: 0 6px 4px; }
+  #mkOptionsHost .mko-th { padding: 7px 6px 8px; font-size: 9.5px; }
+  #mkOptionsHost .mko-td { padding: 8px 6px; }
+  #mkOptionsHost .mko-ltp { font-size: 13px; }
+  #mkOptionsHost .mko-strike b { font-size: 12px; }
+  #mkOptionsHost .mko-foot { padding: 8px 14px 12px; font-size: 10.5px; }
+}
+@media (max-width: 560px) {
+  #mkOptionsHost .mko-chg { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #mkOptionsHost .mko-td.mko-flash-up,
+  #mkOptionsHost .mko-td.mko-flash-down { animation: none !important; }
+}
