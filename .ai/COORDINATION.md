@@ -3115,3 +3115,7 @@ RESULT 2026-12-25 - Local globe map section glass slab SHIPPED (owner screenshot
 
 
 RESULT-ADDENDUM 2026-12-25 - Local map glass slab committed as 66b6b41 (wp/local-map.css only; page 16 + template refs and claim already swept into concurrent local commits). Live key local-map.v16.css, next free v17.
+
+## CLAIM 2026-12-25 - Hide Local map credits line (owner screenshot: hide the 'Map data ? OpenStreetMap contributors ? Imagery ? Esri...' line): claiming wp/local-map.css v17 (.shmap-credits display none). Page 16 + template refs local-map v16->v17. Next free: local-map v18.
+
+RESULT 2026-12-25 - Local map credits line hidden (owner screenshot "hide this part"). Live key: local-map.v17.css - appended `html body .shmap-section .shmap-credits { display: none !important; }` so the "Map data ? OpenStreetMap contributors ? Imagery ? Esri, Maxar, Earthstar Geographics ? Tiles ? OpenFreeMap" line below the map slab is gone; attribution data still rendered in DOM. Page 16 two refs v16->v17 via REST (verified v17 x2 / v16 x0) + template wp/saralhelp-local-page.html synced; LiteSpeed + Cloudflare purged. Verified live 1440: served local-map.v17.css, credits display none / height 0 / offsetParent null, map frame 1416x666 at left 12 directly followed by shtabs at 144px (14px gap), overflowX 0; screenshot inspected shows slab then MyNeta/Hospitals/... tab pill with no credits text. Next free: local-map v18.

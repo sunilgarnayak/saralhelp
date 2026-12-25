@@ -1,5 +1,5 @@
 /* SaralHelp Local — interactive map + civic directory below the /local/ hero (page 16).
-   Served from R2: https://saralhelp.com/media/site/local-map.v16.css
+   Served from R2: https://saralhelp.com/media/site/local-map.v17.css
    Apple-style floating glass UI on the Daylight Silkscreen paper canvas:
    Fraunces heading, Plus Jakarta Sans UI, IBM Plex Mono coordinates.
    v10 (2026-12-25): map heading takes the hero accent gradient (owner request).
@@ -8,7 +8,8 @@
    v12 (2026-12-25): sun moved into the open right-hand space; comet slimmed and softened.
    v13 (2026-12-25): comet removed at owner request; starfield + sun remain.
    v15 (2026-12-25): map frame becomes an inset rounded glass slab matching the hero glass.
-   v16 (2026-12-25): <=380 slimmer layer switcher so the inset frame never overlaps the brand pill. */
+   v16 (2026-12-25): <=380 slimmer layer switcher so the inset frame never overlaps the brand pill.
+   v17 (2026-12-25): map credits line hidden at owner request. */
 
 .shmap-section {
   --shm-canvas: #FCFCFA;
@@ -945,3 +946,6 @@ html body .shmap-section .shmap-frame:not(:fullscreen)::after {
   html body .shmap-section .shmap-layer { padding: 4px 3px 3px !important; font-size: 8.5px !important; }
   html body .shmap-section .shmap-swatch { width: 24px !important; height: 17px !important; }
 }
+
+/* v17: map credits line hidden at owner request (owner screenshot 2026-12-25) */
+html body .shmap-section .shmap-credits { display: none !important; }
