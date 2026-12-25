@@ -1,0 +1,8366 @@
+{
+ "generatedAt": "2026-12-25T11:13:15.062Z",
+ "sources": [
+  "NSE ind_nifty500list.csv (archives.nseindia.com)",
+  "Curated global large caps, indices and ETFs"
+ ],
+ "counts": {
+  "nse": 500,
+  "total": 597
+ },
+ "items": [
+  {
+   "symbol": "360ONE.NS",
+   "ticker": "360ONE",
+   "name": "360 ONE WAM Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE466L01038",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "360 ONE WAM"
+   ]
+  },
+  {
+   "symbol": "ABB.NS",
+   "ticker": "ABB",
+   "name": "ABB India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE117A01022",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "ABB India"
+   ]
+  },
+  {
+   "symbol": "ACC.NS",
+   "ticker": "ACC",
+   "name": "ACC Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE012A01025",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Construction Materials",
+   "aliases": []
+  },
+  {
+   "symbol": "ACMESOLAR.NS",
+   "ticker": "ACMESOLAR",
+   "name": "ACME Solar Holdings Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE622W01025",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Power",
+   "aliases": [
+    "ACME Solar Holdings"
+   ]
+  },
+  {
+   "symbol": "AIAENG.NS",
+   "ticker": "AIAENG",
+   "name": "AIA Engineering Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE212H01026",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "AIA Engineering"
+   ]
+  },
+  {
+   "symbol": "APLAPOLLO.NS",
+   "ticker": "APLAPOLLO",
+   "name": "APL Apollo Tubes Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE702C01027",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "APL Apollo Tubes"
+   ]
+  },
+  {
+   "symbol": "AUBANK.NS",
+   "ticker": "AUBANK",
+   "name": "AU Small Finance Bank Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE949L01017",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "AU Small Finance Bank"
+   ]
+  },
+  {
+   "symbol": "AWL.NS",
+   "ticker": "AWL",
+   "name": "AWL Agri Business Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE699H01024",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Fast Moving Consumer Goods",
+   "aliases": [
+    "AWL Agri Business"
+   ]
+  },
+  {
+   "symbol": "AADHARHFC.NS",
+   "ticker": "AADHARHFC",
+   "name": "Aadhar Housing Finance Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE883F01010",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Aadhar Housing Finance"
+   ]
+  },
+  {
+   "symbol": "AARTIIND.NS",
+   "ticker": "AARTIIND",
+   "name": "Aarti Industries Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE769A01020",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Chemicals",
+   "aliases": [
+    "Aarti Industries"
+   ]
+  },
+  {
+   "symbol": "AAVAS.NS",
+   "ticker": "AAVAS",
+   "name": "Aavas Financiers Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE216P01012",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Aavas Financiers"
+   ]
+  },
+  {
+   "symbol": "ABBOTINDIA.NS",
+   "ticker": "ABBOTINDIA",
+   "name": "Abbott India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE358A01014",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "Abbott India"
+   ]
+  },
+  {
+   "symbol": "ACE.NS",
+   "ticker": "ACE",
+   "name": "Action Construction Equipment Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE731H01025",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Action Construction Equipment"
+   ]
+  },
+  {
+   "symbol": "ACUTAAS.NS",
+   "ticker": "ACUTAAS",
+   "name": "Acutaas Chemicals Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE00FF01025",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "Acutaas Chemicals"
+   ]
+  },
+  {
+   "symbol": "ADANIENSOL.NS",
+   "ticker": "ADANIENSOL",
+   "name": "Adani Energy Solutions Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE931S01010",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Power",
+   "aliases": [
+    "Adani Energy Solutions"
+   ]
+  },
+  {
+   "symbol": "ADANIENT.NS",
+   "ticker": "ADANIENT",
+   "name": "Adani Enterprises Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE423A01024",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Metals & Mining",
+   "aliases": [
+    "Adani Enterprises"
+   ]
+  },
+  {
+   "symbol": "ADANIGREEN.NS",
+   "ticker": "ADANIGREEN",
+   "name": "Adani Green Energy Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE364U01010",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Power",
+   "aliases": [
+    "Adani Green Energy"
+   ]
+  },
+  {
+   "symbol": "ADANIPORTS.NS",
+   "ticker": "ADANIPORTS",
+   "name": "Adani Ports and Special Economic Zone Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE742F01042",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Services",
+   "aliases": [
+    "Adani Ports",
+    "Adani Ports and Special Economic Zone"
+   ]
+  },
+  {
+   "symbol": "ADANIPOWER.NS",
+   "ticker": "ADANIPOWER",
+   "name": "Adani Power Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE814H01029",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Power",
+   "aliases": [
+    "Adani Power"
+   ]
+  },
+  {
+   "symbol": "ATGL.NS",
+   "ticker": "ATGL",
+   "name": "Adani Total Gas Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE399L01023",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Oil Gas & Consumable Fuels",
+   "aliases": [
+    "Adani Total Gas"
+   ]
+  },
+  {
+   "symbol": "ABCAPITAL.NS",
+   "ticker": "ABCAPITAL",
+   "name": "Aditya Birla Capital Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE674K01013",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Aditya Birla Capital"
+   ]
+  },
+  {
+   "symbol": "ABREL.NS",
+   "ticker": "ABREL",
+   "name": "Aditya Birla Real Estate Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE055A01016",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Realty",
+   "aliases": [
+    "Aditya Birla Real Estate"
+   ]
+  },
+  {
+   "symbol": "ABSLAMC.NS",
+   "ticker": "ABSLAMC",
+   "name": "Aditya Birla Sun Life AMC Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE404A01024",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Aditya Birla Sun Life AMC"
+   ]
+  },
+  {
+   "symbol": "CPPLUS.NS",
+   "ticker": "CPPLUS",
+   "name": "Aditya Infotech Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE819V01029",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Aditya Infotech"
+   ]
+  },
+  {
+   "symbol": "AEGISLOG.NS",
+   "ticker": "AEGISLOG",
+   "name": "Aegis Logistics Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE208C01025",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Oil Gas & Consumable Fuels",
+   "aliases": [
+    "Aegis Logistics"
+   ]
+  },
+  {
+   "symbol": "AEGISVOPAK.NS",
+   "ticker": "AEGISVOPAK",
+   "name": "Aegis Vopak Terminals Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE0INX01018",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Oil Gas & Consumable Fuels",
+   "aliases": [
+    "Aegis Vopak Terminals"
+   ]
+  },
+  {
+   "symbol": "AETHER.NS",
+   "ticker": "AETHER",
+   "name": "Aether Industries Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE0BWX01014",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Chemicals",
+   "aliases": [
+    "Aether Industries"
+   ]
+  },
+  {
+   "symbol": "AFCONS.NS",
+   "ticker": "AFCONS",
+   "name": "Afcons Infrastructure Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE101I01011",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Construction",
+   "aliases": [
+    "Afcons Infrastructure"
+   ]
+  },
+  {
+   "symbol": "AFFLE.NS",
+   "ticker": "AFFLE",
+   "name": "Affle 3i Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE00WC01027",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Information Technology",
+   "aliases": [
+    "Affle 3i"
+   ]
+  },
+  {
+   "symbol": "AJANTPHARM.NS",
+   "ticker": "AJANTPHARM",
+   "name": "Ajanta Pharmaceuticals Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE031B01049",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "Ajanta Pharmaceuticals"
+   ]
+  },
+  {
+   "symbol": "ALKEM.NS",
+   "ticker": "ALKEM",
+   "name": "Alkem Laboratories Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE540L01014",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "Alkem Laboratories"
+   ]
+  },
+  {
+   "symbol": "ABDL.NS",
+   "ticker": "ABDL",
+   "name": "Allied Blenders and Distillers Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE552Z01027",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Fast Moving Consumer Goods",
+   "aliases": [
+    "Allied Blenders and Distillers"
+   ]
+  },
+  {
+   "symbol": "ARE&M.NS",
+   "ticker": "ARE&M",
+   "name": "Amara Raja Energy & Mobility Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE885A01032",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Automobile and Auto Components",
+   "aliases": [
+    "Amara Raja Energy & Mobility",
+    "Amara Raja Energy Mobility",
+    "ARE and M"
+   ]
+  },
+  {
+   "symbol": "AMBER.NS",
+   "ticker": "AMBER",
+   "name": "Amber Enterprises India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE371P01015",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Consumer Durables",
+   "aliases": [
+    "Amber Enterprises India"
+   ]
+  },
+  {
+   "symbol": "AMBUJACEM.NS",
+   "ticker": "AMBUJACEM",
+   "name": "Ambuja Cements Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE079A01024",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Construction Materials",
+   "aliases": [
+    "Ambuja Cements"
+   ]
+  },
+  {
+   "symbol": "ANANDRATHI.NS",
+   "ticker": "ANANDRATHI",
+   "name": "Anand Rathi Wealth Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE463V01026",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Anand Rathi Wealth"
+   ]
+  },
+  {
+   "symbol": "ANANTRAJ.NS",
+   "ticker": "ANANTRAJ",
+   "name": "Anant Raj Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE242C01024",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Realty",
+   "aliases": [
+    "Anant Raj"
+   ]
+  },
+  {
+   "symbol": "ANGELONE.NS",
+   "ticker": "ANGELONE",
+   "name": "Angel One Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE732I01021",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Angel One"
+   ]
+  },
+  {
+   "symbol": "ANTHEM.NS",
+   "ticker": "ANTHEM",
+   "name": "Anthem Biosciences Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE0CZ201020",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "Anthem Biosciences"
+   ]
+  },
+  {
+   "symbol": "ANURAS.NS",
+   "ticker": "ANURAS",
+   "name": "Anupam Rasayan India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE930P01018",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Chemicals",
+   "aliases": [
+    "Anupam Rasayan India"
+   ]
+  },
+  {
+   "symbol": "APARINDS.NS",
+   "ticker": "APARINDS",
+   "name": "Apar Industries Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE372A01015",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Apar Industries"
+   ]
+  },
+  {
+   "symbol": "APOLLOHOSP.NS",
+   "ticker": "APOLLOHOSP",
+   "name": "Apollo Hospitals Enterprise Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE437A01024",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "Apollo Hospitals",
+    "Apollo Hospitals Enterprise"
+   ]
+  },
+  {
+   "symbol": "APOLLOTYRE.NS",
+   "ticker": "APOLLOTYRE",
+   "name": "Apollo Tyres Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE438A01022",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Automobile and Auto Components",
+   "aliases": [
+    "Apollo Tyres"
+   ]
+  },
+  {
+   "symbol": "APTUS.NS",
+   "ticker": "APTUS",
+   "name": "Aptus Value Housing Finance India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE852O01025",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Aptus Value Housing Finance India"
+   ]
+  },
+  {
+   "symbol": "ASAHIINDIA.NS",
+   "ticker": "ASAHIINDIA",
+   "name": "Asahi India Glass Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE439A01020",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Automobile and Auto Components",
+   "aliases": [
+    "Asahi India Glass"
+   ]
+  },
+  {
+   "symbol": "ASHOKLEY.NS",
+   "ticker": "ASHOKLEY",
+   "name": "Ashok Leyland Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE208A01029",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Ashok Leyland"
+   ]
+  },
+  {
+   "symbol": "ASIANPAINT.NS",
+   "ticker": "ASIANPAINT",
+   "name": "Asian Paints Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE021A01026",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Consumer Durables",
+   "aliases": [
+    "Asian Paints"
+   ]
+  },
+  {
+   "symbol": "ASTERDM.NS",
+   "ticker": "ASTERDM",
+   "name": "Aster DM Quality Care Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE914M01019",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "Aster DM Quality Care"
+   ]
+  },
+  {
+   "symbol": "ASTRAL.NS",
+   "ticker": "ASTRAL",
+   "name": "Astral Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE006I01046",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": []
+  },
+  {
+   "symbol": "ATHERENERG.NS",
+   "ticker": "ATHERENERG",
+   "name": "Ather Energy Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE0LEZ01016",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Automobile and Auto Components",
+   "aliases": [
+    "Ather Energy"
+   ]
+  },
+  {
+   "symbol": "ATUL.NS",
+   "ticker": "ATUL",
+   "name": "Atul Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE100A01010",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Chemicals",
+   "aliases": []
+  },
+  {
+   "symbol": "AUROPHARMA.NS",
+   "ticker": "AUROPHARMA",
+   "name": "Aurobindo Pharma Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE406A01037",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "Aurobindo Pharma"
+   ]
+  },
+  {
+   "symbol": "AIIL.NS",
+   "ticker": "AIIL",
+   "name": "Authum Investment & Infrastructure Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE206F01022",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Authum Investment & Infrastructure",
+    "Authum Investment Infrastructure"
+   ]
+  },
+  {
+   "symbol": "AVANTIFEED.NS",
+   "ticker": "AVANTIFEED",
+   "name": "Avanti Feeds Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE871C01038",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Fast Moving Consumer Goods",
+   "aliases": [
+    "Avanti Feeds"
+   ]
+  },
+  {
+   "symbol": "DMART.NS",
+   "ticker": "DMART",
+   "name": "Avenue Supermarts Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE192R01011",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Consumer Services",
+   "aliases": [
+    "Avenue Supermarts",
+    "D-Mart"
+   ]
+  },
+  {
+   "symbol": "AXISBANK.NS",
+   "ticker": "AXISBANK",
+   "name": "Axis Bank Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE238A01034",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Axis Bank"
+   ]
+  },
+  {
+   "symbol": "AZAD.NS",
+   "ticker": "AZAD",
+   "name": "Azad Engineering Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE02IJ01035",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Azad Engineering"
+   ]
+  },
+  {
+   "symbol": "BEML.NS",
+   "ticker": "BEML",
+   "name": "BEML Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE258A01024",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": []
+  },
+  {
+   "symbol": "BLS.NS",
+   "ticker": "BLS",
+   "name": "BLS International Services Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE153T01027",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Consumer Services",
+   "aliases": [
+    "BLS International Services"
+   ]
+  },
+  {
+   "symbol": "BSE.NS",
+   "ticker": "BSE",
+   "name": "BSE Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE118H01025",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": []
+  },
+  {
+   "symbol": "BAGMANE.NS",
+   "ticker": "BAGMANE",
+   "name": "Bagmane Prime Office REIT",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE2OVN25015",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Realty",
+   "aliases": [
+    "Bagmane Prime Office REIT"
+   ]
+  },
+  {
+   "symbol": "BAJAJ-AUTO.NS",
+   "ticker": "BAJAJ-AUTO",
+   "name": "Bajaj Auto Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE917I01010",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Automobile and Auto Components",
+   "aliases": [
+    "Bajaj Auto"
+   ]
+  },
+  {
+   "symbol": "BAJFINANCE.NS",
+   "ticker": "BAJFINANCE",
+   "name": "Bajaj Finance Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE296A01032",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Bajaj Finance"
+   ]
+  },
+  {
+   "symbol": "BAJAJFINSV.NS",
+   "ticker": "BAJAJFINSV",
+   "name": "Bajaj Finserv Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE918I01026",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Bajaj Finserv"
+   ]
+  },
+  {
+   "symbol": "BAJAJHLDNG.NS",
+   "ticker": "BAJAJHLDNG",
+   "name": "Bajaj Holdings & Investment Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE118A01012",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Bajaj Holdings & Investment",
+    "Bajaj Holdings Investment"
+   ]
+  },
+  {
+   "symbol": "BAJAJHFL.NS",
+   "ticker": "BAJAJHFL",
+   "name": "Bajaj Housing Finance Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE377Y01014",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Bajaj Housing Finance"
+   ]
+  },
+  {
+   "symbol": "BALKRISIND.NS",
+   "ticker": "BALKRISIND",
+   "name": "Balkrishna Industries Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE787D01026",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Automobile and Auto Components",
+   "aliases": [
+    "Balkrishna Industries"
+   ]
+  },
+  {
+   "symbol": "BALRAMCHIN.NS",
+   "ticker": "BALRAMCHIN",
+   "name": "Balrampur Chini Mills Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE119A01028",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Fast Moving Consumer Goods",
+   "aliases": [
+    "Balrampur Chini Mills"
+   ]
+  },
+  {
+   "symbol": "BANDHANBNK.NS",
+   "ticker": "BANDHANBNK",
+   "name": "Bandhan Bank Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE545U01014",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Bandhan Bank"
+   ]
+  },
+  {
+   "symbol": "BANKBARODA.NS",
+   "ticker": "BANKBARODA",
+   "name": "Bank of Baroda",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE028A01039",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Bank of Baroda"
+   ]
+  },
+  {
+   "symbol": "BANKINDIA.NS",
+   "ticker": "BANKINDIA",
+   "name": "Bank of India",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE084A01016",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Bank of India"
+   ]
+  },
+  {
+   "symbol": "MAHABANK.NS",
+   "ticker": "MAHABANK",
+   "name": "Bank of Maharashtra",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE457A01014",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Bank of Maharashtra"
+   ]
+  },
+  {
+   "symbol": "BATAINDIA.NS",
+   "ticker": "BATAINDIA",
+   "name": "Bata India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE176A01028",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Consumer Durables",
+   "aliases": [
+    "Bata India"
+   ]
+  },
+  {
+   "symbol": "BELRISE.NS",
+   "ticker": "BELRISE",
+   "name": "Belrise Industries Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE894V01022",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Automobile and Auto Components",
+   "aliases": [
+    "Belrise Industries"
+   ]
+  },
+  {
+   "symbol": "BERGEPAINT.NS",
+   "ticker": "BERGEPAINT",
+   "name": "Berger Paints India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE463A01038",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Consumer Durables",
+   "aliases": [
+    "Berger Paints",
+    "Berger Paints India"
+   ]
+  },
+  {
+   "symbol": "BHARATCOAL.NS",
+   "ticker": "BHARATCOAL",
+   "name": "Bharat Coking Coal Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE05XR01022",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Oil Gas & Consumable Fuels",
+   "aliases": [
+    "Bharat Coking Coal"
+   ]
+  },
+  {
+   "symbol": "BDL.NS",
+   "ticker": "BDL",
+   "name": "Bharat Dynamics Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE171Z01026",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Bharat Dynamics"
+   ]
+  },
+  {
+   "symbol": "BEL.NS",
+   "ticker": "BEL",
+   "name": "Bharat Electronics Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE263A01024",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Bharat Electronics"
+   ]
+  },
+  {
+   "symbol": "BHARATFORG.NS",
+   "ticker": "BHARATFORG",
+   "name": "Bharat Forge Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE465A01025",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Automobile and Auto Components",
+   "aliases": [
+    "Bharat Forge"
+   ]
+  },
+  {
+   "symbol": "BHEL.NS",
+   "ticker": "BHEL",
+   "name": "Bharat Heavy Electricals Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE257A01026",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Bharat Heavy Electricals"
+   ]
+  },
+  {
+   "symbol": "BPCL.NS",
+   "ticker": "BPCL",
+   "name": "Bharat Petroleum Corporation Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE029A01011",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Oil Gas & Consumable Fuels",
+   "aliases": [
+    "Bharat Petroleum Corporation"
+   ]
+  },
+  {
+   "symbol": "BHARTIARTL.NS",
+   "ticker": "BHARTIARTL",
+   "name": "Bharti Airtel Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE397D01024",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Telecommunication",
+   "aliases": [
+    "Airtel",
+    "Bharti Airtel"
+   ]
+  },
+  {
+   "symbol": "BHARTIHEXA.NS",
+   "ticker": "BHARTIHEXA",
+   "name": "Bharti Hexacom Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE343G01021",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Telecommunication",
+   "aliases": [
+    "Bharti Hexacom"
+   ]
+  },
+  {
+   "symbol": "GROWW.NS",
+   "ticker": "GROWW",
+   "name": "Billionbrains Garage Ventures Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE0HOQ01053",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Billionbrains Garage Ventures"
+   ]
+  },
+  {
+   "symbol": "BIOCON.NS",
+   "ticker": "BIOCON",
+   "name": "Biocon Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE376G01013",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": []
+  },
+  {
+   "symbol": "BSOFT.NS",
+   "ticker": "BSOFT",
+   "name": "Birlasoft Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE836A01035",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Information Technology",
+   "aliases": [
+    "Birlasoft"
+   ]
+  },
+  {
+   "symbol": "BBOX.NS",
+   "ticker": "BBOX",
+   "name": "Black Box Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE676A01027",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Information Technology",
+   "aliases": [
+    "Black Box"
+   ]
+  },
+  {
+   "symbol": "BLUESTARCO.NS",
+   "ticker": "BLUESTARCO",
+   "name": "Blue Star Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE472A01039",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Consumer Durables",
+   "aliases": [
+    "Blue Star"
+   ]
+  },
+  {
+   "symbol": "BOSCHLTD.NS",
+   "ticker": "BOSCHLTD",
+   "name": "Bosch Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE323A01034",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Automobile and Auto Components",
+   "aliases": [
+    "Bosch"
+   ]
+  },
+  {
+   "symbol": "FIRSTCRY.NS",
+   "ticker": "FIRSTCRY",
+   "name": "Brainbees Solutions Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE02RE01045",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Consumer Services",
+   "aliases": [
+    "Brainbees Solutions"
+   ]
+  },
+  {
+   "symbol": "BRIGADE.NS",
+   "ticker": "BRIGADE",
+   "name": "Brigade Enterprises Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE791I01019",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Realty",
+   "aliases": [
+    "Brigade Enterprises"
+   ]
+  },
+  {
+   "symbol": "BRITANNIA.NS",
+   "ticker": "BRITANNIA",
+   "name": "Britannia Industries Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE216A01030",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Fast Moving Consumer Goods",
+   "aliases": [
+    "Britannia Industries"
+   ]
+  },
+  {
+   "symbol": "BIRET.NS",
+   "ticker": "BIRET",
+   "name": "Brookfield India Real Estate Trust",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE0FDU25010",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Realty",
+   "aliases": [
+    "Brookfield India Real Estate Trust"
+   ]
+  },
+  {
+   "symbol": "CCL.NS",
+   "ticker": "CCL",
+   "name": "CCL Products (I) Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE421D01022",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Fast Moving Consumer Goods",
+   "aliases": [
+    "CCL Products (I)"
+   ]
+  },
+  {
+   "symbol": "CESC.NS",
+   "ticker": "CESC",
+   "name": "CESC Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE486A01021",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Power",
+   "aliases": []
+  },
+  {
+   "symbol": "CGPOWER.NS",
+   "ticker": "CGPOWER",
+   "name": "CG Power and Industrial Solutions Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE067A01029",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "CG Power and Industrial Solutions"
+   ]
+  },
+  {
+   "symbol": "CIEINDIA.NS",
+   "ticker": "CIEINDIA",
+   "name": "CIE Automotive India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE536H01010",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Automobile and Auto Components",
+   "aliases": [
+    "CIE Automotive India"
+   ]
+  },
+  {
+   "symbol": "CRISIL.NS",
+   "ticker": "CRISIL",
+   "name": "CRISIL Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE007A01025",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": []
+  },
+  {
+   "symbol": "CANFINHOME.NS",
+   "ticker": "CANFINHOME",
+   "name": "Can Fin Homes Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE477A01020",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Can Fin Homes"
+   ]
+  },
+  {
+   "symbol": "CANBK.NS",
+   "ticker": "CANBK",
+   "name": "Canara Bank",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE476A01022",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Canara Bank"
+   ]
+  },
+  {
+   "symbol": "CANHLIFE.NS",
+   "ticker": "CANHLIFE",
+   "name": "Canara HSBC Life Insurance Company Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE01TY01017",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Canara HSBC Life Insurance Company"
+   ]
+  },
+  {
+   "symbol": "CAPLIPOINT.NS",
+   "ticker": "CAPLIPOINT",
+   "name": "Caplin Point Laboratories Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE475E01026",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "Caplin Point Laboratories"
+   ]
+  },
+  {
+   "symbol": "CGCL.NS",
+   "ticker": "CGCL",
+   "name": "Capri Global Capital Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE180C01042",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Capri Global Capital"
+   ]
+  },
+  {
+   "symbol": "CARBORUNIV.NS",
+   "ticker": "CARBORUNIV",
+   "name": "Carborundum Universal Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE120A01034",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Carborundum Universal"
+   ]
+  },
+  {
+   "symbol": "CARTRADE.NS",
+   "ticker": "CARTRADE",
+   "name": "Cartrade Tech Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE290S01011",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Consumer Services",
+   "aliases": [
+    "Cartrade Tech"
+   ]
+  },
+  {
+   "symbol": "CASTROLIND.NS",
+   "ticker": "CASTROLIND",
+   "name": "Castrol India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE172A01027",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Oil Gas & Consumable Fuels",
+   "aliases": [
+    "Castrol India"
+   ]
+  },
+  {
+   "symbol": "CEATLTD.NS",
+   "ticker": "CEATLTD",
+   "name": "Ceat Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE482A01020",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Automobile and Auto Components",
+   "aliases": [
+    "Ceat"
+   ]
+  },
+  {
+   "symbol": "CEMPRO.NS",
+   "ticker": "CEMPRO",
+   "name": "Cemindia Projects Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE686A01026",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Construction",
+   "aliases": [
+    "Cemindia Projects"
+   ]
+  },
+  {
+   "symbol": "CENTRALBK.NS",
+   "ticker": "CENTRALBK",
+   "name": "Central Bank of India",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE483A01010",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Central Bank of India"
+   ]
+  },
+  {
+   "symbol": "CDSL.NS",
+   "ticker": "CDSL",
+   "name": "Central Depository Services (India) Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE736A01011",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Central Depository Services (India)"
+   ]
+  },
+  {
+   "symbol": "CMPDI.NS",
+   "ticker": "CMPDI",
+   "name": "Central Mine Planning & Design Institute Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE05HV01027",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Services",
+   "aliases": [
+    "Central Mine Planning & Design Institute",
+    "Central Mine Planning Design Institute"
+   ]
+  },
+  {
+   "symbol": "CHAMBLFERT.NS",
+   "ticker": "CHAMBLFERT",
+   "name": "Chambal Fertilizers & Chemicals Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE085A01013",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Chemicals",
+   "aliases": [
+    "Chambal Fertilizers & Chemicals",
+    "Chambal Fertilizers Chemicals"
+   ]
+  },
+  {
+   "symbol": "CHENNPETRO.NS",
+   "ticker": "CHENNPETRO",
+   "name": "Chennai Petroleum Corporation Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE178A01016",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Oil Gas & Consumable Fuels",
+   "aliases": [
+    "Chennai Petroleum Corporation"
+   ]
+  },
+  {
+   "symbol": "CHOICEIN.NS",
+   "ticker": "CHOICEIN",
+   "name": "Choice International Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE102B01014",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Choice International"
+   ]
+  },
+  {
+   "symbol": "CHOLAHLDNG.NS",
+   "ticker": "CHOLAHLDNG",
+   "name": "Cholamandalam Financial Holdings Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE149A01033",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Cholamandalam Financial Holdings"
+   ]
+  },
+  {
+   "symbol": "CHOLAFIN.NS",
+   "ticker": "CHOLAFIN",
+   "name": "Cholamandalam Investment and Finance Company Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE121A01024",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Cholamandalam Investment and Finance Company"
+   ]
+  },
+  {
+   "symbol": "CIPLA.NS",
+   "ticker": "CIPLA",
+   "name": "Cipla Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE059A01026",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": []
+  },
+  {
+   "symbol": "CUB.NS",
+   "ticker": "CUB",
+   "name": "City Union Bank Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE491A01021",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "City Union Bank"
+   ]
+  },
+  {
+   "symbol": "CLEANMAX.NS",
+   "ticker": "CLEANMAX",
+   "name": "Clean Max Enviro Energy Solutions Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE647U01026",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Power",
+   "aliases": [
+    "Clean Max Enviro Energy Solutions"
+   ]
+  },
+  {
+   "symbol": "CLEAN.NS",
+   "ticker": "CLEAN",
+   "name": "Clean Science and Technology Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE227W01023",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Chemicals",
+   "aliases": [
+    "Clean Science and Technology"
+   ]
+  },
+  {
+   "symbol": "COALINDIA.NS",
+   "ticker": "COALINDIA",
+   "name": "Coal India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE522F01014",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Oil Gas & Consumable Fuels",
+   "aliases": [
+    "Coal India"
+   ]
+  },
+  {
+   "symbol": "COCHINSHIP.NS",
+   "ticker": "COCHINSHIP",
+   "name": "Cochin Shipyard Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE704P01025",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Cochin Shipyard"
+   ]
+  },
+  {
+   "symbol": "COFORGE.NS",
+   "ticker": "COFORGE",
+   "name": "Coforge Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE591G01025",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Information Technology",
+   "aliases": []
+  },
+  {
+   "symbol": "COHANCE.NS",
+   "ticker": "COHANCE",
+   "name": "Cohance Lifesciences Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE03QK01018",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "Cohance Lifesciences"
+   ]
+  },
+  {
+   "symbol": "COLPAL.NS",
+   "ticker": "COLPAL",
+   "name": "Colgate Palmolive (India) Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE259A01022",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Fast Moving Consumer Goods",
+   "aliases": [
+    "Colgate Palmolive (India)"
+   ]
+  },
+  {
+   "symbol": "CAMS.NS",
+   "ticker": "CAMS",
+   "name": "Computer Age Management Services Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE596I01020",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Computer Age Management Services"
+   ]
+  },
+  {
+   "symbol": "CONCORDBIO.NS",
+   "ticker": "CONCORDBIO",
+   "name": "Concord Biotech Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE338H01029",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "Concord Biotech"
+   ]
+  },
+  {
+   "symbol": "CONCOR.NS",
+   "ticker": "CONCOR",
+   "name": "Container Corporation of India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE111A01025",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Services",
+   "aliases": [
+    "Container Corporation",
+    "Container Corporation of India"
+   ]
+  },
+  {
+   "symbol": "COROMANDEL.NS",
+   "ticker": "COROMANDEL",
+   "name": "Coromandel International Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE169A01031",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Chemicals",
+   "aliases": [
+    "Coromandel International"
+   ]
+  },
+  {
+   "symbol": "CRAFTSMAN.NS",
+   "ticker": "CRAFTSMAN",
+   "name": "Craftsman Automation Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE00LO01017",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Automobile and Auto Components",
+   "aliases": [
+    "Craftsman Automation"
+   ]
+  },
+  {
+   "symbol": "CREDITACC.NS",
+   "ticker": "CREDITACC",
+   "name": "CreditAccess Grameen Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE741K01010",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "CreditAccess Grameen"
+   ]
+  },
+  {
+   "symbol": "CROMPTON.NS",
+   "ticker": "CROMPTON",
+   "name": "Crompton Greaves Consumer Electricals Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE299U01018",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Consumer Durables",
+   "aliases": [
+    "Crompton Greaves Consumer Electricals"
+   ]
+  },
+  {
+   "symbol": "CUMMINSIND.NS",
+   "ticker": "CUMMINSIND",
+   "name": "Cummins India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE298A01020",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Cummins India"
+   ]
+  },
+  {
+   "symbol": "CUPID.NS",
+   "ticker": "CUPID",
+   "name": "Cupid Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE509F01029",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Fast Moving Consumer Goods",
+   "aliases": []
+  },
+  {
+   "symbol": "CYIENT.NS",
+   "ticker": "CYIENT",
+   "name": "Cyient Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE136B01020",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Information Technology",
+   "aliases": []
+  },
+  {
+   "symbol": "DLF.NS",
+   "ticker": "DLF",
+   "name": "DLF Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE271C01023",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Realty",
+   "aliases": []
+  },
+  {
+   "symbol": "DOMS.NS",
+   "ticker": "DOMS",
+   "name": "DOMS Industries Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE321T01012",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Fast Moving Consumer Goods",
+   "aliases": [
+    "DOMS Industries"
+   ]
+  },
+  {
+   "symbol": "DABUR.NS",
+   "ticker": "DABUR",
+   "name": "Dabur India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE016A01026",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Fast Moving Consumer Goods",
+   "aliases": [
+    "Dabur India"
+   ]
+  },
+  {
+   "symbol": "DALBHARAT.NS",
+   "ticker": "DALBHARAT",
+   "name": "Dalmia Bharat Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE00R701025",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Construction Materials",
+   "aliases": [
+    "Dalmia Bharat"
+   ]
+  },
+  {
+   "symbol": "DATAPATTNS.NS",
+   "ticker": "DATAPATTNS",
+   "name": "Data Patterns (India) Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE0IX101010",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Data Patterns (India)"
+   ]
+  },
+  {
+   "symbol": "DEEPAKFERT.NS",
+   "ticker": "DEEPAKFERT",
+   "name": "Deepak Fertilisers & Petrochemicals Corp. Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE501A01019",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Chemicals",
+   "aliases": [
+    "Deepak Fertilisers & Petrochemicals Corp.",
+    "Deepak Fertilisers Petrochemicals Corp"
+   ]
+  },
+  {
+   "symbol": "DEEPAKNTR.NS",
+   "ticker": "DEEPAKNTR",
+   "name": "Deepak Nitrite Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE288B01029",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Chemicals",
+   "aliases": [
+    "Deepak Nitrite"
+   ]
+  },
+  {
+   "symbol": "DELHIVERY.NS",
+   "ticker": "DELHIVERY",
+   "name": "Delhivery Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE148O01028",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Services",
+   "aliases": []
+  },
+  {
+   "symbol": "DEVYANI.NS",
+   "ticker": "DEVYANI",
+   "name": "Devyani International Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE872J01023",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Consumer Services",
+   "aliases": [
+    "Devyani International"
+   ]
+  },
+  {
+   "symbol": "DIVISLAB.NS",
+   "ticker": "DIVISLAB",
+   "name": "Divi's Laboratories Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE361B01024",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "Divi's Laboratories"
+   ]
+  },
+  {
+   "symbol": "DIXON.NS",
+   "ticker": "DIXON",
+   "name": "Dixon Technologies (India) Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE935N01020",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Consumer Durables",
+   "aliases": [
+    "Dixon Technologies (India)"
+   ]
+  },
+  {
+   "symbol": "LALPATHLAB.NS",
+   "ticker": "LALPATHLAB",
+   "name": "Dr. Lal Path Labs Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE600L01024",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "Dr. Lal Path Labs",
+    "Dr Lal Path Labs"
+   ]
+  },
+  {
+   "symbol": "DRREDDY.NS",
+   "ticker": "DRREDDY",
+   "name": "Dr. Reddy's Laboratories Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE089A01031",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "Dr Reddy's",
+    "Dr Reddys",
+    "Dr. Reddy's Laboratories",
+    "Dr Reddy's Laboratories"
+   ]
+  },
+  {
+   "symbol": "EIDPARRY.NS",
+   "ticker": "EIDPARRY",
+   "name": "E.I.D. Parry (India) Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE126A01031",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Fast Moving Consumer Goods",
+   "aliases": [
+    "E.I.D. Parry (India)",
+    "E I D Parry (India)"
+   ]
+  },
+  {
+   "symbol": "EIHOTEL.NS",
+   "ticker": "EIHOTEL",
+   "name": "EIH Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE230A01023",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Consumer Services",
+   "aliases": [
+    "EIH"
+   ]
+  },
+  {
+   "symbol": "EMBASSY.NS",
+   "ticker": "EMBASSY",
+   "name": "EMBASSY OFFICE PARKS REIT",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE041025011",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Realty",
+   "aliases": [
+    "EMBASSY OFFICE PARKS REIT"
+   ]
+  },
+  {
+   "symbol": "EICHERMOT.NS",
+   "ticker": "EICHERMOT",
+   "name": "Eicher Motors Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE066A01021",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Automobile and Auto Components",
+   "aliases": [
+    "Eicher Motors"
+   ]
+  },
+  {
+   "symbol": "ELECON.NS",
+   "ticker": "ELECON",
+   "name": "Elecon Engineering Co. Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE205B01031",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Elecon Engineering Co.",
+    "Elecon Engineering Co"
+   ]
+  },
+  {
+   "symbol": "ELGIEQUIP.NS",
+   "ticker": "ELGIEQUIP",
+   "name": "Elgi Equipments Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE285A01027",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Elgi Equipments"
+   ]
+  },
+  {
+   "symbol": "EMAMILTD.NS",
+   "ticker": "EMAMILTD",
+   "name": "Emami Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE548C01032",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Fast Moving Consumer Goods",
+   "aliases": [
+    "Emami"
+   ]
+  },
+  {
+   "symbol": "EMCURE.NS",
+   "ticker": "EMCURE",
+   "name": "Emcure Pharmaceuticals Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE168P01015",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "Emcure Pharmaceuticals"
+   ]
+  },
+  {
+   "symbol": "EMMVEE.NS",
+   "ticker": "EMMVEE",
+   "name": "Emmvee Photovoltaic Power Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE1C6T01020",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Emmvee Photovoltaic Power"
+   ]
+  },
+  {
+   "symbol": "ENDURANCE.NS",
+   "ticker": "ENDURANCE",
+   "name": "Endurance Technologies Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE913H01037",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Automobile and Auto Components",
+   "aliases": [
+    "Endurance Technologies"
+   ]
+  },
+  {
+   "symbol": "ENGINERSIN.NS",
+   "ticker": "ENGINERSIN",
+   "name": "Engineers India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE510A01028",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Construction",
+   "aliases": [
+    "Engineers India"
+   ]
+  },
+  {
+   "symbol": "ESCORTS.NS",
+   "ticker": "ESCORTS",
+   "name": "Escorts Kubota Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE042A01014",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Escorts Kubota"
+   ]
+  },
+  {
+   "symbol": "ETERNAL.NS",
+   "ticker": "ETERNAL",
+   "name": "Eternal Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE758T01015",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Consumer Services",
+   "aliases": [
+    "Zomato"
+   ]
+  },
+  {
+   "symbol": "EXIDEIND.NS",
+   "ticker": "EXIDEIND",
+   "name": "Exide Industries Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE302A01020",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Automobile and Auto Components",
+   "aliases": [
+    "Exide Industries"
+   ]
+  },
+  {
+   "symbol": "NYKAA.NS",
+   "ticker": "NYKAA",
+   "name": "FSN E-Commerce Ventures Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE388Y01029",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Consumer Services",
+   "aliases": [
+    "FSN E-Commerce",
+    "FSN E-Commerce Ventures"
+   ]
+  },
+  {
+   "symbol": "FEDERALBNK.NS",
+   "ticker": "FEDERALBNK",
+   "name": "Federal Bank Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE171A01029",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Federal Bank"
+   ]
+  },
+  {
+   "symbol": "FACT.NS",
+   "ticker": "FACT",
+   "name": "Fertilisers and Chemicals Travancore Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE188A01015",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Chemicals",
+   "aliases": [
+    "Fertilisers and Chemicals Travancore"
+   ]
+  },
+  {
+   "symbol": "FINCABLES.NS",
+   "ticker": "FINCABLES",
+   "name": "Finolex Cables Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE235A01022",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Finolex Cables"
+   ]
+  },
+  {
+   "symbol": "FSL.NS",
+   "ticker": "FSL",
+   "name": "Firstsource Solutions Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE684F01012",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Services",
+   "aliases": [
+    "Firstsource Solutions"
+   ]
+  },
+  {
+   "symbol": "FIVESTAR.NS",
+   "ticker": "FIVESTAR",
+   "name": "Five-Star Business Finance Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE128S01021",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Five-Star Business Finance"
+   ]
+  },
+  {
+   "symbol": "FORCEMOT.NS",
+   "ticker": "FORCEMOT",
+   "name": "Force Motors Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE451A01017",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Automobile and Auto Components",
+   "aliases": [
+    "Force Motors"
+   ]
+  },
+  {
+   "symbol": "FORTIS.NS",
+   "ticker": "FORTIS",
+   "name": "Fortis Healthcare Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE061F01013",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "Fortis Healthcare"
+   ]
+  },
+  {
+   "symbol": "FRACTAL.NS",
+   "ticker": "FRACTAL",
+   "name": "Fractal Analytics Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE212S01015",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Information Technology",
+   "aliases": [
+    "Fractal Analytics"
+   ]
+  },
+  {
+   "symbol": "GAIL.NS",
+   "ticker": "GAIL",
+   "name": "GAIL (India) Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE129A01019",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Oil Gas & Consumable Fuels",
+   "aliases": [
+    "GAIL (India)"
+   ]
+  },
+  {
+   "symbol": "GVT&D.NS",
+   "ticker": "GVT&D",
+   "name": "GE Vernova T&D India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE200A01026",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "GE Vernova T&D India",
+    "GE Vernova T D India",
+    "GVT and D"
+   ]
+  },
+  {
+   "symbol": "GMRAIRPORT.NS",
+   "ticker": "GMRAIRPORT",
+   "name": "GMR Airports Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE776C01039",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Services",
+   "aliases": [
+    "GMR Airports"
+   ]
+  },
+  {
+   "symbol": "GABRIEL.NS",
+   "ticker": "GABRIEL",
+   "name": "Gabriel India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE524A01029",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Automobile and Auto Components",
+   "aliases": [
+    "Gabriel India"
+   ]
+  },
+  {
+   "symbol": "GALLANTT.NS",
+   "ticker": "GALLANTT",
+   "name": "Gallantt Ispat Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE297H01019",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Gallantt Ispat"
+   ]
+  },
+  {
+   "symbol": "GRSE.NS",
+   "ticker": "GRSE",
+   "name": "Garden Reach Shipbuilders & Engineers Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE382Z01011",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Garden Reach Shipbuilders & Engineers",
+    "Garden Reach Shipbuilders Engineers"
+   ]
+  },
+  {
+   "symbol": "GICRE.NS",
+   "ticker": "GICRE",
+   "name": "General Insurance Corporation of India",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE481Y01014",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "General Insurance Corporation of India"
+   ]
+  },
+  {
+   "symbol": "GILLETTE.NS",
+   "ticker": "GILLETTE",
+   "name": "Gillette India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE322A01010",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Fast Moving Consumer Goods",
+   "aliases": [
+    "Gillette India"
+   ]
+  },
+  {
+   "symbol": "GLAND.NS",
+   "ticker": "GLAND",
+   "name": "Gland Pharma Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE068V01023",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "Gland Pharma"
+   ]
+  },
+  {
+   "symbol": "GLAXO.NS",
+   "ticker": "GLAXO",
+   "name": "Glaxosmithkline Pharmaceuticals Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE159A01016",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "Glaxosmithkline Pharmaceuticals"
+   ]
+  },
+  {
+   "symbol": "GLENMARK.NS",
+   "ticker": "GLENMARK",
+   "name": "Glenmark Pharmaceuticals Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE935A01035",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "Glenmark Pharmaceuticals"
+   ]
+  },
+  {
+   "symbol": "MEDANTA.NS",
+   "ticker": "MEDANTA",
+   "name": "Global Health Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE474Q01031",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "Global Health"
+   ]
+  },
+  {
+   "symbol": "GPIL.NS",
+   "ticker": "GPIL",
+   "name": "Godawari Power & Ispat Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE177H01039",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Godawari Power & Ispat",
+    "Godawari Power Ispat"
+   ]
+  },
+  {
+   "symbol": "GODFRYPHLP.NS",
+   "ticker": "GODFRYPHLP",
+   "name": "Godfrey Phillips India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE260B01028",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Fast Moving Consumer Goods",
+   "aliases": [
+    "Godfrey Phillips India"
+   ]
+  },
+  {
+   "symbol": "GODREJCP.NS",
+   "ticker": "GODREJCP",
+   "name": "Godrej Consumer Products Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE102D01028",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Fast Moving Consumer Goods",
+   "aliases": [
+    "Godrej Consumer",
+    "Godrej Consumer Products"
+   ]
+  },
+  {
+   "symbol": "GODREJIND.NS",
+   "ticker": "GODREJIND",
+   "name": "Godrej Industries Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE233A01035",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Diversified",
+   "aliases": [
+    "Godrej Industries"
+   ]
+  },
+  {
+   "symbol": "GODREJPROP.NS",
+   "ticker": "GODREJPROP",
+   "name": "Godrej Properties Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE484J01027",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Realty",
+   "aliases": [
+    "Godrej Properties"
+   ]
+  },
+  {
+   "symbol": "GRANULES.NS",
+   "ticker": "GRANULES",
+   "name": "Granules India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE101D01020",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "Granules India"
+   ]
+  },
+  {
+   "symbol": "GRAPHITE.NS",
+   "ticker": "GRAPHITE",
+   "name": "Graphite India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE371A01025",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Graphite India"
+   ]
+  },
+  {
+   "symbol": "GRASIM.NS",
+   "ticker": "GRASIM",
+   "name": "Grasim Industries Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE047A01021",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Construction Materials",
+   "aliases": [
+    "Grasim Industries"
+   ]
+  },
+  {
+   "symbol": "GRAVITA.NS",
+   "ticker": "GRAVITA",
+   "name": "Gravita India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE024L01027",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Metals & Mining",
+   "aliases": [
+    "Gravita India"
+   ]
+  },
+  {
+   "symbol": "GESHIP.NS",
+   "ticker": "GESHIP",
+   "name": "Great Eastern Shipping Co. Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE017A01032",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Services",
+   "aliases": [
+    "Great Eastern Shipping Co.",
+    "Great Eastern Shipping Co"
+   ]
+  },
+  {
+   "symbol": "FLUOROCHEM.NS",
+   "ticker": "FLUOROCHEM",
+   "name": "Gujarat Fluorochemicals Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE09N301011",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Chemicals",
+   "aliases": [
+    "Gujarat Fluorochemicals"
+   ]
+  },
+  {
+   "symbol": "GMDCLTD.NS",
+   "ticker": "GMDCLTD",
+   "name": "Gujarat Mineral Development Corporation Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE131A01031",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Metals & Mining",
+   "aliases": [
+    "Gujarat Mineral Development Corporation"
+   ]
+  },
+  {
+   "symbol": "HBLENGINE.NS",
+   "ticker": "HBLENGINE",
+   "name": "HBL Engineering Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE292B01021",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "HBL Engineering"
+   ]
+  },
+  {
+   "symbol": "HCLTECH.NS",
+   "ticker": "HCLTECH",
+   "name": "HCL Technologies Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE860A01027",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Information Technology",
+   "aliases": [
+    "HCL Technologies",
+    "HCL Tech"
+   ]
+  },
+  {
+   "symbol": "HDBFS.NS",
+   "ticker": "HDBFS",
+   "name": "HDB Financial Services Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE756I01012",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "HDB Financial Services"
+   ]
+  },
+  {
+   "symbol": "HDFCAMC.NS",
+   "ticker": "HDFCAMC",
+   "name": "HDFC Asset Management Company Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE127D01025",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "HDFC Asset Management Company"
+   ]
+  },
+  {
+   "symbol": "HDFCBANK.NS",
+   "ticker": "HDFCBANK",
+   "name": "HDFC Bank Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE040A01034",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "HDFC Bank"
+   ]
+  },
+  {
+   "symbol": "HDFCLIFE.NS",
+   "ticker": "HDFCLIFE",
+   "name": "HDFC Life Insurance Company Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE795G01014",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "HDFC Life Insurance Company"
+   ]
+  },
+  {
+   "symbol": "HEGAM.NS",
+   "ticker": "HEGAM",
+   "name": "HEG Advanced Materials Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE545A01024",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "HEG Advanced Materials"
+   ]
+  },
+  {
+   "symbol": "HFCL.NS",
+   "ticker": "HFCL",
+   "name": "HFCL Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE548A01028",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Telecommunication",
+   "aliases": []
+  },
+  {
+   "symbol": "HAVELLS.NS",
+   "ticker": "HAVELLS",
+   "name": "Havells India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE176B01034",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Consumer Durables",
+   "aliases": [
+    "Havells India"
+   ]
+  },
+  {
+   "symbol": "HEROMOTOCO.NS",
+   "ticker": "HEROMOTOCO",
+   "name": "Hero MotoCorp Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE158A01026",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Automobile and Auto Components",
+   "aliases": [
+    "Hero MotoCorp"
+   ]
+  },
+  {
+   "symbol": "HEXT.NS",
+   "ticker": "HEXT",
+   "name": "Hexaware Technologies Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE093A01041",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Information Technology",
+   "aliases": [
+    "Hexaware Technologies"
+   ]
+  },
+  {
+   "symbol": "HSCL.NS",
+   "ticker": "HSCL",
+   "name": "Himadri Speciality Chemical Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE019C01026",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Chemicals",
+   "aliases": [
+    "Himadri Speciality Chemical"
+   ]
+  },
+  {
+   "symbol": "HINDALCO.NS",
+   "ticker": "HINDALCO",
+   "name": "Hindalco Industries Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE038A01020",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Metals & Mining",
+   "aliases": [
+    "Hindalco Industries"
+   ]
+  },
+  {
+   "symbol": "HAL.NS",
+   "ticker": "HAL",
+   "name": "Hindustan Aeronautics Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE066F01020",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Hindustan Aeronautics"
+   ]
+  },
+  {
+   "symbol": "HINDCOPPER.NS",
+   "ticker": "HINDCOPPER",
+   "name": "Hindustan Copper Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE531E01026",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Metals & Mining",
+   "aliases": [
+    "Hindustan Copper"
+   ]
+  },
+  {
+   "symbol": "HINDPETRO.NS",
+   "ticker": "HINDPETRO",
+   "name": "Hindustan Petroleum Corporation Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE094A01015",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Oil Gas & Consumable Fuels",
+   "aliases": [
+    "Hindustan Petroleum Corporation"
+   ]
+  },
+  {
+   "symbol": "HINDUNILVR.NS",
+   "ticker": "HINDUNILVR",
+   "name": "Hindustan Unilever Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE030A01027",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Fast Moving Consumer Goods",
+   "aliases": [
+    "HUL",
+    "Hindustan Unilever"
+   ]
+  },
+  {
+   "symbol": "HINDZINC.NS",
+   "ticker": "HINDZINC",
+   "name": "Hindustan Zinc Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE267A01025",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Metals & Mining",
+   "aliases": [
+    "Hindustan Zinc"
+   ]
+  },
+  {
+   "symbol": "POWERINDIA.NS",
+   "ticker": "POWERINDIA",
+   "name": "Hitachi Energy India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE07Y701011",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Hitachi Energy India"
+   ]
+  },
+  {
+   "symbol": "HOMEFIRST.NS",
+   "ticker": "HOMEFIRST",
+   "name": "Home First Finance Company India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE481N01025",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Home First Finance Company India"
+   ]
+  },
+  {
+   "symbol": "HONASA.NS",
+   "ticker": "HONASA",
+   "name": "Honasa Consumer Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE0J5401028",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Fast Moving Consumer Goods",
+   "aliases": [
+    "Honasa Consumer"
+   ]
+  },
+  {
+   "symbol": "HONAUT.NS",
+   "ticker": "HONAUT",
+   "name": "Honeywell Automation India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE671A01010",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Honeywell Automation India"
+   ]
+  },
+  {
+   "symbol": "HUDCO.NS",
+   "ticker": "HUDCO",
+   "name": "Housing & Urban Development Corporation Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE031A01017",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Housing & Urban Development Corporation",
+    "Housing Urban Development Corporation"
+   ]
+  },
+  {
+   "symbol": "HYUNDAI.NS",
+   "ticker": "HYUNDAI",
+   "name": "Hyundai Motor India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE0V6F01027",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Automobile and Auto Components",
+   "aliases": [
+    "Hyundai Motor India"
+   ]
+  },
+  {
+   "symbol": "ICICIBANK.NS",
+   "ticker": "ICICIBANK",
+   "name": "ICICI Bank Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE090A01021",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "ICICI Bank"
+   ]
+  },
+  {
+   "symbol": "ICICILIFE.NS",
+   "ticker": "ICICILIFE",
+   "name": "ICICI Life Insurance Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE726G01019",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "ICICI Life Insurance"
+   ]
+  },
+  {
+   "symbol": "ICICIGI.NS",
+   "ticker": "ICICIGI",
+   "name": "ICICI Lombard General Insurance Company Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE765G01017",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "ICICI Lombard General Insurance Company"
+   ]
+  },
+  {
+   "symbol": "ICICIAMC.NS",
+   "ticker": "ICICIAMC",
+   "name": "ICICI Prudential Asset Management Company Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE346A01027",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "ICICI Prudential Asset Management Company"
+   ]
+  },
+  {
+   "symbol": "IDBI.NS",
+   "ticker": "IDBI",
+   "name": "IDBI Bank Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE008A01015",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "IDBI Bank"
+   ]
+  },
+  {
+   "symbol": "IDFCFIRSTB.NS",
+   "ticker": "IDFCFIRSTB",
+   "name": "IDFC First Bank Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE092T01019",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "IDFC First Bank"
+   ]
+  },
+  {
+   "symbol": "IFCI.NS",
+   "ticker": "IFCI",
+   "name": "IFCI Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE039A01010",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": []
+  },
+  {
+   "symbol": "IIFL.NS",
+   "ticker": "IIFL",
+   "name": "IIFL Finance Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE530B01024",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "IIFL Finance"
+   ]
+  },
+  {
+   "symbol": "INOXINDIA.NS",
+   "ticker": "INOXINDIA",
+   "name": "INOX India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE616N01034",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "INOX India"
+   ]
+  },
+  {
+   "symbol": "IRB.NS",
+   "ticker": "IRB",
+   "name": "IRB Infrastructure Developers Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE821I01022",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Construction",
+   "aliases": [
+    "IRB Infrastructure Developers"
+   ]
+  },
+  {
+   "symbol": "IRCON.NS",
+   "ticker": "IRCON",
+   "name": "IRCON International Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE962Y01021",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Construction",
+   "aliases": [
+    "IRCON International"
+   ]
+  },
+  {
+   "symbol": "ITCHOTELS.NS",
+   "ticker": "ITCHOTELS",
+   "name": "ITC Hotels Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE379A01028",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Consumer Services",
+   "aliases": [
+    "ITC Hotels"
+   ]
+  },
+  {
+   "symbol": "ITC.NS",
+   "ticker": "ITC",
+   "name": "ITC Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE154A01025",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Fast Moving Consumer Goods",
+   "aliases": []
+  },
+  {
+   "symbol": "ITI.NS",
+   "ticker": "ITI",
+   "name": "ITI Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE248A01017",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Telecommunication",
+   "aliases": []
+  },
+  {
+   "symbol": "INDIACEM.NS",
+   "ticker": "INDIACEM",
+   "name": "India Cements Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE383A01012",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Construction Materials",
+   "aliases": [
+    "India Cements"
+   ]
+  },
+  {
+   "symbol": "INDIAMART.NS",
+   "ticker": "INDIAMART",
+   "name": "Indiamart Intermesh Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE933S01016",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Consumer Services",
+   "aliases": [
+    "Indiamart Intermesh"
+   ]
+  },
+  {
+   "symbol": "INDIANB.NS",
+   "ticker": "INDIANB",
+   "name": "Indian Bank",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE562A01011",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Indian Bank"
+   ]
+  },
+  {
+   "symbol": "IEX.NS",
+   "ticker": "IEX",
+   "name": "Indian Energy Exchange Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE022Q01020",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Indian Energy Exchange"
+   ]
+  },
+  {
+   "symbol": "INDHOTEL.NS",
+   "ticker": "INDHOTEL",
+   "name": "Indian Hotels Co. Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE053A01029",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Consumer Services",
+   "aliases": [
+    "Indian Hotels Co.",
+    "Indian Hotels Co"
+   ]
+  },
+  {
+   "symbol": "IOC.NS",
+   "ticker": "IOC",
+   "name": "Indian Oil Corporation Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE242A01010",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Oil Gas & Consumable Fuels",
+   "aliases": [
+    "Indian Oil Corporation"
+   ]
+  },
+  {
+   "symbol": "IOB.NS",
+   "ticker": "IOB",
+   "name": "Indian Overseas Bank",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE565A01014",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Indian Overseas Bank"
+   ]
+  },
+  {
+   "symbol": "IRCTC.NS",
+   "ticker": "IRCTC",
+   "name": "Indian Railway Catering And Tourism Corporation Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE335Y01020",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Consumer Services",
+   "aliases": [
+    "Indian Railway Catering And Tourism Corporation"
+   ]
+  },
+  {
+   "symbol": "IRFC.NS",
+   "ticker": "IRFC",
+   "name": "Indian Railway Finance Corporation Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE053F01010",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Indian Railway Finance Corporation"
+   ]
+  },
+  {
+   "symbol": "IREDA.NS",
+   "ticker": "IREDA",
+   "name": "Indian Renewable Energy Development Agency Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE202E01016",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Indian Renewable Energy Development Agency"
+   ]
+  },
+  {
+   "symbol": "IGL.NS",
+   "ticker": "IGL",
+   "name": "Indraprastha Gas Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE203G01027",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Oil Gas & Consumable Fuels",
+   "aliases": [
+    "Indraprastha Gas"
+   ]
+  },
+  {
+   "symbol": "INDUSTOWER.NS",
+   "ticker": "INDUSTOWER",
+   "name": "Indus Towers Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE121J01017",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Telecommunication",
+   "aliases": [
+    "Indus Towers"
+   ]
+  },
+  {
+   "symbol": "INDUSINDBK.NS",
+   "ticker": "INDUSINDBK",
+   "name": "IndusInd Bank Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE095A01012",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "IndusInd Bank"
+   ]
+  },
+  {
+   "symbol": "NAUKRI.NS",
+   "ticker": "NAUKRI",
+   "name": "Info Edge (India) Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE663F01032",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Consumer Services",
+   "aliases": [
+    "Info Edge",
+    "Info Edge (India)"
+   ]
+  },
+  {
+   "symbol": "INFY.NS",
+   "ticker": "INFY",
+   "name": "Infosys Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE009A01021",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Information Technology",
+   "aliases": [
+    "Infosys"
+   ]
+  },
+  {
+   "symbol": "INOXWIND.NS",
+   "ticker": "INOXWIND",
+   "name": "Inox Wind Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE066P01011",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Inox Wind"
+   ]
+  },
+  {
+   "symbol": "INTELLECT.NS",
+   "ticker": "INTELLECT",
+   "name": "Intellect Design Arena Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE306R01017",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Information Technology",
+   "aliases": [
+    "Intellect Design Arena"
+   ]
+  },
+  {
+   "symbol": "INDIGO.NS",
+   "ticker": "INDIGO",
+   "name": "InterGlobe Aviation Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE646L01027",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Services",
+   "aliases": [
+    "InterGlobe Aviation"
+   ]
+  },
+  {
+   "symbol": "IGIL.NS",
+   "ticker": "IGIL",
+   "name": "International Gemological Institute Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE0Q9301021",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Services",
+   "aliases": [
+    "International Gemological Institute"
+   ]
+  },
+  {
+   "symbol": "IKS.NS",
+   "ticker": "IKS",
+   "name": "Inventurus Knowledge Solutions Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE115Q01022",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Information Technology",
+   "aliases": [
+    "Inventurus Knowledge Solutions"
+   ]
+  },
+  {
+   "symbol": "IPCALAB.NS",
+   "ticker": "IPCALAB",
+   "name": "Ipca Laboratories Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE571A01038",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "Ipca Laboratories"
+   ]
+  },
+  {
+   "symbol": "JKCEMENT.NS",
+   "ticker": "JKCEMENT",
+   "name": "J.K. Cement Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE823G01014",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Construction Materials",
+   "aliases": [
+    "J.K. Cement",
+    "J K Cement"
+   ]
+  },
+  {
+   "symbol": "JBMA.NS",
+   "ticker": "JBMA",
+   "name": "JBM Auto Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE927D01051",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Automobile and Auto Components",
+   "aliases": [
+    "JBM Auto"
+   ]
+  },
+  {
+   "symbol": "JKTYRE.NS",
+   "ticker": "JKTYRE",
+   "name": "JK Tyre & Industries Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE573A01042",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Automobile and Auto Components",
+   "aliases": [
+    "JK Tyre & Industries",
+    "JK Tyre Industries"
+   ]
+  },
+  {
+   "symbol": "JMFINANCIL.NS",
+   "ticker": "JMFINANCIL",
+   "name": "JM Financial Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE780C01023",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "JM Financial"
+   ]
+  },
+  {
+   "symbol": "JSWCEMENT.NS",
+   "ticker": "JSWCEMENT",
+   "name": "JSW Cement Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE718I01012",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Construction Materials",
+   "aliases": [
+    "JSW Cement"
+   ]
+  },
+  {
+   "symbol": "JSWENERGY.NS",
+   "ticker": "JSWENERGY",
+   "name": "JSW Energy Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE121E01018",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Power",
+   "aliases": [
+    "JSW Energy"
+   ]
+  },
+  {
+   "symbol": "JSWINFRA.NS",
+   "ticker": "JSWINFRA",
+   "name": "JSW Infrastructure Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE880J01026",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Services",
+   "aliases": [
+    "JSW Infrastructure"
+   ]
+  },
+  {
+   "symbol": "JSWSTEEL.NS",
+   "ticker": "JSWSTEEL",
+   "name": "JSW Steel Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE019A01038",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Metals & Mining",
+   "aliases": [
+    "JSW Steel"
+   ]
+  },
+  {
+   "symbol": "JAINREC.NS",
+   "ticker": "JAINREC",
+   "name": "Jain Resource Recycling Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE0YD401026",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Metals & Mining",
+   "aliases": [
+    "Jain Resource Recycling"
+   ]
+  },
+  {
+   "symbol": "JPPOWER.NS",
+   "ticker": "JPPOWER",
+   "name": "Jaiprakash Power Ventures Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE351F01018",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Power",
+   "aliases": [
+    "Jaiprakash Power Ventures"
+   ]
+  },
+  {
+   "symbol": "J&KBANK.NS",
+   "ticker": "J&KBANK",
+   "name": "Jammu & Kashmir Bank Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE168A01041",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Jammu & Kashmir Bank",
+    "Jammu Kashmir Bank",
+    "J and KBANK"
+   ]
+  },
+  {
+   "symbol": "JINDALSAW.NS",
+   "ticker": "JINDALSAW",
+   "name": "Jindal Saw Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE324A01032",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Jindal Saw"
+   ]
+  },
+  {
+   "symbol": "JSL.NS",
+   "ticker": "JSL",
+   "name": "Jindal Stainless Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE220G01021",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Metals & Mining",
+   "aliases": [
+    "Jindal Stainless"
+   ]
+  },
+  {
+   "symbol": "JINDALSTEL.NS",
+   "ticker": "JINDALSTEL",
+   "name": "Jindal Steel Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE749A01030",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Metals & Mining",
+   "aliases": [
+    "Jindal Steel"
+   ]
+  },
+  {
+   "symbol": "JIOFIN.NS",
+   "ticker": "JIOFIN",
+   "name": "Jio Financial Services Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE758E01017",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Jio Financial Services"
+   ]
+  },
+  {
+   "symbol": "JUBLFOOD.NS",
+   "ticker": "JUBLFOOD",
+   "name": "Jubilant Foodworks Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE797F01020",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Consumer Services",
+   "aliases": [
+    "Jubilant FoodWorks",
+    "Dominos India",
+    "Jubilant Foodworks"
+   ]
+  },
+  {
+   "symbol": "JUBLINGREA.NS",
+   "ticker": "JUBLINGREA",
+   "name": "Jubilant Ingrevia Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE0BY001018",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Chemicals",
+   "aliases": [
+    "Jubilant Ingrevia"
+   ]
+  },
+  {
+   "symbol": "JWL.NS",
+   "ticker": "JWL",
+   "name": "Jupiter Wagons Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE209L01016",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Jupiter Wagons"
+   ]
+  },
+  {
+   "symbol": "JYOTICNC.NS",
+   "ticker": "JYOTICNC",
+   "name": "Jyoti CNC Automation Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE980O01024",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Jyoti CNC Automation"
+   ]
+  },
+  {
+   "symbol": "KPRMILL.NS",
+   "ticker": "KPRMILL",
+   "name": "K.P.R. Mill Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE930H01031",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Textiles",
+   "aliases": [
+    "K.P.R. Mill",
+    "K P R Mill"
+   ]
+  },
+  {
+   "symbol": "KEI.NS",
+   "ticker": "KEI",
+   "name": "KEI Industries Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE878B01027",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "KEI Industries"
+   ]
+  },
+  {
+   "symbol": "KPITTECH.NS",
+   "ticker": "KPITTECH",
+   "name": "KPIT Technologies Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE04I401011",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Information Technology",
+   "aliases": [
+    "KPIT Technologies"
+   ]
+  },
+  {
+   "symbol": "KSB.NS",
+   "ticker": "KSB",
+   "name": "KSB Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE999A01023",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": []
+  },
+  {
+   "symbol": "KAJARIACER.NS",
+   "ticker": "KAJARIACER",
+   "name": "Kajaria Ceramics Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE217B01036",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Consumer Durables",
+   "aliases": [
+    "Kajaria Ceramics"
+   ]
+  },
+  {
+   "symbol": "KPIL.NS",
+   "ticker": "KPIL",
+   "name": "Kalpataru Projects International Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE220B01022",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Construction",
+   "aliases": [
+    "Kalpataru Projects International"
+   ]
+  },
+  {
+   "symbol": "KALYANKJIL.NS",
+   "ticker": "KALYANKJIL",
+   "name": "Kalyan Jewellers India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE303R01014",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Consumer Durables",
+   "aliases": [
+    "Kalyan Jewellers India"
+   ]
+  },
+  {
+   "symbol": "KARURVYSYA.NS",
+   "ticker": "KARURVYSYA",
+   "name": "Karur Vysya Bank Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE036D01028",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Karur Vysya Bank"
+   ]
+  },
+  {
+   "symbol": "KAYNES.NS",
+   "ticker": "KAYNES",
+   "name": "Kaynes Technology India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE918Z01012",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Kaynes Technology India"
+   ]
+  },
+  {
+   "symbol": "KEC.NS",
+   "ticker": "KEC",
+   "name": "Kec International Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE389H01022",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Construction",
+   "aliases": [
+    "Kec International"
+   ]
+  },
+  {
+   "symbol": "KFINTECH.NS",
+   "ticker": "KFINTECH",
+   "name": "Kfin Technologies Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE138Y01010",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Kfin Technologies"
+   ]
+  },
+  {
+   "symbol": "KIRLOSBROS.NS",
+   "ticker": "KIRLOSBROS",
+   "name": "Kirloskar Brothers Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE732A01036",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Kirloskar Brothers"
+   ]
+  },
+  {
+   "symbol": "KIRLOSENG.NS",
+   "ticker": "KIRLOSENG",
+   "name": "Kirloskar Oil Eng Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE146L01010",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Kirloskar Oil Eng"
+   ]
+  },
+  {
+   "symbol": "KOTAKBANK.NS",
+   "ticker": "KOTAKBANK",
+   "name": "Kotak Mahindra Bank Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE237A01036",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Kotak Mahindra Bank",
+    "Kotak Bank"
+   ]
+  },
+  {
+   "symbol": "KIMS.NS",
+   "ticker": "KIMS",
+   "name": "Krishna Institute of Medical Sciences Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE967H01025",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "Krishna Institute of Medical Sciences"
+   ]
+  },
+  {
+   "symbol": "LTF.NS",
+   "ticker": "LTF",
+   "name": "L&T Finance Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE498L01015",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "L&T Finance",
+    "L T Finance"
+   ]
+  },
+  {
+   "symbol": "LTTS.NS",
+   "ticker": "LTTS",
+   "name": "L&T Technology Services Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE010V01017",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Information Technology",
+   "aliases": [
+    "L&T Technology Services",
+    "L T Technology Services"
+   ]
+  },
+  {
+   "symbol": "LGEINDIA.NS",
+   "ticker": "LGEINDIA",
+   "name": "LG Electronics India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE324D01010",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Consumer Durables",
+   "aliases": [
+    "LG Electronics India"
+   ]
+  },
+  {
+   "symbol": "LICHSGFIN.NS",
+   "ticker": "LICHSGFIN",
+   "name": "LIC Housing Finance Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE115A01026",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "LIC Housing Finance"
+   ]
+  },
+  {
+   "symbol": "LTFOODS.NS",
+   "ticker": "LTFOODS",
+   "name": "LT Foods Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE818H01020",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Fast Moving Consumer Goods",
+   "aliases": [
+    "LT Foods"
+   ]
+  },
+  {
+   "symbol": "LTM.NS",
+   "ticker": "LTM",
+   "name": "LTM Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE214T01019",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Information Technology",
+   "aliases": []
+  },
+  {
+   "symbol": "LT.NS",
+   "ticker": "LT",
+   "name": "Larsen & Toubro Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE018A01030",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Construction",
+   "aliases": [
+    "L&T",
+    "Larsen & Toubro",
+    "Larsen and Toubro",
+    "Larsen Toubro"
+   ]
+  },
+  {
+   "symbol": "LAURUSLABS.NS",
+   "ticker": "LAURUSLABS",
+   "name": "Laurus Labs Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE947Q01028",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "Laurus Labs"
+   ]
+  },
+  {
+   "symbol": "LEMONTREE.NS",
+   "ticker": "LEMONTREE",
+   "name": "Lemon Tree Hotels Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE970X01018",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Consumer Services",
+   "aliases": [
+    "Lemon Tree Hotels"
+   ]
+  },
+  {
+   "symbol": "LENSKART.NS",
+   "ticker": "LENSKART",
+   "name": "Lenskart Solutions Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE956O01016",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Consumer Services",
+   "aliases": [
+    "Lenskart Solutions"
+   ]
+  },
+  {
+   "symbol": "LICI.NS",
+   "ticker": "LICI",
+   "name": "Life Insurance Corporation of India",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE0J1Y01017",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Life Insurance Corporation of India"
+   ]
+  },
+  {
+   "symbol": "LINDEINDIA.NS",
+   "ticker": "LINDEINDIA",
+   "name": "Linde India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE473A01011",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Chemicals",
+   "aliases": [
+    "Linde India"
+   ]
+  },
+  {
+   "symbol": "LLOYDSME.NS",
+   "ticker": "LLOYDSME",
+   "name": "Lloyds Metals And Energy Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE281B01032",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Metals & Mining",
+   "aliases": [
+    "Lloyds Metals And Energy"
+   ]
+  },
+  {
+   "symbol": "LODHA.NS",
+   "ticker": "LODHA",
+   "name": "Lodha Developers Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE670K01029",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Realty",
+   "aliases": [
+    "Lodha Developers"
+   ]
+  },
+  {
+   "symbol": "LUPIN.NS",
+   "ticker": "LUPIN",
+   "name": "Lupin Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE326A01037",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": []
+  },
+  {
+   "symbol": "MMTC.NS",
+   "ticker": "MMTC",
+   "name": "MMTC Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE123F01029",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Services",
+   "aliases": []
+  },
+  {
+   "symbol": "MRF.NS",
+   "ticker": "MRF",
+   "name": "MRF Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE883A01011",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Automobile and Auto Components",
+   "aliases": []
+  },
+  {
+   "symbol": "MTARTECH.NS",
+   "ticker": "MTARTECH",
+   "name": "MTAR Technologies Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE864I01014",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "MTAR Technologies"
+   ]
+  },
+  {
+   "symbol": "MGL.NS",
+   "ticker": "MGL",
+   "name": "Mahanagar Gas Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE002S01010",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Oil Gas & Consumable Fuels",
+   "aliases": [
+    "Mahanagar Gas"
+   ]
+  },
+  {
+   "symbol": "M&MFIN.NS",
+   "ticker": "M&MFIN",
+   "name": "Mahindra & Mahindra Financial Services Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE774D01024",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Mahindra & Mahindra Financial Services",
+    "Mahindra Mahindra Financial Services",
+    "M and MFIN"
+   ]
+  },
+  {
+   "symbol": "M&M.NS",
+   "ticker": "M&M",
+   "name": "Mahindra & Mahindra Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE101A01026",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Automobile and Auto Components",
+   "aliases": [
+    "Mahindra",
+    "Mahindra & Mahindra",
+    "Mahindra Mahindra",
+    "M and M"
+   ]
+  },
+  {
+   "symbol": "MANAPPURAM.NS",
+   "ticker": "MANAPPURAM",
+   "name": "Manappuram Finance Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE522D01027",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Manappuram Finance"
+   ]
+  },
+  {
+   "symbol": "MRPL.NS",
+   "ticker": "MRPL",
+   "name": "Mangalore Refinery & Petrochemicals Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE103A01014",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Oil Gas & Consumable Fuels",
+   "aliases": [
+    "Mangalore Refinery & Petrochemicals",
+    "Mangalore Refinery Petrochemicals"
+   ]
+  },
+  {
+   "symbol": "MANKIND.NS",
+   "ticker": "MANKIND",
+   "name": "Mankind Pharma Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE634S01028",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "Mankind Pharma"
+   ]
+  },
+  {
+   "symbol": "MARICO.NS",
+   "ticker": "MARICO",
+   "name": "Marico Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE196A01026",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Fast Moving Consumer Goods",
+   "aliases": []
+  },
+  {
+   "symbol": "MARUTI.NS",
+   "ticker": "MARUTI",
+   "name": "Maruti Suzuki India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE585B01010",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Automobile and Auto Components",
+   "aliases": [
+    "Maruti Suzuki",
+    "Maruti Suzuki India"
+   ]
+  },
+  {
+   "symbol": "MFSL.NS",
+   "ticker": "MFSL",
+   "name": "Max Financial Services Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE180A01020",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Max Financial Services"
+   ]
+  },
+  {
+   "symbol": "MAXHEALTH.NS",
+   "ticker": "MAXHEALTH",
+   "name": "Max Healthcare Institute Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE027H01010",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "Max Healthcare Institute"
+   ]
+  },
+  {
+   "symbol": "MAZDOCK.NS",
+   "ticker": "MAZDOCK",
+   "name": "Mazagoan Dock Shipbuilders Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE249Z01020",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Mazagon Dock",
+    "Mazagoan Dock Shipbuilders"
+   ]
+  },
+  {
+   "symbol": "MEESHO.NS",
+   "ticker": "MEESHO",
+   "name": "Meesho Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE0VDM01015",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Consumer Services",
+   "aliases": []
+  },
+  {
+   "symbol": "MINDACORP.NS",
+   "ticker": "MINDACORP",
+   "name": "Minda Corporation Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE842C01021",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Automobile and Auto Components",
+   "aliases": [
+    "Minda Corporation"
+   ]
+  },
+  {
+   "symbol": "MSUMI.NS",
+   "ticker": "MSUMI",
+   "name": "Motherson Sumi Wiring India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE0FS801015",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Automobile and Auto Components",
+   "aliases": [
+    "Motherson Sumi Wiring India"
+   ]
+  },
+  {
+   "symbol": "MOTILALOFS.NS",
+   "ticker": "MOTILALOFS",
+   "name": "Motilal Oswal Financial Services Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE338I01027",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Motilal Oswal Financial Services"
+   ]
+  },
+  {
+   "symbol": "MPHASIS.NS",
+   "ticker": "MPHASIS",
+   "name": "MphasiS Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE356A01018",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Information Technology",
+   "aliases": []
+  },
+  {
+   "symbol": "MCX.NS",
+   "ticker": "MCX",
+   "name": "Multi Commodity Exchange of India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE745G01043",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Multi Commodity Exchange of India"
+   ]
+  },
+  {
+   "symbol": "MUTHOOTFIN.NS",
+   "ticker": "MUTHOOTFIN",
+   "name": "Muthoot Finance Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE414G01012",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Muthoot Finance"
+   ]
+  },
+  {
+   "symbol": "NATCOPHARM.NS",
+   "ticker": "NATCOPHARM",
+   "name": "NATCO Pharma Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE987B01026",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "NATCO Pharma"
+   ]
+  },
+  {
+   "symbol": "NBCC.NS",
+   "ticker": "NBCC",
+   "name": "NBCC (India) Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE095N01031",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Construction",
+   "aliases": [
+    "NBCC (India)"
+   ]
+  },
+  {
+   "symbol": "NCC.NS",
+   "ticker": "NCC",
+   "name": "NCC Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE868B01028",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Construction",
+   "aliases": []
+  },
+  {
+   "symbol": "NHPC.NS",
+   "ticker": "NHPC",
+   "name": "NHPC Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE848E01016",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Power",
+   "aliases": []
+  },
+  {
+   "symbol": "NLCINDIA.NS",
+   "ticker": "NLCINDIA",
+   "name": "NLC India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE589A01014",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Power",
+   "aliases": [
+    "NLC India"
+   ]
+  },
+  {
+   "symbol": "NMDC.NS",
+   "ticker": "NMDC",
+   "name": "NMDC Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE584A01023",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Metals & Mining",
+   "aliases": []
+  },
+  {
+   "symbol": "NSLNISP.NS",
+   "ticker": "NSLNISP",
+   "name": "NMDC Steel Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE0NNS01018",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Metals & Mining",
+   "aliases": [
+    "NMDC Steel"
+   ]
+  },
+  {
+   "symbol": "NTPCGREEN.NS",
+   "ticker": "NTPCGREEN",
+   "name": "NTPC Green Energy Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE0ONG01011",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Power",
+   "aliases": [
+    "NTPC Green Energy"
+   ]
+  },
+  {
+   "symbol": "NTPC.NS",
+   "ticker": "NTPC",
+   "name": "NTPC Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE733E01010",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Power",
+   "aliases": []
+  },
+  {
+   "symbol": "NH.NS",
+   "ticker": "NH",
+   "name": "Narayana Hrudayalaya Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE410P01011",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "Narayana Hrudayalaya"
+   ]
+  },
+  {
+   "symbol": "NATIONALUM.NS",
+   "ticker": "NATIONALUM",
+   "name": "National Aluminium Co. Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE139A01034",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Metals & Mining",
+   "aliases": [
+    "National Aluminium Co.",
+    "National Aluminium Co"
+   ]
+  },
+  {
+   "symbol": "NAVA.NS",
+   "ticker": "NAVA",
+   "name": "Nava Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE725A01030",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Power",
+   "aliases": []
+  },
+  {
+   "symbol": "NAVINFLUOR.NS",
+   "ticker": "NAVINFLUOR",
+   "name": "Navin Fluorine International Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE048G01026",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Chemicals",
+   "aliases": [
+    "Navin Fluorine International"
+   ]
+  },
+  {
+   "symbol": "NESTLEIND.NS",
+   "ticker": "NESTLEIND",
+   "name": "Nestle India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE239A01024",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Fast Moving Consumer Goods",
+   "aliases": [
+    "Nestle India"
+   ]
+  },
+  {
+   "symbol": "NETWEB.NS",
+   "ticker": "NETWEB",
+   "name": "Netweb Technologies India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE0NT901020",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Information Technology",
+   "aliases": [
+    "Netweb Technologies India"
+   ]
+  },
+  {
+   "symbol": "NEULANDLAB.NS",
+   "ticker": "NEULANDLAB",
+   "name": "Neuland Laboratories Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE794A01010",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "Neuland Laboratories"
+   ]
+  },
+  {
+   "symbol": "NAM-INDIA.NS",
+   "ticker": "NAM-INDIA",
+   "name": "Nippon Life India Asset Management Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE298J01013",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Nippon Life India Asset Management"
+   ]
+  },
+  {
+   "symbol": "NUVAMA.NS",
+   "ticker": "NUVAMA",
+   "name": "Nuvama Wealth Management Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE531F01023",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Nuvama Wealth Management"
+   ]
+  },
+  {
+   "symbol": "NUVOCO.NS",
+   "ticker": "NUVOCO",
+   "name": "Nuvoco Vistas Corporation Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE118D01016",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Construction Materials",
+   "aliases": [
+    "Nuvoco Vistas Corporation"
+   ]
+  },
+  {
+   "symbol": "OBEROIRLTY.NS",
+   "ticker": "OBEROIRLTY",
+   "name": "Oberoi Realty Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE093I01010",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Realty",
+   "aliases": [
+    "Oberoi Realty"
+   ]
+  },
+  {
+   "symbol": "ONGC.NS",
+   "ticker": "ONGC",
+   "name": "Oil & Natural Gas Corporation Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE213A01029",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Oil Gas & Consumable Fuels",
+   "aliases": [
+    "Oil & Natural Gas Corporation",
+    "Oil Natural Gas Corporation"
+   ]
+  },
+  {
+   "symbol": "OIL.NS",
+   "ticker": "OIL",
+   "name": "Oil India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE274J01014",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Oil Gas & Consumable Fuels",
+   "aliases": [
+    "Oil India"
+   ]
+  },
+  {
+   "symbol": "OLAELEC.NS",
+   "ticker": "OLAELEC",
+   "name": "Ola Electric Mobility Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE0LXG01040",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Automobile and Auto Components",
+   "aliases": [
+    "Ola Electric Mobility"
+   ]
+  },
+  {
+   "symbol": "OLECTRA.NS",
+   "ticker": "OLECTRA",
+   "name": "Olectra Greentech Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE260D01016",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Automobile and Auto Components",
+   "aliases": [
+    "Olectra Greentech"
+   ]
+  },
+  {
+   "symbol": "PAYTM.NS",
+   "ticker": "PAYTM",
+   "name": "One 97 Communications Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE982J01020",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "One97 Communications",
+    "One 97 Communications"
+   ]
+  },
+  {
+   "symbol": "ONESOURCE.NS",
+   "ticker": "ONESOURCE",
+   "name": "Onesource Specialty Pharma Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE013P01021",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "Onesource Specialty Pharma"
+   ]
+  },
+  {
+   "symbol": "OFSS.NS",
+   "ticker": "OFSS",
+   "name": "Oracle Financial Services Software Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE881D01027",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Information Technology",
+   "aliases": [
+    "Oracle Financial Services Software"
+   ]
+  },
+  {
+   "symbol": "POLICYBZR.NS",
+   "ticker": "POLICYBZR",
+   "name": "PB Fintech Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE417T01026",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "PolicyBazaar",
+    "PB Fintech"
+   ]
+  },
+  {
+   "symbol": "PCBL.NS",
+   "ticker": "PCBL",
+   "name": "PCBL Chemical Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE602A01031",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Chemicals",
+   "aliases": [
+    "PCBL Chemical"
+   ]
+  },
+  {
+   "symbol": "PGEL.NS",
+   "ticker": "PGEL",
+   "name": "PG Electroplast Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE457L01029",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Consumer Durables",
+   "aliases": [
+    "PG Electroplast"
+   ]
+  },
+  {
+   "symbol": "PIIND.NS",
+   "ticker": "PIIND",
+   "name": "PI Industries Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE603J01030",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Chemicals",
+   "aliases": [
+    "PI Industries"
+   ]
+  },
+  {
+   "symbol": "PNBHOUSING.NS",
+   "ticker": "PNBHOUSING",
+   "name": "PNB Housing Finance Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE572E01012",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "PNB Housing Finance"
+   ]
+  },
+  {
+   "symbol": "PTCIL.NS",
+   "ticker": "PTCIL",
+   "name": "PTC Industries Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE596F01018",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "PTC Industries"
+   ]
+  },
+  {
+   "symbol": "PVRINOX.NS",
+   "ticker": "PVRINOX",
+   "name": "PVR INOX Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE191H01014",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Media Entertainment & Publication",
+   "aliases": [
+    "PVR INOX"
+   ]
+  },
+  {
+   "symbol": "PAGEIND.NS",
+   "ticker": "PAGEIND",
+   "name": "Page Industries Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE761H01022",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Textiles",
+   "aliases": [
+    "Page Industries"
+   ]
+  },
+  {
+   "symbol": "PARADEEP.NS",
+   "ticker": "PARADEEP",
+   "name": "Paradeep Phosphates Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE088F01024",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Chemicals",
+   "aliases": [
+    "Paradeep Phosphates"
+   ]
+  },
+  {
+   "symbol": "PATANJALI.NS",
+   "ticker": "PATANJALI",
+   "name": "Patanjali Foods Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE619A01035",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Fast Moving Consumer Goods",
+   "aliases": [
+    "Patanjali Foods"
+   ]
+  },
+  {
+   "symbol": "PERSISTENT.NS",
+   "ticker": "PERSISTENT",
+   "name": "Persistent Systems Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE262H01021",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Information Technology",
+   "aliases": [
+    "Persistent Systems"
+   ]
+  },
+  {
+   "symbol": "PETRONET.NS",
+   "ticker": "PETRONET",
+   "name": "Petronet LNG Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE347G01014",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Oil Gas & Consumable Fuels",
+   "aliases": [
+    "Petronet LNG"
+   ]
+  },
+  {
+   "symbol": "PHOENIXLTD.NS",
+   "ticker": "PHOENIXLTD",
+   "name": "Phoenix Mills Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE211B01039",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Realty",
+   "aliases": [
+    "Phoenix Mills"
+   ]
+  },
+  {
+   "symbol": "PWL.NS",
+   "ticker": "PWL",
+   "name": "Physicswallah Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE0LP301011",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Consumer Services",
+   "aliases": [
+    "Physicswallah"
+   ]
+  },
+  {
+   "symbol": "PIDILITIND.NS",
+   "ticker": "PIDILITIND",
+   "name": "Pidilite Industries Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE318A01026",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Chemicals",
+   "aliases": [
+    "Pidilite",
+    "Pidilite Industries"
+   ]
+  },
+  {
+   "symbol": "PINELABS.NS",
+   "ticker": "PINELABS",
+   "name": "Pine Labs Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE15B701018",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Pine Labs"
+   ]
+  },
+  {
+   "symbol": "PIRAMALFIN.NS",
+   "ticker": "PIRAMALFIN",
+   "name": "Piramal Finance Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE202B01038",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Piramal Finance"
+   ]
+  },
+  {
+   "symbol": "PPLPHARMA.NS",
+   "ticker": "PPLPHARMA",
+   "name": "Piramal Pharma Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE0DK501011",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "Piramal Pharma"
+   ]
+  },
+  {
+   "symbol": "POLYMED.NS",
+   "ticker": "POLYMED",
+   "name": "Poly Medicure Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE205C01021",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "Poly Medicure"
+   ]
+  },
+  {
+   "symbol": "POLYCAB.NS",
+   "ticker": "POLYCAB",
+   "name": "Polycab India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE455K01017",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Polycab India"
+   ]
+  },
+  {
+   "symbol": "POONAWALLA.NS",
+   "ticker": "POONAWALLA",
+   "name": "Poonawalla Fincorp Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE511C01022",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Poonawalla Fincorp"
+   ]
+  },
+  {
+   "symbol": "PFC.NS",
+   "ticker": "PFC",
+   "name": "Power Finance Corporation Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE134E01011",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Power Finance Corporation"
+   ]
+  },
+  {
+   "symbol": "POWERGRID.NS",
+   "ticker": "POWERGRID",
+   "name": "Power Grid Corporation of India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE752E01010",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Power",
+   "aliases": [
+    "Power Grid",
+    "Power Grid Corporation of India"
+   ]
+  },
+  {
+   "symbol": "PREMIERENE.NS",
+   "ticker": "PREMIERENE",
+   "name": "Premier Energies Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE0BS701011",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Premier Energies"
+   ]
+  },
+  {
+   "symbol": "PRESTIGE.NS",
+   "ticker": "PRESTIGE",
+   "name": "Prestige Estates Projects Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE811K01011",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Realty",
+   "aliases": [
+    "Prestige Estates Projects"
+   ]
+  },
+  {
+   "symbol": "PFOCUS.NS",
+   "ticker": "PFOCUS",
+   "name": "Prime Focus Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE367G01038",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Media Entertainment & Publication",
+   "aliases": [
+    "Prime Focus"
+   ]
+  },
+  {
+   "symbol": "PRIVISCL.NS",
+   "ticker": "PRIVISCL",
+   "name": "Privi Speciality Chemicals Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE959A01019",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Chemicals",
+   "aliases": [
+    "Privi Speciality Chemicals"
+   ]
+  },
+  {
+   "symbol": "PNB.NS",
+   "ticker": "PNB",
+   "name": "Punjab National Bank",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE160A01022",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Punjab National Bank"
+   ]
+  },
+  {
+   "symbol": "RRKABEL.NS",
+   "ticker": "RRKABEL",
+   "name": "R R Kabel Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE777K01022",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "R R Kabel"
+   ]
+  },
+  {
+   "symbol": "RBLBANK.NS",
+   "ticker": "RBLBANK",
+   "name": "RBL Bank Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE976G01028",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "RBL Bank"
+   ]
+  },
+  {
+   "symbol": "RECLTD.NS",
+   "ticker": "RECLTD",
+   "name": "REC Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE020B01018",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "REC"
+   ]
+  },
+  {
+   "symbol": "RHIM.NS",
+   "ticker": "RHIM",
+   "name": "RHI MAGNESITA INDIA LTD.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE743M01012",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "RHI MAGNESITA INDIA"
+   ]
+  },
+  {
+   "symbol": "RITES.NS",
+   "ticker": "RITES",
+   "name": "RITES Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE320J01015",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Construction",
+   "aliases": []
+  },
+  {
+   "symbol": "RADICO.NS",
+   "ticker": "RADICO",
+   "name": "Radico Khaitan Ltd",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE944F01028",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Fast Moving Consumer Goods",
+   "aliases": [
+    "Radico Khaitan"
+   ]
+  },
+  {
+   "symbol": "RVNL.NS",
+   "ticker": "RVNL",
+   "name": "Rail Vikas Nigam Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE415G01027",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Construction",
+   "aliases": [
+    "Rail Vikas Nigam"
+   ]
+  },
+  {
+   "symbol": "RAILTEL.NS",
+   "ticker": "RAILTEL",
+   "name": "Railtel Corporation Of India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE0DD101019",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Telecommunication",
+   "aliases": [
+    "Railtel Corporation Of India"
+   ]
+  },
+  {
+   "symbol": "RAINBOW.NS",
+   "ticker": "RAINBOW",
+   "name": "Rainbow Childrens Medicare Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE961O01016",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "Rainbow Childrens Medicare"
+   ]
+  },
+  {
+   "symbol": "RKFORGE.NS",
+   "ticker": "RKFORGE",
+   "name": "Ramkrishna Forgings Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE399G01023",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Automobile and Auto Components",
+   "aliases": [
+    "Ramkrishna Forgings"
+   ]
+  },
+  {
+   "symbol": "REDINGTON.NS",
+   "ticker": "REDINGTON",
+   "name": "Redington Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE891D01026",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Services",
+   "aliases": []
+  },
+  {
+   "symbol": "RELIANCE.NS",
+   "ticker": "RELIANCE",
+   "name": "Reliance Industries Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE002A01018",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Oil Gas & Consumable Fuels",
+   "aliases": [
+    "RIL",
+    "Reliance Industries"
+   ]
+  },
+  {
+   "symbol": "RPOWER.NS",
+   "ticker": "RPOWER",
+   "name": "Reliance Power Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE614G01033",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Power",
+   "aliases": [
+    "Reliance Power"
+   ]
+  },
+  {
+   "symbol": "RUBICON.NS",
+   "ticker": "RUBICON",
+   "name": "Rubicon Research Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE506V01022",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "Rubicon Research"
+   ]
+  },
+  {
+   "symbol": "SBICARD.NS",
+   "ticker": "SBICARD",
+   "name": "SBI Cards and Payment Services Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE018E01016",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "SBI Cards and Payment Services"
+   ]
+  },
+  {
+   "symbol": "SBILIFE.NS",
+   "ticker": "SBILIFE",
+   "name": "SBI Life Insurance Company Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE123W01016",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "SBI Life Insurance Company"
+   ]
+  },
+  {
+   "symbol": "SJVN.NS",
+   "ticker": "SJVN",
+   "name": "SJVN Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE002L01015",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Power",
+   "aliases": []
+  },
+  {
+   "symbol": "SHRIPISTON.NS",
+   "ticker": "SHRIPISTON",
+   "name": "SPR Auto Technologies Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE526E01018",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Automobile and Auto Components",
+   "aliases": [
+    "SPR Auto Technologies"
+   ]
+  },
+  {
+   "symbol": "SRF.NS",
+   "ticker": "SRF",
+   "name": "SRF Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE647A01010",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Chemicals",
+   "aliases": []
+  },
+  {
+   "symbol": "SAGILITY.NS",
+   "ticker": "SAGILITY",
+   "name": "Sagility Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE0W2G01015",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Information Technology",
+   "aliases": []
+  },
+  {
+   "symbol": "SAILIFE.NS",
+   "ticker": "SAILIFE",
+   "name": "Sai Life Sciences Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE570L01029",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "Sai Life Sciences"
+   ]
+  },
+  {
+   "symbol": "SAMMAANCAP.NS",
+   "ticker": "SAMMAANCAP",
+   "name": "Sammaan Capital Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE148I01020",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Sammaan Capital"
+   ]
+  },
+  {
+   "symbol": "MOTHERSON.NS",
+   "ticker": "MOTHERSON",
+   "name": "Samvardhana Motherson International Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE775A01035",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Automobile and Auto Components",
+   "aliases": [
+    "Samvardhana Motherson",
+    "Samvardhana Motherson International"
+   ]
+  },
+  {
+   "symbol": "SANSERA.NS",
+   "ticker": "SANSERA",
+   "name": "Sansera Engineering Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE953O01021",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Automobile and Auto Components",
+   "aliases": [
+    "Sansera Engineering"
+   ]
+  },
+  {
+   "symbol": "SARDAEN.NS",
+   "ticker": "SARDAEN",
+   "name": "Sarda Energy and Minerals Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE385C01021",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Metals & Mining",
+   "aliases": [
+    "Sarda Energy and Minerals"
+   ]
+  },
+  {
+   "symbol": "SCHAEFFLER.NS",
+   "ticker": "SCHAEFFLER",
+   "name": "Schaeffler India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE513A01022",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Automobile and Auto Components",
+   "aliases": [
+    "Schaeffler India"
+   ]
+  },
+  {
+   "symbol": "SCHNEIDER.NS",
+   "ticker": "SCHNEIDER",
+   "name": "Schneider Electric Infrastructure Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE839M01018",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Schneider Electric Infrastructure"
+   ]
+  },
+  {
+   "symbol": "SCI.NS",
+   "ticker": "SCI",
+   "name": "Shipping Corporation of India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE109A01011",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Services",
+   "aliases": [
+    "Shipping Corporation of India"
+   ]
+  },
+  {
+   "symbol": "SHREECEM.NS",
+   "ticker": "SHREECEM",
+   "name": "Shree Cement Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE070A01015",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Construction Materials",
+   "aliases": [
+    "Shree Cement"
+   ]
+  },
+  {
+   "symbol": "SHRIRAMFIN.NS",
+   "ticker": "SHRIRAMFIN",
+   "name": "Shriram Finance Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE721A01047",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Shriram Finance"
+   ]
+  },
+  {
+   "symbol": "SHYAMMETL.NS",
+   "ticker": "SHYAMMETL",
+   "name": "Shyam Metalics and Energy Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE810G01011",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Shyam Metalics and Energy"
+   ]
+  },
+  {
+   "symbol": "ENRIN.NS",
+   "ticker": "ENRIN",
+   "name": "Siemens Energy India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE1NPP01017",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Siemens Energy India"
+   ]
+  },
+  {
+   "symbol": "SIEMENS.NS",
+   "ticker": "SIEMENS",
+   "name": "Siemens Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE003A01024",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": []
+  },
+  {
+   "symbol": "SIGNATURE.NS",
+   "ticker": "SIGNATURE",
+   "name": "Signatureglobal (India) Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE903U01023",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Realty",
+   "aliases": [
+    "Signatureglobal (India)"
+   ]
+  },
+  {
+   "symbol": "SOBHA.NS",
+   "ticker": "SOBHA",
+   "name": "Sobha Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE671H01015",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Realty",
+   "aliases": []
+  },
+  {
+   "symbol": "SOLARINDS.NS",
+   "ticker": "SOLARINDS",
+   "name": "Solar Industries India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE343H01029",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Chemicals",
+   "aliases": [
+    "Solar Industries India"
+   ]
+  },
+  {
+   "symbol": "SONACOMS.NS",
+   "ticker": "SONACOMS",
+   "name": "Sona BLW Precision Forgings Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE073K01018",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Automobile and Auto Components",
+   "aliases": [
+    "Sona BLW Precision Forgings"
+   ]
+  },
+  {
+   "symbol": "STARHEALTH.NS",
+   "ticker": "STARHEALTH",
+   "name": "Star Health and Allied Insurance Company Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE575P01011",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Star Health and Allied Insurance Company"
+   ]
+  },
+  {
+   "symbol": "SBIN.NS",
+   "ticker": "SBIN",
+   "name": "State Bank of India",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE062A01020",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "SBI",
+    "State Bank of India"
+   ]
+  },
+  {
+   "symbol": "SAIL.NS",
+   "ticker": "SAIL",
+   "name": "Steel Authority of India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE114A01011",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Metals & Mining",
+   "aliases": [
+    "Steel Authority of India"
+   ]
+  },
+  {
+   "symbol": "STLTECH.NS",
+   "ticker": "STLTECH",
+   "name": "Sterlite Technologies Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE089C01029",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Telecommunication",
+   "aliases": [
+    "Sterlite Technologies"
+   ]
+  },
+  {
+   "symbol": "SUMICHEM.NS",
+   "ticker": "SUMICHEM",
+   "name": "Sumitomo Chemical India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE258G01013",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Chemicals",
+   "aliases": [
+    "Sumitomo Chemical India"
+   ]
+  },
+  {
+   "symbol": "SUNPHARMA.NS",
+   "ticker": "SUNPHARMA",
+   "name": "Sun Pharmaceutical Industries Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE044A01036",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "Sun Pharma",
+    "Sun Pharmaceutical Industries"
+   ]
+  },
+  {
+   "symbol": "SUNTV.NS",
+   "ticker": "SUNTV",
+   "name": "Sun TV Network Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE424H01027",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Media Entertainment & Publication",
+   "aliases": [
+    "Sun TV Network"
+   ]
+  },
+  {
+   "symbol": "SUNDARMFIN.NS",
+   "ticker": "SUNDARMFIN",
+   "name": "Sundaram Finance Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE660A01013",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Sundaram Finance"
+   ]
+  },
+  {
+   "symbol": "SUPREMEIND.NS",
+   "ticker": "SUPREMEIND",
+   "name": "Supreme Industries Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE195A01028",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Supreme Industries"
+   ]
+  },
+  {
+   "symbol": "SUZLON.NS",
+   "ticker": "SUZLON",
+   "name": "Suzlon Energy Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE040H01021",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Suzlon Energy"
+   ]
+  },
+  {
+   "symbol": "SWANCORP.NS",
+   "ticker": "SWANCORP",
+   "name": "Swan Corp Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE665A01038",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Chemicals",
+   "aliases": [
+    "Swan Corp"
+   ]
+  },
+  {
+   "symbol": "SWIGGY.NS",
+   "ticker": "SWIGGY",
+   "name": "Swiggy Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE00H001014",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Consumer Services",
+   "aliases": []
+  },
+  {
+   "symbol": "SYNGENE.NS",
+   "ticker": "SYNGENE",
+   "name": "Syngene International Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE398R01022",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "Syngene International"
+   ]
+  },
+  {
+   "symbol": "SYRMA.NS",
+   "ticker": "SYRMA",
+   "name": "Syrma SGS Technology Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE0DYJ01015",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Syrma SGS Technology"
+   ]
+  },
+  {
+   "symbol": "TBOTEK.NS",
+   "ticker": "TBOTEK",
+   "name": "TBO Tek Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE673O01025",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Consumer Services",
+   "aliases": [
+    "TBO Tek"
+   ]
+  },
+  {
+   "symbol": "TDPOWERSYS.NS",
+   "ticker": "TDPOWERSYS",
+   "name": "TD Power Systems Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE419M01035",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "TD Power Systems"
+   ]
+  },
+  {
+   "symbol": "TVSMOTOR.NS",
+   "ticker": "TVSMOTOR",
+   "name": "TVS Motor Company Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE494B01023",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Automobile and Auto Components",
+   "aliases": [
+    "TVS Motor Company"
+   ]
+  },
+  {
+   "symbol": "TATACAP.NS",
+   "ticker": "TATACAP",
+   "name": "Tata Capital Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE976I01016",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Tata Capital"
+   ]
+  },
+  {
+   "symbol": "TATACHEM.NS",
+   "ticker": "TATACHEM",
+   "name": "Tata Chemicals Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE092A01019",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Chemicals",
+   "aliases": [
+    "Tata Chemicals"
+   ]
+  },
+  {
+   "symbol": "TATACOMM.NS",
+   "ticker": "TATACOMM",
+   "name": "Tata Communications Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE151A01013",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Telecommunication",
+   "aliases": [
+    "Tata Communications"
+   ]
+  },
+  {
+   "symbol": "TCS.NS",
+   "ticker": "TCS",
+   "name": "Tata Consultancy Services Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE467B01029",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Information Technology",
+   "aliases": [
+    "Tata Consultancy Services",
+    "Tata Consultancy"
+   ]
+  },
+  {
+   "symbol": "TATACONSUM.NS",
+   "ticker": "TATACONSUM",
+   "name": "Tata Consumer Products Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE192A01025",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Fast Moving Consumer Goods",
+   "aliases": [
+    "Tata Consumer",
+    "Tata Consumer Products"
+   ]
+  },
+  {
+   "symbol": "TATAELXSI.NS",
+   "ticker": "TATAELXSI",
+   "name": "Tata Elxsi Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE670A01012",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Information Technology",
+   "aliases": [
+    "Tata Elxsi"
+   ]
+  },
+  {
+   "symbol": "TATAINVEST.NS",
+   "ticker": "TATAINVEST",
+   "name": "Tata Investment Corporation Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE672A01026",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Tata Investment Corporation"
+   ]
+  },
+  {
+   "symbol": "TMCV.NS",
+   "ticker": "TMCV",
+   "name": "Tata Motors Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE1TAE01010",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Tata Motors"
+   ]
+  },
+  {
+   "symbol": "TMPV.NS",
+   "ticker": "TMPV",
+   "name": "Tata Motors Passenger Vehicles Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE155A01022",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Automobile and Auto Components",
+   "aliases": [
+    "Tata Motors Passenger Vehicles"
+   ]
+  },
+  {
+   "symbol": "TATAPOWER.NS",
+   "ticker": "TATAPOWER",
+   "name": "Tata Power Co. Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE245A01021",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Power",
+   "aliases": [
+    "Tata Power Co.",
+    "Tata Power Co"
+   ]
+  },
+  {
+   "symbol": "TATASTEEL.NS",
+   "ticker": "TATASTEEL",
+   "name": "Tata Steel Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE081A01020",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Metals & Mining",
+   "aliases": [
+    "Tata Steel"
+   ]
+  },
+  {
+   "symbol": "TATATECH.NS",
+   "ticker": "TATATECH",
+   "name": "Tata Technologies Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE142M01025",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Information Technology",
+   "aliases": [
+    "Tata Technologies"
+   ]
+  },
+  {
+   "symbol": "TTML.NS",
+   "ticker": "TTML",
+   "name": "Tata Teleservices (Maharashtra) Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE517B01013",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Telecommunication",
+   "aliases": [
+    "Tata Teleservices (Maharashtra)"
+   ]
+  },
+  {
+   "symbol": "TECHM.NS",
+   "ticker": "TECHM",
+   "name": "Tech Mahindra Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE669C01036",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Information Technology",
+   "aliases": [
+    "Tech Mahindra"
+   ]
+  },
+  {
+   "symbol": "TECHNOE.NS",
+   "ticker": "TECHNOE",
+   "name": "Techno Electric & Engineering Company Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE285K01026",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Construction",
+   "aliases": [
+    "Techno Electric & Engineering Company",
+    "Techno Electric Engineering Company"
+   ]
+  },
+  {
+   "symbol": "TEGA.NS",
+   "ticker": "TEGA",
+   "name": "Tega Industries Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE011K01018",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Tega Industries"
+   ]
+  },
+  {
+   "symbol": "TEJASNET.NS",
+   "ticker": "TEJASNET",
+   "name": "Tejas Networks Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE010J01012",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Telecommunication",
+   "aliases": [
+    "Tejas Networks"
+   ]
+  },
+  {
+   "symbol": "TENNIND.NS",
+   "ticker": "TENNIND",
+   "name": "Tenneco Clean Air India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE19RI01016",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Automobile and Auto Components",
+   "aliases": [
+    "Tenneco Clean Air India"
+   ]
+  },
+  {
+   "symbol": "THANGAMAYL.NS",
+   "ticker": "THANGAMAYL",
+   "name": "Thangamayil Jewellery Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE085J01014",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Consumer Durables",
+   "aliases": [
+    "Thangamayil Jewellery"
+   ]
+  },
+  {
+   "symbol": "NIACL.NS",
+   "ticker": "NIACL",
+   "name": "The New India Assurance Company Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE470Y01017",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "The New India Assurance Company"
+   ]
+  },
+  {
+   "symbol": "RAMCOCEM.NS",
+   "ticker": "RAMCOCEM",
+   "name": "The Ramco Cements Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE331A01037",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Construction Materials",
+   "aliases": [
+    "The Ramco Cements"
+   ]
+  },
+  {
+   "symbol": "THERMAX.NS",
+   "ticker": "THERMAX",
+   "name": "Thermax Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE152A01029",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": []
+  },
+  {
+   "symbol": "TIMKEN.NS",
+   "ticker": "TIMKEN",
+   "name": "Timken India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE325A01013",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Timken India"
+   ]
+  },
+  {
+   "symbol": "TITAGARH.NS",
+   "ticker": "TITAGARH",
+   "name": "Titagarh Rail Systems Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE615H01020",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Titagarh Rail Systems"
+   ]
+  },
+  {
+   "symbol": "TITAN.NS",
+   "ticker": "TITAN",
+   "name": "Titan Company Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE280A01028",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Consumer Durables",
+   "aliases": [
+    "Titan Company"
+   ]
+  },
+  {
+   "symbol": "TORNTPHARM.NS",
+   "ticker": "TORNTPHARM",
+   "name": "Torrent Pharmaceuticals Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE685A01028",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "Torrent Pharma",
+    "Torrent Pharmaceuticals"
+   ]
+  },
+  {
+   "symbol": "TORNTPOWER.NS",
+   "ticker": "TORNTPOWER",
+   "name": "Torrent Power Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE813H01021",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Power",
+   "aliases": [
+    "Torrent Power"
+   ]
+  },
+  {
+   "symbol": "TARIL.NS",
+   "ticker": "TARIL",
+   "name": "Transformers And Rectifiers (India) Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE763I01026",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Transformers And Rectifiers (India)"
+   ]
+  },
+  {
+   "symbol": "TRENT.NS",
+   "ticker": "TRENT",
+   "name": "Trent Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE849A01020",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Consumer Services",
+   "aliases": [
+    "Westside"
+   ]
+  },
+  {
+   "symbol": "TRIDENT.NS",
+   "ticker": "TRIDENT",
+   "name": "Trident Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE064C01022",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Textiles",
+   "aliases": []
+  },
+  {
+   "symbol": "TRITURBINE.NS",
+   "ticker": "TRITURBINE",
+   "name": "Triveni Turbine Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE152M01016",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Triveni Turbine"
+   ]
+  },
+  {
+   "symbol": "TIINDIA.NS",
+   "ticker": "TIINDIA",
+   "name": "Tube Investments of India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE974X01010",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Automobile and Auto Components",
+   "aliases": [
+    "Tube Investments of India"
+   ]
+  },
+  {
+   "symbol": "UCOBANK.NS",
+   "ticker": "UCOBANK",
+   "name": "UCO Bank",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE691A01018",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "UCO Bank"
+   ]
+  },
+  {
+   "symbol": "UNOMINDA.NS",
+   "ticker": "UNOMINDA",
+   "name": "UNO Minda Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE405E01023",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Automobile and Auto Components",
+   "aliases": [
+    "UNO Minda"
+   ]
+  },
+  {
+   "symbol": "UPL.NS",
+   "ticker": "UPL",
+   "name": "UPL Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE628A01036",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Chemicals",
+   "aliases": []
+  },
+  {
+   "symbol": "UTIAMC.NS",
+   "ticker": "UTIAMC",
+   "name": "UTI Asset Management Company Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE094J01016",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "UTI Asset Management Company"
+   ]
+  },
+  {
+   "symbol": "ULTRACEMCO.NS",
+   "ticker": "ULTRACEMCO",
+   "name": "UltraTech Cement Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE481G01011",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Construction Materials",
+   "aliases": [
+    "UltraTech Cement"
+   ]
+  },
+  {
+   "symbol": "UNIONBANK.NS",
+   "ticker": "UNIONBANK",
+   "name": "Union Bank of India",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE692A01016",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Union Bank of India"
+   ]
+  },
+  {
+   "symbol": "UBL.NS",
+   "ticker": "UBL",
+   "name": "United Breweries Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE686F01025",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Fast Moving Consumer Goods",
+   "aliases": [
+    "United Breweries"
+   ]
+  },
+  {
+   "symbol": "UNITDSPR.NS",
+   "ticker": "UNITDSPR",
+   "name": "United Spirits Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE854D01024",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Fast Moving Consumer Goods",
+   "aliases": [
+    "United Spirits"
+   ]
+  },
+  {
+   "symbol": "URBANCO.NS",
+   "ticker": "URBANCO",
+   "name": "Urban Company Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE0CAZ01013",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Consumer Services",
+   "aliases": [
+    "Urban Company"
+   ]
+  },
+  {
+   "symbol": "USHAMART.NS",
+   "ticker": "USHAMART",
+   "name": "Usha Martin Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE228A01035",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Usha Martin"
+   ]
+  },
+  {
+   "symbol": "VTL.NS",
+   "ticker": "VTL",
+   "name": "Vardhman Textiles Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE825A01020",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Textiles",
+   "aliases": [
+    "Vardhman Textiles"
+   ]
+  },
+  {
+   "symbol": "VBL.NS",
+   "ticker": "VBL",
+   "name": "Varun Beverages Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE200M01039",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Fast Moving Consumer Goods",
+   "aliases": [
+    "Varun Beverages"
+   ]
+  },
+  {
+   "symbol": "VAML.NS",
+   "ticker": "VAML",
+   "name": "Vedanta Aluminium Metal Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE1CDF01017",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Metals & Mining",
+   "aliases": [
+    "Vedanta Aluminium Metal"
+   ]
+  },
+  {
+   "symbol": "VISL.NS",
+   "ticker": "VISL",
+   "name": "Vedanta Iron and Steel Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE1CLE01013",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Metals & Mining",
+   "aliases": [
+    "Vedanta Iron and Steel"
+   ]
+  },
+  {
+   "symbol": "VEDL.NS",
+   "ticker": "VEDL",
+   "name": "Vedanta Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE205A01025",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Metals & Mining",
+   "aliases": [
+    "Vedanta"
+   ]
+  },
+  {
+   "symbol": "VOGL.NS",
+   "ticker": "VOGL",
+   "name": "Vedanta Oil and Gas Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE704J01044",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Oil Gas & Consumable Fuels",
+   "aliases": [
+    "Vedanta Oil and Gas"
+   ]
+  },
+  {
+   "symbol": "VEDPOWER.NS",
+   "ticker": "VEDPOWER",
+   "name": "Vedanta Power Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE694L01019",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Power",
+   "aliases": [
+    "Vedanta Power"
+   ]
+  },
+  {
+   "symbol": "VIJAYA.NS",
+   "ticker": "VIJAYA",
+   "name": "Vijaya Diagnostic Centre Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE043W01024",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "Vijaya Diagnostic Centre"
+   ]
+  },
+  {
+   "symbol": "VMM.NS",
+   "ticker": "VMM",
+   "name": "Vishal Mega Mart Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE01EA01019",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Consumer Services",
+   "aliases": [
+    "Vishal Mega Mart"
+   ]
+  },
+  {
+   "symbol": "IDEA.NS",
+   "ticker": "IDEA",
+   "name": "Vodafone Idea Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE669E01016",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Telecommunication",
+   "aliases": [
+    "Vodafone Idea"
+   ]
+  },
+  {
+   "symbol": "VOLTAS.NS",
+   "ticker": "VOLTAS",
+   "name": "Voltas Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE226A01021",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Consumer Durables",
+   "aliases": []
+  },
+  {
+   "symbol": "WAAREEENER.NS",
+   "ticker": "WAAREEENER",
+   "name": "Waaree Energies Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE377N01017",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Waaree Energies"
+   ]
+  },
+  {
+   "symbol": "WELCORP.NS",
+   "ticker": "WELCORP",
+   "name": "Welspun Corp Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE191B01025",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Welspun Corp"
+   ]
+  },
+  {
+   "symbol": "WELSPUNLIV.NS",
+   "ticker": "WELSPUNLIV",
+   "name": "Welspun Living Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE192B01031",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Textiles",
+   "aliases": [
+    "Welspun Living"
+   ]
+  },
+  {
+   "symbol": "WHIRLPOOL.NS",
+   "ticker": "WHIRLPOOL",
+   "name": "Whirlpool of India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE716A01013",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Consumer Durables",
+   "aliases": [
+    "Whirlpool of India"
+   ]
+  },
+  {
+   "symbol": "WIPRO.NS",
+   "ticker": "WIPRO",
+   "name": "Wipro Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE075A01022",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Information Technology",
+   "aliases": []
+  },
+  {
+   "symbol": "WOCKPHARMA.NS",
+   "ticker": "WOCKPHARMA",
+   "name": "Wockhardt Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE049B01025",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "Wockhardt"
+   ]
+  },
+  {
+   "symbol": "YESBANK.NS",
+   "ticker": "YESBANK",
+   "name": "Yes Bank Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE528G01035",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Financial Services",
+   "aliases": [
+    "Yes Bank"
+   ]
+  },
+  {
+   "symbol": "ZFCVINDIA.NS",
+   "ticker": "ZFCVINDIA",
+   "name": "ZF Commercial Vehicle Control Systems India Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE342J01019",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Automobile and Auto Components",
+   "aliases": [
+    "ZF Commercial Vehicle Control Systems India"
+   ]
+  },
+  {
+   "symbol": "ZEEL.NS",
+   "ticker": "ZEEL",
+   "name": "Zee Entertainment Enterprises Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE256A01028",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Media Entertainment & Publication",
+   "aliases": [
+    "Zee Entertainment Enterprises"
+   ]
+  },
+  {
+   "symbol": "ZENTEC.NS",
+   "ticker": "ZENTEC",
+   "name": "Zen Technologies Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE251B01027",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Capital Goods",
+   "aliases": [
+    "Zen Technologies"
+   ]
+  },
+  {
+   "symbol": "ZENSARTECH.NS",
+   "ticker": "ZENSARTECH",
+   "name": "Zensar Technolgies Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE520A01027",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Information Technology",
+   "aliases": [
+    "Zensar Technolgies"
+   ]
+  },
+  {
+   "symbol": "ZYDUSLIFE.NS",
+   "ticker": "ZYDUSLIFE",
+   "name": "Zydus Lifesciences Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE010B01027",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Healthcare",
+   "aliases": [
+    "Zydus Lifesciences"
+   ]
+  },
+  {
+   "symbol": "ZYDUSWELL.NS",
+   "ticker": "ZYDUSWELL",
+   "name": "Zydus Wellness Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE768C01028",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Fast Moving Consumer Goods",
+   "aliases": [
+    "Zydus Wellness"
+   ]
+  },
+  {
+   "symbol": "ECLERX.NS",
+   "ticker": "ECLERX",
+   "name": "eClerx Services Ltd.",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": "INE738I01010",
+   "type": "equity",
+   "currency": "INR",
+   "industry": "Services",
+   "aliases": [
+    "eClerx Services"
+   ]
+  },
+  {
+   "symbol": "AAPL",
+   "ticker": "AAPL",
+   "name": "Apple Inc.",
+   "exchange": "NASDAQ",
+   "exchangeLabel": "NASDAQ",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Apple"
+   ]
+  },
+  {
+   "symbol": "MSFT",
+   "ticker": "MSFT",
+   "name": "Microsoft Corporation",
+   "exchange": "NASDAQ",
+   "exchangeLabel": "NASDAQ",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Microsoft"
+   ]
+  },
+  {
+   "symbol": "GOOGL",
+   "ticker": "GOOGL",
+   "name": "Alphabet Inc. Class A",
+   "exchange": "NASDAQ",
+   "exchangeLabel": "NASDAQ",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Google",
+    "Alphabet"
+   ]
+  },
+  {
+   "symbol": "AMZN",
+   "ticker": "AMZN",
+   "name": "Amazon.com Inc.",
+   "exchange": "NASDAQ",
+   "exchangeLabel": "NASDAQ",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Amazon"
+   ]
+  },
+  {
+   "symbol": "NVDA",
+   "ticker": "NVDA",
+   "name": "NVIDIA Corporation",
+   "exchange": "NASDAQ",
+   "exchangeLabel": "NASDAQ",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Nvidia",
+    "NVIDIA"
+   ]
+  },
+  {
+   "symbol": "META",
+   "ticker": "META",
+   "name": "Meta Platforms Inc.",
+   "exchange": "NASDAQ",
+   "exchangeLabel": "NASDAQ",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Facebook"
+   ]
+  },
+  {
+   "symbol": "TSLA",
+   "ticker": "TSLA",
+   "name": "Tesla Inc.",
+   "exchange": "NASDAQ",
+   "exchangeLabel": "NASDAQ",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Tesla"
+   ]
+  },
+  {
+   "symbol": "BRK-B",
+   "ticker": "BRK-B",
+   "name": "Berkshire Hathaway Inc. Class B",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Berkshire Hathaway",
+    "Berkshire"
+   ]
+  },
+  {
+   "symbol": "JPM",
+   "ticker": "JPM",
+   "name": "JPMorgan Chase & Co.",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "JPMorgan",
+    "JP Morgan"
+   ]
+  },
+  {
+   "symbol": "V",
+   "ticker": "V",
+   "name": "Visa Inc.",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Visa"
+   ]
+  },
+  {
+   "symbol": "JNJ",
+   "ticker": "JNJ",
+   "name": "Johnson & Johnson",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": []
+  },
+  {
+   "symbol": "WMT",
+   "ticker": "WMT",
+   "name": "Walmart Inc.",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Walmart"
+   ]
+  },
+  {
+   "symbol": "MA",
+   "ticker": "MA",
+   "name": "Mastercard Incorporated",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Mastercard"
+   ]
+  },
+  {
+   "symbol": "XOM",
+   "ticker": "XOM",
+   "name": "Exxon Mobil Corporation",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Exxon",
+    "ExxonMobil"
+   ]
+  },
+  {
+   "symbol": "UNH",
+   "ticker": "UNH",
+   "name": "UnitedHealth Group Incorporated",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": []
+  },
+  {
+   "symbol": "PG",
+   "ticker": "PG",
+   "name": "Procter & Gamble Company",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Procter & Gamble",
+    "P&G"
+   ]
+  },
+  {
+   "symbol": "HD",
+   "ticker": "HD",
+   "name": "Home Depot Inc.",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Home Depot"
+   ]
+  },
+  {
+   "symbol": "CVX",
+   "ticker": "CVX",
+   "name": "Chevron Corporation",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Chevron"
+   ]
+  },
+  {
+   "symbol": "MRK",
+   "ticker": "MRK",
+   "name": "Merck & Co. Inc.",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Merck"
+   ]
+  },
+  {
+   "symbol": "ABBV",
+   "ticker": "ABBV",
+   "name": "AbbVie Inc.",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": []
+  },
+  {
+   "symbol": "KO",
+   "ticker": "KO",
+   "name": "Coca-Cola Company",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Coca-Cola",
+    "Coca Cola"
+   ]
+  },
+  {
+   "symbol": "PEP",
+   "ticker": "PEP",
+   "name": "PepsiCo Inc.",
+   "exchange": "NASDAQ",
+   "exchangeLabel": "NASDAQ",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Pepsi",
+    "PepsiCo"
+   ]
+  },
+  {
+   "symbol": "COST",
+   "ticker": "COST",
+   "name": "Costco Wholesale Corporation",
+   "exchange": "NASDAQ",
+   "exchangeLabel": "NASDAQ",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Costco"
+   ]
+  },
+  {
+   "symbol": "AVGO",
+   "ticker": "AVGO",
+   "name": "Broadcom Inc.",
+   "exchange": "NASDAQ",
+   "exchangeLabel": "NASDAQ",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Broadcom"
+   ]
+  },
+  {
+   "symbol": "LLY",
+   "ticker": "LLY",
+   "name": "Eli Lilly and Company",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Eli Lilly"
+   ]
+  },
+  {
+   "symbol": "ORCL",
+   "ticker": "ORCL",
+   "name": "Oracle Corporation",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Oracle"
+   ]
+  },
+  {
+   "symbol": "CRM",
+   "ticker": "CRM",
+   "name": "Salesforce Inc.",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Salesforce"
+   ]
+  },
+  {
+   "symbol": "ADBE",
+   "ticker": "ADBE",
+   "name": "Adobe Inc.",
+   "exchange": "NASDAQ",
+   "exchangeLabel": "NASDAQ",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Adobe"
+   ]
+  },
+  {
+   "symbol": "NFLX",
+   "ticker": "NFLX",
+   "name": "Netflix Inc.",
+   "exchange": "NASDAQ",
+   "exchangeLabel": "NASDAQ",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Netflix"
+   ]
+  },
+  {
+   "symbol": "AMD",
+   "ticker": "AMD",
+   "name": "Advanced Micro Devices Inc.",
+   "exchange": "NASDAQ",
+   "exchangeLabel": "NASDAQ",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": []
+  },
+  {
+   "symbol": "INTC",
+   "ticker": "INTC",
+   "name": "Intel Corporation",
+   "exchange": "NASDAQ",
+   "exchangeLabel": "NASDAQ",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Intel"
+   ]
+  },
+  {
+   "symbol": "CSCO",
+   "ticker": "CSCO",
+   "name": "Cisco Systems Inc.",
+   "exchange": "NASDAQ",
+   "exchangeLabel": "NASDAQ",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Cisco"
+   ]
+  },
+  {
+   "symbol": "QCOM",
+   "ticker": "QCOM",
+   "name": "Qualcomm Incorporated",
+   "exchange": "NASDAQ",
+   "exchangeLabel": "NASDAQ",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Qualcomm"
+   ]
+  },
+  {
+   "symbol": "TXN",
+   "ticker": "TXN",
+   "name": "Texas Instruments Incorporated",
+   "exchange": "NASDAQ",
+   "exchangeLabel": "NASDAQ",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Texas Instruments"
+   ]
+  },
+  {
+   "symbol": "IBM",
+   "ticker": "IBM",
+   "name": "International Business Machines Corporation",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": []
+  },
+  {
+   "symbol": "BAC",
+   "ticker": "BAC",
+   "name": "Bank of America Corporation",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Bank of America"
+   ]
+  },
+  {
+   "symbol": "WFC",
+   "ticker": "WFC",
+   "name": "Wells Fargo & Company",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Wells Fargo"
+   ]
+  },
+  {
+   "symbol": "GS",
+   "ticker": "GS",
+   "name": "Goldman Sachs Group Inc.",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Goldman Sachs"
+   ]
+  },
+  {
+   "symbol": "MS",
+   "ticker": "MS",
+   "name": "Morgan Stanley",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": []
+  },
+  {
+   "symbol": "C",
+   "ticker": "C",
+   "name": "Citigroup Inc.",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Citigroup",
+    "Citi"
+   ]
+  },
+  {
+   "symbol": "AXP",
+   "ticker": "AXP",
+   "name": "American Express Company",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "American Express",
+    "Amex"
+   ]
+  },
+  {
+   "symbol": "DIS",
+   "ticker": "DIS",
+   "name": "Walt Disney Company",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Disney"
+   ]
+  },
+  {
+   "symbol": "CMCSA",
+   "ticker": "CMCSA",
+   "name": "Comcast Corporation",
+   "exchange": "NASDAQ",
+   "exchangeLabel": "NASDAQ",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Comcast"
+   ]
+  },
+  {
+   "symbol": "T",
+   "ticker": "T",
+   "name": "AT&T Inc.",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "AT&T"
+   ]
+  },
+  {
+   "symbol": "VZ",
+   "ticker": "VZ",
+   "name": "Verizon Communications Inc.",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Verizon"
+   ]
+  },
+  {
+   "symbol": "PFE",
+   "ticker": "PFE",
+   "name": "Pfizer Inc.",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Pfizer"
+   ]
+  },
+  {
+   "symbol": "TMO",
+   "ticker": "TMO",
+   "name": "Thermo Fisher Scientific Inc.",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": []
+  },
+  {
+   "symbol": "ABT",
+   "ticker": "ABT",
+   "name": "Abbott Laboratories",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Abbott"
+   ]
+  },
+  {
+   "symbol": "NKE",
+   "ticker": "NKE",
+   "name": "NIKE Inc.",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Nike"
+   ]
+  },
+  {
+   "symbol": "MCD",
+   "ticker": "MCD",
+   "name": "McDonald's Corporation",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "McDonald's",
+    "McDonalds"
+   ]
+  },
+  {
+   "symbol": "SBUX",
+   "ticker": "SBUX",
+   "name": "Starbucks Corporation",
+   "exchange": "NASDAQ",
+   "exchangeLabel": "NASDAQ",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Starbucks"
+   ]
+  },
+  {
+   "symbol": "BA",
+   "ticker": "BA",
+   "name": "Boeing Company",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Boeing"
+   ]
+  },
+  {
+   "symbol": "CAT",
+   "ticker": "CAT",
+   "name": "Caterpillar Inc.",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Caterpillar"
+   ]
+  },
+  {
+   "symbol": "GE",
+   "ticker": "GE",
+   "name": "GE Aerospace",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "General Electric"
+   ]
+  },
+  {
+   "symbol": "HON",
+   "ticker": "HON",
+   "name": "Honeywell International Inc.",
+   "exchange": "NASDAQ",
+   "exchangeLabel": "NASDAQ",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Honeywell"
+   ]
+  },
+  {
+   "symbol": "UPS",
+   "ticker": "UPS",
+   "name": "United Parcel Service Inc.",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": []
+  },
+  {
+   "symbol": "LMT",
+   "ticker": "LMT",
+   "name": "Lockheed Martin Corporation",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Lockheed Martin"
+   ]
+  },
+  {
+   "symbol": "RTX",
+   "ticker": "RTX",
+   "name": "RTX Corporation",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Raytheon"
+   ]
+  },
+  {
+   "symbol": "PLTR",
+   "ticker": "PLTR",
+   "name": "Palantir Technologies Inc.",
+   "exchange": "NASDAQ",
+   "exchangeLabel": "NASDAQ",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Palantir"
+   ]
+  },
+  {
+   "symbol": "UBER",
+   "ticker": "UBER",
+   "name": "Uber Technologies Inc.",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": []
+  },
+  {
+   "symbol": "SHOP",
+   "ticker": "SHOP",
+   "name": "Shopify Inc.",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Shopify"
+   ]
+  },
+  {
+   "symbol": "TSM",
+   "ticker": "TSM",
+   "name": "Taiwan Semiconductor Manufacturing Company",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "TSMC",
+    "Taiwan Semiconductor"
+   ]
+  },
+  {
+   "symbol": "ASML",
+   "ticker": "ASML",
+   "name": "ASML Holding N.V.",
+   "exchange": "NASDAQ",
+   "exchangeLabel": "NASDAQ",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": []
+  },
+  {
+   "symbol": "SAP",
+   "ticker": "SAP",
+   "name": "SAP SE",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": []
+  },
+  {
+   "symbol": "SHEL",
+   "ticker": "SHEL",
+   "name": "Shell plc",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Shell"
+   ]
+  },
+  {
+   "symbol": "BP",
+   "ticker": "BP",
+   "name": "BP p.l.c.",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": []
+  },
+  {
+   "symbol": "HSBC",
+   "ticker": "HSBC",
+   "name": "HSBC Holdings plc",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "equity",
+   "currency": "USD",
+   "industry": null,
+   "aliases": []
+  },
+  {
+   "symbol": "^NSEI",
+   "ticker": "NSEI",
+   "name": "NIFTY 50",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": null,
+   "type": "index",
+   "currency": "INR",
+   "industry": null,
+   "aliases": [
+    "Nifty",
+    "Nifty 50",
+    "NSEI"
+   ],
+   "region": "India"
+  },
+  {
+   "symbol": "^BSESN",
+   "ticker": "BSESN",
+   "name": "BSE Sensex",
+   "exchange": "BSE",
+   "exchangeLabel": "BSE",
+   "isin": null,
+   "type": "index",
+   "currency": "INR",
+   "industry": null,
+   "aliases": [
+    "Sensex",
+    "BSE Sensex",
+    "BSESN"
+   ],
+   "region": "India"
+  },
+  {
+   "symbol": "^NSEBANK",
+   "ticker": "NSEBANK",
+   "name": "NIFTY Bank",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": null,
+   "type": "index",
+   "currency": "INR",
+   "industry": null,
+   "aliases": [
+    "Bank Nifty",
+    "BankNifty",
+    "NSEBANK"
+   ],
+   "region": "India"
+  },
+  {
+   "symbol": "^CNXIT",
+   "ticker": "CNXIT",
+   "name": "NIFTY IT",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": null,
+   "type": "index",
+   "currency": "INR",
+   "industry": null,
+   "aliases": [
+    "Nifty IT",
+    "CNXIT"
+   ],
+   "region": "India"
+  },
+  {
+   "symbol": "^NSMIDCP",
+   "ticker": "NSMIDCP",
+   "name": "NIFTY Next 50",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": null,
+   "type": "index",
+   "currency": "INR",
+   "industry": null,
+   "aliases": [
+    "Nifty Next 50",
+    "NSMIDCP"
+   ],
+   "region": "India"
+  },
+  {
+   "symbol": "^INDIAVIX",
+   "ticker": "INDIAVIX",
+   "name": "India VIX",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": null,
+   "type": "index",
+   "currency": "INR",
+   "industry": null,
+   "aliases": [
+    "VIX",
+    "India VIX",
+    "INDIAVIX"
+   ],
+   "region": "India"
+  },
+  {
+   "symbol": "^GSPC",
+   "ticker": "GSPC",
+   "name": "S&P 500",
+   "exchange": "Index",
+   "exchangeLabel": "Index",
+   "isin": null,
+   "type": "index",
+   "currency": "",
+   "industry": null,
+   "aliases": [
+    "SPX",
+    "S&P 500",
+    "GSPC"
+   ],
+   "region": "United States"
+  },
+  {
+   "symbol": "^DJI",
+   "ticker": "DJI",
+   "name": "Dow Jones Industrial Average",
+   "exchange": "Index",
+   "exchangeLabel": "Index",
+   "isin": null,
+   "type": "index",
+   "currency": "",
+   "industry": null,
+   "aliases": [
+    "Dow Jones",
+    "DJIA",
+    "DJI"
+   ],
+   "region": "United States"
+  },
+  {
+   "symbol": "^IXIC",
+   "ticker": "IXIC",
+   "name": "NASDAQ Composite",
+   "exchange": "NASDAQ",
+   "exchangeLabel": "NASDAQ",
+   "isin": null,
+   "type": "index",
+   "currency": "",
+   "industry": null,
+   "aliases": [
+    "Nasdaq Composite",
+    "IXIC"
+   ],
+   "region": "United States"
+  },
+  {
+   "symbol": "^RUT",
+   "ticker": "RUT",
+   "name": "Russell 2000",
+   "exchange": "Index",
+   "exchangeLabel": "Index",
+   "isin": null,
+   "type": "index",
+   "currency": "",
+   "industry": null,
+   "aliases": [
+    "Russell 2000",
+    "RUT"
+   ],
+   "region": "United States"
+  },
+  {
+   "symbol": "^FTSE",
+   "ticker": "FTSE",
+   "name": "FTSE 100",
+   "exchange": "LSE",
+   "exchangeLabel": "LSE",
+   "isin": null,
+   "type": "index",
+   "currency": "",
+   "industry": null,
+   "aliases": [
+    "FTSE 100",
+    "FTSE"
+   ],
+   "region": "United Kingdom"
+  },
+  {
+   "symbol": "^GDAXI",
+   "ticker": "GDAXI",
+   "name": "DAX",
+   "exchange": "XETRA",
+   "exchangeLabel": "XETRA",
+   "isin": null,
+   "type": "index",
+   "currency": "",
+   "industry": null,
+   "aliases": [
+    "DAX 40",
+    "DAX",
+    "GDAXI"
+   ],
+   "region": "Germany"
+  },
+  {
+   "symbol": "^FCHI",
+   "ticker": "FCHI",
+   "name": "CAC 40",
+   "exchange": "Euronext",
+   "exchangeLabel": "Euronext",
+   "isin": null,
+   "type": "index",
+   "currency": "",
+   "industry": null,
+   "aliases": [
+    "CAC 40",
+    "FCHI"
+   ],
+   "region": "France"
+  },
+  {
+   "symbol": "^STOXX50E",
+   "ticker": "STOXX50E",
+   "name": "EURO STOXX 50",
+   "exchange": "Index",
+   "exchangeLabel": "Index",
+   "isin": null,
+   "type": "index",
+   "currency": "",
+   "industry": null,
+   "aliases": [
+    "Euro Stoxx 50",
+    "STOXX50E"
+   ],
+   "region": "Europe"
+  },
+  {
+   "symbol": "^N225",
+   "ticker": "N225",
+   "name": "Nikkei 225",
+   "exchange": "TSE",
+   "exchangeLabel": "TSE",
+   "isin": null,
+   "type": "index",
+   "currency": "",
+   "industry": null,
+   "aliases": [
+    "Nikkei",
+    "Nikkei 225",
+    "N225"
+   ],
+   "region": "Japan"
+  },
+  {
+   "symbol": "^HSI",
+   "ticker": "HSI",
+   "name": "Hang Seng Index",
+   "exchange": "HKEX",
+   "exchangeLabel": "HKEX",
+   "isin": null,
+   "type": "index",
+   "currency": "",
+   "industry": null,
+   "aliases": [
+    "Hang Seng",
+    "HSI"
+   ],
+   "region": "Hong Kong"
+  },
+  {
+   "symbol": "^KS11",
+   "ticker": "KS11",
+   "name": "KOSPI Composite",
+   "exchange": "KRX",
+   "exchangeLabel": "KRX",
+   "isin": null,
+   "type": "index",
+   "currency": "",
+   "industry": null,
+   "aliases": [
+    "KOSPI",
+    "KS11"
+   ],
+   "region": "South Korea"
+  },
+  {
+   "symbol": "^AXJO",
+   "ticker": "AXJO",
+   "name": "S&P/ASX 200",
+   "exchange": "ASX",
+   "exchangeLabel": "ASX",
+   "isin": null,
+   "type": "index",
+   "currency": "",
+   "industry": null,
+   "aliases": [
+    "ASX 200",
+    "AXJO"
+   ],
+   "region": "Australia"
+  },
+  {
+   "symbol": "NIFTYBEES.NS",
+   "ticker": "NIFTYBEES",
+   "name": "Nippon India Nifty 50 ETF",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": null,
+   "type": "etf",
+   "currency": "INR",
+   "industry": null,
+   "aliases": [
+    "Nifty Bees"
+   ]
+  },
+  {
+   "symbol": "GOLDBEES.NS",
+   "ticker": "GOLDBEES",
+   "name": "Nippon India Gold BeES",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": null,
+   "type": "etf",
+   "currency": "INR",
+   "industry": null,
+   "aliases": [
+    "Gold Bees"
+   ]
+  },
+  {
+   "symbol": "BANKBEES.NS",
+   "ticker": "BANKBEES",
+   "name": "Nippon India Bank BeES",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": null,
+   "type": "etf",
+   "currency": "INR",
+   "industry": null,
+   "aliases": []
+  },
+  {
+   "symbol": "JUNIORBEES.NS",
+   "ticker": "JUNIORBEES",
+   "name": "Nippon India Nifty Next 50 ETF",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": null,
+   "type": "etf",
+   "currency": "INR",
+   "industry": null,
+   "aliases": []
+  },
+  {
+   "symbol": "ITBEES.NS",
+   "ticker": "ITBEES",
+   "name": "Nippon India Nifty IT ETF",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": null,
+   "type": "etf",
+   "currency": "INR",
+   "industry": null,
+   "aliases": []
+  },
+  {
+   "symbol": "MON100.NS",
+   "ticker": "MON100",
+   "name": "Motilal Oswal Nasdaq 100 ETF",
+   "exchange": "NSE",
+   "exchangeLabel": "NSE",
+   "isin": null,
+   "type": "etf",
+   "currency": "INR",
+   "industry": null,
+   "aliases": []
+  },
+  {
+   "symbol": "SPY",
+   "ticker": "SPY",
+   "name": "SPDR S&P 500 ETF Trust",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "etf",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "S&P 500 ETF"
+   ]
+  },
+  {
+   "symbol": "QQQ",
+   "ticker": "QQQ",
+   "name": "Invesco QQQ Trust",
+   "exchange": "NASDAQ",
+   "exchangeLabel": "NASDAQ",
+   "isin": null,
+   "type": "etf",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Nasdaq 100 ETF"
+   ]
+  },
+  {
+   "symbol": "VOO",
+   "ticker": "VOO",
+   "name": "Vanguard S&P 500 ETF",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "etf",
+   "currency": "USD",
+   "industry": null,
+   "aliases": []
+  },
+  {
+   "symbol": "GLD",
+   "ticker": "GLD",
+   "name": "SPDR Gold Shares",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "etf",
+   "currency": "USD",
+   "industry": null,
+   "aliases": [
+    "Gold ETF"
+   ]
+  },
+  {
+   "symbol": "IWM",
+   "ticker": "IWM",
+   "name": "iShares Russell 2000 ETF",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "etf",
+   "currency": "USD",
+   "industry": null,
+   "aliases": []
+  },
+  {
+   "symbol": "EEM",
+   "ticker": "EEM",
+   "name": "iShares MSCI Emerging Markets ETF",
+   "exchange": "NYSE",
+   "exchangeLabel": "NYSE",
+   "isin": null,
+   "type": "etf",
+   "currency": "USD",
+   "industry": null,
+   "aliases": []
+  }
+ ]
+}

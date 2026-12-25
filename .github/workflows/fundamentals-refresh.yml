@@ -1,0 +1,53 @@
+name: Stock fundamentals refresh
+
+on:
+  schedule:
+    # Nightly after both NSE and US closes (23:30 UTC = 05:00 IST next day)
+    - cron: "30 23 * * *"
+  workflow_dispatch:
+    inputs:
+      symbols:
+        description: "Optional comma-separated Yahoo symbols to refresh only (e.g. RELIANCE.NS,AAPL)"
+        required: false
+        default: ""
+      limit:
+        description: "Optional max symbol count (blank = full universe)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stock-fundamentals-refresh
+  cancel-in-progress: false
+
+env:
+  R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+  R2_ACCESS_KEY: ${{ secrets.R2_ACCESS_KEY }}
+  R2_SECRET_KEY: ${{ secrets.R2_SECRET_KEY }}
+  R2_BUCKET: ${{ secrets.R2_BUCKET }}
+  CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+  CF_ZONE_ID: ${{ secrets.CF_ZONE_ID }}
+  MEDIA_BASE_URL: https://saralhelp.com
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Refresh company search index, fundamentals and chart history
+        env:
+          SYMBOLS: ${{ inputs.symbols }}
+          LIMIT: ${{ inputs.limit }}
+        run: |
+          ARGS="--concurrency=6"
+          if [ -n "$SYMBOLS" ]; then ARGS="$ARGS --symbols=$SYMBOLS"; fi
+          if [ -n "$LIMIT" ]; then ARGS="$ARGS --limit=$LIMIT"; fi
+          node agent/finance/refresh-fundamentals.mjs $ARGS
