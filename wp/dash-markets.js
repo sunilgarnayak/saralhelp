@@ -155,12 +155,13 @@
         '.mk-fill{position:absolute;inset:0 auto 0 0;border-radius:999px;background:var(--mk-ink);opacity:.45}' +
         '.mk-knob{position:absolute;top:50%;width:11px;height:11px;border-radius:50%;background:var(--ab-card);border:2px solid var(--mk-ink);transform:translate(-50%,-50%)}' +
         '.mk-hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}' +
-        '.mk-htile{display:flex;flex-direction:column;justify-content:space-between;gap:12px;text-align:left;font:inherit;border:0;border-radius:11px;padding:11px 12px;min-height:70px;cursor:pointer;color:var(--mk-ink);transition:transform .12s}' +
+        '.mk-htile{display:flex;flex-direction:column;justify-content:space-between;gap:8px;text-align:left;font:inherit;border:0;border-radius:11px;padding:10px 12px 11px;min-height:78px;cursor:pointer;color:var(--mk-ink);transition:transform .12s}' +
         '.mk-htile:hover{transform:translateY(-1px)}' +
         '.mk-htile:focus-visible{outline:2px solid var(--mk-up);outline-offset:2px}' +
         '.mk-htile[data-own]{cursor:default}' +
         '.mk-htile[data-own]:hover{transform:none}' +
-        '.mk-hname{font-size:12px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}' +
+        '.mk-hsym{display:block;font-size:11px;font-weight:600;letter-spacing:.03em;line-height:1.3;opacity:.9;font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+        '.mk-hname{font-size:12px;font-weight:500;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;opacity:.82}' +
         '.mk-hpct{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}' +
         '.mk-hpx{font-size:11px;opacity:.68;font-variant-numeric:tabular-nums}' +
         '.mk-lists{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:26px}' +
@@ -691,9 +692,11 @@
     function tile(m, own) {
       var deep = Math.abs(m.pct || 0) / 1.8 > 0.62;
       var tag = own ? 'div' : 'button type="button"';
-      return '<' + tag + ' class="mk-htile"' + (own ? ' data-own=""' : ' data-pick="' + esc(m.sym) + '" title="Load ' + esc(m.name) + ' in the chart"') +
+      var code = String(m.sym || '').replace(/^\^/, '');
+      var showCode = own && code && code.toUpperCase() !== String(m.name || '').toUpperCase();
+      return '<' + tag + ' class="mk-htile"' + (own ? ' data-own=""' : ' data-pick="' + esc(m.sym) + '" title="Load ' + esc(m.name) + ' (' + esc(code) + ') in the chart"') +
         ' style="background:' + heatCol(m.pct) + (deep ? ';color:#fff' : '') + '">' +
-        '<span class="mk-hname">' + esc(m.name) + '</span>' +
+        '<span>' + (showCode ? '<span class="mk-hsym">' + esc(code) + '</span>' : '') + '<span class="mk-hname">' + esc(m.name) + '</span></span>' +
         '<span><b class="mk-hpct">' + arrow(m.pct) + ' ' + fmt(Math.abs(m.pct)) + '%</b> <span class="mk-hpx">' + fmt(m.price) + '</span></span></' + (own ? 'div' : 'button') + '>';
     }
     /* The panels follow the index in the chart: its own constituents where a public list exists
