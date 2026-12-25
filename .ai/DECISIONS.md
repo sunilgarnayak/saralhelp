@@ -1869,3 +1869,16 @@ Consequences:
 - No visible prev/next: cards are buttons in the tab order and the deck answers ArrowLeft/ArrowRight, while auto-advance keeps cycling and still pauses on hover, focus, hidden tab, full screen and for 7s after a click.
 - The freshness read-out ("Feed idle - 5m", newest candle, quote time) is removed from the price block at the owner's request. The quote source and the republish cadence remain in the paragraph under the chart, so nothing is claimed that the page does not say.
 - Selecting an index now has one path (search pick, card click or a [data-pick] tile), all through selectSym, which keeps the deck, the search field and the chart in step.
+
+## 2026-12-25 (full screen) — the index search and the intervals stay on screen in full screen
+
+Decision: in full screen the existing .mk-top row (search field, 1m..1M intervals, MA/OB) becomes a fixed bar above the chart overlay, and the stage gets a measured top padding instead of a guessed one.
+
+Why: the owner asked for the search bar and the timeframes to remain visible when the chart goes full screen.
+
+Alternatives rejected: rendering a second copy of the controls inside the stage - two search fields would mean two lots of state, two dropdowns and duplicate ids; moving the node into the stage in toggleFull - renderStrip rebuilds that row on every index change and would leave a stale copy. A single element repositioned by CSS keeps one source of truth.
+
+Consequences:
+- The bar's height drives the stage offset (fitFs), so narrow widths where the row wraps to three lines still leave the chart fully visible; it is re-measured on window resize.
+- The full-screen overlay keeps z-index 9000 and the bar 9001, so the search dropdown paints above the chart.
+- Interval buttons are 28px min-width with 6px padding under 560px, which was also clipping 1M/OB outside full screen.

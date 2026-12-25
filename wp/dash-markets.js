@@ -132,6 +132,9 @@
         '.mk-stage.mk-fs{position:fixed;inset:0;z-index:9000;background:var(--mk-panel);padding:8px 16px 14px;display:flex;flex-direction:column;overflow:hidden}' +
         '.mk-fs .mk-chartwrap{flex:1 1 auto;min-height:0;margin-top:4px}' +
         '.mk-fs .mk-chart{height:100%}' +
+        // the search field and the interval row ride above the full-screen overlay; toggleFull sets the top padding
+        '.mk.mk-ison .mk-top{position:fixed;top:0;left:0;right:0;z-index:9001;padding:14px 16px;background:var(--mk-panel);border-bottom:1px solid var(--mk-hair);align-items:center;gap:12px}' +
+        '.mk.mk-ison .mk-topright{gap:12px}' +
         'html.mk-noscroll,html.mk-noscroll body{overflow:hidden}' +
         '.mk-chart[aria-busy="true"]{opacity:.55}' +
         '.mk-legend{position:absolute;left:66px;top:16px;z-index:3;pointer-events:none;font-size:11.5px;line-height:1.6;color:var(--mk-sub);font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace}' +
@@ -204,7 +207,7 @@
         '.mk-empty{padding:12px 11px;font-size:13px;color:var(--mk-ter)}' +
         '@media(max-width:1000px){.mk-stats{grid-template-columns:repeat(2,1fr)}.mk-cell:nth-child(3){border-left:0;padding-left:0}.mk-cell:nth-child(n+3){border-top:1px solid var(--mk-hair)}.mk-lists{grid-template-columns:1fr;gap:10px}}' +
         '@media(max-width:760px){.mk-top{align-items:flex-start}.mk-seg{max-width:100%;overflow-x:auto}.mk-chart{height:400px}.mk-hgrid{grid-template-columns:repeat(auto-fill,minmax(136px,1fr))}}' +
-        '@media(max-width:560px){.mk-chart{height:360px}.mk-price{font-size:34px}.mk-cell{padding:16px 14px}.mk-hgrid{grid-template-columns:1fr 1fr}.mk-fan{height:164px}.mk-fcard{top:18px;height:116px}.mk-fpx{font-size:20px}.mk-legend{font-size:10.5px;left:54px;top:12px}.mk-lgt,.mk-o,.mk-h,.mk-l{display:none}.mk-tool{width:30px;height:30px}.mk-tools{left:6px;top:6px;padding:4px}}' +
+        '@media(max-width:560px){.mk-tf{min-width:28px;padding:0 6px}.mk-chart{height:360px}.mk-price{font-size:34px}.mk-cell{padding:16px 14px}.mk-hgrid{grid-template-columns:1fr 1fr}.mk-fan{height:164px}.mk-fcard{top:18px;height:116px}.mk-fpx{font-size:20px}.mk-legend{font-size:10.5px;left:54px;top:12px}.mk-lgt,.mk-o,.mk-h,.mk-l{display:none}.mk-tool{width:30px;height:30px}.mk-tools{left:6px;top:6px;padding:4px}}' +
         '@media(prefers-reduced-motion:reduce){.mk-htile,.mk-tf,.mk-tool{transition:none}.mk-htile:hover{transform:none}.mk-flow{animation:none;background-position:30% 50%}.mk-fcard{transition:opacity .2s}.mk-beam{transition:none}}';
       document.head.appendChild(s);
     }
@@ -380,11 +383,19 @@
       btn.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen');
       btn.innerHTML = on ? svg('<path d="M4 4l4.6 4.6M8.6 8.6V4.4M8.6 8.6H4.4M16 16l-4.6-4.6M11.4 11.4v4.2M11.4 11.4h4.2"/>') : ICONS.full;
     }
+    /* In full screen the search field and the interval row stay visible: .mk-top becomes a fixed bar and the
+       stage starts below it. The bar wraps on narrow screens, so its own height decides the offset. */
+    function fitFs() {
+      var st = $('#mkStage'), bar = el.querySelector('.mk-top'), on = isFull();
+      el.classList.toggle('mk-ison', on);
+      if (st) st.style.paddingTop = on && bar ? (bar.offsetHeight + 12) + 'px' : '';
+    }
     function toggleFull() {
       var st = $('#mkStage'); if (!st) return;
       var on = st.classList.toggle('mk-fs');
       document.documentElement.classList.toggle('mk-noscroll', on);
       if (on) { tool = ''; applyTool(); }
+      fitFs();
       syncFull();
     }
     /* Vertical rail inside the chart, the way a charting terminal does it: one icon per tool,
@@ -899,7 +910,7 @@
         drawChart(true);
         loadPanels(); // fresh snapshot for the fan and the heat map
       }, 5 * 60000);
-      if (!root.__mkFanResize) root.__mkFanResize = root.addEventListener('resize', fanPlace);
+      if (!root.__mkFanResize) root.__mkFanResize = root.addEventListener('resize', function () { fanPlace(); fitFs(); });
       fetchSnapshot().then(applySnap).catch(function (e) {
         console.error('markets snapshot', e);
         var box = $('#mkLive');
@@ -1050,6 +1061,7 @@
     function renderSub(sub) {
       active = sub; stopFan();
       document.documentElement.classList.remove('mk-noscroll');
+      el.classList.remove('mk-ison');
       var titles = { 'live-indices': 'Live Indices', 'stock-fundamentals': 'Stock Fundamentals', 'gold-silver': 'Gold & Silver', 'ipos-etfs': 'IPOs & ETFs' };
       $('#mkTitle').textContent = titles[sub];
       if (sub === 'live-indices') loadLive();
