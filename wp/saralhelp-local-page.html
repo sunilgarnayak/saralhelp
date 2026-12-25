@@ -57,11 +57,11 @@
 </section>
 
 <!-- Local map + civic directory (below the hero): Apple-style glass UI over MapLibre.
-     Assets: local-map.v14.css + local-map.v8.js on R2; MapLibre self-hosted maplibre.v1.css/.js
+     Assets: local-map.v14.css + local-map.v9.js on R2; MapLibre self-hosted maplibre.v1.css/.js
      (lazy-loaded when the map scrolls near). Data: OpenFreeMap basemaps, Esri satellite,
      OpenStreetMap Overpass live civic offices, Photon/Nominatim place search. -->
 <link rel="stylesheet" href="https://saralhelp.com/media/site/local-map.v14.css">
-<script src="https://saralhelp.com/media/site/local-map.v8.js" defer></script>
+<script src="https://saralhelp.com/media/site/local-map.v9.js" defer></script>
 <section class="shmap-section" id="local-map" aria-labelledby="shmap-title">
   <div class="shmap-inner">
     <div class="shmap-head">
@@ -211,8 +211,19 @@
       <div class="shmap-toast" id="shmapToast" role="status" aria-live="polite"></div>
     </div>
     <p class="shmap-credits">Map data © OpenStreetMap contributors · Imagery © Esri, Maxar, Earthstar Geographics · Tiles © OpenFreeMap</p>
+    <nav class="shtabs" id="localTabs" aria-label="Local services and representatives">
+      <div class="shtabs-track" role="tablist" aria-label="Local services and representatives">
+        <button type="button" class="shtab is-active" role="tab" id="shtab-myneta" aria-selected="true" aria-controls="local-reps" data-ltab="myneta">MyNeta</button>
+        <button type="button" class="shtab" role="tab" id="shtab-hospitals" aria-selected="false" aria-controls="ltab-hospitals" data-ltab="hospitals" tabindex="-1">Hospitals</button>
+        <button type="button" class="shtab" role="tab" id="shtab-government" aria-selected="false" aria-controls="ltab-government" data-ltab="government" tabindex="-1">Government Offices</button>
+        <button type="button" class="shtab" role="tab" id="shtab-utility" aria-selected="false" aria-controls="ltab-utility" data-ltab="utility" tabindex="-1">Public Utility Office</button>
+        <button type="button" class="shtab" role="tab" id="shtab-tourism" aria-selected="false" aria-controls="ltab-tourism" data-ltab="tourism" tabindex="-1">Tourist Attraction</button>
+      </div>
+    </nav>
     <link rel="stylesheet" href="https://saralhelp.com/media/site/local-reps.v4.css">
+<link rel="stylesheet" href="https://saralhelp.com/media/site/local-tabs.v1.css">
 <script src="https://saralhelp.com/media/site/local-reps.v5.js" defer></script>
+<script src="https://saralhelp.com/media/site/local-tabs.v2.js" defer></script>
     <section class="shrep-section" id="local-reps" aria-labelledby="shrep-title">
       <div class="shrep-head">
         <div>
@@ -232,6 +243,10 @@
       </div>
       <div class="shrep-grid" id="shrepGrid"></div>
     </section>
+    <section class="shsvc-panel" id="ltab-hospitals" role="tabpanel" aria-labelledby="shtab-hospitals" hidden></section>
+    <section class="shsvc-panel" id="ltab-government" role="tabpanel" aria-labelledby="shtab-government" hidden></section>
+    <section class="shsvc-panel" id="ltab-utility" role="tabpanel" aria-labelledby="shtab-utility" hidden></section>
+    <section class="shsvc-panel" id="ltab-tourism" role="tabpanel" aria-labelledby="shtab-tourism" hidden></section>
       </div>
 </section>
 <p class="sh-sr-only" data-status="demo">Hero artwork: bespoke torn-paper collage (owner-supplied). Local directory lookup uses the India Post PIN code and post office dataset (data.gov.in, compiled 2026-12-22). Representative and municipal contacts are not included.</p>

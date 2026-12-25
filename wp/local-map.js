@@ -1,5 +1,5 @@
 /* SaralHelp Local — interactive map + civic directory below the /local/ hero (page 16).
-   Served from R2: https://saralhelp.com/media/site/local-map.v8.js
+   Served from R2: https://saralhelp.com/media/site/local-map.v9.js
    MapLibre GL is self-hosted (media/site/maplibre.v1.css|.js) and lazy-loaded when the map section
    approaches the viewport. Basemaps: OpenFreeMap (positron / dark / liberty 3D) + Esri satellite.
    Live civic offices come from the OpenStreetMap Overpass API (multi-mirror fallback); place and
@@ -210,6 +210,14 @@
     if (!map) { pendingTarget = target; start(); return; }
     if (!map.loaded()) { pendingTarget = target; return; }
     flyToTarget(target);
+  });
+
+  // "Show on map" from the service tabs below the map: fly to the POI without firing shmap:place,
+  // so the MLA/MP search and widgets for the user's PIN stay untouched.
+  window.addEventListener('shmap:focus', function (ev) {
+    var t = ev && ev.detail;
+    if (!t || t.lat == null || t.lng == null) return;
+    flyToTarget({ lat: +t.lat, lng: +t.lng, zoom: t.zoom || 16, label: t.label || '', place: t.label || '', state: t.state || '', _fromHero: true });
   });
 
   function initMap() {
