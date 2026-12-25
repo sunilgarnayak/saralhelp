@@ -2,7 +2,8 @@
    Source: wp/mk-stock-desk.css. R2: media/site/mk-stock-desk.vN.css (immutable; bump every change).
    It sits inside the same .mk studio as the index chart above, so it reuses that studio's ink and
    toolbar classes (--mk-*, .mk-seg/.mk-tf/.mk-tog/.mk-note/.mk-h3/.mk-clab/.mk-cval/.mk-csub) and only
-   defines what is new: the search field, the quote line, the drawing overlay and the ratio grid.
+   defines what is new: the search field, the quote line, the pane grid (1, 2 or 4 charts, each with its
+   own header, rail and drawing layer), the index option table and the ratio grid.
    Up/down are re-tinted for dark (the studio's #0F6B4A is too dark on the dark plate: 2.6:1). */
 
 .mkd { --mkd-up: #0F6B4A; --mkd-dn: #C11D24; --mkd-ar: rgba(15, 23, 42, .2); margin: 34px 0 0; }
@@ -20,7 +21,7 @@ html[data-theme="dark"] .mkd { --mkd-up: #45C99B; --mkd-dn: #FF7A85; --mkd-ar: r
 .mkd-in::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
 .mkd-in:focus-visible { outline: 2px solid var(--mkd-up); outline-offset: 1px; }
 
-.mkd-list { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 30; max-height: 324px; overflow: auto; margin: 0; padding: 6px; list-style: none; background: var(--mk-panel, #FFF); border: 1px solid var(--mk-hair2, rgba(0, 0, 0, .16)); border-radius: 12px; box-shadow: 0 24px 54px -26px rgba(8, 12, 20, .6), 0 2px 6px -3px rgba(8, 12, 20, .12); }
+.mkd-list { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 60; max-height: 324px; overflow: auto; margin: 0; padding: 6px; list-style: none; background: var(--mk-panel, #FFF); border: 1px solid var(--mk-hair2, rgba(0, 0, 0, .16)); border-radius: 12px; box-shadow: 0 24px 54px -26px rgba(8, 12, 20, .6), 0 2px 6px -3px rgba(8, 12, 20, .12); }
 .mkd-list[hidden] { display: none; }
 .mkd-opt { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 12px; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; text-align: left; font: inherit; color: var(--mk-ink, #0F1115); cursor: pointer; }
 .mkd-opt:hover { background: var(--mk-fill, rgba(120, 120, 128, .13)); }
@@ -42,45 +43,82 @@ html[data-theme="dark"] .mkd { --mkd-up: #45C99B; --mkd-dn: #FF7A85; --mkd-ar: r
 .mkd-ar { width: 9px; height: 9px; fill: currentColor; }
 .mkd-qstamp { font-size: 12px; line-height: 1.5; color: var(--mk-ter, #86868B); }
 
-.mkd-ctl { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 14px 0 0; }
+.mkd-ctl { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 0 0; }
 .mkd .mk-tf, .mkd .mk-tog { white-space: nowrap; }
 .mkd .mk-togs { flex-wrap: wrap; row-gap: 2px; }
+.mkd-sep { flex: none; width: 1px; height: 18px; background: var(--mk-hair2, rgba(0, 0, 0, .16)); }
 .mkd-right { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; }
 .mkd-fsbtn { display: inline-flex; align-items: center; gap: 7px; min-height: 30px; padding: 0 10px; border: 1px solid var(--mk-hair2, rgba(0, 0, 0, .16)); border-radius: 8px; background: transparent; color: var(--mk-sub, #6E6E73); font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; }
 .mkd-fsbtn:hover { color: var(--mk-ink, #0F1115); }
 .mkd-fsbtn:focus-visible { outline: 2px solid var(--mkd-up); outline-offset: 1px; }
 .mkd-fsbtn svg { width: 15px; height: 15px; }
+.mkd-lnk { text-decoration: none; }
+.mkd-lnk:hover { color: var(--mk-ink, #0F1115); border-color: var(--mk-hair2, rgba(0, 0, 0, .3)); }
+.mkd-engnote { margin: 10px 0 0; max-width: 82ch; }
 
-.mkd-stage { position: relative; margin: 12px 0 0; padding: 12px 14px 8px 56px; border-radius: 24px; background-color: var(--mk-glass, rgba(255, 255, 255, .7)); background-image: var(--mk-sheen); -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%); border: 1px solid var(--mk-glassb, rgba(255, 255, 255, .9)); box-shadow: var(--mk-glasss, 0 1px 2px rgba(10, 31, 51, .06)); }
-.mkd-rail { position: absolute; left: 10px; top: 12px; z-index: 5; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px; border-radius: 11px; background: var(--mk-panel, #FFF); border: 1px solid var(--mk-hair, rgba(0, 0, 0, .075)); box-shadow: 0 6px 22px rgba(0, 0, 0, .13), 0 1px 2px rgba(0, 0, 0, .06); }
+/* ---------- the stage and its panes ---------- */
+.mkd-stage { position: relative; margin: 12px 0 0; padding: 12px 14px 10px; border-radius: 24px; background-color: var(--mk-glass, rgba(255, 255, 255, .7)); background-image: var(--mk-sheen); -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%); border: 1px solid var(--mk-glassb, rgba(255, 255, 255, .9)); box-shadow: var(--mk-glasss, 0 1px 2px rgba(10, 31, 51, .06)); }
+.mkd-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.mkd-grid[data-layout="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mkd-grid[data-layout="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mkd-pane { display: grid; grid-template-columns: 34px minmax(0, 1fr); grid-template-areas: "head head" "rail legend" "rail chart" "rail rsi" "rail empty"; column-gap: 8px; align-items: start; min-width: 0; padding: 2px 0 0; border-radius: 14px; }
+.mkd-pane[hidden] { display: none; }
+.mkd-multi .mkd-pane { padding: 10px; border: 1px solid var(--mk-hair, rgba(0, 0, 0, .075)); background: var(--mk-fill, rgba(120, 120, 128, .06)); }
+.mkd-multi .mkd-pane.is-active { box-shadow: inset 0 0 0 1px var(--mkd-up); }
+.mkd-multi .mkd-pane:focus-within { border-color: var(--mk-hair2, rgba(0, 0, 0, .16)); }
+
+.mkd-phead { grid-area: head; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 0 0 8px; margin: 0 0 6px; border-bottom: 1px solid var(--mk-hair, rgba(0, 0, 0, .075)); }
+.mkd-phead[hidden] { display: none; }
+.mkd-pfind { position: relative; flex: 0 1 132px; min-width: 104px; }
+.mkd-pin { height: 30px; padding: 0 9px; font-size: 12.5px; border-radius: 8px; font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .02em; }
+.mkd-pname { font-size: 12px; font-weight: 600; color: var(--mk-ink, #0F1115); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 22ch; }
+.mkd-psel { height: 30px; padding: 0 6px; border: 1px solid var(--mk-hair2, rgba(0, 0, 0, .16)); border-radius: 8px; background: transparent; color: var(--mk-ink, #0F1115); font: inherit; font-size: 12px; font-weight: 500; cursor: pointer; }
+.mkd-psel:focus-visible { outline: 2px solid var(--mkd-up); outline-offset: 1px; }
+.mkd-pinds { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+.mkd-pinds .mk-tog { font-size: 11.5px; }
+
+.mkd-rail { grid-area: rail; position: relative; z-index: 5; align-self: start; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 3px; border-radius: 10px; background: var(--mk-panel, #FFF); border: 1px solid var(--mk-hair, rgba(0, 0, 0, .075)); box-shadow: 0 6px 22px rgba(0, 0, 0, .1), 0 1px 2px rgba(0, 0, 0, .05); }
 html[data-theme="dark"] .mkd-rail { box-shadow: 0 6px 22px rgba(0, 0, 0, .55), 0 1px 2px rgba(0, 0, 0, .4); }
-.mkd-tool { display: inline-flex; align-items: center; justify-content: center; width: 31px; height: 31px; padding: 0; color: var(--mk-sub, #6E6E73); background: transparent; border: 0; border-radius: 7px; cursor: pointer; transition: background .12s, color .12s; }
+.mkd-tool { display: inline-flex; align-items: center; justify-content: center; width: 27px; height: 27px; padding: 0; color: var(--mk-sub, #6E6E73); background: transparent; border: 0; border-radius: 6px; cursor: pointer; transition: background .12s, color .12s; }
 .mkd-tool:hover:not([disabled]) { background: var(--mk-fill, rgba(120, 120, 128, .13)); color: var(--mk-ink, #0F1115); }
 .mkd-tool[aria-pressed="true"] { background: var(--mk-ink, #0F1115); color: var(--mk-panel, #FFF); }
 .mkd-tool[disabled] { opacity: .28; cursor: default; }
 .mkd-tool:focus-visible { outline: 2px solid var(--mkd-up); outline-offset: 1px; }
-.mkd-railsep { width: 15px; height: 1px; flex: none; margin: 4px 0; background: var(--mk-hair2, rgba(0, 0, 0, .16)); }
+.mkd-railsep { width: 13px; height: 1px; flex: none; margin: 3px 0; background: var(--mk-hair2, rgba(0, 0, 0, .16)); }
 
-.mkd-legend { padding: 0 2px 6px; font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; line-height: 1.5; color: var(--mk-sub, #6E6E73); min-height: 15px; }
+.mkd-legend { grid-area: legend; padding: 0 2px 4px; font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; line-height: 1.5; color: var(--mk-sub, #6E6E73); min-height: 15px; }
 .mkd-legend b { color: var(--mk-ink, #0F1115); font-weight: 600; }
-.mkd-chart { position: relative; height: 440px; width: 100%; }
+.mkd-chart { grid-area: chart; position: relative; height: 440px; width: 100%; min-width: 0; }
 .mkd-chart[data-tool] { cursor: crosshair; }
-.mkd-drawcv { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
-.mkd-chart[data-tool] .mkd-drawcv { pointer-events: auto; }
+.mkd-drawcv { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
 .mkd-chart[aria-busy="true"] { opacity: .5; }
-.mkd-rsi { height: 118px; width: 100%; margin-top: 4px; }
+.mkd-chart:focus-visible { outline: 2px solid var(--mkd-up); outline-offset: 2px; }
+.mkd-rsi { grid-area: rsi; height: 118px; width: 100%; margin-top: 4px; }
 .mkd-rsi[hidden] { display: none; }
-.mkd-empty { margin: 0; padding: 44px 12px; text-align: center; font-size: 13.5px; color: var(--mk-sub, #6E6E73); }
+.mkd-empty { grid-area: empty; margin: 0; padding: 30px 12px; text-align: center; font-size: 13.5px; color: var(--mk-sub, #6E6E73); }
+.mkd-empty[hidden] { display: none; }
 
-.mkd-stage.mkd-fs { position: fixed; inset: 0; z-index: 9000; display: flex; flex-direction: column; overflow: hidden; margin: 0; padding: 10px 16px 12px 62px; border: 0; border-radius: 0; box-shadow: none; background-color: var(--mk-glass-fs, rgba(255, 255, 255, .95)); }
-.mkd-fshead { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; padding: 0 0 10px 2px; border-bottom: 1px solid var(--mk-hair, rgba(0, 0, 0, .075)); }
+.mkd-stage.mkd-fs { position: fixed; inset: 0; z-index: 9000; display: flex; flex-direction: column; overflow: hidden; margin: 0; padding: 10px 16px 12px; border: 0; border-radius: 0; box-shadow: none; background-color: var(--mk-glass-fs, rgba(255, 255, 255, .95)); }
+.mkd-fshead { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 0 0 10px 2px; border-bottom: 1px solid var(--mk-hair, rgba(0, 0, 0, .075)); }
 .mkd-fshead[hidden] { display: none; }
 .mkd-fsname { font-size: 14px; font-weight: 600; color: var(--mk-ink, #0F1115); }
 .mkd-fsprice { font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 600; }
 .mkd-fsstamp { font-size: 11.5px; color: var(--mk-ter, #86868B); }
 .mkd-fshead .mkd-fsbtn { margin-left: auto; }
-.mkd-fs .mkd-chart { flex: 1 1 auto; min-height: 0; height: auto; }
-.mkd-fs .mkd-rsi { flex: none; }
+.mkd-lay { display: inline-flex; gap: 2px; padding: 2px; border-radius: 8px; background: var(--mk-fill, rgba(120, 120, 128, .13)); }
+.mkd-layb { width: 30px; height: 26px; border: 0; border-radius: 6px; background: transparent; color: var(--mk-sub, #6E6E73); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.mkd-layb:hover { color: var(--mk-ink, #0F1115); }
+.mkd-layb[aria-pressed="true"] { background: var(--mk-panel, #FFF); color: var(--mk-ink, #0F1115); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
+.mkd-layb:focus-visible { outline: 2px solid var(--mkd-up); outline-offset: 1px; }
+
+/* The row track needs a definite height to divide: flex-basis 0 + grow gives the grid its height.
+   The pane aligns its children to start, so the chart must stretch itself to fill its track
+   (without this, panes 2-4 drew 632x0 charts in full screen). */
+.mkd-fs .mkd-grid { flex: 1 1 0; min-height: 0; overflow: auto; grid-auto-rows: minmax(200px, 1fr); }
+.mkd-fs .mkd-pane { min-height: 0; grid-template-rows: auto auto minmax(180px, 1fr) auto auto; }
+.mkd-fs .mkd-chart { align-self: stretch; height: auto; min-height: 0; }
+.mkd-fs .mkd-rsi { align-self: stretch; }
+.mkd-fs .mkd-rsi { height: 96px; }
 html.mkd-lock, html.mkd-lock body { overflow: hidden; }
 
 .mkd-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 18px 0 0; border-top: 1px solid var(--mk-hair, rgba(0, 0, 0, .075)); border-bottom: 1px solid var(--mk-hair, rgba(0, 0, 0, .075)); }
@@ -89,24 +127,51 @@ html.mkd-lock, html.mkd-lock body { overflow: hidden; }
 .mkd-foot { margin: 14px 0 0; max-width: 82ch; }
 .mkd-status { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
+/* ---------- index options ---------- */
+.mkd-opts { margin: 22px 0 0; }
+.mkd-opbar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 0 12px; }
+.mkd-opnote { max-width: 60ch; }
+.mkd-optbl { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.mkd-cap { caption-side: top; padding: 0 0 8px; text-align: left; font-size: 11.5px; line-height: 1.5; color: var(--mk-ter, #86868B); }
+.mkd-optbl th, .mkd-optbl td { padding: 8px 10px; border-bottom: 1px solid var(--mk-hair, rgba(0, 0, 0, .075)); text-align: right; font-size: 13px; }
+.mkd-optbl thead th { font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--mk-ter, #86868B); border-bottom-color: var(--mk-hair2, rgba(0, 0, 0, .16)); }
+.mkd-optbl thead th:nth-child(3), .mkd-optbl .mkd-optk { text-align: center; }
+.mkd-optltp, .mkd-optchg, .mkd-optk { font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+.mkd-optltp { color: var(--mk-ink, #0F1115); font-weight: 500; }
+.mkd-optk { font-weight: 600; color: var(--mk-ink, #0F1115); white-space: nowrap; }
+.mkd-atm td, .mkd-atm th { background: var(--mk-fill, rgba(120, 120, 128, .1)); }
+.mkd-atmpill { display: inline-block; margin-left: 7px; padding: 1px 5px; border-radius: 4px; background: var(--mk-ink, #0F1115); color: var(--mk-panel, #FFF); font-size: 9px; font-weight: 600; letter-spacing: .06em; vertical-align: 1px; }
+.mkd-optna { color: var(--mk-ter, #86868B); }
+.mkd-optcell { text-align: center !important; padding: 22px 10px !important; font-family: inherit; font-size: 13px; color: var(--mk-sub, #6E6E73); }
+
 @media (max-width: 900px) {
   .mkd-chart { height: 380px; }
+  .mkd-grid[data-layout="2"], .mkd-grid[data-layout="4"] { grid-template-columns: minmax(0, 1fr); }
   .mkd-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mkd-cell { border-left: 1px solid var(--mk-hair, rgba(0, 0, 0, .075)); padding-left: 18px; }
   .mkd-cell:nth-child(2n + 1) { border-left: 0; padding-left: 0; }
 }
 @media (max-width: 620px) {
-  .mkd-stage { padding: 10px 12px 6px 48px; border-radius: 18px; }
-  .mkd .mk-seg { flex-wrap: wrap; }
+  .mkd-stage { padding: 10px 10px 6px; border-radius: 18px; }
+  .mkd .mk-seg { flex-wrap: wrap; row-gap: 4px; }
+  .mkd-sep { display: none; }
   .mkd-chart { height: 320px; }
   .mkd-in { font-size: 16px; }
+  .mkd-pin { font-size: 15px; }
   .mkd-find { max-width: none; }
+  .mkd-phead { gap: 6px; }
+  .mkd-pname { max-width: 14ch; }
+  .mkd-pinds { margin-left: 0; }
   .mkd-stats { grid-template-columns: 1fr; }
   .mkd-cell { border-left: 0; padding-left: 0; padding-top: 12px; padding-bottom: 12px; }
   .mkd-cell + .mkd-cell { border-top: 1px solid var(--mk-hair, rgba(0, 0, 0, .075)); }
-  .mkd-rail { left: 6px; }
-  .mkd-tool { width: 27px; height: 27px; }
-  .mkd-tool svg { width: 16px; height: 16px; }
+  .mkd-tool { width: 25px; height: 25px; }
+  .mkd-tool svg { width: 15px; height: 15px; }
+  .mkd-pane { grid-template-columns: 28px minmax(0, 1fr); column-gap: 6px; }
+  .mkd-optbl th, .mkd-optbl td { padding: 7px 5px; font-size: 12.5px; }
+  .mkd-optbl th:nth-child(2), .mkd-optbl td:nth-child(2),
+  .mkd-optbl th:nth-child(4), .mkd-optbl td:nth-child(4) { display: none; }
+  .mkd-atmpill { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .mkd-tool { transition: none; }
