@@ -1,5 +1,5 @@
 /* SaralHelp — Daylight Silkscreen shared hero system for News, Finance, Schemes, Education, Travel.
-   Served from R2: https://saralhelp.com/media/site/silkscreen-heroes.v4.css
+   Served from R2: https://saralhelp.com/media/site/silkscreen-heroes.v5.css
    Same pattern as /local/: full-bleed owner collage from the very top behind the floating header,
    paper scrim with text halo, no box, no kicker/stat/caption rows, ink deck, animated gradient on
    the second h1 line, Conic Aurora Ring search, hover zoom. Fonts match Local: Fraunces 700-800,
@@ -38,7 +38,7 @@
 }
 
 html body .sh-masthead.shd-hero {
-  --shd-canvas: #FAF9F6;
+  --shd-canvas: #FCFCFA;
   --shd-ink: #0F1115;
   --shd-ink2: #373B42;
   --shd-line: #D8D3C8;
@@ -136,7 +136,7 @@ html body .sh-masthead.shd-hero .shd-scrim {
   width: auto !important;
   height: auto !important;
   pointer-events: none !important;
-  background: linear-gradient(90deg, rgba(250, 249, 246, 0.95) 0%, rgba(250, 249, 246, 0.9) 30%, rgba(250, 249, 246, 0.78) 45%, rgba(250, 249, 246, 0.38) 61%, rgba(250, 249, 246, 0.06) 77%, rgba(250, 249, 246, 0) 89%);
+  background: linear-gradient(90deg, rgba(252, 252, 250, 0.95) 0%, rgba(252, 252, 250, 0.9) 30%, rgba(252, 252, 250, 0.78) 45%, rgba(252, 252, 250, 0.38) 61%, rgba(252, 252, 250, 0.06) 77%, rgba(252, 252, 250, 0) 89%);
 }
 
 /* ---------- Copy column on the scrim, no box ---------- */
@@ -174,7 +174,7 @@ html body .sh-masthead.shd-hero .shd-h1 {
   letter-spacing: var(--shd-ls) !important;
   color: var(--shd-ink) !important;
   text-align: left !important;
-  text-shadow: 0 0 24px rgba(250, 249, 246, 0.98), 0 2px 5px rgba(250, 249, 246, 0.9), 0 1px 1px rgba(250, 249, 246, 0.95) !important;
+  text-shadow: 0 0 24px rgba(252, 252, 250, 0.98), 0 2px 5px rgba(252, 252, 250, 0.9), 0 1px 1px rgba(252, 252, 250, 0.95) !important;
   text-wrap: balance;
   background: none !important;
   -webkit-text-fill-color: currentColor !important;
@@ -218,7 +218,7 @@ html body .sh-masthead.shd-hero .shd-deck {
   letter-spacing: -0.005em !important;
   color: var(--shd-ink) !important;
   text-align: left !important;
-  text-shadow: 0 0 16px rgba(250, 249, 246, 1), 0 1px 3px rgba(250, 249, 246, 0.98), 0 0 2px rgba(250, 249, 246, 0.95) !important;
+  text-shadow: 0 0 16px rgba(252, 252, 250, 1), 0 1px 3px rgba(252, 252, 250, 0.98), 0 0 2px rgba(252, 252, 250, 0.95) !important;
   background: none !important;
   -webkit-text-fill-color: currentColor !important;
 }
@@ -371,7 +371,7 @@ html body #srWrap .sr-clear .ic { width: 15px !important; height: 15px !importan
 html body #srWrap .sr-clear:hover { background: rgba(127, 127, 127, 0.14) !important; }
 html body #srWrap .sr-clear:focus-visible { outline: 2px solid var(--au-c2) !important; outline-offset: 2px; }
 html body #srWrap .sr-dropdown {
-  background: #FAF9F6 !important;
+  background: #FCFCFA !important;
   border: 1px solid #0F1115 !important;
   border-radius: 14px !important;
   color: #0F1115 !important;
@@ -379,7 +379,7 @@ html body #srWrap .sr-dropdown {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
-html[data-theme="dark"] body #srWrap .sr-dropdown { background: #FAF9F6 !important; color: #0F1115 !important; }
+html[data-theme="dark"] body #srWrap .sr-dropdown { background: #FCFCFA !important; color: #0F1115 !important; }
 html body #srWrap .sr-item { color: #0F1115 !important; }
 html body #srWrap .sr-item small,
 html body #srWrap .sr-group-label,
@@ -469,7 +469,7 @@ html body .sh-masthead.shd-travel .mh-foot > nav.trv-topics a { color: var(--shd
   }
   html body .sh-masthead.shd-travel .unified-plate { min-height: 0 !important; padding: 0 !important; }
   html body .sh-masthead.shd-hero .shd-scrim {
-    background: linear-gradient(180deg, rgba(250, 249, 246, 0.92) 0%, rgba(250, 249, 246, 0.88) 30%, rgba(250, 249, 246, 0.76) 56%, rgba(250, 249, 246, 0.48) 80%, rgba(250, 249, 246, 0.14) 100%);
+    background: linear-gradient(180deg, rgba(252, 252, 250, 0.92) 0%, rgba(252, 252, 250, 0.88) 30%, rgba(252, 252, 250, 0.76) 56%, rgba(252, 252, 250, 0.48) 80%, rgba(252, 252, 250, 0.14) 100%);
   }
   html body .sh-masthead.shd-hero .v2-top { width: 100% !important; max-width: 640px !important; }
   html body .sh-masthead.shd-hero .hero-h1,

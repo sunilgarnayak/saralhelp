@@ -1,5 +1,5 @@
 /* SaralHelp Local — interactive map + civic directory below the /local/ hero (page 16).
-   Served from R2: https://saralhelp.com/media/site/local-map.v13.css
+   Served from R2: https://saralhelp.com/media/site/local-map.v14.css
    Apple-style floating glass UI on the Daylight Silkscreen paper canvas:
    Fraunces heading, Plus Jakarta Sans UI, IBM Plex Mono coordinates.
    v10 (2026-12-25): map heading takes the hero accent gradient (owner request).
@@ -9,7 +9,7 @@
    v13 (2026-12-25): comet removed at owner request; starfield + sun remain. */
 
 .shmap-section {
-  --shm-canvas: #FAF9F6;
+  --shm-canvas: #FCFCFA;
   --shm-ink: #0F1115;
   --shm-ink2: #373B42;
   --shm-muted: #5B6068;
@@ -736,7 +736,7 @@
   padding: 9px 16px;
   border-radius: 999px;
   background: var(--shm-ink);
-  color: #FAF9F6;
+  color: #FCFCFA;
   font-size: 12.5px;
   font-weight: 500;
   text-align: center;

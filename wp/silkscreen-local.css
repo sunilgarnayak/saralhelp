@@ -1,5 +1,5 @@
 /* SaralHelp — Local hero, Daylight Silkscreen v4 (page 16, /local/ only).
-   Served from R2: https://saralhelp.com/media/site/silkscreen-local.v12.css
+   Served from R2: https://saralhelp.com/media/site/silkscreen-local.v13.css
    Full-bleed collage: image covers the whole hero horizontally and vertically (no blank
    bands, no crop on 16:9 desktops since plate height = 56.25vw). Copy sits on a paper
    scrim at left (no box over the art), hover zooms/saturates the plate. Conic Aurora Ring
@@ -43,7 +43,7 @@
 }
 
 html body .sh-masthead.sh-daylight {
-  --shd-canvas: #FAF9F6;
+  --shd-canvas: #FCFCFA;
   --shd-tint: #F1EFEA;
   --shd-ink: #0F1115;
   --shd-body: #181A1F;
@@ -121,7 +121,7 @@ html body .sh-masthead.sh-daylight .shd-scrim {
   width: auto !important;
   height: auto !important;
   pointer-events: none !important;
-  background: linear-gradient(90deg, rgba(250, 249, 246, 0.95) 0%, rgba(250, 249, 246, 0.9) 30%, rgba(250, 249, 246, 0.78) 45%, rgba(250, 249, 246, 0.38) 61%, rgba(250, 249, 246, 0.06) 77%, rgba(250, 249, 246, 0) 89%);
+  background: linear-gradient(90deg, rgba(252, 252, 250, 0.95) 0%, rgba(252, 252, 250, 0.9) 30%, rgba(252, 252, 250, 0.78) 45%, rgba(252, 252, 250, 0.38) 61%, rgba(252, 252, 250, 0.06) 77%, rgba(252, 252, 250, 0) 89%);
 }
 
 /* ---------- Copy column: on the scrim, no box ---------- */
@@ -157,7 +157,7 @@ html body .sh-masthead.sh-daylight .shd-kicker {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--shd-ink2);
-  text-shadow: 0 1px 10px rgba(250, 249, 246, 0.9);
+  text-shadow: 0 1px 10px rgba(252, 252, 250, 0.9);
 }
 html body .sh-masthead.sh-daylight .shd-kicker::before {
   content: '';
@@ -181,7 +181,7 @@ html body .sh-masthead.sh-daylight .shd-h1 {
   letter-spacing: -0.03em !important;
   color: var(--shd-ink) !important;
   text-align: left !important;
-  text-shadow: 0 0 24px rgba(250, 249, 246, 0.98), 0 2px 5px rgba(250, 249, 246, 0.9), 0 1px 1px rgba(250, 249, 246, 0.95) !important;
+  text-shadow: 0 0 24px rgba(252, 252, 250, 0.98), 0 2px 5px rgba(252, 252, 250, 0.9), 0 1px 1px rgba(252, 252, 250, 0.95) !important;
   text-wrap: balance;
 }
 html body .sh-masthead.sh-daylight .shd-h1 .shd-accent {
@@ -209,7 +209,7 @@ html body .sh-masthead.sh-daylight .shd-deck {
   letter-spacing: -0.005em !important;
   color: var(--shd-ink) !important;
   text-align: left !important;
-  text-shadow: 0 0 16px rgba(250, 249, 246, 1), 0 1px 3px rgba(250, 249, 246, 0.98), 0 0 2px rgba(250, 249, 246, 0.95) !important;
+  text-shadow: 0 0 16px rgba(252, 252, 250, 1), 0 1px 3px rgba(252, 252, 250, 0.98), 0 0 2px rgba(252, 252, 250, 0.95) !important;
 }
 
 /* staggered entry */
@@ -352,7 +352,7 @@ html body #locSrWrap .sr-clear .ic { width: 15px !important; height: 15px !impor
 html body #locSrWrap .sr-clear:hover { background: rgba(127, 127, 127, 0.14) !important; }
 html body #locSrWrap .sr-clear:focus-visible { outline: 2px solid var(--au-c2) !important; outline-offset: 2px; }
 html body #locSrWrap .sr-dropdown {
-  background: #FAF9F6 !important;
+  background: #FCFCFA !important;
   border: 1px solid #0F1115 !important;
   border-radius: 14px !important;
   color: #0F1115 !important;
@@ -396,7 +396,7 @@ html body .sh-masthead.sh-daylight .shd-meta {
   font-weight: 500;
   letter-spacing: 0.02em;
   color: var(--shd-ink2);
-  text-shadow: 0 1px 10px rgba(250, 249, 246, 0.95);
+  text-shadow: 0 1px 10px rgba(252, 252, 250, 0.95);
 }
 html body .sh-masthead.sh-daylight .shd-meta b { color: var(--shd-ink); font-weight: 500; }
 html body .sh-masthead.sh-daylight .shd-meta .shd-dot { width: 5px; height: 5px; background: var(--shd-vermilion); display: inline-block; }
@@ -415,7 +415,7 @@ html body .sh-masthead.sh-daylight .shd-cap {
   margin: 0 !important;
   padding: 7px 12px !important;
   border-radius: 999px !important;
-  background: rgba(250, 249, 246, 0.7) !important;
+  background: rgba(252, 252, 250, 0.7) !important;
   -webkit-backdrop-filter: blur(14px) saturate(140%);
   backdrop-filter: blur(14px) saturate(140%);
   border: 1px solid rgba(255, 255, 255, 0.78) !important;
@@ -435,7 +435,7 @@ html body .sh-masthead.sh-daylight .shd-cap span:last-child { color: var(--shd-i
   margin-top: 12px;
   padding: 16px 18px;
   border-radius: 18px;
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.82), rgba(250, 249, 246, 0.68));
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.82), rgba(252, 252, 250, 0.68));
   -webkit-backdrop-filter: blur(20px) saturate(160%);
   backdrop-filter: blur(20px) saturate(160%);
   border: 1px solid rgba(255, 255, 255, 0.88);
@@ -517,7 +517,7 @@ html body .sh-masthead.sh-daylight .sh-ms-plate-scrim { display: none !important
     padding: calc(28px + 70px) 22px 34px !important;
   }
   html body .sh-masthead.sh-daylight .shd-scrim {
-      background: linear-gradient(180deg, rgba(250, 249, 246, 0.92) 0%, rgba(250, 249, 246, 0.88) 30%, rgba(250, 249, 246, 0.76) 56%, rgba(250, 249, 246, 0.48) 80%, rgba(250, 249, 246, 0.14) 100%);
+      background: linear-gradient(180deg, rgba(252, 252, 250, 0.92) 0%, rgba(252, 252, 250, 0.88) 30%, rgba(252, 252, 250, 0.76) 56%, rgba(252, 252, 250, 0.48) 80%, rgba(252, 252, 250, 0.14) 100%);
   }
   html body .sh-masthead.sh-daylight .v2-top { width: 100% !important; max-width: 640px !important; }
   html body .sh-masthead.sh-daylight .shd-h1 { font-size: clamp(2.3rem, 7.2vw, 3.4rem) !important; }
