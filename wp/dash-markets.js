@@ -115,7 +115,9 @@
         '.mk-body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}' +
         '.mk-body .ab-card{border-radius:16px;border-color:var(--mk-hair);box-shadow:none}' +
         '.mk-mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}' +
-        '.mk-eyebrow{display:block;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mk-ink)}' +
+        '.mk-eyebrow{display:block;font-size:15px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--mk-ink)}' +
+        /* only the index label carries the animated ink-flow gradient; the price stays solid ink */
+        '#mkPrice>.mk-eyebrow.mk-flow{font-size:clamp(15px,1.35vw,20px);letter-spacing:.09em;line-height:1.2}' +
         '.mk-quote{margin-top:14px}' +
         '.mk-note{font-size:12.5px;line-height:1.5;color:var(--mk-ter)}' +
         '.mk-top{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:2px 0 20px}' +
@@ -1281,8 +1283,8 @@
       var cur = (q && q.currency) || (mv && mv.currency) || (it && it.cur) || (meta && meta.currency) || '';
       var ex = (meta && meta.exchange) || (it && it.ex) || (q && q.exchange) || '';
       var vsLab = (q || mv) ? 'previous close' : st ? (tf === 5 ? 'previous close' : 'previous bar') : 'open of this window ';
-      pxHost.innerHTML = '<span class="mk-eyebrow">' + esc((metaSym === curSym && meta && meta.name) || mvName || (it && it.name) || (meta && meta.name) || curSym) + (ex ? ' \u00b7 ' + esc(ex) : '') + '</span>' +
-        '<div class="mk-price mk-mono mk-flow">' + symCur(cur) + fmt(px) + '</div>' +
+      pxHost.innerHTML = '<span class="mk-eyebrow mk-flow">' + esc((metaSym === curSym && meta && meta.name) || mvName || (it && it.name) || (meta && meta.name) || curSym) + (ex ? ' \u00b7 ' + esc(ex) : '') + '</span>' +
+        '<div class="mk-price mk-mono">' + symCur(cur) + fmt(px) + '</div>' +
         '<div class="mk-delta"><span class="' + cls + '">' + sign + fmt(Math.abs(chg)) + '</span>' +
         '<span class="' + cls + '">' + sign + fmt(Math.abs(pct)) + '%</span>' +
         (base ? '<span class="mk-vs">' + vsLab + fmt(base) + '</span>' : '') + '</div>';

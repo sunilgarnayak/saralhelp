@@ -2011,3 +2011,6 @@ Owner asked for the quote block and both docked movers decks on one row. Added a
 
 ## 2026-12-25 - Hero quote: centred eyebrow, larger animated-gradient price
 Owner asked for the NIFTY eyebrow centred over the price, the price bigger and gradient-animated. #mkPrice is a centred column; .mk-price is clamp(42px,4.8vw,62px) (mobile 40px) and reuses the site's .mk-flow ink-flow gradient + mkHeadFlow animation (light/dark, reduced-motion safe). Live: dash-markets.v81.js.
+
+## 2026-12-25 - Hero quote: gradient only on the index label
+Owner clarified the numbers must stay plain: .mk-price is solid ink again at the enlarged 62px/40px size; the animated ink-flow gradient (.mk-flow) and the size bump (clamp 15-20px) now sit on the eyebrow label "NIFTY 50 · NSE", still centred over the price. Live: dash-markets.v82.js.
