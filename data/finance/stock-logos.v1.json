@@ -1,0 +1,5 @@
+{
+  "note": "Real company marks self-hosted at media/site/stock-logos/<SYM>.<ext> (NIFTY 50 / Bank / IT / Smallcap members + popular Nifty 500 companies). Built by scripts/fetch_stock_logos.mjs; companies not listed here resolve through the live Google favicon fallback in wp/mk-movers.js, then a ticker monogram.",
+  "base": "https://saralhelp.com/media/site/stock-logos/",
+  "extension": "png"
+}
