@@ -25,11 +25,14 @@ const WORLD = {
   'Africa & Middle East': [['^TA125.TA', 'TA-125 Tel Aviv'], ['^CASE30', 'EGX 30 Cairo'], ['^TASI.SR', 'Tadawul Saudi']]
 };
 /* Yahoo accepts only 1m/2m/5m/15m/30m/60m/90m/1h/4h/1d/5d/1wk/1mo/3mo — there is no 10m, so
-   the browser builds 10-minute bars by pairing two of these 5-minute bars. 1m is capped at 8
-   days of history per request, hence range=1d. */
-const GROUPS = [['1d', '1m'], ['5d', '5m'], ['5d', '15m'], ['1mo', '60m'], ['1y', '1d'], ['5y', '1wk'], ['max', '1mo']];
-const INTRADAY = new Set(['1d-1m', '5d-5m']);
-const MAX_BARS = 620;
+   the browser builds 10-minute bars by pairing two of these 5-minute bars. History per request:
+   1m up to 7 days, 5m/15m up to 60 days, 60m up to 2 years. Each group takes the widest window
+   Yahoo serves in one call, so the previous sessions are on the chart, not just today's. */
+const GROUPS = [['7d', '1m'], ['60d', '5m'], ['60d', '15m'], ['1y', '60m'], ['1y', '1d'], ['5y', '1wk'], ['max', '1mo']];
+/* Intraday groups are published as one file per index (chart/7d-1m/_NSEI.json): the chart opens a
+   single symbol, and a 42-symbol 60-day 5m file would be ~12 MB of bars nobody looks at. */
+const PER_INDEX = new Set(['1m', '5m', '15m', '60m']);
+const MAX_BARS = 5200;
 
 async function chart(sym, range, interval) {
   const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=${range}&interval=${interval}`;
@@ -81,7 +84,8 @@ const symbols = Object.entries(WORLD).flatMap(([region, list]) => list.map(([sym
 
 const mode = process.argv[2] || 'all';
 if (!['all', 'intraday', 'history'].includes(mode)) { console.error(`unknown mode "${mode}" (all | intraday | history)`); process.exit(1); }
-const wanted = GROUPS.filter(([r, i]) => mode === 'all' || (mode === 'intraday') === INTRADAY.has(`${r}-${i}`));
+const INTRA = new Set(['1m', '5m']);
+const wanted = GROUPS.filter(([r, i]) => mode === 'all' || (mode === 'intraday') === INTRA.has(i));
 
 const res = { ok: true, mode, files: [], missing: [] };
 for (const [range, interval] of wanted) {
@@ -95,13 +99,26 @@ for (const [range, interval] of wanted) {
     series[s.sym] = { name: s.name, region: s.region, currency: d.currency, exchange: d.exchange, close: d.close, bars: d.bars };
   });
   const payload = { as_of: new Date().toISOString(), source: 'Yahoo Finance chart API, published by SaralHelp', range, interval, series };
-  const key = `media/site/data/chart/${range}-${interval}.json`;
-  const body = Buffer.from(JSON.stringify(payload));
-  await putR2Object({
-    key, body, contentType: 'application/json; charset=utf-8',
-    cacheControl: INTRADAY.has(`${range}-${interval}`) ? 'public, max-age=120' : 'public, max-age=1800'
-  });
-  res.files.push({ key, symbols: Object.keys(series).length, missing, bytes: body.length });
+  const cacheControl = PER_INDEX.has(interval) ? 'public, max-age=120' : 'public, max-age=1800';
+  if (PER_INDEX.has(interval)) {
+    let bytes = 0;
+    await pool(symbols, 6, async (s) => {
+      const d = series[s.sym];
+      if (!d) return;
+      const body = Buffer.from(JSON.stringify({ ...payload, series: { [s.sym]: d } }));
+      bytes += body.length;
+      await putR2Object({
+        key: `media/site/data/chart/${range}-${interval}/${s.sym.replace(/[^A-Za-z0-9._-]/g, '_')}.json`,
+        body, contentType: 'application/json; charset=utf-8', cacheControl
+      });
+    });
+    res.files.push({ key: `media/site/data/chart/${range}-${interval}/<symbol>.json`, symbols: Object.keys(series).length, missing, bytes });
+  } else {
+    const key = `media/site/data/chart/${range}-${interval}.json`;
+    const body = Buffer.from(JSON.stringify(payload));
+    await putR2Object({ key, body, contentType: 'application/json; charset=utf-8', cacheControl });
+    res.files.push({ key, symbols: Object.keys(series).length, missing, bytes: body.length });
+  }
   if (missing) res.missing.push(`${range}/${interval}: ${missing}`);
 
   /* Day change for the heat map and the gainers/losers lists: last daily close vs the one before. */

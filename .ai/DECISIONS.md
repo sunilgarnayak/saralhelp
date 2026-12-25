@@ -1920,3 +1920,16 @@ Consequence: real company marks come from scripts/fetch_stock_logos.mjs (Google/
 ## 2026-12-25 - Position and trend panel: floating widget cards + centred ink-flow title (mk-movers v8.css)
 Context: owner showed a reference of floating rounded mini-widget cards and asked for the Position and trend panel to look like that and for its title to be centred and coloured like the Live Indices title.
 Decision: pure CSS upgrade scoped under .mk #mkMetrics (appended to wp/mk-movers.css -> media/site/mk-movers.v8.css; page 17 + template refs bumped; no dash-markets.js edit): the section head is stacked and centred, the h2-position title carries the same animated 100deg ink-flow gradient as #mkTitle (.mk-flow: cobalt #0F3FC4 -> vermilion #B3261E -> teal #0A5F63, dark palette #8FB0FF/#FF9A91/#7FE3DD, 9s loop, static under reduced motion). The four cells become floating cards (radius 28 / 24 on phones, white panel + hairline, soft neutral elevation) with a quiet pill label, large IBM Plex Mono value, sub-note and for range cards a slim red->green meter with a ringed gradient thumb; 4 columns -> 2 at <=1100 -> 1 at <=560. Staggered 500ms rise-in; reduced-motion disables it. Existing marker classes from dash-markets.js are restyled in place.
+
+## 2026-12-25 (deep intraday data) - intraday candles are one file per index, at Yahoo's full depths
+
+Decision: every intraday interval (1m, 5m, 15m, 60m) is published as `chart/<range>-<interval>/<symbol>.json` with only that index inside, at 7 days / 60 days / 60 days / 1 year respectively; daily, weekly and monthly stay in the single 42-symbol aggregate files.
+
+Why: the single-file layout forced short windows (1d, 5d, 1mo) because 42 symbols of deep intraday data is 7-12 MB per file. Splitting per index keeps each download at 100-260 KB and lets the chart carry real session history, which is what the owner was missing on every intraday interval.
+
+Alternatives rejected: widening the aggregate files anyway (a 12 MB 5m file per visit - unusable on mobile); fetching from Yahoo in the browser (CORS and rate limits, and the site's promise is its own published data); an embed of a vendor chart (branding, licensing, and no control over the UI the owner has been shaping).
+
+Consequences:
+- The page must key its dataset cache by file + symbol, and the 5-minute refresh must invalidate that same composite key.
+- R2 object count grows to 42 files per intraday group (168 objects); the 5-minute job writes ~726k objects a month against a 1M free tier, so the next optimisation, if needed, is "write only symbols whose last bar changed".
+- The chart opens on the last ~160 bars when a file is deeper than 300, so 60 days of 5m does not render as a hairball; history is reachable by panning.

@@ -54,7 +54,7 @@
     var LC_URL = 'https://saralhelp.com/media/site/lightweight-charts.v4.2.3.js';
     var CHART_BASE = 'https://saralhelp.com/media/site/data/chart/';
     /* TradingView-style intervals. Yahoo has no 10-minute interval, so 10m pairs two of our 5m bars. */
-    var TFS = [['1m', '1d-1m'], ['5m', '5d-5m'], ['10m', '5d-5m'], ['15m', '5d-15m'], ['1h', '1mo-60m'], ['1D', '1y-1d'], ['1W', '5y-1wk'], ['1M', 'max-1mo']];
+    var TFS = [['1m', '7d-1m'], ['5m', '60d-5m'], ['10m', '60d-5m'], ['15m', '60d-15m'], ['1h', '1y-60m'], ['1D', '1y-1d'], ['1W', '5y-1wk'], ['1M', 'max-1mo']];
     var COL = { up: '#0F6B4A', down: '#D61F26', s20: '#B7791F', s50: '#5B6472', e1: '#0F3FC4', e2: '#0A5F63', bb: '#8E8E93' };
     /* Studies the viewer switches on, with their own periods. SMA has its own on/off (the MA toggle
        above the chart); the rest live here and are remembered on this device. */
@@ -292,14 +292,17 @@
       return lcPromise;
     }
     function loadDataset() {
-      var file = TFS[tf][1];
-      if (datasets[file]) return Promise.resolve(datasets[file]);
-      // one retry: a 900 KB file over a flaky QUIC connection fails occasionally, and a silent
+      var file = TFS[tf][1], perIndex = intraday(tf);
+      // intraday intervals are published one file per index, so the key carries the symbol too
+      var key = perIndex ? file + '|' + curSym : file;
+      if (datasets[key]) return Promise.resolve(datasets[key]);
+      var url = CHART_BASE + (perIndex ? file + '/' + curSym.replace(/[^A-Za-z0-9._-]/g, '_') + '.json' : file + '.json');
+      // one retry: a large file over a flaky QUIC connection fails occasionally, and a silent
       // blank chart is worse than a second request
       var get = function (left) {
-        return fetch(CHART_BASE + file + '.json?t=' + Date.now(), { cache: 'no-store', credentials: 'omit' })
+        return fetch(url + '?t=' + Date.now(), { cache: 'no-store', credentials: 'omit' })
           .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-          .then(function (j) { if (!j || !j.series) throw new Error('empty series'); datasets[file] = j; return j; })
+          .then(function (j) { if (!j || !j.series) throw new Error('empty series'); datasets[key] = j; return j; })
           .catch(function (e) {
             if (left <= 0) throw e;
             return new Promise(function (res) { setTimeout(res, 1200); }).then(function () { return get(left - 1); });
@@ -836,7 +839,11 @@
         if (!drawPrim) attachDraw();
         refreshDraw();
         drawToolbar();
-        if (!keep) chartApi.timeScale().fitContent();
+        if (!keep) {
+          // deep history: open on the last ~160 bars instead of squeezing 60 days into the width
+          if (curBars.length > 300) chartApi.timeScale().setVisibleLogicalRange({ from: curBars.length - 160, to: curBars.length + 4 });
+          else chartApi.timeScale().fitContent();
+        }
         onCross(null);
         renderStrip();
         metrics();
@@ -1078,7 +1085,7 @@
         '<div id="mkMetrics"></div>' +
         '<div id="mkPanels"></div>' +
         '<div id="mkLive"></div>' +
-        '<p class="mk-note" style="margin-top:34px;max-width:82ch">Candles for 42 indices across every region in eight intervals, drawn in your browser with TradingView’s open-source Lightweight Charts engine and this site’s own published data — free, unlimited, no per-view cap and no symbol lock. Drag to pan, scroll or pinch to zoom, hover for the OHLC read-out, draw with the tool rail inside the chart, open the indicator menu in the rail for SMA, EMA, Bollinger Bands, volume and RSI with your own overbought and oversold levels, and switch OB for order blocks (off by default). 1m, 5m and 10m candles republish about every 5 minutes; 15m, 1h, daily, weekly and monthly about every 30. The index snapshot fan above reads Yahoo Finance quotes and follows whichever index is in the chart. Educational viewer, not investment advice.</p>';
+        '<p class="mk-note" style="margin-top:34px;max-width:82ch">Candles for 42 indices across every region in eight intervals, drawn in your browser with TradingView’s open-source Lightweight Charts engine and this site’s own published data — free, unlimited, no per-view cap and no symbol lock. Drag to pan, scroll or pinch to zoom, hover for the OHLC read-out, draw with the tool rail inside the chart, open the indicator menu in the rail for SMA, EMA, Bollinger Bands, volume and RSI with your own overbought and oversold levels, and switch OB for order blocks (off by default). Intraday history runs 7 sessions on 1m, 60 days on 5m, 10m and 15m, and a year on 1h; 1m and 5m candles republish about every 5 minutes and 15m, 1h, daily, weekly and monthly about every 30. The index snapshot fan above reads Yahoo Finance quotes and follows whichever index is in the chart. Educational viewer, not investment advice.</p>';
       renderStrip();
       drawToolbar();
       drawChart();
@@ -1087,7 +1094,7 @@
       if (!root.__mkTick) root.__mkTick = setInterval(function () {
         if (document.visibilityState !== 'visible' || document.getElementById('mkChart') === null) return;
         if (!intraday(tf)) return;
-        delete datasets[TFS[tf][1]];
+        delete datasets[TFS[tf][1] + '|' + curSym];
         drawChart(true);
         loadPanels(); // fresh snapshot for the fan and the heat map
       }, 5 * 60000);
