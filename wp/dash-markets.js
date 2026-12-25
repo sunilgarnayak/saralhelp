@@ -5,7 +5,6 @@
   'use strict';
   root.SHDashboards = root.SHDashboards || {};
   var LIVE = 'https://saralhelp.com/media/site/data/finance-live.json';
-  var HEAVY = ['RELIANCE.NS', 'TCS.NS', 'HDFCBANK.NS', 'ICICIBANK.NS', 'INFY.NS', 'ITC.NS', 'SBIN.NS'];
   var ETFS = [['NIFTYBEES.NS', 'Nippon India Nifty 50 ETF', 'NIFTY 50'], ['GOLDBEES.NS', 'Nippon India Gold BeES', 'Domestic gold price'], ['BANKBEES.NS', 'Nippon India Bank BeES', 'NIFTY Bank'], ['JUNIORBEES.NS', 'Nippon India Nifty Next 50 ETF', 'NIFTY Next 50'], ['ITBEES.NS', 'Nippon India Nifty IT ETF', 'NIFTY IT'], ['MON100.NS', 'Motilal Oswal Nasdaq 100 ETF', 'Nasdaq 100']];
 
   function mount(el, ctx) {
@@ -13,9 +12,10 @@
     var cache = null; var charts = {}; var active = 'live-indices';
     var names = { 'live-indices': 'Live Indices', 'stock-fundamentals': 'Stock Fundamentals', 'gold-silver': 'Gold & Silver', 'ipos-etfs': 'IPOs & ETFs' };
 
-    el.innerHTML = '<div class="ab-head"><div><p class="ab-kicker">Markets</p><h2 class="ab-title" id="mkTitle" style="font-family:var(--ab-serif)">Live Indices</h2><p class="ab-sub" id="mkSub">Candlesticks from 1 minute to monthly for 42 indices in every region — NIFTY 50, Sensex, S&amp;P 500, Nikkei, DAX and the rest — with a world heat map, gainers, losers and today’s NIFTY heavyweights underneath.</p></div><span class="ab-badge ab-badge-amber">Live candles · own feed</span></div>' +
-      '<div id="mkBody"></div>' +
+    el.innerHTML = '<div class="ab-head"><div><p class="ab-kicker">Markets</p><h2 class="ab-title" id="mkTitle" style="font-family:var(--ab-serif)">Live Indices</h2><p class="ab-sub" id="mkSub">Candlesticks from 1 minute to monthly for 42 indices in every region, with drawing tools, a day heat map and gainers and losers that follow the index in the chart.</p></div><span class="ab-badge ab-badge-amber">Live candles · own feed</span></div>' +
+      '<div id="mkBody" class="mk-body"></div>' +
       '<section class="ab-section" aria-labelledby="mkFaqTitle"><h3 class="ab-card-title" id="mkFaqTitle" style="text-align:center">Market data rules, in plain terms</h3><div id="mkFaq" class="fqg-host"></div></section>';
+    el.classList.add('mk');
 
     var $ = function (s) { return el.querySelector(s); };
     function fmt(n, d) { return isFinite(n) ? Number(n).toLocaleString('en-IN', { minimumFractionDigits: d == null ? 2 : d, maximumFractionDigits: d == null ? 2 : d }) : '—'; }
@@ -44,7 +44,7 @@
       var cv = document.getElementById(canvasId); if (!cv) return;
       if (charts[canvasId]) charts[canvasId].destroy();
       var cs = getComputedStyle(el), col = up ? cs.getPropertyValue('--ab-pos').trim() : cs.getPropertyValue('--ab-neg').trim();
-      var grad = cv.getContext('2d').createLinearGradient(0, 0, 0, 110); grad.addColorStop(0, up ? 'rgba(21,128,61,.20)' : 'rgba(185,28,28,.20)'); grad.addColorStop(1, 'rgba(0,0,0,0)');
+      var grad = cv.getContext('2d').createLinearGradient(0, 0, 0, 110); grad.addColorStop(0, up ? 'rgba(15,107,74,.16)' : 'rgba(214,31,38,.14)'); grad.addColorStop(1, 'rgba(0,0,0,0)');
       charts[canvasId] = new root.Chart(cv, { type: 'line', data: { labels: data.map(function (_, i) { return i; }), datasets: [{ data: data, borderColor: col, backgroundColor: grad, borderWidth: 2, pointRadius: 0, fill: true, tension: .3 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { enabled: false } }, scales: { x: { display: false }, y: { display: false } }, animation: { duration: C.reduce.matches ? 0 : 450 } } });
     }
     /* ---- Charts: TradingView's Lightweight Charts engine + our own candles -------------------
@@ -60,62 +60,112 @@
     var MOVERS = 'https://saralhelp.com/media/site/data/chart/movers.json';
     var lcPromise = null, chartApi = null, mainSeries = null, volSeries = null, line20 = null, line50 = null;
     var datasets = {}, curSym = '^NSEI', tf = 1, curBars = [], snap = null, smaOn = true, obOn = false, obPrim = null, meta = null;
+    /* Drawings are anchored to bar index + price, so they stay put through zoom, pan and interval
+       changes; they are kept per index in localStorage. */
+    var MEMBERS_URL = 'https://saralhelp.com/media/site/data/chart/members.json';
+    var MEMBER_LABELS = { '^NSEI': 'NIFTY 50', '^NSEBANK': 'Bank NIFTY', '^CNXIT': 'NIFTY IT', '^CNXSC': 'NIFTY Smallcap 100' };
+    var mvData = null, memData = null;
+    var TOOLS = [['', 'Cursor'], ['trend', 'Trend'], ['hline', 'H line'], ['rect', 'Zone'], ['fib', 'Fib']];
+    var drawings = [], tool = '', drawPrim = null, drawReq = null, drawnDrag = null, drawInk = '#0F1115';
     function intraday(n) { return n <= 4; }
 
     function css() {
       if (document.getElementById('mk-mk-css')) return;
       var s = document.createElement('style'); s.id = 'mk-mk-css';
-      s.textContent = '.mk-strip{padding:14px 16px;margin:0 0 12px}' +
-        '.mk-strip-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}' +
-        '.mk-hat{display:block;font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ab-muted)}' +
-        '.mk-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#373B42;margin-right:6px;vertical-align:middle}' +
-        '.mk-dot[data-state="live"]{background:#0F6B4A;box-shadow:0 0 0 2px rgba(15,107,74,.22)}' +
-        '.mk-sel{font:inherit;font-size:14px;font-weight:600;color:var(--ab-text);background:var(--ab-card);border:1px solid var(--ab-border-strong);border-radius:10px;padding:8px 11px;min-height:40px;min-width:190px;max-width:100%}' +
-        '.mk-px{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums;color:#0F1115}' +
-        'html[data-theme="dark"] .mk-px{color:inherit}' +
-        '.mk-chg{font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}' +
-        '.mk-tfset{display:flex;gap:3px;margin-left:auto;flex-wrap:wrap}' +
-        '.mk-tf{font:inherit;font-size:11.5px;font-weight:600;letter-spacing:.05em;padding:6px 11px;border:1px solid transparent;border-radius:999px;background:transparent;color:var(--ab-muted);cursor:pointer;min-height:32px}' +
-        '.mk-tf:hover{border-color:var(--ab-border-strong);color:var(--ab-text)}' +
-        '.mk-tf[aria-pressed="true"]{background:var(--ab-text);color:var(--ab-card);border-color:var(--ab-text)}' +
-        '.mk-meta{font-size:11px;color:#373B42;margin-top:3px}' +
-        'html[data-theme="dark"] .mk-meta{color:var(--ab-muted)}' +
-        '.mk-chartwrap{position:relative;margin-top:12px;border:1px solid var(--ab-border);border-radius:14px;background:var(--ab-card);overflow:hidden}' +
+      /* Apple-style surface: hairline separators instead of boxes, one accent per number, and space
+         doing the grouping work. Tokens stay local so nothing here leaks into the other studios. */
+      s.textContent = '.mk{--mk-hair:rgba(0,0,0,.075);--mk-hair2:rgba(0,0,0,.16);--mk-sub:#6E6E73;--mk-ter:#86868B;--mk-fill:rgba(120,120,128,.13);--mk-up:#0F6B4A;--mk-down:#D61F26;--mk-ink:#0F1115}' +
+        'html[data-theme="dark"] .mk{--mk-hair:rgba(255,255,255,.10);--mk-hair2:rgba(255,255,255,.22);--mk-sub:#A1A1A6;--mk-ter:#8E8E93;--mk-fill:rgba(120,120,128,.26);--mk-ink:#F5F5F7}' +
+        '.mk-body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}' +
+        '.mk-body .ab-card{border-radius:16px;border-color:var(--mk-hair);box-shadow:none}' +
+        '.mk-mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}' +
+        '.mk-eyebrow{display:block;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mk-ter)}' +
+        '.mk-note{font-size:12.5px;line-height:1.5;color:var(--mk-ter)}' +
+        '.mk-top{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:2px 0 20px}' +
+        '.mk-pick{display:inline-flex;align-items:center;gap:10px;margin-top:4px}' +
+        '.mk-sel{appearance:none;-webkit-appearance:none;font:inherit;font-size:19px;font-weight:600;letter-spacing:-.01em;color:var(--mk-ink);background:transparent;border:0;border-radius:8px;padding:2px 0;min-height:36px;width:min(240px,72vw);max-width:100%;cursor:pointer}' +
+        '.mk-sel:focus-visible{outline:2px solid var(--mk-up);outline-offset:3px}' +
+        '.mk-chev{width:7px;height:7px;border-right:1.6px solid var(--mk-ter);border-bottom:1.6px solid var(--mk-ter);transform:rotate(45deg);margin-top:-4px;flex:none}' +
+        '.mk-topright{display:flex;align-items:center;gap:16px;flex-wrap:wrap}' +
+        '.mk-seg{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:10px;background:var(--mk-fill)}' +
+        '.mk-tf{font:inherit;font-size:12.5px;font-weight:500;color:var(--mk-sub);background:transparent;border:0;border-radius:8px;padding:0 11px;min-height:30px;min-width:36px;cursor:pointer;transition:background .12s,color .12s}' +
+        '.mk-tf:hover{color:var(--mk-ink)}' +
+        '.mk-tf[aria-pressed="true"]{background:var(--ab-card);color:var(--mk-ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.06)}' +
+        'html[data-theme="dark"] .mk-tf[aria-pressed="true"]{background:rgba(255,255,255,.16)}' +
+        '.mk-togs{display:inline-flex;align-items:center;gap:14px}' +
+        '.mk-tog{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;color:var(--mk-sub);cursor:pointer;min-height:30px}' +
+        '.mk-tog:hover{color:var(--mk-ink)}' +
+        '.mk-tog input{margin:0;width:15px;height:15px;accent-color:#0F6B4A;cursor:pointer}' +
+        '.mk-quote{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap;padding:0 0 20px}' +
+        '.mk-price{font-size:clamp(36px,4.4vw,52px);font-weight:500;letter-spacing:-.04em;line-height:1.02;color:var(--mk-ink);margin-top:6px}' +
+        '.mk-delta{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:17px;font-weight:600}' +
+        '.mk-up{color:var(--mk-up)}' +
+        '.mk-down{color:var(--mk-down)}' +
+        '.mk-vs{font-size:13px;font-weight:400;color:var(--mk-ter)}' +
+        '.mk-fresh{display:flex;flex-direction:column;align-items:flex-end;gap:5px;font-size:12.5px;color:var(--mk-ter);text-align:right;padding-top:4px}' +
+        '.mk-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#C7C7CC;margin-right:7px;vertical-align:1px}' +
+        '.mk-dot[data-state="live"]{background:#0F6B4A}' +
+        '.mk-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--mk-hair)}' +
+        '.mk-tool{font:inherit;font-size:12.5px;font-weight:500;color:var(--mk-sub);background:transparent;border:0;border-radius:8px;padding:0 10px;min-height:30px;cursor:pointer;transition:background .12s,color .12s}' +
+        '.mk-tool:hover{color:var(--mk-ink)}' +
+        '.mk-tool[aria-pressed="true"]{background:var(--ab-card);color:var(--mk-ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.06)}' +
+        'html[data-theme="dark"] .mk-tool[aria-pressed="true"]{background:rgba(255,255,255,.16)}' +
+        '.mk-quiet{font:inherit;font-size:12.5px;font-weight:500;color:var(--mk-sub);background:transparent;border:0;padding:0 4px;min-height:30px;cursor:pointer}' +
+        '.mk-quiet:hover:not([disabled]){color:var(--mk-ink)}' +
+        '.mk-quiet[disabled]{opacity:.4;cursor:default}' +
+        '.mk-chartwrap{position:relative;padding:0}' +
         '.mk-chart{height:520px;width:100%}' +
+        '.mk-chart[data-tool]{cursor:crosshair}' +
+        '.mk-fullbtn{margin-left:auto}' +
+        '.mk-stage.mk-fs{position:fixed;inset:0;z-index:9000;background:var(--ab-card);padding:8px 16px 14px;display:flex;flex-direction:column;overflow:hidden}' +
+        '.mk-fs .mk-tools{border-top:0;flex:none;padding-top:4px}' +
+        '.mk-fs .mk-chartwrap{flex:1 1 auto;min-height:0;margin-top:4px}' +
+        '.mk-fs .mk-chart{height:100%}' +
+        'html.mk-noscroll,html.mk-noscroll body{overflow:hidden}' +
         '.mk-chart[aria-busy="true"]{opacity:.55}' +
-        '.mk-legend{position:absolute;left:12px;top:10px;z-index:3;pointer-events:none;font-size:11.5px;line-height:1.5;color:var(--ab-text);background:var(--ab-card);border:1px solid var(--ab-border);border-radius:8px;padding:4px 8px;max-width:calc(100% - 130px);opacity:.96}' +
-        '.mk-lgbar{margin-left:6px;color:var(--ab-muted);font-variant-numeric:tabular-nums}' +
-        '.mk-lgt{margin-left:6px;color:var(--ab-muted)}' +
-        '.mk-ma{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;letter-spacing:.05em;color:var(--ab-muted);border:1px solid var(--ab-border-strong);border-radius:999px;padding:6px 11px;min-height:32px;cursor:pointer}' +
-        '.mk-ma input{margin:0;accent-color:#B7791F}' +
-        '.mk-fail{padding:48px 20px;text-align:center;color:var(--ab-muted);font-size:13.5px;margin:0}' +
-        '.mk-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:12px;border-top:1px solid var(--ab-border)}' +
-        '.mk-mcell{padding:11px 12px;border-right:1px solid var(--ab-border);border-bottom:1px solid var(--ab-border)}' +
-        '.mk-mcell:nth-child(4n){border-right:0}' +
-        '.mk-mlab{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ab-muted)}' +
-        '.mk-mval{font-size:15px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums}' +
-        '.mk-track{position:relative;height:6px;border-radius:999px;background:rgba(120,135,160,.22);margin-top:8px}' +
-        '.mk-fill{position:absolute;inset:0 auto 0 0;border-radius:999px;background:#B7791F}' +
-        '.mk-mark{position:absolute;top:-3px;width:2px;height:12px;background:#0F1115;border-radius:2px}' +
-        'html[data-theme="dark"] .mk-mark{background:#E2E8F0}' +
-        '.mk-heatrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;align-items:start}' +
-        '.mk-heat{grid-column:1/-1;padding:14px}' +
-        '.mk-hgrp{margin-top:11px}' +
-        '.mk-hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:5px;margin-top:5px}' +
-        '.mk-htile{display:flex;flex-direction:column;gap:1px;text-align:left;font:inherit;border:1px solid var(--ab-border);border-radius:8px;padding:6px 7px;min-height:56px;cursor:pointer;color:var(--ab-text)}' +
-        '.mk-htile:hover,.mk-htile:focus-visible{border-color:var(--ab-text);outline:none}' +
-        '.mk-hname{font-size:10.5px;font-weight:600;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
-        '.mk-hpct{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}' +
-        '.mk-hpx{font-size:10px;color:var(--ab-muted);font-variant-numeric:tabular-nums}' +
-        '.mk-mv{padding:14px}' +
-        '.mk-mvrow{display:flex;justify-content:space-between;gap:8px;width:100%;font:inherit;font-size:13px;text-align:left;background:none;border:0;border-bottom:1px solid var(--ab-border);padding:7px 0;cursor:pointer;color:var(--ab-text);min-height:34px}' +
-        '.mk-mvrow:hover .mk-mvname{text-decoration:underline}' +
-        '.mk-mvname{font-weight:600;font-size:12.5px}' +
-        '.mk-mvval{font-variant-numeric:tabular-nums;white-space:nowrap}' +
-        '.mk-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}' +
-        '.mk-pill{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid var(--ab-border-strong);font-variant-numeric:tabular-nums}' +
-        '@media(max-width:900px){.mk-tfset{margin-left:0;width:100%;justify-content:flex-start;border-top:1px solid var(--ab-border);padding-top:9px}.mk-heatrow{grid-template-columns:1fr}.mk-chart{height:400px}.mk-metrics{grid-template-columns:repeat(2,1fr)}.mk-mcell:nth-child(2n){border-right:0}.mk-mcell:nth-child(4n){border-right:1px solid var(--ab-border)}}' +
-        '@media(max-width:560px){.mk-chart{height:380px}.mk-px{font-size:22px}.mk-legend{font-size:10px;max-width:calc(100% - 76px)}.mk-lgt,.mk-o,.mk-h,.mk-l{display:none}}';
+        '.mk-legend{position:absolute;left:6px;top:12px;z-index:3;pointer-events:none;font-size:11.5px;line-height:1.6;color:var(--mk-sub);font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace}' +
+        '.mk-legend b{color:var(--mk-ink);font-weight:600}' +
+        '.mk-lgbar{margin-left:8px}' +
+        '.mk-lgt{margin-left:8px}' +
+        '.mk-fail{padding:48px 20px;text-align:center;color:var(--mk-sub);font-size:13.5px;margin:0}' +
+        '.mk-sec{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:40px 0 14px}' +
+        '.mk-h3{font-size:22px;font-weight:600;letter-spacing:-.02em;color:var(--mk-ink);margin:0}' +
+        '.mk-stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--mk-hair);border-bottom:1px solid var(--mk-hair)}' +
+        '.mk-cell{padding:20px 22px;border-left:1px solid var(--mk-hair)}' +
+        '.mk-cell:first-child{border-left:0;padding-left:0}' +
+        '.mk-clab{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mk-ter)}' +
+        '.mk-cval{font-size:23px;font-weight:500;letter-spacing:-.02em;margin-top:8px;color:var(--mk-ink);font-variant-numeric:tabular-nums}' +
+        '.mk-csub{font-size:12.5px;color:var(--mk-sub);margin-top:6px;font-variant-numeric:tabular-nums}' +
+        '.mk-track{position:relative;height:4px;border-radius:999px;background:var(--mk-fill);margin-top:14px}' +
+        '.mk-fill{position:absolute;inset:0 auto 0 0;border-radius:999px;background:var(--mk-ink);opacity:.45}' +
+        '.mk-knob{position:absolute;top:50%;width:11px;height:11px;border-radius:50%;background:var(--ab-card);border:2px solid var(--mk-ink);transform:translate(-50%,-50%)}' +
+        '.mk-hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}' +
+        '.mk-htile{display:flex;flex-direction:column;justify-content:space-between;gap:12px;text-align:left;font:inherit;border:0;border-radius:11px;padding:11px 12px;min-height:70px;cursor:pointer;color:var(--mk-ink);transition:transform .12s}' +
+        '.mk-htile:hover{transform:translateY(-1px)}' +
+        '.mk-htile:focus-visible{outline:2px solid var(--mk-up);outline-offset:2px}' +
+        '.mk-htile[data-own]{cursor:default}' +
+        '.mk-htile[data-own]:hover{transform:none}' +
+        '.mk-hname{font-size:12px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}' +
+        '.mk-hpct{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}' +
+        '.mk-hpx{font-size:11px;opacity:.68;font-variant-numeric:tabular-nums}' +
+        '.mk-lists{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:26px}' +
+        '.mk-lh{font-size:13px;font-weight:600;color:var(--mk-ink);margin:0 0 6px}' +
+        '.mk-lrow{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--mk-hair);font-size:14px}' +
+        '.mk-lrow[data-pick]{background:none;border:0;border-bottom:1px solid var(--mk-hair);font:inherit;color:inherit;text-align:left;width:100%;cursor:pointer;min-height:38px}' +
+        '.mk-lrow[data-pick]:hover .mk-lname{text-decoration:underline}' +
+        '.mk-lrow[data-pick]:focus-visible{outline:2px solid var(--mk-up);outline-offset:-2px}' +
+        '.mk-lname{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+        '.mk-lpx{color:var(--mk-ter);font-variant-numeric:tabular-nums;font-size:13px}' +
+        '.mk-lpct{font-weight:600;font-variant-numeric:tabular-nums;min-width:68px;text-align:right}' +
+        '.mk-snap{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}' +
+        '.mk-scard{border:1px solid var(--mk-hair);border-radius:16px;padding:16px 18px 10px}' +
+        '.mk-sval{font-size:26px;font-weight:500;letter-spacing:-.03em;margin-top:8px;color:var(--mk-ink);font-variant-numeric:tabular-nums}' +
+        '.mk-sdelta{font-size:13px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums}' +
+        '.mk-sspark{height:66px;margin-top:10px;position:relative}' +
+        '@media(max-width:1000px){.mk-stats{grid-template-columns:repeat(2,1fr)}.mk-cell:nth-child(3){border-left:0;padding-left:0}.mk-cell:nth-child(n+3){border-top:1px solid var(--mk-hair)}.mk-snap{grid-template-columns:repeat(2,1fr)}.mk-lists{grid-template-columns:1fr;gap:10px}}' +
+        '@media(max-width:760px){.mk-top{align-items:flex-start}.mk-seg{max-width:100%;overflow-x:auto}.mk-chart{height:400px}.mk-fresh{align-items:flex-start;text-align:left}.mk-hgrid{grid-template-columns:repeat(auto-fill,minmax(136px,1fr))}}' +
+        '@media(max-width:560px){.mk-chart{height:360px}.mk-price{font-size:34px}.mk-cell{padding:16px 14px}.mk-hgrid{grid-template-columns:1fr 1fr}.mk-snap{grid-template-columns:1fr 1fr;gap:10px}.mk-legend{font-size:10.5px}.mk-lgt,.mk-o,.mk-h,.mk-l{display:none}.mk-tools{gap:4px}.mk-tool{padding:0 8px}}' +
+        '@media(prefers-reduced-motion:reduce){.mk-htile,.mk-tf,.mk-tool{transition:none}.mk-htile:hover{transform:none}}';
       document.head.appendChild(s);
     }
 
@@ -149,9 +199,18 @@
     function loadDataset() {
       var file = TFS[tf][1];
       if (datasets[file]) return Promise.resolve(datasets[file]);
-      return fetch(CHART_BASE + file + '.json?t=' + Date.now(), { cache: 'no-store', credentials: 'omit' })
-        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-        .then(function (j) { if (!j || !j.series) throw new Error('empty series'); datasets[file] = j; return j; });
+      // one retry: a 900 KB file over a flaky QUIC connection fails occasionally, and a silent
+      // blank chart is worse than a second request
+      var get = function (left) {
+        return fetch(CHART_BASE + file + '.json?t=' + Date.now(), { cache: 'no-store', credentials: 'omit' })
+          .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+          .then(function (j) { if (!j || !j.series) throw new Error('empty series'); datasets[file] = j; return j; })
+          .catch(function (e) {
+            if (left <= 0) throw e;
+            return new Promise(function (res) { setTimeout(res, 1200); }).then(function () { return get(left - 1); });
+          });
+      };
+      return get(1);
     }
 
     /* 10m is built here: two 5m bars become one. Deterministic from our own published data. */
@@ -227,6 +286,148 @@
       if (zs.length) obPrim = attachOB(zs);
       return zs.length;
     }
+    /* ---- Drawing tools: trend line, horizontal line, zone and Fibonacci ------------------------
+       Drawings are anchored to a bar index and a price, so zoom, pan and interval changes keep them
+       in place. They live in localStorage per index; nothing is sent anywhere. */
+    function drawKey() { return 'mkdraw:' + curSym; }
+    function loadDrawings() {
+      drawings = [];
+      try {
+        var raw = window.localStorage.getItem(drawKey());
+        if (raw) drawings = (JSON.parse(raw) || []).filter(function (d) {
+          return d && d.a && typeof d.a.l === 'number' && typeof d.a.p === 'number';
+        });
+      } catch (e) {}
+    }
+    function saveDrawings() {
+      try {
+        if (drawings.length) window.localStorage.setItem(drawKey(), JSON.stringify(drawings));
+        else window.localStorage.removeItem(drawKey());
+      } catch (e) {}
+    }
+    function isFull() { var s = $('#mkStage'); return !!(s && s.classList.contains('mk-fs')); }
+    function toggleFull() {
+      var st = $('#mkStage'); if (!st) return;
+      var on = st.classList.toggle('mk-fs');
+      document.documentElement.classList.toggle('mk-noscroll', on);
+      if (on) tool = '', applyTool();
+      drawToolbar();
+      /* autoSize watches the container, but the switch to a flex height lands a frame later. */
+      setTimeout(function () { if (chartApi) chartApi.timeScale().applyOptions({}); }, 60);
+    }
+    function drawToolbar() {
+      var bar = $('#mkTools'); if (!bar) return;
+      var n = drawings.length, fs = isFull();
+      bar.innerHTML = '<div class="mk-seg" role="group" aria-label="Drawing tools">' + TOOLS.map(function (t) {
+        return '<button type="button" class="mk-tool" data-tool="' + t[0] + '" aria-pressed="' + (tool === t[0] ? 'true' : 'false') + '">' + t[1] + '</button>';
+      }).join('') + '</div>' +
+        '<button type="button" class="mk-quiet" id="mkUndo"' + (n ? '' : ' disabled') + '>Undo</button>' +
+        '<button type="button" class="mk-quiet" id="mkClear"' + (n ? '' : ' disabled') + '>Clear</button>' +
+        '<span class="mk-note">' + (n ? n + ' drawing' + (n > 1 ? 's' : '') + ' on ' + esc((meta && meta.name) || curSym) : 'Pick a tool, then drag on the chart \u00b7 saved per index') + '</span>' +
+        '<button type="button" class="mk-tool mk-fullbtn" id="mkFull" aria-pressed="' + (fs ? 'true' : 'false') + '" title="' + (fs ? 'Back to the page (Esc)' : 'Fill the screen with the chart and its tools') + '">' + (fs ? '\u2715 Exit full screen' : '\u26F6 Full screen') + '</button>';
+      var host = $('#mkChart');
+      if (host) { if (tool) host.setAttribute('data-tool', tool); else host.removeAttribute('data-tool'); }
+    }
+    function paintDraw(target) {
+      if (!drawings.length || !chartApi || !mainSeries) return;
+      var ts = chartApi.timeScale();
+      target.useBitmapCoordinateSpace(function (scope) {
+        var ctx = scope.context, hr = scope.horizontalPixelRatio, vr = scope.verticalPixelRatio, W = scope.bitmapSize.width;
+        var ink = drawInk, LV = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
+        ctx.save();
+        ctx.lineWidth = Math.max(1, Math.round(vr));
+        ctx.strokeStyle = ink;
+        ctx.fillStyle = ink;
+        ctx.font = Math.round(11 * vr) + 'px ui-monospace,monospace';
+        drawings.forEach(function (d) {
+          var x1 = ts.logicalToCoordinate(d.a.l), y1 = mainSeries.priceToCoordinate(d.a.p);
+          if (x1 == null || y1 == null) return;
+          var X1 = x1 * hr, Y1 = y1 * vr, x2, y2, X2, Y2, lo, hi;
+          if (d.t === 'hline') {
+            ctx.globalAlpha = 0.55;
+            ctx.beginPath(); ctx.moveTo(0, Y1); ctx.lineTo(W, Y1); ctx.stroke();
+            ctx.globalAlpha = 0.95;
+            ctx.fillText(fmt(d.a.p), 4 * hr, Y1 - 4 * vr);
+            return;
+          }
+          if (!d.b) return;
+          x2 = ts.logicalToCoordinate(d.b.l); y2 = mainSeries.priceToCoordinate(d.b.p);
+          if (x2 == null || y2 == null) return;
+          X2 = x2 * hr; Y2 = y2 * vr;
+          if (d.t === 'rect') {
+            ctx.globalAlpha = 0.08; ctx.fillRect(X1, Y1, X2 - X1, Y2 - Y1);
+            ctx.globalAlpha = 0.55; ctx.strokeRect(X1, Y1, X2 - X1, Y2 - Y1);
+          } else if (d.t === 'fib') {
+            lo = Math.min(d.a.p, d.b.p); hi = Math.max(d.a.p, d.b.p);
+            LV.forEach(function (f) {
+              var py = mainSeries.priceToCoordinate(hi - (hi - lo) * f);
+              if (py == null) return;
+              var Y = py * vr;
+              ctx.globalAlpha = 0.45;
+              ctx.beginPath(); ctx.moveTo(X1, Y); ctx.lineTo(X2, Y); ctx.stroke();
+              ctx.globalAlpha = 0.95;
+              ctx.fillText(f + ' \u00b7 ' + fmt(hi - (hi - lo) * f), Math.min(X1, X2) + 4 * hr, Y - 3 * vr);
+            });
+          } else {
+            ctx.globalAlpha = 0.65;
+            ctx.beginPath(); ctx.moveTo(X1, Y1); ctx.lineTo(X2, Y2); ctx.stroke();
+            [[X1, Y1], [X2, Y2]].forEach(function (pt) {
+              ctx.beginPath(); ctx.arc(pt[0], pt[1], 2.5 * vr, 0, 6.2832); ctx.fill();
+            });
+          }
+        });
+        ctx.restore();
+      });
+    }
+    function attachDraw() {
+      drawPrim = {
+        attached: function (p) { drawReq = p.requestUpdate; },
+        detached: function () { drawReq = null; },
+        paneViews: function () {
+          return [{ zOrder: function () { return 'top'; }, renderer: function () { return { draw: paintDraw }; } }];
+        }
+      };
+      mainSeries.attachPrimitive(drawPrim);
+      return drawPrim;
+    }
+    function refreshDraw() { if (drawReq) drawReq(); }
+    function applyTool() {
+      drawToolbar();
+      if (chartApi) chartApi.applyOptions({ handleScroll: { pressedMouseMove: !tool, mouseWheel: true, horzTouchDrag: !tool, vertTouchDrag: false } });
+    }
+    function wireDraw(host) {
+      function pts(e) {
+        var r = host.getBoundingClientRect();
+        var l = chartApi.timeScale().coordinateToLogical(e.clientX - r.left);
+        var p = mainSeries.coordinateToPrice(e.clientY - r.top);
+        return (l == null || p == null) ? null : { l: +l.toFixed(3), p: p };
+      }
+      host.addEventListener('pointerdown', function (e) {
+        if (!tool || e.button) return;
+        var p1 = pts(e); if (!p1) return;
+        e.preventDefault();
+        if (tool === 'hline') { drawings.push({ t: 'hline', a: p1 }); saveDrawings(); drawToolbar(); refreshDraw(); return; }
+        drawnDrag = { t: tool, a: p1, b: p1 };
+        drawings.push(drawnDrag);
+        try { host.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      host.addEventListener('pointermove', function (e) {
+        if (!drawnDrag) return;
+        var p2 = pts(e);
+        if (!p2) return;
+        drawnDrag.b = p2;
+        refreshDraw();
+      });
+      ['pointerup', 'pointercancel'].forEach(function (ev) {
+        host.addEventListener(ev, function () {
+          if (!drawnDrag) return;
+          var d = drawnDrag; drawnDrag = null;
+          if (Math.abs(d.b.l - d.a.l) < 1 && Math.abs(d.b.p - d.a.p) < 1e-9) drawings.pop();
+          saveDrawings(); drawToolbar(); refreshDraw();
+        });
+      });
+    }
+
     function sma(bars, n) {
       var out = [], sum = 0;
       for (var k = 0; k < bars.length; k++) {
@@ -261,7 +462,7 @@
           return '<option value="' + esc(x[0]) + '"' + (x[0] === curSym ? ' selected' : '') + '>' + esc(x[1]) + '</option>';
         }).join('') + '</optgroup>';
       });
-      wrap.innerHTML = '<label class="mk-hat" for="mkFocus">Index \u00b7 ' + Object.keys(ds.series).length + ' markets</label><select class="mk-sel" id="mkFocus">' + html + '</select>';
+      wrap.innerHTML = '<label class="mk-eyebrow" for="mkFocus">Index \u00b7 ' + Object.keys(ds.series).length + ' markets</label><span class="mk-pick"><select class="mk-sel" id="mkFocus">' + html + '</select><i class="mk-chev" aria-hidden="true"></i></span>';
       wrap.setAttribute('data-filled', '1');
     }
 
@@ -273,32 +474,35 @@
         host.removeAttribute('aria-busy');
         var sd = ds.series[curSym];
         if (!sd || !sd.bars || !sd.bars.length) {
-          if (chartApi) { chartApi.remove(); chartApi = null; }
+          if (chartApi) { chartApi.remove(); chartApi = null; drawPrim = null; drawReq = null; }
           host.innerHTML = '<p class="mk-fail">No candles were published for ' + esc(curSym) + ' in the ' + TFS[tf][0] + ' window. Pick another index.</p>';
           return;
         }
-        if (chartApi && !host.querySelector('canvas')) { chartApi.remove(); chartApi = null; }
+        if (chartApi && !host.querySelector('canvas')) { chartApi.remove(); chartApi = null; drawPrim = null; drawReq = null; }
         if (!chartApi) {
           host.innerHTML = '';
-          var dark = isDark(), grid = dark ? 'rgba(255,255,255,.07)' : 'rgba(120,135,160,.15)', axis = dark ? 'rgba(255,255,255,.14)' : 'rgba(120,135,160,.3)';
+          var dark = isDark(), grid = dark ? 'rgba(255,255,255,.055)' : 'rgba(120,135,160,.13)', axis = dark ? 'rgba(255,255,255,.14)' : 'rgba(120,135,160,.3)';
+          drawInk = dark ? 'rgba(245,245,247,.85)' : 'rgba(15,17,21,.85)';
           chartApi = root.LightweightCharts.createChart(host, {
             autoSize: true,
-            layout: { background: { type: 'solid', color: 'transparent' }, textColor: dark ? '#AEB6C2' : '#5B6472', fontFamily: '"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace', fontSize: 11 },
+            layout: { background: { type: 'solid', color: 'transparent' }, textColor: dark ? '#8E8E93' : '#86868B', fontFamily: '"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace', fontSize: 11, attributionLogo: false },
             grid: { vertLines: { color: grid }, horzLines: { color: grid } },
-            rightPriceScale: { borderColor: axis, scaleMargins: { top: 0.08, bottom: 0.26 } },
-            timeScale: { borderColor: axis, timeVisible: true, secondsVisible: false, rightOffset: 3, tickMarkFormatter: tickLabel },
-            crosshair: { mode: root.LightweightCharts.CrosshairMode.Normal, vertLine: { color: 'rgba(183,121,31,.55)', width: 1, style: 2, labelBackgroundColor: '#B7791F' }, horzLine: { color: 'rgba(183,121,31,.55)', width: 1, style: 2, labelBackgroundColor: '#B7791F' } },
-            localization: { locale: 'en-IN', timeFormatter: istTime },
+            rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.08, bottom: 0.26 } },
+            timeScale: { borderVisible: false, timeVisible: true, secondsVisible: false, rightOffset: 3, tickMarkFormatter: tickLabel },
+            crosshair: { mode: root.LightweightCharts.CrosshairMode.Normal, vertLine: { color: dark ? 'rgba(245,245,247,.35)' : 'rgba(15,17,21,.28)', width: 1, style: 2, labelBackgroundColor: dark ? '#3A3A3C' : '#1D1D1F' }, horzLine: { color: dark ? 'rgba(245,245,247,.35)' : 'rgba(15,17,21,.28)', width: 1, style: 2, labelBackgroundColor: dark ? '#3A3A3C' : '#1D1D1F' } },
+            localization: { locale: 'en-IN', timeFormatter: istTime, priceFormatter: function (p) { return fmt(p); } },
             handleScroll: { pressedMouseMove: true, mouseWheel: true, horzTouchDrag: true, vertTouchDrag: false }
           });
-          mainSeries = chartApi.addCandlestickSeries({ upColor: COL.up, downColor: COL.down, borderVisible: false, wickUpColor: COL.up, wickDownColor: COL.down, priceLineColor: '#B7791F', priceLineStyle: 2 });
+          mainSeries = chartApi.addCandlestickSeries({ upColor: COL.up, downColor: COL.down, borderVisible: false, wickUpColor: COL.up, wickDownColor: COL.down, priceLineColor: dark ? 'rgba(245,245,247,.4)' : 'rgba(15,17,21,.32)', priceLineStyle: 2 });
           volSeries = chartApi.addHistogramSeries({ priceScaleId: 'vol', priceFormat: { type: 'volume' }, priceLineVisible: false, lastValueVisible: false });
           chartApi.priceScale('vol').applyOptions({ scaleMargins: { top: 0.80, bottom: 0 } });
           line20 = chartApi.addLineSeries({ color: COL.s20, lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
           line50 = chartApi.addLineSeries({ color: COL.s50, lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
           chartApi.subscribeCrosshairMove(onCross);
+          wireDraw(host);
         }
         meta = sd;
+        loadDrawings();
         curBars = AGG[tf] ? aggregate(sd.bars, AGG[tf]) : sd.bars;
         chartApi.applyOptions({ timeScale: { timeVisible: intraday(tf) } });
         var hasVol = curBars.some(function (b) { return b[5] > 0; });
@@ -309,10 +513,14 @@
         line20.setData(smaOn ? sma(curBars, 20) : []);
         line50.setData(smaOn ? sma(curBars, 50) : []);
         drawOB();
+        if (!drawPrim) attachDraw();
+        refreshDraw();
+        drawToolbar();
         if (!keep) chartApi.timeScale().fitContent();
         onCross(null);
         renderStrip();
         metrics();
+        renderPanels();
       }).catch(function (e) {
         console.error('markets chart', e);
         host.removeAttribute('aria-busy');
@@ -323,42 +531,53 @@
     function renderStrip() {
       var host = $('#mkStrip'); if (!host) return;
       if (host.getAttribute('data-sym') !== curSym || !$('#mkPrice')) {
-        host.innerHTML = '<div class="ab-card mk-strip"><div class="mk-strip-row">' +
-          '<div id="mkFocusWrap"><label class="mk-hat" for="mkFocus">Index</label><select class="mk-sel" id="mkFocus"><option value="' + esc(curSym) + '">Loading indices\u2026</option></select></div>' +
-          '<div id="mkPrice"><span class="mk-meta">Loading candles\u2026</span></div>' +
-          '<div class="mk-tfset" role="group" aria-label="Chart timeframe">' + TFS.map(function (t, n) {
+        host.innerHTML = '<div class="mk-top">' +
+          '<div id="mkFocusWrap"><label class="mk-eyebrow" for="mkFocus">Index</label><span class="mk-pick"><select class="mk-sel" id="mkFocus"><option value="' + esc(curSym) + '">Loading \u2026</option></select><i class="mk-chev" aria-hidden="true"></i></span></div>' +
+          '<div class="mk-topright"><div class="mk-seg" role="group" aria-label="Chart interval">' + TFS.map(function (t, n) {
             return '<button class="mk-tf" type="button" data-tf="' + n + '" aria-pressed="' + (n === tf ? 'true' : 'false') + '">' + t[0] + '</button>';
-          }).join('') + '<label class="mk-ma"><input type="checkbox" id="mkSma"' + (smaOn ? ' checked' : '') + '> MA</label>' +
-            '<label class="mk-ma"><input type="checkbox" id="mkOb"' + (obOn ? ' checked' : '') + '> OB</label></div></div></div>';
+          }).join('') + '</div>' +
+          '<div class="mk-togs"><label class="mk-tog"><input type="checkbox" id="mkSma"' + (smaOn ? ' checked' : '') + '>MA</label>' +
+          '<label class="mk-tog"><input type="checkbox" id="mkOb"' + (obOn ? ' checked' : '') + '>OB</label></div></div></div>' +
+          '<div class="mk-quote"><div id="mkPrice"><span class="mk-eyebrow">Loading</span></div><div class="mk-fresh" id="mkFresh"></div></div>';
         host.setAttribute('data-sym', curSym);
       }
       stripPrices();
     }
 
     function stripPrices() {
-      var host = $('#mkPrice'); if (!host) return;
+      var pxHost = $('#mkPrice'), freshHost = $('#mkFresh');
+      if (!pxHost) return;
       var q = snap && snap[curSym], last = curBars.length ? curBars[curBars.length - 1] : null;
-      if (!last && !q) return;
-      var px = q ? q.price : last[4];
-      var base = q ? q.previous_close : last[1];
+      /* the quote snapshot covers 6 indices; movers.json carries the previous close for all 42,
+         so every index can show a real day change instead of a meaningless +0.00 */
+      var mv = null;
+      if (!q && mvData && mvData.movers) mvData.movers.forEach(function (m) { if (m.sym === curSym) mv = m; });
+      if (!last && !q && !mv) return;
+      var px = q ? q.price : (last ? last[4] : mv.price);
+      var base = q ? q.previous_close : (mv ? mv.prev : last[1]);
       var chg = px - base, pct = base ? (chg / base) * 100 : 0;
+      var cls = chg >= 0 ? 'mk-up' : 'mk-down', sign = chg >= 0 ? '+' : '\u2212';
       var cur = (q && q.currency) || (meta && meta.currency) || '';
       var ex = (q && q.exchange) || (meta && meta.exchange) || '';
       var fresh = last && (Date.now() - last[0] * 1000) < 45 * 60000;
-      var dotTip = fresh ? 'Newest candle is under 45 minutes old' : 'The newest published candle is older than 45 minutes';
-      host.innerHTML = '<span class="mk-hat" title="' + dotTip + '"><span class="mk-dot" data-state="' + (fresh ? 'live' : 'idle') + '" role="img" aria-label="' + dotTip + '"></span>' + esc(ex) + ' \u00b7 ' + TFS[tf][0] + '</span>' +
-        '<div class="mk-px">' + symCur(cur) + fmt(px) + '</div>' +
-        '<div class="mk-chg ' + pctCls(chg) + '">' + arrow(chg) + ' ' + fmt(Math.abs(chg)) + ' (' + fmt(Math.abs(pct)) + '%) <span class="mk-meta" style="font-weight:500">vs ' + (q ? 'previous close' : 'open of this window') + '</span></div>' +
-        '<div class="mk-meta">' + (q ? 'Prev close ' + fmt(q.previous_close) + ' \u00b7 snapshot ' + esc(ago(new Date(snap.__asOf).toISOString()))
-          : 'Newest candle ' + esc(istTime(last[0])) + ' IST') + '</div>';
+      var tip = fresh ? 'Newest candle is under 45 minutes old' : 'The newest published candle is older than 45 minutes';
+      pxHost.innerHTML = '<span class="mk-eyebrow">' + esc((meta && meta.name) || curSym) + (ex ? ' \u00b7 ' + esc(ex) : '') + '</span>' +
+        '<div class="mk-price mk-mono">' + symCur(cur) + fmt(px) + '</div>' +
+        '<div class="mk-delta"><span class="' + cls + '">' + sign + fmt(Math.abs(chg)) + '</span>' +
+        '<span class="' + cls + '">' + sign + fmt(Math.abs(pct)) + '%</span>' +
+        (base ? '<span class="mk-vs">' + (q ? 'previous close' : mv ? 'previous close' : 'open of this window ') + fmt(base) + '</span>' : '') + '</div>';
+      if (freshHost) freshHost.innerHTML =
+        '<span title="' + tip + '"><span class="mk-dot" data-state="' + (fresh ? 'live' : 'idle') + '" role="img" aria-label="' + tip + '"></span>' + (fresh ? 'Feed current' : 'Feed idle') + ' \u00b7 ' + esc(TFS[tf][0]) + '</span>' +
+        (last ? '<span>Newest candle ' + esc(istTime(last[0])) + ' IST</span>' : '') +
+        (q ? '<span>Quotes ' + esc(ago(new Date(snap.__asOf).toISOString())) + '</span>' : '');
     }
 
     function rangeBar(lo, hi, at, lab) {
-      if (!(hi > lo) || !isFinite(at)) return '<div class="mk-mlab">' + esc(lab) + '</div><div class="mk-mval">\u2014</div>';
+      if (!(hi > lo) || !isFinite(at)) return '<div class="mk-clab">' + esc(lab) + '</div><div class="mk-cval">\u2014</div>';
       var pc = Math.max(0, Math.min(100, ((at - lo) / (hi - lo)) * 100));
-      return '<div class="mk-mlab">' + esc(lab) + '</div><div class="mk-mval">' + fmt(at) + '</div>' +
-        '<div class="mk-track" aria-hidden="true"><div class="mk-fill" style="width:' + pc.toFixed(1) + '%"></div><div class="mk-mark" style="left:calc(' + pc.toFixed(1) + '% - 1px)"></div></div>' +
-        '<div class="mk-meta">Low ' + fmt(lo) + ' \u00b7 High ' + fmt(hi) + '</div>';
+      return '<div class="mk-clab">' + esc(lab) + '</div><div class="mk-cval mk-mono">' + fmt(at) + '</div>' +
+        '<div class="mk-track" aria-hidden="true"><div class="mk-fill" style="width:' + pc.toFixed(1) + '%"></div><div class="mk-knob" style="left:' + pc.toFixed(1) + '%"></div></div>' +
+        '<div class="mk-csub">Low ' + fmt(lo) + ' \u00b7 High ' + fmt(hi) + '</div>';
     }
 
     /* Every figure here is computed in the browser from the same candles the chart draws. */
@@ -371,51 +590,70 @@
       b.slice(-21, -1).forEach(function (x) { if (x[5]) { avg += x[5]; avn++; } });
       avg = avn ? avg / avn : 0;
       var s20 = sma(b, 20), s50 = sma(b, 50), q = snap && snap[curSym], v = last[5];
-      host.innerHTML = '<div class="ab-card" style="margin-top:12px;padding-bottom:6px">' +
-        '<div class="ab-between" style="padding:0 0 8px"><h3 class="ab-card-title" style="margin:0">Position, volume and trend</h3><span class="ab-small ab-muted">' + b.length + ' bars \u00b7 ' + esc(TFS[tf][0]) + '</span></div>' +
-        '<div class="mk-metrics">' +
-          '<div class="mk-mcell">' + rangeBar(wLo, wHi, last[4], 'Range \u00b7 ' + TFS[tf][0] + ' window') + '</div>' +
-          (q && q.week52_low && q.week52_high
-            ? '<div class="mk-mcell">' + rangeBar(q.week52_low, q.week52_high, q.price, '52-week range') + '</div>'
-            : '<div class="mk-mcell"><div class="mk-mlab">52-week range</div><div class="mk-mval">\u2014</div><div class="mk-meta">Published for the indices in our quote snapshot; every other symbol still charts above.</div></div>') +
-          '<div class="mk-mcell"><div class="mk-mlab">Volume \u00b7 last bar</div><div class="mk-mval">' + (v ? fmt(v, 0) : '\u2014') + '</div><div class="mk-meta">' + (v && avg ? '20-bar average ' + fmt(avg, 0) : 'Not reported for this index') + '</div></div>' +
-          '<div class="mk-mcell"><div class="mk-mlab">Moving averages</div><div class="mk-mval">' + (s20.length ? fmt(s20[s20.length - 1].value) : '\u2014') + '</div><div class="mk-meta">SMA 20 \u00b7 SMA 50 ' + (s50.length ? fmt(s50[s50.length - 1].value) : '\u2014') + '</div></div>' +
-        '</div>' +
-        '<p class="ab-disclaimer" style="padding:8px 12px 0">Computed in your browser from the chart\u2019s own candles \u2014 no estimated index P/E, P/B, dividend yield or advance/decline counts, which need an exchange fundamentals feed. Candles are the exchange\u2019s open, high, low, close and volume; 1m, 5m and 10m candles republish about every 5 minutes, the rest about every 30.</p></div>';
+      var tr = s20.length ? s20[s20.length - 1].value : null;
+      host.innerHTML = '<div class="mk-sec"><h3 class="mk-h3">Position and trend</h3><span class="mk-note">' + b.length + ' bars \u00b7 ' + esc(TFS[tf][0]) + ' \u00b7 computed in your browser</span></div>' +
+        '<div class="mk-stats">' +
+        '<div class="mk-cell">' + rangeBar(wLo, wHi, last[4], 'Range \u00b7 ' + TFS[tf][0] + ' window') + '</div>' +
+        '<div class="mk-cell">' + (q && q.week52_low && q.week52_high
+          ? rangeBar(q.week52_low, q.week52_high, q.price, '52-week range')
+          : '<div class="mk-clab">52-week range</div><div class="mk-cval">\u2014</div><div class="mk-csub">Published for the indices in the quote snapshot</div>') + '</div>' +
+        '<div class="mk-cell"><div class="mk-clab">Volume \u00b7 last bar</div><div class="mk-cval mk-mono">' + (v ? fmt(v, 0) : '\u2014') + '</div><div class="mk-csub">' + (v && avg ? '20-bar average ' + fmt(avg, 0) : 'Not reported for this index') + '</div></div>' +
+        '<div class="mk-cell"><div class="mk-clab">SMA 20 \u00b7 50</div><div class="mk-cval mk-mono">' + (tr != null ? fmt(tr) : '\u2014') + '</div><div class="mk-csub">' +
+          (tr == null ? 'Needs 20 bars' : (last[4] >= tr ? 'Price above' : 'Price below') + ' the 20-bar mean') +
+          (s50.length ? ' \u00b7 50-bar ' + fmt(s50[s50.length - 1].value) : '') + '</div></div>' +
+        '</div>';
     }
 
-    function loadMovers() {
-      fetch(MOVERS + '?t=' + Date.now(), { cache: 'no-store', credentials: 'omit' })
-        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-        .then(function (j) { if (j && j.movers && j.movers.length) renderMovers(j); })
-        .catch(function (e) { console.error('markets movers', e); });
-    }
-    function heatCol(p) { return (p >= 0 ? 'rgba(15,107,74,' : 'rgba(214,31,38,') + (0.10 + Math.min(1, Math.abs(p) / 1.6) * 0.34).toFixed(2) + ')'; }
-    /* Heat map and movers come from the same published candle files: day change = last close
-       vs the close before it. Sorted by change, grouped by region; a tile loads that index. */
-    function renderMovers(j) {
-      var host = $('#mkMovers'); if (!host) return;
-      var list = j.movers, regions = {}, seen = [];
-      list.forEach(function (m) { if (!regions[m.region]) { regions[m.region] = []; seen.push(m.region); } regions[m.region].push(m); });
-      var order = ['India', 'Asia-Pacific', 'Europe', 'Americas', 'Africa & Middle East'].filter(function (r) { return regions[r]; })
-        .concat(seen.filter(function (r) { return !regions[r] ? false : ['India', 'Asia-Pacific', 'Europe', 'Americas', 'Africa & Middle East'].indexOf(r) < 0; }));
-      var heat = order.map(function (r) {
-        return '<div class="mk-hgrp"><span class="mk-hat">' + esc(r) + '</span><div class="mk-hgrid">' + regions[r].map(function (m) {
-          return '<button type="button" class="mk-htile" data-pick="' + esc(m.sym) + '" style="background:' + heatCol(m.pct) + '" title="' + esc(m.name) + ' ' + fmt(m.pct) + '% · load in chart">' +
-            '<span class="mk-hname">' + esc(m.name) + '</span>' +
-            '<b class="mk-hpct">' + arrow(m.pct) + ' ' + fmt(Math.abs(m.pct)) + '%</b>' +
-            '<span class="mk-hpx">' + fmt(m.price) + '</span></button>';
-        }).join('') + '</div></div>';
-      }).join('');
-      var rows = function (a) {
-        return a.map(function (m) {
-          return '<button type="button" class="mk-mvrow" data-pick="' + esc(m.sym) + '"><span class="mk-mvname">' + esc(m.name) + '</span><span class="mk-mvval"><span class="ab-muted">' + fmt(m.price) + '</span> <b class="' + pctCls(m.pct) + '">' + arrow(m.pct) + ' ' + fmt(Math.abs(m.pct)) + '%</b></span></button>';
-        }).join('');
+    function loadPanels() {
+      var one = function (u) {
+        return fetch(u + '?t=' + Date.now(), { cache: 'no-store', credentials: 'omit' })
+          .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+          .catch(function (e) { console.error('markets panel', u, e); return null; });
       };
-      host.innerHTML = '<div class="mk-heatrow">' +
-        '<div class="ab-card mk-heat"><div class="ab-between"><h3 class="ab-card-title" style="margin:0">World heat map</h3><span class="ab-small ab-muted">' + list.length + ' indices · ' + esc(ago(j.as_of)) + '</span></div>' + heat + '</div>' +
-        '<div class="ab-card mk-mv"><h3 class="ab-card-title">Top gainers · world indices</h3>' + rows(list.slice(0, 5)) + '</div>' +
-        '<div class="ab-card mk-mv"><h3 class="ab-card-title">Top losers · world indices</h3>' + rows(list.slice(-5).reverse()) + '</div></div>';
+      Promise.all([one(MOVERS), one(MEMBERS_URL)]).then(function (a) { mvData = a[0]; memData = a[1]; renderPanels(); });
+    }
+    function heatCol(p) { return (p >= 0 ? 'rgba(15,107,74,' : 'rgba(214,31,38,') + (0.12 + Math.min(1, Math.abs(p) / 1.8) * 0.42).toFixed(2) + ')'; }
+    function tile(m, own) {
+      var deep = Math.abs(m.pct || 0) / 1.8 > 0.62;
+      var tag = own ? 'div' : 'button type="button"';
+      return '<' + tag + ' class="mk-htile"' + (own ? ' data-own=""' : ' data-pick="' + esc(m.sym) + '" title="Load ' + esc(m.name) + ' in the chart"') +
+        ' style="background:' + heatCol(m.pct) + (deep ? ';color:#fff' : '') + '">' +
+        '<span class="mk-hname">' + esc(m.name) + '</span>' +
+        '<span><b class="mk-hpct">' + arrow(m.pct) + ' ' + fmt(Math.abs(m.pct)) + '%</b> <span class="mk-hpx">' + fmt(m.price) + '</span></span></' + (own ? 'div' : 'button') + '>';
+    }
+    /* The panels follow the index in the chart: its own constituents where a public list exists
+       (NSE publishes one for the India indices), its region peers everywhere else. */
+    function renderPanels() {
+      var host = $('#mkPanels'); if (!host || !mvData) return;
+      var list = (mvData && mvData.movers) || [];
+      var mine = memData && memData.indices && memData.indices[curSym];
+      var self = null;
+      list.forEach(function (m) { if (m.sym === curSym) self = m; });
+      var region = self && self.region;
+      var own = !!(mine && mine.members && mine.members.length);
+      var rows = own ? mine.members : list.filter(function (m) { return m.region === region && m.sym !== curSym; });
+      if (!rows.length && !own) rows = list.filter(function (m) { return m.sym !== curSym; });
+      var title = own ? 'Constituents of ' + ((meta && meta.name) || curSym) : (region ? 'Peer indices \u00b7 ' + region : 'World indices');
+      var sorted = rows.slice().sort(function (a, b) { return (b.pct || 0) - (a.pct || 0); });
+      var names = Object.keys((memData && memData.indices) || {}).map(function (k) { return MEMBER_LABELS[k] || k; });
+      var lrow = function (m) {
+        var pct = m.pct || 0;
+        var inner = '<span class="mk-lname">' + esc(m.name) + '</span><span class="mk-lpx">' + fmt(m.price) + '</span>' +
+          '<b class="mk-lpct ' + (pct >= 0 ? 'mk-up' : 'mk-down') + '">' + arrow(pct) + ' ' + fmt(Math.abs(pct)) + '%</b>';
+        return own ? '<div class="mk-lrow">' + inner + '</div>'
+          : '<button type="button" class="mk-lrow" data-pick="' + esc(m.sym) + '">' + inner + '</button>';
+      };
+      host.innerHTML = '<div class="mk-sec"><h3 class="mk-h3">' + esc(title) + '</h3><span class="mk-note">' + rows.length + (own ? ' companies' : ' indices') +
+        ' \u00b7 ' + esc(ago((own ? memData : mvData).as_of)) + '</span></div>' +
+        (rows.length
+          ? '<div class="mk-hgrid">' + rows.map(function (m) { return tile(m, own); }).join('') + '</div>' +
+            '<div class="mk-lists"><div><p class="mk-lh">Top gainers</p>' + sorted.slice(0, 5).map(lrow).join('') + '</div>' +
+            '<div><p class="mk-lh">Top losers</p>' + sorted.slice(-5).reverse().map(lrow).join('') + '</div></div>'
+          : '<p class="mk-note">No published moves for this index right now.</p>') +
+        '<p class="mk-note" style="margin-top:18px;max-width:80ch">' + (own
+          ? 'Day change is the last close against the close before it, from the public NSE constituent list and Yahoo prices.'
+          : 'NSE publishes constituent lists for ' + (names.length ? names.join(', ') : 'the India indices') + ', so every other index shows its region peers instead. Day change is the last close against the close before it.') + '</p>';
+      stripPrices();
     }
 
     function selectSym(sym) {
@@ -426,17 +664,21 @@
 
     function liveView() {
       css();
+      el.classList.add('mk');
       var b = $('#mkBody');
       b.innerHTML = '<div id="mkStrip"></div>' +
-        '<div class="mk-chartwrap"><div class="mk-chart" id="mkChart" role="img" aria-label="Candlestick chart with volume"></div>' +
-        '<div class="mk-legend" id="mkLegend"></div></div>' +
+        '<div class="mk-stage" id="mkStage">' +
+        '<div class="mk-tools" id="mkTools"></div>' +
+        '<div class="mk-chartwrap"><div class="mk-chart" id="mkChart" role="img" aria-label="Candlestick chart with volume and drawing tools"></div>' +
+        '<div class="mk-legend" id="mkLegend"></div></div></div>' +
         '<div id="mkMetrics"></div>' +
-        '<div id="mkMovers"></div>' +
-        '<div id="mkLive"><div class="ab-grid-4" style="margin-top:14px" aria-busy="true"><div class="ab-skel" style="height:118px"></div><div class="ab-skel" style="height:118px"></div><div class="ab-skel" style="height:118px"></div><div class="ab-skel" style="height:118px"></div></div></div>' +
-        '<p class="ab-disclaimer">Candles for 42 indices across every region in eight intervals, drawn in your browser with TradingView’s open-source Lightweight Charts engine and this site’s own published data — free, unlimited, no per-view cap and no symbol lock. Drag to pan, scroll or pinch to zoom, hover for the OHLC read-out, and switch MA for moving averages or OB for order blocks. 1m, 5m and 10m candles republish about every 5 minutes; 15m, 1h, daily, weekly and monthly about every 30. Snapshot quotes below come from Yahoo Finance. Educational viewer, not investment advice.</p>';
+        '<div id="mkPanels"></div>' +
+        '<div id="mkLive"></div>' +
+        '<p class="mk-note" style="margin-top:34px;max-width:82ch">Candles for 42 indices across every region in eight intervals, drawn in your browser with TradingView’s open-source Lightweight Charts engine and this site’s own published data — free, unlimited, no per-view cap and no symbol lock. Drag to pan, scroll or pinch to zoom, hover for the OHLC read-out, draw with the tool row above the chart, and switch MA for moving averages or OB for order blocks (both off by default). 1m, 5m and 10m candles republish about every 5 minutes; 15m, 1h, daily, weekly and monthly about every 30. Snapshot quotes below come from Yahoo Finance. Educational viewer, not investment advice.</p>';
       renderStrip();
+      drawToolbar();
       drawChart();
-      loadMovers();
+      loadPanels();
       // intraday candles move: re-read the 5-minute feed every 5 minutes, keeping the zoom level
       if (!root.__mkTick) root.__mkTick = setInterval(function () {
         if (document.visibilityState !== 'visible' || document.getElementById('mkChart') === null) return;
@@ -457,33 +699,33 @@
       loadLiveBody(j);
     }
 
-    /* snapshot body under the chart: four index cards, movers, optional brief */
+    /* Snapshot body under the chart: four index cards and the optional daily brief. */
     function loadLiveBody(j) {
       var m = qBySym(j);
       var idx = [['^NSEI', 'NIFTY 50'], ['^BSESN', 'Sensex'], ['^NSEBANK', 'Bank NIFTY'], ['^GSPC', 'S&P 500']];
-      var cards = idx.map(function (x) { var q = m[x[0]]; if (!q) return '';
-        return '<div class="ab-card" style="padding:16px"><div class="ab-between"><span class="ab-small ab-muted">' + x[1] + '</span><span class="ab-badge ab-badge-neutral">' + esc(q.currency || '') + '</span></div>' +
-          '<div style="font-size:24px;font-weight:700;margin-top:6px">' + fmt(q.price) + '</div>' +
-          '<div class="' + pctCls(q.change) + '" style="font-size:13px;font-weight:700">' + arrow(q.change) + ' ' + fmt(Math.abs(q.change)) + ' (' + fmt(q.change_pct) + '%)</div>' +
-          '<div style="height:74px;margin-top:8px;position:relative"><canvas id="mkSp_' + x[0].replace(/[^A-Z]/g, '') + '" aria-hidden="true"></canvas></div></div>';
+      var cards = idx.map(function (x) {
+        var q = m[x[0]]; if (!q) return '';
+        var up = q.change >= 0;
+        return '<div class="mk-scard"><span class="mk-clab">' + x[1] + '</span>' +
+          '<div class="mk-sval mk-mono">' + fmt(q.price) + '</div>' +
+          '<div class="mk-sdelta ' + (up ? 'mk-up' : 'mk-down') + '">' + arrow(q.change) + ' ' + fmt(Math.abs(q.change)) + ' (' + fmt(Math.abs(q.change_pct)) + '%)</div>' +
+          '<div class="mk-sspark"><canvas id="mkSp_' + x[0].replace(/[^A-Z]/g, '') + '" aria-hidden="true"></canvas></div></div>';
       }).join('');
-      var rows = HEAVY.map(function (s) { return m[s]; }).filter(Boolean).sort(function (a, b) { return b.change_pct - a.change_pct; });
-      var gain = rows.slice(0, 4), loss = rows.slice(-4).reverse();
-      var movers = '<div class="ab-grid-2" style="margin-top:14px"><div class="ab-card"><h3 class="ab-card-title">Top gainers \u00b7 NIFTY heavyweights</h3>' + gain.map(function (q) { return '<div class="ab-between" style="padding:8px 0;border-bottom:1px solid var(--ab-border)"><strong>' + esc(q.symbol.replace('.NS', '')) + '</strong><span><span class="ab-muted">' + fmt(q.price) + '</span> <b class="' + pctCls(q.change) + '">' + arrow(q.change) + ' ' + fmt(q.change_pct) + '%</b></span></div>'; }).join('') + '</div>' +
-        '<div class="ab-card"><h3 class="ab-card-title">Top losers \u00b7 NIFTY heavyweights</h3>' + loss.map(function (q) { return '<div class="ab-between" style="padding:8px 0;border-bottom:1px solid var(--ab-border)"><strong>' + esc(q.symbol.replace('.NS', '')) + '</strong><span><span class="ab-muted">' + fmt(q.price) + '</span> <b class="' + pctCls(q.change) + '">' + arrow(q.change) + ' ' + fmt(q.change_pct) + '%</b></span></div>'; }).join('') + '</div></div>';
       var box = $('#mkLive');
       if (!box) return;
-      box.innerHTML = '<div class="ab-between" style="margin:14px 0 10px"><span class="ab-small ab-muted">Snapshot quotes as of ' + esc(ago(j.as_of)) + '</span><button class="ab-btn ab-btn-sm" type="button" id="mkRefresh">Refresh quotes</button></div>' +
-        '<div class="ab-grid-4">' + cards + '</div>' + movers +
-        '<div id="mkBrief" class="ab-card" style="margin-top:14px;display:none"></div>';
+      box.innerHTML = '<div class="mk-sec"><h3 class="mk-h3">Index snapshot</h3>' +
+        '<span class="mk-note"><span class="mk-dot" data-state="live"></span>Yahoo Finance \u00b7 ' + esc(ago(j.as_of)) + ' \u00b7 <button class="mk-quiet" type="button" id="mkRefresh" style="text-decoration:underline">refresh</button></span></div>' +
+        '<div class="mk-snap">' + cards + '</div>' +
+        '<div id="mkBrief" style="display:none;margin-top:26px"></div>';
       idx.forEach(function (x) { var q = m[x[0]]; if (q) spark('mkSp_' + x[0].replace(/[^A-Z]/g, ''), q.spark, q.change >= 0); });
       // optional periodic NVIDIA brief (if the scheduled job has published one)
       fetch('https://saralhelp.com/media/site/data/finance-insights.json?t=' + Date.now(), { cache: 'no-store', credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
         if (!d || !d.headline || !Array.isArray(d.points)) return;
         var b2 = document.getElementById('mkBrief'); if (!b2) return;
         b2.style.display = 'block';
-        b2.innerHTML = '<div class="ab-between"><span class="ab-badge ab-badge-teal">Daily money brief \u00b7 AI-assisted from live facts</span><span class="ab-small ab-muted">Updated ' + esc(d.generated_at ? new Date(d.generated_at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '') + '</span></div>' +
-          '<h3 class="ab-card-title" style="margin-top:8px">' + esc(d.headline) + '</h3><ul style="margin:8px 0 0 18px;padding:0;color:var(--ab-muted);font-size:13.5px;line-height:1.65">' + d.points.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><p class="ab-disclaimer">Generated only from the live quote and AMFI facts supplied by the scheduled job; verify before acting.</p>';
+        b2.innerHTML = '<div class="mk-sec" style="margin:0 0 10px"><h3 class="mk-h3" style="font-size:18px">' + esc(d.headline) + '</h3><span class="mk-note">Daily brief \u00b7 AI-assisted from live facts \u00b7 ' + esc(d.generated_at ? new Date(d.generated_at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '') + '</span></div>' +
+          '<ul class="mk-note" style="margin:0 0 0 18px;padding:0;font-size:14px;line-height:1.7;max-width:80ch">' + d.points.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+          '<p class="mk-note" style="margin-top:8px">Generated only from the live quote and AMFI facts supplied by the scheduled job; verify before acting.</p>';
       }).catch(function () {});
     }
 
@@ -550,14 +792,14 @@
       'live-indices': {
         title: 'Market data rules, in plain terms', prefix: 'mkli',
         cats: [{ id: 'c1', label: 'Data source' }, { id: 'c2', label: 'Movers' }, { id: 'c3', label: 'Charts' }, { id: 'c4', label: 'Disclaimer' }],
-        catOf: ['c1', 'c2', 'c3', 'c3', 'c1', 'c2', 'c3', 'c4'],
+        catOf: ['c1', 'c2', 'c3', 'c3', 'c1', 'c2', 'c3', 'c3', 'c4'],
         items: [
-          { q: 'Where do the live index and stock quotes come from?', a: 'Two sources, both free. The candlestick chart draws this site’s own candle files: a scheduled job reads open, high, low, close and volume for 42 indices from Yahoo Finance, republishes them to our storage (1-minute and 5-minute bars about every five minutes), and the chart renders them in your browser with TradingView’s open-source Lightweight Charts library — no embed licence, no symbol lock, no per-view limit. The four quote cards and the NIFTY heavyweight lists read this site’s Yahoo Finance quote snapshot.' },
-          { q: 'Why do the top gainers and losers show only seven stocks?', a: 'The snapshot covers 40+ liquid NSE symbols, but the gainers and losers lists are deliberately limited to seven NIFTY heavyweights — RELIANCE, TCS, HDFCBANK, ICICIBANK, INFY, ITC and SBIN. They are a quick read on the largest names, not the full 50-stock index.' },
+          { q: 'Where do the live index and stock quotes come from?', a: 'Two sources, both free. The candlestick chart draws this site’s own candle files: a scheduled job reads open, high, low, close and volume for 42 indices from Yahoo Finance, republishes them to our storage (1-minute and 5-minute bars about every five minutes), and the chart renders them in your browser with TradingView’s open-source Lightweight Charts library — no embed licence, no symbol lock, no per-view limit. The four index cards under the chart read this site’s Yahoo Finance quote snapshot.' },
+          { q: 'Do the heat map, gainers and losers follow the index I pick?', a: 'Yes. With NIFTY 50, Bank NIFTY, NIFTY IT or NIFTY Smallcap 100 in the chart, the panels list that index’s own constituents — the companies on NSE’s published constituent list, with their price and day change. For any other index in the picker the same panels show its region peers, because no public constituent list is published for it here. Either way the day change is the last close against the close before it, never an estimate.' },
           { q: 'Which indices can the chart show?', a: 'Forty-two benchmarks from every region, grouped in the Index picker: NIFTY 50, Sensex, Bank NIFTY, NIFTY IT, NIFTY Next 50, NIFTY Smallcap 100 and India VIX; Nikkei 225, Hang Seng, SSE Composite, KOSPI, TAIEX, ASX 200, Straits Times and more; FTSE 100, DAX, CAC 40, EURO STOXX 50, SMI, IBEX 35 and others; the S&amp;P 500, Dow Jones, Nasdaq Composite, Russell 2000, TSX, BOVESPA and IPC Mexico; plus Tel Aviv, EGX 30 and Tadawul.' },
           { q: 'Which intervals can the chart show, and how fresh are they?', a: 'Eight, in a TradingView-style interval row: 1m, 5m, 10m, 15m, 1h, 1D, 1W and 1M. One-minute bars cover the latest session, five- and ten-minute bars five sessions, fifteen-minute bars five sessions, hourly bars a month, and the daily, weekly and monthly bars carry a year, five years and the full history. 1m, 5m and 10m are republished about every five minutes and the open chart re-reads them on the same cadence; 15m, 1h and the longer intervals refresh about every 30 minutes. Yahoo publishes no ten-minute interval, so 10m bars are built by pairing our 5m bars. The chart opens on 5m. Drag to pan, scroll or pinch to zoom, and hover for the open, high, low and close of any bar.' },
-          { q: 'How often does the quote snapshot refresh?', a: 'A scheduled job publishes the snapshot about every 30 minutes, and the timestamp above the cards shows when the data was last refreshed. The Refresh quotes button re-reads the published snapshot rather than calling the exchange directly.' },
-          { q: 'What are the world heat map, top gainers and top losers?', a: 'All three read one small file published from the same daily candles: for each of the 42 indices it carries the last close and the previous close, so the day change and its sign are real, not estimated. The heat map tints each index by the size and direction of that change and groups them by region; the gainers and losers lists are the five best and five worst. Click any tile or row to load that index in the chart above. No weights or index market capitalisations are invented, and the lists are a market overview, not recommendations.' },
+          { q: 'How often does the quote snapshot refresh?', a: 'A scheduled job publishes the snapshot about every 30 minutes, and the timestamp above the cards shows when the data was last refreshed. The refresh link re-reads the published snapshot rather than calling the exchange directly.' },
+          { q: 'What can I draw on the chart?', a: 'Five tools sit above the chart: Cursor (back to panning), Trend for a line between two points, H line for a horizontal level, Zone for a box and Fib for a retracement between two prices with the 0, 23.6, 38.2, 50, 61.8, 78.6 and 100% levels labelled. Pick a tool, then drag on the chart; Undo removes the last drawing and Clear removes all of them. Full screen at the right end of the same row fills the screen with the chart and every tool, and Esc or the same button brings the page back. Drawings are anchored to a bar and a price, so they survive zooming, interval changes and full screen, and they are stored only in your own browser, per index.' },
           { q: 'What does the OB toggle draw?', a: 'Order blocks — a smart-money concept drawn from these same candles. When a bar’s body is at least 1.8 times the average body of the previous fourteen bars, the last opposite-coloured candle before it is marked as a zone; the zone is extended to the right and removed once a later close trades through it. That is a simple, published heuristic computed in your browser, not a proprietary vendor indicator and not a signal to trade. The MA toggle draws the 20- and 50-bar simple moving averages.' },
           { q: 'Is this market data investment advice?', a: 'No. The Markets studio is an educational quote and chart viewer built from this site’s own published candles, TradingView’s open-source chart engine and Yahoo Finance snapshot quotes. It does not rank, recommend or forecast securities — verify prices with your broker or the exchange before acting.' }
         ]
@@ -607,7 +849,8 @@
     }
     function renderSub(sub) {
       active = sub;
-      var titles = { 'live-indices': ['Live Indices', 'Candlesticks from 1 minute to monthly for 42 indices in every region — NIFTY 50, Sensex, S&P 500, Nikkei, DAX and the rest — with a world heat map, gainers, losers and today’s NIFTY heavyweights underneath.'], 'stock-fundamentals': ['Stock Fundamentals', 'Look up a live NSE quote with day and 52-week ranges.'], 'gold-silver': ['Gold & Silver', 'Live international bullion futures converted at USD/INR.'], 'ipos-etfs': ['IPOs & ETFs', 'Live ETF prices; IPOs shown only with a verified exchange feed.'] };
+      document.documentElement.classList.remove('mk-noscroll');
+      var titles = { 'live-indices': ['Live Indices', 'Candlesticks from 1 minute to monthly for 42 indices in every region, with drawing tools, a day heat map and gainers and losers that follow the index in the chart.'], 'stock-fundamentals': ['Stock Fundamentals', 'Look up a live NSE quote with day and 52-week ranges.'], 'gold-silver': ['Gold & Silver', 'Live international bullion futures converted at USD/INR.'], 'ipos-etfs': ['IPOs & ETFs', 'Live ETF prices; IPOs shown only with a verified exchange feed.'] };
       $('#mkTitle').textContent = titles[sub][0]; $('#mkSub').textContent = titles[sub][1];
       if (sub === 'live-indices') loadLive();
       else if (sub === 'stock-fundamentals') { $('#mkBody').innerHTML = ''; loadStock('RELIANCE'); }
@@ -623,6 +866,11 @@
       var qs = e.target.closest && e.target.closest('[data-mkstock]'); if (qs) { loadStock(qs.getAttribute('data-mkstock')); return; }
       var pick = e.target.closest && e.target.closest('[data-pick]');
       if (pick) { selectSym(pick.getAttribute('data-pick')); return; }
+      var tb = e.target.closest && e.target.closest('[data-tool]');
+      if (tb) { tool = tb.getAttribute('data-tool') || ''; applyTool(); return; }
+      if (e.target.id === 'mkUndo') { drawings.pop(); saveDrawings(); drawToolbar(); refreshDraw(); return; }
+      if (e.target.id === 'mkClear') { drawings = []; saveDrawings(); drawToolbar(); refreshDraw(); return; }
+      if (e.target.id === 'mkFull') { toggleFull(); return; }
       var tfb = e.target.closest && e.target.closest('.mk-tf');
       if (tfb) {
         tf = Number(tfb.getAttribute('data-tf')) || 0;
@@ -637,7 +885,12 @@
       curSym = e.target.value; curBars = [];
       renderStrip(); drawChart();
     });
-    el.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'mkStockInput') { e.preventDefault(); loadStock(e.target.value); } });
+    el.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && tool && !isFull()) { tool = ''; applyTool(); return; }
+      if (e.key === 'Enter' && e.target.id === 'mkStockInput') { e.preventDefault(); loadStock(e.target.value); }
+    });
+    // Esc leaves full screen from anywhere on the page, not just while a control has focus
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && isFull()) toggleFull(); });
     document.addEventListener('sh-finance-route', function (e) { if (e.detail && e.detail.studio === 'markets') renderSub(e.detail.sub || 'live-indices'); });
 
     function show(sub) { renderSub(sub || 'live-indices'); }

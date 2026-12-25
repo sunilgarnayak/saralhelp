@@ -122,4 +122,68 @@ for (const [range, interval] of wanted) {
     res.files.push({ key: 'media/site/data/chart/movers.json', symbols: movers.length, bytes: mvBody.length });
   }
 }
+
+/* Constituents for the India indices, taken from NSE's own published constituent CSVs and quoted with
+   the same Yahoo call. Only real members appear: a symbol Yahoo cannot quote is dropped, not guessed. */
+const MEMBERS = [
+  ['^NSEI', 'ind_nifty50list.csv'],
+  ['^NSEBANK', 'ind_niftybanklist.csv'],
+  ['^CNXIT', 'ind_niftyitlist.csv'],
+  ['^CNXSC', 'ind_niftysmallcap100list.csv']
+];
+
+/* Rows are Company Name,Industry,Symbol,Series,ISIN — a company name may contain commas, so the
+   symbol, series and ISIN are read from the end and the rest of the row is the name. */
+function nseCsv(text) {
+  const rows = text.split(/\r?\n/).filter((l) => l.trim());
+  rows.shift();
+  return rows.map((line) => {
+    const p = line.split(',');
+    if (p.length < 5) return null;
+    const sym = p[p.length - 3].trim(), ind = p[p.length - 4].trim();
+    const name = p.slice(0, p.length - 4).join(',').replace(/\s+Ltd\.?$/, '').trim();
+    return sym ? [sym, name || sym, ind] : null;
+  }).filter(Boolean);
+}
+
+if (mode !== 'intraday') {
+  const lists = {}, wanted = new Set();
+  for (const [idx, file] of MEMBERS) {
+    try {
+      const r = await fetch(`https://nsearchives.nseindia.com/content/indices/${file}`, {
+        headers: { 'user-agent': UA, accept: 'text/csv,*/*' }, signal: AbortSignal.timeout(25000)
+      });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      lists[idx] = nseCsv(await r.text());
+      lists[idx].forEach(([sym]) => wanted.add(sym + '.NS'));
+    } catch (e) { console.error(`members ${idx}: ${e.message}`); }
+  }
+  const quotes = {};
+  await pool([...wanted], 8, async (sym) => {
+    const d = await chart(sym, '5d', '1d');
+    if (!d) return;
+    const bars = d.bars, price = d.close;
+    const prev = bars.length > 1 ? bars[bars.length - 2][4] : d.prev;
+    if (prev) quotes[sym] = { price, pct: +(((price - prev) / prev) * 100).toFixed(3) };
+  });
+  const indices = {};
+  for (const [idx] of MEMBERS) {
+    if (!lists[idx]) continue;
+    const members = lists[idx].map(([sym, name, ind]) => {
+      const q = quotes[sym + '.NS'];
+      return q ? { sym, name, ind, price: q.price, pct: q.pct } : null;
+    }).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name));
+    if (members.length) indices[idx] = { count: members.length, members };
+  }
+  const memBody = Buffer.from(JSON.stringify({
+    as_of: new Date().toISOString(),
+    source: 'NSE constituent lists (nsearchives.nseindia.com) + Yahoo Finance chart API',
+    indices
+  }));
+  await putR2Object({
+    key: 'media/site/data/chart/members.json', body: memBody, contentType: 'application/json; charset=utf-8',
+    cacheControl: 'public, max-age=1800'
+  });
+  res.files.push({ key: 'media/site/data/chart/members.json', symbols: Object.keys(quotes).length, bytes: memBody.length });
+}
 console.log(JSON.stringify(res, null, 1));
