@@ -62,6 +62,10 @@
     var AGG = { 2: 2 }; // 10m = two 5m bars
     var MOVERS = 'https://saralhelp.com/media/site/data/chart/movers.json';
     var INDICES_URL = 'https://saralhelp.com/media/site/data/chart/indices.json';
+    var STOCKS_URL = 'https://saralhelp.com/media/site/data/chart/stocks.json';
+    var STOCK_CHART = 'https://saralhelp.com/media/site/data/chart/stocks/';
+    /* daily/weekly/monthly are the only intervals stocks are published in (indices keep all 8) */
+    var STOCK_TFS = { 5: 1, 6: 1, 7: 1 };
     var lcPromise = null, chartApi = null, mainSeries = null, volSeries = null, line20 = null, line50 = null;
     var emaA = null, emaB = null, bbU = null, bbM = null, bbL = null, rsiApi = null, rsiS = null, rsiLines = [], syncing = false, indLab = '';
     var datasets = {}, curSym = '^NSEI', tf = 1, curBars = [], snap = null, smaOn = true, obOn = false, obPrim = null, meta = null, metaSym = '';
@@ -72,7 +76,7 @@
        changes; they are kept per index in localStorage. */
     var MEMBERS_URL = 'https://saralhelp.com/media/site/data/chart/members.json';
     var MEMBER_LABELS = { '^NSEI': 'NIFTY 50', '^NSEBANK': 'Bank NIFTY', '^CNXIT': 'NIFTY IT', '^CNXSC': 'NIFTY Smallcap 100' };
-    var mvData = null, memData = null, idxData = null;
+    var mvData = null, memData = null, idxData = null, stockData = null, stockSet = {}, manifestP = null;
     /* 20x20, 1.5px stroke, currentColor - one icon family, no emoji, no mixed weights. */
     function svg(d) { return '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
     var ICONS = {
@@ -371,12 +375,41 @@
         return hop(0);
       });
     }
+    function isStockSym(sym) { return !!stockSet[sym]; }
+    /* Stock candles: one small file per stock holding daily, weekly and monthly bars (the universe
+       publisher writes chart/stocks/<sym>.json). Intraday stays indices-only, and the chart shows
+       that notice instead of a blank pane. */
+    function loadStockSd(sym, tfi) {
+      if (!STOCK_TFS[tfi]) { var e = new Error('intraday candles are not published for stocks'); e.code = 'STOCK_INTRADAY'; return Promise.reject(e); }
+      var file = TFS[tfi][1], key = 'stock|' + sym;
+      var p = datasets[key];
+      if (!p) {
+        p = fetch(STOCK_CHART + sym.replace(/[^A-Za-z0-9._-]/g, '_') + '.json?t=' + Date.now(), { cache: 'no-store', credentials: 'omit' })
+          .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+          .catch(function (err) { delete datasets[key]; throw err; });
+        datasets[key] = p;
+      }
+      return p.then(function (j) {
+        var bars = j.bars && j.bars[file];
+        if (!bars || !bars.length) throw new Error('no ' + TFS[tfi][0] + ' candles for ' + sym);
+        return { name: j.name, region: j.region, currency: j.currency, exchange: j.exchange, close: j.close, prev: j.prev, bars: bars };
+      });
+    }
     function loadSd(sym, tfi) {
+      if (isStockSym(sym)) return loadStockSd(sym, tfi);
       return loadDataset(sym, tfi).then(function (j) {
         var sd = j.series && j.series[sym];
         if (!sd) throw new Error('no series for ' + sym);
         return sd;
       });
+    }
+    /* One entry point for the main chart: returns the same { series: { sym: sd } } shape it renders. */
+    function loadFor(sym, tfi) {
+      if (isStockSym(sym)) {
+        if (!STOCK_TFS[tfi]) return Promise.resolve({ series: {}, __stockIntra: TFS[tfi][0] });
+        return loadStockSd(sym, tfi).then(function (sd) { var o = {}; o[sym] = sd; return { series: o }; });
+      }
+      return loadDataset(sym, tfi);
     }
 
     /* 10m is built here: two 5m bars become one. Deterministic from our own published data. */
@@ -726,11 +759,17 @@
        candles, drawing drawer and live refresh. Sits where the single chart sat. */
     function gridFillSelects() {
       var sels = el.querySelectorAll('#mkGrid .mk-psel'); if (!sels.length || !mkIdx.length) return;
-      var regions = [], by = {};
-      mkIdx.forEach(function (x) { var r = x.region || 'Other'; if (!by[r]) { by[r] = []; regions.push(r); } by[r].push(x); });
-      var html = regions.map(function (r) {
-        return '<optgroup label="' + esc(r) + '">' + by[r].map(function (x) { return '<option value="' + esc(x.sym) + '">' + esc(x.name) + '</option>'; }).join('') + '</optgroup>';
-      }).join('');
+      var iRegions = [], iBy = {}, sRegions = [], sBy = {};
+      mkIdx.forEach(function (x) {
+        var r = x.region || 'Other';
+        if (x.kind === 'stock') { if (!sBy[r]) { sBy[r] = []; sRegions.push(r); } sBy[r].push(x); }
+        else { if (!iBy[r]) { iBy[r] = []; iRegions.push(r); } iBy[r].push(x); }
+      });
+      var group = function (label, list) {
+        return '<optgroup label="' + esc(label) + '">' + list.map(function (x) { return '<option value="' + esc(x.sym) + '">' + esc(x.name) + '</option>'; }).join('') + '</optgroup>';
+      };
+      var html = iRegions.map(function (r) { return group(r, iBy[r]); }).join('') +
+        sRegions.map(function (r) { return group(r + ' \u00b7 stocks', sBy[r]); }).join('');
       Array.prototype.forEach.call(sels, function (s, i) {
         s.innerHTML = html;
         s.value = grid.syms[i];
@@ -769,9 +808,11 @@
     function paneHead(p) {
       var sym = grid.syms[p.i], mv = moverOf(sym), q = snap && snap[sym];
       var last = p.bars && p.bars.length ? p.bars[p.bars.length - 1] : null;
+      var st = isStockSym(sym), it = null;
+      for (var k = 0; k < mkIdx.length; k++) if (mkIdx[k].sym === sym) { it = mkIdx[k]; break; }
       var px = q ? q.price : last ? last[4] : mv ? mv.price : null;
-      var base = q ? q.previous_close : mv ? mv.prev : last ? last[1] : null;
-      var cur = (q && q.currency) || (mv && mv.currency) || '';
+      var base = q ? q.previous_close : mv ? mv.prev : (st && p.bars && p.bars.length > 1) ? p.bars[p.bars.length - 2][4] : last ? last[1] : null;
+      var cur = (q && q.currency) || (mv && mv.currency) || (it && it.cur) || '';
       var out = el.querySelector('.mk-ppx[data-ppx="' + p.i + '"]'); if (!out) return;
       if (px == null) { out.textContent = ''; return; }
       var chg = base ? px - base : 0, pct = base ? (chg / base) * 100 : 0;
@@ -788,8 +829,13 @@
         else p.chart.timeScale().fitContent();
         p.drawer.refresh();
         paneHead(p);
-      }).catch(function () {
+      }).catch(function (err) {
         var h = el.querySelector('.mk-ppx[data-ppx="' + p.i + '"]');
+        if (err && err.code === 'STOCK_INTRADAY') {
+          if (p.chart && p.series) { p.bars = []; p.series.setData([]); p.drawer.refresh(); }
+          if (h) h.textContent = 'stock \u00b7 choose 1D\u20131M';
+          return;
+        }
         if (h) h.textContent = 'unavailable';
       });
     }
@@ -798,12 +844,17 @@
       grid.syms[p.i] = sym;
       saveGridCfg();
       if (p.drawer) { p.drawer.drag = null; p.drawer.load(); p.drawer.refresh(); }
+      var switchTf = isStockSym(sym) && intraday(tf);
+      if (switchTf) setTf(5); // a stock pane needs a daily-or-longer interval
       if (p.chart) paneData(p); else { paneInit(p); paneData(p); }
+      if (switchTf) { drawChart(); grid.panes.forEach(function (q) { if (q !== p) paneData(q); }); }
       activeDrawer = p.drawer || activeDrawer;
       drawToolbar();
     }
     function buildGrid() {
       var host = $('#mkGrid'); if (!host) return;
+      /* any remembered stock pane needs a daily-or-longer interval, which is global for the grid */
+      if (intraday(tf) && grid.syms.some(isStockSym)) { setTf(5); curBars = []; renderStrip(); drawChart(); }
       if (!grid.panes.length) {
         host.innerHTML = grid.syms.map(function (s, i) {
           return '<div class="mk-pane" data-pane="' + i + '">' +
@@ -1040,14 +1091,21 @@
       /* source order: published manifest (all verified indices) -> movers (current 42) ->
          the loaded candle file. The manifest is the long-term list; movers stays the fallback
          until the publisher writes it, and the dataset only ever fills a first paint. */
-      var man = (idxData && idxData.indices) || [], all = (mvData && mvData.movers) || [], src;
-      if (man.length) src = man.map(function (m) { return { sym: m.sym, name: m.name, region: m.region || 'Other' }; });
-      else if (all.length) src = all.map(function (m) { return { sym: m.sym, name: m.name, region: m.region || 'Other' }; });
-      else if (ds && ds.series) src = Object.keys(ds.series).map(function (k) { var sd = ds.series[k] || {}; return { sym: k, name: sd.name || k, region: sd.region || 'Other' }; });
+      var man = (idxData && idxData.indices) || [], all = (mvData && mvData.movers) || [];
+      var stk = (stockData && stockData.stocks) || [], src;
+      var norm = function (m, kind) { return { sym: m.sym, name: m.name, region: m.region || 'Other', kind: kind, cur: m.currency || '', ex: m.exchange || '' }; };
+      if (man.length) {
+        src = man.map(function (m) { return norm(m, 'index'); });
+        stk.forEach(function (m) { src.push(norm(m, 'stock')); });
+      } else if (all.length) src = all.map(function (m) { return norm(m, 'index'); });
+      else if (ds && ds.series) src = Object.keys(ds.series).map(function (k) { var sd = ds.series[k] || {}; return norm({ sym: k, name: sd.name || k, region: sd.region || 'Other', currency: sd.currency }, 'index'); });
       else src = mkIdx;
       if (src.length) mkIdx = src.slice().sort(function (a, b) { return a.name.localeCompare(b.name); });
+      stockSet = {};
+      mkIdx.forEach(function (x) { if (x.kind === 'stock') stockSet[x.sym] = 1; });
+      var ni = 0, ns = 0; mkIdx.forEach(function (x) { if (x.kind === 'stock') ns++; else ni++; });
       var q = $('#mkQuery');
-      if (q) q.placeholder = 'Search ' + (mkIdx.length || 'all') + ' indices \u2014 NIFTY, DAX, Nikkei\u2026';
+      if (q) q.placeholder = 'Search ' + (ni + ns ? (ni + ' indices' + (ns ? ' & ' + ns + ' stocks' : '')) : 'all markets') + ' \u2014 NIFTY, Apple, Reliance\u2026';
       if (q && document.activeElement !== q && curSym) q.value = mkName(curSym);
       gridFillSelects();
     }
@@ -1055,13 +1113,13 @@
       var list = $('#mkList'), inp = $('#mkQuery'), wrap = $('#mkFocusWrap');
       if (!list || !inp) return;
       var t = String(val || '').trim().toLowerCase();
-      mkShown = mkIdx.filter(function (x) { return !t || (x.name + ' ' + x.sym + ' ' + x.region).toLowerCase().indexOf(t) > -1; }).slice(0, 40);
+      mkShown = mkIdx.filter(function (x) { return !t || (x.name + ' ' + x.sym + ' ' + x.region + ' ' + (x.ex || '')).toLowerCase().indexOf(t) > -1; }).slice(0, 40);
       mkHi = 0;
       if (!mkIdx.length) list.innerHTML = '<li class="mk-empty">Markets are still loading \u2026</li>';
-      else if (!mkShown.length) list.innerHTML = '<li class="mk-empty">No index matches \u201c' + esc(val) + '\u201d.</li>';
+      else if (!mkShown.length) list.innerHTML = '<li class="mk-empty">No market matches \u201c' + esc(val) + '\u201d.</li>';
       else list.innerHTML = mkShown.map(function (x, i) {
         var mv = moverOf(x.sym);
-        return '<li class="mk-opt" role="option" id="mkOpt' + i + '" data-opt="' + esc(x.sym) + '" aria-selected="' + (i === 0) + '"><span class="nm">' + esc(x.name) + '</span><span class="rg">' + esc(x.region) + '</span>' +
+        return '<li class="mk-opt" role="option" id="mkOpt' + i + '" data-opt="' + esc(x.sym) + '" aria-selected="' + (i === 0) + '"><span class="nm">' + esc(x.name) + '</span><span class="rg">' + esc(x.region + (x.kind === 'stock' ? ' \u00b7 stock' : '')) + '</span>' +
           (mv ? '<span class="pc mk-mono ' + (mv.pct >= 0 ? 'mk-up' : 'mk-down') + '">' + fmt(Math.abs(mv.pct)) + '%</span>' : '') + '</li>';
       }).join('');
       list.hidden = false;
@@ -1098,13 +1156,22 @@
     function drawChart(keep) {
       var host = $('#mkChart'); if (!host) return;
       host.setAttribute('aria-busy', 'true');
-      loadLC().then(function () { return loadDataset(); }).then(function (ds) {
+      loadLC().then(function () { return manifestP || Promise.resolve(); }).then(function () { return loadFor(curSym, tf); }).then(function (ds) {
         fillPicker(ds);
         host.removeAttribute('aria-busy');
+        if (ds.__stockIntra) {
+          if (chartApi) { chartApi.remove(); chartApi = null; resetMainDrawer(); obPrim = null; }
+          if (rsiApi) { try { rsiApi.remove(); } catch (e) {} rsiApi = null; rsiS = null; rsiLines = []; }
+          var rsiHost = $('#mkRsi'); if (rsiHost) rsiHost.hidden = true;
+          meta = null; metaSym = ''; curBars = [];
+          host.innerHTML = '<p class="mk-fail">Intraday candles are published for the indices. ' + esc(mkName(curSym)) + ' is a stock, so daily, weekly and monthly candles are available \u2014 choose 1D, 1W or 1M above.</p>';
+          renderStrip(); metrics(); renderPanels(); drawToolbar();
+          return;
+        }
         var sd = ds.series[curSym];
         if (!sd || !sd.bars || !sd.bars.length) {
           if (chartApi) { chartApi.remove(); chartApi = null; resetMainDrawer(); }
-          host.innerHTML = '<p class="mk-fail">No candles were published for ' + esc(curSym) + ' in the ' + TFS[tf][0] + ' window. Pick another index.</p>';
+          host.innerHTML = '<p class="mk-fail">No candles were published for ' + esc(curSym) + ' in the ' + TFS[tf][0] + ' window. Pick another index or stock.</p>';
           return;
         }
         if (chartApi && !host.querySelector('canvas')) { chartApi.remove(); chartApi = null; resetMainDrawer(); }
@@ -1164,7 +1231,7 @@
       if (host.getAttribute('data-sym') !== curSym || !$('#mkPrice')) {
         host.innerHTML = '<div class="mk-top">' +
           '<div class="mk-search" id="mkFocusWrap"><div class="mk-beam">' + svg('<circle cx="9" cy="9" r="6"/><path d="M13.5 13.5l4 4"/>') +
-          '<input id="mkQuery" type="text" role="combobox" aria-expanded="false" aria-controls="mkList" aria-autocomplete="list" aria-label="Search and choose an index" autocomplete="off" spellcheck="false" placeholder="Search indices \u2014 NIFTY, DAX, Nikkei\u2026" value="' + esc(mkName(curSym)) + '">' +
+          '<input id="mkQuery" type="text" role="combobox" aria-expanded="false" aria-controls="mkList" aria-autocomplete="list" aria-label="Search and choose an index or stock" autocomplete="off" spellcheck="false" placeholder="Search indices &amp; stocks \u2014 NIFTY, Apple, Reliance\u2026" value="' + esc(mkName(curSym)) + '">' +
           '<button type="button" class="mk-sclear" id="mkSClear" aria-label="Clear the search">' + svg('<path d="M6 6l8 8M14 6l-8 8"/>') + '</button>' +
           '</div><ul class="mk-list" id="mkList" role="listbox" aria-label="Indices" hidden></ul></div>' +
           '<div class="mk-topright"><div class="mk-seg mk-lay" role="group" aria-label="Chart layout">' +
@@ -1189,20 +1256,26 @@
       var q = snap && snap[curSym], last = curBars.length ? curBars[curBars.length - 1] : null;
       /* the quote snapshot covers 6 indices; movers.json carries the previous close for all 42,
          so every index can show a real day change instead of a meaningless +0.00 */
-      var mv = null, mvName = null;
+      var mv = null, mvName = null, it = null;
       if (mvData && mvData.movers) mvData.movers.forEach(function (m) { if (m.sym === curSym) { mvName = m.name; if (!q) mv = m; } });
-      if (!last && !q && !mv) return;
+      for (var k = 0; k < mkIdx.length; k++) if (mkIdx[k].sym === curSym) { it = mkIdx[k]; break; }
+      var st = isStockSym(curSym);
+      if (!last && !q && !mv) {
+        if (st) pxHost.innerHTML = '<span class="mk-eyebrow">' + esc(mkName(curSym)) + ' \u00b7 stock</span><div class="mk-price mk-mono">\u2014</div><div class="mk-delta"><span class="mk-vs">Intraday candles are not published for stocks \u2014 switch to 1D, 1W or 1M.</span></div>';
+        return;
+      }
       var px = q ? q.price : (last ? last[4] : mv.price);
-      var base = q ? q.previous_close : (mv ? mv.prev : last[1]);
+      var base = q ? q.previous_close : (mv ? mv.prev : (st && curBars.length > 1 ? curBars[curBars.length - 2][4] : last[1]));
       var chg = px - base, pct = base ? (chg / base) * 100 : 0;
       var cls = chg >= 0 ? 'mk-up' : 'mk-down', sign = chg >= 0 ? '+' : '\u2212';
-      var cur = (q && q.currency) || (mv && mv.currency) || (meta && meta.currency) || '';
-      var ex = (q && q.exchange) || (meta && meta.exchange) || '';
-      pxHost.innerHTML = '<span class="mk-eyebrow">' + esc((metaSym === curSym && meta && meta.name) || mvName || (meta && meta.name) || curSym) + (ex ? ' \u00b7 ' + esc(ex) : '') + '</span>' +
+      var cur = (q && q.currency) || (mv && mv.currency) || (it && it.cur) || (meta && meta.currency) || '';
+      var ex = (meta && meta.exchange) || (it && it.ex) || (q && q.exchange) || '';
+      var vsLab = (q || mv) ? 'previous close' : st ? (tf === 5 ? 'previous close' : 'previous bar') : 'open of this window ';
+      pxHost.innerHTML = '<span class="mk-eyebrow">' + esc((metaSym === curSym && meta && meta.name) || mvName || (it && it.name) || (meta && meta.name) || curSym) + (ex ? ' \u00b7 ' + esc(ex) : '') + '</span>' +
         '<div class="mk-price mk-mono">' + symCur(cur) + fmt(px) + '</div>' +
         '<div class="mk-delta"><span class="' + cls + '">' + sign + fmt(Math.abs(chg)) + '</span>' +
         '<span class="' + cls + '">' + sign + fmt(Math.abs(pct)) + '%</span>' +
-        (base ? '<span class="mk-vs">' + (q ? 'previous close' : mv ? 'previous close' : 'open of this window ') + fmt(base) + '</span>' : '') + '</div>';
+        (base ? '<span class="mk-vs">' + vsLab + fmt(base) + '</span>' : '') + '</div>';
     }
 
     function rangeBar(lo, hi, at, lab) {
@@ -1243,16 +1316,19 @@
           .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
           .catch(function (e) { if (!quiet) console.error('markets panel', u, e); return null; });
       };
-      /* the manifest may not exist yet (publisher lands it); its absence is expected, not an error */
-      Promise.all([one(INDICES_URL, true), one(MOVERS), one(MEMBERS_URL)]).then(function (a) {
-        idxData = a[0]; mvData = a[1]; memData = a[2];
+      /* the manifests may not exist yet (publisher lands them); their absence is expected, not an error */
+      manifestP = Promise.all([one(INDICES_URL, true), one(MOVERS), one(MEMBERS_URL), one(STOCKS_URL, true)]).then(function (a) {
+        idxData = a[0]; mvData = a[1]; memData = a[2]; stockData = a[3];
         fillPicker(null);
         /* a remembered symbol the published universe no longer carries falls back honestly */
         if (mkIdx.length && !mkIdx.some(function (x) { return x.sym === curSym; })) { curSym = '^NSEI'; renderStrip(); drawChart(); }
+        /* a remembered stock needs a daily-or-longer interval (intraday is indices-only) */
+        else if (isStockSym(curSym) && intraday(tf)) { setTf(5); renderStrip(); drawChart(); }
         renderPanels(); renderFan(true);
         stripPrices();
         grid.panes.forEach(function (p) { paneHead(p); });
-      });
+      }).catch(function () {});
+      return manifestP;
     }
     function heatCol(p) { return (p >= 0 ? 'rgba(15,107,74,' : 'rgba(214,31,38,') + (0.12 + Math.min(1, Math.abs(p) / 1.8) * 0.42).toFixed(2) + ')'; }
     function tile(m, own) {
@@ -1380,9 +1456,22 @@
     }
     function stopFan() { if (fanTimer) { clearInterval(fanTimer); fanTimer = 0; } }
 
+    /* Interval switch shared by the toolbar and the stock auto-switch (stocks are daily+ only). */
+    function setTf(n) {
+      tf = n;
+      Array.prototype.forEach.call(el.querySelectorAll('[data-tf]'), function (x) {
+        x.setAttribute('aria-pressed', Number(x.getAttribute('data-tf')) === n ? 'true' : 'false');
+      });
+    }
+    function changeTf(n) {
+      setTf(n);
+      curBars = []; renderStrip(); drawChart();
+      if (grid.on) grid.panes.forEach(function (p) { paneData(p); });
+    }
     function selectSym(sym) {
       if (!sym || sym === curSym) return;
       curSym = sym; datasets = {}; curBars = [];
+      if (isStockSym(sym) && intraday(tf)) setTf(5); // stocks have daily, weekly and monthly candles
       try { window.localStorage.setItem('shmk-sym', sym); } catch (e) {}
       renderStrip(); drawChart(); renderFan();
     }
@@ -1405,7 +1494,7 @@
         '<div id="mkMetrics"></div>' +
         '<div id="mkPanels"></div>' +
         '<div id="mkLive"></div>' +
-        '<p class="mk-note" style="margin-top:34px;max-width:82ch">Candles for 42 indices across every region in eight intervals, drawn in your browser with TradingView’s open-source Lightweight Charts engine and this site’s own published data — free, unlimited, no per-view cap and no symbol lock. Drag to pan, scroll or pinch to zoom, hover for the OHLC read-out, draw with the tool rail inside the chart, open the indicator menu in the rail for SMA, EMA, Bollinger Bands, volume and RSI with your own overbought and oversold levels, and switch OB for order blocks (off by default). Intraday history runs 7 sessions on 1m, 60 days on 5m, 10m and 15m, and a year on 1h; 1m and 5m candles republish about every 5 minutes and 15m, 1h, daily, weekly and monthly about every 30. The index snapshot fan above reads Yahoo Finance quotes and follows whichever index is in the chart. Educational viewer, not investment advice.</p>';
+        '<p class="mk-note" style="margin-top:34px;max-width:82ch">Candles for 53 world indices in eight intervals plus 578 stocks and ETFs in daily, weekly and monthly bars, drawn in your browser with TradingView’s open-source Lightweight Charts engine and this site’s own published data — free, unlimited, no per-view cap and no symbol lock. Drag to pan, scroll or pinch to zoom, hover for the OHLC read-out, draw with the tool rail inside the chart, open the indicator menu in the rail for SMA, EMA, Bollinger Bands, volume and RSI with your own overbought and oversold levels, and switch OB for order blocks (off by default). Intraday history runs 7 sessions on 1m, 60 days on 5m, 10m and 15m, and a year on 1h; 1m and 5m candles republish about every 5 minutes and 15m, 1h, daily, weekly and monthly about every 30. The index snapshot fan above reads Yahoo Finance quotes and follows whichever index is in the chart. Educational viewer, not investment advice.</p>';
       renderStrip();
       drawToolbar();
       drawChart();
@@ -1520,7 +1609,7 @@
         items: [
           { q: 'Where do the live index and stock quotes come from?', a: 'Two sources, both free. The candlestick chart draws this site’s own candle files: a scheduled job reads open, high, low, close and volume for 42 indices from Yahoo Finance, republishes them to our storage (1-minute and 5-minute bars about every five minutes), and the chart renders them in your browser with TradingView’s open-source Lightweight Charts library — no embed licence, no symbol lock, no per-view limit. The four index cards under the chart read this site’s Yahoo Finance quote snapshot.' },
           { q: 'Do the heat map, gainers and losers follow the index I pick?', a: 'Yes. With NIFTY 50, Bank NIFTY, NIFTY IT or NIFTY Smallcap 100 in the chart, the panels list that index’s own constituents — the companies on NSE’s published constituent list, with their price and day change. For any other index in the picker the same panels show its region peers, because no public constituent list is published for it here. Either way the day change is the last close against the close before it, never an estimate.' },
-          { q: 'Which indices can the chart show?', a: 'Forty-two benchmarks from every region, grouped in the Index picker: NIFTY 50, Sensex, Bank NIFTY, NIFTY IT, NIFTY Next 50, NIFTY Smallcap 100 and India VIX; Nikkei 225, Hang Seng, SSE Composite, KOSPI, TAIEX, ASX 200, Straits Times and more; FTSE 100, DAX, CAC 40, EURO STOXX 50, SMI, IBEX 35 and others; the S&amp;P 500, Dow Jones, Nasdaq Composite, Russell 2000, TSX, BOVESPA and IPC Mexico; plus Tel Aviv, EGX 30 and Tadawul.' },
+          { q: 'Which indices and stocks can the chart show?', a: 'Fifty-three benchmarks from every region (NIFTY 50, Sensex, Bank NIFTY, NIFTY IT, NIFTY Next 50, NIFTY Smallcap 100, India VIX, Nikkei 225, Hang Seng, SSE Composite, KOSPI, TAIEX, ASX 200, Straits Times, FTSE 100, DAX, CAC 40, EURO STOXX 50, SMI, IBEX 35, the S&amp;P 500, Dow Jones, Nasdaq Composite, Russell 2000, TSX, BOVESPA, IPC Mexico, TA-125, EGX 30 and Tadawul, plus the verified expanded set) and 578 stocks and ETFs - the 500 NIFTY 500 companies, 67 US large caps and 12 ETFs - in the same search box and the same full-screen 4-chart grid. Indices carry all eight intervals; stocks carry daily, weekly and monthly candles, so picking a stock while an intraday interval is active switches the chart to 1D. A stock Yahoo does not return candles for (currently one REIT) is left out of the list rather than listed without data.' },
           { q: 'Which intervals can the chart show, and how fresh are they?', a: 'Eight, in a TradingView-style interval row: 1m, 5m, 10m, 15m, 1h, 1D, 1W and 1M. One-minute bars cover the latest session, five- and ten-minute bars five sessions, fifteen-minute bars five sessions, hourly bars a month, and the daily, weekly and monthly bars carry a year, five years and the full history. 1m, 5m and 10m are republished about every five minutes and the open chart re-reads them on the same cadence; 15m, 1h and the longer intervals refresh about every 30 minutes. Yahoo publishes no ten-minute interval, so 10m bars are built by pairing our 5m bars. The chart opens on 5m. Drag to pan, scroll or pinch to zoom, and hover for the open, high, low and close of any bar.' },
           { q: 'How often does the quote snapshot refresh?', a: 'A scheduled job publishes the snapshot about every 30 minutes, and the timestamp above the cards shows when the data was last refreshed. The refresh link re-reads the published snapshot rather than calling the exchange directly.' },
           { q: 'What can I draw on the chart?', a: 'Six tools sit in a rail inside the chart, on its left edge: Cursor (back to panning), Trend for a line between two points, H line for a horizontal level, V line for a vertical one, Rectangle for a box and Fib for a retracement between two prices with the 0, 23.6, 38.2, 50, 61.8, 78.6 and 100% levels labelled. Pick a tool, then drag on the chart. With Cursor, click a drawing to select it, drag its body to move it or a handle to adjust it, and press Delete or Backspace (or the bin in the rail) to remove the selection; Undo removes the last drawing and Clear removes all of them. The last icon in the same rail fills the screen with the chart and every tool, and Esc or the same icon brings the page back; in full screen the 1 chart / 4 charts switch at the top shows four indices side by side, each with its own picker and drawings. Drawings are anchored to a bar and a price, so they survive zooming, interval changes and full screen, and they are stored only in your own browser, per index.' },
@@ -1613,12 +1702,7 @@
         return;
       }
       var tfb = e.target.closest && e.target.closest('[data-tf]');
-      if (tfb) {
-        tf = Number(tfb.getAttribute('data-tf')) || 0;
-        [].forEach.call(el.querySelectorAll('[data-tf]'), function (x) { x.setAttribute('aria-pressed', x === tfb ? 'true' : 'false'); });
-        curBars = []; renderStrip(); drawChart();
-        if (grid.on) grid.panes.forEach(function (p) { paneData(p); });
-      }
+      if (tfb) { changeTf(Number(tfb.getAttribute('data-tf')) || 0); }
     });
     el.addEventListener('change', function (e) {
       var t = e.target;

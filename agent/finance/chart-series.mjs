@@ -7,6 +7,8 @@
 //   node agent/finance/chart-series.mjs history    aggregates (all) + core 15m/60m (also movers + indices.json)
 //   node agent/finance/chart-series.mjs hourly     expanded indices' 60m per-index only
 // The browser reads these files directly; no third-party chart licence, no API key, no per-user quota.
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { putR2Object } from '../lib/r2.mjs';
 import { loadEnv } from '../lib/env.mjs';
 loadEnv();
@@ -97,8 +99,55 @@ async function pool(items, size, fn) {
 
 const symbols = Object.entries(WORLD).flatMap(([region, list]) => list.map(([sym, name]) => ({ region, sym, name })));
 
+/* Stocks: every equity and ETF in the site's published universe (500 NSE + 67 US large caps + 12
+   ETFs). Daily, weekly and monthly bars only, one R2 object per stock (chart/stocks/<sym>.json)
+   plus the chart/stocks.json manifest - written once a day by the `stocks` mode so the 5-minute
+   intraday budget for the indices stays inside the R2 free tier. */
+const STOCK_TFS = [['1y', '1d'], ['5y', '1wk'], ['max', '1mo']];
+const STOCKS = JSON.parse(readFileSync(fileURLToPath(new URL('../../data/finance/universe.v1.json', import.meta.url)), 'utf8'))
+  .items.filter((x) => (x.type === 'equity' || x.type === 'etf') && x.symbol)
+  .map((x) => ({ sym: x.symbol, name: x.name, region: x.exchange === 'NSE' ? 'India' : 'United States', exchange: x.exchangeLabel || x.exchange || '', type: x.type, currency: x.currency || '' }));
+
 const mode = process.argv[2] || 'all';
-if (!['all', 'intraday', 'history', 'hourly'].includes(mode)) { console.error(`unknown mode "${mode}" (all | intraday | history | hourly)`); process.exit(1); }
+if (!['all', 'intraday', 'history', 'hourly', 'stocks'].includes(mode)) { console.error(`unknown mode "${mode}" (all | intraday | history | hourly | stocks)`); process.exit(1); }
+
+if (mode === 'stocks') {
+  const now = new Date().toISOString();
+  const rows = new Array(STOCKS.length);
+  let missing = 0, bytes = 0;
+  /* one dropped TLS stream must not abort the whole daily publish (happened twice on a home link) */
+  const putObj = async (key, body, cacheControl) => {
+    for (let a = 0; ; a++) {
+      try { return await putR2Object({ key, body, contentType: 'application/json; charset=utf-8', cacheControl }); }
+      catch (e) { if (a >= 3) throw e; await new Promise((r) => setTimeout(r, 1200 * (a + 1))); }
+    }
+  };
+  await pool(STOCKS, 6, async (s, i) => {
+    const bars = {};
+    let last = null;
+    for (const [range, interval] of STOCK_TFS) {
+      const d = await chart(s.sym, range, interval);
+      if (d) { bars[`${range}-${interval}`] = d.bars; last = d; }
+    }
+    if (!last) { missing++; return; }
+    /* the universe carries the full company name in proper case; Yahoo's NSE shortName is
+       upper-cased and truncated, so keep the universe name for the picker and the chart header */
+    const meta = { sym: s.sym, name: s.name, region: s.region, currency: last.currency || s.currency, exchange: s.exchange, type: s.type };
+    const body = Buffer.from(JSON.stringify({
+      as_of: now, source: 'Yahoo Finance chart API, published by SaralHelp',
+      ...meta, close: last.close, prev: last.prev, bars
+    }));
+    await putObj(`media/site/data/chart/stocks/${s.sym.replace(/[^A-Za-z0-9._-]/g, '_')}.json`, body, 'public, max-age=3600');
+    bytes += body.length;
+    rows[i] = meta;
+  });
+  const list = rows.filter(Boolean).sort((a, b) => a.name.localeCompare(b.name));
+  const man = { as_of: now, source: 'Yahoo Finance chart API, published by SaralHelp', count: list.length, stocks: list };
+  const mb = Buffer.from(JSON.stringify(man));
+  await putObj('media/site/data/chart/stocks.json', mb, 'public, max-age=3600');
+  console.log(JSON.stringify({ ok: true, mode, stocks: list.length, missing, bytes, manifest: mb.length }, null, 1));
+  process.exit(0);
+}
 const INTRA = new Set(['1m', '5m']);
 const wanted = mode === 'hourly' ? [['1y', '60m']]
   : GROUPS.filter(([r, i]) => mode === 'all' || (mode === 'intraday') === INTRA.has(i));
