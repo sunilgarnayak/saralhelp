@@ -152,7 +152,7 @@ html[data-theme="dark"] .mk #mkMetrics .mk-cell { box-shadow: 0 1px 2px rgba(0, 
 /* Docked compact (owner: shrink the fans into the empty hero-right space above the chart).
    Host sits directly above #mkStage, right-aligned at desktop, full-width stacked on small
    screens. Fan geometry reads the real card width in JS, so downsized cards stay centred. */
-html body #mkMoversHost.mkm-docked { max-width: 720px; margin: 0 2px 14px auto; gap: 12px; }
+html body #mkMoversHost.mkm-docked { max-width: 720px; margin: -20px 2px 14px auto; gap: 12px; }
 html body #mkMoversHost.mkm-docked .mkm-deck { border-radius: 14px; }
 html body #mkMoversHost.mkm-docked .mkm-stage { height: 170px; perspective-origin: 50% 42%; }
 html body #mkMoversHost.mkm-docked .mkm-card { width: 172px; height: 106px; top: 54px; margin-left: -86px; padding: 9px 11px 10px; border-radius: 12px; gap: 3px; }
@@ -165,7 +165,7 @@ html body #mkMoversHost.mkm-docked .mkm-rank { width: 20px; height: 20px; font-s
 html body #mkMoversHost.mkm-docked .mkm-deck-foot { padding: 0 10px 8px; }
 html body #mkMoversHost.mkm-docked .mkm-arrow { width: 30px; height: 30px; }
 @media (max-width: 900px) {
-  html body #mkMoversHost.mkm-docked { max-width: none; margin: 0 0 12px; }
+  html body #mkMoversHost.mkm-docked { max-width: none; margin: -12px 0 12px; }
 }
 @media (max-width: 520px) {
   html body #mkMoversHost.mkm-docked .mkm-stage { height: 164px; }

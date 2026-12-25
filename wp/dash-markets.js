@@ -115,7 +115,8 @@
         '.mk-body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}' +
         '.mk-body .ab-card{border-radius:16px;border-color:var(--mk-hair);box-shadow:none}' +
         '.mk-mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}' +
-        '.mk-eyebrow{display:block;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mk-ter)}' +
+        '.mk-eyebrow{display:block;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mk-ink)}' +
+        '.mk-quote{margin-top:14px}' +
         '.mk-note{font-size:12.5px;line-height:1.5;color:var(--mk-ter)}' +
         '.mk-top{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:2px 0 20px}' +
         '.mk-top{padding-bottom:20px}' +
