@@ -230,16 +230,18 @@
     ui.listOpen = true;
     renderList();
     fetchJson(API + '/search?q=' + encodeURIComponent(q) + '&limit=18', ctrl.signal).then(function (j) {
-      if (ctrl.signal.aborted) return;
+      if (ctrl.signal.aborted || ui.query !== q) return;
       ui.searchLoading = false; ui.results = (j && j.results) || []; ui.searchAsOf = j && j.asOf; ui.resultsQuery = q;
       renderList();
     }).catch(function (err) {
       if (err && err.name === 'AbortError') return;
+      if (ui.query !== q) return;
       ui.searchLoading = false; ui.searchError = true; ui.resultsQuery = q; renderList();
     });
   }
   function queueSearch(q) {
     clearTimeout(ui.searchTimer);
+    if (ui.abortSearch) { try { ui.abortSearch.abort(); } catch (e) {} ui.abortSearch = null; }
     ui.query = q; ui.resultsQuery = null; ui.searchLoading = true; ui.searchError = false; ui.results = []; ui.activeOpt = -1;
     var clr = document.getElementById('sfdClear'); if (clr) clr.hidden = !q;
     if (ui.listOpen) renderList();
@@ -294,6 +296,7 @@
     });
     document.addEventListener('keydown', function (e) {
       if (!ui.active) return;
+      if (ui.fsOpen) return;
       if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || '')) && !e.target.isContentEditable) {
         e.preventDefault(); input.focus(); input.select();
       }
@@ -377,6 +380,7 @@
   }
   function closeStock() {
     ui.active = false;
+    if (typeof closeFullscreen === 'function') closeFullscreen();
     if (ui.abortCompany) { try { ui.abortCompany.abort(); } catch (e) {} ui.abortCompany = null; }
     if (ui.abortSearch) { try { ui.abortSearch.abort(); } catch (e) {} ui.abortSearch = null; }
     clearTimeout(ui.searchTimer);
@@ -443,12 +447,18 @@
     loadCompany(symbol, false);
   }
 
-  /* ---------- dashboard rendering ---------- */
+    /* ---------- dashboard rendering (Aurora Market Desk v2) ---------- */
+  function rangeButtonsHtml(active) {
+    return RANGES.map(function (r) { return '<button type="button" class="sfd-tf" data-range="' + r + '" aria-pressed="' + (r === active) + '">' + r + '</button>'; }).join('');
+  }
+  var IC_EXPAND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>';
+  var IC_CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+
   function renderDashboard() {
     var body = document.getElementById('sfdBody'); if (!body || !ui.overview) return;
     var ov = ui.overview, st = ui.statements;
     var m = ov.meta || {}, q = ov.quote || {};
-    var sym = m.currencySymbol || (m.currency === 'USD' ? '$' : m.currency === 'INR' ? '₹' : '');
+    var sym = symOf(ov);
     var delta = q.changePct;
     var deltaTxt = isNum(delta) ? arrow(delta) + ' ' + (isNum(q.change) ? fmtMoney(Math.abs(q.change), sym) + ' ' : '') + '(' + fmtNum(Math.abs(delta), 2) + '%)' : 'Change unavailable';
     var isEquity = m.type === 'equity';
@@ -458,63 +468,76 @@
     if (m.stale) {
       html += '<div class="sfd-banner sfd-banner-warn" role="status">' + IC.warn + '<span><strong>Snapshot is about ' + esc(isNum(m.staleHours) ? Math.round(m.staleHours) : '?') + ' hours old.</strong> The scheduled refresh has not updated this symbol recently — treat the price and fundamentals as historical, not current.</span></div>';
     }
-    html += '<section class="sfd-card sfd-headcard" aria-labelledby="sfdCoName">' +
-      '<div><div class="sfd-kicker">' + esc(m.sector || (m.type === 'index' ? 'Market index' : m.type === 'etf' ? 'Exchange-traded fund' : 'Company fundamentals')) + (m.industry && m.industry !== m.sector ? ' · ' + esc(m.industry) : '') + '</div>' +
+    var typeLabel = m.type === 'index' ? 'Market index' : m.type === 'etf' ? 'Exchange-traded fund' : 'Company fundamentals';
+    var sector = m.sector || typeLabel;
+    var subSector = m.industry && m.industry !== m.sector ? ' · ' + m.industry : '';
+    html += '<section class="sfd-card sfd-headcard sfd-rise" style="--d:0" aria-labelledby="sfdCoName">' +
+      '<div class="sfd-head-top"><div class="sfd-head-id">' +
+      '<div class="sfd-kicker"><span class="sfd-kdot"></span>' + esc(sector) + esc(subSector) + '</div>' +
       '<h3 class="sfd-coname" id="sfdCoName">' + esc(m.name || m.ticker) + '</h3>' +
       '<div class="sfd-badges"><span class="sfd-pill is-gold">' + esc(m.exchangeLabel || m.exchange || '') + '</span><span class="sfd-pill">' + esc(m.ticker || '') + '</span>' +
       (m.isin ? '<span class="sfd-pill">ISIN ' + esc(m.isin) + '</span>' : '') +
-      '<span class="sfd-pill ' + (m.status === 'delayed' ? 'is-green' : 'is-amber') + '">' + esc(m.statusLabel || (m.isDelayed ? 'Delayed' : 'Snapshot')) + '</span>' +
-      (m.marketState ? '<span class="sfd-pill">' + esc(m.marketState) + '</span>' : '') + '</div>' +
-      '<div class="sfd-asof">Last price ' + esc(fmtDateTime(m.quoteAsOf || m.asOf)) + ' · data refreshed ' + esc(fmtDateTime(m.asOf)) + ' · Source: ' + esc(m.liveMerged ? 'Yahoo Finance live snapshot' : 'Yahoo Finance nightly snapshot') + (st && st.screener && st.screener.available ? ' + Screener.in filings' : '') + '</div></div>' +
-      '<div class="sfd-quote"><div class="sfd-ltp" title="' + (isNum(q.price) ? esc(fmtMoney(q.price, sym)) : 'Not reported') + '">' + esc(fmtMoney(q.price, sym)) + '</div>' +
-      '<div class="sfd-delta ' + deltaClass(delta) + '">' + esc(deltaTxt) + '</div></div>' +
+      '<span class="sfd-pill ' + (m.status === 'delayed' ? 'is-green' : 'is-amber') + '">' + (m.status === 'delayed' ? '<span class="sfd-live-dot"></span>' : '') + esc(m.statusLabel || (m.isDelayed ? 'Delayed' : 'Snapshot')) + '</span>' +
+      (m.marketState ? '<span class="sfd-pill">' + esc(m.marketState) + '</span>' : '') + '</div></div>' +
+      '<div class="sfd-head-px"><div class="sfd-ltp" title="' + (isNum(q.price) ? esc(fmtMoney(q.price, sym)) : 'Not reported') + '">' + esc(fmtMoney(q.price, sym)) + '</div>' +
+      '<div class="sfd-delta ' + deltaClass(delta) + '">' + esc(deltaTxt) + '</div>' +
+      '<div class="sfd-asof">Last price ' + esc(fmtDateTime(m.quoteAsOf || m.asOf)) + ' · refreshed ' + esc(fmtDateTime(m.asOf)) + '<br>Source: ' + esc(m.liveMerged ? 'Yahoo Finance live snapshot' : 'Yahoo Finance nightly snapshot') + (st && st.screener && st.screener.available ? ' + Screener.in filings' : '') + '</div></div></div>' +
       '<div class="sfd-actions">' +
       '<button type="button" class="sfd-btn' + (watch ? ' is-on' : '') + '" data-watch aria-pressed="' + watch + '">' + IC.star + '<span>' + (watch ? 'In watchlist' : 'Add to watchlist') + '</span></button>' +
       (isEquity && peers.length ? '<button type="button" class="sfd-btn' + (ui.comparePeers ? ' is-on' : '') + '" data-compare-toggle aria-pressed="' + ui.comparePeers + '">' + IC.compare + '<span>Compare peers</span></button>' : '') +
       (isEquity && peers.length ? '<label class="sfd-peerwrap"><span>Quick peer</span><select class="sfd-select" data-peer aria-label="Switch to a peer company"><option value="">Choose a peer…</option>' + peers.map(function (p) { return '<option value="' + esc(p.symbol) + '">' + esc(p.ticker + ' — ' + p.name) + '</option>'; }).join('') + '</select></label>' : '') +
       '</div></section>';
 
-    html += '<div class="sfd-hero"><div class="sfd-card sfd-chartcard"><div class="sfd-chartbar"><div class="sfd-tfset" role="group" aria-label="Price chart range">' + RANGES.map(function (r) { return '<button type="button" class="sfd-tf" data-range="' + r + '" aria-pressed="' + (r === ui.range) + '">' + r + '</button>'; }).join('') + '</div><div class="sfd-legend" id="sfdLegend"></div></div>' +
-      '<div class="sfd-chart" id="sfdChart" aria-label="Price history chart"></div><div class="sfd-chartfoot" id="sfdChartFoot"></div></div>' +
-      '<div class="sfd-card sfd-ranges" id="sfdRanges">' + renderRangesHtml() + '</div></div>';
+    html += '<section class="sfd-chartcard sfd-rise" style="--d:1" aria-label="Price chart">' +
+      '<div class="sfd-charttop"><div class="sfd-chart-brand"><span class="sfd-chart-sym">' + esc(m.ticker || '') + '</span><span class="sfd-chart-meta">' + esc(m.exchangeLabel || '') + ' · <span id="sfdChartRangeLabel">' + esc(ui.range) + '</span> · Candlesticks</span></div>' +
+      '<div class="sfd-chart-actions"><div class="sfd-tfset" role="group" aria-label="Price chart range">' + rangeButtonsHtml(ui.range) + '</div>' +
+      '<button type="button" class="sfd-fsbtn" data-fs aria-label="Expand chart to full screen" title="Expand chart to full screen">' + IC_EXPAND + '<span>Full screen</span></button></div></div>' +
+      '<div class="sfd-chart-legend" id="sfdOhlcLegend"></div>' +
+      '<div class="sfd-chart-stage" id="sfdChartStage"><canvas id="sfdChartCanvas" role="img" aria-label="Price candlestick chart"></canvas><div class="sfd-chart-empty" id="sfdChartEmpty" hidden>No price history for this range.</div></div>' +
+      '<div class="sfd-chartbottom"><div class="sfd-chart-summary" id="sfdChartSummary"></div><div class="sfd-chart-src">Yahoo Finance · delayed · educational only</div></div></section>';
+
+    html += '<section class="sfd-card sfd-pulse sfd-rise" style="--d:2" aria-label="Price range and key metrics">' +
+      '<div class="sfd-pulsehead"><div><div class="sfd-eyebrow">Signal board</div><h3 class="sfd-card-title">Price range &amp; key metrics</h3><p class="sfd-card-note">Where today\u2019s price sits in its day and 52-week range, with the numbers a trader or a long-term investor checks first.</p></div>' +
+      '<div class="sfd-toggle" role="group" aria-label="Metric view"><button type="button" data-mode="trader" aria-pressed="' + (ui.mode === 'trader') + '">Trader</button><button type="button" data-mode="investor" aria-pressed="' + (ui.mode === 'investor') + '">Investor</button></div></div>' +
+      '<div class="sfd-pulsebody" id="sfdPulseContent">' + renderPulseContent() + '</div></section>';
 
     if (isEquity) {
       html += renderDiagramsHtml(ov, st);
       html += renderTabsHtml(ov, st);
     } else {
-      html += '<div class="sfd-card sfd-diagram" style="margin-bottom:16px"><div class="sfd-card-head"><div><h3 class="sfd-card-title">Fundamentals are not applicable to ' + (m.type === 'etf' ? 'ETFs' : 'indices') + '</h3><p class="sfd-card-note">' + esc(m.name) + ' is a market ' + (m.type === 'etf' ? 'fund' : 'index') + ', so it has no company financial statements or shareholding pattern. The price history, day range and 52-week range above are live market data.</p></div></div>' +
+      html += '<div class="sfd-card sfd-diagram sfd-span12 sfd-rise" style="--d:3;margin-bottom:18px"><div class="sfd-card-head"><div><div class="sfd-eyebrow">Market instrument</div><h3 class="sfd-card-title">Fundamentals are not applicable to ' + (m.type === 'etf' ? 'ETFs' : 'indices') + '</h3><p class="sfd-card-note">' + esc(m.name) + ' is a market ' + (m.type === 'etf' ? 'fund' : 'index') + ', so it has no company financial statements or shareholding pattern. The candle chart, day range and 52-week range above are live market data.</p></div></div>' +
         '<div class="sfd-kpis">' + kpiHtml('Open', q.open != null ? fmtMoney(q.open, sym) : null) + kpiHtml('Previous close', q.previousClose != null ? fmtMoney(q.previousClose, sym) : null) + kpiHtml('Day range', (q.dayLow != null && q.dayHigh != null) ? fmtMoney(q.dayLow, sym) + ' – ' + fmtMoney(q.dayHigh, sym) : null) + kpiHtml('52-week range', (q.week52Low != null && q.week52High != null) ? fmtMoney(q.week52Low, sym) + ' – ' + fmtMoney(q.week52High, sym) : null) + kpiHtml('Volume', q.volume != null ? fmtCompact(q.volume, '') : null) + kpiHtml('Beta', q.beta != null ? fmtNum(q.beta, 2) : null) + '</div>' +
         '<p class="sfd-footer-note">Source: Yahoo Finance, delayed by about 15 minutes. Educational data only — not investment advice.</p></div>';
     }
-    html += '<p class="sfd-source"><strong>Data notes:</strong> Prices and ratios are delayed by about 15 minutes unless stated; company fundamentals and charts update nightly; Screener.in filings are cached for 12 hours. Derived values are labelled. Educational information only — not investment advice. <a href="/finance/#markets/stock-fundamentals" data-reset style="color:var(--sfd-gold-ink)">Reset view</a></p>';
+    html += '<p class="sfd-source"><strong>Data notes:</strong> Prices and ratios are delayed by about 15 minutes unless stated; company fundamentals and candle history update nightly; Screener.in filings are cached for 12 hours. Derived values are labelled. Educational information only — not investment advice. <a href="/finance/#markets/stock-fundamentals" data-reset>Reset view</a></p>';
     body.innerHTML = html;
-    renderChart();
     initAfterRender();
+    renderCharts(true);
   }
   function kpiHtml(label, val, sub) {
-    return '<div class="sfd-kpi"><span>' + esc(label) + '</span><b' + (val == null || val === '—' ? ' class="is-na">Not reported' : '>' + esc(val)) + (val == null || val === '—' ? '' : '') + '</b>' + (sub ? '<small style="display:block;font-size:10.5px;color:var(--sfd-faint);margin-top:1px">' + esc(sub) + '</small>' : '') + '</div>';
+    var missing = val == null || val === '—';
+    return '<div class="sfd-kpi"><span>' + esc(label) + '</span><b' + (missing ? ' class="is-na">Not reported' : '>' + esc(val)) + '</b>' + (sub ? '<small style="display:block;font-size:10.5px;color:var(--sfd-faint);margin-top:1px">' + esc(sub) + '</small>' : '') + '</div>';
   }
-  function renderRangesHtml() {
+  function renderPulseContent() {
     var ov = ui.overview || {}, q = ov.quote || {}, ch = ov.chart || {}, sym = symOf(ov);
     var mode = ui.mode;
-    var html = '<div class="sfd-toggle" role="group" aria-label="Metric view"><button type="button" data-mode="trader" aria-pressed="' + (mode === 'trader') + '">Trader</button><button type="button" data-mode="investor" aria-pressed="' + (mode === 'investor') + '">Investor</button></div>';
-    function rangeBar(label, lo, hi, val, neutral) {
+    function rangeBar(label, lo, hi, val) {
       if (!isNum(lo) || !isNum(hi) || !isNum(val) || hi < lo) return '<div class="sfd-range"><div class="sfd-range-head"><span>' + esc(label) + '</span><strong>Not reported</strong></div><div class="sfd-range-track is-neutral" role="img" aria-label="' + esc(label) + ' not available"></div></div>';
       var p = hi > lo ? Math.max(0, Math.min(100, ((val - lo) / (hi - lo)) * 100)) : 50;
       return '<div class="sfd-range"><div class="sfd-range-head"><span>' + esc(label) + '</span><strong>' + esc(fmtMoney(lo, sym)) + ' – ' + esc(fmtMoney(hi, sym)) + '</strong></div>' +
-        '<div class="sfd-range-track' + (neutral ? ' is-neutral' : '') + '" role="img" aria-label="' + esc(label + ': low ' + fmtMoney(lo, sym) + ', high ' + fmtMoney(hi, sym) + ', current ' + fmtMoney(val, sym)) + '"><span class="sfd-range-mark" style="left:' + p.toFixed(1) + '%"></span></div>' +
+        '<div class="sfd-range-track" role="img" aria-label="' + esc(label + ': low ' + fmtMoney(lo, sym) + ', high ' + fmtMoney(hi, sym) + ', current ' + fmtMoney(val, sym)) + '"><span class="sfd-range-mark" style="left:' + p.toFixed(1) + '%"></span></div>' +
         '<div class="sfd-range-ends"><span>' + esc(fmtMoney(lo, sym)) + '</span><span>' + esc(fmtMoney(hi, sym)) + '</span></div></div>';
     }
-    html += rangeBar('Day range', q.dayLow, q.dayHigh, q.price, false) + rangeBar('52-week range', q.week52Low, q.week52High, q.price, false);
+    var ranges = rangeBar('Day range', q.dayLow, q.dayHigh, q.price) + rangeBar('52-week range', q.week52Low, q.week52High, q.price);
     var metrics = [];
     if (mode === 'trader') {
       var ctx = ov.marketContext || {};
-      if (ctx.indiaVix && isNum(ctx.indiaVix.value)) metrics.push(['India VIX', fmtNum(ctx.indiaVix.value, 2), isNum(ctx.indiaVix.changePct) ? (ctx.indiaVix.changePct > 0 ? '+' : '') + fmtNum(ctx.indiaVix.changePct, 2) + '%' : 'Market context']);
-      if (isNum(q.volume)) metrics.push(['Volume', fmtCompact(q.volume, ''), isNum(q.avgVolume) ? (q.avgVolume ? fmtNum(q.volume / q.avgVolume, 2) + '× 30-day avg' : null) : null]);
+      if (ctx.indiaVix && isNum(ctx.indiaVix.value)) metrics.push(['India VIX', fmtNum(ctx.indiaVix.value, 2), isNum(ctx.indiaVix.changePct) ? (ctx.indiaVix.changePct > 0 ? '+' : '') + fmtNum(ctx.indiaVix.changePct, 2) + '% today' : 'Market context']);
+      if (isNum(q.volume)) metrics.push(['Volume', fmtCompact(q.volume, ''), isNum(q.avgVolume) && q.avgVolume ? fmtNum(q.volume / q.avgVolume, 2) + '× 30-day avg' : null]);
       if (isNum(q.fiftyDayAvg)) metrics.push(['50-day average', fmtMoney(q.fiftyDayAvg, sym), q.price != null ? ((q.price >= q.fiftyDayAvg ? '+' : '') + fmtNum(((q.price - q.fiftyDayAvg) / q.fiftyDayAvg) * 100, 2) + '% vs price') : null]);
       if (isNum(q.twoHundredDayAvg)) metrics.push(['200-day average', fmtMoney(q.twoHundredDayAvg, sym), q.price != null ? ((q.price >= q.twoHundredDayAvg ? '+' : '') + fmtNum(((q.price - q.twoHundredDayAvg) / q.twoHundredDayAvg) * 100, 2) + '% vs price') : null]);
       if (isNum(q.beta)) metrics.push(['Beta', fmtNum(q.beta, 2), 'Volatility vs market']);
-      if (isNum(q.previousClose)) metrics.push(['Previous close', fmtMoney(q.previousClose, sym), 'Reference line on 1D chart']);
+      if (isNum(q.previousClose)) metrics.push(['Previous close', fmtMoney(q.previousClose, sym), 'Dashed line on 1D chart']);
       var lb = ch.lastBar;
       if (lb && isNum(lb.h) && isNum(lb.l) && isNum(lb.c)) {
         var P = (lb.h + lb.l + lb.c) / 3, R1 = 2 * P - lb.l, S1 = 2 * P - lb.h;
@@ -526,8 +549,8 @@
     } else {
       var v = ov.valuation || {}, pr = ov.profitability || {}, h = ov.health || {}, d = ov.dividend || {};
       var scr = ov.screener || {};
-      metrics.push(['P/E (TTM)', isNum(v.peTrailing) ? fmtNum(v.peTrailing, 2) : null, isNum(v.peForward) ? 'Forward ' + fmtNum(v.peForward, 2) : null]);
-      metrics.push(['Price / Book', isNum(v.priceToBook) ? fmtNum(v.priceToBook, 2) : null, isNum(v.bookValue) ? 'Book value ' + fmtMoney(v.bookValue, sym) : null]);
+      metrics.push(['P/E (TTM)', isNum(v.peTrailing) ? fmtNum(v.peTrailing, 2) + '×' : null, isNum(v.peForward) ? 'Forward ' + fmtNum(v.peForward, 2) + '×' : null]);
+      metrics.push(['Price / Book', isNum(v.priceToBook) ? fmtNum(v.priceToBook, 2) + '×' : null, isNum(v.bookValue) ? 'Book value ' + fmtMoney(v.bookValue, sym) : null]);
       metrics.push(['ROE', isNum(pr.roe) ? fmtPct(pr.roe) : null, isNum(pr.roa) ? 'ROA ' + fmtPct(pr.roa) : null]);
       metrics.push(['ROCE', scr.available && isNum(scr.roce) ? fmtPctPts(scr.roce) : null, scr.available && isNum(scr.roce) ? 'From Screener.in filings' : (scr.available ? 'Not reported for this company' : 'Not in Yahoo feed')]);
       metrics.push(['Dividend yield', isNum(d.dividendYield) ? fmtPct(d.dividendYield) : null, isNum(d.payoutRatio) ? 'Payout ' + fmtPct(d.payoutRatio) : null]);
@@ -535,142 +558,342 @@
       metrics.push(['EPS (TTM)', isNum(v.epsTrailing) ? fmtMoney(v.epsTrailing, sym) : null, isNum(v.epsForward) ? 'Forward ' + fmtMoney(v.epsForward, sym) : null]);
       metrics.push(['Net margin', isNum(pr.profitMargin) ? fmtPct(pr.profitMargin) : null, isNum(pr.operatingMargin) ? 'Operating ' + fmtPct(pr.operatingMargin) : null]);
     }
-    html += '<dl class="sfd-metrics">' + metrics.map(function (x) {
+    var metricsHtml = '<dl class="sfd-metrics">' + metrics.map(function (x) {
       var val = x[1];
       return '<div class="sfd-metric"><dt>' + esc(x[0]) + '</dt><dd' + (val == null ? ' class="is-na">Not reported' : '>' + esc(val)) + '</dd>' + (x[2] ? '<small>' + esc(x[2]) + '</small>' : '') + '</div>';
     }).join('') + '</dl>';
-    return html;
+    return '<div class="sfd-rangeboard">' + ranges + '</div>' + metricsHtml;
+  }
+  function refreshPulse() {
+    var el = document.getElementById('sfdPulseContent');
+    if (el) { el.innerHTML = renderPulseContent(); el.classList.remove('sfd-anim-in'); void el.offsetWidth; el.classList.add('sfd-anim-in'); }
+    $$('.sfd-toggle [data-mode]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === ui.mode)); });
   }
 
-  /* ---------- price chart (real SVG from daily / intraday closes) ---------- */
-  function chartSeries(ov, range) {
+  /* ---------- candlestick chart engine (canvas, real OHLCV) ---------- */
+  var CHART_COL = { up: '#2FD08E', down: '#FF626F', flat: '#9CA3AF', gold: '#E9B45B', text: 'rgba(244,241,234,0.62)', faint: 'rgba(244,241,234,0.44)', grid: 'rgba(255,255,255,0.065)', cross: 'rgba(244,241,234,0.34)' };
+  var reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+
+  function normalizeBars(ov, range) {
     var ch = (ov && ov.chart) || {};
     var arr = (ch.ranges && ch.ranges[range]) || [];
-    return arr.filter(function (p) { return Array.isArray(p) && isFinite(p[0]) && isFinite(p[1]); });
-  }
-  function timeLabel(t, range) {
-    var d = new Date(t * 1000);
-    try {
-      if (range === '1D') return new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(d);
-      if (range === '5D') return new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(d);
-      if (range === '5Y' || range === 'MAX') return new Intl.DateTimeFormat('en-IN', { month: 'short', year: '2-digit', timeZone: 'Asia/Kolkata' }).format(d);
-      return new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }).format(d);
-    } catch (e) { return d.toLocaleDateString('en-IN'); }
-  }
-  function fullTimeLabel(t, range) {
-    var d = new Date(t * 1000);
-    try {
-      if (range === '1D') return new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(d) + ' IST';
-      return new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }).format(d);
-    } catch (e) { return d.toLocaleDateString('en-IN'); }
-  }
-  function priceChartSvg(series, prevClose, range, sym, W, H) {
-    if (!series || series.length < 2) return { svg: '<div class="sfd-chartempty">No price history is available for ' + esc(range) + ' on this symbol.</div>', geo: null };
-    var padL = 6, padR = 62, padT = 14, padB = 24;
-    var plotW = Math.max(60, W - padL - padR), plotH = Math.max(60, H - padT - padB);
-    var rawLo = Infinity, rawHi = -Infinity;
-    series.forEach(function (p) { if (p[1] < rawLo) rawLo = p[1]; if (p[1] > rawHi) rawHi = p[1]; });
-    var usePrev = isNum(prevClose) && (range === '1D' || (prevClose >= rawLo && prevClose <= rawHi));
-    var lo = Math.min(rawLo, usePrev ? prevClose : rawLo), hi = Math.max(rawHi, usePrev ? prevClose : rawHi);
-    var pad = (hi - lo) * 0.07 || Math.abs(hi || 1) * 0.01 || 1; lo -= pad; hi += pad;
-    var baseline = (range === '1D' && isNum(prevClose)) ? prevClose : series[0][1];
-    var perf = baseline ? ((series[series.length - 1][1] - baseline) / baseline) * 100 : 0;
-    var up = perf >= 0;
-    var stroke = up ? '#0F6B4A' : '#D61F26';
-    if (document.documentElement.getAttribute('data-theme') === 'dark') stroke = up ? '#4ECB9A' : '#FB7185';
-    var n = series.length;
-    var pts = series.map(function (p, i) { return { x: padL + (i / (n - 1)) * plotW, y: padT + (1 - (p[1] - lo) / (hi - lo)) * plotH, t: p[0], v: p[1] }; });
-    var line = pts.map(function (p, i) { return (i ? 'L' : 'M') + p.x.toFixed(2) + ' ' + p.y.toFixed(2); }).join(' ');
-    var area = line + ' L' + (padL + plotW).toFixed(2) + ' ' + (padT + plotH).toFixed(2) + ' L' + padL.toFixed(2) + ' ' + (padT + plotH).toFixed(2) + ' Z';
-    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="Price chart, ' + esc(range) + ', ' + (perf >= 0 ? 'up' : 'down') + ' ' + fmtNum(Math.abs(perf), 2) + ' percent">' +
-      '<defs><linearGradient id="sfdAreaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" style="stop-color:' + stroke + ';stop-opacity:.24"/><stop offset="100%" style="stop-color:' + stroke + ';stop-opacity:0"/></linearGradient></defs>';
-    for (var g = 0; g <= 3; g++) {
-      var gy = padT + (plotH * g) / 3, gv = hi - ((hi - lo) * g) / 3;
-      svg += '<line x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + (padL + plotW).toFixed(1) + '" y2="' + gy.toFixed(1) + '" stroke="var(--sfd-hair-soft)" stroke-width="1"/>' +
-        '<text x="' + (W - 2) + '" y="' + (gy + 3.5).toFixed(1) + '" text-anchor="end" font-size="10.5" fill="var(--sfd-faint)">' + esc(fmtCompact(gv, sym)) + '</text>';
-    }
-    if (usePrev) {
-      var py = padT + (1 - (prevClose - lo) / (hi - lo)) * plotH;
-      svg += '<line x1="' + padL + '" y1="' + py.toFixed(1) + '" x2="' + (padL + plotW).toFixed(1) + '" y2="' + py.toFixed(1) + '" stroke="var(--sfd-muted)" stroke-width="1.3" stroke-dasharray="4 4" opacity=".7"/>';
-    }
-    svg += '<path d="' + area + '" fill="url(#sfdAreaGrad)"/>' +
-      '<path d="' + line + '" fill="none" stroke="' + stroke + '" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>' +
-      '<circle cx="' + pts[n - 1].x.toFixed(2) + '" cy="' + pts[n - 1].y.toFixed(2) + '" r="8" fill="' + stroke + '" opacity=".14"/>' +
-      '<circle cx="' + pts[n - 1].x.toFixed(2) + '" cy="' + pts[n - 1].y.toFixed(2) + '" r="4" fill="' + stroke + '" stroke="var(--sfd-card)" stroke-width="1.6"/>';
-    for (var k = 0; k < 5; k++) {
-      var idx = Math.round((n - 1) * (k / 4)), px = pts[idx].x;
-      var anchor = k === 0 ? 'start' : k === 4 ? 'end' : 'middle';
-      svg += '<text x="' + px.toFixed(1) + '" y="' + (H - 5) + '" text-anchor="' + anchor + '" font-size="10.5" fill="var(--sfd-faint)">' + esc(timeLabel(pts[idx].t, range)) + '</text>';
-    }
-    svg += '<line id="sfdGuide" x1="0" y1="' + padT + '" x2="0" y2="' + (padT + plotH) + '" stroke="var(--sfd-muted)" stroke-width="1" stroke-dasharray="3 3" opacity="0"/>' +
-      '<circle id="sfdHover" cx="0" cy="0" r="5" fill="' + stroke + '" stroke="var(--sfd-card)" stroke-width="2" opacity="0"/>' +
-      '</svg>';
-    return { svg: svg, geo: { pts: pts, padL: padL, padT: padT, plotW: plotW, plotH: plotH, W: W, H: H, range: range, perf: perf, up: up, stroke: stroke, prevUsed: usePrev, prevClose: prevClose } };
-  }
-  function renderChart() {
-    var el = document.getElementById('sfdChart'); if (!el || !ui.overview) return;
-    var ov = ui.overview, range = ui.range, sym = symOf(ov);
-    var series = chartSeries(ov, range);
-    var prevClose = (ov.chart && ov.chart.prevClose != null) ? ov.chart.prevClose : (ov.quote && ov.quote.previousClose);
-    var W = el.clientWidth || 640, H = el.clientHeight || 280;
-    var r = priceChartSvg(series, prevClose, range, sym, W, H);
-    el.innerHTML = r.svg + '<div class="sfd-tip" id="sfdTip" hidden></div>';
-    ui.chartGeo = r.geo;
-    var legend = document.getElementById('sfdLegend');
-    if (legend) {
-      if (r.geo) legend.innerHTML = '<span><i' + (r.geo.up ? '' : ' class="is-down"') + '></i>Price</span>' + (r.geo.prevUsed ? '<span><i class="is-dash"></i>Previous close ' + esc(fmtMoney(prevClose, sym)) + '</span>' : '');
-      else legend.innerHTML = '';
-    }
-    var foot = document.getElementById('sfdChartFoot');
-    if (foot) {
-      if (r.geo) {
-        var lo = Math.min.apply(null, series.map(function (p) { return p[1]; })), hi = Math.max.apply(null, series.map(function (p) { return p[1]; }));
-        var ret = (r.geo.perf > 0 ? '+' : '') + fmtNum(r.geo.perf, 2) + '%';
-        foot.innerHTML = '<span><strong>' + esc(range) + ' return ' + esc(ret) + '</strong> · range ' + esc(fmtMoney(lo, sym)) + ' – ' + esc(fmtMoney(hi, sym)) + ' · ' + series.length + ' points</span><span>' + (range === '1D' ? 'Intraday 5-minute closes, delayed' : 'Daily / weekly closes from Yahoo Finance') + '</span>';
-      } else foot.innerHTML = '';
-    }
-    var svgEl = el.querySelector('svg');
-    el.onpointermove = function (ev) {
-      if (!ui.chartGeo || !ui.chartGeo.pts.length) return;
-      var rect = el.getBoundingClientRect(); var x = ev.clientX - rect.left;
-      var geo = ui.chartGeo, pts = geo.pts;
-      var rel = (x - geo.padL) / geo.plotW;
-      var i = Math.max(0, Math.min(pts.length - 1, Math.round(rel * (pts.length - 1))));
-      var pt = pts[i];
-      var guide = el.querySelector('#sfdGuide'), hov = el.querySelector('#sfdHover'), tip = el.querySelector('#sfdTip');
-      if (guide) { guide.setAttribute('x1', pt.x); guide.setAttribute('x2', pt.x); guide.setAttribute('opacity', '.6'); }
-      if (hov) { hov.setAttribute('cx', pt.x); hov.setAttribute('cy', pt.y); hov.setAttribute('opacity', '1'); }
-      if (tip) {
-        tip.hidden = false;
-        tip.innerHTML = '<b>' + esc(fmtMoney(pt.v, sym)) + '</b><span>' + esc(fullTimeLabel(pt.t, geo.range)) + '</span>';
-        var tw = tip.offsetWidth || 130;
-        tip.style.left = Math.max(tw / 2 + 4, Math.min(geo.W - tw / 2 - 4, pt.x)) + 'px';
-        tip.style.top = Math.max(44, pt.y - 8) + 'px';
+    var out = [];
+    for (var i = 0; i < arr.length; i++) {
+      var p = arr[i];
+      if (!Array.isArray(p) || !isFinite(p[0])) continue;
+      if (p.length >= 5) {
+        var o = Number(p[1]), h = Number(p[2]), l = Number(p[3]), c = Number(p[4]), v = Number(p[5] || 0);
+        if (!isFinite(c)) continue;
+        out.push({ t: Number(p[0]), o: isFinite(o) ? o : c, h: isFinite(h) ? h : Math.max(isFinite(o) ? o : c, c), l: isFinite(l) ? l : Math.min(isFinite(o) ? o : c, c), c: c, v: isFinite(v) ? v : 0 });
+      } else {
+        var cc = Number(p[1]); if (!isFinite(cc)) continue;
+        out.push({ t: Number(p[0]), o: cc, h: cc, l: cc, c: cc, v: 0 });
       }
+    }
+    return out;
+  }
+  function candleDateLabel(t, range, longForm) {
+    var d = new Date(t * 1000);
+    try {
+      if (range === '1D') return new Intl.DateTimeFormat('en-IN', longForm ? { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' } : { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(d);
+      if (range === '5D') return new Intl.DateTimeFormat('en-IN', longForm ? { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' } : { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(d);
+      if (range === '5Y' || range === 'MAX') return new Intl.DateTimeFormat('en-IN', longForm ? { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' } : { month: 'short', year: '2-digit', timeZone: 'Asia/Kolkata' }).format(d);
+      return new Intl.DateTimeFormat('en-IN', longForm ? { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' } : { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }).format(d);
+    } catch (e) { return d.toLocaleDateString('en-IN'); }
+  }
+  function prevOfBar(bars, i, prevClose) {
+    if (i > 0) return bars[i - 1].c;
+    if (isNum(prevClose)) return prevClose;
+    return bars[i].o;
+  }
+  function updateLegendHtml(target, bar, prev, range, sym, isFs) {
+    if (!target) return;
+    if (!bar) { target.innerHTML = '<span style="color:var(--c-muted)">No candles for this range.</span>'; return; }
+    var chg = isNum(prev) ? bar.c - prev : null;
+    var pct = (chg != null && prev) ? (chg / prev) * 100 : null;
+    var up = chg == null ? true : chg >= 0;
+    var cls = isFs ? (up ? 'sfd-pos' : 'sfd-neg') : (up ? 'lg-up' : 'lg-down');
+    target.innerHTML = '<span><i class="lg-o">O</i><b>' + esc(fmtMoney(bar.o, sym)) + '</b></span>' +
+      '<span><i class="lg-h">H</i><b>' + esc(fmtMoney(bar.h, sym)) + '</b></span>' +
+      '<span><i class="lg-l">L</i><b>' + esc(fmtMoney(bar.l, sym)) + '</b></span>' +
+      '<span><i class="lg-c">C</i><b>' + esc(fmtMoney(bar.c, sym)) + '</b></span>' +
+      (chg != null ? '<span class="' + cls + '">' + (up ? '▲' : '▼') + ' ' + esc(fmtMoney(Math.abs(chg), sym)) + ' (' + esc(fmtNum(Math.abs(pct), 2)) + '%)</span>' : '') +
+      '<span><i class="lg-o">Vol</i><b>' + (bar.v ? esc(fmtCompact(bar.v, '')) : '—') + '</b></span>' +
+      '<span class="lg-date">' + esc(candleDateLabel(bar.t, range, true)) + ' IST</span>';
+  }
+  function roundRect(g, x, y, w, h, r) {
+    r = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+    g.beginPath(); g.moveTo(x + r, y); g.lineTo(x + w - r, y); g.quadraticCurveTo(x + w, y, x + w, y + r); g.lineTo(x + w, y + h - r); g.quadraticCurveTo(x + w, y + h, x + w - r, y + h); g.lineTo(x + r, y + h); g.quadraticCurveTo(x, y + h, x, y + h - r); g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y); g.closePath();
+  }
+  function drawCandleChart(canvas, opts) {
+    if (!canvas || !opts) return null;
+    var bars = opts.bars || []; var W = canvas.clientWidth, H = canvas.clientHeight;
+    if (!W || !H) return null;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) { canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
+    var g = canvas.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    if (!bars.length) { canvas._geo = null; return null; }
+    var progress = opts.progress == null ? 1 : opts.progress;
+    var range = opts.range || '1Y', sym = opts.sym || '', prevClose = opts.prevClose;
+    var n = bars.length;
+    var padL = 8, padR = W < 460 ? 70 : 82, padT = 10, padB = 26;
+    var plotW = Math.max(40, W - padL - padR);
+    var hasVol = bars.some(function (b) { return b.v > 0; });
+    var volH = hasVol ? Math.max(26, Math.round((H - padT - padB) * 0.17)) : 0;
+    var gap = hasVol ? 9 : 0;
+    var priceH = Math.max(60, H - padT - padB - volH - gap);
+    var hi = -Infinity, lo = Infinity, maxV = 0;
+    bars.forEach(function (b) { if (b.h > hi) hi = b.h; if (b.l < lo) lo = b.l; if (b.v > maxV) maxV = b.v; });
+    var usePrev = isNum(prevClose) && (range === '1D' || (prevClose >= lo && prevClose <= hi));
+    if (usePrev) { hi = Math.max(hi, prevClose); lo = Math.min(lo, prevClose); }
+    var span = (hi - lo) || Math.max(1, Math.abs(hi) * 0.01);
+    hi += span * 0.07; lo -= span * 0.07;
+    var y = function (v) { return padT + (1 - (v - lo) / (hi - lo)) * priceH; };
+    var invY = function (yy) { return lo + (1 - (yy - padT) / priceH) * (hi - lo); };
+    var slot = plotW / n;
+    var bw = Math.max(1.4, Math.min(11, slot * 0.62));
+    var hover = opts.hover || null;
+    var font = '500 10.5px "IBM Plex Mono", ui-monospace, monospace';
+
+    // grid + price axis labels
+    g.font = font; g.textBaseline = 'middle'; g.textAlign = 'left';
+    for (var k = 0; k <= 4; k++) {
+      var gy = Math.round(padT + (priceH * k) / 4) + 0.5, gv = hi - ((hi - lo) * k) / 4;
+      g.strokeStyle = CHART_COL.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(padL, gy); g.lineTo(padL + plotW, gy); g.stroke();
+      g.fillStyle = CHART_COL.faint; g.fillText(fmtCompact(gv, sym), W - padR + 8, gy);
+    }
+    // vertical grid + time labels
+    var tickCount = W < 520 ? 4 : 5;
+    var lastTickX = -999;
+    g.textAlign = 'center'; g.textBaseline = 'top';
+    for (var tt = 0; tt < tickCount; tt++) {
+      var idx = Math.round((n - 1) * (tt / (tickCount - 1)));
+      var tx = padL + slot * idx + slot / 2;
+      if (tt === tickCount - 1) { g.textAlign = 'right'; }
+      else if (tt > 0) { g.textAlign = 'center'; }
+      else { g.textAlign = 'left'; }
+      var lbl = candleDateLabel(bars[idx].t, range, false);
+      if (tx - lastTickX < 46 && tt > 0) continue;
+      lastTickX = tx;
+      g.strokeStyle = CHART_COL.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(Math.round(tx) + 0.5, padT); g.lineTo(Math.round(tx) + 0.5, padT + priceH); g.stroke();
+      g.fillStyle = CHART_COL.faint; g.fillText(lbl, tt === tickCount - 1 ? Math.min(W - padR, tx + 10) : Math.max(padL, tx), padT + priceH + 8);
+    }
+    // previous close dashed line
+    if (usePrev) {
+      var py = y(prevClose);
+      g.save(); g.strokeStyle = 'rgba(233,180,91,0.55)'; g.lineWidth = 1.2; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(padL, py); g.lineTo(padL + plotW, py); g.stroke(); g.restore();
+    }
+    // clip for reveal animation
+    g.save();
+    if (progress < 1) { g.beginPath(); g.rect(padL, 0, plotW * progress + 4, H); g.clip(); }
+    // candles
+    for (var i = 0; i < n; i++) {
+      var b = bars[i];
+      var cx = padL + slot * i + slot / 2;
+      var up = b.c >= b.o, flat = Math.abs(b.c - b.o) < 1e-9;
+      var col = flat ? CHART_COL.flat : (up ? CHART_COL.up : CHART_COL.down);
+      g.strokeStyle = col; g.fillStyle = col; g.lineWidth = Math.max(1, Math.min(1.4, slot * 0.16));
+      var xw = Math.round(cx) + 0.5;
+      g.beginPath(); g.moveTo(xw, y(b.h)); g.lineTo(xw, y(b.l)); g.stroke();
+      var top = y(Math.max(b.o, b.c)), bodyH = Math.max(1, Math.abs(y(b.o) - y(b.c)));
+      if (bw >= 2.2) { roundRect(g, Math.round((cx - bw / 2) * 2) / 2, top, Math.round(bw * 2) / 2, bodyH, Math.min(2, bw / 3)); g.fill(); }
+      else { g.fillRect(Math.round(cx), top, 1, bodyH); }
+    }
+    // volume pane
+    if (hasVol && maxV > 0) {
+      var vt = padT + priceH + gap;
+      g.strokeStyle = CHART_COL.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(padL, Math.round(vt) + 0.5); g.lineTo(padL + plotW, Math.round(vt) + 0.5); g.stroke();
+      for (var vi = 0; vi < n; vi++) {
+        var vb = bars[vi], vh = (vb.v / maxV) * volH;
+        g.globalAlpha = 0.34; g.fillStyle = vb.c >= vb.o ? CHART_COL.up : CHART_COL.down;
+        g.fillRect(Math.round(padL + slot * vi + slot / 2 - bw / 2), vt + volH - vh, Math.max(1, bw), vh);
+      }
+      g.globalAlpha = 1;
+    }
+    g.restore();
+    // last price line + right-axis price tag
+    var last = bars[n - 1];
+    var ly = Math.round(y(last.c)) + 0.5;
+    var lastCol = last.c >= last.o ? CHART_COL.up : CHART_COL.down;
+    g.save(); g.globalAlpha = 0.55; g.strokeStyle = lastCol; g.lineWidth = 1; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(padL, ly); g.lineTo(padL + plotW, ly); g.stroke(); g.restore();
+    var tagTxt = fmtMoney(last.c, sym);
+    g.font = (W < 460 ? '600 9.5px ' : '600 10.5px ') + '"IBM Plex Mono", ui-monospace, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    roundRect(g, W - padR + 5, ly - 9, padR - 9, 18, 4); g.fillStyle = lastCol; g.fill();
+    g.fillStyle = '#0B0E13'; g.fillText(tagTxt, W - padR / 2 + 1, ly + 0.5);
+
+    // crosshair
+    if (hover && hover.i >= 0 && hover.i < n) {
+      var hb = bars[hover.i]; var hx = Math.round(padL + slot * hover.i + slot / 2) + 0.5;
+      g.save(); g.strokeStyle = CHART_COL.cross; g.lineWidth = 1; g.setLineDash([3, 3]);
+      g.beginPath(); g.moveTo(hx, padT); g.lineTo(hx, padT + priceH); g.stroke();
+      var hy = Math.max(padT, Math.min(padT + priceH, hover.y));
+      g.beginPath(); g.moveTo(padL, Math.round(hy) + 0.5); g.lineTo(padL + plotW, Math.round(hy) + 0.5); g.stroke(); g.restore();
+      // hover price pill on right axis
+      var hp = invY(hy); var hpTxt = fmtMoney(hp, sym);
+      g.font = (W < 460 ? '600 9.5px ' : '600 10.5px ') + '"IBM Plex Mono", ui-monospace, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      roundRect(g, W - padR + 5, hy - 9, padR - 9, 18, 4); g.fillStyle = '#F4F1EA'; g.fill(); g.fillStyle = '#0F1115'; g.fillText(hpTxt, W - padR / 2 + 1, hy + 0.5);
+      // time pill on bottom axis
+      var tTxt = candleDateLabel(hb.t, range, false); var tw = Math.max(58, g.measureText(tTxt).width + 14);
+      var tbX = Math.max(padL, Math.min(padL + plotW - tw / 2, hx));
+      roundRect(g, tbX - tw / 2, padT + priceH + 4, tw, 17, 4); g.fillStyle = '#F4F1EA'; g.fill(); g.fillStyle = '#0F1115'; g.fillText(tTxt, tbX, padT + priceH + 13);
+      // hovered candle dot ring
+      g.strokeStyle = '#F4F1EA'; g.lineWidth = 1.5; g.beginPath(); g.arc(hx - 0.5, y(hb.c), 4, 0, Math.PI * 2); g.stroke();
+    }
+    canvas._geo = { W: W, H: H, padL: padL, padR: padR, padT: padT, plotW: plotW, priceH: priceH, slot: slot, lo: lo, hi: hi, bars: bars, invY: invY, y: y, range: range, prevClose: prevClose, sym: sym };
+    return canvas._geo;
+  }
+  function bindChartCanvas(canvas, legendEl, isFs) {
+    if (!canvas) return;
+    var redraw = function (hover) {
+      var opts = canvas._opts; if (!opts) return;
+      drawCandleChart(canvas, { bars: opts.bars, prevClose: opts.prevClose, sym: opts.sym, range: opts.range, hover: hover, progress: 1 });
+      var bar = hover ? opts.bars[hover.i] : opts.bars[opts.bars.length - 1];
+      var prev = hover ? prevOfBar(opts.bars, hover.i, opts.prevClose) : prevOfBar(opts.bars, opts.bars.length - 1, opts.prevClose);
+      updateLegendHtml(legendEl, bar, prev, opts.range, opts.sym, isFs);
     };
-    el.onpointerleave = function () {
-      var guide = el.querySelector('#sfdGuide'), hov = el.querySelector('#sfdHover'), tip = el.querySelector('#sfdTip');
-      if (guide) guide.setAttribute('opacity', '0'); if (hov) hov.setAttribute('opacity', '0'); if (tip) tip.hidden = true;
+    canvas.onpointermove = function (ev) {
+      var geo = canvas._geo, opts = canvas._opts;
+      if (!geo || !opts || !opts.bars.length) return;
+      var rect = canvas.getBoundingClientRect();
+      var x = ev.clientX - rect.left, yy = ev.clientY - rect.top;
+      if (x < geo.padL || x > geo.padL + geo.plotW) { redraw(null); return; }
+      var i = Math.max(0, Math.min(opts.bars.length - 1, Math.floor((x - geo.padL) / geo.slot)));
+      var hy = Math.max(geo.padT, Math.min(geo.padT + geo.priceH, yy));
+      redraw({ i: i, y: hy });
     };
+    canvas.onpointerleave = function () { redraw(null); };
+    canvas.addEventListener('touchstart', function () { /* touch handled by pointer events */ });
+  }
+  function chartSummaryHtml(bars, prevClose, range, sym) {
+    if (!bars || !bars.length) return '';
+    var first = bars[0], last = bars[bars.length - 1];
+    var base = range === '1D' && isNum(prevClose) ? prevClose : first.o;
+    var ret = base ? ((last.c - base) / base) * 100 : 0;
+    var lo = Infinity, hi = -Infinity;
+    bars.forEach(function (b) { if (b.l < lo) lo = b.l; if (b.h > hi) hi = b.h; });
+    return '<span><strong>' + esc(range) + ' return <span class="' + (ret >= 0 ? 'ret-up' : 'ret-down') + '">' + (ret > 0 ? '+' : '') + esc(fmtNum(ret, 2)) + '%</span></strong> · range ' + esc(fmtMoney(lo, sym)) + ' – ' + esc(fmtMoney(hi, sym)) + ' · ' + bars.length + ' candles</span>';
+  }
+  function renderCharts(animate) {
+    if (ui.animId) { cancelAnimationFrame(ui.animId); ui.animId = 0; }
+    var main = document.getElementById('sfdChartCanvas');
+    if (!main || !ui.overview) return;
+    var ov = ui.overview, m = ov.meta || {}, sym = symOf(ov), range = ui.range;
+    var bars = normalizeBars(ov, range);
+    var prevClose = (ov.chart && ov.chart.prevClose != null) ? ov.chart.prevClose : (ov.quote && ov.quote.previousClose);
+    var empty = document.getElementById('sfdChartEmpty');
+    var label = document.getElementById('sfdChartRangeLabel');
+    if (label) label.textContent = range;
+    var legend = document.getElementById('sfdOhlcLegend');
+    var summary = document.getElementById('sfdChartSummary');
+    var fsLegend = document.getElementById('sfdFsLegend');
+    var fsSummary = document.getElementById('sfdFsSummary');
+    var fsCanvas = ui.fsCanvas;
+    if (!bars.length) {
+      if (empty) { empty.hidden = false; empty.textContent = 'No candle history is available for ' + range + ' on this symbol.'; }
+      var g = main.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, main.width, main.height); main._geo = null; main._opts = null;
+      if (legend) legend.innerHTML = '<span style="color:var(--c-muted)">No candles for this range.</span>';
+      if (summary) summary.innerHTML = '';
+      if (fsCanvas) { var fg = fsCanvas.getContext('2d'); fg.clearRect(0, 0, fsCanvas.width, fsCanvas.height); fsCanvas._geo = null; }
+      if (fsLegend) fsLegend.innerHTML = '';
+      if (fsSummary) fsSummary.innerHTML = '';
+      return;
+    }
+    if (empty) empty.hidden = true;
+    var opts = { bars: bars, prevClose: prevClose, sym: sym, range: range, progress: 1 };
+    main._opts = opts; bindChartCanvas(main, legend, false);
+    var last = bars[bars.length - 1], prev = prevOfBar(bars, bars.length - 1, prevClose);
+    updateLegendHtml(legend, last, prev, range, sym, false);
+    if (summary) summary.innerHTML = chartSummaryHtml(bars, prevClose, range, sym);
+    var lo = Infinity, hi = -Infinity; bars.forEach(function (b) { if (b.l < lo) lo = b.l; if (b.h > hi) hi = b.h; });
+    var base = range === '1D' && isNum(prevClose) ? prevClose : bars[0].o;
+    var ret = base ? ((last.c - base) / base) * 100 : 0;
+    var aria = (m.name || m.ticker) + ' ' + range + ' candlestick chart, ' + bars.length + ' candles, close ' + fmtMoney(last.c, sym) + ', ' + (ret >= 0 ? 'up ' : 'down ') + fmtNum(Math.abs(ret), 2) + ' percent';
+    main.setAttribute('aria-label', aria);
+    if (animate && !reduceMotion.matches) {
+      var t0 = performance.now(), dur = 480;
+      var step = function (now) {
+        var p = Math.min(1, (now - t0) / dur); var e = 1 - Math.pow(1 - p, 3);
+        drawCandleChart(main, { bars: bars, prevClose: prevClose, sym: sym, range: range, progress: e, hover: null });
+        if (p < 1) ui.animId = requestAnimationFrame(step); else ui.animId = 0;
+      };
+      drawCandleChart(main, { bars: bars, prevClose: prevClose, sym: sym, range: range, progress: 0, hover: null });
+      ui.animId = requestAnimationFrame(step);
+    } else {
+      drawCandleChart(main, { bars: bars, prevClose: prevClose, sym: sym, range: range, progress: 1, hover: null });
+    }
+    if (fsCanvas) {
+      fsCanvas._opts = opts; bindChartCanvas(fsCanvas, fsLegend, true);
+      drawCandleChart(fsCanvas, { bars: bars, prevClose: prevClose, sym: sym, range: range, progress: 1, hover: null });
+      updateLegendHtml(fsLegend, last, prev, range, sym, true);
+      if (fsSummary) fsSummary.innerHTML = chartSummaryHtml(bars, prevClose, range, sym);
+      fsCanvas.setAttribute('aria-label', aria);
+    }
+  }
+  function setRange(range) {
+    if (RANGES.indexOf(range) < 0 || ui.range === range) return;
+    ui.range = range;
+    $$('.sfd-tf').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-range') === range)); });
+    renderCharts(true);
+  }
+  function trapFocus(ev, container) {
+    var nodes = $$('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])', container).filter(function (el) { return !el.disabled && el.offsetParent !== null; });
+    if (!nodes.length) return;
+    var first = nodes[0], last = nodes[nodes.length - 1], active = document.activeElement;
+    if (ev.shiftKey && active === first) { ev.preventDefault(); last.focus(); }
+    else if (!ev.shiftKey && active === last) { ev.preventDefault(); first.focus(); }
+  }
+  function openFullscreen() {
+    if (!ui.overview || ui.fsEl) return;
+    ui.fsTrigger = document.activeElement;
+    var ov = ui.overview, m = ov.meta || {}, q = ov.quote || {}, sym = symOf(ov);
+    var delta = q.changePct;
+    var el = document.createElement('div');
+    el.className = 'sfd-fs'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Full screen candlestick chart');
+    el.innerHTML = '<div class="sfd-fs-inner">' +
+      '<div class="sfd-fs-head"><div class="sfd-fs-id"><span class="sfd-fs-name">' + esc(m.name || m.ticker) + '</span><span class="sfd-fs-sym">' + esc((m.exchangeLabel || '') + ' · ' + (m.ticker || '') + ' · ' + (m.type || 'equity').toUpperCase()) + '</span></div>' +
+      '<div class="sfd-fs-px"><b>' + esc(fmtMoney(q.price, sym)) + '</b><span class="' + (isNum(delta) ? (delta >= 0 ? 'sfd-pos' : 'sfd-neg') : '') + '">' + (isNum(delta) ? arrow(delta) + ' ' + fmtNum(Math.abs(delta), 2) + '%' : '') + '</span></div>' +
+      '<button type="button" class="sfd-fs-close" data-fs-close aria-label="Exit full screen">' + IC_CLOSE + '<span>Close</span></button></div>' +
+      '<div class="sfd-fs-tools"><div class="sfd-tfset" role="group" aria-label="Chart range">' + rangeButtonsHtml(ui.range) + '</div><div class="sfd-fs-legend" id="sfdFsLegend"></div></div>' +
+      '<div class="sfd-fs-stage"><canvas id="sfdFsCanvas" role="img" aria-label="Full screen candlestick chart"></canvas></div>' +
+      '<div class="sfd-fs-foot"><span id="sfdFsSummary"></span><span>Yahoo Finance · delayed · educational only</span></div></div>';
+    document.body.appendChild(el);
+    ui.fsEl = el; ui.fsOpen = true; ui.fsCanvas = el.querySelector('#sfdFsCanvas');
+    document.body.classList.add('sfd-fs-open');
+    el.addEventListener('click', function (ev) {
+      if (ev.target === el || ev.target.closest('[data-fs-close]')) { closeFullscreen(); return; }
+      var rb = ev.target.closest('[data-range]'); if (rb) setRange(rb.getAttribute('data-range'));
+    });
+    el.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape') { ev.preventDefault(); closeFullscreen(); }
+      else if (ev.key === 'Tab') trapFocus(ev, el);
+    });
+    requestAnimationFrame(function () {
+      if (!ui.fsEl) return;
+      renderCharts(false);
+      var btn = el.querySelector('[data-fs-close]'); if (btn) btn.focus();
+    });
+  }
+  function closeFullscreen() {
+    if (!ui.fsEl) return;
+    try { ui.fsEl.remove(); } catch (e) {}
+    ui.fsEl = null; ui.fsOpen = false; ui.fsCanvas = null;
+    document.body.classList.remove('sfd-fs-open');
+    var tr = ui.fsTrigger; ui.fsTrigger = null;
+    if (tr && tr.focus) { try { tr.focus(); } catch (e) {} }
+    renderCharts(false);
   }
 
-  /* ---------- diagrams ---------- */
+  /* ---------- diagrams (bento, data-driven SVG) ---------- */
   function screenerOn(st) { return !!(st && st.screener && st.screener.available); }
   function findRow(table, needles) {
     if (!table || !table.rows) return null;
     for (var n = 0; n < needles.length; n++) {
       for (var i = 0; i < table.rows.length; i++) {
-        var lab = String(table.rows[i].label || '').toLowerCase();
-        if (lab.indexOf(needles[n].toLowerCase()) > -1) return table.rows[i];
+        var lab = String(table.rows[i].label || '').trim().toLowerCase();
+        if (lab.indexOf(needles[n].toLowerCase()) === 0 || lab.indexOf(needles[n].toLowerCase()) > -1) return table.rows[i];
       }
     }
     return null;
-  }
-  function tailVals(row, n) {
-    if (!row || !row.values) return [];
-    var out = [];
-    for (var i = Math.max(0, row.values.length - n); i < row.values.length; i++) out.push(row.values[i]);
-    return out;
   }
   function incomeModel(ov, st, period) {
     var scr = st && st.screener;
@@ -678,7 +901,7 @@
       var tbl = period === 'quarterly' ? scr.incomeQuarterly : scr.incomeAnnual;
       if (tbl && tbl.periods && tbl.periods.length) {
         var sales = findRow(tbl, ['Sales', 'Revenue']), op = findRow(tbl, ['Operating Profit']), net = findRow(tbl, ['Net Profit']), opm = findRow(tbl, ['OPM']);
-        var n = Math.min(period === 'quarterly' ? 5 : 5, tbl.periods.length);
+        var n = Math.min(5, tbl.periods.length);
         var rows = [];
         for (var i = tbl.periods.length - n; i < tbl.periods.length; i++) {
           rows.push({ label: tbl.periods[i], revenue: sales ? sales.values[i] : null, operating: op ? op.values[i] : null, net: net ? net.values[i] : null, margin: opm ? opm.values[i] : (net && sales && sales.values[i] ? (net.values[i] / sales.values[i]) * 100 : null) });
@@ -699,36 +922,39 @@
   function revenueSvg(model) {
     var rows = model.rows || [];
     if (!rows.length) return '<div class="sfd-empty">Quarterly and annual revenue / profit history is not available for this company in the current feeds.</div>';
-    var W = 560, H = 240, padL = 8, padR = 64, padT = 24, padB = 34;
+    var W = 640, H = 258, padL = 10, padR = 68, padT = 28, padB = 36;
     var plotW = W - padL - padR, plotH = H - padT - padB;
     var vals = [];
     rows.forEach(function (r) { ['revenue', 'operating', 'net'].forEach(function (k) { if (isNum(r[k])) vals.push(r[k]); }); });
     var hi = Math.max.apply(null, vals.concat([0])), lo = Math.min.apply(null, vals.concat([0]));
     if (!hi) hi = 1; if (lo > 0) lo = 0; hi = hi * 1.1;
     var y = function (v) { return padT + (1 - (v - lo) / (hi - lo)) * plotH; };
-    var slot = plotW / rows.length, bw = Math.min(22, Math.max(7, slot / 4.4));
-    var colors = { revenue: '#B7791F', operating: '#F59E0B', net: '#0F6B4A' };
+    var slot = plotW / rows.length, bw = Math.min(24, Math.max(8, slot / 4.6));
     var keys = model.hasOperating ? ['revenue', 'operating', 'net'] : ['revenue', 'net'];
-    var svg = '<svg class="sfd-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Revenue and profit by ' + esc(model.periodLabel === 'quarterly' ? 'quarter' : 'year') + '">';
+    var fills = { revenue: 'url(#sfdGoldGrad)', operating: 'url(#sfdAmberGrad)', net: 'url(#sfdGreenGrad)' };
+    var flat = { revenue: '#B7791F', operating: '#F59E0B', net: '#0F6B4A' };
+    var svg = '<svg class="sfd-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Revenue and profit by ' + esc(model.periodLabel === 'quarterly' ? 'quarter' : 'year') + '">' +
+      '<defs><linearGradient id="sfdGoldGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#D69A3A"/><stop offset="100%" stop-color="#9C6413"/></linearGradient>' +
+      '<linearGradient id="sfdAmberGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F7B63A"/><stop offset="100%" stop-color="#D98C0B"/></linearGradient>' +
+      '<linearGradient id="sfdGreenGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1E9570"/><stop offset="100%" stop-color="#0B5540"/></linearGradient></defs>';
     for (var g = 0; g <= 3; g++) {
-      var gy = padT + (plotH * g) / 3, gv = hi - ((hi - lo) * g) / 3;
-      svg += '<line x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + gy.toFixed(1) + '" stroke="var(--sfd-hair-soft)" stroke-width="1"/>' +
-        '<text x="' + (W - 2) + '" y="' + (gy + 3.5).toFixed(1) + '" text-anchor="end" font-size="9.5" fill="var(--sfd-faint)">' + esc(axisFmt(gv, model.unit, model.sym)) + '</text>';
+      var gy = Math.round(padT + (plotH * g) / 3) + 0.5, gv = hi - ((hi - lo) * g) / 3;
+      svg += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (W - padR) + '" y2="' + gy + '" stroke="var(--sfd-hair-soft)" stroke-width="1" stroke-dasharray="' + (g === 0 ? '0' : '2 4') + '"/>' +
+        '<text x="' + (W - 2) + '" y="' + (gy + 3.5) + '" text-anchor="end" font-size="10" fill="var(--sfd-faint)">' + esc(axisFmt(gv, model.unit, model.sym)) + '</text>';
     }
-    if (lo < 0) svg += '<line x1="' + padL + '" y1="' + y(0).toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y(0).toFixed(1) + '" stroke="var(--sfd-muted)" stroke-width="1"/>';
-    var zero = y(0);
+    if (lo < 0) svg += '<line x1="' + padL + '" y1="' + y(0) + '" x2="' + (W - padR) + '" y2="' + y(0) + '" stroke="var(--sfd-muted)" stroke-width="1"/>';
+    var zero = y(0), bi = 0;
     rows.forEach(function (r, i) {
       var cx = padL + slot * i + slot / 2;
-      var totalBars = keys.length;
-      var start = cx - (totalBars * bw + (totalBars - 1) * 3) / 2;
+      var start = cx - (keys.length * bw + (keys.length - 1) * 4) / 2;
       keys.forEach(function (k, j) {
         if (!isNum(r[k])) return;
-        var bx = start + j * (bw + 3);
+        var bx = start + j * (bw + 4);
         var top = r[k] >= 0 ? y(r[k]) : zero, bh = Math.abs(y(r[k]) - zero);
-        svg += '<rect x="' + bx.toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(1, bh).toFixed(1) + '" rx="2.5" fill="' + colors[k] + '" opacity="' + (k === 'operating' ? '.88' : '1') + '"><title>' + esc(rows[i].label + ' ' + k + ': ' + valFmt(r[k], model.unit, model.sym)) + '</title></rect>';
+        svg += '<rect class="sfd-bar" style="--i:' + (bi++) + '" x="' + bx.toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(2, bh).toFixed(1) + '" rx="3.5" fill="' + fills[k] + '" data-flat="' + flat[k] + '"><title>' + esc(rows[i].label + ' · ' + (k === 'revenue' ? 'Revenue' : k === 'operating' ? 'Operating profit' : 'Net profit') + ': ' + valFmt(r[k], model.unit, model.sym)) + '</title></rect>';
       });
-      svg += '<text x="' + cx.toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="10" fill="var(--sfd-faint)">' + esc(String(r.label).replace(/^([A-Za-z]{3}) (\d{4})$/, '$1 $2')) + '</text>';
-      if (isNum(r.margin)) svg += '<text x="' + cx.toFixed(1) + '" y="' + (padT - 3) + '" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--sfd-muted)">' + esc(fmtNum(r.margin, 1) + '%') + '</text>';
+      svg += '<text x="' + cx.toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="10.5" fill="var(--sfd-faint)">' + esc(String(r.label)) + '</text>';
+      if (isNum(r.margin)) svg += '<text x="' + cx.toFixed(1) + '" y="' + (padT - 10) + '" text-anchor="middle" font-size="10" font-weight="600" fill="var(--sfd-muted)">' + esc(fmtNum(r.margin, 1) + '%') + '</text>';
     });
     svg += '</svg>';
     return svg;
@@ -765,27 +991,29 @@
       steps.push({ label: it.label, value: it.value, from: from, to: to, kind: it.kind });
     });
     if (hi === lo) hi = lo + 1;
-    var pad = (hi - lo) * 0.12; lo -= pad; hi += pad;
-    var W = 560, H = 240, padL = 58, padR = 12, padT = 20, padB = 40, plotW = W - padL - padR, plotH = H - padT - padB;
+    var pad = (hi - lo) * 0.14; lo -= pad; hi += pad;
+    var W = 640, H = 258, padL = 62, padR = 14, padT = 26, padB = 42, plotW = W - padL - padR, plotH = H - padT - padB;
     var y = function (v) { return padT + (1 - (v - lo) / (hi - lo)) * plotH; };
-    var slot = plotW / steps.length, bw = Math.min(56, slot * 0.5);
+    var slot = plotW / steps.length, bw = Math.min(62, slot * 0.46);
     var svg = '<svg class="sfd-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Cash flow waterfall for ' + esc(model.period) + '">';
     for (var g = 0; g <= 3; g++) {
-      var gy = padT + (plotH * g) / 3, gv = hi - ((hi - lo) * g) / 3;
-      svg += '<line x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + gy.toFixed(1) + '" stroke="var(--sfd-hair-soft)" stroke-width="1"/><text x="' + (padL - 6) + '" y="' + (gy + 3.5).toFixed(1) + '" text-anchor="end" font-size="9.5" fill="var(--sfd-faint)">' + esc(axisFmt(gv, model.unit, model.sym)) + '</text>';
+      var gy = Math.round(padT + (plotH * g) / 3) + 0.5, gv = hi - ((hi - lo) * g) / 3;
+      svg += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (W - padR) + '" y2="' + gy + '" stroke="var(--sfd-hair-soft)" stroke-width="1" stroke-dasharray="' + (g === 0 ? '0' : '2 4') + '"/>' +
+        '<text x="' + (padL - 8) + '" y="' + (gy + 3.5) + '" text-anchor="end" font-size="10" fill="var(--sfd-faint)">' + esc(axisFmt(gv, model.unit, model.sym)) + '</text>';
     }
-    svg += '<line x1="' + padL + '" y1="' + y(0).toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y(0).toFixed(1) + '" stroke="var(--sfd-muted)" stroke-width="1"/>';
+    svg += '<line x1="' + padL + '" y1="' + y(0) + '" x2="' + (W - padR) + '" y2="' + y(0) + '" stroke="var(--sfd-muted)" stroke-width="1"/>';
     steps.forEach(function (s, i) {
       var cx = padL + slot * i + slot / 2;
       var top = y(Math.max(s.from, s.to)), bh = Math.abs(y(s.from) - y(s.to));
       var positive = s.value >= 0;
-      var col = s.kind === 'total' ? (positive ? '#0F6B4A' : '#D61F26') : (positive ? '#B7791F' : '#D61F26');
-      if (s.kind === 'delta') col = positive ? '#0F6B4A' : '#B7791F';
-      svg += '<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(2, bh).toFixed(1) + '" rx="4" fill="' + col + '" opacity="' + (s.kind === 'total' ? '1' : '.9') + '"><title>' + esc(s.label + ': ' + valFmt(s.value, model.unit, model.sym)) + '</title></rect>';
+      var fill = s.kind === 'total' ? (positive ? 'url(#sfdGreenGrad)' : '#D61F26') : (positive ? 'url(#sfdGoldGrad)' : '#B7791F');
+      if (s.kind === 'delta' && positive) fill = 'url(#sfdGreenGrad)';
+      if (s.kind === 'delta' && !positive) fill = 'url(#sfdGoldGrad)';
+      svg += '<rect class="sfd-bar" style="--i:' + i + '" x="' + (cx - bw / 2).toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(3, bh).toFixed(1) + '" rx="4" fill="' + fill + '"><title>' + esc(s.label + ': ' + valFmt(s.value, model.unit, model.sym)) + '</title></rect>';
       if (i < steps.length - 1) svg += '<line x1="' + (cx + bw / 2).toFixed(1) + '" y1="' + y(s.to).toFixed(1) + '" x2="' + (padL + slot * (i + 1) + slot / 2 - bw / 2).toFixed(1) + '" y2="' + y(s.to).toFixed(1) + '" stroke="var(--sfd-faint)" stroke-width="1" stroke-dasharray="3 3"/>';
       var short = model.unit === 'cr' ? fmtCr(Math.abs(s.value)) : fmtCompact(s.value, model.sym);
-      svg += '<text x="' + cx.toFixed(1) + '" y="' + (H - 22) + '" text-anchor="middle" font-size="9.5" fill="var(--sfd-faint)">' + esc(s.label.length > 14 ? s.label.slice(0, 13) + '…' : s.label) + '</text>' +
-        '<text x="' + cx.toFixed(1) + '" y="' + (top - 5).toFixed(1) + '" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--sfd-muted)">' + esc((s.kind === 'delta' && s.value > 0 ? '+' : '') + short) + '</text>';
+      svg += '<text x="' + cx.toFixed(1) + '" y="' + (H - 22) + '" text-anchor="middle" font-size="10.5" fill="var(--sfd-faint)">' + esc(s.label) + '</text>' +
+        '<text x="' + cx.toFixed(1) + '" y="' + Math.max(13, top - 7).toFixed(1) + '" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--sfd-muted)">' + esc((s.kind === 'delta' && s.value > 0 ? '+' : '') + (s.value < 0 ? '-' : '') + short) + '</text>';
     });
     svg += '</svg>';
     return svg;
@@ -808,22 +1036,23 @@
     if (!isNum(h.totalCash) && !isNum(h.totalDebt)) return null;
     var rows = [];
     if (isNum(h.totalDebt) || isNum(h.totalCash)) rows.push({ label: 'Debt vs cash', total: Math.max(h.totalDebt || 0, h.totalCash || 0), segments: [{ label: 'Total debt', value: h.totalDebt, color: '#B7791F' }, { label: 'Cash & equivalents', value: h.totalCash, color: '#0F6B4A' }] });
-    return { period: 'Latest reported', unit: 'abs', sym: sym, source: 'Yahoo Finance', rows: rows, kpis: [['Total debt', h.totalDebt], ['Cash', h.totalCash], ['Net debt (derived)', h.netDebt], ['Debt / Equity', h.debtToEquity != null ? ({ v: fmtNum(h.debtToEquity / 100, 2) + '×' }) : null], ['Current ratio', h.currentRatio], ['Quick ratio', h.quickRatio]] };
+    return { period: 'Latest reported', unit: 'abs', sym: sym, source: 'Yahoo Finance', rows: rows };
   }
   function stackSvg(model) {
     if (!model || !model.rows || !model.rows.length) return '';
-    var W = 560, rowH = 46, gap = 26, padT = 8, H = padT + model.rows.length * (rowH + gap) + 8;
+    var W = 640, rowH = 48, gap = 30, padT = 8, H = padT + model.rows.length * (rowH + gap) + 8;
     var svg = '<svg class="sfd-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Balance sheet composition">';
+    var bi = 0;
     model.rows.forEach(function (r, ri) {
       var total = r.segments.reduce(function (a, s) { return a + (isNum(s.value) && s.value > 0 ? s.value : 0); }, 0);
       var yTop = padT + ri * (rowH + gap);
-      svg += '<text x="0" y="' + (yTop + 12) + '" font-size="11" font-weight="600" fill="var(--sfd-muted)">' + esc(r.label) + ' · ' + esc(axisFmt(total, model.unit, model.sym)) + '</text>';
+      svg += '<text x="0" y="' + (yTop + 12) + '" font-size="11.5" font-weight="600" fill="var(--sfd-muted)">' + esc(r.label) + ' · ' + esc(axisFmt(total, model.unit, model.sym)) + '</text>';
       var x = 0, bw = W;
       r.segments.forEach(function (s) {
         if (!isNum(s.value) || s.value <= 0 || !total) return;
         var w = (s.value / total) * bw;
-        svg += '<rect x="' + x.toFixed(1) + '" y="' + (yTop + 20) + '" width="' + Math.max(1, w).toFixed(1) + '" height="26" rx="4" fill="' + s.color + '"><title>' + esc(s.label + ': ' + valFmt(s.value, model.unit, model.sym) + ' (' + fmtNum(s.value / total * 100, 1) + '%)') + '</title></rect>';
-        if (w > 58) svg += '<text x="' + (x + 7).toFixed(1) + '" y="' + (yTop + 37) + '" font-size="10" font-weight="600" fill="' + (s.color === '#F59E0B' || s.color === '#9CA3AF' || s.color === '#B7791F' ? '#0F1115' : '#FFFFFF') + '">' + esc(fmtNum(s.value / total * 100, 1) + '%') + '</text>';
+        svg += '<rect class="sfd-barx" style="--i:' + (bi++) + '" x="' + x.toFixed(1) + '" y="' + (yTop + 22) + '" width="' + Math.max(1, w).toFixed(1) + '" height="30" rx="6" fill="' + s.color + '"><title>' + esc(s.label + ': ' + valFmt(s.value, model.unit, model.sym) + ' (' + fmtNum(s.value / total * 100, 1) + '%)') + '</title></rect>';
+        if (w > 62) svg += '<text x="' + (x + 9).toFixed(1) + '" y="' + (yTop + 41) + '" font-size="11" font-weight="700" fill="' + (s.color === '#F59E0B' || s.color === '#9CA3AF' || s.color === '#B7791F' ? '#0F1115' : '#FFFFFF') + '">' + esc(fmtNum(s.value / total * 100, 1) + '%') + '</text>';
         x += w;
       });
     });
@@ -839,7 +1068,7 @@
       (sh.rows || []).forEach(function (r) {
         if (/shareholder/i.test(r.label) || !isNum(r.values[p])) return;
         var key = Object.keys(palette).filter(function (k) { return r.label.toLowerCase().indexOf(k.toLowerCase()) === 0; })[0];
-        segs.push({ label: r.label, value: r.values[p], color: key ? palette[key] : '#64748B', qoq: isNum(qoq[r.label]) ? qoq[r.label] : null });
+        segs.push({ label: r.label.trim(), value: r.values[p], color: key ? palette[key] : '#64748B', qoq: isNum(qoq[r.label]) ? qoq[r.label] : null });
       });
       if (segs.length) return { source: 'Screener.in shareholding pattern', period: sh.periods[p], segments: segs, unit: 'pct' };
     }
@@ -854,13 +1083,13 @@
   function ownershipSvg(model) {
     if (!model || !model.segments || !model.segments.length) return '';
     var total = model.segments.reduce(function (a, s) { return a + Math.max(0, s.value || 0); }, 0) || 1;
-    var W = 560, H = 76, x = 0;
+    var W = 640, H = 82, x = 0, bi = 0;
     var svg = '<svg class="sfd-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Shareholding pattern for ' + esc(model.period) + '">';
     model.segments.forEach(function (s) {
       var v = Math.max(0, s.value || 0), w = (v / total) * W;
       if (w <= 0) return;
-      svg += '<rect x="' + x.toFixed(1) + '" y="10" width="' + Math.max(1, w).toFixed(1) + '" height="48" rx="7" fill="' + s.color + '"><title>' + esc(s.label + ': ' + fmtNum(v, 2) + '%') + '</title></rect>';
-      if (w > 58) svg += '<text x="' + (x + 9).toFixed(1) + '" y="39" font-size="12" font-weight="700" fill="' + (s.color === '#F59E0B' || s.color === '#9CA3AF' || s.color === '#64748B' || s.color === '#B7791F' ? '#0F1115' : '#FFFFFF') + '">' + esc(fmtNum(v, 1) + '%') + '</text>';
+      svg += '<rect class="sfd-barx" style="--i:' + (bi++) + '" x="' + x.toFixed(1) + '" y="12" width="' + Math.max(1, w).toFixed(1) + '" height="52" rx="9" fill="' + s.color + '"><title>' + esc(s.label + ': ' + fmtNum(v, 2) + '%') + '</title></rect>';
+      if (w > 62) svg += '<text x="' + (x + 11).toFixed(1) + '" y="43" font-size="13" font-weight="700" fill="' + (s.color === '#F59E0B' || s.color === '#9CA3AF' || s.color === '#64748B' || s.color === '#B7791F' ? '#0F1115' : '#FFFFFF') + '">' + esc(fmtNum(v, 1) + '%') + '</text>';
       x += w;
     });
     svg += '</svg>';
@@ -873,7 +1102,7 @@
     var xlo = Math.min.apply(null, xs), xhi = Math.max.apply(null, xs), ylo = Math.min.apply(null, ys), yhi = Math.max.apply(null, ys);
     var xp = (xhi - xlo) * 0.16 || 1, yp = (yhi - ylo) * 0.18 || 1;
     xlo -= xp; xhi += xp; ylo -= yp; yhi += yp;
-    var W = 520, H = 286, padL = 38, padR = 14, padT = 14, padB = 34, plotW = W - padL - padR, plotH = H - padT - padB;
+    var W = 580, H = 312, padL = 40, padR = 16, padT = 18, padB = 38, plotW = W - padL - padR, plotH = H - padT - padB;
     var X = function (v) { return padL + ((v - xlo) / (xhi - xlo)) * plotW; };
     var Y = function (v) { return padT + (1 - (v - ylo) / (yhi - ylo)) * plotH; };
     var peersOnly = pts.filter(function (p) { return !p.self; });
@@ -881,49 +1110,44 @@
     var mx = med(peersOnly.map(function (p) { return p.x; })), my = med(peersOnly.map(function (p) { return p.y; }));
     var svg = '<svg class="sfd-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(xLabel + ' versus ' + yLabel + ' scatter plot') + '">';
     for (var g = 0; g <= 3; g++) {
-      var gy = padT + (plotH * g) / 3, gv = yhi - ((yhi - ylo) * g) / 3;
+      var gy = Math.round(padT + (plotH * g) / 3) + 0.5, gv = yhi - ((yhi - ylo) * g) / 3;
       var gx = padL + (plotW * g) / 3, gxval = xlo + ((xhi - xlo) * g) / 3;
-      svg += '<line x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + gy.toFixed(1) + '" stroke="var(--sfd-hair-soft)" stroke-width="1"/><text x="' + (padL - 5) + '" y="' + (gy + 3.5).toFixed(1) + '" text-anchor="end" font-size="9.5" fill="var(--sfd-faint)">' + esc(fmtNum(gv, 1)) + '</text>' +
-        '<text x="' + gx.toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="9.5" fill="var(--sfd-faint)">' + esc(fmtNum(gxval, 1)) + '</text>';
+      svg += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (W - padR) + '" y2="' + gy + '" stroke="var(--sfd-hair-soft)" stroke-width="1"/>' +
+        '<text x="' + (padL - 8) + '" y="' + (gy + 3.5) + '" text-anchor="end" font-size="10" fill="var(--sfd-faint)">' + esc(fmtNum(gv, 1)) + '</text>' +
+        '<text x="' + gx.toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="10" fill="var(--sfd-faint)">' + esc(fmtNum(gxval, 1)) + '</text>';
     }
-    if (isNum(mx)) svg += '<line x1="' + X(mx).toFixed(1) + '" y1="' + padT + '" x2="' + X(mx).toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="var(--sfd-gold)" stroke-width="1.2" stroke-dasharray="4 4" opacity=".75"/>';
-    if (isNum(my)) svg += '<line x1="' + padL + '" y1="' + Y(my).toFixed(1) + '" x2="' + (W - padR) + '" y2="' + Y(my).toFixed(1) + '" stroke="var(--sfd-gold)" stroke-width="1.2" stroke-dasharray="4 4" opacity=".75"/>';
-    svg += '<text x="' + (W - padR) + '" y="' + (H - 1) + '" text-anchor="end" font-size="9.5" fill="var(--sfd-faint)">' + esc(xLabel) + '</text><text x="4" y="10" font-size="9.5" fill="var(--sfd-faint)">' + esc(yLabel) + '</text>';
-    var placedLabels = [];
+    if (isNum(mx)) svg += '<line x1="' + X(mx).toFixed(1) + '" y1="' + padT + '" x2="' + X(mx).toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="var(--sfd-gold)" stroke-width="1.2" stroke-dasharray="4 4" opacity=".7"/>';
+    if (isNum(my)) svg += '<line x1="' + padL + '" y1="' + Y(my).toFixed(1) + '" x2="' + (W - padR) + '" y2="' + Y(my).toFixed(1) + '" stroke="var(--sfd-gold)" stroke-width="1.2" stroke-dasharray="4 4" opacity=".7"/>';
+    svg += '<text x="' + (W - padR) + '" y="' + (H - 1) + '" text-anchor="end" font-size="10" fill="var(--sfd-faint)">' + esc(xLabel) + '</text><text x="4" y="11" font-size="10" fill="var(--sfd-faint)">' + esc(yLabel) + '</text>';
+    var placedLabels = [], di = 0;
     function overlaps(x, y, w, h) {
-      for (var q = 0; q < placedLabels.length; q++) {
-        var b = placedLabels[q];
-        if (x < b.x + b.w && x + w > b.x && y < b.y + b.h && y + h > b.y) return true;
-      }
+      for (var q = 0; q < placedLabels.length; q++) { var b = placedLabels[q]; if (x < b.x + b.w && x + w > b.x && y < b.y + b.h && y + h > b.y) return true; }
       return false;
     }
     function tryLabel(text, cx, cy, self) {
       var w = text.length * (self ? 6.2 : 5.4) + 4, h = self ? 12 : 10;
-      var cand = [[cx + (self ? 10 : 6), cy + (self ? -9 : 3), 'start'], [cx + 6, cy - 7, 'start'], [cx - 6 - w, cy + 3, 'end'], [cx + 6, cy + 14, 'start']];
+      var cand = [[cx + (self ? 11 : 6), cy + (self ? -9 : 3), 'start'], [cx + 6, cy - 7, 'start'], [cx - 6 - w, cy + 3, 'end'], [cx + 6, cy + 14, 'start']];
       for (var k = 0; k < cand.length; k++) {
         var lx = cand[k][0], ly = cand[k][1];
         if (lx < 2 || lx + w > W - 2 || ly < 10 || ly > H - 4) continue;
-        var bx = cand[k][2] === 'end' ? lx : lx, by = ly - h + 2;
+        var bx = lx, by = ly - h + 2;
         if (!self && overlaps(bx, by, w, h)) continue;
         placedLabels.push({ x: bx, y: by, w: w, h: h });
-        return '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="' + cand[k][2] + '" font-size="' + (self ? 10 : 9) + '"' + (self ? ' font-weight="700" fill="var(--sfd-ink)"' : ' fill="var(--sfd-faint)"') + '>' + esc(text) + '</text>';
+        return '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="' + cand[k][2] + '" font-size="' + (self ? 10.5 : 9.5) + '"' + (self ? ' font-weight="700" fill="var(--sfd-ink)"' : ' fill="var(--sfd-faint)"') + '>' + esc(text) + '</text>';
       }
       return '';
     }
+    // dots
     pts.forEach(function (p) {
       var cx = X(p.x), cy = Y(p.y);
       if (p.self) {
-        svg += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="12" fill="var(--sfd-amber-soft)"/><circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="6" fill="#F59E0B" stroke="#0F1115" stroke-width="1.5"><title>' + esc(p.ticker + ' (this company): ' + xLabel + ' ' + fmtNum(p.x, 2) + ', ' + yLabel + ' ' + fmtNum(p.y, 2)) + '</title></circle>';
+        svg += '<circle class="sfd-dot" style="--i:' + (di++) + '" cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="13" fill="var(--sfd-amber-soft)"/><circle class="sfd-dot" style="--i:' + (di++) + '" cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="6.5" fill="#F59E0B" stroke="#0F1115" stroke-width="1.6"><title>' + esc(p.ticker + ' (this company): ' + xLabel + ' ' + fmtNum(p.x, 2) + ', ' + yLabel + ' ' + fmtNum(p.y, 2)) + '</title></circle>';
       } else {
-        svg += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="4.2" fill="var(--sfd-gold)" opacity=".72" stroke="var(--sfd-card)" stroke-width="1"><title>' + esc(p.ticker + ': ' + xLabel + ' ' + fmtNum(p.x, 2) + ', ' + yLabel + ' ' + fmtNum(p.y, 2)) + '</title></circle>';
+        svg += '<circle class="sfd-dot" style="--i:' + (di++) + '" cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="4.4" fill="var(--sfd-gold)" opacity=".78" stroke="var(--sfd-card)" stroke-width="1"><title>' + esc(p.ticker + ': ' + xLabel + ' ' + fmtNum(p.x, 2) + ', ' + yLabel + ' ' + fmtNum(p.y, 2)) + '</title></circle>';
       }
     });
-    // draw self label first so it always wins a spot, then peer labels with collision avoidance
     var ordered = pts.slice().sort(function (a, b) { return (b.self ? 1 : 0) - (a.self ? 1 : 0); });
-    ordered.forEach(function (p) {
-      var part = tryLabel(p.ticker, X(p.x), Y(p.y), !!p.self);
-      if (part) svg += part;
-    });
+    ordered.forEach(function (p) { var part = tryLabel(p.ticker, X(p.x), Y(p.y), !!p.self); if (part) svg += part; });
     svg += '</svg>';
     return svg;
   }
@@ -932,22 +1156,35 @@
   }
   function renderDiagramsHtml(ov, st) {
     var sym = symOf(ov);
-    var html = '<div class="sfd-grid">';
+    var html = '<div class="sfd-bento">';
     // 1. Revenue & profit bridge
     var im = incomeModel(ov, st, ui.earnPeriod);
-    html += '<section class="sfd-card sfd-diagram" aria-labelledby="sfdRevTitle"><div class="sfd-card-head"><div><h3 class="sfd-card-title" id="sfdRevTitle">Revenue &amp; profit bridge</h3><p class="sfd-card-note">' + (im.source === 'Yahoo Finance' ? 'Revenue and net income as reported to Yahoo Finance; operating profit is not in this feed.' : 'Sales, operating profit and net profit from consolidated filings; top labels show operating margin.') + '</p></div>' +
+    html += '<section class="sfd-card sfd-diagram sfd-span7 sfd-rise" style="--d:3" aria-labelledby="sfdRevTitle"><div class="sfd-card-head"><div><div class="sfd-eyebrow">Income trend</div><h3 class="sfd-card-title" id="sfdRevTitle">Revenue &amp; profit bridge</h3><p class="sfd-card-note">' + (im.source === 'Yahoo Finance' ? 'Revenue and net income as reported to Yahoo Finance; operating profit is not in this feed.' : 'Sales, operating profit and net profit from consolidated filings; top labels show operating margin.') + '</p></div>' +
       '<div class="sfd-seg" role="group" aria-label="Income period"><button type="button" data-earn-period="quarterly" aria-pressed="' + (ui.earnPeriod === 'quarterly') + '">Quarterly</button><button type="button" data-earn-period="annual" aria-pressed="' + (ui.earnPeriod === 'annual') + '">Annual</button></div></div>' +
       '<div id="sfdRevChart" class="sfd-dchart">' + revenueSvg(im) + '</div>' +
       legendsHtml(im.hasOperating ? [{ label: 'Revenue', color: '#B7791F' }, { label: 'Operating profit', color: '#F59E0B' }, { label: 'Net profit', color: '#0F6B4A' }] : [{ label: 'Revenue', color: '#B7791F' }, { label: 'Net profit', color: '#0F6B4A' }]) +
-      '<div class="sfd-footer-note">Source: ' + esc(im.source) + '. ' + (im.unit === 'cr' ? 'Values in ₹ crore. ' : '') + '</div></section>';
-    // 2. Cash flow & capital allocation
+      '<div class="sfd-footer-note">Source: ' + esc(im.source) + '. ' + (im.unit === 'cr' ? 'Values in ₹ crore.' : '') + '</div></section>';
+    // 2. Shareholding & ownership
+    var om = ownershipModel(ov, st);
+    var ownInsight = '';
+    if (om && om.segments && om.segments.length) {
+      var topSeg = om.segments.slice().sort(function (a, b) { return b.value - a.value; })[0];
+      var moveSeg = om.segments.filter(function (x) { return x.qoq != null; }).sort(function (a, b) { return Math.abs(b.qoq) - Math.abs(a.qoq); })[0];
+      ownInsight = '<div class="sfd-insight"><strong>' + esc(topSeg.label) + '</strong> is the largest holder at ' + esc(fmtNum(topSeg.value, 2)) + '%' + (moveSeg && Math.abs(moveSeg.qoq) >= 0.01 ? ' · biggest QoQ move: <strong>' + esc(moveSeg.label) + ' ' + (moveSeg.qoq > 0 ? '+' : '') + esc(fmtNum(moveSeg.qoq, 2)) + ' pp</strong>' : ' · QoQ split is not in this feed') + '.</div>';
+    }
+    html += '<section class="sfd-card sfd-diagram sfd-span5 is-warm sfd-rise" style="--d:4" aria-labelledby="sfdOwnTitle"><div class="sfd-card-head"><div><div class="sfd-eyebrow">Ownership</div><h3 class="sfd-card-title" id="sfdOwnTitle">Shareholding pattern</h3><p class="sfd-card-note">' + (om ? (om.source.indexOf('Screener') === 0 ? 'Promoters, FIIs, DIIs, government and public stakes with quarter-over-quarter change (' + esc(om.period) + ').' : 'Promoter/insider, institutional and derived public remainder from Yahoo Finance. FII/DII split and QoQ change need the filings feed, which is unavailable for this symbol.') : 'Shareholding data is not available for this symbol.') + '</p></div></div>' +
+      (om ? '<div class="sfd-ownwrap"><div class="sfd-dchart">' + ownershipSvg(om) + '</div><div class="sfd-ownleg">' + om.segments.map(function (s) {
+        return '<div class="sfd-ownrow"><span class="lbl"><i class="dot" style="background:' + s.color + '"></i>' + esc(s.label.replace(/\s+$/, '')) + '</span><span class="val"><b>' + esc(fmtNum(s.value, 2) + '%') + '</b>' + (s.qoq != null && Math.abs(s.qoq) >= 0.005 ? '<span class="qoq ' + (s.qoq > 0 ? 'sfd-pos' : 'sfd-neg') + '">' + (s.qoq > 0 ? '▲ +' : '▼ ') + esc(fmtNum(s.qoq, 2)) + ' pp QoQ</span>' : '') + '</span></div>';
+      }).join('') + '</div></div>' : '<div class="sfd-empty">Ownership breakdown is not available from the current feeds.</div>') +
+      ownInsight + '<div class="sfd-footer-note">Source: ' + esc(om ? om.source : '—') + (om && om.period ? ' · ' + esc(om.period) : '') + '. "Other / public" is a derived remainder when shown from the Yahoo fallback.</div></section>';
+    // 3. Cash flow & capital allocation
     var cm = cashModel(ov, st);
-    html += '<section class="sfd-card sfd-diagram" aria-labelledby="sfdCashTitle"><div class="sfd-card-head"><div><h3 class="sfd-card-title" id="sfdCashTitle">Cash flow &amp; capital allocation</h3><p class="sfd-card-note">' + (cm ? esc(cm.note) : 'Operating cash flow, CapEx and free cash flow are not available for this symbol.') + '</p></div></div>' +
+    html += '<section class="sfd-card sfd-diagram sfd-span7 sfd-rise" style="--d:5" aria-labelledby="sfdCashTitle"><div class="sfd-card-head"><div><div class="sfd-eyebrow">Cash generation</div><h3 class="sfd-card-title" id="sfdCashTitle">Cash flow &amp; capital allocation</h3><p class="sfd-card-note">' + (cm ? esc(cm.note) : 'Operating cash flow, CapEx and free cash flow are not available for this symbol.') + '</p></div></div>' +
       (cm ? '<div class="sfd-dchart">' + waterfallSvg(cm) + '</div><div class="sfd-kpis">' + kpiHtml('Operating cash flow (TTM)', st && st.cashFlow && st.cashFlow.operatingCashflow != null ? fmtCompact(st.cashFlow.operatingCashflow, sym) : null) + kpiHtml('Free cash flow (TTM)', st && st.cashFlow && st.cashFlow.freeCashflow != null ? fmtCompact(st.cashFlow.freeCashflow, sym) : null) + kpiHtml('Dividend payout (TTM)', ov.dividend && isNum(ov.dividend.payoutRatio) ? fmtPct(ov.dividend.payoutRatio) : null) + '</div><div class="sfd-footer-note">Source: ' + esc(cm.source) + ' · period ' + esc(cm.period) + (cm.unit === 'cr' ? ' · chart in ₹ crore' : '') + '. KPI strip is trailing-twelve-month from Yahoo Finance. Buyback data is not reported in this feed.</div>' : '<div class="sfd-empty">Cash flow history is not available from the current feeds.</div>') + '</section>';
-    // 3. Balance sheet & liquidity
+    // 4. Balance sheet & liquidity
     var bm = balanceModel(ov, st);
     var h = (st && st.balance) || {};
-    html += '<section class="sfd-card sfd-diagram" aria-labelledby="sfdBalTitle"><div class="sfd-card-head"><div><h3 class="sfd-card-title" id="sfdBalTitle">Balance sheet &amp; liquidity</h3><p class="sfd-card-note">' + (bm && bm.unit === 'cr' ? 'Composition of liabilities &amp; equity and assets from consolidated filings; KPI strip carries debt, cash and liquidity ratios.' : 'Debt, cash and liquidity ratios from Yahoo Finance. Full balance-sheet line items are not in this feed.') + '</p></div></div>' +
+    html += '<section class="sfd-card sfd-diagram sfd-span5 is-cool sfd-rise" style="--d:6" aria-labelledby="sfdBalTitle"><div class="sfd-card-head"><div><div class="sfd-eyebrow">Balance sheet</div><h3 class="sfd-card-title" id="sfdBalTitle">Debt, assets &amp; liquidity</h3><p class="sfd-card-note">' + (bm && bm.unit === 'cr' ? 'Composition of liabilities & equity and assets from consolidated filings; KPI strip carries debt, cash and liquidity ratios.' : 'Debt, cash and liquidity ratios from Yahoo Finance. Full balance-sheet line items are not in this feed.') + '</p></div></div>' +
       (bm ? '<div class="sfd-dchart">' + stackSvg(bm) + '</div>' + (bm.rows || []).map(function (r, ri) { return '<div class="sfd-legendrow"><strong>' + esc(ri === 0 ? 'Liabilities & equity:' : 'Assets:') + '</strong>' + r.segments.map(function (s) { return '<span><i style="background:' + s.color + '"></i>' + esc(s.label) + '</span>'; }).join('') + '</div>'; }).join('') : '') +
       '<div class="sfd-kpis">' +
       kpiHtml('Total debt', isNum(h.totalDebt) ? fmtCompact(h.totalDebt, sym) : null) +
@@ -957,14 +1194,7 @@
       kpiHtml('Current ratio', isNum(h.currentRatio) ? fmtNum(h.currentRatio, 2) : null) +
       kpiHtml('Quick ratio', isNum(h.quickRatio) ? fmtNum(h.quickRatio, 2) : null) + '</div>' +
       '<div class="sfd-footer-note">Source: ' + esc(bm ? bm.source : 'Yahoo Finance') + (bm && bm.unit === 'cr' ? ' · period ' + esc(bm.period) + ' · values in ₹ crore' : '') + '. Net debt is derived as total debt minus total cash.</div></section>';
-    // 4. Shareholding & ownership
-    var om = ownershipModel(ov, st);
-    html += '<section class="sfd-card sfd-diagram" aria-labelledby="sfdOwnTitle"><div class="sfd-card-head"><div><h3 class="sfd-card-title" id="sfdOwnTitle">Shareholding &amp; ownership</h3><p class="sfd-card-note">' + (om ? (om.source.indexOf('Screener') === 0 ? 'Promoters, FIIs, DIIs, government and public stakes with quarter-over-quarter change (' + esc(om.period) + ').' : 'Promoter/insider, institutional and derived public remainder from Yahoo Finance. FII/DII split and QoQ change need the filings feed, which is unavailable for this symbol.') : 'Shareholding data is not available for this symbol.') + '</p></div></div>' +
-      (om ? '<div class="sfd-ownwrap"><div class="sfd-dchart">' + ownershipSvg(om) + '</div><div class="sfd-ownleg">' + om.segments.map(function (s) {
-        return '<div class="sfd-ownrow"><span class="lbl"><i class="dot" style="background:' + s.color + '"></i>' + esc(s.label.replace(/\s+$/, '')) + '</span><span class="val"><b>' + esc(fmtNum(s.value, 2) + '%') + '</b>' + (s.qoq != null && Math.abs(s.qoq) >= 0.005 ? '<span class="qoq ' + (s.qoq > 0 ? 'sfd-pos' : 'sfd-neg') + '">' + (s.qoq > 0 ? '▲ +' : '▼ ') + esc(fmtNum(s.qoq, 2)) + ' pp QoQ</span>' : '') + '</span></div>';
-      }).join('') + '</div></div>' : '<div class="sfd-empty">Ownership breakdown is not available from the current feeds.</div>') +
-      '<div class="sfd-footer-note">Source: ' + esc(om ? om.source : '—') + (om && om.period ? ' · ' + esc(om.period) : '') + '. "Other / public" is a derived remainder when shown from the Yahoo fallback.</div></section>';
-    // 5. Peer valuation (span 2)
+    // 5. Peer valuation
     var peers = Array.isArray(ov.peers) ? ov.peers : [];
     var selfRow = { symbol: ov.meta.symbol, ticker: ov.meta.ticker, name: ov.meta.name, price: ov.quote.price, changePct: ov.quote.changePct, marketCap: ov.valuation.marketCap, pe: ov.valuation.peTrailing, roe: ov.profitability.roe, evEbitda: ov.valuation.evToEbitda, priceToBook: ov.valuation.priceToBook, self: true };
     var all = [selfRow].concat(peers);
@@ -973,7 +1203,7 @@
     var points = all.map(function (p) { return { symbol: p.symbol, ticker: p.ticker, x: p.pe, y: useEv ? p.evEbitda : (isNum(p.roe) ? p.roe * 100 : null), self: !!p.self }; });
     var yLabel = useEv ? 'EV / EBITDA (×)' : 'ROE (%)';
     var sc = peerSvg(points, 'P / E (TTM ×)', yLabel);
-    html += '<section class="sfd-card sfd-diagram sfd-span2" id="sfdPeerCard" aria-labelledby="sfdPeerTitle"' + (ui.comparePeers ? '' : ' hidden') + '><div class="sfd-card-head"><div><h3 class="sfd-card-title" id="sfdPeerTitle">Peer valuation comparison</h3><p class="sfd-card-note">' + (peers.length ? 'Same-industry / sector companies from the Nifty 500 universe, ranked by market cap. ' + (useEv ? 'Plot: P/E against EV/EBITDA; dashed lines mark the peer median.' : 'Plot: P/E against ROE; dashed lines mark the peer median.') : 'No same-sector peers found in the Nifty 500 universe for this symbol.') + '</p></div></div>' +
+    html += '<section class="sfd-card sfd-diagram sfd-span12 sfd-rise" style="--d:7" id="sfdPeerCard" aria-labelledby="sfdPeerTitle"' + (ui.comparePeers ? '' : ' hidden') + '><div class="sfd-card-head"><div><div class="sfd-eyebrow">Peers</div><h3 class="sfd-card-title" id="sfdPeerTitle">Peer valuation comparison</h3><p class="sfd-card-note">' + (peers.length ? 'Same-industry / sector companies from the Nifty 500 universe, ranked by market cap. ' + (useEv ? 'Plot: P/E against EV/EBITDA; dashed lines mark the peer median.' : 'Plot: P/E against ROE; dashed lines mark the peer median.') : 'No same-sector peers found in the Nifty 500 universe for this symbol.') + '</p></div></div>' +
       (peers.length ? '<div class="sfd-scatterwrap"><div class="sfd-dchart">' + (sc || '<div class="sfd-empty">Not enough peer data to plot a comparison for this company.</div>') + '</div>' +
         '<div class="sfd-tablewrap" style="margin:0"><table class="sfd-minitable"><thead><tr><th>Company</th><th>P/E</th><th>ROE</th><th>Mkt cap</th></tr></thead><tbody>' +
         all.slice(0, 7).map(function (p) {
@@ -987,7 +1217,7 @@
     return html;
   }
 
-  /* ---------- statements tabs ---------- */
+/* ---------- statements tabs ---------- */
   function formatScreenerCell(label, v) {
     if (v == null || !isFinite(v)) return '—';
     var lbl = String(label || '');
@@ -1132,31 +1362,38 @@
     return html;
   }
 
-  /* ---------- body events ---------- */
-  function refreshRanges() { var el = document.getElementById('sfdRanges'); if (el) el.innerHTML = renderRangesHtml(); }
+    /* ---------- body events ---------- */
   function refreshTab(tab) {
     ui.tab = tab;
     $$('.sfd-tab').forEach(function (b) { var on = b.getAttribute('data-tab') === tab; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
-    $$('.sfd-tabpanel').forEach(function (p) { p.hidden = p.id !== 'sfdPanel-' + tab; });
     var ov = ui.overview, st = ui.statements;
-    if (ov && st) { var p = document.getElementById('sfdPanel-' + tab); if (p) p.innerHTML = renderPanelContent(tab, ov, st); }
+    $$('.sfd-tabpanel').forEach(function (p) {
+      var on = p.id === 'sfdPanel-' + tab;
+      p.hidden = !on;
+      if (on && ov && st) {
+        p.innerHTML = renderPanelContent(tab, ov, st);
+        p.classList.remove('sfd-anim-in'); void p.offsetWidth; p.classList.add('sfd-anim-in');
+      }
+    });
   }
   function bindBody() {
     var body = document.getElementById('sfdBody'); if (!body) return;
     body.addEventListener('click', function (e) {
-      var t = e.target;
+      var t = e.target; if (!t || !t.closest) return;
       var rangeBtn = t.closest('[data-range]');
-      if (rangeBtn) { ui.range = rangeBtn.getAttribute('data-range'); $$('.sfd-tf').forEach(function (b) { b.setAttribute('aria-pressed', b === rangeBtn ? 'true' : 'false'); }); renderChart(); return; }
+      if (rangeBtn) { setRange(rangeBtn.getAttribute('data-range')); return; }
+      var fsBtn = t.closest('[data-fs]');
+      if (fsBtn) { openFullscreen(); return; }
       var modeBtn = t.closest('[data-mode]');
-      if (modeBtn) { ui.mode = modeBtn.getAttribute('data-mode'); refreshRanges(); var nb = $('.sfd-toggle [data-mode="' + ui.mode + '"]'); if (nb) nb.focus(); return; }
+      if (modeBtn) { ui.mode = modeBtn.getAttribute('data-mode'); refreshPulse(); return; }
       var ep = t.closest('[data-earn-period]');
       if (ep) { ui.earnPeriod = ep.getAttribute('data-earn-period'); $$('[data-earn-period]').forEach(function (b) { b.setAttribute('aria-pressed', b === ep ? 'true' : 'false'); }); var box = document.getElementById('sfdRevChart'); if (box && ui.overview) box.innerHTML = revenueSvg(incomeModel(ui.overview, ui.statements, ui.earnPeriod)); return; }
       var tabBtn = t.closest('[data-tab]');
       if (tabBtn) { refreshTab(tabBtn.getAttribute('data-tab')); tabBtn.focus(); return; }
       var wb = t.closest('[data-watch]');
-      if (wb && ui.overview) { var on = toggleWatch(ui.overview.meta.symbol); wb.classList.toggle('is-on', on); wb.setAttribute('aria-pressed', on); wb.querySelector('span').textContent = on ? 'In watchlist' : 'Add to watchlist'; if (ui.srEl) ui.srEl.textContent = on ? 'Added to watchlist' : 'Removed from watchlist'; return; }
+      if (wb && ui.overview) { var on = toggleWatch(ui.overview.meta.symbol); wb.classList.toggle('is-on', on); wb.setAttribute('aria-pressed', on); var sp = wb.querySelector('span'); if (sp) sp.textContent = on ? 'In watchlist' : 'Add to watchlist'; if (ui.srEl) ui.srEl.textContent = on ? 'Added to watchlist' : 'Removed from watchlist'; return; }
       var cp = t.closest('[data-compare-toggle]');
-      if (cp) { ui.comparePeers = !ui.comparePeers; cp.classList.toggle('is-on', ui.comparePeers); cp.setAttribute('aria-pressed', ui.comparePeers); var pc = document.getElementById('sfdPeerCard'); if (pc) { pc.hidden = !ui.comparePeers; if (ui.comparePeers && pc.scrollIntoView) pc.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } return; }
+      if (cp) { ui.comparePeers = !ui.comparePeers; cp.classList.toggle('is-on', ui.comparePeers); cp.setAttribute('aria-pressed', ui.comparePeers); var pc = document.getElementById('sfdPeerCard'); if (pc) { pc.hidden = !ui.comparePeers; if (ui.comparePeers && pc.scrollIntoView) pc.scrollIntoView({ block: 'nearest', behavior: reduceMotion.matches ? 'auto' : 'smooth' }); } return; }
       var ps = t.closest('[data-peer-symbol]');
       if (ps) { selectCompany(ps.getAttribute('data-peer-symbol')); return; }
       var csv = t.closest('[data-csv]');
@@ -1190,21 +1427,22 @@
     } catch (e) {}
   }
   function initAfterRender() {
-    var body = document.getElementById('sfdBody');
-    if (body && ui.statements && ui.overview && ui.overview.meta && ui.overview.meta.type === 'equity') {
-      // render active tab panel lazily? already rendered in HTML; ui.csv needs setting
+    if (ui.statements && ui.overview && ui.overview.meta && ui.overview.meta.type === 'equity') {
       var p = document.getElementById('sfdPanel-' + ui.tab);
-      if (p) renderPanelContent(ui.tab, ui.overview, ui.statements);
+      if (p) { renderPanelContent(ui.tab, ui.overview, ui.statements); p.classList.add('sfd-anim-in'); }
     }
   }
   var resizeTimer = 0;
   window.addEventListener('resize', function () {
     if (!ui.active) return;
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(function () { if (ui.active && document.getElementById('sfdChart')) renderChart(); }, 150);
+    resizeTimer = setTimeout(function () {
+      if (!ui.active) return;
+      if (document.getElementById('sfdChartCanvas') && ui.overview) renderCharts(false);
+    }, 150);
   });
 
-  /* ---------- install wrapper around SHDashboards.markets ---------- */
+/* ---------- install wrapper around SHDashboards.markets ---------- */
   function install() {
     var M = root.SHDashboards && root.SHDashboards.markets;
     if (!M || !M.mount || M._sfdWrapped) return;
@@ -1227,7 +1465,7 @@
     _state: ui,
     _fmt: { fmtNum: fmtNum, fmtMoney: fmtMoney, fmtCompact: fmtCompact, fmtPct: fmtPct, fmtDate: fmtDate },
     _url: { readSymbolFromHash: readSymbolFromHash },
-    _charts: { priceChartSvg: priceChartSvg, chartSeries: chartSeries }
+    _charts: { normalizeBars: normalizeBars, drawCandleChart: drawCandleChart, renderCharts: renderCharts, setRange: setRange, openFullscreen: openFullscreen, closeFullscreen: closeFullscreen }, _fs: { open: openFullscreen, close: closeFullscreen }
   };
   install();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install);

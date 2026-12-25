@@ -66,7 +66,11 @@ try {
       ltp: document.querySelector('.sfd-ltp')?.textContent || '',
       asof: document.querySelector('.sfd-asof')?.textContent || '',
       status: document.querySelector('.sfd-badges')?.innerText || '',
-      chart: !!document.querySelector('#sfdChart svg'),
+      chart: !!document.querySelector('#sfdChartCanvas'),
+      chartPixels: (() => { const c = document.querySelector('#sfdChartCanvas'); if (!c || !c.width) return 0; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n; })(),
+      bubble: (document.getElementById('sfdOhlcLegend')?.innerText || '').trim(),
+      chartBg: getComputedStyle(document.querySelector('.sfd-chartcard')).backgroundImage || getComputedStyle(document.querySelector('.sfd-chartcard')).backgroundColor,
+      rise: document.querySelectorAll('.sfd-rise').length,
       diagrams: document.querySelectorAll('.sfd-diagram').length,
       tabs: document.querySelectorAll('.sfd-tab').length,
       tabVisible: [...document.querySelectorAll('.sfd-tabpanel')].filter(p => !p.hidden).length,
@@ -77,6 +81,10 @@ try {
     assert.match(r.asof, /Last price/);
     assert.match(r.status, /Market closed|Delayed/);
     assert.equal(r.chart, true);
+    assert.ok(r.chartPixels > 1000, 'candlestick canvas has drawn pixels: ' + r.chartPixels);
+    assert.match(r.bubble, /O[\s\S]*H[\s\S]*L[\s\S]*C/, 'OHLC legend renders');
+    assert.match(r.chartBg, /radial-gradient|linear-gradient/, 'dark chart cockpit styling applied');
+    assert.ok(r.rise >= 4, 'cards carry reveal animation class');
     assert.equal(r.diagrams, 5);
     assert.equal(r.tabs, 5);
     assert.equal(r.tabVisible, 1);
@@ -129,7 +137,7 @@ try {
     await waitHead(page, /NIFTY 50/);
     const r = await page.evaluate(() => ({
       diagrams: document.querySelectorAll('.sfd-diagram').length, tabs: document.querySelectorAll('.sfd-tab').length,
-      chart: !!document.querySelector('#sfdChart svg'), text: document.querySelector('.sfd-diagram')?.innerText || '',
+      chart: !!document.querySelector('#sfdChartCanvas'), text: document.querySelector('.sfd-diagram')?.innerText || '',
       ox: document.documentElement.scrollWidth - window.innerWidth, hash: location.hash,
     }));
     assert.equal(r.diagrams, 1);
@@ -138,6 +146,45 @@ try {
     assert.match(r.text, /Fundamentals are not applicable to indices/);
     assert.equal(r.ox, 0);
     assert.match(r.hash, /symbol=%5ENSEI/);
+  });
+
+  await run('candlestick chart supports full-screen overlay, range switching and OHLCV data', async () => {
+    await page.focus('#sfdQ');
+    await searchPick(page, 'reliance', 'Reliance Industries', true);
+    await waitHead(page, /Reliance Industries/);
+    const data = await page.evaluate(() => {
+      const ov = window.SHStockDesk._state.overview;
+      const bars = window.SHStockDesk._charts.normalizeBars(ov, window.SHStockDesk._state.range);
+      return { n: bars.length, sample: bars[Math.floor(bars.length / 2)], legend: document.getElementById('sfdOhlcLegend').innerText };
+    });
+    assert.ok(data.n > 20, 'candle series has bars: ' + data.n);
+    assert.ok(['o', 'h', 'l', 'c'].every(k => typeof data.sample[k] === 'number'), 'OHLC values present');
+    assert.ok(data.sample.h >= Math.max(data.sample.o, data.sample.c) && data.sample.l <= Math.min(data.sample.o, data.sample.c), 'high/low bracket open/close');
+    await page.click('.sfd-tf[data-range="1D"]');
+    await page.waitForTimeout(700);
+    const d1 = await page.evaluate(() => ({ pressed: document.querySelector('.sfd-tf[data-range="1D"]').getAttribute('aria-pressed'), n: window.SHStockDesk._charts.normalizeBars(window.SHStockDesk._state.overview, '1D').length, summary: document.getElementById('sfdChartSummary').innerText }));
+    assert.equal(d1.pressed, 'true');
+    assert.ok(d1.n >= 2);
+    assert.match(d1.summary, /1D return/);
+    // full-screen overlay
+    await page.click('[data-fs]');
+    await page.waitForSelector('.sfd-fs', { timeout: 5000 });
+    await page.waitForTimeout(500);
+    const fs = await page.evaluate(() => {
+      const el = document.querySelector('.sfd-fs'); const cv = document.querySelector('#sfdFsCanvas');
+      return { role: el?.getAttribute('role'), modal: el?.getAttribute('aria-modal'), cw: cv?.width || 0, ch: cv?.height || 0, bodyLock: document.body.classList.contains('sfd-fs-open'), closeFocused: document.activeElement?.hasAttribute('data-fs-close'), legend: (document.getElementById('sfdFsLegend')?.innerText || '').length, ranges: el ? el.querySelectorAll('[data-range]').length : 0, ox: document.documentElement.scrollWidth - window.innerWidth };
+    });
+    assert.equal(fs.role, 'dialog'); assert.equal(fs.modal, 'true');
+    assert.ok(fs.cw > 400 && fs.ch > 200, 'full-screen canvas sized: ' + fs.cw + 'x' + fs.ch);
+    assert.equal(fs.bodyLock, true); assert.equal(fs.closeFocused, true);
+    assert.ok(fs.legend > 10); assert.equal(fs.ranges, 8); assert.equal(fs.ox, 0);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(350);
+    const closed = await page.evaluate(() => ({ exists: !!document.querySelector('.sfd-fs'), bodyLock: document.body.classList.contains('sfd-fs-open'), focusFs: document.activeElement?.hasAttribute('data-fs') }));
+    assert.equal(closed.exists, false); assert.equal(closed.bodyLock, false); assert.equal(closed.focusFs, true);
+    await page.click('.sfd-tf[data-range="1Y"]');
+    await page.waitForTimeout(300);
+    assert.deepEqual(page._errs, []);
   });
 
   await run('stale-data banner appears when snapshot is older than 36 hours', async () => {
@@ -222,7 +269,7 @@ try {
         ox: document.documentElement.scrollWidth - window.innerWidth,
         cardRight: Math.round(card.right), vw: window.innerWidth,
         inputFont: parseFloat(getComputedStyle(document.querySelector('#sfdQ')).fontSize),
-        targets: { tf: h('.sfd-tf'), tab: h('.sfd-tab'), btn: h('.sfd-btn'), toggle: h('.sfd-toggle button'), seg: h('.sfd-seg button'), peer: h('.sfd-peerchip') },
+        targets: { tf: h('.sfd-tf'), tab: h('.sfd-tab'), btn: h('.sfd-btn'), toggle: h('.sfd-toggle button'), seg: h('.sfd-seg button'), peer: h('.sfd-peerchip'), fs: h('.sfd-fsbtn') },
         dchartScroll: d ? d.scrollWidth > d.clientWidth : false,
         ltp: document.querySelector('.sfd-ltp')?.textContent || '',
       };

@@ -58,49 +58,70 @@ export function isoFromEpoch(sec) {
   return isNaN(d.getTime()) ? null : d.toISOString();
 }
 function isEquityType(item) { return item && item.type === 'equity'; }
-function cleanSeries(points) {
-  return (points || []).filter(p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]));
+// OHLCV candle bars: [t, open, high, low, close, volume]. Accepts Yahoo chart objects, OHLCV arrays
+// or the old [t, close] pairs (flat candle fallback) so old snapshots/tests never crash.
+function normBar(b) {
+  if (!b) return null;
+  if (Array.isArray(b)) {
+    const t = Number(b[0]); if (!Number.isFinite(t)) return null;
+    if (b.length >= 5) {
+      const o = Number(b[1]), h = Number(b[2]), l = Number(b[3]), c = Number(b[4]), v = Number(b[5] || 0);
+      if (!Number.isFinite(c)) return null;
+      const oo = Number.isFinite(o) ? o : c, hh = Number.isFinite(h) ? h : Math.max(oo, c), ll = Number.isFinite(l) ? l : Math.min(oo, c);
+      return { t, o: oo, h: Math.max(hh, oo, c), l: Math.min(ll, oo, c), c, v: Number.isFinite(v) ? v : 0 };
+    }
+    const c = Number(b[1]); if (!Number.isFinite(c)) return null;
+    return { t, o: c, h: c, l: c, c, v: 0 };
+  }
+  const t = Number(b.t), c = Number(b.c);
+  if (!Number.isFinite(t) || !Number.isFinite(c)) return null;
+  const o = Number(b.o), h = Number(b.h), l = Number(b.l), v = Number(b.v);
+  const oo = Number.isFinite(o) ? o : c;
+  const hh = Number.isFinite(h) ? h : Math.max(oo, c);
+  const ll = Number.isFinite(l) ? l : Math.min(oo, c);
+  return { t, o: oo, h: Math.max(hh, oo, c), l: Math.min(ll, oo, c), c, v: Number.isFinite(v) ? v : 0 };
 }
-function mapSeries(points, n) {
-  const arr = cleanSeries(points);
-  if (arr.length <= n) return arr;
-  return arr.slice(arr.length - n);
+function cleanBars(bars) {
+  return (bars || []).map(normBar).filter(Boolean).sort((a, b) => a.t - b.t);
 }
-function weekly(points) {
-  const arr = cleanSeries(points);
-  if (arr.length <= 260) return arr;
-  const out = [];
-  for (let i = 0; i < arr.length; i += 5) out.push(arr[i]);
-  if (out[out.length - 1] !== arr[arr.length - 1]) out.push(arr[arr.length - 1]);
-  return out;
+function lastN(bars, n) {
+  return bars.length <= n ? bars : bars.slice(bars.length - n);
 }
-function ytd(points) {
-  const arr = cleanSeries(points);
-  if (!arr.length) return [];
-  const lastT = arr[arr.length - 1][0];
+function ytdBars(bars) {
+  if (!bars.length) return [];
+  const lastT = bars[bars.length - 1].t;
   const y = new Date(lastT * 1000).getUTCFullYear();
   const start = Date.UTC(y, 0, 1) / 1000;
-  let i = arr.findIndex(p => p[0] >= start);
-  if (i < 0) return arr.slice(-60);
-  return arr.slice(Math.max(0, i - 1));
+  const hit = bars.filter(b => b.t >= start);
+  return hit.length ? hit : bars.slice(-60);
+}
+function weeklyBars(bars) {
+  if (bars.length <= 260) return bars;
+  const groups = new Map();
+  for (const b of bars) {
+    const dow = (new Date(b.t * 1000).getUTCDay() + 6) % 7; // Monday = 0
+    const ws = b.t - dow * 86400;
+    const g = groups.get(ws);
+    if (!g) groups.set(ws, { t: b.t, o: b.o, h: b.h, l: b.l, c: b.c, v: b.v });
+    else { g.h = Math.max(g.h, b.h); g.l = Math.min(g.l, b.l); g.c = b.c; g.v += b.v; }
+  }
+  return [...groups.values()];
 }
 export function buildChartRanges({ daily = [], monthly = [], intraday = [], prevClose = null, lastBar = null } = {}) {
-  const d = cleanSeries(daily);
-  const m = cleanSeries(monthly);
-  const intra = cleanSeries(intraday);
+  const d = cleanBars(daily), m = cleanBars(monthly), intra = cleanBars(intraday);
   const r = (v) => round(v, Math.abs(v) < 10 ? 4 : 2);
-  const pt = (p) => [p[0], r(p[1])];
+  const bar = (b) => [b.t, r(b.o), r(b.h), r(b.l), r(b.c), Math.round(b.v || 0)];
   const ranges = {
-    '1D': intra.length >= 2 ? intra.map(pt) : d.slice(-2).map(pt),
-    '5D': mapSeries(d, 6).map(pt),
-    '1M': mapSeries(d, 23).map(pt),
-    '6M': mapSeries(d, 127).map(pt),
-    'YTD': ytd(d).map(pt),
-    '1Y': mapSeries(d, 253).map(pt),
-    '5Y': weekly(d).map(pt),
-    'MAX': (m.length >= 2 ? m : weekly(d)).map(pt),
+    '1D': (intra.length >= 2 ? intra : d.slice(-2)).map(bar),
+    '5D': lastN(d, 6).map(bar),
+    '1M': lastN(d, 23).map(bar),
+    '6M': lastN(d, 127).map(bar),
+    'YTD': ytdBars(d).map(bar),
+    '1Y': lastN(d, 253).map(bar),
+    '5Y': weeklyBars(d).map(bar),
+    'MAX': (m.length >= 2 ? m : weeklyBars(d)).map(bar),
   };
-  const lb = lastBar && Number.isFinite(lastBar.c) ? { t: lastBar.t || null, o: round(lastBar.o, 4), h: round(lastBar.h, 4), l: round(lastBar.l, 4), c: round(lastBar.c, 4) } : null;
+  const lb = lastBar && Number.isFinite(lastBar.c) ? { t: lastBar.t || null, o: round(lastBar.o, 4), h: round(lastBar.h, 4), l: round(lastBar.l, 4), c: round(lastBar.c, 4), v: Math.round(lastBar.v || 0) } : null;
   return { prevClose: prevClose == null ? null : r(prevClose), lastBar: lb, ranges };
 }
 
@@ -214,7 +235,7 @@ export function normalizeYahoo(item, qs, charts, nowIso) {
 
 export function buildSearchItem(item, payload) {
   const ch = (payload.chart && payload.chart.ranges && payload.chart.ranges['1M']) || [];
-  const spark = ch.slice(-12).map(p => p[1]);
+  const spark = ch.slice(-12).map(p => (p.length >= 5 ? p[4] : p[1]));
   const q = payload.quote || {}, v = payload.valuation || {}, p = payload.profitability || {}, m = payload.meta || {};
   return {
     symbol: item.symbol, key: keyOf(item.symbol), ticker: item.ticker || String(item.symbol).replace(/^\^/, '').replace(/\.NS$/, ''),
@@ -299,7 +320,7 @@ async function fetchCompany(item, sessionRef, opts = {}) {
   if (!opts.skipCharts) {
     try {
       const [d, m, i] = await Promise.all([fetchChart(item.symbol, '5y', '1d'), fetchChart(item.symbol, 'max', '1mo'), fetchChart(item.symbol, '1d', '5m')]);
-      daily = barsToPoints(d.bars); monthly = barsToPoints(m.bars); intraday = barsToPoints(i.bars); chartMeta = d.meta || m.meta || {};
+      daily = d.bars; monthly = m.bars; intraday = i.bars; chartMeta = d.meta || m.meta || {};
       const lb = d.bars[d.bars.length - 1];
       if (lb && Number.isFinite(lb.h) && Number.isFinite(lb.l) && Number.isFinite(lb.o)) lastBar = lb;
     } catch (e) {

@@ -40,29 +40,41 @@ test('stableHash ignores generated-at stamps but changes when price changes', ()
   assert.notEqual(stableHash(base), stableHash(moved));
 });
 
-test('buildChartRanges builds every range, YTD resets at the year boundary, 1D prefers intraday', () => {
+test('buildChartRanges builds OHLCV candle ranges, YTD resets at the year boundary, 1D prefers intraday', () => {
   const day = 86400;
   const start = Date.UTC(2025, 5, 1) / 1000;
   const daily = [];
-  for (let i = 0; i < 420; i++) daily.push([start + i * day, 100 + i]);
+  for (let i = 0; i < 420; i++) {
+    const o = 100 + i - 0.5, c = 100 + i;
+    daily.push({ t: start + i * day, o, h: c + 1.5, l: o - 1.25, c, v: 1000 + i * 10 });
+  }
   const monthly = daily.filter((_, i) => i % 30 === 0);
-  const dailyPts = daily.map(p => p[1]);
-  const monthlyPts = monthly.map(p => p[1]);
-  const intraday = [[start + 420 * day, 101], [start + 420 * day + 300, 102], [start + 420 * day + 600, 103]];
-  const r = buildChartRanges({ daily: dailyPts.map((v, i) => [daily[i][0], v]), monthly: monthlyPts.map((v, i) => [monthly[i][0], v]), intraday, prevClose: 500, lastBar: { t: daily[419][0], o: 519, h: 521, l: 518, c: 520 } });
+  const dayT = start + 420 * day;
+  const intraday = [
+    { t: dayT, o: 101, h: 104, l: 100, c: 103, v: 300 },
+    { t: dayT + 300, o: 103, h: 105, l: 102, c: 102, v: 250 },
+    { t: dayT + 600, o: 102, h: 103, l: 99, c: 100, v: 200 },
+  ];
+  const r = buildChartRanges({ daily, monthly, intraday, prevClose: 500, lastBar: { t: daily[419].t, o: 519, h: 521, l: 518, c: 520, v: 5000 } });
   assert.deepEqual(Object.keys(r.ranges), ['1D', '5D', '1M', '6M', 'YTD', '1Y', '5Y', 'MAX']);
   assert.equal(r.ranges['1D'].length, 3);
-  assert.equal(r.ranges['1D'][0][1], 101);
+  assert.equal(r.ranges['1D'][0].length, 6, 'each candle is [t,o,h,l,c,v]');
+  assert.deepEqual(r.ranges['1D'][0], [dayT, 101, 104, 100, 103, 300]);
   assert.ok(r.ranges['5D'].length <= 6);
   assert.ok(r.ranges['1M'].length <= 23);
   assert.ok(r.ranges['1Y'].length <= 253);
   assert.ok(r.ranges['YTD'].length < r.ranges['1Y'].length, 'YTD must start in the latest year, not 1Y ago');
   assert.ok(r.ranges['5Y'].length <= 260);
+  const w = r.ranges['5Y'][0];
+  assert.equal(w.length, 6);
+  assert.ok(w[2] >= w[4] && w[3] <= w[4], 'weekly high/low bracket close');
   assert.equal(r.prevClose, 500);
-  assert.deepEqual(r.lastBar, { t: daily[419][0], o: 519, h: 521, l: 518, c: 520 });
-  // no intraday available falls back to the last two daily closes
-  const r2 = buildChartRanges({ daily: daily.map(p => [p[0], p[1]]), prevClose: 100 });
+  assert.deepEqual(r.lastBar, { t: daily[419].t, o: 519, h: 521, l: 518, c: 520, v: 5000 });
+  // old [t, close] pairs still produce valid flat candles, and no intraday falls back to last two daily bars
+  const r2 = buildChartRanges({ daily: daily.slice(0, 10).map(p => [p.t, p.c]), prevClose: 100 });
   assert.equal(r2.ranges['1D'].length, 2);
+  assert.equal(r2.ranges['1D'][0].length, 6);
+  assert.equal(r2.ranges['1D'][0][1], r2.ranges['1D'][0][4], 'flat candle open == close for legacy pairs');
 });
 
 const QS_FIXTURE = {
