@@ -2860,3 +2860,14 @@ RESULT 2026-12-25 - Local map heading gradient SHIPPED (page 16, owner: Explore 
 
 RESULT-ADDENDUM 2026-12-25 - local-map v10 heading gradient committed as ae1a57a (wp/local-map.css + wp/saralhelp-local-page.html + claim/result above). Live key remains local-map.v10.css; next free v11.
 
+
+## CLAIM 2026-12-25 - Local globe space scene (page 16, owner: dark spaces look empty, add stars/comets/sun): claiming wp/local-map.css v11 - starfield + sun glow painted on .shmap-frame background, #shmap background transparent so globe space shows it, one slow comet ::after layer behind canvas (z0, controls z10-50 unaffected); reduced-motion covered by existing block. Page 16 + template ref v10->v11; JS local-map.v8.js unchanged. Next free local-map CSS v12.
+
+
+## CLAIM 2026-12-25 - Reps bento cards + full MLA coverage (page 16, owner: bento layout with full photo at left corner; all MLAs across states). Claiming wp/local-reps.css v4 + wp/local-reps.js v4 (photo pinned full-height left tile, right data bento with dark MPLADS tile), rebuilt data/reps/out after tools/reps/fill-mla.mjs added 444 omitted winners (MLA 4181; pin MLA matched 18,801) and PIN 759145 corrected to Angul AC / Dhenkanal PC. Next free: local-reps v5.
+
+## CLAIM UPDATE 2026-12-25 - local-map v11 space scene superseded by v12 before commit (rendered check: comet streak too thick/bright like a beam, sun at 88pct/6pct hidden behind header): v12 moves sun to 93pct/20pct in open right space, comet slimmed to 150x34px at 10pct/13pct with softer tail and shorter drift. Taking local-map v12; next free v13.
+
+
+RESULT 2026-12-25 - Local globe space scene SHIPPED (page 16, owner: dark spaces look empty, add stars/comets/sun). Live key: local-map.v12.css (v11 superseded pre-commit), JS local-map.v8.js unchanged, page 16 + template synced. Scene is CSS-only on .shmap-frame background: 28-star field (2 layers) + faint milky band + sun glow at 93pct/20pct; #shmap background transparent + z-index 1 so satellite globe space shows the frame scene while street/dark opaque tiles cover it; one comet ::after layer (150x34px, z0, pointer-events none) drifts 80x40px on 11s alternate loop via shmapCometDrift, static under existing reduced-motion block. Verified live: fresh tabs desktop + 375 - sun visible in open right space, slim comet upper-left, subtle stars in dark corners, controls untouched (z10-50), overflowX 0, 0 console errors. Detector: only pre-existing font warnings + prior heading gradient-text warning, no new findings. Commit follows.
+

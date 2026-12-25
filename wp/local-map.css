@@ -1,8 +1,11 @@
 /* SaralHelp Local — interactive map + civic directory below the /local/ hero (page 16).
-   Served from R2: https://saralhelp.com/media/site/local-map.v10.css
+   Served from R2: https://saralhelp.com/media/site/local-map.v12.css
    Apple-style floating glass UI on the Daylight Silkscreen paper canvas:
    Fraunces heading, Plus Jakarta Sans UI, IBM Plex Mono coordinates.
-   v10 (2026-12-25): map heading takes the hero accent gradient (owner request). */
+   v10 (2026-12-25): map heading takes the hero accent gradient (owner request).
+   v11 (2026-12-25): globe space scene on the frame background — starfield, sun glow
+   and one slow comet behind the transparent globe canvas (owner request).
+   v12 (2026-12-25): sun moved into the open right-hand space; comet slimmed and softened. */
 
 .shmap-section {
   --shm-canvas: #FAF9F6;
@@ -89,7 +92,39 @@
   margin: 0;
   border-radius: 0;
   overflow: hidden;
-  background: #0B1220;
+  background-color: #0B1220;
+  background-image:
+    radial-gradient(circle at 93% 20%, rgba(255, 248, 224, 0.9) 0 9px, rgba(255, 224, 160, 0.4) 28px, rgba(255, 214, 130, 0.12) 64px, rgba(255, 214, 130, 0) 130px),
+    linear-gradient(115deg, rgba(0, 0, 0, 0) 40%, rgba(190, 205, 235, 0.05) 50%, rgba(0, 0, 0, 0) 60%),
+    radial-gradient(circle at 6% 12%, rgba(255, 255, 255, 0.9) 0 1.6px, rgba(255, 255, 255, 0) 2.6px),
+    radial-gradient(circle at 12% 34%, rgba(255, 255, 255, 0.7) 0 1.6px, rgba(255, 255, 255, 0) 2.6px),
+    radial-gradient(circle at 3% 52%, rgba(205, 225, 255, 0.8) 0 1.6px, rgba(205, 225, 255, 0) 2.6px),
+    radial-gradient(circle at 9% 74%, rgba(255, 255, 255, 0.65) 0 1.6px, rgba(255, 255, 255, 0) 2.6px),
+    radial-gradient(circle at 15% 90%, rgba(255, 255, 255, 0.8) 0 1.6px, rgba(255, 255, 255, 0) 2.6px),
+    radial-gradient(circle at 25% 7%, rgba(255, 255, 255, 0.7) 0 1.6px, rgba(255, 255, 255, 0) 2.6px),
+    radial-gradient(circle at 33% 16%, rgba(255, 255, 255, 0.55) 0 1.6px, rgba(255, 255, 255, 0) 2.6px),
+    radial-gradient(circle at 68% 9%, rgba(255, 255, 255, 0.85) 0 1.6px, rgba(255, 255, 255, 0) 2.6px),
+    radial-gradient(circle at 79% 22%, rgba(255, 255, 255, 0.6) 0 1.6px, rgba(255, 255, 255, 0) 2.6px),
+    radial-gradient(circle at 93% 16%, rgba(255, 255, 255, 0.9) 0 1.6px, rgba(255, 255, 255, 0) 2.6px),
+    radial-gradient(circle at 97% 44%, rgba(205, 225, 255, 0.7) 0 1.6px, rgba(205, 225, 255, 0) 2.6px),
+    radial-gradient(circle at 89% 70%, rgba(255, 255, 255, 0.75) 0 1.6px, rgba(255, 255, 255, 0) 2.6px),
+    radial-gradient(circle at 95% 88%, rgba(255, 255, 255, 0.85) 0 1.6px, rgba(255, 255, 255, 0) 2.6px),
+    radial-gradient(circle at 77% 92%, rgba(255, 255, 255, 0.6) 0 1.6px, rgba(255, 255, 255, 0) 2.6px),
+    radial-gradient(circle at 57% 5%, rgba(255, 255, 255, 0.5) 0 1.6px, rgba(255, 255, 255, 0) 2.6px),
+    radial-gradient(circle at 44% 12%, rgba(255, 255, 255, 0.45) 0 1.6px, rgba(255, 255, 255, 0) 2.6px),
+    radial-gradient(circle at 19% 58%, rgba(255, 255, 255, 0.55) 0 1px, rgba(255, 255, 255, 0) 2px),
+    radial-gradient(circle at 28% 42%, rgba(255, 255, 255, 0.5) 0 1px, rgba(255, 255, 255, 0) 2px),
+    radial-gradient(circle at 37% 8%, rgba(255, 255, 255, 0.55) 0 1px, rgba(255, 255, 255, 0) 2px),
+    radial-gradient(circle at 64% 16%, rgba(205, 225, 255, 0.5) 0 1px, rgba(205, 225, 255, 0) 2px),
+    radial-gradient(circle at 85% 36%, rgba(255, 255, 255, 0.5) 0 1px, rgba(255, 255, 255, 0) 2px),
+    radial-gradient(circle at 99% 62%, rgba(255, 255, 255, 0.55) 0 1px, rgba(255, 255, 255, 0) 2px),
+    radial-gradient(circle at 91% 97%, rgba(255, 255, 255, 0.5) 0 1px, rgba(255, 255, 255, 0) 2px),
+    radial-gradient(circle at 53% 97%, rgba(255, 255, 255, 0.5) 0 1px, rgba(255, 255, 255, 0) 2px),
+    radial-gradient(circle at 7% 94%, rgba(255, 255, 255, 0.55) 0 1px, rgba(255, 255, 255, 0) 2px),
+    radial-gradient(circle at 21% 71%, rgba(255, 255, 255, 0.5) 0 1px, rgba(255, 255, 255, 0) 2px),
+    radial-gradient(circle at 41% 90%, rgba(255, 255, 255, 0.5) 0 1px, rgba(255, 255, 255, 0) 2px),
+    radial-gradient(circle at 72% 80%, rgba(255, 255, 255, 0.5) 0 1px, rgba(255, 255, 255, 0) 2px);
+  background-repeat: no-repeat;
   border: 0;
   border-top: 1px solid rgba(15, 17, 21, 0.13);
   border-bottom: 1px solid rgba(15, 17, 21, 0.13);
@@ -97,9 +132,29 @@
   isolation: isolate;
 }
 .shmap-frame:fullscreen { border-radius: 0; height: 100vh; width: 100vw; }
-#shmap { position: absolute; inset: 0; background: #0B1220; }
+#shmap { position: absolute; inset: 0; z-index: 1; background: transparent; }
 #shmap .maplibregl-canvas { outline: none; }
 #shmap.shmap-streetview .maplibregl-canvas { cursor: crosshair !important; }
+/* one slow comet drifting behind the globe canvas (decorative; static under reduced motion) */
+.shmap-frame::after {
+  content: "";
+  position: absolute;
+  left: 10%;
+  top: 13%;
+  width: 150px;
+  height: 34px;
+  z-index: 0;
+  pointer-events: none;
+  transform: rotate(24deg);
+  background-image:
+    radial-gradient(circle at 97% 50%, rgba(255, 255, 255, 0.9) 0 1.5px, rgba(190, 220, 255, 0.5) 3px, rgba(190, 220, 255, 0) 7px),
+    linear-gradient(90deg, rgba(180, 215, 255, 0) 0%, rgba(180, 215, 255, 0.05) 45%, rgba(220, 240, 255, 0.45) 100%);
+  animation: shmapCometDrift 11s ease-in-out infinite alternate;
+}
+@keyframes shmapCometDrift {
+  from { transform: translate3d(0, 0, 0) rotate(24deg); }
+  to { transform: translate3d(80px, 40px, 0) rotate(24deg); }
+}
 .shmap-fallback[hidden] { display: none; }
 .shmap-fallback {
   position: absolute;
