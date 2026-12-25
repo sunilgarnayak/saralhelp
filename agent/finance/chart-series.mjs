@@ -1,9 +1,11 @@
 // Publishes OHLC candle series for the world's major indices to R2, one file per timeframe.
-// Run by .github/workflows/finance-refresh.yml (history, every 30 min) and
-// .github/workflows/finance-chart-intraday.yml (1m/5m, every 5 min), or manually:
+// Run by .github/workflows/finance-refresh.yml (history, every 30 min),
+// .github/workflows/finance-chart-intraday.yml (1m/5m, every 5 min) and
+// .github/workflows/finance-chart-hourly.yml (expanded indices' 60m, hourly), or manually:
 //   node agent/finance/chart-series.mjs            all groups
-//   node agent/finance/chart-series.mjs intraday   1m + 5m only
-//   node agent/finance/chart-series.mjs history    every other group (also rewrites movers.json)
+//   node agent/finance/chart-series.mjs intraday   core 42, 1m + 5m only
+//   node agent/finance/chart-series.mjs history    aggregates (all) + core 15m/60m (also movers + indices.json)
+//   node agent/finance/chart-series.mjs hourly     expanded indices' 60m per-index only
 // The browser reads these files directly; no third-party chart licence, no API key, no per-user quota.
 import { putR2Object } from '../lib/r2.mjs';
 import { loadEnv } from '../lib/env.mjs';
@@ -24,6 +26,19 @@ const WORLD = {
     ['^GSPTSE', 'TSX Composite'], ['^BVSP', 'IBOVESPA'], ['^MXX', 'IPC Mexico']],
   'Africa & Middle East': [['^TA125.TA', 'TA-125 Tel Aviv'], ['^CASE30', 'EGX 30 Cairo'], ['^TASI.SR', 'Tadawul Saudi']]
 };
+/* Expansion candidates (2026-12-25, all-symbols wiring): every symbol here is verified by a live
+   chart call below and dropped (logged) when Yahoo does not serve it — the published set is
+   whatever answers, never this wish list. CORE_SYMS is the original 42: they keep every
+   interval; expanded indices publish aggregates + hourly 60m, keeping R2 writes in the free tier. */
+const ADDED = {
+  India: [['^CNX500', 'NIFTY 500']],
+  'Asia-Pacific': [['^AXORD', 'All Ordinaries'], ['^KS200', 'KOSPI 200'], ['^KQ11', 'KOSDAQ'], ['^TOPX', 'TOPIX'], ['^PSI', 'PSEi'], ['^VNI.SI', 'VN-Index']],
+  Europe: [['^FTSE250', 'FTSE 250'], ['^MDAXI', 'MDAX'], ['^SDAXI', 'SDAX'], ['^TECDAX', 'TecDAX'], ['^OMXC25', 'OMX Copenhagen 25'], ['^OSEBX', 'OSEBX'], ['^WIG20', 'WIG20'], ['^BUX', 'BUX'], ['^PX', 'PX Prague'], ['^ATG', 'Athens Composite'], ['^XU100', 'BIST 100'], ['^IMOEX', 'MOEX'], ['^STOXX600', 'STOXX Europe 600']],
+  Americas: [['^NYA', 'NYSE Composite'], ['^NDX', 'Nasdaq-100'], ['^SOX', 'PHLX Semiconductor'], ['^VIX', 'CBOE Volatility Index'], ['^IPSA.SN', 'IPSA Santiago']],
+  'Africa & Middle East': [['^TA35.TA', 'TA-35'], ['^J203.JO', 'FTSE/JSE Top 40'], ['^DFMGI', 'DFM General'], ['^GSAS', 'QE Index']]
+};
+for (const r of Object.keys(ADDED)) WORLD[r] = (WORLD[r] || []).concat(ADDED[r]);
+const CORE_SYMS = new Set(['^NSEI', '^BSESN', '^NSEBANK', '^CNXIT', '^NSMIDCP', '^CNXSC', '^INDIAVIX', '^N225', '^HSI', '000001.SS', '399001.SZ', '^KS11', '^TWII', '^AXJO', '^NZ50', '^JKSE', '^KLSE', '^STI', '^SET.BK', '^FTSE', '^GDAXI', '^FCHI', '^STOXX50E', '^SSMI', '^IBEX', 'FTSEMIB.MI', '^OMX', '^OMXH25', '^ATX', '^BFX', '^AEX', '^OMXT', '^GSPC', '^DJI', '^IXIC', '^RUT', '^GSPTSE', '^BVSP', '^MXX', '^TA125.TA', '^CASE30', '^TASI.SR']);
 /* Yahoo accepts only 1m/2m/5m/15m/30m/60m/90m/1h/4h/1d/5d/1wk/1mo/3mo — there is no 10m, so
    the browser builds 10-minute bars by pairing two of these 5-minute bars. History per request:
    1m up to 7 days, 5m/15m up to 60 days, 60m up to 2 years. Each group takes the widest window
@@ -83,16 +98,23 @@ async function pool(items, size, fn) {
 const symbols = Object.entries(WORLD).flatMap(([region, list]) => list.map(([sym, name]) => ({ region, sym, name })));
 
 const mode = process.argv[2] || 'all';
-if (!['all', 'intraday', 'history'].includes(mode)) { console.error(`unknown mode "${mode}" (all | intraday | history)`); process.exit(1); }
+if (!['all', 'intraday', 'history', 'hourly'].includes(mode)) { console.error(`unknown mode "${mode}" (all | intraday | history | hourly)`); process.exit(1); }
 const INTRA = new Set(['1m', '5m']);
-const wanted = GROUPS.filter(([r, i]) => mode === 'all' || (mode === 'intraday') === INTRA.has(i));
+const wanted = mode === 'hourly' ? [['1y', '60m']]
+  : GROUPS.filter(([r, i]) => mode === 'all' || (mode === 'intraday') === INTRA.has(i));
+function activeFor(interval) {
+  if (mode === 'hourly') return symbols.filter((s) => !CORE_SYMS.has(s.sym));
+  if (INTRA.has(interval) || PER_INDEX.has(interval)) return symbols.filter((s) => CORE_SYMS.has(s.sym));
+  return symbols;
+}
 
 const res = { ok: true, mode, files: [], missing: [] };
 for (const [range, interval] of wanted) {
   const series = {};
   const prevs = {};
   let missing = 0;
-  await pool(symbols, 6, async (s) => {
+  const active = activeFor(interval);
+  await pool(active, 6, async (s) => {
     const d = await chart(s.sym, range, interval);
     if (!d) { missing++; return; }
     prevs[s.sym] = d.prev;
@@ -102,7 +124,7 @@ for (const [range, interval] of wanted) {
   const cacheControl = PER_INDEX.has(interval) ? 'public, max-age=120' : 'public, max-age=1800';
   if (PER_INDEX.has(interval)) {
     let bytes = 0;
-    await pool(symbols, 6, async (s) => {
+    await pool(active, 6, async (s) => {
       const d = series[s.sym];
       if (!d) return;
       const body = Buffer.from(JSON.stringify({ ...payload, series: { [s.sym]: d } }));
@@ -137,6 +159,23 @@ for (const [range, interval] of wanted) {
       cacheControl: 'public, max-age=300'
     });
     res.files.push({ key: 'media/site/data/chart/movers.json', symbols: movers.length, bytes: mvBody.length });
+    if (mode === 'history' || mode === 'all') {
+      /* The picker manifest: every index that answered the daily call, with the region the
+         fan/peers UI groups by. Symbols Yahoo did not serve never reach this list. */
+      const manifest = {
+        as_of: new Date().toISOString(), source: payload.source,
+        indices: Object.keys(series).map((sym) => {
+          const s = series[sym];
+          return { sym, name: s.name, region: s.region, currency: s.currency, exchange: s.exchange };
+        }).sort((a, b) => a.name.localeCompare(b.name))
+      };
+      const manBody = Buffer.from(JSON.stringify(manifest));
+      await putR2Object({
+        key: 'media/site/data/chart/indices.json', body: manBody,
+        contentType: 'application/json; charset=utf-8', cacheControl: 'public, max-age=1800'
+      });
+      res.files.push({ key: 'media/site/data/chart/indices.json', symbols: manifest.indices.length, bytes: manBody.length });
+    }
   }
 }
 
@@ -163,7 +202,7 @@ function nseCsv(text) {
   }).filter(Boolean);
 }
 
-if (mode !== 'intraday') {
+if (mode === 'history' || mode === 'all') {
   const lists = {}, wanted = new Set();
   for (const [idx, file] of MEMBERS) {
     try {
