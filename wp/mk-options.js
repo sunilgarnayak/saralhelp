@@ -1,11 +1,12 @@
-/* SaralHelp Markets — Index option chain panel directly ABOVE the Top Gainers / Top Losers decks
-   in the Live Indices studio (page 17).
+/* SaralHelp Markets — Index option chain panel directly BELOW the chart in the Live Indices
+   studio (page 17).
    Source: wp/mk-options.js. R2: media/site/mk-options.vN.js (immutable; bump every change).
    v1 (2026-12-25): owner: "JUST ABOVE TOP GAINERS AND TOP LOSERS CAN WE SHOW THE OPTIONS LIST
    WITH PRICE LIVE UPDATED, ON LEFT CE ON RIGHT PE".
-   - Placement: own host #mkOptionsHost inside #mkBody, kept immediately before #mkMoversHost
-     (or right after #mkStage while the movers host is not there yet). Never edits dash-markets.js
-     or mk-movers.*; a #mkBody childList observer repositions the host when those scripts inject.
+   - Placement: own host #mkOptionsHost inside #mkBody, kept immediately AFTER #mkStage (below
+     the chart, above Position and trend) per the owner's 2026-12-25 move. Never edits
+     dash-markets.js or mk-movers.*; a #mkBody childList observer repositions the host when
+     those scripts inject.
    - Data: GET /wp-json/saralhelp/v1/markets/option-chain?underlying=nifty|nifty-bank&strikes=11
      (mu-plugins/saralhelp-markets-options.php -> Groww public NSE option chain, normalised to an
      around-the-money window). Nothing is estimated here; missing values show an em dash.
@@ -196,11 +197,9 @@
       host.innerHTML = shellHtml();
       created = true;
     }
+    /* directly below the chart (#mkStage); the docked movers decks above the chart stay put */
     var stage = doc.getElementById('mkStage');
-    var movers = doc.getElementById('mkMoversHost');
-    if (movers && movers.parentNode === body) {
-      if (host.parentNode !== body || host.nextElementSibling !== movers) body.insertBefore(host, movers);
-    } else if (stage && stage.parentNode === body) {
+    if (stage && stage.parentNode === body) {
       if (host.parentNode !== body || host.previousElementSibling !== stage) body.insertBefore(host, stage.nextSibling);
     } else if (host.parentNode !== body) {
       body.appendChild(host);

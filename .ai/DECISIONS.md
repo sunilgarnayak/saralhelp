@@ -1993,3 +1993,6 @@ Consequence: live updates depend on Groww keeping this public JSON path; a break
 
 ## 2026-12-25 - Option chain header: no vendor label, centred title
 Owner asked to remove the "Prices via Groww" sub label and centre the "NIFTY 50 option chain" title. The header is now a centred column (title, expiry/lot line, quote + status), matching the centred section headings below it; the vendor label stays only in the footer disclosure. Live: mk-options.v2.css, mk-options.v3.js.
+
+## 2026-12-25 - Option chain moved below the chart
+Owner: move the option chain below the chart. ensureHost() in mk-options.js now pins #mkOptionsHost right after #mkStage (above Position and trend) rather than before #mkMoversHost, which after the coordinator's docking put it above the chart. Top Gainers/Losers stay docked above the chart. Host margin 20px top / 6px bottom. Live: mk-options.v3.css, mk-options.v4.js.

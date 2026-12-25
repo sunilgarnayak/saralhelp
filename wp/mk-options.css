@@ -1,4 +1,4 @@
-/* SaralHelp Markets — Index option chain panel directly above Top Gainers / Top Losers (page 17).
+/* SaralHelp Markets — Index option chain panel directly below the chart (page 17).
    Source: wp/mk-options.css. R2: media/site/mk-options.vN.css (immutable; bump every change).
    v1 (2026-12-25): owner: "JUST ABOVE TOP GAINERS AND TOP LOSERS CAN WE SHOW THE OPTIONS LIST
    WITH PRICE LIVE UPDATED, ON LEFT CE ON RIGHT PE". Quiet card matching the Markets studio:
@@ -20,7 +20,7 @@
   --mko-atm-ink: #8A5A12;
   --mko-up-wash: rgba(15, 107, 74, 0.18);
   --mko-down-wash: rgba(214, 31, 38, 0.16);
-  margin: 0 0 18px;
+  margin: 20px 0 6px;
   border: 1px solid var(--mko-border);
   border-radius: 20px;
   background: var(--mko-surface);
