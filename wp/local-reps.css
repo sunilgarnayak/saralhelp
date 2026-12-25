@@ -86,45 +86,6 @@
 .shrep-empty strong { color: #0F1115; font-weight: 600; }
 .shrep-empty.is-error { border-style: solid; border-color: #E9BDB4; background: #FDF4F1; color: #8F2A18; }
 
-.shrep-pickers { display: grid; gap: 9px; margin-bottom: 16px; }
-.shrep-pickers[hidden] { display: none; }
-.shrep-pick { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.shrep-pick-label {
-  flex: none;
-  width: 34px;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 10.5px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  color: #6B6F76;
-}
-.shrep-pills {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  padding: 2px;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-.shrep-pills::-webkit-scrollbar { display: none; }
-.shrep-pill {
-  flex: none;
-  height: 34px;
-  padding: 0 13px;
-  border-radius: 999px;
-  border: 1px solid #D8D3C8;
-  background: #FFFFFF;
-  color: #373B42;
-  font-family: inherit;
-  font-size: 12.5px;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
-}
-.shrep-pill:hover { border-color: #9A978F; color: #0F1115; }
-.shrep-pill[aria-pressed="true"] { background: #0F1115; border-color: #0F1115; color: #FFFFFF; }
-.shrep-pill:focus-visible,
 .shrep-section a:focus-visible { outline: 2px solid #1453D6; outline-offset: 2px; }
 
 .shrep-grid {

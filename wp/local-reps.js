@@ -1,5 +1,5 @@
 ﻿/* SaralHelp Local — MLA / MP profiles below the map (page 16).
-   Served from R2: https://saralhelp.com/media/site/local-reps.v14.js
+   Served from R2: https://saralhelp.com/media/site/local-reps.v15.js
    Before any PIN/place search it shows the President, Prime Minister and Vice President of India
    in the leaders showcase (wp/local-leaders.css). On the first shmap:place event (same event the
    map and widgets use) it fetches the MyNeta (ADR) index from R2, matches district / constituency /
@@ -13,7 +13,7 @@
   var root = document.getElementById('local-reps');
   if (!root) return;
   var $ = function (id) { return document.getElementById(id); };
-  var subEl = $('shrep-sub'), tagEl = $('shrepTag'), pickersEl = $('shrepPickers'), mlaPills = $('shrepMlaPills'), mpPills = $('shrepMpPills'), mlcRow = $('shrepMlcRow'), mlcPills = $('shrepMlcPills');
+  var subEl = $('shrep-sub'), tagEl = $('shrepTag');
   var gridEl = $('shrepGrid'), emptyEl = $('shrepEmpty');
 
   var indexPromise = null, indexData = null, detailCache = {}, pinsPromise = null, pinsData = null;
@@ -610,7 +610,6 @@
     root.classList.remove('is-results');
     if (gridEl) { gridEl.hidden = true; gridEl.innerHTML = ''; }
     if (emptyEl) emptyEl.hidden = true;
-    if (pickersEl) pickersEl.hidden = true;
     if (tagEl) tagEl.hidden = true;
     if (subEl) subEl.textContent = LEADERS_SUB;
     if (focusSel != null) { var f = leadEl.querySelector('[data-shlead="' + focusSel + '"]'); if (f) { try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); } } }
@@ -633,45 +632,8 @@
     renderLeaders(0);
   }
 
-  function setPickers() {
-    var showMla = state.mlas.length > 1, showMp = state.mps.length > 1, showMlc = state.mlcs.length > 0;
-    if (!showMla && !showMp && !showMlc) { pickersEl.hidden = true; return; }
-    pickersEl.hidden = false;
-    function fill(container, list, selId, attr, withName) {
-      container.innerHTML = list.map(function (r) {
-        var on = r.id === selId;
-        var label = withName ? r.n : (r.c + (r.p ? ' · ' + r.p : ''));
-        return '<button type="button" class="shrep-pill" ' + attr + '="' + esc(r.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" title="' + esc(r.n + ' · ' + r.p) + '">' + esc(label) + '</button>';
-      }).join('');
-    }
-    fill(mlaPills, state.mlas, state.selMla, 'data-mla', false);
-    fill(mpPills, state.mps, state.selMp, 'data-mp', false);
-    fill(mlcPills, state.mlcs, state.selMlc, 'data-mlc', false);
-    pickersEl.hidden = false;
-    var mlaRow = mlaPills.parentElement, mpRow = mpPills.parentElement;
-    if (mlaRow) mlaRow.hidden = !showMla;
-    if (mpRow) mpRow.hidden = !showMp;
-    if (mlcRow) mlcRow.hidden = !showMlc;
-  }
-  function bindPickers() {
-    mlaPills.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-mla]'); if (!b) return;
-      state.selMla = b.getAttribute('data-mla'); renderSelected();
-    });
-    mpPills.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-mp]'); if (!b) return;
-      state.selMp = b.getAttribute('data-mp'); renderSelected();
-    });
-    if (mlcPills) mlcPills.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-mlc]'); if (!b) return;
-      var id = b.getAttribute('data-mlc');
-      state.selMlc = state.selMlc === id ? null : id;
-      renderSelected();
-    });
-  }
   var cardsById = {};
   function renderSelected() {
-    setPickers();
     var a = state.mlas.filter(function (r) { return r.id === state.selMla; })[0];
     var b = state.mps.filter(function (r) { return r.id === state.selMp; })[0];
     var html = '';
@@ -684,8 +646,8 @@
     function roleHtml(rec, house) {
       if (rec) return cardHtml(rec);
       var msg = house === 'MLA'
-        ? 'The MLA record for this seat is not in the current affidavit dataset. Pick a district or state MLA from the pills above.'
-        : 'The MP record for this seat is not in the current affidavit dataset. Pick a constituency from the MP pills above.';
+        ? 'The MLA record for this seat is not in the current affidavit dataset.'
+        : 'The MP record for this seat is not in the current affidavit dataset.';
       var geoLine = state.pinLabel ? '<p class="shrep-role-geo">' + esc(state.pinGeo) + '</p>' : '';
       return '<article class="shrep-card shrep-role-missing"><div class="shrep-role-body"><span class="shrep-house">' + house + '</span><h3>' + house + ' seat tagged to this area</h3>' + geoLine + '<p>' + esc(msg) + '</p></div></article>';
     }
@@ -693,9 +655,6 @@
     else if (!a && state.pinGeo && state.pinMlasEmpty) html += roleHtml(null, 'MLA');
     if (mpRec) html += roleHtml(mpRec, 'MP');
     else if (!b && state.pinGeo && state.pinMpsEmpty) html += roleHtml(null, 'MP');
-    else if (!b && state.mpFallback) {
-      html += '<article class="shrep-card shrep-mp-choose"><div class="shrep-choose"><span class="shrep-house">MP</span><h4>Choose your Lok Sabha constituency</h4><p>A district can span several parliamentary seats, and the seat for this search was not matched by name. Pick your seat from the MP list above to open that MP\'s affidavit card.</p></div></article>';
-    }
     var mlc = state.selMlc ? state.mlcs.filter(function (r) { return r.id === state.selMlc; })[0] : null;
     if (mlc) {
       html += '<article class="shrep-card shrep-role-missing shrep-mlc-card"><div class="shrep-role-body"><span class="shrep-house">MLC</span><h3>' + esc(mlc.n) + '</h3>' +
@@ -780,7 +739,7 @@
           state.pinMlasEmpty = !pinMlas.length; state.pinMpsEmpty = !pinMps.length;
         }
         state.selMla = mlas.length ? mlas[0].id : null;
-        state.selMp = mps.length ? (mpFallback ? null : mps[0].id) : null;
+        state.selMp = mps.length ? mps[0].id : null;
         if (pe) {
           state.pinLabel = 'Tagged to PIN ' + pin + ' → ' + pe.a + ' assembly constituency · ' + pe.p + ' Lok Sabha constituency.' +
             (pinMlas.length ? '' : ' No MLA record for this seat is available in the current dataset, so district/state MLAs are shown.') +
@@ -801,7 +760,7 @@
           var noteState = seatState || stateRaw;
           var mlaNote;
           if (mlas.length === 1) mlaNote = 'MLA for ' + mlas[0].c;
-          else if (mlaFallback) mlaNote = mlas.length + ' MLAs in ' + noteState + ' (pick your seat)';
+          else if (mlaFallback) mlaNote = mlas.length + ' MLAs in ' + noteState;
           else mlaNote = mlas.length + ' MLAs in this district' + (noteState ? ', ' + noteState : '');
           var mpNote;
           if (!mps.length) mpNote = 'No MP matched';
@@ -811,8 +770,8 @@
           state.councilState = noteState || '';
           state.mlcs = state.councilState ? records.filter(function (r) { return r.h === 'MLC' && stateMatches(r.s, state.councilState); })
             .sort(function (x, y) { return String(x.c || '').localeCompare(String(y.c || '')) || String(x.n || '').localeCompare(String(y.n || '')); }) : [];
-          var mlcNote = state.mlcs.length ? ' ' + state.mlcs.length + ' MLCs in the ' + state.councilState + ' Legislative Council are listed in the MLC row.' : '';
-          subEl.textContent = mlaNote + ' · ' + mpNote + (mlas.length > 1 || mps.length > 1 ? '. Pick a name to switch the card.' : '.') + mlcNote;
+          var mlcNote = state.mlcs.length ? ' ' + state.mlcs.length + ' MLCs in the ' + state.councilState + ' Legislative Council.' : '';
+          subEl.textContent = mlaNote + ' · ' + mpNote + '.' + mlcNote;
           if (seq !== show._seq) return;
           renderSelected();
         });
@@ -828,7 +787,6 @@
   }
 
   initLeaders();
-  bindPickers();
   gridEl.addEventListener('click', function (e) {
     var ct = e.target.closest('.shrep-case-toggle');
     if (ct) {
