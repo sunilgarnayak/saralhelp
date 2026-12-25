@@ -1051,3 +1051,78 @@ html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-c
     white-space: nowrap;
   }
 }
+
+/* v11 (owner: same size + position as the Local widgets, no compromise).
+   Local measured at 1440px: row 900x214, margin 0 auto 18px, gap 10px,
+   cards 293x214. The live IVRS placement wraps 3+2 despite 5 computed
+   tracks, so placement is forced back to one compact row. */
+@media (min-width: 961px) {
+  html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-card {
+    min-height: 214px;
+  }
+}
+html body .sh-masthead.sh-travel-masthead .unified-plate .mh-dock > .rail-masthead-widget {
+  margin-bottom: 18px;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-card--hero .rmw-ivrs-strip {
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  grid-template-rows: auto !important;
+  height: auto !important;
+  margin-top: 2px;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-card--hero .rmw-ivrs-btn {
+  grid-column: auto !important;
+  grid-row: auto !important;
+  height: auto;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-divider {
+  margin: 8px 0;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-hero-footer {
+  margin-top: 6px;
+}
+
+/* v12: live-markup <br> artefacts inflate the strip (BR grid items force the
+   3+2 wrap) and the hero titles <p> carries 15px theme margins (99px head).
+   Hiding strip BRs + zeroing those margins puts the hero card at Local height. */
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-card--hero .rmw-ivrs-strip br {
+  display: none;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-hero-titles p {
+  margin: 0;
+}
+
+/* v13: the services card-head stretches to ~110px and drives the whole row
+   to 376px (hero card then spreads the slack as void gaps). Pin it to
+   content height so the row lands on the Local 214px size. */
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-card .rmw-card-head {
+  flex: 0 0 auto;
+  height: auto;
+}
+/* v14: live card-head <p> wrappers carry 15px theme margins (empty spacer p +
+   caption p) inflating the head grid to 110px and the row to 376px. */
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-card .rmw-card-head p {
+  margin: 0;
+}
+
+/* v15: live rows also carry <p> wrappers/spacers with 15px theme margins
+   (each row measured 91px vs ~53px of content), driving the row to 320px.
+   Zero those margins and compact row chrome so natural height fits 214px. */
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-card p {
+  margin: 0;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-row {
+  padding: 3px 0;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-rows .rmw-divider {
+  margin: 4px 0;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-row-action .rmw-red-pill--row {
+  height: 32px;
+}
+
+/* v16: live card markup carries <br> spacers between rows (each ~17-24px);
+   hiding them lets the natural card height land on the Local 214px. */
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-card br {
+  display: none;
+}
