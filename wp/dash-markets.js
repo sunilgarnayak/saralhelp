@@ -130,7 +130,11 @@
         '.mk-tog{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;color:var(--mk-sub);cursor:pointer;min-height:30px}' +
         '.mk-tog:hover{color:var(--mk-ink)}' +
         '.mk-tog input{margin:0;width:15px;height:15px;accent-color:#0F6B4A;cursor:pointer}' +
-        '.mk-quote{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap;padding:0 0 20px}' +
+        /* owner: the price block, Top gainers and Top losers sit in one row */
+        '.mk-quote{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;padding:0 0 20px}' +
+        '.mk-quote>#mkPrice{flex:0 1 auto;min-width:0}' +
+        '.mk-dock{flex:1 1 auto;min-width:0;display:flex;justify-content:flex-end}' +
+        '@media(max-width:900px){.mk-quote{align-items:flex-start}.mk-dock{flex-basis:100%;justify-content:flex-start}}' +
         '.mk-price{font-size:clamp(36px,4.4vw,52px);font-weight:500;letter-spacing:-.04em;line-height:1.02;color:var(--mk-ink);margin-top:6px}' +
         '.mk-delta{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:17px;font-weight:600}' +
         '.mk-up{color:var(--mk-up)}' +
@@ -1229,7 +1233,9 @@
 
     function renderStrip() {
       var host = $('#mkStrip'); if (!host) return;
-      if (host.getAttribute('data-sym') !== curSym || !$('#mkPrice')) {
+      /* Built once: #mkHeroDock hosts the Top gainers / Top losers decks beside the price block, so
+         the row survives symbol changes (the search value and the quote are updated in place). */
+      if (!$('#mkPrice') || !$('#mkHeroDock')) {
         host.innerHTML = '<div class="mk-top">' +
           '<div class="mk-search" id="mkFocusWrap"><div class="mk-beam">' + svg('<circle cx="9" cy="9" r="6"/><path d="M13.5 13.5l4 4"/>') +
           '<input id="mkQuery" type="text" role="combobox" aria-expanded="false" aria-controls="mkList" aria-autocomplete="list" aria-label="Search and choose an index or stock" autocomplete="off" spellcheck="false" placeholder="Search indices &amp; stocks \u2014 NIFTY, Apple, Reliance\u2026" value="' + esc(mkName(curSym)) + '">' +
@@ -1244,9 +1250,11 @@
           }).join('') + '</div>' +
           '<div class="mk-togs"><label class="mk-tog"><input type="checkbox" id="mkSma"' + (smaOn ? ' checked' : '') + '>MA</label>' +
           '<label class="mk-tog"><input type="checkbox" id="mkOb"' + (obOn ? ' checked' : '') + '>OB</label></div></div></div>' +
-          '<div class="mk-quote"><div id="mkPrice"><span class="mk-eyebrow">Loading</span></div></div>';
-        host.setAttribute('data-sym', curSym);
+          '<div class="mk-quote"><div id="mkPrice"><span class="mk-eyebrow">Loading</span></div><div class="mk-dock" id="mkHeroDock"></div></div>';
+        var q0 = $('#mkQuery'); if (q0) q0.value = mkName(curSym);
+        if (root.SHMkMovers && root.SHMkMovers.ensureHost) { try { root.SHMkMovers.ensureHost(); } catch (e) {} }
       }
+      host.setAttribute('data-sym', curSym);
       stripPrices();
       syncFull();
     }
@@ -1472,6 +1480,7 @@
     function selectSym(sym) {
       if (!sym || sym === curSym) return;
       curSym = sym; datasets = {}; curBars = [];
+      var qi = $('#mkQuery'); if (qi) qi.value = mkName(sym);
       if (isStockSym(sym) && intraday(tf)) setTf(5); // stocks have daily, weekly and monthly candles
       try { window.localStorage.setItem('shmk-sym', sym); } catch (e) {}
       renderStrip(); drawChart(); renderFan();

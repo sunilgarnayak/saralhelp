@@ -2005,3 +2005,6 @@ Context: owner screenshot of the option-chain column labels (CE LTP / CE CHG % /
 Decision: CSS-only change in wp/mk-options.css (v4.css; JS untouched at v4.js). Table header cells now sit on a solid band (light #EDF1F6, dark #1C2839) with 12px weight 700 uppercase ink (#0F172A / #F1F5F9), 0.05em tracking and 11px padding; the strike column's vertical dividers and the header bottom rule use a stronger th-line tone (rgba(15,23,42,.18) light / rgba(255,255,255,.20) dark). Mobile <=720px: 11px, 0.04em, 9px padding. Data cells, ATM tint, flash and polling unchanged.
 Consequence: verified live computed styles 12px/700/ink/bold on band light+dark (375/320: 11px), overflowX 0, 0 console errors; screenshots hdr-1440-light/dark, hdr-375-light.
 
+
+## 2026-12-25 - Price block, Top gainers and Top losers in one row
+Owner asked for the quote block and both docked movers decks on one row. Added a dock slot (#mkHeroDock) inside the .mk-quote row in dash-markets; renderStrip is built once per body so the slot survives symbol changes; mk-movers ensureHost mounts #mkMoversHost into that slot (fallback above #mkStage), and resets its deck signature when a body rebuild recreates the host. Under 900px the row wraps and the quote sits above the decks. Live: dash-markets.v80.js, mk-movers.v21.css, mk-movers.v13.js.

@@ -124,11 +124,15 @@
       host.id = HOST_ID;
       host.className = 'mkm-cards mkm-docked';
       host.setAttribute('aria-label', 'Top gainers and top losers');
+      lastSig = ''; // a recreated host has no decks yet, so upgrade() must build them again
     }
-    /* Docked directly above the chart (compact, right-aligned by CSS — owner: shrink the fans
-       into the empty hero-right space). Re-seat if a dash-markets rebuild moved things;
-       moving the same node keeps decks, timers and fan state intact. */
-    if (host.parentNode !== stage.parentNode || host.nextSibling !== stage) {
+    /* Owner 2026-12-25: price block + Top gainers + Top losers share one row - the dock slot
+       #mkHeroDock sits in the quote row (#mkStrip). Fall back to above #mkStage when no slot
+       exists. Moving the same node keeps decks, timers and fan state intact. */
+    var slot = doc.getElementById('mkHeroDock');
+    if (slot && slot.parentNode) {
+      if (host.parentNode !== slot) slot.appendChild(host);
+    } else if (host.parentNode !== stage.parentNode || host.nextSibling !== stage) {
       stage.parentNode.insertBefore(host, stage);
     }
     return host;
@@ -296,6 +300,6 @@
     doc.addEventListener('sh-finance-route', function () { setTimeout(watch, 50); });
   }
 
-  root.SHMkMovers = { upgrade: upgrade, watch: watch, _parseRows: parseRows, _tickerOf: tickerOf, _logoSrc: logoCandidates };
+  root.SHMkMovers = { upgrade: upgrade, watch: watch, ensureHost: ensureHost, _parseRows: parseRows, _tickerOf: tickerOf, _logoSrc: logoCandidates };
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start); else start();
 })(typeof window !== 'undefined' ? window : globalThis);
