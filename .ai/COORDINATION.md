@@ -2982,3 +2982,6 @@ RESULT-ADDENDUM 2026-12-25 - Archivo masthead font committed as a5f1ee2 (wp/silk
 
 RESULT 2026-12-25 - Travel helpline centred + odd-white gap fixed (page 20, owner: make widgets centered, why odd white gap, see Local premium). Live key travel-helpline.v17.css, page 20 + template synced. Diagnosis at 1440: widget was NOT centred (left 64, centre offset -206px, margins 0) because masthead-hero .mh-dock>.rail-masthead-widget margin:0 at (0,4,2) beat the base margin auto, and v11 only set margin-bottom; plus foot gap 30px margin-top + 20px padding-top void below cards. Fix: widget margin 0 auto 18px at boosted (0,5,2) selector (centred 900 row, margins compute 206/206 at 1440, offset 0 at 1440 and 375), mh-foot margin-top 0 padding 8/20 at (0,4,2) so foot text sits ~26px below cards (Local rhythm: 26 head-to-row / 18 row-to-next). Below-hero dock rule + exact 293x214 cards unchanged (gap below image +16px desktop, +12px mobile). Verified live fixed viewports: centre offset 0 both, widget-to-foot gap 18px, 0 overflow, 0 console errors, screenshots centred tight composition. Detector: only pre-existing font warning. Commit follows.
 
+
+RESULT-ADDENDUM 2026-12-25 - centred/gap fix committed as 8521005 (wp/travel-helpline.css + wp/saralhelp-travel-masthead.html + claim/result above). Live key remains travel-helpline.v17.css; next free v18.
+
