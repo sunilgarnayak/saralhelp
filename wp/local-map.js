@@ -1,5 +1,5 @@
 /* SaralHelp Local — interactive map + civic directory below the /local/ hero (page 16).
-   Served from R2: https://saralhelp.com/media/site/local-map.v7.js
+   Served from R2: https://saralhelp.com/media/site/local-map.v8.js
    MapLibre GL is self-hosted (media/site/maplibre.v1.css|.js) and lazy-loaded when the map section
    approaches the viewport. Basemaps: OpenFreeMap (positron / dark / liberty 3D) + Esri satellite.
    Live civic offices come from the OpenStreetMap Overpass API (multi-mirror fallback); place and
@@ -205,8 +205,8 @@
   window.addEventListener('shmap:flyto', function (ev) {
     var t = ev && ev.detail;
     if (!t || t.lat == null || t.lng == null) return;
-    var target = { lat: +t.lat, lng: +t.lng, zoom: t.zoom || 14.2, label: t.label || '', place: t.place || '', state: t.state || '', _fromHero: true };
-    window.dispatchEvent(new CustomEvent('shmap:place', { detail: { lat: target.lat, lng: target.lng, place: target.place || target.label, state: target.state } }));
+    var target = { lat: +t.lat, lng: +t.lng, zoom: t.zoom || 14.2, label: t.label || '', place: t.place || '', state: t.state || '', pin: t.pin || '', _fromHero: true };
+    window.dispatchEvent(new CustomEvent('shmap:place', { detail: { lat: target.lat, lng: target.lng, place: target.place || target.label, state: target.state, pin: target.pin } }));
     if (!map) { pendingTarget = target; start(); return; }
     if (!map.loaded()) { pendingTarget = target; return; }
     flyToTarget(target);
@@ -639,7 +639,7 @@
     if (!mapData) return out;
     var ql = q.toLowerCase();
     if (/^\d{6}$/.test(q) && mapData.pins && mapData.pins[q] && mapData.pinCoords && mapData.pinCoords[q]) {
-      out.push({ title: 'PIN ' + q + ' · ' + mapData.pins[q][0], subtitle: mapData.pins[q][1], lat: mapData.pinCoords[q][0], lng: mapData.pinCoords[q][1], zoom: 13.4, place: mapData.pins[q][0], state: mapData.pins[q][1] });
+      out.push({ title: 'PIN ' + q + ' · ' + mapData.pins[q][0], subtitle: mapData.pins[q][1], lat: mapData.pinCoords[q][0], lng: mapData.pinCoords[q][1], zoom: 13.4, place: mapData.pins[q][0], state: mapData.pins[q][1], pin: q });
     }
     var places = mapData.places || [];
     for (var i = 0; i < places.length && out.length < 5; i++) {
@@ -660,7 +660,7 @@
     if (!map) { pendingTarget = item; start(); return; }
     if (!map.loaded()) { pendingTarget = item; return; }
     if (!item._fromHero) {
-      window.dispatchEvent(new CustomEvent('shmap:place', { detail: { lat: item.lat, lng: item.lng, place: item.place || item.title || item.label || '', state: item.state || '' } }));
+      window.dispatchEvent(new CustomEvent('shmap:place', { detail: { lat: item.lat, lng: item.lng, place: item.place || item.title || item.label || '', state: item.state || '', pin: item.pin || '' } }));
     }
     var fromEarth = map.getZoom() < 6;
     var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -748,7 +748,7 @@
     searchInput.value = item.title;
     searchClear.hidden = false;
     searchDrop.hidden = true;
-    flyToTarget({ lat: item.lat, lng: item.lng, zoom: item.zoom || 14.2, label: item.title, place: item.place || item.title, state: item.state || '' });
+    flyToTarget({ lat: item.lat, lng: item.lng, zoom: item.zoom || 14.2, label: item.title, place: item.place || item.title, state: item.state || '', pin: item.pin || '' });
   }
   searchInput.addEventListener('focus', function () { loadLocalData(); });
   searchInput.addEventListener('input', function () {

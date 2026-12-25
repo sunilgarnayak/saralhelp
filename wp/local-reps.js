@@ -1,5 +1,5 @@
 /* SaralHelp Local — MLA / MP profiles below the map (page 16).
-   Served from R2: https://saralhelp.com/media/site/local-reps.v2.js
+   Served from R2: https://saralhelp.com/media/site/local-reps.v3.js
    Fetches the MyNeta (ADR) index from R2 on the first shmap:place event (same event the map and
    widgets use), matches district / constituency / PC, and renders the MLA and MP cards with
    affidavit data: age, party, education, relatives, professions, assets, liabilities, ITR income
@@ -8,14 +8,15 @@
 (function () {
   'use strict';
   var BASE = 'https://saralhelp.com/media/site/data/reps/';
+  var PINS_URL = BASE + 'pins.json';
   var root = document.getElementById('local-reps');
   if (!root) return;
   var $ = function (id) { return document.getElementById(id); };
   var subEl = $('shrep-sub'), tagEl = $('shrepTag'), pickersEl = $('shrepPickers'), mlaPills = $('shrepMlaPills'), mpPills = $('shrepMpPills');
   var gridEl = $('shrepGrid'), emptyEl = $('shrepEmpty');
 
-  var indexPromise = null, indexData = null, detailCache = {};
-  var state = { mlas: [], mps: [], mpFallback: false, selMla: null, selMp: null, place: '', stateName: '', loading: 0 };
+  var indexPromise = null, indexData = null, detailCache = {}, pinsPromise = null, pinsData = null;
+  var state = { mlas: [], mps: [], mpFallback: false, selMla: null, selMp: null, place: '', stateName: '', loading: 0, pinLabel: '' };
 
   var PARTY_COLORS = {
     'BJP': '#C2410C', 'INC': '#1453D6', 'INDIAN NATIONAL CONGRESS': '#1453D6', 'CONGRESS': '#1453D6', 'BJD': '#0F7A55',
@@ -75,6 +76,15 @@
         .then(function (d) { indexData = d.records || []; return indexData; });
     }
     return indexPromise;
+  }
+  function loadPins() {
+    if (pinsData) return Promise.resolve(pinsData);
+    if (!pinsPromise) {
+      pinsPromise = fetch(PINS_URL, { headers: { Accept: 'application/json' } })
+        .then(function (r) { if (!r.ok) throw new Error('pins ' + r.status); return r.json(); })
+        .then(function (d) { pinsData = d; return d; });
+    }
+    return pinsPromise;
   }
   function loadGroup(g) {
     if (!detailCache[g]) {
@@ -201,6 +211,37 @@
       : '<p class="shrep-note">No self ITR income declared in the affidavit.</p>';
 
     var pl = r.house === 'MLA' ? 'MLA local area fund utilisation' : 'MPLADS fund utilisation';
+    var contacts = r.contacts || {};
+    var emails = (contacts.emails || []).slice(0, 2), phones = (contacts.phones || []).slice(0, 2);
+    var contactsHtml = '';
+    if (emails.length || phones.length) {
+      contactsHtml = '<div class="shrep-contacts">' +
+        (emails.length ? '<div class="shrep-contact"><span>Official email</span>' + emails.map(function (e) { return '<a href="mailto:' + esc(e) + '">' + esc(e) + '</a>'; }).join('') + '</div>' : '') +
+        (phones.length ? '<div class="shrep-contact"><span>Public phone</span>' + phones.map(function (p) { return '<a href="tel:' + esc(String(p).replace(/[^\d+]/g, '')) + '">' + esc(p) + '</a>'; }).join('') + '</div>' : '') +
+        '</div>';
+    }
+    var fundHtml = '';
+    if (r.house === 'MP' && r.mplads) {
+      var f = r.mplads;
+      var util = Number(f.utilizationPct), expPct = Number(f.expenditurePct);
+      var maxF = Math.max(f.allocated || 0, f.recommended || 0, f.spent || 0, 1);
+      var utilClamped = Math.max(0, Math.min(100, isFinite(util) ? util : 0));
+      fundHtml = '<div class="shrep-block shrep-fund"><div class="shrep-block-head"><h4>MPLADS fund utilisation</h4><span class="shrep-fund-pct">' + (isFinite(util) ? util.toFixed(1) + '%' : '--') + '</span></div>' +
+        '<div class="shrep-fund-meter" role="img" aria-label="MPLADS utilisation ' + (isFinite(util) ? util.toFixed(1) + ' percent' : 'not available') + '"><i style="width:' + utilClamped.toFixed(1) + '%"></i></div>' +
+        '<div class="shrep-fund-stats">' +
+          '<div><span>Allocated</span><strong>' + esc(money(f.allocated)) + '</strong></div>' +
+          '<div><span>Recommended</span><strong>' + esc(money(f.recommended)) + '</strong></div>' +
+          '<div><span>Spent</span><strong>' + esc(money(f.spent)) + '</strong></div>' +
+          '<div><span>Unspent</span><strong>' + esc(money(f.unspent)) + '</strong></div>' +
+        '</div>' +
+        barRow('Recommended', f.recommended, maxF, '#1453D6') +
+        barRow('Spent', f.spent, maxF, '#0F7A55') +
+        barRow('Unspent', f.unspent, maxF, '#B45309') +
+        '<p class="shrep-note">' + (f.worksRecommended || 0) + ' works recommended, ' + (f.worksCompleted || 0) + ' completed, ' + (f.pendingWorks || 0) + ' pending. Utilisation is the recommended amount against allocation, as published on MPLADS (mplads.mospi.gov.in) via empoweredindian.in' + (isFinite(expPct) ? '; expenditure is ' + expPct.toFixed(1) + '% of allocation' : '') + '.</p></div>';
+    }
+    var contactTile = (emails.length || phones.length)
+      ? '<div><span>Public email / phone</span><strong>Listed on sansad.in</strong></div>'
+      : '<div><span>Public email / phone</span><strong class="shrep-na">Not published in affidavit</strong></div>';
     var conviction = 'None declared';
     if (cases.some(function (c) { return /convict/i.test([c.status, c.punishment, c.charges_framed].join(' ')); })) conviction = 'Conviction mentioned in affidavit';
     else if (cr > 0) conviction = 'Not stated in affidavit';
@@ -218,7 +259,7 @@
         '<div><span>Self profession</span><strong>' + esc(r.self_profession || 'Not stated') + '</strong></div>' +
         '<div><span>Spouse profession</span><strong>' + esc(r.spouse_profession || 'Not stated') + '</strong></div>' +
         '<div><span>Election</span><strong>' + esc(r.election || 'Not stated') + '</strong></div>' +
-      '</div>' +
+      '</div>' + contactsHtml + fundHtml +
       '<div class="shrep-block"><div class="shrep-block-head"><h4>Assets &amp; liabilities</h4><span class="shrep-badge">Net worth ' + esc(net < 0 ? '-' + money(Math.abs(net)) : money(net)) + '</span></div>' +
         barRow('Total assets', assets, maxW, '#1453D6') +
         barRow('Movable', r.movable_assets, maxW, '#0E7490') +
@@ -234,9 +275,10 @@
         '<div><span>Attendance in House</span><strong class="shrep-na">Not published in affidavit</strong></div>' +
         '<div><span>' + pl + '</span><strong class="shrep-na">Not published in affidavit</strong></div>' +
         '<div><span>Convictions</span><strong>' + esc(conviction) + '</strong></div>' +
-        '<div><span>Public email / phone</span><strong class="shrep-na">Not published in affidavit</strong></div>' +
+        contactTile +
       '</div>' +
-      '<p class="shrep-src">Source: Election Commission affidavit filed for ' + esc(r.election || 'the election') + ', archived by <a href="' + esc(r.source || 'https://www.myneta.info/') + '" target="_blank" rel="noopener noreferrer">MyNeta (ADR)</a>. Self-declared data; attendance, fund utilisation and contact details are not part of the affidavit and are shown as not published rather than estimated.</p>' +
+      (state.pinLabel ? '<p class="shrep-pin-line">' + esc(state.pinLabel) + '</p>' : '') +
+      '<p class="shrep-src">Source: Election Commission affidavit filed for ' + esc(r.election || 'the election') + ', archived by <a href="' + esc(r.source || 'https://www.myneta.info/') + '" target="_blank" rel="noopener noreferrer">MyNeta (ADR)</a>' + (r.mplads ? '; fund utilisation from MPLADS via empoweredindian.in' : '') + (contacts.official ? '; official contacts from <a href="' + esc(contacts.official) + '" target="_blank" rel="noopener noreferrer">sansad.in</a>' : '') + '. Self-declared affidavit data; fields not present in the affidavit are shown as not published rather than estimated.</p>' +
       '</article>';
   }
 
@@ -282,45 +324,87 @@
     emptyEl.hidden = true;
   }
 
+  function stateMatches(a, b) {
+    if (!b) return true;
+    var x = norm(a), y = norm(b);
+    if (!x) return false;
+    if (x === y || x.indexOf(y) > -1 || y.indexOf(x) > -1) return true;
+    x = x.replace(/\band\b/g, ' ').replace(/\s+/g, ' ').trim();
+    y = y.replace(/\band\b/g, ' ').replace(/\s+/g, ' ').trim();
+    return x === y || x.indexOf(y) === 0 || y.indexOf(x) === 0;
+  }
   function show(detail) {
     if (!detail || detail.lat == null) return;
     var placeRaw = prettyState(detail.place || detail.label || '');
     var stateRaw = prettyState(detail.state || '');
-    if (!placeRaw) return;
-    var key = norm(placeRaw) + '|' + norm(stateRaw);
+    var pin = detail.pin ? String(detail.pin) : '';
+    if (!placeRaw && !pin) return;
+    if (!placeRaw) placeRaw = pin;
+    var key = norm(placeRaw) + '|' + norm(stateRaw) + '|' + pin;
     if (root.dataset.shrepKey === key && gridEl.children.length) return;
     root.dataset.shrepKey = key;
-    state.place = placeRaw; state.stateName = stateRaw;
-    tagEl.hidden = false; tagEl.textContent = placeRaw + (stateRaw ? ' · ' + stateRaw : '');
+    state.place = placeRaw; state.stateName = stateRaw; state.pinLabel = '';
+    tagEl.hidden = false; tagEl.textContent = pin ? 'PIN ' + pin + (stateRaw ? ' · ' + stateRaw : '') : (placeRaw + (stateRaw ? ' · ' + stateRaw : ''));
     subEl.textContent = 'Loading the latest affidavit records for this area…';
     emptyEl.hidden = true;
-    gridEl.innerHTML = '<div class="shrep-loading"><i></i>Looking up MLAs and MPs for ' + esc(placeRaw) + '…</div>';
+    gridEl.innerHTML = '<div class="shrep-loading"><i></i>Looking up MLAs and MPs for ' + esc(pin ? 'PIN ' + pin : placeRaw) + '…</div>';
 
     loadIndex().then(function (records) {
-      var m = matchIndex(records, placeRaw, stateRaw);
-      if (!m.mlas.length && !m.mps.length) {
-        subEl.textContent = 'No elected representative matched ' + placeRaw + (stateRaw ? ', ' + stateRaw : '') + ' in the current dataset.';
-        gridEl.innerHTML = '';
-        emptyEl.hidden = false;
-        emptyEl.classList.remove('is-error');
-        emptyEl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg><span>No MLA or MP matched <strong>' + esc(placeRaw) + '</strong> exactly in the current index (Lok Sabha 2024 and the latest state assemblies). Try a district or constituency name.</span>';
-        return;
-      }
-      state.mlas = m.mlas; state.mps = m.mps; state.mpFallback = m.mpFallback;
-      state.selMla = m.mlas.length ? m.mlas[0].id : null;
-      state.selMp = m.mps.length ? (m.mpFallback ? null : m.mps[0].id) : null;
-      var groups = {};
-      m.mlas.concat(m.mps).forEach(function (r) { groups[r.g] = 1; });
-      return Promise.all(Object.keys(groups).map(function (g) { return loadGroup(g).then(function (obj) { for (var k in obj) cardsById[k] = obj[k]; }); })).then(function () {
-        cardsById = cardsById || {};
-        var mlaNote = m.mlas.length
-          ? (m.mlas.length === 1 ? 'MLA for ' + m.mlas[0].c : m.mlas.length + ' MLAs in this district' + (stateRaw ? ', ' + stateRaw : ''))
-          : 'No MLA matched';
-        var mpNote = m.mps.length
-          ? (m.mpFallback ? 'MPs for ' + stateRaw : (m.mps.length === 1 ? 'MP for ' + m.mps[0].c : 'MPs matched to this area'))
-          : 'No MP matched';
-        subEl.textContent = mlaNote + ' · ' + mpNote + (m.mlas.length > 1 || m.mps.length > 1 ? '. Pick a name to switch the card.' : '.');
-        renderSelected();
+      var pinP = pin ? loadPins().catch(function () { return null; }) : Promise.resolve(null);
+      return pinP.then(function (pins) {
+        var m = matchIndex(records, placeRaw, stateRaw);
+        var pe = pin && pins && pins[pin] ? pins[pin] : null;
+        var pinMlas = [], pinMps = [];
+        if (pe) {
+          if (pe.m && pe.m.length) pinMlas = records.filter(function (r) { return r.h === 'MLA' && pe.m.indexOf(r.id) > -1; });
+          if (pe.mp && pe.mp.length) pinMps = records.filter(function (r) { return r.h === 'MP' && pe.mp.indexOf(r.id) > -1; });
+        }
+        var mlas = pinMlas.length ? pinMlas : m.mlas;
+        var mps = pinMps.length ? pinMps : m.mps;
+        var mpFallback = pinMps.length ? false : m.mpFallback;
+        var mlaFallback = false;
+        if (!mlas.length && stateRaw) {
+          var stM = records.filter(function (r) { return r.h === 'MLA' && stateMatches(r.s, stateRaw); })
+            .sort(function (a, b) { return a.c.localeCompare(b.c); }).slice(0, 40);
+          if (stM.length) { mlas = stM; mlaFallback = true; }
+        }
+        if (!mps.length && stateRaw) {
+          var stP = records.filter(function (r) { return r.h === 'MP' && stateMatches(r.s, stateRaw); })
+            .sort(function (a, b) { return a.c.localeCompare(b.c); }).slice(0, 45);
+          if (stP.length) { mps = stP; mpFallback = true; }
+        }
+        if (!mlas.length && !mps.length) {
+          subEl.textContent = 'No elected representative matched ' + placeRaw + (stateRaw ? ', ' + stateRaw : '') + ' in the current dataset.';
+          gridEl.innerHTML = '';
+          emptyEl.hidden = false;
+          emptyEl.classList.remove('is-error');
+          emptyEl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg><span>No MLA or MP matched <strong>' + esc(placeRaw) + '</strong> in the current index. Try a district or constituency name.</span>';
+          return;
+        }
+        state.mlas = mlas; state.mps = mps; state.mpFallback = mpFallback;
+        state.selMla = mlas.length ? mlas[0].id : null;
+        state.selMp = mps.length ? (mpFallback ? null : mps[0].id) : null;
+        if (pe) {
+          state.pinLabel = 'Tagged to PIN ' + pin + ' → ' + pe.a + ' assembly constituency · ' + pe.p + ' Lok Sabha constituency.' +
+            (pinMlas.length ? '' : ' No MLA record for this seat is available in the current dataset, so district/state MLAs are shown.') +
+            (pinMps.length ? '' : ' No MP record for this seat is available in the current dataset, so the state MP list is shown.');
+        }
+        var groups = {};
+        mlas.concat(mps).forEach(function (r) { groups[r.g] = 1; });
+        return Promise.all(Object.keys(groups).map(function (g) { return loadGroup(g).then(function (obj) { for (var k in obj) cardsById[k] = obj[k]; }); })).then(function () {
+          cardsById = cardsById || {};
+          var mlaNote;
+          if (mlas.length === 1) mlaNote = 'MLA for ' + mlas[0].c;
+          else if (mlaFallback) mlaNote = mlas.length + ' MLAs in ' + stateRaw + ' (pick your seat)';
+          else mlaNote = mlas.length + ' MLAs in this district' + (stateRaw ? ', ' + stateRaw : '');
+          var mpNote;
+          if (!mps.length) mpNote = 'No MP matched';
+          else if (mpFallback) mpNote = 'MPs for ' + stateRaw;
+          else if (mps.length === 1) mpNote = 'MP for ' + mps[0].c;
+          else mpNote = 'MPs matched to this area';
+          subEl.textContent = mlaNote + ' · ' + mpNote + (mlas.length > 1 || mps.length > 1 ? '. Pick a name to switch the card.' : '.');
+          renderSelected();
+        });
       });
     }).catch(function () {
       subEl.textContent = 'The representatives data could not load.';

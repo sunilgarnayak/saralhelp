@@ -1,5 +1,5 @@
 /* SaralHelp Local — Daylight Silkscreen hero (page 16 only).
-   Served from R2: https://saralhelp.com/media/site/silkscreen-local.v5.js
+   Served from R2: https://saralhelp.com/media/site/silkscreen-local.v7.js
    - adds .is-in for the entrance choreography
    - local directory lookup: PIN code or place -> district, state and post offices
      (real data: India Post offices + pincodes compiled from data.gov.in, 2026-12-22)
@@ -42,10 +42,10 @@
   function show(html) { info.innerHTML = html; info.classList.add('is-on'); wrap.classList.add('has-info'); }
   function hide() { info.classList.remove('is-on'); info.innerHTML = ''; wrap.classList.remove('has-info'); }
 
-  function syncMap(lat, lng, label, zoom, place, stateName) {
+  function syncMap(lat, lng, label, zoom, place, stateName, pin) {
     if (lat == null || lng == null || isNaN(lat) || isNaN(lng)) return;
     try {
-      window.dispatchEvent(new CustomEvent('shmap:flyto', { detail: { lat: +lat, lng: +lng, label: label || '', zoom: zoom || 14.2, place: place || '', state: stateName || '' } }));
+      window.dispatchEvent(new CustomEvent('shmap:flyto', { detail: { lat: +lat, lng: +lng, label: label || '', zoom: zoom || 14.2, place: place || '', state: stateName || '', pin: pin || '' } }));
     } catch (e) { /* map is optional */ }
   }
 
@@ -79,7 +79,7 @@
         renderOffices('PIN ' + pin + ' · ' + meta[0], meta[1] + ' · ' + names.length + (names.length === 1 ? ' post office' : ' post offices') + (names.length > 8 ? ' (showing 8)' : ''),
           names.map(function (n) { return [n, pin]; }));
         var pinC = d.pinCoords && d.pinCoords[pin];
-        if (pinC) syncMap(pinC[0], pinC[1], 'PIN ' + pin + ' · ' + meta[0], 13.4, meta[0], meta[1]);
+        if (pinC) syncMap(pinC[0], pinC[1], 'PIN ' + pin + ' · ' + meta[0], 13.4, meta[0], meta[1], pin);
         return;
       }
       var ql = q.toLowerCase();
