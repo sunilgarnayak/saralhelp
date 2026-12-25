@@ -825,11 +825,11 @@ body dialog.sh-upsc-dialog .sh-guide dd ol { margin: 0; padding-left: 18px; }
  * below the story only repeats it (owner, 2026-12-23: remove it). */
 body:has(.sh-article-art) .author-card { display: none; }
 
-/* ===== Apple-grade glass hero back - post template (v37, owner 2026-12-25) =====
-   Post hero mirrors the section mastheads (silkscreen-local v19 + silkscreen-heroes v7):
+/* ===== Apple-grade glass hero back - post template (v38, owner 2026-12-25) =====
+   Post hero mirrors the section mastheads (silkscreen-local v20 + silkscreen-heroes v9):
    the photo band becomes a glass slab inset 24px from the page edge with premium rounded
-   corners, a bright glass rim, restrained specular sheen and a diffuse ambient shadow
-   that fuses into the #FCFCFA page. Image stays razor sharp (no blur); the bottom
+   corners, a bright glass rim and restrained specular sheen. No outer drop shadow so the
+   slab sits flush on #FCFCFA like true glass. Image stays razor sharp (no blur); the bottom
    caption scrim and slide-in TOC drawer stay untouched. */
 html body .sh-article-art .sha-hero {
   width: calc(100vw - 24px);
@@ -838,7 +838,7 @@ html body .sh-article-art .sha-hero {
   border: 1px solid rgba(255, 255, 255, 0.72);
   border-radius: 28px;
   background: rgba(252, 252, 250, 0.35);
-  box-shadow: 0 12px 36px -6px rgba(15, 17, 21, 0.08), 0 36px 84px -16px rgba(15, 17, 21, 0.10);
+  box-shadow: none;
 }
 html body .sh-article-art .sha-hero::after {
   background:
@@ -849,7 +849,7 @@ html body .sh-article-art .sha-hero::after {
 html[data-theme="dark"] body .sh-article-art .sha-hero {
   background: rgba(18, 19, 22, 0.55);
   border-color: rgba(255, 255, 255, 0.16);
-  box-shadow: 0 12px 36px -6px rgba(0, 0, 0, 0.40), 0 36px 84px -16px rgba(0, 0, 0, 0.34);
+  box-shadow: none;
 }
 html[data-theme="dark"] body .sh-article-art .sha-hero::after {
   background:

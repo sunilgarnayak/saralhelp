@@ -1786,3 +1786,8 @@ Consequence: 7 lines of CSS (one --ph block, one filter bump, ring + strip rules
 Context: owner sent a crop of the tiny grey lines in the three dark Local widget cards (Humidity / Rain chance / Cloud cover labels, AQI note, fuel source line) asking to make them more premium.
 Decision: keep the established compact 900px dark-card row and Local palette; only raise the supporting-text tier. Single 10-10.5px medium-weight meta scale with semantic tiers (--shw-t2 #c6cad2 tips/labels, --shw-t3 #a6abb6 captions, --shw-t4 #9096a1 tertiary), de-emphasized mono removed. AQI note split in JS into recommendation + PM2.5 meta; fuel footer structured into city rate / source / time flex row with hairline top and non-wrapping right-aligned time.
 Consequence: card row grew 214px -> 221px; all data, source strings, loading/404/error paths and aria structure are preserved. Next free: local-widgets css v8 / js v6.
+
+## 2026-12-25 - Hero glass: outer ambient shadows removed for true flat glass (heroes v9 / local v20 / article v38)
+Context: owner saw the diffuse drop shadow around every glass hero slab and asked to remove those shadows for a more premium, true-glass look.
+Decision: drop the outer box-shadow (the 12px/36px and 36px/84px layers) from the hero slab containers in light and dark across silkscreen-heroes, silkscreen-local and the article post hero. Keep the crisp white rim border, 118deg specular sheen, saturate(106%) overlay, inset top rim highlight, radius and inset; the slab now sits flush on #FCFCFA with no floating-card halo. Search pill shadow/rail cards unchanged (separate UI surfaces).
+Consequence: heroes read as flush glass panels; no layout change. Next free keys: silkscreen-heroes v10, silkscreen-local v21, article v39.

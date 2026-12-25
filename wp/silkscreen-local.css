@@ -1,5 +1,5 @@
 ﻿/* SaralHelp - Local hero, Daylight Silkscreen v4 (page 16, /local/ only).
-   Served from R2: https://saralhelp.com/media/site/silkscreen-local.v19.css
+   Served from R2: https://saralhelp.com/media/site/silkscreen-local.v20.css
    Full-bleed collage: image covers the whole hero horizontally and vertically (no blank
    bands, no crop on 16:9 desktops since plate height = 56.25vw). Copy sits on a paper
    scrim at left (no box over the art), hover zooms/saturates the plate. Conic Aurora Ring
@@ -554,10 +554,11 @@ html body .sh-masthead.sh-daylight .sh-ms-plate-scrim { display: none !important
   #locInfo { animation: none; }
 }
 
-/* ===== Apple-grade glass hero back - ENTIRE hero section (v19, owner 2026-12-25) =====
+/* ===== Apple-grade glass hero back - ENTIRE hero section (v20, owner 2026-12-25) =====
    Local only for approval first. The hero card is the glass slab: crisp, sharp hero
-   image with NO blur; restrained specular sheen + bright rim + soft ambient shadow.
-   The copy block stays plain text on the hero (no inner box). */
+   image with NO blur; restrained specular sheen + bright rim, no outer drop shadow so
+   the slab sits flush on #FCFCFA like true glass. The copy block stays plain text on
+   the hero (no inner box). */
 html body .sh-masthead.sh-daylight {
   width: calc(100% - 24px) !important;
   max-width: none !important;
@@ -566,7 +567,7 @@ html body .sh-masthead.sh-daylight {
   border-bottom: 0 !important;
   border-radius: 28px !important;
   background: rgba(252, 252, 250, 0.35) !important;
-  box-shadow: 0 12px 36px -6px rgba(15, 17, 21, 0.08), 0 36px 84px -16px rgba(15, 17, 21, 0.10) !important;
+  box-shadow: none !important;
   margin-bottom: 16px !important;
 }
 html body .sh-masthead.sh-daylight .unified-plate::after {
@@ -584,7 +585,7 @@ html body .sh-masthead.sh-daylight .unified-plate::after {
 html[data-theme="dark"] body .sh-masthead.sh-daylight {
   background: rgba(18, 19, 22, 0.55) !important;
   border-color: rgba(255, 255, 255, 0.16) !important;
-  box-shadow: 0 12px 36px -6px rgba(0, 0, 0, 0.40), 0 36px 84px -16px rgba(0, 0, 0, 0.34) !important;
+  box-shadow: none !important;
 }
 html[data-theme="dark"] body .sh-masthead.sh-daylight .unified-plate::after {
   background: linear-gradient(118deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.02) 24%, rgba(255, 255, 255, 0) 48%, rgba(255, 255, 255, 0.04) 84%, rgba(255, 255, 255, 0.08) 100%) !important;
