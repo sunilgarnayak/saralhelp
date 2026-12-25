@@ -1,5 +1,5 @@
 /* SaralHelp Local — MLA / MP showcase cards (page 16).
-   Served from R2: https://saralhelp.com/media/site/local-reps-showcase.v2.css
+   Served from R2: https://saralhelp.com/media/site/local-reps-showcase.v3.css
    Each MLA and MP is shown as a full-width showcase card (same design language as the leaders
    showcase): data on the left, portrait in the centre, stat cards + index on the right, and a
    "Full affidavit details" disclosure holding the complete bento data. MLA first, MP below.
@@ -125,6 +125,17 @@
 .shrep-det-body .shrep-account { margin-top: 12px; }
 .shrep-det-body .shrep-pin-line { margin: 12px 0 0; }
 .shrep-det-body .shrep-src { margin: 12px 2px 0; }
+.shrep-vsrc {
+  margin-left: 6px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--shl-cobalt, #1453D6);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
 
 /* details tiles follow the Local Orbital Horizon palette (cobalt / vermilion / cyan) */
 .shrep-show .shrep-badge { color: var(--shl-cobalt, #1453D6); }

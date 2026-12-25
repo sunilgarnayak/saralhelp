@@ -16,6 +16,13 @@ MPLADS source: empoweredindian.in API (`api.empoweredindian.in/api/summary/mps`,
 9. `node tools/reps/mlc-merge.mjs` writes `mlc-<state>.json` groups and appends MLC records to `index.json` (run after enrich every time).
 10. Deploy: upload `data/reps/out/*.json` to R2 `media/site/data/reps/` and the current `wp/local-reps.js` version (see `.ai/COORDINATION.md` for the live version), then purge Cloudflare + LiteSpeed.
 
+## On-demand public-record enrichment (attendance / MLA fund / convictions / public email-phone)
+1. `wp/local-enrich.php` is installed on MilesWeb as `wp-content/mu-plugins/saralhelp-local-enrich.php`. It exposes `GET/POST /wp-json/local/v1/enrich-queue` (WP option `saralhelp_local_enrich_queue`, rate-limited 40 POSTs/hour/IP, max 600 ids). It only queues ids.
+2. When a user opens an MLA/MP card, `local-reps.js` POSTs the id once per session (unless the record was verified in the last 21 days).
+3. `.github/workflows/reps-enrich.yml` runs every 15 minutes (`workflow_dispatch` too): `node tools/reps/enrich-worker.mjs --limit=8` fetches the queue, pulls public evidence (MyNeta affidavit/source URL, sansad.in, PRS/official gov pages found via Bing), asks NVIDIA NIM `nvidia/nemotron-3.5-lightning-30b-a3b` (`thinking:false`) to extract the four fields as strict JSON with source + exact quote, and keeps a field **only** when the quote is literally present in the fetched page and the source URL was fetched. It writes `data/reps/verified-fields.json` + uploads `media/site/data/reps/verified-fields.v1.json` to R2 (`max-age=300`), then the workflow commits both JSON files.
+4. The frontend loads `verified-fields.v1.json` and replaces "Not published in affidavit" with the verified value + `source` link only for fields that exist; fields with no verified public source stay honest ("Not published in affidavit") and the lookup date is shown in the source line.
+5. Tests: `node tools/reps/enrich-worker.mjs --limit=2` (needs NVIDIA keys + queue reachable; R2 upload needs R2 env). No values are ever invented: validation rejects any field whose source/quote is not in fetched evidence.
+
 ## Fields
 From the affidavit page: name, age, party, constituency, district (assembly only), photo, relative (father/spouse as declared), self/spouse profession, education, assets, liabilities, movable (derived), immovable, ITR income (self/spouse), criminal cases, source URL.
 MPs additionally have MPLADS allocation/recommended/spent/unspent/utilization/works counts and official sansad.in emails/phones/photo.

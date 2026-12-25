@@ -1,5 +1,5 @@
 ﻿/* SaralHelp Local — MLA / MP profiles below the map (page 16).
-   Served from R2: https://saralhelp.com/media/site/local-reps.v10.js
+   Served from R2: https://saralhelp.com/media/site/local-reps.v11.js
    Before any PIN/place search it shows the President, Prime Minister and Vice President of India
    in the leaders showcase (wp/local-leaders.css). On the first shmap:place event (same event the
    map and widgets use) it fetches the MyNeta (ADR) index from R2, matches district / constituency /
@@ -17,6 +17,34 @@
   var gridEl = $('shrepGrid'), emptyEl = $('shrepEmpty');
 
   var indexPromise = null, indexData = null, detailCache = {}, pinsPromise = null, pinsData = null;
+  var verifiedFields = {}, verifiedLoaded = false, verifiedPromise = null, queuedIds = {};
+  function loadVerified() {
+    if (!verifiedPromise) {
+      var bucket = Math.floor(Date.now() / 300000);
+      verifiedPromise = fetch(BASE + 'verified-fields.v1.json?v=' + bucket, { headers: { Accept: 'application/json' } })
+        .then(function (r) { if (!r.ok) throw new Error('verified ' + r.status); return r.json(); })
+        .then(function (d) { verifiedFields = (d && typeof d === 'object') ? d : {}; verifiedLoaded = true; return verifiedFields; })
+        .catch(function () { verifiedFields = verifiedFields || {}; return verifiedFields; });
+    }
+    return verifiedPromise;
+  }
+  // On-demand public-record lookup: queue this representative for the NIM worker once per session
+  // when the card is shown, unless it was already checked in the last 21 days.
+  function queueRep(r) {
+    if (!r || !r.id || queuedIds[r.id]) return;
+    var v = verifiedFields[r.id];
+    if (v) {
+      var age = Date.now() - Date.parse(v.checked || 0);
+      if (isFinite(age) && age >= 0 && age < 21 * 86400000) return;
+    }
+    queuedIds[r.id] = 1;
+    try {
+      fetch('/wp-json/local/v1/enrich-queue', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+        body: JSON.stringify({ id: r.id, house: r.house, name: r.name, constituency: r.constituency, state: r.state })
+      }).catch(function () {});
+    } catch (e) { /* queueing must never block the card */ }
+  }
   var state = { mlas: [], mps: [], mlcs: [], showList: [], mpFallback: false, mlaFallback: false, selMla: null, selMp: null, selMlc: null, place: '', stateName: '', councilState: '', loading: 0, pinLabel: '', pinGeo: '', pinMlasEmpty: false, pinMpsEmpty: false };
 
   // Constitutional leaders shown under MyNeta before a PIN/place search. Facts checked against
@@ -239,7 +267,12 @@
     var selfItr = (r.itr || []).filter(function (x) { return x.relation === 'self' && x.income > 0; }).slice(0, 4);
     var maxItr = selfItr.reduce(function (m, x) { return Math.max(m, x.income || 0); }, 0) || 1;
     var contacts = r.contacts || {};
+    var verifiedRec = verifiedFields[r.id] || null;
+    var vf = (verifiedRec && verifiedRec.fields) || {};
     var emails = (contacts.emails || []).slice(0, 2), phones = (contacts.phones || []).slice(0, 2);
+    if (vf.email && vf.email.value && emails.indexOf(vf.email.value) === -1) emails = emails.concat([vf.email.value]).slice(0, 2);
+    if (vf.phone && vf.phone.value && phones.indexOf(vf.phone.value) === -1) phones = phones.concat([vf.phone.value]).slice(0, 2);
+    function vLink(v) { return (v && v.source) ? ' <a class="shrep-vsrc" href="' + esc(v.source) + '" target="_blank" rel="noopener noreferrer">source</a>' : ''; }
     var list = state.showList || [];
     var other = null;
     for (var li = 0; li < list.length; li++) if (list[li].id !== r.id) { other = list[li]; break; }
@@ -304,8 +337,10 @@
       fundHtml = '<div class="shrep-block shrep-fund shrep-fund-na"><div class="shrep-block-head"><h4>' + (isMla ? 'MLA local area fund' : 'MPLADS fund utilisation') + '</h4><span class="shrep-fund-pct">--</span></div>' +
         '<p class="shrep-note">' + (isMla ? 'MLA local area fund utilisation is published by state legislatures, not in the affidavit or a national API, so it is not shown yet.' : 'MPLADS record not matched for this MP yet.') + '</p></div>';
     }
+    var hasSansadContact = (contacts.emails && contacts.emails.length) || (contacts.phones && contacts.phones.length);
+    var verifiedContact = vf.email || vf.phone;
     var contactTile = (emails.length || phones.length)
-      ? '<div><span>Public email / phone</span><strong>Listed on sansad.in</strong></div>'
+      ? '<div><span>Public email / phone</span><strong>' + (hasSansadContact ? 'Listed on sansad.in' : 'Listed in public record') + (verifiedContact ? vLink(verifiedContact) : '') + '</strong></div>'
       : '<div><span>Public email / phone</span><strong class="shrep-na">Not published in affidavit</strong></div>';
     var conviction = 'None declared';
     if (cases.some(function (c) { return /convict/i.test([c.status, c.punishment, c.charges_framed].join(' ')); })) conviction = 'Conviction mentioned in affidavit';
@@ -419,13 +454,13 @@
             '</div>' +
             contactsHtml +
             '<div class="shrep-account">' +
-              '<div><span>Attendance in House</span><strong class="shrep-na">Not published in affidavit</strong></div>' +
-              '<div><span>' + pl + '</span><strong class="shrep-na">' + (!isMla && r.mplads ? 'Shown in the MPLADS tile above' : 'Not published in affidavit') + '</strong></div>' +
-              '<div><span>Convictions</span><strong>' + esc(conviction) + '</strong></div>' +
+              '<div><span>Attendance in House</span>' + (vf.attendance ? '<strong>' + esc(vf.attendance.value) + vLink(vf.attendance) + '</strong>' : '<strong class="shrep-na">Not published in affidavit</strong>') + '</div>' +
+              '<div><span>' + pl + '</span>' + ((!isMla && r.mplads) ? '<strong class="shrep-na">Shown in the MPLADS tile above</strong>' : (vf.fund ? '<strong>' + esc(vf.fund.value) + vLink(vf.fund) + '</strong>' : '<strong class="shrep-na">Not published in affidavit</strong>')) + '</div>' +
+              '<div><span>Convictions</span><strong>' + (vf.convictions ? esc(vf.convictions.value) + vLink(vf.convictions) : esc(conviction)) + '</strong></div>' +
               contactTile +
             '</div>' +
             (state.pinLabel ? '<p class="shrep-pin-line">' + esc(state.pinLabel) + '</p>' : '') +
-            '<p class="shrep-src">Source: Election Commission affidavit filed for ' + esc(r.election || 'the election') + ', archived by <a href="' + esc(r.source || 'https://www.myneta.info/') + '" target="_blank" rel="noopener noreferrer">MyNeta (ADR)</a>' + (r.mplads ? '; fund utilisation from MPLADS via empoweredindian.in' : '') + (contacts.official ? '; official contacts from <a href="' + esc(contacts.official) + '" target="_blank" rel="noopener noreferrer">sansad.in</a>' : '') + '. Self-declared affidavit data; fields not present in the affidavit are shown as not published rather than estimated.</p>' +
+            '<p class="shrep-src">Source: Election Commission affidavit filed for ' + esc(r.election || 'the election') + ', archived by <a href="' + esc(r.source || 'https://www.myneta.info/') + '" target="_blank" rel="noopener noreferrer">MyNeta (ADR)</a>' + (r.mplads ? '; fund utilisation from MPLADS via empoweredindian.in' : '') + (contacts.official ? '; official contacts from <a href="' + esc(contacts.official) + '" target="_blank" rel="noopener noreferrer">sansad.in</a>' : '') + '. Self-declared affidavit data; fields not present in the affidavit are shown as not published rather than estimated.' + (verifiedRec ? ' Public-record lookup checked ' + esc(String(verifiedRec.checked || '').slice(0, 10)) + '.' : '') + '</p>' +
           '</div>' +
         '</details>' +
       '</div>' +
@@ -568,6 +603,7 @@
     state.showList = [];
     if (mlaRec) state.showList.push(mlaRec);
     if (mpRec) state.showList.push(mpRec);
+    if (verifiedLoaded) state.showList.forEach(queueRep);
     function roleHtml(rec, house) {
       if (rec) return cardHtml(rec);
       var msg = house === 'MLA'
@@ -750,6 +786,13 @@
     b.setAttribute('aria-pressed', compact ? 'true' : 'false');
     b.setAttribute('aria-label', compact ? 'Show the full-height photo' : 'Show a compact photo');
     b.innerHTML = '<span aria-hidden="true">⤢</span> ' + (compact ? 'Full photo' : 'Compact');
+  });
+  loadVerified().then(function () {
+    verifiedLoaded = true;
+    if (state.showList && state.showList.length) {
+      state.showList.forEach(queueRep);
+      if (!document.querySelector('#local-reps .shrep-det[open]')) renderSelected();
+    }
   });
   window.addEventListener('shmap:place', function (ev) { show(ev.detail); });
 })();

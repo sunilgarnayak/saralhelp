@@ -1,0 +1,70 @@
+{
+ "mla-odisha2024-384": {
+  "name": "Sanat Kumar Gartia",
+  "house": "MLA",
+  "constituency": "Bijepur",
+  "state": "Odisha",
+  "checked": "2026-12-25T09:23:57.213Z",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "fields": {
+   "convictions": {
+    "value": "No convictions recorded in the affidavit",
+    "source": "https://www.myneta.info/Odisha2024/candidate.php?candidate_id=384",
+    "quote": "No Cases --------",
+    "checked": "2026-12-25T09:23:57.213Z",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+   }
+  }
+ },
+ "mp-loksabha2024-7148": {
+  "name": "Pradeep Purohit",
+  "house": "MP",
+  "constituency": "Bargarh",
+  "state": "Odisha",
+  "checked": "2026-12-25T09:24:21.829Z",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "fields": {
+   "convictions": {
+    "value": "No convictions recorded in the affidavit",
+    "source": "https://www.myneta.info/LokSabha2024/candidate.php?candidate_id=7148",
+    "quote": "No Cases",
+    "checked": "2026-12-25T09:24:21.829Z",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+   }
+  }
+ },
+ "mp-loksabha2024-7097": {
+  "name": "Arvind Ganpat Sawant",
+  "house": "MP",
+  "constituency": "Mumbai South",
+  "state": "Maharashtra",
+  "checked": "2026-12-25T09:27:33.350Z",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "fields": {
+   "convictions": {
+    "value": "No convictions recorded in the affidavit",
+    "source": "https://www.myneta.info/LokSabha2024/candidate.php?candidate_id=7097",
+    "quote": "No Cases",
+    "checked": "2026-12-25T09:27:33.349Z",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+   }
+  }
+ },
+ "mla-maharashtra2024-460": {
+  "name": "Adv Rahul Suresh Narwekar",
+  "house": "MLA",
+  "constituency": "Colaba",
+  "state": "Maharashtra",
+  "checked": "2026-12-25T09:27:38.025Z",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "fields": {
+   "convictions": {
+    "value": "No convictions recorded in the affidavit",
+    "source": "https://www.myneta.info/Maharashtra2024/candidate.php?candidate_id=460",
+    "quote": "No Cases where Convicted",
+    "checked": "2026-12-25T09:27:38.025Z",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+   }
+  }
+ }
+}
