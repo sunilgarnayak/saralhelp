@@ -1381,8 +1381,7 @@
           ? '<div class="mk-hgrid">' + rows.map(function (m) { return tile(m, own); }).join('') + '</div>' +
             '<div class="mk-lists"><div><p class="mk-lh">Top gainers</p>' + sorted.slice(0, 5).map(lrow).join('') + '</div>' +
             '<div><p class="mk-lh">Top losers</p>' + sorted.slice(-5).reverse().map(lrow).join('') + '</div></div>'
-          : '<p class="mk-note">No published moves for this index right now.</p>') +
-        (own ? '' : '<p class="mk-note" style="margin-top:18px;max-width:80ch">NSE publishes constituent lists for ' + (names.length ? names.join(', ') : 'the India indices') + ', so every other index shows its region peers instead.</p>');
+          : '<p class="mk-note">No published moves for this index right now.</p>');
       stripPrices();
     }
 
