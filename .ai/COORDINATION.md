@@ -3002,3 +3002,9 @@ RESULT 2026-12-25 - Travel helpline gaps exactly like Local + SVG icons removed 
 
 RESULT-ADDENDUM 2026-12-25 - travel-helpline v20 (Local gaps + icons removed) committed as 11ad10a (wp/travel-helpline.css + wp/saralhelp-travel-masthead.html + claim/result above; v18/v19 restyle iterations superseded pre-commit). Live key remains travel-helpline.v20.css; next free v21.
 
+
+## CLAIM 2026-12-25 - Travel helpline: remove foot strip + pin Local gaps (page 20, owner: remove these foot disclaimer/links, gaps still like old - want exactly like Local): claiming wp/travel-helpline.css v21 - hide .mh-foot (disclaimer + topic links row below widget), grid gap 10px !important at min-width 961px (Local exact). Icons stay removed, centred 900 row + below-hero rules kept. Page 20 + template ref v20->v21. Next free travel-helpline CSS v22.
+
+
+RESULT 2026-12-25 - Travel helpline foot strip removed + Local gaps exact SHIPPED (page 20, owner: remove these foot disclaimer/links; gaps exactly like Local screenshot). Live key travel-helpline.v21.css (v18 segmented panel + v19 gap restore + v20 radius fix superseded pre-commit), page 20 + template synced. Changes: .mh-foot display none (disclaimer + Travel & Weather/District/Latest links row gone, plate now ends right below widget), desktop grid gap pinned 10px !important at min-width 961px (Local exact, measured gapsBetweenCards [10,10] at 1440 and 375), icons stay removed from v18, centred 900 row + 293x214 cards + below-hero +16px kept. Verified live fixed viewports: foot display none height 0 both, gaps 10/10, cards 293x214 radius 18px all corners, centre offset 0, 0 overflow, 0 console errors, screenshots show clean Local-style composition with no foot strip. Detector: only pre-existing font warning. Commit follows.
+

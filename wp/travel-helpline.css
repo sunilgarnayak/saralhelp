@@ -884,6 +884,18 @@ html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-r
   display: none;
 }
 
+/* v21 (owner: remove the foot strip below the widgets; gaps exactly like Local):
+   the disclaimer/links row is gone, and the desktop grid gap is pinned to the
+   Local 10px so no later sheet can widen it. */
+html body .sh-masthead.sh-travel-masthead .unified-plate .mh-foot {
+  display: none;
+}
+@media (min-width: 961px) {
+  html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid {
+    gap: 10px !important;
+  }
+}
+
 /* v7 (owner 2026-12-25): the widget must stay below the hero image. Measured
    overlap was a constant ~33px at 1024-1920px (dock margin-top -44px against
    the 16:9 .shd-bg); +20px here clears the image bottom by ~31px. Below 961px
