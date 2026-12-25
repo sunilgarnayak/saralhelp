@@ -80,7 +80,7 @@
   function shellHtml() {
     return '<div class="mko-head">' +
       '<div class="mko-head-l"><h3 class="mko-title" data-mko-title>Option chain</h3>' +
-      '<p class="mko-sub"><span data-mko-exp>Expiry —</span><span class="mko-sep" aria-hidden="true">·</span><span data-mko-lot>Lot —</span><span class="mko-sep" aria-hidden="true">·</span><span data-mko-src>Prices via Groww</span></p></div>' +
+      '<p class="mko-sub"><span data-mko-exp>Expiry —</span><span class="mko-sep" aria-hidden="true">·</span><span data-mko-lot>Lot —</span></p></div>' +
       '<div class="mko-head-r"><div class="mko-quote"><span class="mko-quote-name" data-mko-qname></span><span class="mko-quote-ltp" data-mko-qlpt>—</span><span class="mko-quote-chg" data-mko-qchg></span></div>' +
       '<div class="mko-status"><i class="mko-dot" data-mko-dot data-state="idle" aria-hidden="true"></i><span data-mko-status>Loading option chain…</span></div></div></div>' +
       '<div class="mko-body"><div class="mko-table-wrap" data-mko-wrap hidden><table class="mko-table">' +
@@ -135,7 +135,6 @@
     }
     var ex = q('[data-mko-exp]'); if (ex) ex.textContent = 'Expiry ' + (d.expiryLabel || d.expiry || '—');
     var lt = q('[data-mko-lot]'); if (lt) lt.textContent = d.lotSize != null ? 'Lot ' + d.lotSize : 'Lot —';
-    var sr = q('[data-mko-src]'); if (sr) sr.textContent = 'Prices via ' + (d.source || 'Groww');
 
     var rows = d.rows || [];
     var rowsEl = q('[data-mko-rows]');
