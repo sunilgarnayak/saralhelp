@@ -8,7 +8,7 @@ import { readState, writeState, istNow, istDate } from '../lib/state.mjs';
 import { chatJson } from '../lib/ai.mjs';
 import { clusterItems } from '../cluster/cluster.mjs';
 import { validateArticle, validateCard, DISCLAIMERS, words, articleWordCount } from '../validate/validate.mjs';
-import { enforceRegion } from '../lib/region.mjs';
+import { enforceRegion, pinMarketDesk } from '../lib/region.mjs';
 
 loadEnv();
 const readPrompt = (f) => readFileSync(join(REPO_ROOT, 'agent', 'prompts', f), 'utf8');
@@ -86,6 +86,9 @@ export async function generateAll(opts = {}) {
     // Region lock (owner directive, D-072): India-category and International-category stories never cross over.
     const locked = enforceRegion(t.category_slug, items[i]);
     if (locked !== t.category_slug) { t.category_slug_llm = t.category_slug; t.category_slug = locked; }
+    // Markets desks (owner 2026-12-25): a stock-market / company-news feed keeps its desk, so the finance
+    // carousel always has real market and company stories. The region lock above still wins for foreign news.
+    t.category_slug = pinMarketDesk(t.category_slug, items[i].category_hint);
     enriched.push({ ...items[i], triage: t });
   }
   if (!enriched.length) return { triaged: items.length, kept: 0, drafts: 0, cards: 0 };

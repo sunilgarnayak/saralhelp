@@ -260,6 +260,27 @@
           "feed_url": "https://www.livemint.com/rss/economy",
           "homepage": "https://www.livemint.com/",
           "category_hint": "economy"
+        },
+        {
+          "_verified": "2026-12-25: HTTP 200, 50 items, newest same day",
+          "name": "Economic Times Markets",
+          "feed_url": "https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms",
+          "homepage": "https://economictimes.indiatimes.com/markets",
+          "category_hint": "stock-market"
+        },
+        {
+          "_verified": "2026-12-25: HTTP 200, 50 items, newest same day",
+          "name": "Economic Times Stocks",
+          "feed_url": "https://economictimes.indiatimes.com/markets/stocks/rssfeeds/2146842.cms",
+          "homepage": "https://economictimes.indiatimes.com/markets/stocks",
+          "category_hint": "stock-market"
+        },
+        {
+          "_verified": "2026-12-25: HTTP 200, 50 items, newest same day",
+          "name": "Economic Times Industry",
+          "feed_url": "https://economictimes.indiatimes.com/industry/rssfeeds/13352306.cms",
+          "homepage": "https://economictimes.indiatimes.com/industry",
+          "category_hint": "company-news"
         }
       ]
     },

@@ -136,6 +136,13 @@ export function enforceRegion(slug, item = {}) {
   return slug;
 }
 
+// Markets desks keep their category when the feed says so and the story stayed in-region (owner 2026-12-25,
+// /finance/ market-news carousel): the LLM often files a Nifty/company feed item under Economy.
+export function pinMarketDesk(slug, hint) {
+  if ((hint === 'stock-market' || hint === 'company-news') && INDIA_CATS.has(slug)) return hint;
+  return slug;
+}
+
 function selfTest() {
   const assert = (cond, msg) => { if (!cond) { console.error('FAIL ' + msg); process.exitCode = 1; } else console.log('ok   ' + msg); };
   const cases = [
@@ -173,6 +180,11 @@ function selfTest() {
   // safety: neutral text leaves slug unchanged; unknown slug unchanged
   assert(enforceRegion('politics', { title: 'Mystery object spotted in sky', summary: '' }) === 'politics', 'neutral leaves slug unchanged');
   assert(enforceRegion('horoscope-panchang', { title: 'Daily horoscope for December 21', summary: '' }) === 'horoscope-panchang', 'panchang unchanged');
+  // markets desk pin: in-region market feeds keep their desk, foreign stories keep the region lock's answer
+  assert(pinMarketDesk('economy', 'stock-market') === 'stock-market', 'market feed pins the desk');
+  assert(pinMarketDesk('politics', 'company-news') === 'company-news', 'company feed pins the desk');
+  assert(pinMarketDesk('global-economy-markets', 'stock-market') === 'global-economy-markets', 'foreign market story stays in the region lock');
+  assert(pinMarketDesk('economy', 'economy') === 'economy', 'other hints do not pin');
 }
 
 import { pathToFileURL } from 'node:url';
