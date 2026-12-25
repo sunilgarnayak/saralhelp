@@ -883,3 +883,15 @@ html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-c
 html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-red-pill--hero .rmw-reel br {
   display: none;
 }
+
+/* v7 (owner 2026-12-25): the widget must stay below the hero image. Measured
+   overlap was a constant ~33px at 1024-1920px (dock margin-top -44px against
+   the 16:9 .shd-bg); +20px here clears the image bottom by ~31px. Below 961px
+   the carousel layout is already well under the image, so it is untouched. */
+@media (min-width: 961px) {
+  /* silkscreen-heroes sets .mh-dock margin:-44px auto 0 !important at (0,3,2);
+     this (0,4,2) !important outranks it so the widget clears the image. */
+  html body .sh-masthead.sh-travel-masthead .unified-plate .mh-dock {
+    margin-top: 20px !important;
+  }
+}
