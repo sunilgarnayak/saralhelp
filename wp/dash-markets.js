@@ -1,5 +1,7 @@
-/* Markets studio — candlestick charts on our own candle files (TradingView Lightweight Charts
-   engine, Apache-2.0) + Yahoo snapshot quotes. Candles: agent/finance/chart-series.mjs -> R2.
+/* Markets studio — candlestick charts on our own candle files plus the live exchange feed
+   (TradingView Lightweight Charts engine, Apache-2.0) + Yahoo snapshot quotes.
+   Intraday for NSE/BSE symbols: /wp-json/saralhelp/v1/markets/intraday (proxy over Groww).
+   Published candles: agent/finance/chart-series.mjs -> R2.
    Source: wp/dash-markets.js. R2: media/site/dash-markets.vN.js. */
 (function (root) {
   'use strict';
@@ -53,6 +55,10 @@
        42 indices from every region x 7 intervals to R2 (1m/5m every 5 min, the rest every 30). */
     var LC_URL = 'https://saralhelp.com/media/site/lightweight-charts.v4.2.3.js';
     var CHART_BASE = 'https://saralhelp.com/media/site/data/chart/';
+    /* Live intraday: our own proxy over Groww's NSE/BSE bars (the service behind the stock desk).
+       It carries every NSE stock AND the indices, so one path serves each symbol on the chart. */
+    var INTRA_API = 'https://saralhelp.com/wp-json/saralhelp/v1/markets/intraday?symbol=';
+    var INTRA_TF = { 0: '1m', 1: '5m', 2: '10m', 3: '15m', 4: '1h' };
     /* TradingView-style intervals. Yahoo has no 10-minute interval, so 10m pairs two of our 5m bars. */
     var TFS = [['1m', '7d-1m'], ['5m', '60d-5m'], ['10m', '60d-5m'], ['15m', '60d-15m'], ['1h', '1y-60m'], ['1D', '1y-1d'], ['1W', '5y-1wk'], ['1M', 'max-1mo']];
     var COL = { up: '#0F6B4A', down: '#D61F26', s20: '#B7791F', s50: '#5B6472', e1: '#0F3FC4', e2: '#0A5F63', bb: '#8E8E93' };
@@ -98,6 +104,12 @@
     /* 4-chart full-screen layout: four independent panes, each with its own index picker and drawer. */
     var grid = { on: false, pref: '1', syms: ['^NSEI', '^GSPC', '^GDAXI', '^N225'], panes: [] };
     function intraday(n) { return n <= 4; }
+    /* NSE trades 09:15-15:30 IST, Monday to Friday. The reader's clock decides whether to ask
+       again; the payload decides what may be drawn, so a wrong clock costs only a cached request. */
+    function nseOpenLive() {
+      var d = new Date(Date.now() + 19800 * 1000), wd = d.getUTCDay(), m = d.getUTCHours() * 60 + d.getUTCMinutes();
+      return wd >= 1 && wd <= 5 && m >= 555 && m <= 930;
+    }
 
     function css() {
       if (document.getElementById('mk-mk-css')) return;
@@ -407,20 +419,57 @@
       });
     }
     function loadSd(sym, tfi) {
-      if (isStockSym(sym)) return loadStockSd(sym, tfi);
+      if (intraday(tfi)) return loadIntraOr(sym, tfi);
+      return isStockSym(sym) ? loadStockSd(sym, tfi) : loadIndexSd(sym, tfi);
+    }
+    function loadIndexSd(sym, tfi) {
       return loadDataset(sym, tfi).then(function (j) {
         var sd = j.series && j.series[sym];
         if (!sd) throw new Error('no series for ' + sym);
         return sd;
       });
     }
+    function intraError() { var e = new Error('intraday candles are not published for stocks'); e.code = 'STOCK_INTRADAY'; return e; }
+    /* Intraday candles from the proxy. The market is open or it is not, but either way the reader gets
+       today's bars; a call that has nothing (US symbols) returns null so the caller falls back. */
+    function loadIntraSd(sym, tfi) {
+      var iv = INTRA_TF[tfi];
+      if (!iv) return Promise.resolve(null);
+      return C.fetchJSON(INTRA_API + encodeURIComponent(sym) + '&interval=' + iv + '&t=' + Date.now())
+        .then(function (j) {
+          if (!j || j.ok !== true || !j.bars || j.bars.length < 2) return null;
+          var bars = j.bars;
+          if (j.marketOpen === true && j.ltp) {
+            // the last traded price of a stock moves the forming candle between polls
+            var mins = iv === '1h' ? 60 : parseInt(iv, 10) || 1, last = bars[bars.length - 1];
+            if (Date.now() >= (last[0] + mins * 60) * 1000) bars.push([last[0] + mins * 60, j.ltp, j.ltp, j.ltp, j.ltp, j.ltpVolume || 0]);
+            else {
+              last[4] = j.ltp; last[2] = Math.max(last[2], j.ltp); last[3] = Math.min(last[3], j.ltp);
+              if (j.ltpVolume) last[5] = Math.max(last[5] || 0, j.ltpVolume);
+            }
+          }
+          return { name: mkName(sym), region: '', currency: 'INR', close: j.close, bars: bars, tick: j.ltpAt || '' };
+        })
+        .catch(function () { return null; });
+    }
+    /* Intraday first (proxy), then the published files. Stocks have no published intraday file, so an
+       empty proxy answer is the honest "not available" they already saw. */
+    function loadIntraOr(sym, tfi) {
+      return loadIntraSd(sym, tfi).then(function (sd) {
+        if (sd) return sd;
+        if (isStockSym(sym)) throw intraError();
+        return loadIndexSd(sym, tfi);
+      });
+    }
     /* One entry point for the main chart: returns the same { series: { sym: sd } } shape it renders. */
     function loadFor(sym, tfi) {
-      if (isStockSym(sym)) {
-        if (!STOCK_TFS[tfi]) return Promise.resolve({ series: {}, __stockIntra: TFS[tfi][0] });
-        return loadStockSd(sym, tfi).then(function (sd) { var o = {}; o[sym] = sd; return { series: o }; });
-      }
-      return loadDataset(sym, tfi);
+      if (isStockSym(sym) && !intraday(tfi)) return loadStockSd(sym, tfi).then(function (sd) { var o = {}; o[sym] = sd; return { series: o }; });
+      if (!intraday(tfi)) return loadDataset(sym, tfi);
+      return loadIntraOr(sym, tfi).then(function (sd) { var o = {}; o[sym] = sd; return { series: o }; },
+        function (e) {
+          if (e && e.code === 'STOCK_INTRADAY') return { series: {}, __stockIntra: TFS[tfi][0] };
+          throw e;
+        });
     }
 
     /* 10m is built here: two 5m bars become one. Deterministic from our own published data. */
@@ -844,7 +893,7 @@
         var h = el.querySelector('.mk-ppx[data-ppx="' + p.i + '"]');
         if (err && err.code === 'STOCK_INTRADAY') {
           if (p.chart && p.series) { p.bars = []; p.series.setData([]); p.drawer.refresh(); }
-          if (h) h.textContent = 'stock \u00b7 choose 1D\u20131M';
+          if (h) h.textContent = 'no intraday feed \u00b7 choose 1D\u20131M';
           return;
         }
         if (h) h.textContent = 'unavailable';
@@ -855,17 +904,12 @@
       grid.syms[p.i] = sym;
       saveGridCfg();
       if (p.drawer) { p.drawer.drag = null; p.drawer.load(); p.drawer.refresh(); }
-      var switchTf = isStockSym(sym) && intraday(tf);
-      if (switchTf) setTf(5); // a stock pane needs a daily-or-longer interval
       if (p.chart) paneData(p); else { paneInit(p); paneData(p); }
-      if (switchTf) { drawChart(); grid.panes.forEach(function (q) { if (q !== p) paneData(q); }); }
       activeDrawer = p.drawer || activeDrawer;
       drawToolbar();
     }
     function buildGrid() {
       var host = $('#mkGrid'); if (!host) return;
-      /* any remembered stock pane needs a daily-or-longer interval, which is global for the grid */
-      if (intraday(tf) && grid.syms.some(isStockSym)) { setTf(5); curBars = []; renderStrip(); drawChart(); }
       if (!grid.panes.length) {
         host.innerHTML = grid.syms.map(function (s, i) {
           return '<div class="mk-pane" data-pane="' + i + '">' +
@@ -1173,7 +1217,7 @@
     }
     function drawChart(keep) {
       var host = $('#mkChart'); if (!host) return;
-      host.setAttribute('aria-busy', 'true');
+      if (!keep) host.setAttribute('aria-busy', 'true');
       loadLC().then(function () { return manifestP || Promise.resolve(); }).then(function () { return loadFor(curSym, tf); }).then(function (ds) {
         fillPicker(ds);
         host.removeAttribute('aria-busy');
@@ -1182,7 +1226,7 @@
           if (rsiApi) { try { rsiApi.remove(); } catch (e) {} rsiApi = null; rsiS = null; rsiLines = []; }
           var rsiHost = $('#mkRsi'); if (rsiHost) rsiHost.hidden = true;
           meta = null; metaSym = ''; curBars = [];
-          host.innerHTML = '<p class="mk-fail">Intraday candles are published for the indices. ' + esc(mkName(curSym)) + ' is a stock, so daily, weekly and monthly candles are available \u2014 choose 1D, 1W or 1M above.</p>';
+          host.innerHTML = '<p class="mk-fail">Intraday candles are not available for ' + esc(mkName(curSym)) + ' right now \u2014 the free feed does not carry this symbol. Daily, weekly and monthly candles still work: choose 1D, 1W or 1M above.</p>';
           renderStrip(); metrics(); renderPanels(); drawToolbar();
           return;
         }
@@ -1344,8 +1388,6 @@
         fillPicker(null);
         /* a remembered symbol the published universe no longer carries falls back honestly */
         if (mkIdx.length && !mkIdx.some(function (x) { return x.sym === curSym; })) { curSym = '^NSEI'; renderStrip(); drawChart(); }
-        /* a remembered stock needs a daily-or-longer interval (intraday is indices-only) */
-        else if (isStockSym(curSym) && intraday(tf)) { setTf(5); renderStrip(); drawChart(); }
         renderPanels(); renderFan(true);
         stripPrices();
         grid.panes.forEach(function (p) { paneHead(p); });
@@ -1491,7 +1533,6 @@
       if (!sym || sym === curSym) return;
       curSym = sym; datasets = {}; curBars = [];
       var qi = $('#mkQuery'); if (qi) qi.value = mkName(sym);
-      if (isStockSym(sym) && intraday(tf)) setTf(5); // stocks have daily, weekly and monthly candles
       try { window.localStorage.setItem('shmk-sym', sym); } catch (e) {}
       renderStrip(); drawChart(); renderFan();
     }
@@ -1532,6 +1573,14 @@
         });
         loadPanels(); // fresh snapshot for the fan and the heat map
       }, 5 * 60000);
+      /* During the session the open chart is re-read every 10 s from the proxy, so the forming candle
+         moves live instead of jumping once every five minutes. Every index and every NSE stock. */
+      if (!root.__mkLive) root.__mkLive = setInterval(function () {
+        if (document.visibilityState !== 'visible' || !intraday(tf) || !nseOpenLive()) return;
+        if (document.getElementById('mkChart') === null) return;
+        drawChart(true);
+        if (grid.on) grid.panes.forEach(function (p) { if (p.chart) paneData(p); });
+      }, 10000);
       if (!root.__mkFanResize) root.__mkFanResize = root.addEventListener('resize', function () { fanPlace(); fitFs(); });
       fetchSnapshot().then(applySnap).catch(function (e) {
         console.error('markets snapshot', e);
@@ -1627,14 +1676,14 @@
         cats: [{ id: 'c1', label: 'Data source' }, { id: 'c2', label: 'Movers' }, { id: 'c3', label: 'Charts' }, { id: 'c4', label: 'Disclaimer' }],
         catOf: ['c1', 'c2', 'c3', 'c3', 'c1', 'c2', 'c3', 'c3', 'c4'],
         items: [
-          { q: 'Where do the live index and stock quotes come from?', a: 'Two sources, both free. The candlestick chart draws this site’s own candle files: a scheduled job reads open, high, low, close and volume for 42 indices from Yahoo Finance, republishes them to our storage (1-minute and 5-minute bars about every five minutes), and the chart renders them in your browser with TradingView’s open-source Lightweight Charts library — no embed licence, no symbol lock, no per-view limit. The four index cards under the chart read this site’s Yahoo Finance quote snapshot.' },
+          { q: 'Where do the live index and stock quotes come from?', a: 'Two feed sources, both free. Candles for NSE and BSE symbols — every NSE stock and the Indian indices (NIFTY 50, Bank NIFTY, Sensex, NIFTY IT, India VIX) — are read live from Groww\u2019s public chart feed by this site\u2019s own server, which holds each answer for a few seconds while the market is open; during the session the open chart re-reads it every ten seconds, so the forming candle moves between minute bars. For benchmarks that feed does not carry (the US and other global indices) the chart falls back to this site\u2019s own candle files, which a scheduled job republishes to our storage from Yahoo Finance every five minutes. Either way the chart is drawn in your browser with TradingView\u2019s open-source Lightweight Charts library — no embed licence, no symbol lock, no per-view limit. The four index cards under the chart read this site\u2019s Yahoo Finance quote snapshot.' },
           { q: 'Do the heat map, gainers and losers follow the index I pick?', a: 'Yes. With NIFTY 50, Bank NIFTY, NIFTY IT or NIFTY Smallcap 100 in the chart, the panels list that index’s own constituents — the companies on NSE’s published constituent list, with their price and day change. For any other index in the picker the same panels show its region peers, because no public constituent list is published for it here. Either way the day change is the last close against the close before it, never an estimate.' },
-          { q: 'Which indices and stocks can the chart show?', a: 'Fifty-three benchmarks from every region (NIFTY 50, Sensex, Bank NIFTY, NIFTY IT, NIFTY Next 50, NIFTY Smallcap 100, India VIX, Nikkei 225, Hang Seng, SSE Composite, KOSPI, TAIEX, ASX 200, Straits Times, FTSE 100, DAX, CAC 40, EURO STOXX 50, SMI, IBEX 35, the S&amp;P 500, Dow Jones, Nasdaq Composite, Russell 2000, TSX, BOVESPA, IPC Mexico, TA-125, EGX 30 and Tadawul, plus the verified expanded set) and 578 stocks and ETFs - the 500 NIFTY 500 companies, 67 US large caps and 12 ETFs - in the same search box and the same full-screen 4-chart grid. Indices carry all eight intervals; stocks carry daily, weekly and monthly candles, so picking a stock while an intraday interval is active switches the chart to 1D. A stock Yahoo does not return candles for (currently one REIT) is left out of the list rather than listed without data.' },
-          { q: 'Which intervals can the chart show, and how fresh are they?', a: 'Eight, in a TradingView-style interval row: 1m, 5m, 10m, 15m, 1h, 1D, 1W and 1M. One-minute bars cover the latest session, five- and ten-minute bars five sessions, fifteen-minute bars five sessions, hourly bars a month, and the daily, weekly and monthly bars carry a year, five years and the full history. 1m, 5m and 10m are republished about every five minutes and the open chart re-reads them on the same cadence; 15m, 1h and the longer intervals refresh about every 30 minutes. Yahoo publishes no ten-minute interval, so 10m bars are built by pairing our 5m bars. The chart opens on 5m. Drag to pan, scroll or pinch to zoom, and hover for the open, high, low and close of any bar.' },
+          { q: 'Which indices and stocks can the chart show?', a: 'Fifty-three benchmarks from every region (NIFTY 50, Sensex, Bank NIFTY, NIFTY IT, NIFTY Next 50, NIFTY Smallcap 100, India VIX, Nikkei 225, Hang Seng, SSE Composite, KOSPI, TAIEX, ASX 200, Straits Times, FTSE 100, DAX, CAC 40, EURO STOXX 50, SMI, IBEX 35, the S&amp;P 500, Dow Jones, Nasdaq Composite, Russell 2000, TSX, BOVESPA, IPC Mexico, TA-125, EGX 30 and Tadawul, plus the verified expanded set) and 578 stocks and ETFs - the 500 NIFTY 500 companies, 67 US large caps and 12 ETFs - in the same search box and the same full-screen 4-chart grid. Indices and NSE-listed stocks carry all eight intervals, because the exchange feed serves intraday bars for both. A US stock or a benchmark the exchange feed does not carry keeps this site\u2019s published candles, so it shows daily, weekly and monthly bars only and says so instead of drawing an empty intraday chart. A stock Yahoo does not return candles for (currently one REIT) is left out of the list rather than listed without data.' },
+          { q: 'Which intervals can the chart show, and how fresh are they?', a: 'Eight, in a TradingView-style interval row: 1m, 5m, 10m, 15m, 1h, 1D, 1W and 1M. For NSE and BSE symbols and the Indian indices every intraday interval is read live from the exchange feed: one-minute bars go back about eight trading days and 5m, 10m, 15m and 1h about sixty, and while the session is on the open chart re-reads them every ten seconds. For the benchmarks the exchange feed does not carry (US and other global indices) and for daily bars, the intervals come from this site\u2019s published files: 1m, 5m and 10m about every five minutes, 15m and longer about every thirty minutes, with a year of daily bars, five years of weekly and the full monthly history. Yahoo publishes no ten-minute interval, so the published 10m bars are built by pairing our 5m bars. The chart opens on 5m. Drag to pan, scroll or pinch to zoom, and hover for the open, high, low and close of any bar.' },
           { q: 'How often does the quote snapshot refresh?', a: 'A scheduled job publishes the snapshot about every 30 minutes, and the timestamp above the cards shows when the data was last refreshed. The refresh link re-reads the published snapshot rather than calling the exchange directly.' },
           { q: 'What can I draw on the chart?', a: 'Six tools sit in a rail inside the chart, on its left edge: Cursor (back to panning), Trend for a line between two points, H line for a horizontal level, V line for a vertical one, Rectangle for a box and Fib for a retracement between two prices with the 0, 23.6, 38.2, 50, 61.8, 78.6 and 100% levels labelled. Pick a tool, then drag on the chart. With Cursor, click a drawing to select it, drag its body to move it or a handle to adjust it, and press Delete or Backspace (or the bin in the rail) to remove the selection; Undo removes the last drawing and Clear removes all of them. The last icon in the same rail fills the screen with the chart and every tool, and Esc or the same icon brings the page back; in full screen the 1 chart / 4 charts switch at the top shows four indices side by side, each with its own picker and drawings. Drawings are anchored to a bar and a price, so they survive zooming, interval changes and full screen, and they are stored only in your own browser, per index.' },
           { q: 'What does the OB toggle draw?', a: 'Order blocks — a smart-money concept drawn from these same candles. When a bar’s body is at least 1.8 times the average body of the previous fourteen bars, the last opposite-coloured candle before it is marked as a zone; the zone is extended to the right and removed once a later close trades through it. That is a simple, published heuristic computed in your browser, not a proprietary vendor indicator and not a signal to trade. The MA toggle draws the 20- and 50-bar simple moving averages.' },
-          { q: 'Is this market data investment advice?', a: 'No. The Markets studio is an educational quote and chart viewer built from this site’s own published candles, TradingView’s open-source chart engine and Yahoo Finance snapshot quotes. It does not rank, recommend or forecast securities — verify prices with your broker or the exchange before acting.' }
+          { q: 'Is this market data investment advice?', a: 'No. The Markets studio is an educational quote and chart viewer built from the exchange\u2019s public candle feed, this site\u2019s own published candles, TradingView\u2019s open-source chart engine and Yahoo Finance snapshot quotes. It does not rank, recommend or forecast securities — verify prices with your broker or the exchange before acting.' }
         ]
       },
       'stock-fundamentals': {

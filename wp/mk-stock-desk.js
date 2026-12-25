@@ -2,7 +2,8 @@
    Source: wp/mk-stock-desk.js. R2: media/site/mk-stock-desk.vN.js (immutable; bump every change).
    Search over the instrument snapshot we publish (data/stock-search.json); quote, ratios and the
    daily candles come from the per-stock payload (data/stock/<KEY>.json). Intraday candles come from
-   our own REST proxy (/wp-json/saralhelp/v1/markets/intraday, Groww NSE cash bars): the data feed
+   our own REST proxy (/wp-json/saralhelp/v1/markets/intraday, Groww NSE/BSE cash bars incl. the
+   Indian indices): the data feed
    sends no CORS header, so the browser cannot read it directly. The option strip under the chart is
    the live INDEX chain from /wp-json/saralhelp/v1/markets/option-chain: no source we can reach
    publishes a single-stock CE/PE chain, so none is invented. Full screen can hold 1, 2 or 4 charts,
@@ -18,6 +19,16 @@
   var LC_URL = 'https://saralhelp.com/media/site/lightweight-charts.v4.2.3.js';
   var INTRA = ['1m', '3m', '5m', '10m', '15m', '1h', '4h'];
   var DAILY = ['1D', '5D', '1M', '6M', 'YTD', '1Y', '5Y', 'MAX'];
+  /* The indices ride the same live feed (the proxy maps these names to Groww's index symbols), so a
+     reader can open NIFTY 50, Bank NIFTY, Sensex, NIFTY IT or India VIX here as well. No stock payload
+     exists for them, so they open on the candles and keep to the intraday timeframes. */
+  var INDICES = [
+    { key: '^NSEI', name: 'NIFTY 50', ticker: 'NIFTY', type: 'index', exchange: 'NSE', exchangeLabel: 'NSE', currency: 'INR' },
+    { key: '^NSEBANK', name: 'Bank NIFTY', ticker: 'BANKNIFTY', type: 'index', exchange: 'NSE', exchangeLabel: 'NSE', currency: 'INR' },
+    { key: '^BSESN', name: 'Sensex', ticker: 'SENSEX', type: 'index', exchange: 'BSE', exchangeLabel: 'BSE', currency: 'INR' },
+    { key: '^CNXIT', name: 'NIFTY IT', ticker: 'NIFTYIT', type: 'index', exchange: 'NSE', exchangeLabel: 'NSE', currency: 'INR' },
+    { key: '^INDIAVIX', name: 'India VIX', ticker: 'INDIAVIX', type: 'index', exchange: 'NSE', exchangeLabel: 'NSE', currency: 'INR' }
+  ];
   var ALL = INTRA.concat(DAILY);
   /* Defaults for charts 1-4 in full screen, so a four-chart view opens on four different windows
      instead of four copies of the same one. Each pane's setup is the reader's to change after that. */
@@ -395,7 +406,7 @@
     var tk = String((M.ticker || it.ticker || '') + '').replace(/^\^+/, '').replace(/\.(NS|BO)$/i, '').toUpperCase();
     var name = M.name || it.name || '';
     var mark = '';
-    try { if (tk && root.SHMkMovers && root.SHMkMovers.logoImg) mark = '<span class="mkd-lmark" aria-hidden="true">' + root.SHMkMovers.logoImg(tk, 'mkd-limg') + '</span>'; } catch (e) {}
+    try { if (tk && it.type !== 'index' && root.SHMkMovers && root.SHMkMovers.logoImg) mark = '<span class="mkd-lmark" aria-hidden="true">' + root.SHMkMovers.logoImg(tk, 'mkd-limg') + '</span>'; } catch (e) {}
     if (!mark && !tk && !name) return '';
     return mark + (tk ? '<b class="mkd-ltk">' + esc(tk) + '</b>' : '') + (name && name !== tk ? '<span class="mkd-lname">' + esc(name) + '</span>' : '');
   }
@@ -600,8 +611,23 @@
   }
 
   /* ---------- loading a stock ---------- */
+  function isIndexPane(p) { var it = p && byKey[p.key]; return !!(it && it.type === 'index'); }
+  function applyIndex(p, item) {
+    p.key = item.key;
+    if (!isIntra(p.range)) p.range = '5m';
+    p.cur = { meta: { name: item.name, ticker: item.ticker, currency: item.currency, exchange: item.exchange, exchangeLabel: item.exchangeLabel }, quote: {} };
+    payloads[item.key] = p.cur;
+    p.el.empty.hidden = true;
+    makeCharts(p);
+    loadDraws(p);
+    syncControls(p);
+    el.vals.innerHTML = '';
+    renderQuote(p);
+    loadIntra(p);
+  }
   function applyStock(p, item) {
     if (!p || !item) return;
+    if (item.type === 'index') { applyIndex(p, item); return; }
     p.key = item.key;
     p.el.chart.setAttribute('aria-busy', 'true');
     var cached = payloads[item.key];
@@ -655,7 +681,8 @@
           if (p.ser.candles) p.ser.candles.setData([]);
           p.el.legend.innerHTML = '';
           p.el.empty.hidden = false;
-          p.el.empty.textContent = 'Intraday candles for ' + (p.key || 'this symbol') + ' are unavailable right now. Daily timeframes still work.';
+          p.el.empty.textContent = 'Intraday candles for ' + (p.key || 'this symbol') + ' are unavailable right now.'
+            + (isIndexPane(p) ? ' Try another timeframe.' : ' Daily timeframes still work.');
           console.warn('stock desk intraday', e);
         });
   }
@@ -694,11 +721,13 @@
     p.el.chart.setAttribute('aria-busy', 'false');
     if (!p.chart) makeCharts(p);
     drawPane(p);
+    if (isIndexPane(p)) { p.cur.quote = { price: barsArr[barsArr.length - 1][4] }; renderQuote(p); }
     if (p === activePane()) el.status.textContent = (d.symbol || p.key) + ' ' + p.range + ' chart, ' + barsArr.length + ' bars' + (d.stale ? ', last snapshot' : '') + '.';
   }
 
   function setRange(p, r) {
     if (!p || ALL.indexOf(r) < 0) return;
+    if (!isIntra(r) && isIndexPane(p)) return; // indices are published on the intraday timeframes only
     p.range = r;
     syncControls(p);
     loadDraws(p);
@@ -732,10 +761,13 @@
   function syncControls(p) {
     p = p || activePane();
     if (!p) return;
+    var idx = isIndexPane(p);
     chipsOn(el.rangesI, 'data-range', p.range);
     chipsOn(el.rangesD, 'data-range', p.range);
+    if (el.rangesD) el.rangesD.hidden = idx;
     Array.prototype.forEach.call(el.inds.querySelectorAll('[data-ind]'), function (c) { c.checked = !!p.ind[c.getAttribute('data-ind')]; });
     p.el.sel.value = p.range;
+    Array.prototype.forEach.call(p.el.sel.options, function (o) { o.disabled = idx && !isIntra(o.value); });
     Array.prototype.forEach.call(p.el.inds.querySelectorAll('[data-ind]'), function (c) { c.checked = !!p.ind[c.getAttribute('data-ind')]; });
     Array.prototype.forEach.call(p.el.rail.querySelectorAll('[data-tool]'), function (b) {
       b.setAttribute('aria-pressed', String(b.getAttribute('data-tool') === p.tool));
@@ -764,7 +796,7 @@
       list.innerHTML = opts.length ? opts.map(function (it, i) {
         return '<li role="none"><button type="button" class="mkd-opt" role="option" id="' + list.id + 'o' + i + '" aria-selected="false">' +
           '<span class="mkd-oname">' + esc(it.name) + '</span>' +
-          '<span class="mkd-opx">' + esc(price(it.price, it.currency)) + '<span class="mkd-opct ' + cls(it.changePct) + '">' + num(it.changePct) + '%</span></span>' +
+          (it.type === 'index' ? '' : '<span class="mkd-opx">' + esc(price(it.price, it.currency)) + '<span class="mkd-opct ' + cls(it.changePct) + '">' + num(it.changePct) + '%</span></span>') +
           '<span class="mkd-osub">' + esc(it.ticker) + ' \u00b7 ' + esc(it.exchangeLabel || it.exchange || '') + (it.sector ? ' \u00b7 ' + esc(it.sector) : '') + '</span></button></li>';
       }).join('') : '<li role="none"><p class="mkd-onone">No stock in the snapshot matches \u201c' + esc(input.value.trim()) + '\u201d.</p></li>';
       list.hidden = false;
@@ -1058,7 +1090,12 @@
         x._f = [x.name, x.ticker, x.symbol, (x.aliases || []).join(' ')].join(' ').toLowerCase();
         byKey[x.key] = x;
       });
-      el.q.setAttribute('placeholder', 'Search ' + items.length + ' stocks by name or ticker');
+      INDICES.forEach(function (x) {
+        x._f = [x.name, x.ticker, x.key].join(' ').toLowerCase();
+        byKey[x.key] = x;
+        if (items.indexOf(x) < 0) items.push(x);
+      });
+      el.q.setAttribute('placeholder', 'Search ' + items.length + ' stocks and indices by name or ticker');
       var first = byKey['RELIANCE.NS'] || items.slice().sort(function (a, b) { return (b.marketCap || 0) - (a.marketCap || 0); })[0];
       var p0 = panes[0];
       if (first && p0 && !p0.key) { el.q.value = first.ticker || first.symbol; applyStock(p0, first); }

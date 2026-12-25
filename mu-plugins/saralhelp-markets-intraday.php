@@ -1,16 +1,17 @@
 <?php
 /**
  * Plugin Name: SaralHelp Markets - Intraday Chart API
- * Description: Intraday candles for the stock desk on /finance/ -> Markets -> Live Indices.
+ * Description: Intraday candles for the stock desk and the markets chart on /finance/ -> Markets.
  *     GET /wp-json/saralhelp/v1/markets/intraday?symbol=RELIANCE&interval=1m|3m|5m|10m|15m|1h|4h
- *   Source: Groww's public charting JSON (NSE cash segment, the same feed behind the option-chain
- *   endpoint). Yahoo is not used: MilesWeb cannot open a connection to any Yahoo host (cURL 28 on
+ *     symbol also takes the site's index names (^NSEI, ^NSEBANK, ^BSESN, ^CNXIT, ^INDIAVIX).
+ *   Source: Groww's public charting JSON (NSE and BSE cash segment, indices included, the same feed
+ *   behind the option-chain endpoint). Yahoo is not used: MilesWeb cannot open a connection to any Yahoo host (cURL 28 on
  *   query1/query2/finance.yahoo.com, while groww.in answers in ~250 ms), and Yahoo sends no CORS
  *   header, so the browser cannot read it either. Groww serves 1-minute bars over ~8 trading days,
  *   3m/5m/10m/15m over ~60 days, 60m over the longer window below - no 3m bar is built by hand.
  *   While NSE is open the payload also carries ltp / ltpAt / ltpVolume from the live price tick
- *   (tr_live_prices .../latest, itself cached 5 s), so the desk can move the forming candle between
- *   polls instead of only once a minute.
+ *   (tr_live_prices .../latest, itself cached 5 s), so a chart can move the forming candle between
+ *   polls instead of only once a minute. Only a trade from the last 15 minutes counts as a tick.
  *   Transient cache: 8 s while NSE is open, 10 min otherwise; the last good snapshot is served
  *   with stale=true for up to 6 h. US symbols are not served by this source: the endpoint answers
  *   ok=true with zero bars and the desk says so instead of drawing an empty chart.
@@ -20,6 +21,18 @@ if (!defined('ABSPATH')) exit;
 define('SHMINT_UA', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36');
 define('SHMINT_TTL_LAST', 21600);
 define('SHMINT_MAX_BARS', 4000);
+
+/* Index names our own charts use (Yahoo style) => [Groww CASH symbol, exchange]. Verified 2026-12-25:
+   NSE CASH/NIFTY, CASH/BANKNIFTY, CASH/NIFTYIT, CASH/INDIAVIX, CASH/NIFTYJR, CASH/NIFTY500 and
+   BSE CASH/SENSEX all return bars. A name that is not here falls through to the plain-symbol path. */
+define('SHMINT_ALIAS', array(
+    '^NSEI' => array('NIFTY', 'NSE'), 'NIFTY' => array('NIFTY', 'NSE'), 'NIFTY50' => array('NIFTY', 'NSE'), 'NIFTY 50' => array('NIFTY', 'NSE'),
+    '^NSEBANK' => array('BANKNIFTY', 'NSE'), 'BANKNIFTY' => array('BANKNIFTY', 'NSE'), 'NIFTY BANK' => array('BANKNIFTY', 'NSE'),
+    '^CNXIT' => array('NIFTYIT', 'NSE'), 'NIFTYIT' => array('NIFTYIT', 'NSE'), 'NIFTY IT' => array('NIFTYIT', 'NSE'),
+    '^INDIAVIX' => array('INDIAVIX', 'NSE'), 'INDIAVIX' => array('INDIAVIX', 'NSE'),
+    '^NSMIDCP' => array('NIFTYJR', 'NSE'), '^CNX500' => array('NIFTY500', 'NSE'),
+    '^BSESN' => array('SENSEX', 'BSE'), 'SENSEX' => array('SENSEX', 'BSE'),
+));
 
 /* interval => [Groww intervalInMinutes, days of history to ask for]. */
 define('SHMINT_MAP', array(
@@ -53,23 +66,26 @@ function shmint_market_open() {
     return ($mins >= 555 && $mins <= 930); // 09:15 .. 15:30 IST
 }
 
-/* RELIANCE.NS / RELIANCE.BO / reliance -> NSE cash symbol. Anything else is treated as a US ticker,
-   which this source does not carry. */
+/* RELIANCE.NS / RELIANCE.BO / reliance -> [symbol, exchange]. Index names resolve through
+   SHMINT_ALIAS. Anything left with a dot is a US ticker, which this source does not carry. */
 function shmint_parts($raw) {
-    $s = strtoupper(preg_replace('/[^A-Za-z0-9.&_-]/', '', (string) $raw));
-    $nse = true;
-    if (substr($s, -3) === '.NS' || substr($s, -3) === '.BO') $s = substr($s, 0, -3);
+    $raw = strtoupper(trim(preg_replace('/\s+/', ' ', (string) $raw)));
+    if (isset(SHMINT_ALIAS[$raw])) return SHMINT_ALIAS[$raw];
+    $s = strtoupper(preg_replace('/[^A-Za-z0-9.&_-]/', '', $raw));
+    $ex = 'NSE';
+    if (substr($s, -3) === '.NS') $s = substr($s, 0, -3);
+    else if (substr($s, -3) === '.BO') { $s = substr($s, 0, -3); $ex = 'BSE'; }
     else if (strpos($s, '.') !== false) $s = strtok($s, '.'); // US class shares (BRK.B) keep the stem only
     if ($s === '') return array(null, null);
     // A dot left in the middle means a suffixed symbol we never saw on NSE; keep it as US.
-    if (strpos($s, '.') !== false) { $nse = false; }
-    return array($s, $nse);
+    if (strpos($s, '.') !== false) { $ex = 'US'; }
+    return array($s, $ex);
 }
 
-function shmint_bars($sym, $nse, $mins, $days) {
+function shmint_bars($sym, $ex, $mins, $days) {
     $end = (int) (microtime(true) * 1000);
     $start = $end - $days * 86400000;
-    $url = 'https://groww.in/v1/api/charting_service/v2/chart/exchange/' . ($nse ? 'NSE' : 'US')
+    $url = 'https://groww.in/v1/api/charting_service/v2/chart/exchange/' . $ex
         . '/segment/CASH/' . rawurlencode($sym)
         . '?intervalInMinutes=' . (int) $mins . '&startTimeInMillis=' . $start . '&endTimeInMillis=' . $end;
     $res = wp_remote_get($url, array(
@@ -100,11 +116,11 @@ function shmint_bars($sym, $nse, $mins, $days) {
 
 /* The last traded price, for moving the forming candle between polls. 5 s cache because every
    intraday interval of the same symbol asks for it. Null means "no tick known", never a made-up one. */
-function shmint_live($sym, $nse) {
+function shmint_live($sym, $ex) {
     $cid = 'shmint_ltp_' . md5($sym);
     $hit = get_transient($cid);
     if (is_array($hit)) return $hit;
-    if (!$nse) return null;
+    if ($ex !== 'NSE') return null;
     $res = wp_remote_get('https://groww.in/v1/api/stocks_data/v1/tr_live_prices/exchange/NSE/segment/CASH/'
         . rawurlencode($sym) . '/latest', array(
         'timeout' => 8,
@@ -117,6 +133,9 @@ function shmint_live($sym, $nse) {
     if (is_wp_error($res) || (int) wp_remote_retrieve_response_code($res) !== 200) return null;
     $j = json_decode(ltrim((string) wp_remote_retrieve_body($res), "\xEF\xBB\xBF"), true);
     if (!is_array($j) || !isset($j['ltp']) || !is_numeric($j['ltp'])) return null;
+    // The index tick endpoint answers with an old session (NIFTY came back as 2023-11-10). An old
+    // tick would move today's forming candle to the wrong price, so only a recent trade is a tick.
+    if (!isset($j['lastTradeTime']) || abs(time() - (int) $j['lastTradeTime']) > 900) return null;
     $out = array(
         'ltp' => round((float) $j['ltp'], 4),
         'ltpAt' => isset($j['lastTradeTime']) ? gmdate('c', (int) $j['lastTradeTime']) : gmdate('c'),
@@ -127,7 +146,7 @@ function shmint_live($sym, $nse) {
 }
 
 function shmint_rest($req) {
-    list($sym, $nse) = shmint_parts((string) $req->get_param('symbol'));
+    list($sym, $ex) = shmint_parts((string) $req->get_param('symbol'));
     $interval = strtolower(trim((string) $req->get_param('interval')));
     $map = SHMINT_MAP;
     if (!isset($map[$interval])) $interval = '5m';
@@ -137,7 +156,7 @@ function shmint_rest($req) {
     list($mins, $days) = $map[$interval];
 
     $open = shmint_market_open();
-    $live = $open ? shmint_live($sym, $nse) : null;
+    $live = $open ? shmint_live($sym, $ex) : null;
     $cacheId = md5($sym . '|' . $interval);
     $hit = get_transient('shmint_' . $cacheId . '_v1');
     if (is_array($hit) && !empty($hit['bars'])) {
@@ -146,13 +165,13 @@ function shmint_rest($req) {
         return shmint_json($hit);
     }
 
-    $got = shmint_bars($sym, $nse, $mins, $days);
+    $got = shmint_bars($sym, $ex, $mins, $days);
     if ($got) {
         list($bars, $close, $url) = $got;
         $data = array(
             'ok' => true,
             'symbol' => $sym,
-            'exchange' => $nse ? 'NSE' : 'US',
+            'exchange' => $ex,
             'interval' => $interval,
             'intervalInMinutes' => $mins,
             'bars' => array_slice($bars, -SHMINT_MAX_BARS),
