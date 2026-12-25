@@ -61,14 +61,18 @@
     var ST = { sma: [20, 50], ema: [9, 21], bb: [20, 2], rsi: [14, 70, 30], on: { ema: false, bb: false, rsi: false, vol: true } };
     var AGG = { 2: 2 }; // 10m = two 5m bars
     var MOVERS = 'https://saralhelp.com/media/site/data/chart/movers.json';
+    var INDICES_URL = 'https://saralhelp.com/media/site/data/chart/indices.json';
     var lcPromise = null, chartApi = null, mainSeries = null, volSeries = null, line20 = null, line50 = null;
     var emaA = null, emaB = null, bbU = null, bbM = null, bbL = null, rsiApi = null, rsiS = null, rsiLines = [], syncing = false, indLab = '';
-    var datasets = {}, curSym = '^NSEI', tf = 1, curBars = [], snap = null, smaOn = true, obOn = false, obPrim = null, meta = null;
+    var datasets = {}, curSym = '^NSEI', tf = 1, curBars = [], snap = null, smaOn = true, obOn = false, obPrim = null, meta = null, metaSym = '';
+    /* the last index the viewer opened is remembered on this device, so a reload
+       reopens the same symbol instead of dropping back to NIFTY 50 */
+    try { var _savedSym = window.localStorage.getItem('shmk-sym'); if (_savedSym) curSym = _savedSym; } catch (e) {}
     /* Drawings are anchored to bar index + price, so they stay put through zoom, pan and interval
        changes; they are kept per index in localStorage. */
     var MEMBERS_URL = 'https://saralhelp.com/media/site/data/chart/members.json';
     var MEMBER_LABELS = { '^NSEI': 'NIFTY 50', '^NSEBANK': 'Bank NIFTY', '^CNXIT': 'NIFTY IT', '^CNXSC': 'NIFTY Smallcap 100' };
-    var mvData = null, memData = null;
+    var mvData = null, memData = null, idxData = null;
     /* 20x20, 1.5px stroke, currentColor - one icon family, no emoji, no mixed weights. */
     function svg(d) { return '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
     var ICONS = {
@@ -140,6 +144,7 @@
         '.mk-quiet{font:inherit;font-size:12.5px;font-weight:500;color:var(--mk-sub);background:transparent;border:0;padding:0 4px;min-height:30px;cursor:pointer}' +
         '.mk-quiet:hover:not([disabled]){color:var(--mk-ink)}' +
         '.mk-quiet[disabled]{opacity:.4;cursor:default}' +
+        '.mk-tfnote{margin:0 0 8px;font-size:12.5px;color:var(--mk-sub)}' +
         /* The chart section sits on the masthead's own plate: 24px radius, 62% white over a 28px frost,
            a white hairline, an inset top highlight and a soft cast shadow (14,29,46 .62 in dark).
            The tool rail lives in the plate's left gutter, so it never covers a candle or the legend. */
@@ -342,7 +347,29 @@
             return new Promise(function (res) { setTimeout(res, 1200); }).then(function () { return get(left - 1); });
           });
       };
-      return get(1);
+      return get(1).catch(function (e) {
+        if (!perIndex) throw e;
+        /* interval not published for this index (expanded indices carry 1h + daily):
+           substitute the nearest published bars and label it — never a blank chart */
+        var clean = sym.replace(/[^A-Za-z0-9._-]/g, '_');
+        var tries = [
+          { url: CHART_BASE + '1y-60m/' + clean + '.json', to: '1h' },
+          { url: CHART_BASE + '1y-1d.json', to: '1D' }
+        ];
+        var hop = function (i) {
+          if (i >= tries.length) throw e;
+          return fetch(tries[i].url + '?t=' + Date.now(), { cache: 'no-store', credentials: 'omit' })
+            .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+            .then(function (j) {
+              if (!j || !j.series || !j.series[sym] || !j.series[sym].bars || !j.series[sym].bars.length) throw e;
+              j.__fallback = { to: tries[i].to, from: TFS[tfi][0] };
+              datasets[key] = j;
+              return j;
+            })
+            .catch(function () { return hop(i + 1); });
+        };
+        return hop(0);
+      });
     }
     function loadSd(sym, tfi) {
       return loadDataset(sym, tfi).then(function (j) {
@@ -1010,12 +1037,17 @@
     /* The searchable list is the published universe (movers.json, all 42), not the loaded candle
        file: intraday files hold one index, so reading the list from them showed only that one. */
     function fillPicker(ds) {
-      var all = (mvData && mvData.movers) || [], src;
-      if (all.length) src = all.map(function (m) { return { sym: m.sym, name: m.name, region: m.region || 'Other' }; });
+      /* source order: published manifest (all verified indices) -> movers (current 42) ->
+         the loaded candle file. The manifest is the long-term list; movers stays the fallback
+         until the publisher writes it, and the dataset only ever fills a first paint. */
+      var man = (idxData && idxData.indices) || [], all = (mvData && mvData.movers) || [], src;
+      if (man.length) src = man.map(function (m) { return { sym: m.sym, name: m.name, region: m.region || 'Other' }; });
+      else if (all.length) src = all.map(function (m) { return { sym: m.sym, name: m.name, region: m.region || 'Other' }; });
       else if (ds && ds.series) src = Object.keys(ds.series).map(function (k) { var sd = ds.series[k] || {}; return { sym: k, name: sd.name || k, region: sd.region || 'Other' }; });
       else src = mkIdx;
       if (src.length) mkIdx = src.slice().sort(function (a, b) { return a.name.localeCompare(b.name); });
       var q = $('#mkQuery');
+      if (q) q.placeholder = 'Search ' + (mkIdx.length || 'all') + ' indices \u2014 NIFTY, DAX, Nikkei\u2026';
       if (q && document.activeElement !== q && curSym) q.value = mkName(curSym);
       gridFillSelects();
     }
@@ -1096,7 +1128,12 @@
         if (!mainDrawer) mainDrawer = mkDrawer(function () { return chartApi; }, function () { return mainSeries; }, host, function () { return curSym; }, drawToolbar);
         if (!grid.on) activeDrawer = mainDrawer;
         resetMainDrawer();
-        meta = sd;
+        meta = sd; metaSym = curSym;
+        var tn = $('#mkTfNote');
+        if (tn) {
+          if (ds.__fallback) { tn.hidden = false; tn.textContent = 'Showing ' + ds.__fallback.to + ' bars \u2014 ' + ds.__fallback.from + ' is not published for ' + mkName(curSym) + '.'; }
+          else tn.hidden = true;
+        }
         mainDrawer.load();
         curBars = AGG[tf] ? aggregate(sd.bars, AGG[tf]) : sd.bars;
         chartApi.applyOptions({ timeScale: { timeVisible: intraday(tf) } });
@@ -1127,7 +1164,7 @@
       if (host.getAttribute('data-sym') !== curSym || !$('#mkPrice')) {
         host.innerHTML = '<div class="mk-top">' +
           '<div class="mk-search" id="mkFocusWrap"><div class="mk-beam">' + svg('<circle cx="9" cy="9" r="6"/><path d="M13.5 13.5l4 4"/>') +
-          '<input id="mkQuery" type="text" role="combobox" aria-expanded="false" aria-controls="mkList" aria-autocomplete="list" aria-label="Search and choose an index" autocomplete="off" spellcheck="false" placeholder="Search 42 indices \u2014 NIFTY, DAX, Nikkei\u2026" value="' + esc(mkName(curSym)) + '">' +
+          '<input id="mkQuery" type="text" role="combobox" aria-expanded="false" aria-controls="mkList" aria-autocomplete="list" aria-label="Search and choose an index" autocomplete="off" spellcheck="false" placeholder="Search indices \u2014 NIFTY, DAX, Nikkei\u2026" value="' + esc(mkName(curSym)) + '">' +
           '<button type="button" class="mk-sclear" id="mkSClear" aria-label="Clear the search">' + svg('<path d="M6 6l8 8M14 6l-8 8"/>') + '</button>' +
           '</div><ul class="mk-list" id="mkList" role="listbox" aria-label="Indices" hidden></ul></div>' +
           '<div class="mk-topright"><div class="mk-seg mk-lay" role="group" aria-label="Chart layout">' +
@@ -1152,8 +1189,8 @@
       var q = snap && snap[curSym], last = curBars.length ? curBars[curBars.length - 1] : null;
       /* the quote snapshot covers 6 indices; movers.json carries the previous close for all 42,
          so every index can show a real day change instead of a meaningless +0.00 */
-      var mv = null;
-      if (!q && mvData && mvData.movers) mvData.movers.forEach(function (m) { if (m.sym === curSym) mv = m; });
+      var mv = null, mvName = null;
+      if (mvData && mvData.movers) mvData.movers.forEach(function (m) { if (m.sym === curSym) { mvName = m.name; if (!q) mv = m; } });
       if (!last && !q && !mv) return;
       var px = q ? q.price : (last ? last[4] : mv.price);
       var base = q ? q.previous_close : (mv ? mv.prev : last[1]);
@@ -1161,7 +1198,7 @@
       var cls = chg >= 0 ? 'mk-up' : 'mk-down', sign = chg >= 0 ? '+' : '\u2212';
       var cur = (q && q.currency) || (mv && mv.currency) || (meta && meta.currency) || '';
       var ex = (q && q.exchange) || (meta && meta.exchange) || '';
-      pxHost.innerHTML = '<span class="mk-eyebrow">' + esc((meta && meta.name) || (mv && mv.name) || curSym) + (ex ? ' \u00b7 ' + esc(ex) : '') + '</span>' +
+      pxHost.innerHTML = '<span class="mk-eyebrow">' + esc((metaSym === curSym && meta && meta.name) || mvName || (meta && meta.name) || curSym) + (ex ? ' \u00b7 ' + esc(ex) : '') + '</span>' +
         '<div class="mk-price mk-mono">' + symCur(cur) + fmt(px) + '</div>' +
         '<div class="mk-delta"><span class="' + cls + '">' + sign + fmt(Math.abs(chg)) + '</span>' +
         '<span class="' + cls + '">' + sign + fmt(Math.abs(pct)) + '%</span>' +
@@ -1201,14 +1238,17 @@
     }
 
     function loadPanels() {
-      var one = function (u) {
+      var one = function (u, quiet) {
         return fetch(u + '?t=' + Date.now(), { cache: 'no-store', credentials: 'omit' })
           .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-          .catch(function (e) { console.error('markets panel', u, e); return null; });
+          .catch(function (e) { if (!quiet) console.error('markets panel', u, e); return null; });
       };
-      Promise.all([one(MOVERS), one(MEMBERS_URL)]).then(function (a) {
-        mvData = a[0]; memData = a[1];
+      /* the manifest may not exist yet (publisher lands it); its absence is expected, not an error */
+      Promise.all([one(INDICES_URL, true), one(MOVERS), one(MEMBERS_URL)]).then(function (a) {
+        idxData = a[0]; mvData = a[1]; memData = a[2];
         fillPicker(null);
+        /* a remembered symbol the published universe no longer carries falls back honestly */
+        if (mkIdx.length && !mkIdx.some(function (x) { return x.sym === curSym; })) { curSym = '^NSEI'; renderStrip(); drawChart(); }
         renderPanels(); renderFan(true);
         stripPrices();
         grid.panes.forEach(function (p) { paneHead(p); });
@@ -1343,6 +1383,7 @@
     function selectSym(sym) {
       if (!sym || sym === curSym) return;
       curSym = sym; datasets = {}; curBars = [];
+      try { window.localStorage.setItem('shmk-sym', sym); } catch (e) {}
       renderStrip(); drawChart(); renderFan();
     }
 
@@ -1355,7 +1396,7 @@
       b.innerHTML = '<div id="mkFan" class="mk-fan"></div>' +
         '<div id="mkStrip"></div>' +
         '<div class="mk-stage" id="mkStage">' +
-        '<div class="mk-chartwrap"><div class="mk-tools" id="mkTools" role="toolbar" aria-label="Drawing tools"></div>' +
+        '<div id="mkTfNote" class="mk-tfnote" hidden></div><div class="mk-chartwrap"><div class="mk-tools" id="mkTools" role="toolbar" aria-label="Drawing tools"></div>' +
         '<div class="mk-ind" id="mkInd" role="group" aria-label="Indicators" hidden></div>' +
         '<div class="mk-chart" id="mkChart" role="img" aria-label="Candlestick chart with volume, studies and drawing tools"></div>' +
         '<div class="mk-rsi" id="mkRsi" aria-label="RSI pane" hidden></div>' +
