@@ -103,7 +103,7 @@ function shmfd_directory_chunk($chunk) {
     return $rows;
 }
 function shmfd_directory_find($symbol) {
-    foreach (array('IN', 'GLOBAL', 'US') as $chunk) {
+    foreach (array('IN', 'BSE', 'GLOBAL', 'WORLD', 'US') as $chunk) {
         foreach (shmfd_directory_chunk($chunk) as $it) {
             if (strcasecmp($it['symbol'], $symbol) === 0) return $it;
         }
@@ -294,7 +294,7 @@ function shmfd_rest_search($req) {
         $seen = array();
         foreach ($results as $r) $seen[$r['symbol']] = true;
         $extra = array();
-        foreach (array('IN', 'GLOBAL', 'US') as $chunk) {
+        foreach (array('IN', 'BSE', 'GLOBAL', 'WORLD', 'US') as $chunk) {
             foreach (shmfd_directory_chunk($chunk) as $it) {
                 if (isset($seen[$it['symbol']])) continue;
                 $s = shmfd_search_score($it, $q, $tokens);
