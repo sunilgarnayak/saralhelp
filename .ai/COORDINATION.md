@@ -2916,3 +2916,6 @@ RESULT-ADDENDUM 2026-12-25 - travel-helpline v6 dark-tile restyle committed as b
 
 RESULT 2026-12-25 - Travel helpline stays below hero image SHIPPED (page 20, owner: MUST STAY BELOW THE HERO IMAGE). Live key: travel-helpline.v8.css (v7 superseded pre-commit), page 20 + template synced. Measured before: img.shd-bg bottom vs .mh-dock top overlapped 32-34px at 1024/1280/1440/1920 (dock margin-top -44px from silkscreen-heroes !important rule at (0,3,2)); v7 normal declaration lost to that !important, v8 repeats margin-top 20px !important at (0,4,2) under min-width 961px only. Verified live fixed viewports: gap dockTop-imgBottom +16px at 1440, +17px at 1024, +11px at 375 (mobile rule untouched, already below), dock computed margin-top 20px desktop, 0 overflow, 0 console errors, screenshot shows cards fully below photo collage with paper gap. Detector: only pre-existing font warning. Commit follows.
 
+
+RESULT-ADDENDUM 2026-12-25 - below-hero fix committed as b17e03b (wp/travel-helpline.css + wp/saralhelp-travel-masthead.html + claim/result above). Live key remains travel-helpline.v8.css; next free v9.
+
