@@ -1,5 +1,5 @@
 /* SaralHelp Local — tab bar below the map section (page 16).
-   Served from R2: https://saralhelp.com/media/site/local-tabs.v3.css
+   Served from R2: https://saralhelp.com/media/site/local-tabs.v4.css
    Pills: white capsule with solid ink active pill (matches the news section bar).
    Panels: MyNeta (existing MLA/MP/MLC section) + live OpenStreetMap service lists. */
 
@@ -73,11 +73,14 @@
 .shsvc-panel *, .shsvc-panel *::before, .shsvc-panel *::after { box-sizing: border-box; }
 .shsvc-head {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 18px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   margin-bottom: 16px;
+  text-align: center;
 }
+.shsvc-head > div { width: 100%; text-align: center; }
 .shsvc-head h2 {
   margin: 0 0 6px;
   font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
@@ -102,7 +105,7 @@
   0%, 100% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }
 }
-.shsvc-head p { margin: 0; max-width: 68ch; font-size: 14.5px; line-height: 1.55; color: #373B42; }
+.shsvc-head p { margin: 0 auto; max-width: 68ch; font-size: 14.5px; line-height: 1.55; color: #373B42; }
 .shsvc-tag {
   flex: none;
   display: inline-flex;
@@ -263,7 +266,7 @@
   .shtab { height: 44px; padding: 0 15px; }
   .shtabs + .shrep-section { margin-top: 16px; }
   .shsvc-panel { width: calc(100% - 28px); margin-top: 16px; }
-  .shsvc-head { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .shsvc-head { gap: 10px; }
   .shsvc-tag { max-width: 100%; }
   .shsvc-state { flex-wrap: wrap; padding: 18px 16px; }
   .shsvc-state button { margin-left: 0; min-height: 44px; }

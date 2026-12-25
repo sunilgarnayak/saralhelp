@@ -3064,3 +3064,6 @@ RESULT 2026-12-25 - Local hero glass CORRECTED to ENTIRE hero section (owner: NO
 
 RESULT-ADDENDUM 2026-12-25 - Local whole-hero glass committed as 88bc483 (wp/silkscreen-local.css + wp/saralhelp-local-page.html + claim/result above). Live key silkscreen-local.v17.css (Local only); next free v18.
 
+
+RESULT 2026-12-25 - Centre reps/service headings SHIPPED (page 16, owner screenshot 'Public Utility Offices' centered). Live keys local-reps.v7.css + local-tabs.v4.css (page 16 + template). .shrep-head and .shsvc-head now stack centred (heading, sub-text, place tag pill all centred; section heading gradient/animation unchanged). Verified live 1440 + 375: h2/p/tag centre offset 0px vs section centre for MyNeta, Hospitals, Government Offices, Public Utility Office, Tourist Attractions; computed align-items center / text-align center; 0 overflow; 0 console errors. Screens %TEMP%/opencode/center-1440-*.png, center-375-*.png. Commit follows.
+
