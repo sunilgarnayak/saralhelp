@@ -44,5 +44,5 @@ jobs:
           NVIDIA_KEY_12: ${{ secrets.NVIDIA_KEY_12 }}
           NVIDIA_KEY_13: ${{ secrets.NVIDIA_KEY_13 }}
         run: node agent/finance/refresh-live.mjs
-      - name: Publish index candle series (42 indices x 6 timeframes)
-        run: node agent/finance/chart-series.mjs
+      - name: Publish index candle series (42 indices x 5 intraday/long intervals + movers)
+        run: node agent/finance/chart-series.mjs history

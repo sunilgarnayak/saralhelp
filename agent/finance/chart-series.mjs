@@ -1,5 +1,9 @@
 // Publishes OHLC candle series for the world's major indices to R2, one file per timeframe.
-// Run by .github/workflows/finance-refresh.yml (every 30 min) or manually: node agent/finance/chart-series.mjs
+// Run by .github/workflows/finance-refresh.yml (history, every 30 min) and
+// .github/workflows/finance-chart-intraday.yml (1m/5m, every 5 min), or manually:
+//   node agent/finance/chart-series.mjs            all groups
+//   node agent/finance/chart-series.mjs intraday   1m + 5m only
+//   node agent/finance/chart-series.mjs history    every other group (also rewrites movers.json)
 // The browser reads these files directly; no third-party chart licence, no API key, no per-user quota.
 import { putR2Object } from '../lib/r2.mjs';
 import { loadEnv } from '../lib/env.mjs';
@@ -20,7 +24,11 @@ const WORLD = {
     ['^GSPTSE', 'TSX Composite'], ['^BVSP', 'IBOVESPA'], ['^MXX', 'IPC Mexico']],
   'Africa & Middle East': [['^TA125.TA', 'TA-125 Tel Aviv'], ['^CASE30', 'EGX 30 Cairo'], ['^TASI.SR', 'Tadawul Saudi']]
 };
-const GROUPS = [['1d', '5m'], ['5d', '30m'], ['1mo', '1d'], ['1y', '1d'], ['5y', '1wk'], ['max', '1mo']];
+/* Yahoo accepts only 1m/2m/5m/15m/30m/60m/90m/1h/4h/1d/5d/1wk/1mo/3mo — there is no 10m, so
+   the browser builds 10-minute bars by pairing two of these 5-minute bars. 1m is capped at 8
+   days of history per request, hence range=1d. */
+const GROUPS = [['1d', '1m'], ['5d', '5m'], ['5d', '15m'], ['1mo', '60m'], ['1y', '1d'], ['5y', '1wk'], ['max', '1mo']];
+const INTRADAY = new Set(['1d-1m', '5d-5m']);
 const MAX_BARS = 620;
 
 async function chart(sym, range, interval) {
@@ -46,6 +54,7 @@ async function chart(sym, range, interval) {
         currency: one.meta?.currency || '',
         exchange: one.meta?.fullExchangeName || one.meta?.exchangeName || '',
         close: one.meta?.regularMarketPrice ?? bars[bars.length - 1][4],
+        prev: one.meta?.chartPreviousClose ?? null,
         bars: bars.slice(-MAX_BARS)
       };
     } catch (e) {
@@ -70,25 +79,47 @@ async function pool(items, size, fn) {
 
 const symbols = Object.entries(WORLD).flatMap(([region, list]) => list.map(([sym, name]) => ({ region, sym, name })));
 
-const res = { ok: true, files: [], missing: [] };
-for (const [range, interval] of GROUPS) {
+const mode = process.argv[2] || 'all';
+if (!['all', 'intraday', 'history'].includes(mode)) { console.error(`unknown mode "${mode}" (all | intraday | history)`); process.exit(1); }
+const wanted = GROUPS.filter(([r, i]) => mode === 'all' || (mode === 'intraday') === INTRADAY.has(`${r}-${i}`));
+
+const res = { ok: true, mode, files: [], missing: [] };
+for (const [range, interval] of wanted) {
   const series = {};
-  const labels = {};
+  const prevs = {};
   let missing = 0;
   await pool(symbols, 6, async (s) => {
     const d = await chart(s.sym, range, interval);
     if (!d) { missing++; return; }
+    prevs[s.sym] = d.prev;
     series[s.sym] = { name: s.name, region: s.region, currency: d.currency, exchange: d.exchange, close: d.close, bars: d.bars };
-    labels[s.sym] = s.name;
   });
   const payload = { as_of: new Date().toISOString(), source: 'Yahoo Finance chart API, published by SaralHelp', range, interval, series };
   const key = `media/site/data/chart/${range}-${interval}.json`;
   const body = Buffer.from(JSON.stringify(payload));
   await putR2Object({
     key, body, contentType: 'application/json; charset=utf-8',
-    cacheControl: interval.endsWith('m') ? 'public, max-age=300' : 'public, max-age=1800'
+    cacheControl: INTRADAY.has(`${range}-${interval}`) ? 'public, max-age=120' : 'public, max-age=1800'
   });
   res.files.push({ key, symbols: Object.keys(series).length, missing, bytes: body.length });
   if (missing) res.missing.push(`${range}/${interval}: ${missing}`);
+
+  /* Day change for the heat map and the gainers/losers lists: last daily close vs the one before. */
+  if (range === '1y' && interval === '1d') {
+    const movers = Object.keys(series).map((sym) => {
+      const s = series[sym], bars = s.bars;
+      // chartPreviousClose is the close just before the first returned bar, so it is the previous
+      // close only when Yahoo returned a single bar for the whole range.
+      const price = s.close;
+      const prev = bars.length > 1 ? bars[bars.length - 2][4] : (prevs[sym] ?? null);
+      return { sym, name: s.name, region: s.region, currency: s.currency, price, prev, pct: prev ? +(((price - prev) / prev) * 100).toFixed(3) : null };
+    }).filter((m) => m.pct != null).sort((a, b) => b.pct - a.pct);
+    const mvBody = Buffer.from(JSON.stringify({ as_of: new Date().toISOString(), source: payload.source, count: movers.length, movers }));
+    await putR2Object({
+      key: 'media/site/data/chart/movers.json', body: mvBody, contentType: 'application/json; charset=utf-8',
+      cacheControl: 'public, max-age=300'
+    });
+    res.files.push({ key: 'media/site/data/chart/movers.json', symbols: movers.length, bytes: mvBody.length });
+  }
 }
 console.log(JSON.stringify(res, null, 1));

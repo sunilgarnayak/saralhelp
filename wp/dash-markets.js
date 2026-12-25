@@ -13,7 +13,7 @@
     var cache = null; var charts = {}; var active = 'live-indices';
     var names = { 'live-indices': 'Live Indices', 'stock-fundamentals': 'Stock Fundamentals', 'gold-silver': 'Gold & Silver', 'ipos-etfs': 'IPOs & ETFs' };
 
-    el.innerHTML = '<div class="ab-head"><div><p class="ab-kicker">Markets</p><h2 class="ab-title" id="mkTitle" style="font-family:var(--ab-serif)">Live Indices</h2><p class="ab-sub" id="mkSub">Candlestick charts for 42 indices across every region \u2014 NIFTY 50, Sensex, S&amp;P 500, Nikkei, DAX and the rest \u2014 with today\u2019s NIFTY heavyweights underneath.</p></div><span class="ab-badge ab-badge-amber">Own candles \u00b7 Yahoo snapshot ~30 min</span></div>' +
+    el.innerHTML = '<div class="ab-head"><div><p class="ab-kicker">Markets</p><h2 class="ab-title" id="mkTitle" style="font-family:var(--ab-serif)">Live Indices</h2><p class="ab-sub" id="mkSub">Candlesticks from 1 minute to monthly for 42 indices in every region — NIFTY 50, Sensex, S&amp;P 500, Nikkei, DAX and the rest — with a world heat map, gainers, losers and today’s NIFTY heavyweights underneath.</p></div><span class="ab-badge ab-badge-amber">Live candles · own feed</span></div>' +
       '<div id="mkBody"></div>' +
       '<section class="ab-section" aria-labelledby="mkFaqTitle"><h3 class="ab-card-title" id="mkFaqTitle" style="text-align:center">Market data rules, in plain terms</h3><div id="mkFaq" class="fqg-host"></div></section>';
 
@@ -48,15 +48,19 @@
       charts[canvasId] = new root.Chart(cv, { type: 'line', data: { labels: data.map(function (_, i) { return i; }), datasets: [{ data: data, borderColor: col, backgroundColor: grad, borderWidth: 2, pointRadius: 0, fill: true, tension: .3 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { enabled: false } }, scales: { x: { display: false }, y: { display: false } }, animation: { duration: C.reduce.matches ? 0 : 450 } } });
     }
     /* ---- Charts: TradingView's Lightweight Charts engine + our own candles -------------------
-       Free and unlimited by construction: the engine is Apache-2.0 (no embed licence, no symbol
+   free, unlimited by construction: the engine is Apache-2.0 (no embed licence, no symbol
        lock, no per-view quota) and the candles are ours - agent/finance/chart-series.mjs publishes
-       42 indices from every region x 6 timeframes to R2 every 30 minutes. */
+       42 indices from every region x 7 intervals to R2 (1m/5m every 5 min, the rest every 30). */
     var LC_URL = 'https://saralhelp.com/media/site/lightweight-charts.v4.2.3.js';
     var CHART_BASE = 'https://saralhelp.com/media/site/data/chart/';
-    var TFS = [['1D', '1d-5m'], ['1W', '5d-30m'], ['1M', '1mo-1d'], ['1Y', '1y-1d'], ['5Y', '5y-1wk'], ['MAX', 'max-1mo']];
+    /* TradingView-style intervals. Yahoo has no 10-minute interval, so 10m pairs two of our 5m bars. */
+    var TFS = [['1m', '1d-1m'], ['5m', '5d-5m'], ['10m', '5d-5m'], ['15m', '5d-15m'], ['1h', '1mo-60m'], ['1D', '1y-1d'], ['1W', '5y-1wk'], ['1M', 'max-1mo']];
     var COL = { up: '#0F6B4A', down: '#D61F26', s20: '#B7791F', s50: '#5B6472' };
+    var AGG = { 2: 2 }; // 10m = two 5m bars
+    var MOVERS = 'https://saralhelp.com/media/site/data/chart/movers.json';
     var lcPromise = null, chartApi = null, mainSeries = null, volSeries = null, line20 = null, line50 = null;
-    var datasets = {}, curSym = '^NSEI', tf = 0, curBars = [], snap = null, smaOn = true, meta = null;
+    var datasets = {}, curSym = '^NSEI', tf = 1, curBars = [], snap = null, smaOn = true, obOn = false, obPrim = null, meta = null;
+    function intraday(n) { return n <= 4; }
 
     function css() {
       if (document.getElementById('mk-mk-css')) return;
@@ -94,9 +98,23 @@
         '.mk-fill{position:absolute;inset:0 auto 0 0;border-radius:999px;background:#B7791F}' +
         '.mk-mark{position:absolute;top:-3px;width:2px;height:12px;background:#0F1115;border-radius:2px}' +
         'html[data-theme="dark"] .mk-mark{background:#E2E8F0}' +
+        '.mk-heatrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;align-items:start}' +
+        '.mk-heat{grid-column:1/-1;padding:14px}' +
+        '.mk-hgrp{margin-top:11px}' +
+        '.mk-hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:5px;margin-top:5px}' +
+        '.mk-htile{display:flex;flex-direction:column;gap:1px;text-align:left;font:inherit;border:1px solid var(--ab-border);border-radius:8px;padding:6px 7px;min-height:56px;cursor:pointer;color:var(--ab-text)}' +
+        '.mk-htile:hover,.mk-htile:focus-visible{border-color:var(--ab-text);outline:none}' +
+        '.mk-hname{font-size:10.5px;font-weight:600;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+        '.mk-hpct{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}' +
+        '.mk-hpx{font-size:10px;color:var(--ab-muted);font-variant-numeric:tabular-nums}' +
+        '.mk-mv{padding:14px}' +
+        '.mk-mvrow{display:flex;justify-content:space-between;gap:8px;width:100%;font:inherit;font-size:13px;text-align:left;background:none;border:0;border-bottom:1px solid var(--ab-border);padding:7px 0;cursor:pointer;color:var(--ab-text);min-height:34px}' +
+        '.mk-mvrow:hover .mk-mvname{text-decoration:underline}' +
+        '.mk-mvname{font-weight:600;font-size:12.5px}' +
+        '.mk-mvval{font-variant-numeric:tabular-nums;white-space:nowrap}' +
         '.mk-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}' +
         '.mk-pill{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid var(--ab-border-strong);font-variant-numeric:tabular-nums}' +
-        '@media(max-width:900px){.mk-tfset{margin-left:0;width:100%;justify-content:flex-start;border-top:1px solid var(--ab-border);padding-top:9px}.mk-chart{height:400px}.mk-metrics{grid-template-columns:repeat(2,1fr)}.mk-mcell:nth-child(2n){border-right:0}.mk-mcell:nth-child(4n){border-right:1px solid var(--ab-border)}}' +
+        '@media(max-width:900px){.mk-tfset{margin-left:0;width:100%;justify-content:flex-start;border-top:1px solid var(--ab-border);padding-top:9px}.mk-heatrow{grid-template-columns:1fr}.mk-chart{height:400px}.mk-metrics{grid-template-columns:repeat(2,1fr)}.mk-mcell:nth-child(2n){border-right:0}.mk-mcell:nth-child(4n){border-right:1px solid var(--ab-border)}}' +
         '@media(max-width:560px){.mk-chart{height:380px}.mk-px{font-size:22px}.mk-legend{font-size:10px;max-width:calc(100% - 76px)}.mk-lgt,.mk-o,.mk-h,.mk-l{display:none}}';
       document.head.appendChild(s);
     }
@@ -108,9 +126,10 @@
     function istTime(t) {
       return new Date(t * 1000).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
     }
-    function tickLabel(t) {
+    /* tickMarkType: 0 year, 1 month, 2 day, 3 time, 4 time with seconds. */
+    function tickLabel(t, type) {
       var o = { timeZone: 'Asia/Kolkata' };
-      if (tf <= 1) { o.hour = '2-digit'; o.minute = '2-digit'; } else { o.day = 'numeric'; o.month = 'short'; }
+      if (intraday(tf) && type >= 3) { o.hour = '2-digit'; o.minute = '2-digit'; } else { o.day = 'numeric'; o.month = 'short'; }
       return new Date(t * 1000).toLocaleString('en-IN', o);
     }
     function symCur(c) { return c === 'INR' ? '\u20b9' : c === 'USD' ? '$' : ''; }
@@ -128,10 +147,85 @@
       return lcPromise;
     }
     function loadDataset() {
-      if (datasets[tf]) return Promise.resolve(datasets[tf]);
-      return fetch(CHART_BASE + TFS[tf][1] + '.json?t=' + Date.now(), { cache: 'no-store', credentials: 'omit' })
+      var file = TFS[tf][1];
+      if (datasets[file]) return Promise.resolve(datasets[file]);
+      return fetch(CHART_BASE + file + '.json?t=' + Date.now(), { cache: 'no-store', credentials: 'omit' })
         .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-        .then(function (j) { if (!j || !j.series) throw new Error('empty series'); datasets[tf] = j; return j; });
+        .then(function (j) { if (!j || !j.series) throw new Error('empty series'); datasets[file] = j; return j; });
+    }
+
+    /* 10m is built here: two 5m bars become one. Deterministic from our own published data. */
+    function aggregate(bars, n) {
+      var out = [], i, g, hi, lo, v;
+      for (i = 0; i < bars.length; i += n) {
+        g = bars.slice(i, i + n); if (!g.length) continue;
+        hi = -Infinity; lo = Infinity; v = 0;
+        g.forEach(function (b) { if (b[2] > hi) hi = b[2]; if (b[3] < lo) lo = b[3]; if (b[5]) v += b[5]; });
+        out.push([g[0][0], g[0][1], hi, lo, g[g.length - 1][4], v]);
+      }
+      return out;
+    }
+
+    /* Order blocks (smart-money concept), computed from these candles: a displacement bar (body
+       >= 1.8x the 14-bar average) marks the last opposite bar before it as a zone; the zone is
+       dropped once a later close trades through it. A heuristic, not a vendor indicator. */
+    function orderBlocks(bars) {
+      var out = [], n = bars.length, bodies = [], i, k, avg, b, bull, j, found, lo, hi, dead, u;
+      for (i = 0; i < n; i++) bodies.push(Math.abs(bars[i][4] - bars[i][1]));
+      for (i = 15; i < n; i++) {
+        avg = 0; for (k = i - 14; k < i; k++) avg += bodies[k];
+        avg /= 14; if (!avg || bodies[i] < 1.8 * avg) continue;
+        b = bars[i]; bull = b[4] > b[1]; found = -1;
+        for (j = i - 1; j >= Math.max(0, i - 6); j--) {
+          if (bull ? bars[j][4] < bars[j][1] : bars[j][4] > bars[j][1]) { found = j; break; }
+        }
+        if (found < 0 || found < n - 150) continue;
+        lo = bars[found][3]; hi = bars[found][2]; dead = false;
+        for (u = i + 1; u < n; u++) { if (bull ? bars[u][4] < lo : bars[u][4] > hi) { dead = true; break; } }
+        if (!dead) out.push({ bull: bull, lo: lo, hi: hi, t: bars[found][0] });
+      }
+      return out.slice(-8);
+    }
+
+    function attachOB(zones) {
+      var ts = chartApi.timeScale();
+      var prim = {
+        paneViews: function () {
+          return [{
+            zOrder: function () { return 'bottom'; },
+            renderer: function () {
+              return {
+                draw: function (target) {
+                  target.useBitmapCoordinateSpace(function (scope) {
+                    var ctx = scope.context, hr = scope.horizontalPixelRatio, vr = scope.verticalPixelRatio, W = scope.bitmapSize.width;
+                    zones.forEach(function (z) {
+                      var y1 = mainSeries.priceToCoordinate(z.hi), y2 = mainSeries.priceToCoordinate(z.lo), x = ts.timeToCoordinate(z.t);
+                      if (y1 == null || y2 == null || x == null) return;
+                      var top = Math.round(Math.min(y1, y2) * vr), hgt = Math.max(3, Math.round(Math.abs(y2 - y1) * vr)), left = Math.round(x * hr), w = W - left;
+                      if (w <= 0) return;
+                      ctx.fillStyle = z.bull ? 'rgba(15,107,74,.13)' : 'rgba(214,31,38,.11)';
+                      ctx.fillRect(left, top, w, hgt);
+                      ctx.strokeStyle = z.bull ? 'rgba(15,107,74,.5)' : 'rgba(214,31,38,.45)';
+                      ctx.lineWidth = Math.max(1, vr);
+                      ctx.strokeRect(left + .5, top + .5, Math.max(0, w - 1), Math.max(0, hgt - 1));
+                    });
+                  });
+                }
+              };
+            }
+          }];
+        }
+      };
+      mainSeries.attachPrimitive(prim);
+      return prim;
+    }
+
+    function drawOB() {
+      if (obPrim) { try { mainSeries.detachPrimitive(obPrim); } catch (e) {} obPrim = null; }
+      if (!obOn || !chartApi) return 0;
+      var zs = orderBlocks(curBars);
+      if (zs.length) obPrim = attachOB(zs);
+      return zs.length;
     }
     function sma(bars, n) {
       var out = [], sum = 0;
@@ -171,7 +265,7 @@
       wrap.setAttribute('data-filled', '1');
     }
 
-    function drawChart() {
+    function drawChart(keep) {
       var host = $('#mkChart'); if (!host) return;
       host.setAttribute('aria-busy', 'true');
       loadLC().then(loadDataset).then(function (ds) {
@@ -204,16 +298,18 @@
           line50 = chartApi.addLineSeries({ color: COL.s50, lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
           chartApi.subscribeCrosshairMove(onCross);
         }
-        meta = sd; curBars = sd.bars;
-        chartApi.applyOptions({ timeScale: { timeVisible: tf <= 1 } });
-        var hasVol = sd.bars.some(function (b) { return b[5] > 0; });
-        mainSeries.setData(sd.bars.map(function (b) { return { time: b[0], open: b[1], high: b[2], low: b[3], close: b[4] }; }));
-        volSeries.setData(hasVol ? sd.bars.map(function (b) { return { time: b[0], value: b[5] || 0, color: b[4] >= b[1] ? 'rgba(15,107,74,.32)' : 'rgba(214,31,38,.28)' }; }) : []);
+        meta = sd;
+        curBars = AGG[tf] ? aggregate(sd.bars, AGG[tf]) : sd.bars;
+        chartApi.applyOptions({ timeScale: { timeVisible: intraday(tf) } });
+        var hasVol = curBars.some(function (b) { return b[5] > 0; });
+        mainSeries.setData(curBars.map(function (b) { return { time: b[0], open: b[1], high: b[2], low: b[3], close: b[4] }; }));
+        volSeries.setData(hasVol ? curBars.map(function (b) { return { time: b[0], value: b[5] || 0, color: b[4] >= b[1] ? 'rgba(15,107,74,.32)' : 'rgba(214,31,38,.28)' }; }) : []);
         chartApi.priceScale('vol').applyOptions({ scaleMargins: { top: hasVol ? 0.80 : 1, bottom: 0 } });
         chartApi.priceScale('right').applyOptions({ scaleMargins: { top: 0.08, bottom: hasVol ? 0.26 : 0.08 } });
-        line20.setData(smaOn ? sma(sd.bars, 20) : []);
-        line50.setData(smaOn ? sma(sd.bars, 50) : []);
-        chartApi.timeScale().fitContent();
+        line20.setData(smaOn ? sma(curBars, 20) : []);
+        line50.setData(smaOn ? sma(curBars, 50) : []);
+        drawOB();
+        if (!keep) chartApi.timeScale().fitContent();
         onCross(null);
         renderStrip();
         metrics();
@@ -232,7 +328,8 @@
           '<div id="mkPrice"><span class="mk-meta">Loading candles\u2026</span></div>' +
           '<div class="mk-tfset" role="group" aria-label="Chart timeframe">' + TFS.map(function (t, n) {
             return '<button class="mk-tf" type="button" data-tf="' + n + '" aria-pressed="' + (n === tf ? 'true' : 'false') + '">' + t[0] + '</button>';
-          }).join('') + '<label class="mk-ma"><input type="checkbox" id="mkSma"' + (smaOn ? ' checked' : '') + '> MA</label></div></div></div>';
+          }).join('') + '<label class="mk-ma"><input type="checkbox" id="mkSma"' + (smaOn ? ' checked' : '') + '> MA</label>' +
+            '<label class="mk-ma"><input type="checkbox" id="mkOb"' + (obOn ? ' checked' : '') + '> OB</label></div></div></div>';
         host.setAttribute('data-sym', curSym);
       }
       stripPrices();
@@ -284,7 +381,47 @@
           '<div class="mk-mcell"><div class="mk-mlab">Volume \u00b7 last bar</div><div class="mk-mval">' + (v ? fmt(v, 0) : '\u2014') + '</div><div class="mk-meta">' + (v && avg ? '20-bar average ' + fmt(avg, 0) : 'Not reported for this index') + '</div></div>' +
           '<div class="mk-mcell"><div class="mk-mlab">Moving averages</div><div class="mk-mval">' + (s20.length ? fmt(s20[s20.length - 1].value) : '\u2014') + '</div><div class="mk-meta">SMA 20 \u00b7 SMA 50 ' + (s50.length ? fmt(s50[s50.length - 1].value) : '\u2014') + '</div></div>' +
         '</div>' +
-        '<p class="ab-disclaimer" style="padding:8px 12px 0">Computed in your browser from the chart\u2019s own candles \u2014 no estimated index P/E, P/B, dividend yield or advance/decline counts, which need an exchange fundamentals feed. Candles are the exchange\u2019s open, high, low, close and volume, republished about every 30 minutes.</p></div>';
+        '<p class="ab-disclaimer" style="padding:8px 12px 0">Computed in your browser from the chart\u2019s own candles \u2014 no estimated index P/E, P/B, dividend yield or advance/decline counts, which need an exchange fundamentals feed. Candles are the exchange\u2019s open, high, low, close and volume; 1m, 5m and 10m candles republish about every 5 minutes, the rest about every 30.</p></div>';
+    }
+
+    function loadMovers() {
+      fetch(MOVERS + '?t=' + Date.now(), { cache: 'no-store', credentials: 'omit' })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (j) { if (j && j.movers && j.movers.length) renderMovers(j); })
+        .catch(function (e) { console.error('markets movers', e); });
+    }
+    function heatCol(p) { return (p >= 0 ? 'rgba(15,107,74,' : 'rgba(214,31,38,') + (0.10 + Math.min(1, Math.abs(p) / 1.6) * 0.34).toFixed(2) + ')'; }
+    /* Heat map and movers come from the same published candle files: day change = last close
+       vs the close before it. Sorted by change, grouped by region; a tile loads that index. */
+    function renderMovers(j) {
+      var host = $('#mkMovers'); if (!host) return;
+      var list = j.movers, regions = {}, seen = [];
+      list.forEach(function (m) { if (!regions[m.region]) { regions[m.region] = []; seen.push(m.region); } regions[m.region].push(m); });
+      var order = ['India', 'Asia-Pacific', 'Europe', 'Americas', 'Africa & Middle East'].filter(function (r) { return regions[r]; })
+        .concat(seen.filter(function (r) { return !regions[r] ? false : ['India', 'Asia-Pacific', 'Europe', 'Americas', 'Africa & Middle East'].indexOf(r) < 0; }));
+      var heat = order.map(function (r) {
+        return '<div class="mk-hgrp"><span class="mk-hat">' + esc(r) + '</span><div class="mk-hgrid">' + regions[r].map(function (m) {
+          return '<button type="button" class="mk-htile" data-pick="' + esc(m.sym) + '" style="background:' + heatCol(m.pct) + '" title="' + esc(m.name) + ' ' + fmt(m.pct) + '% · load in chart">' +
+            '<span class="mk-hname">' + esc(m.name) + '</span>' +
+            '<b class="mk-hpct">' + arrow(m.pct) + ' ' + fmt(Math.abs(m.pct)) + '%</b>' +
+            '<span class="mk-hpx">' + fmt(m.price) + '</span></button>';
+        }).join('') + '</div></div>';
+      }).join('');
+      var rows = function (a) {
+        return a.map(function (m) {
+          return '<button type="button" class="mk-mvrow" data-pick="' + esc(m.sym) + '"><span class="mk-mvname">' + esc(m.name) + '</span><span class="mk-mvval"><span class="ab-muted">' + fmt(m.price) + '</span> <b class="' + pctCls(m.pct) + '">' + arrow(m.pct) + ' ' + fmt(Math.abs(m.pct)) + '%</b></span></button>';
+        }).join('');
+      };
+      host.innerHTML = '<div class="mk-heatrow">' +
+        '<div class="ab-card mk-heat"><div class="ab-between"><h3 class="ab-card-title" style="margin:0">World heat map</h3><span class="ab-small ab-muted">' + list.length + ' indices · ' + esc(ago(j.as_of)) + '</span></div>' + heat + '</div>' +
+        '<div class="ab-card mk-mv"><h3 class="ab-card-title">Top gainers · world indices</h3>' + rows(list.slice(0, 5)) + '</div>' +
+        '<div class="ab-card mk-mv"><h3 class="ab-card-title">Top losers · world indices</h3>' + rows(list.slice(-5).reverse()) + '</div></div>';
+    }
+
+    function selectSym(sym) {
+      if (!sym || sym === curSym) return;
+      curSym = sym; datasets = {}; curBars = [];
+      renderStrip(); drawChart();
     }
 
     function liveView() {
@@ -294,10 +431,19 @@
         '<div class="mk-chartwrap"><div class="mk-chart" id="mkChart" role="img" aria-label="Candlestick chart with volume"></div>' +
         '<div class="mk-legend" id="mkLegend"></div></div>' +
         '<div id="mkMetrics"></div>' +
+        '<div id="mkMovers"></div>' +
         '<div id="mkLive"><div class="ab-grid-4" style="margin-top:14px" aria-busy="true"><div class="ab-skel" style="height:118px"></div><div class="ab-skel" style="height:118px"></div><div class="ab-skel" style="height:118px"></div><div class="ab-skel" style="height:118px"></div></div></div>' +
-        '<p class="ab-disclaimer">Candles for 42 indices across every region, drawn in your browser with TradingView\u2019s open-source Lightweight Charts engine and this site\u2019s own published data \u2014 free, unlimited, no per-view cap and no symbol lock. Drag to pan, scroll or pinch to zoom, hover for the OHLC read-out. Snapshot quotes below come from Yahoo Finance and refresh about every 30 minutes. Educational viewer, not investment advice.</p>';
+        '<p class="ab-disclaimer">Candles for 42 indices across every region in eight intervals, drawn in your browser with TradingView’s open-source Lightweight Charts engine and this site’s own published data — free, unlimited, no per-view cap and no symbol lock. Drag to pan, scroll or pinch to zoom, hover for the OHLC read-out, and switch MA for moving averages or OB for order blocks. 1m, 5m and 10m candles republish about every 5 minutes; 15m, 1h, daily, weekly and monthly about every 30. Snapshot quotes below come from Yahoo Finance. Educational viewer, not investment advice.</p>';
       renderStrip();
       drawChart();
+      loadMovers();
+      // intraday candles move: re-read the 5-minute feed every 5 minutes, keeping the zoom level
+      if (!root.__mkTick) root.__mkTick = setInterval(function () {
+        if (document.visibilityState !== 'visible' || document.getElementById('mkChart') === null) return;
+        if (!intraday(tf)) return;
+        delete datasets[TFS[tf][1]];
+        drawChart(true);
+      }, 5 * 60000);
       fetchSnapshot().then(applySnap).catch(function (e) {
         console.error('markets snapshot', e);
         var box = $('#mkLive');
@@ -404,14 +550,16 @@
       'live-indices': {
         title: 'Market data rules, in plain terms', prefix: 'mkli',
         cats: [{ id: 'c1', label: 'Data source' }, { id: 'c2', label: 'Movers' }, { id: 'c3', label: 'Charts' }, { id: 'c4', label: 'Disclaimer' }],
-        catOf: ['c1', 'c2', 'c3', 'c3', 'c1', 'c4'],
+        catOf: ['c1', 'c2', 'c3', 'c3', 'c1', 'c2', 'c3', 'c4'],
         items: [
-          { q: 'Where do the live index and stock quotes come from?', a: 'Two sources, both free. The candlestick chart draws this site\u2019s own candle files: a scheduled job reads open, high, low, close and volume for 42 indices from Yahoo Finance, republishes them to our storage about every 30 minutes, and the chart renders them in your browser with TradingView\u2019s open-source Lightweight Charts library \u2014 no embed licence, no symbol lock, no per-view limit. The four quote cards and the gainers/losers lists read this site\u2019s Yahoo Finance quote snapshot.' },
+          { q: 'Where do the live index and stock quotes come from?', a: 'Two sources, both free. The candlestick chart draws this site’s own candle files: a scheduled job reads open, high, low, close and volume for 42 indices from Yahoo Finance, republishes them to our storage (1-minute and 5-minute bars about every five minutes), and the chart renders them in your browser with TradingView’s open-source Lightweight Charts library — no embed licence, no symbol lock, no per-view limit. The four quote cards and the NIFTY heavyweight lists read this site’s Yahoo Finance quote snapshot.' },
           { q: 'Why do the top gainers and losers show only seven stocks?', a: 'The snapshot covers 40+ liquid NSE symbols, but the gainers and losers lists are deliberately limited to seven NIFTY heavyweights — RELIANCE, TCS, HDFCBANK, ICICIBANK, INFY, ITC and SBIN. They are a quick read on the largest names, not the full 50-stock index.' },
           { q: 'Which indices can the chart show?', a: 'Forty-two benchmarks from every region, grouped in the Index picker: NIFTY 50, Sensex, Bank NIFTY, NIFTY IT, NIFTY Next 50, NIFTY Smallcap 100 and India VIX; Nikkei 225, Hang Seng, SSE Composite, KOSPI, TAIEX, ASX 200, Straits Times and more; FTSE 100, DAX, CAC 40, EURO STOXX 50, SMI, IBEX 35 and others; the S&amp;P 500, Dow Jones, Nasdaq Composite, Russell 2000, TSX, BOVESPA and IPC Mexico; plus Tel Aviv, EGX 30 and Tadawul.' },
-          { q: 'What do the timeframes mean?', a: '1D, 1W, 1M, 1Y, 5Y and MAX each load a window with its own bar size: five-minute bars across one session, thirty-minute bars across a week, daily bars from a month to a year, weekly bars for five years and monthly bars for the full history. The chart opens on 1D. Drag to pan, scroll or pinch to zoom, and hover for the open, high, low and close of any bar.' },
+          { q: 'Which intervals can the chart show, and how fresh are they?', a: 'Eight, in a TradingView-style interval row: 1m, 5m, 10m, 15m, 1h, 1D, 1W and 1M. One-minute bars cover the latest session, five- and ten-minute bars five sessions, fifteen-minute bars five sessions, hourly bars a month, and the daily, weekly and monthly bars carry a year, five years and the full history. 1m, 5m and 10m are republished about every five minutes and the open chart re-reads them on the same cadence; 15m, 1h and the longer intervals refresh about every 30 minutes. Yahoo publishes no ten-minute interval, so 10m bars are built by pairing our 5m bars. The chart opens on 5m. Drag to pan, scroll or pinch to zoom, and hover for the open, high, low and close of any bar.' },
           { q: 'How often does the quote snapshot refresh?', a: 'A scheduled job publishes the snapshot about every 30 minutes, and the timestamp above the cards shows when the data was last refreshed. The Refresh quotes button re-reads the published snapshot rather than calling the exchange directly.' },
-          { q: 'Is this market data investment advice?', a: 'No. The Markets studio is an educational quote and chart viewer built from TradingView and Yahoo Finance data. It does not rank, recommend or forecast securities — verify prices with your broker or the exchange before acting.' }
+          { q: 'What are the world heat map, top gainers and top losers?', a: 'All three read one small file published from the same daily candles: for each of the 42 indices it carries the last close and the previous close, so the day change and its sign are real, not estimated. The heat map tints each index by the size and direction of that change and groups them by region; the gainers and losers lists are the five best and five worst. Click any tile or row to load that index in the chart above. No weights or index market capitalisations are invented, and the lists are a market overview, not recommendations.' },
+          { q: 'What does the OB toggle draw?', a: 'Order blocks — a smart-money concept drawn from these same candles. When a bar’s body is at least 1.8 times the average body of the previous fourteen bars, the last opposite-coloured candle before it is marked as a zone; the zone is extended to the right and removed once a later close trades through it. That is a simple, published heuristic computed in your browser, not a proprietary vendor indicator and not a signal to trade. The MA toggle draws the 20- and 50-bar simple moving averages.' },
+          { q: 'Is this market data investment advice?', a: 'No. The Markets studio is an educational quote and chart viewer built from this site’s own published candles, TradingView’s open-source chart engine and Yahoo Finance snapshot quotes. It does not rank, recommend or forecast securities — verify prices with your broker or the exchange before acting.' }
         ]
       },
       'stock-fundamentals': {
@@ -459,7 +607,7 @@
     }
     function renderSub(sub) {
       active = sub;
-      var titles = { 'live-indices': ['Live Indices', 'Candlestick charts for 42 indices across every region \u2014 NIFTY 50, Sensex, S&P 500, Nikkei, DAX and the rest \u2014 with today\u2019s NIFTY heavyweights underneath.'], 'stock-fundamentals': ['Stock Fundamentals', 'Look up a live NSE quote with day and 52-week ranges.'], 'gold-silver': ['Gold & Silver', 'Live international bullion futures converted at USD/INR.'], 'ipos-etfs': ['IPOs & ETFs', 'Live ETF prices; IPOs shown only with a verified exchange feed.'] };
+      var titles = { 'live-indices': ['Live Indices', 'Candlesticks from 1 minute to monthly for 42 indices in every region — NIFTY 50, Sensex, S&P 500, Nikkei, DAX and the rest — with a world heat map, gainers, losers and today’s NIFTY heavyweights underneath.'], 'stock-fundamentals': ['Stock Fundamentals', 'Look up a live NSE quote with day and 52-week ranges.'], 'gold-silver': ['Gold & Silver', 'Live international bullion futures converted at USD/INR.'], 'ipos-etfs': ['IPOs & ETFs', 'Live ETF prices; IPOs shown only with a verified exchange feed.'] };
       $('#mkTitle').textContent = titles[sub][0]; $('#mkSub').textContent = titles[sub][1];
       if (sub === 'live-indices') loadLive();
       else if (sub === 'stock-fundamentals') { $('#mkBody').innerHTML = ''; loadStock('RELIANCE'); }
@@ -473,6 +621,8 @@
       if (e.target.id === 'mkRefresh' || e.target.id === 'mkRetry') { refreshSnap(); return; }
       if (e.target.id === 'mkStockGo') { loadStock($('#mkStockInput').value); return; }
       var qs = e.target.closest && e.target.closest('[data-mkstock]'); if (qs) { loadStock(qs.getAttribute('data-mkstock')); return; }
+      var pick = e.target.closest && e.target.closest('[data-pick]');
+      if (pick) { selectSym(pick.getAttribute('data-pick')); return; }
       var tfb = e.target.closest && e.target.closest('.mk-tf');
       if (tfb) {
         tf = Number(tfb.getAttribute('data-tf')) || 0;
@@ -481,7 +631,8 @@
       }
     });
     el.addEventListener('change', function (e) {
-      if (e.target.id === 'mkSma') { smaOn = !!e.target.checked; drawChart(); return; }
+      if (e.target.id === 'mkSma') { smaOn = !!e.target.checked; drawChart(true); return; }
+      if (e.target.id === 'mkOb') { obOn = !!e.target.checked; drawChart(true); return; }
       if (e.target.id !== 'mkFocus') return;
       curSym = e.target.value; curBars = [];
       renderStrip(); drawChart();
