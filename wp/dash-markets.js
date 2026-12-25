@@ -92,8 +92,14 @@
       var s = document.createElement('style'); s.id = 'mk-mk-css';
       /* Apple-style surface: hairline separators instead of boxes, one accent per number, and space
          doing the grouping work. Tokens stay local so nothing here leaks into the other studios. */
-      s.textContent = '.mk{--mk-hair:rgba(0,0,0,.075);--mk-hair2:rgba(0,0,0,.16);--mk-sub:#6E6E73;--mk-ter:#86868B;--mk-fill:rgba(120,120,128,.13);--mk-panel:#FFFFFF;--mk-up:#0F6B4A;--mk-down:#D61F26;--mk-ink:#0F1115}' +
-        'html[data-theme="dark"] .mk{--mk-hair:rgba(255,255,255,.10);--mk-hair2:rgba(255,255,255,.22);--mk-sub:#A1A1A6;--mk-ter:#8E8E93;--mk-fill:rgba(120,120,128,.26);--mk-panel:#121A27;--mk-ink:#F5F5F7}' +
+      s.textContent = '.mk{--mk-hair:rgba(0,0,0,.075);--mk-hair2:rgba(0,0,0,.16);--mk-sub:#6E6E73;--mk-ter:#86868B;--mk-fill:rgba(120,120,128,.13);--mk-panel:#FFFFFF;--mk-up:#0F6B4A;--mk-down:#D61F26;--mk-ink:#0F1115;' +
+        '--mk-glass:rgba(255,255,255,.70);--mk-glass-fs:rgba(255,255,255,.92);--mk-glassb:rgba(255,255,255,.9);' +
+        '--mk-sheen:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 20%);' +
+        '--mk-glasss:0 0 0 1px rgba(10,31,51,.055),0 1px 2px rgba(10,31,51,.06),0 18px 40px -18px rgba(10,31,51,.22),0 48px 90px -46px rgba(10,31,51,.32),inset 0 0 0 1px rgba(255,255,255,1),inset 0 1px 0 rgba(255,255,255,1)}' +
+        'html[data-theme="dark"] .mk{--mk-hair:rgba(255,255,255,.10);--mk-hair2:rgba(255,255,255,.22);--mk-sub:#A1A1A6;--mk-ter:#8E8E93;--mk-fill:rgba(120,120,128,.26);--mk-panel:#121A27;--mk-ink:#F5F5F7;' +
+        '--mk-glass:rgba(18,26,39,.62);--mk-glass-fs:rgba(18,26,39,.93);--mk-glassb:rgba(255,255,255,.13);' +
+        '--mk-sheen:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 22%);' +
+        '--mk-glasss:0 0 0 1px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.35),0 18px 40px -18px rgba(0,0,0,.6),0 48px 90px -46px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.06),inset 0 1px 0 rgba(255,255,255,.14)}' +
         '.mk-body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}' +
         '.mk-body .ab-card{border-radius:16px;border-color:var(--mk-hair);box-shadow:none}' +
         '.mk-mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}' +
@@ -130,11 +136,16 @@
         '.mk-quiet{font:inherit;font-size:12.5px;font-weight:500;color:var(--mk-sub);background:transparent;border:0;padding:0 4px;min-height:30px;cursor:pointer}' +
         '.mk-quiet:hover:not([disabled]){color:var(--mk-ink)}' +
         '.mk-quiet[disabled]{opacity:.4;cursor:default}' +
+        /* The chart section sits on the masthead's own plate: 24px radius, 62% white over a 28px frost,
+           a white hairline, an inset top highlight and a soft cast shadow (14,29,46 .62 in dark).
+           The tool rail lives in the plate's left gutter, so it never covers a candle or the legend. */
+        '.mk-stage{position:relative;margin:14px 0 0;padding:16px 16px 12px 58px;border-radius:24px;background-color:var(--mk-glass);background-image:var(--mk-sheen);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);border:1px solid var(--mk-glassb);box-shadow:var(--mk-glasss)}' +
         '.mk-chartwrap{position:relative;padding:0}' +
         '.mk-chart{height:520px;width:100%}' +
         '.mk-chart[data-tool]{cursor:crosshair}' +
-        '.mk-fs .mk-tools{top:14px;left:14px}' +
-        '.mk-stage.mk-fs{position:fixed;inset:0;z-index:9000;background:var(--mk-panel);padding:8px 16px 14px;display:flex;flex-direction:column;overflow:hidden}' +
+        '.mk-tools{left:-50px;top:2px}' +
+        '.mk-fs .mk-tools{top:10px;left:-50px}' +
+        '.mk-stage.mk-fs{position:fixed;inset:0;z-index:9000;padding:8px 16px 14px 66px;display:flex;flex-direction:column;overflow:hidden;background-color:var(--mk-glass-fs);border:0;border-radius:0;box-shadow:none}' +
         '.mk-fs .mk-chartwrap{flex:1 1 auto;min-height:0;margin-top:4px}' +
         '.mk-fs .mk-chart{height:100%}' +
         // the search field and the interval row ride above the full-screen overlay; toggleFull sets the top padding
@@ -161,7 +172,7 @@
         '.mk-fs .mk-ind{top:16px;left:58px}' +
         '.mk-fs .mk-chartwrap{display:flex;flex-direction:column}' +
         '.mk-fs .mk-chart{flex:1 1 auto;min-height:0;height:auto}' +
-        '.mk-legend{position:absolute;left:66px;top:16px;z-index:3;pointer-events:none;font-size:11.5px;line-height:1.6;color:var(--mk-sub);font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace}' +
+        '.mk-legend{position:absolute;left:6px;top:8px;z-index:3;pointer-events:none;font-size:11.5px;line-height:1.6;color:var(--mk-sub);font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace}' +
         '.mk-legend b{color:var(--mk-ink);font-weight:600}' +
         '.mk-lgbar{margin-left:8px}' +
         '.mk-lgt{margin-left:8px}' +
@@ -233,7 +244,7 @@
         '.mk-empty{padding:12px 11px;font-size:13px;color:var(--mk-ter)}' +
         '@media(max-width:1000px){.mk-stats{grid-template-columns:repeat(2,1fr)}.mk-cell:nth-child(3){border-left:0;padding-left:0}.mk-cell:nth-child(n+3){border-top:1px solid var(--mk-hair)}.mk-lists{grid-template-columns:1fr;gap:10px}}' +
         '@media(max-width:760px){.mk-top{align-items:flex-start}.mk-seg{max-width:100%;overflow-x:auto}.mk-chart{height:400px}.mk-hgrid{grid-template-columns:repeat(auto-fill,minmax(136px,1fr))}}' +
-        '@media(max-width:560px){.mk-tf{min-width:28px;padding:0 6px}.mk-chart{height:360px}.mk-price{font-size:34px}.mk-cell{padding:16px 14px}.mk-hgrid{grid-template-columns:1fr 1fr}.mk-fan{height:176px}.mk-fcard{top:28px;width:246px;height:118px;margin-left:-123px}.mk-fpx{font-size:20px}.mk-legend{font-size:10.5px;left:54px;top:12px}.mk-lgt,.mk-o,.mk-h,.mk-l{display:none}.mk-tool{width:30px;height:30px}.mk-tools{left:6px;top:6px;padding:4px}.mk-ind{left:46px;top:6px;width:min(252px,calc(100vw - 58px))}.mk-rsi{height:104px}}' +
+        '@media(max-width:560px){.mk-tf{min-width:28px;padding:0 6px}.mk-chart{height:360px}.mk-price{font-size:34px}.mk-cell{padding:16px 14px}.mk-hgrid{grid-template-columns:1fr 1fr}.mk-fan{height:176px}.mk-fcard{top:28px;width:246px;height:118px;margin-left:-123px}.mk-fpx{font-size:20px}.mk-legend{font-size:10.5px;left:4px;top:6px}.mk-lgt,.mk-o,.mk-h,.mk-l{display:none}.mk-tool{width:30px;height:30px}.mk-tools{left:-44px;top:2px;padding:4px}.mk-stage{padding:6px 6px 6px 52px;border-radius:18px}.mk-ind{left:46px;top:6px;width:min(252px,calc(100vw - 58px))}.mk-rsi{height:104px}}' +
         '@media(prefers-reduced-motion:reduce){.mk-htile,.mk-tf,.mk-tool{transition:none}.mk-htile:hover{transform:none}.mk-flow{animation:none;background-position:30% 50%}.mk-fcard{transition:opacity .2s}.mk-beam{transition:none}}';
       document.head.appendChild(s);
     }

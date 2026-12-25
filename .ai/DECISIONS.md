@@ -1933,3 +1933,9 @@ Consequences:
 - The page must key its dataset cache by file + symbol, and the 5-minute refresh must invalidate that same composite key.
 - R2 object count grows to 42 files per intraday group (168 objects); the 5-minute job writes ~726k objects a month against a 1M free tier, so the next optimisation, if needed, is "write only symbols whose last bar changed".
 - The chart opens on the last ~160 bars when a file is deeper than 300, so 60 days of 5m does not render as a hairball; history is reachable by panning.
+
+## 2026-12-25 - Markets chart sits on the masthead glass plate
+Owner: "MAKE THE CHART SECTION SIT ON A GLASS BACK PLATE LIKE THE MASTHEAD, MUST LOOK ULTRA PREMIUM".
+Decision: reuse the masthead's plate recipe verbatim (news-masthead.css .unified-plate: 24px radius, ~62-70% surface over a 28px frost, white hairline, inset top highlight, soft cast shadow) instead of inventing a new chart surface - the chart reads as part of the same brand system rather than a widget dropped on the page.
+Alternatives rejected: a neutral grey panel (looked like a generic dashboard card, and killed the depth the frost gives the section below); a coloured tint (breaks the emerald/red data palette); glass with a drop shadow only (no inset ring - the edge disappeared against the warm canvas in dark mode).
+Consequence: the tool rail moved out of the chart box into the plate's left gutter (-50px desktop, -44px mobile) and the legend to the inner top-left, so candles and the price axis are never covered by chrome. Full screen keeps the same frost at .92/.93 alpha. Tokens live in the .mk scope (--mk-glass, --mk-glass-fs, --mk-glassb, --mk-sheen, --mk-glasss) and have light/dark pairs. Live file: media/site/dash-markets.v71.js.
