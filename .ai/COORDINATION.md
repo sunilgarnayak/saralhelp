@@ -3061,3 +3061,6 @@ CLAIM UPDATE 2026-12-25 - Local hero glass v17 (tune after v16 render: blur 24->
 
 RESULT 2026-12-25 - Local hero glass CORRECTED to ENTIRE hero section (owner: NO copy-box, whole hero on glass). silkscreen-local v17 live (page 16 + template refs). v15 .v2-top copy box removed (copy back to transparent, padding 0); hero section .sh-masthead.sh-daylight is now an inset glass card: width calc(100% - 24px) centred, radius 28px (22 mobile), 1px white .65 border, subtle premium shadow 0 24px 48px -24px rgba(15,17,21,.28) + 0 2px 8px rgba(15,17,21,.06), 16px margin below; glass layer .unified-plate::after (z2) blurs the whole hero image backdrop blur(14px) saturate(150%) under white .34->.12 gradient + inset top highlight; dark-theme variant and no-backdrop-filter fallback. Verified live 1440: css v17, sec rect 12,0 1416x811, radius 28, shadow, pseudo z2 blur14 sat1.5, copy bg transparent, gap below 16, overflowX 0; 375: rect 8,0 359x699 radius 22, overflowX 0, h1 no overflow; screenshots show frosted full-hero card with collage colour diffusing through and copy sitting directly on it. Other mastheads still untouched pending approval.
 
+
+RESULT-ADDENDUM 2026-12-25 - Local whole-hero glass committed as 88bc483 (wp/silkscreen-local.css + wp/saralhelp-local-page.html + claim/result above). Live key silkscreen-local.v17.css (Local only); next free v18.
+
