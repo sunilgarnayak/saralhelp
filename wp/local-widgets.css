@@ -1,12 +1,15 @@
 /* SaralHelp Local — live weather, air quality and fuel price widgets above the map (page 16).
-   Served from R2: https://saralhelp.com/media/site/local-widgets.v6.css
+   Served from R2: https://saralhelp.com/media/site/local-widgets.v7.css
    Three dark cards in a centred row, styled after the reference dashboard tiles:
    near-black surfaces, striped muted slots, Local palette accents, a semicircular AQI gauge.
    v4 (2026-12-25): compact pass at owner request — row 1080px/244px cards shrunk to a
    900px row with 192px cards, smaller stats, bars, gauge and fuel tiles throughout.
    v5 (2026-12-25): fuel source line wraps at 8.5px instead of truncating the timestamp.
    v6 (2026-12-25): Local palette accents — Cobalt #1453D6 / Vermilion #E03A24 / Electric
-   Cyan #00B4D8 (humidity cyan, rain + diesel cobalt, petrol vermilion; AQI ramp in JS). */
+   Cyan #00B4D8 (humidity cyan, rain + diesel cobalt, petrol vermilion; AQI ramp in JS).
+   v7 (2026-12-25): premium meta/caption pass — legible 10-12.5px medium-weight metadata
+   with higher-contrast tiers, structured fuel source footer (city rate / source / time),
+   and AQI note with separate PM2.5 meta instead of one tiny grey run-on line. */
 
 .shmap-widgets {
   display: grid;
@@ -19,6 +22,9 @@
   --shw-cobalt: #1453D6;
   --shw-vermilion: #E03A24;
   --shw-cyan: #00B4D8;
+  --shw-t2: #c6cad2;
+  --shw-t3: #a6abb6;
+  --shw-t4: #9096a1;
 }
 .shmap-widgets *,
 .shmap-widgets *::before,
@@ -47,10 +53,10 @@
 }
 .shw-head h3 {
   margin: 0;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
-  letter-spacing: 0.005em;
-  color: rgba(255, 255, 255, 0.68);
+  letter-spacing: 0.002em;
+  color: rgba(255, 255, 255, 0.76);
   white-space: nowrap;
 }
 .shw-head-right { display: flex; align-items: center; gap: 6px; min-width: 0; }
@@ -61,11 +67,12 @@
   max-width: 136px;
   padding: 0 9px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.06);
-  color: #e3e5e9;
-  font-size: 10.5px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.07);
+  color: #eceef2;
+  font-size: 11px;
   font-weight: 600;
+  letter-spacing: 0.002em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -78,9 +85,9 @@
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   background: #1c1d21;
-  color: #e7e8ec;
+  color: #eef0f3;
 }
 .shw-ic svg { width: 13px; height: 13px; display: block; }
 
@@ -95,15 +102,15 @@
   color: #ffffff;
   font-variant-numeric: tabular-nums;
 }
-.shw-stat span { font-size: 11.5px; font-weight: 600; color: #d3d6dc; }
-.shw-sub { margin: 3px 0 0; font-size: 10.5px; line-height: 1.45; color: #8f939c; }
+.shw-stat span { font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, 0.86); }
+.shw-sub { margin: 4px 0 0; font-size: 11px; line-height: 1.5; letter-spacing: 0.003em; color: var(--shw-t3); }
 
 .shw-bars {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  gap: 7px;
   margin-top: auto;
-  padding-top: 8px;
+  padding-top: 9px;
 }
 .shw-bar { min-width: 0; }
 .shw-bar-track {
@@ -127,9 +134,9 @@
 .shw-bar.rain .shw-bar-fill { background: var(--shw-cobalt); }
 .shw-bar.cloud .shw-bar-fill { background: #ededed; }
 .shw-bar.is-loading .shw-bar-fill { opacity: 0.35; }
-.shw-bar-meta { display: flex; flex-direction: column; gap: 0; padding: 4px 1px 0; }
-.shw-bar-meta strong { font-size: 12px; font-weight: 700; color: #f5f6f8; font-variant-numeric: tabular-nums; }
-.shw-bar-meta span { font-size: 9.5px; color: #8f939c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shw-bar-meta { display: flex; flex-direction: column; gap: 1px; padding: 5px 1px 0; }
+.shw-bar-meta strong { font-size: 12.5px; font-weight: 700; line-height: 1.3; letter-spacing: -0.008em; color: #ffffff; font-variant-numeric: tabular-nums; }
+.shw-bar-meta span { font-size: 10.5px; font-weight: 500; line-height: 1.35; letter-spacing: 0.005em; color: var(--shw-t3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ---------- AQI ---------- */
 .shw-aqi-main { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
@@ -142,16 +149,16 @@
   color: #ffffff;
   font-variant-numeric: tabular-nums;
 }
-.shw-score span { font-size: 11.5px; font-weight: 500; color: #8f939c; }
+.shw-score span { font-size: 12px; font-weight: 500; color: #9aa0aa; }
 .shw-aqi-chip {
   display: inline-flex;
   align-items: center;
-  height: 20px;
-  padding: 0 7px;
+  height: 21px;
+  padding: 0 8px;
   border-radius: 999px;
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.005em;
   color: var(--shw-cyan);
   background: color-mix(in srgb, var(--shw-cyan) 16%, transparent);
   white-space: nowrap;
@@ -162,14 +169,34 @@
 #shwGaugeArc { transition: stroke-dasharray 820ms cubic-bezier(0.22, 1, 0.36, 1), stroke 300ms ease; }
 #shwGaugeKnob { transition: cx 820ms cubic-bezier(0.22, 1, 0.36, 1), cy 820ms cubic-bezier(0.22, 1, 0.36, 1), stroke 300ms ease; }
 .shw-aqi-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px 7px;
   margin: auto 0 0;
-  padding-top: 3px;
+  padding-top: 5px;
   text-align: center;
-  font-size: 10px;
-  line-height: 1.4;
-  color: #8f939c;
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: 0.003em;
+  color: var(--shw-t2);
   min-height: 0;
 }
+.shw-aqi-pm {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.012em;
+  color: var(--shw-t4);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.shw-aqi-pm::before { content: ''; width: 3px; height: 3px; border-radius: 50%; background: currentColor; opacity: 0.8; }
+.shw-aqi-pm[hidden] { display: none; }
 
 /* ---------- Fuel ---------- */
 .shw-fuel-grid {
@@ -184,21 +211,21 @@
   flex-direction: column;
   justify-content: space-between;
   min-height: 56px;
-  padding: 7px 9px 6px;
+  padding: 8px 9px 7px;
   border-radius: 10px;
   min-width: 0;
 }
-.shw-tile-name { font-size: 10px; font-weight: 600; opacity: 0.85; letter-spacing: 0.01em; }
+.shw-tile-name { font-size: 10.5px; font-weight: 600; opacity: 0.9; letter-spacing: 0.006em; }
 .shw-tile-val {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 700;
   line-height: 1.05;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.035em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.shw-tile-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; font-size: 9px; opacity: 0.82; }
-.shw-tile-foot em { font-style: normal; font-weight: 700; white-space: nowrap; }
+.shw-tile-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; font-size: 9.5px; font-weight: 500; letter-spacing: 0.004em; opacity: 0.9; font-variant-numeric: tabular-nums; }
+.shw-tile-foot em { font-style: normal; font-weight: 600; white-space: nowrap; }
 .shw-tile-petrol { background: var(--shw-vermilion); color: #ffffff; }
 .shw-tile-diesel { background: var(--shw-cobalt); color: #ffffff; }
 .shw-tile-cng { background: #ededed; color: #111214; }
@@ -208,15 +235,29 @@
   color: #ffffff;
 }
 .shw-fuel-src {
-  margin: 6px 0 0;
-  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 8.5px;
-  line-height: 1.45;
-  color: #858992;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 10px;
+  margin: 7px 0 0;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.003em;
+  color: var(--shw-t4);
+  font-variant-numeric: tabular-nums;
   min-height: 0;
   white-space: normal;
   overflow: visible;
 }
+.shw-src-lead { min-width: 0; }
+.shw-src-lead strong { font-weight: 600; color: var(--shw-t2); }
+.shw-src-lead .shw-src-name { color: var(--shw-t4); }
+.shw-src-time { margin-left: auto; white-space: nowrap; color: var(--shw-t4); }
 .shw-fuel.is-error .shw-fuel-src,
 .shw-weather.is-error .shw-sub,
 .shw-aqi.is-error .shw-aqi-note { color: #ffb4a8; }

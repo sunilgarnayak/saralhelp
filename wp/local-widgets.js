@@ -1,5 +1,5 @@
 /* SaralHelp Local — live weather, air quality and fuel price widgets above the map (page 16).
-   Served from R2: https://saralhelp.com/media/site/local-widgets.v4.js
+   Served from R2: https://saralhelp.com/media/site/local-widgets.v5.js
    Data: Open-Meteo forecast + air-quality (no key), and /wp-json/local/v1/prices (server-cached
    goodreturns city pages via mu-plugin saralhelp-local-prices.php). Updates on shmap:place events
    from the hero directory search and the map search; refreshes weather/AQI every 10 min, fuel 30 min. */
@@ -13,7 +13,7 @@
   var wxPlace = $('shwWxPlace'), wxIcon = $('shwWxIcon'), tempEl = $('shwTemp'), condEl = $('shwCond'), wxSub = $('shwWxSub');
   var humBar = $('shwHumBar'), rainBar = $('shwRainBar'), cloudBar = $('shwCloudBar');
   var humEl = $('shwHum'), rainEl = $('shwRain'), cloudEl = $('shwCloud'), bars = root.querySelectorAll('.shw-bar');
-  var aqiNum = $('shwAqiNum'), aqiCat = $('shwAqiCat'), aqiNote = $('shwAqiNote'), gaugeArc = $('shwGaugeArc'), gaugeKnob = $('shwGaugeKnob');
+  var aqiNum = $('shwAqiNum'), aqiCat = $('shwAqiCat'), aqiNote = $('shwAqiNote'), aqiPm = $('shwAqiPm'), gaugeArc = $('shwGaugeArc'), gaugeKnob = $('shwGaugeKnob');
   var fuelPlace = $('shwFuelPlace'), fuelSrc = $('shwFuelSrc');
   var vals = { petrol: $('shwPetrol'), diesel: $('shwDiesel'), cng: $('shwCng'), lpg: $('shwLpg'), petrolD: $('shwPetrolDelta'), dieselD: $('shwDieselDelta'), cngD: $('shwCngDelta'), lpgD: $('shwLpgDelta') };
 
@@ -123,14 +123,17 @@
       aqiCat.textContent = info.label;
       aqiCat.style.color = info.color;
       aqiCat.style.background = 'color-mix(in srgb, ' + info.color + ' 16%, transparent)';
-      var pm = (c.pm2_5 != null) ? ' PM2.5 ' + Math.round(c.pm2_5) + ' µg/m³.' : '';
-      aqiNote.textContent = info.note + pm;
+      var pm = (c.pm2_5 != null) ? 'PM2.5 ' + Math.round(c.pm2_5) + ' µg/m³' : '';
+      aqiNote.textContent = info.note;
+      aqiPm.textContent = pm;
+      aqiPm.hidden = !pm;
       aqiCard.classList.remove('is-loading');
     }).catch(function () {
       if (reqId !== state.reqId) return;
       aqiCard.classList.remove('is-loading'); aqiCard.classList.add('is-error');
       aqiNum.textContent = '--'; aqiCat.textContent = 'Unavailable';
       aqiCat.style.color = '#ffb4a8'; aqiCat.style.background = 'rgba(255,180,168,.12)';
+      aqiPm.textContent = ''; aqiPm.hidden = true;
       aqiNote.textContent = 'Air quality readings could not load. It updates again on the next search.';
     });
   }
@@ -148,9 +151,34 @@
     if (delta != null && isFinite(d)) txt = (d === 0) ? 'no change' : (d > 0 ? '+' : '-') + '₹' + Math.abs(d).toFixed(2);
     vals[key + 'D'].textContent = txt;
   }
+  function setFuelSource(refCity, when, iso) {
+    fuelSrc.textContent = '';
+    var lead = document.createElement('span');
+    lead.className = 'shw-src-lead';
+    if (refCity) {
+      var city = document.createElement('strong');
+      city.textContent = refCity + ' rate';
+      lead.appendChild(city);
+      lead.appendChild(document.createTextNode(' · '));
+    }
+    var src = document.createElement('span');
+    src.className = 'shw-src-name';
+    src.textContent = 'goodreturns.in';
+    lead.appendChild(src);
+    fuelSrc.appendChild(lead);
+    if (when) {
+      var t = document.createElement('time');
+      t.className = 'shw-src-time';
+      if (iso) t.dateTime = iso;
+      t.textContent = when + ' IST';
+      fuelSrc.appendChild(t);
+    }
+    fuelSrc.title = (refCity ? refCity + ' rate · ' : '') + 'goodreturns.in' + (when ? ' · ' + when + ' IST' : '');
+  }
   function loadFuel(place, stateName, reqId) {
     fuelCard.classList.add('is-loading'); fuelCard.classList.remove('is-error');
     var scope = stateName || place;
+    fuelSrc.removeAttribute('title');
     fuelSrc.textContent = 'Loading ' + scope + ' rates...';
     var url = stateName
       ? '/wp-json/local/v1/prices?state=' + encodeURIComponent(stateName)
@@ -163,6 +191,7 @@
           if (res.status === 404) {
             fuelCard.classList.remove('is-loading'); fuelCard.classList.add('is-error');
             ['petrol', 'diesel', 'cng', 'lpg'].forEach(function (k) { vals[k].textContent = '--'; vals[k + 'D'].textContent = ''; });
+            fuelSrc.removeAttribute('title');
             fuelSrc.textContent = 'No fuel prices listed for ' + scope + ' yet.';
             return;
           }
@@ -175,13 +204,13 @@
         setFuel('lpg', d.lpg, de.lpg);
         var upd = res.j.updated_at ? new Date(res.j.updated_at) : null;
         var when = upd ? upd.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }) : '';
-        var ref = res.j.ref_city ? res.j.ref_city + ' rate · ' : '';
-        fuelSrc.textContent = (res.j.state ? ref : '') + 'goodreturns.in' + (when ? ' · ' + when + ' IST' : '');
-        fuelSrc.title = fuelSrc.textContent;
+        var ref = res.j.state ? res.j.ref_city : '';
+        setFuelSource(ref, when, res.j.updated_at || '');
         fuelCard.classList.remove('is-loading');
       }).catch(function () {
         if (reqId !== state.reqId) return;
         fuelCard.classList.remove('is-loading'); fuelCard.classList.add('is-error');
+        fuelSrc.removeAttribute('title');
         fuelSrc.textContent = 'Fuel prices could not load. They refresh on the next search.';
       });
   }
