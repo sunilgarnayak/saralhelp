@@ -1,21 +1,22 @@
 <?php
 /**
- * Plugin Name: SaralHelp Markets - Index Option Chain API
- * Description: Live NIFTY 50 / NIFTY Bank option chain for /finance/ -> Markets -> Live Indices,
- *   shown just above the Top Gainers / Top Losers decks.
- *     GET /wp-json/saralhelp/v1/markets/option-chain?underlying=nifty|nifty-bank&strikes=11
+ * Plugin Name: SaralHelp Markets - Option Chain API
+ * Description: (v2, 2026-12-25) Option chain follows the open chart symbol. Live NIFTY 50 / NIFTY Bank / stock option chain for /finance/ -> Markets -> Live Indices.
+ *     GET /wp-json/saralhelp/v1/markets/option-chain?underlying=<slug>&strikes=11
+ *   <slug> is the underlying the chart is showing: nifty, nifty-bank, or a Groww option-chain
+ *   searchId for an F&O stock (e.g. reliance-industries-ltd, tata-consultancy-services-ltd).
  *   Source: Groww's public option-chain JSON (NSE prices). Normalised server-side to an
- *   around-the-money window (default 11 strikes, odd, 5..21) so the browser polls a ~2 KB payload
- *   instead of the full chain. Transient cache: 4 s while NSE is open, 60 s otherwise. When the
- *   upstream cannot be reached the last good snapshot is served with stale=true for up to 6 h
- *   (its original updatedAt is kept); with no snapshot at all the endpoint answers 502 and the
- *   page shows an explicit unavailable state. Nothing is estimated: missing values stay null.
+ *   around-the-money window (default 11 strikes, odd, 5..21) so the browser polls a ~2 KB payload.
+ *   Transient cache: 4 s while NSE is open, 60 s otherwise; last good snapshot served with
+ *   stale=true for up to 6 h. With no snapshot the endpoint answers 502 and the page shows an
+ *   explicit unavailable state. A symbol Groww does not list as an option underlying answers
+ *   404 not_listed (no chain published) - nothing is estimated, missing values stay null.
  */
 if (!defined('ABSPATH')) exit;
 
-define('SHMOPT_SLUGS', array('nifty' => 'nifty', 'nifty-bank' => 'nifty-bank'));
 define('SHMOPT_UA', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36');
 define('SHMOPT_TTL_LAST', 21600); // last good snapshot fallback: 6 hours
+define('SHMOPT_SLUG_RE', '/^[a-z0-9][a-z0-9-]{1,79}$/');
 
 add_action('rest_api_init', function () {
     register_rest_route('saralhelp/v1', '/markets/option-chain', array(
@@ -40,6 +41,14 @@ function shmopt_market_open() {
     return ($mins >= 555 && $mins <= 930); // 09:15 .. 15:30 IST
 }
 
+/* Underlying slug accepted by the endpoint: nifty, nifty-bank and Groww F&O stock searchIds
+   (lowercase letters, digits, hyphen; e.g. reliance-industries-ltd). */
+function shmopt_clean_slug($raw) {
+    $raw = strtolower(trim((string) $raw));
+    if ($raw === '' || !preg_match(SHMOPT_SLUG_RE, $raw)) return 'nifty';
+    return $raw;
+}
+
 function shmopt_fetch_json($url, $referer) {
     $res = wp_remote_get($url, array(
         'timeout' => 8,
@@ -51,13 +60,13 @@ function shmopt_fetch_json($url, $referer) {
             'Referer' => $referer,
         ),
     ));
-    if (is_wp_error($res)) return array(null, 'http_error');
+    if (is_wp_error($res)) return array(null, 0, 'http_error');
     $code = (int) wp_remote_retrieve_response_code($res);
-    if ($code !== 200) return array(null, 'http_' . $code);
+    if ($code !== 200) return array(null, $code, 'http_' . $code);
     $body = ltrim((string) wp_remote_retrieve_body($res), "\xEF\xBB\xBF");
     $j = json_decode($body, true);
-    if (!is_array($j)) return array(null, 'bad_json');
-    return array($j, '');
+    if (!is_array($j)) return array(null, $code, 'bad_json');
+    return array($j, $code, '');
 }
 
 function shmopt_num($v, $dec = 2) {
@@ -172,38 +181,50 @@ function shmopt_normalize($j, $slug, $want) {
     );
 }
 
+function shmopt_referer($slug) {
+    if ($slug === 'nifty-bank') return 'https://groww.in/options/bank-nifty-option-chain';
+    if ($slug === 'nifty') return 'https://groww.in/options/nifty-option-chain';
+    return 'https://groww.in/options/' . $slug;
+}
+
 function shmopt_rest_chain($req) {
-    $raw = strtolower(trim((string) $req->get_param('underlying')));
-    $slugs = SHMOPT_SLUGS;
-    if (!isset($slugs[$raw])) $raw = 'nifty';
-    $slug = $slugs[$raw];
+    $slug = shmopt_clean_slug($req->get_param('underlying'));
 
     $want = (int) $req->get_param('strikes');
     if ($want < 5 || $want > 21) $want = 11;
     if ($want % 2 === 0) $want++;
 
     $open = shmopt_market_open();
-    $cacheKey = 'shmopt_chain_' . $slug . '_' . $want . '_v1';
+    $cacheKey = 'shmopt_chain_' . $slug . '_' . $want . '_v2';
+    $lastKey = 'shmopt_last_' . $slug . '_' . $want . '_v2';
     $hit = get_transient($cacheKey);
     if (is_array($hit) && !empty($hit['rows'])) {
         $hit['marketOpen'] = $open;
         return shmopt_json($hit);
     }
+    // a symbol Groww has no chain for: remember it for an hour so the page does not re-probe
+    $missKey = 'shmopt_miss_' . $slug . '_' . $want;
+    if (get_transient($missKey)) {
+        return shmopt_json(array('ok' => false, 'error' => 'not_listed', 'slug' => $slug, 'marketOpen' => $open), 404);
+    }
 
     $url = 'https://groww.in/v1/pro-option-chain/' . rawurlencode($slug) . '?responseStructure=LIST';
-    $referer = 'https://groww.in/options/' . ($slug === 'nifty-bank' ? 'bank-nifty-option-chain' : 'nifty-option-chain');
-    list($j, $err) = shmopt_fetch_json($url, $referer);
+    list($j, $code, $err) = shmopt_fetch_json($url, shmopt_referer($slug));
     $data = $j ? shmopt_normalize($j, $slug, $want) : null;
 
     if (is_array($data)) {
         $data['marketOpen'] = $open;
         $data['stale'] = false;
         set_transient($cacheKey, $data, $open ? 4 : 60);
-        set_transient('shmopt_last_' . $slug . '_' . $want . '_v1', $data, SHMOPT_TTL_LAST);
+        set_transient($lastKey, $data, SHMOPT_TTL_LAST);
         return shmopt_json($data);
     }
+    if ($code === 404) {
+        set_transient($missKey, 1, 3600);
+        return shmopt_json(array('ok' => false, 'error' => 'not_listed', 'slug' => $slug, 'marketOpen' => $open), 404);
+    }
 
-    $last = get_transient('shmopt_last_' . $slug . '_' . $want . '_v1');
+    $last = get_transient($lastKey);
     if (is_array($last) && !empty($last['rows'])) {
         $last['stale'] = true;
         $last['marketOpen'] = $open;
@@ -212,6 +233,7 @@ function shmopt_rest_chain($req) {
     return shmopt_json(array(
         'ok' => false,
         'error' => 'option_chain_unavailable',
+        'slug' => $slug,
         'message' => 'Live option chain is unavailable right now.',
         'detail' => $j ? 'normalize_failed' : $err,
         'marketOpen' => $open,
