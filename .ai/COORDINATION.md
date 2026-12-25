@@ -2851,3 +2851,9 @@ RESULT 2026-12-25 - Local widgets smaller SHIPPED (page 16). Live key: local-wid
 
 RESULT-ADDENDUM 2026-12-25 - local-widgets v5 compact pass committed as 1645727 (wp/local-widgets.css + wp/saralhelp-local-page.html + claim/result above). Live key remains local-widgets.v5.css; next free v6.
 
+
+## CLAIM 2026-12-25 - Local map heading gradient (page 16, owner: Explore your area should follow near you colour): claiming wp/local-map.css v10 - .shmap-head h2 takes hero accent gradient (100deg #0F3FC4/#B3261E/#0A5F63, 230pct size, background-clip text, same flow motion via local keyframes). Page 16 + template ref v9->v10; silkscreen-local.v12.css unchanged. Next free local-map CSS v11.
+
+
+RESULT 2026-12-25 - Local map heading gradient SHIPPED (page 16, owner: Explore your area should follow near-you colour). Live key: local-map.v10.css (JS local-map.v8.js unchanged), page 16 + template synced (comment + link). .shmap-head h2 now carries the exact hero accent gradient (100deg #0F3FC4 0-18pct, #B3261E 42pct, #0A5F63 64pct, #0F3FC4 86-100pct, background-size 230pct, background-clip text, cobalt fallback) with the same 9s flow motion via local shmapHeadFlow keyframes; existing reduced-motion block already disables it. Computed background on #shmap-title is identical to hero .shd-accent. Verified live fresh tabs: desktop + 375 screenshots show gradient heading, overflowX 0, 0 console errors. Detector: gradient-text warning is the requested treatment (brief wins); font warnings pre-existing incumbent faces. Commit follows.
+

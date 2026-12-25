@@ -1,7 +1,8 @@
 /* SaralHelp Local — interactive map + civic directory below the /local/ hero (page 16).
-   Served from R2: https://saralhelp.com/media/site/local-map.v8.css
+   Served from R2: https://saralhelp.com/media/site/local-map.v10.css
    Apple-style floating glass UI on the Daylight Silkscreen paper canvas:
-   Fraunces heading, Plus Jakarta Sans UI, IBM Plex Mono coordinates. */
+   Fraunces heading, Plus Jakarta Sans UI, IBM Plex Mono coordinates.
+   v10 (2026-12-25): map heading takes the hero accent gradient (owner request). */
 
 .shmap-section {
   --shm-canvas: #FAF9F6;
@@ -59,7 +60,18 @@
   font-size: clamp(1.85rem, 3vw, 2.55rem);
   line-height: 1.05;
   letter-spacing: -0.02em;
-  color: var(--shm-ink);
+  /* same gradient as the hero "near you." accent (.shd-accent in silkscreen-local.css) */
+  color: #0F3FC4;
+  background-image: linear-gradient(100deg, #0F3FC4 0%, #0F3FC4 18%, #B3261E 42%, #0A5F63 64%, #0F3FC4 86%, #0F3FC4 100%);
+  background-size: 230% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shmapHeadFlow 9s ease-in-out infinite;
+}
+@keyframes shmapHeadFlow {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
 }
 .shmap-head p {
   margin: 0 auto;
