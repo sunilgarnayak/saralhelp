@@ -1062,7 +1062,15 @@ html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-c
   }
 }
 html body .sh-masthead.sh-travel-masthead .unified-plate .mh-dock > .rail-masthead-widget {
-  margin-bottom: 18px;
+  /* centred like the Local row (masthead-hero zeroes side margins at (0,4,2)) */
+  margin: 0 auto 18px;
+}
+/* v17: tighten the void under the cards — foot strip sits right below the
+   widget (18px widget margin + 8px foot padding ≈ Local 26px rhythm). */
+html body .sh-masthead.sh-travel-masthead .unified-plate .mh-foot {
+  margin-top: 0;
+  padding-top: 8px;
+  padding-bottom: 20px;
 }
 html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-card--hero .rmw-ivrs-strip {
   grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
