@@ -122,9 +122,14 @@
     if (!host) {
       host = doc.createElement('div');
       host.id = HOST_ID;
-      host.className = 'mkm-cards';
+      host.className = 'mkm-cards mkm-docked';
       host.setAttribute('aria-label', 'Top gainers and top losers');
-      stage.parentNode.insertBefore(host, stage.nextSibling);
+    }
+    /* Docked directly above the chart (compact, right-aligned by CSS — owner: shrink the fans
+       into the empty hero-right space). Re-seat if a dash-markets rebuild moved things;
+       moving the same node keeps decks, timers and fan state intact. */
+    if (host.parentNode !== stage.parentNode || host.nextSibling !== stage) {
+      stage.parentNode.insertBefore(host, stage);
     }
     return host;
   }
@@ -158,7 +163,7 @@
       // the outer card touches the deck edge instead of floating in the middle (no text overlap).
       var s = Math.sign(d), level = ad - 1;
       var cardW = (c.offsetWidth || 250) * (level === 0 ? 0.84 : 0.76);
-      var half = W / 2, centreHalf = 125;
+      var half = W / 2, centreHalf = ((cards[on] && cards[on].offsetWidth) || 250) / 2;
       var dx = centreHalf + cardW * 0.5 - 24 + level * (cardW * 0.5 + 24);
       dx = Math.min(dx, half - cardW / 2 - 6);
       var cx = s * dx;
