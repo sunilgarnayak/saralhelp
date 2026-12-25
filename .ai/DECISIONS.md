@@ -1996,3 +1996,6 @@ Owner asked to remove the "Prices via Groww" sub label and centre the "NIFTY 50 
 
 ## 2026-12-25 - Option chain moved below the chart
 Owner: move the option chain below the chart. ensureHost() in mk-options.js now pins #mkOptionsHost right after #mkStage (above Position and trend) rather than before #mkMoversHost, which after the coordinator's docking put it above the chart. Top Gainers/Losers stay docked above the chart. Host margin 20px top / 6px bottom. Live: mk-options.v3.css, mk-options.v4.js.
+
+## 2026-12-25 - Position and trend: stronger card sub-lines, no bars/interval meta
+Owner asked to make the Low/High and 50-bar sub-lines a little more visible and remove the "N bars · 5m · computed in your browser" line. .mk #mkMetrics .mk-csub bumped to 13px / 500 / #48484A (dark #C7C7CC); the meta span is removed from metrics() markup. Live: mk-movers.v20.css, dash-markets.v79.js. Template ref fixed from a stale dash-markets.v5.js to v79.

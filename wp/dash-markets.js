@@ -1297,7 +1297,7 @@
       avg = avn ? avg / avn : 0;
       var s20 = sma(b, 20), s50 = sma(b, 50), q = snap && snap[curSym], v = last[5];
       var tr = s20.length ? s20[s20.length - 1].value : null;
-      host.innerHTML = '<div class="mk-sec"><h3 class="mk-h3">Position and trend</h3><span class="mk-note">' + b.length + ' bars \u00b7 ' + esc(TFS[tf][0]) + ' \u00b7 computed in your browser</span></div>' +
+      host.innerHTML = '<div class="mk-sec"><h3 class="mk-h3">Position and trend</h3></div>' +
         '<div class="mk-stats">' +
         '<div class="mk-cell">' + rangeBar(wLo, wHi, last[4], 'Range \u00b7 ' + TFS[tf][0] + ' window') + '</div>' +
         '<div class="mk-cell">' + (q && q.week52_low && q.week52_high
