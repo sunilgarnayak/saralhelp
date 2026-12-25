@@ -17,6 +17,7 @@
     abortSearch: null, abortCompany: null, searchTimer: 0, query: '', resultsQuery: null, results: [], searchAsOf: null,
     searchLoading: false, searchError: false, options: [], listOpen: false, activeOpt: -1, recent: [],
     overview: null, statements: null, range: '1Y', mode: 'investor', comparePeers: true, tab: 'income',
+    chartTool: 'cursor', ma: { 20: true, 50: true }, drawings: {}, chartKey: '',
     earnPeriod: 'quarterly', chartGeo: null, companyCache: {}, faqMounted: false, faqTitle: null,
     badgeEl: null, badgeOrig: null, csv: null, loading: false, error: null, errorSymbol: null,
     searchInput: null, listEl: null, srEl: null,
@@ -416,6 +417,7 @@
       ui.overview = rs[0]; ui.statements = rs[1]; ui.loading = false; ui.error = null;
       ui.companyCache[symbol] = { overview: rs[0], statements: rs[1], ts: Date.now() };
       var m = rs[0].meta || {};
+      if (m.symbol && m.symbol !== symbol) { ui.symbol = m.symbol; writeSymbolHash(m.symbol); }
       addRecent({ symbol: m.symbol || symbol, ticker: m.ticker, name: m.name, exchangeLabel: m.exchangeLabel, type: m.type, currency: m.currency, price: rs[0].quote && rs[0].quote.price, change: rs[0].quote && rs[0].quote.change, changePct: rs[0].quote && rs[0].quote.changePct, spark: (rs[0].chart && rs[0].chart.ranges && rs[0].chart.ranges['1M'] || []).slice(-12).map(function (p) { return p[1]; }) });
       ui.recent = loadingStore(RECENT_KEY);
       renderDashboard();
@@ -453,6 +455,11 @@
   }
   var IC_EXPAND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>';
   var IC_CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  var IC_TOOL_CURSOR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v16l4.2-3.8 2.8 5 2.2-1.2-2.8-4.8H17L5 3z"/></svg>';
+  var IC_TOOL_TREND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17 20 6"/><circle cx="4" cy="17" r="1.9"/><circle cx="20" cy="6" r="1.9"/></svg>';
+  var IC_TOOL_HLINE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18"/><circle cx="9" cy="12" r="2"/></svg>';
+  var IC_TOOL_UNDO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h9a7 7 0 0 1 0 14h-2"/></svg>';
+  var IC_TOOL_CLEAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';
 
   function renderDashboard() {
     var body = document.getElementById('sfdBody'); if (!body || !ui.overview) return;
@@ -475,7 +482,7 @@
       '<div class="sfd-head-top"><div class="sfd-head-id">' +
       '<div class="sfd-kicker"><span class="sfd-kdot"></span>' + esc(sector) + esc(subSector) + '</div>' +
       '<h3 class="sfd-coname" id="sfdCoName">' + esc(m.name || m.ticker) + '</h3>' +
-      '<div class="sfd-badges"><span class="sfd-pill is-gold">' + esc(m.exchangeLabel || m.exchange || '') + '</span><span class="sfd-pill">' + esc(m.ticker || '') + '</span>' +
+      '<div class="sfd-badges"><span class="sfd-pill is-exch">' + esc(m.exchangeLabel || m.exchange || '') + '</span><span class="sfd-pill">' + esc(m.ticker || '') + '</span>' +
       (m.isin ? '<span class="sfd-pill">ISIN ' + esc(m.isin) + '</span>' : '') +
       '<span class="sfd-pill ' + (m.status === 'delayed' ? 'is-green' : 'is-amber') + '">' + (m.status === 'delayed' ? '<span class="sfd-live-dot"></span>' : '') + esc(m.statusLabel || (m.isDelayed ? 'Delayed' : 'Snapshot')) + '</span>' +
       (m.marketState ? '<span class="sfd-pill">' + esc(m.marketState) + '</span>' : '') + '</div></div>' +
@@ -489,11 +496,23 @@
       '</div></section>';
 
     html += '<section class="sfd-chartcard sfd-rise" style="--d:1" aria-label="Price chart">' +
-      '<div class="sfd-charttop"><div class="sfd-chart-brand"><span class="sfd-chart-sym">' + esc(m.ticker || '') + '</span><span class="sfd-chart-meta">' + esc(m.exchangeLabel || '') + ' · <span id="sfdChartRangeLabel">' + esc(ui.range) + '</span> · Candlesticks</span></div>' +
-      '<div class="sfd-chart-actions"><div class="sfd-tfset" role="group" aria-label="Price chart range">' + rangeButtonsHtml(ui.range) + '</div>' +
+      '<div class="sfd-charttop"><div class="sfd-chart-brand"><span class="sfd-chart-sym">' + esc(m.ticker || '') + '</span><span class="sfd-chart-name">' + esc(m.name || m.ticker || '') + '</span><span class="sfd-chart-meta">' + esc(m.exchangeLabel || '') + ' · <span id="sfdChartRangeLabel">' + esc(ui.range) + '</span> · Candlesticks</span></div>' +
+      '<div class="sfd-chart-actions"><div class="sfd-indset" role="group" aria-label="Moving averages"><button type="button" class="sfd-ind' + (ui.ma[20] ? ' is-on' : '') + '" data-ma="20" aria-pressed="' + (ui.ma[20] ? 'true' : 'false') + '"><i class="ma20"></i>MA 20</button><button type="button" class="sfd-ind' + (ui.ma[50] ? ' is-on' : '') + '" data-ma="50" aria-pressed="' + (ui.ma[50] ? 'true' : 'false') + '"><i class="ma50"></i>MA 50</button></div>' +
+      '<div class="sfd-tfset" role="group" aria-label="Price chart range">' + rangeButtonsHtml(ui.range) + '</div>' +
       '<button type="button" class="sfd-fsbtn" data-fs aria-label="Expand chart to full screen" title="Expand chart to full screen">' + IC_EXPAND + '<span>Full screen</span></button></div></div>' +
       '<div class="sfd-chart-legend" id="sfdOhlcLegend"></div>' +
-      '<div class="sfd-chart-stage" id="sfdChartStage"><canvas id="sfdChartCanvas" role="img" aria-label="Price candlestick chart"></canvas><div class="sfd-chart-empty" id="sfdChartEmpty" hidden>No price history for this range.</div></div>' +
+      '<div class="sfd-chart-stage" id="sfdChartStage">' +
+      '<div class="sfd-chart-rail" role="toolbar" aria-label="Chart tools">' +
+      '<button type="button" class="sfd-railbtn' + (ui.chartTool === 'cursor' ? ' is-on' : '') + '" data-tool="cursor" aria-pressed="' + (ui.chartTool === 'cursor' ? 'true' : 'false') + '" title="Crosshair" aria-label="Crosshair">' + IC_TOOL_CURSOR + '</button>' +
+      '<button type="button" class="sfd-railbtn' + (ui.chartTool === 'trend' ? ' is-on' : '') + '" data-tool="trend" aria-pressed="' + (ui.chartTool === 'trend' ? 'true' : 'false') + '" title="Trend line" aria-label="Trend line">' + IC_TOOL_TREND + '</button>' +
+      '<button type="button" class="sfd-railbtn' + (ui.chartTool === 'hline' ? ' is-on' : '') + '" data-tool="hline" aria-pressed="' + (ui.chartTool === 'hline' ? 'true' : 'false') + '" title="Horizontal line" aria-label="Horizontal line">' + IC_TOOL_HLINE + '</button>' +
+      '<span class="sfd-railsep" aria-hidden="true"></span>' +
+      '<button type="button" class="sfd-railbtn" data-draw-undo title="Undo drawing" aria-label="Undo drawing">' + IC_TOOL_UNDO + '</button>' +
+      '<button type="button" class="sfd-railbtn" data-draw-clear title="Clear drawings" aria-label="Clear drawings">' + IC_TOOL_CLEAR + '</button>' +
+      '<span class="sfd-railsep" aria-hidden="true"></span>' +
+      '<button type="button" class="sfd-railbtn" data-fs title="Expand chart" aria-label="Expand chart">' + IC_EXPAND + '</button>' +
+      '</div>' +
+      '<canvas id="sfdChartCanvas" role="img" aria-label="Price candlestick chart"></canvas><div class="sfd-chart-empty" id="sfdChartEmpty" hidden>No price history for this range.</div></div>' +
       '<div class="sfd-chartbottom"><div class="sfd-chart-summary" id="sfdChartSummary"></div><div class="sfd-chart-src">Yahoo Finance · delayed · educational only</div></div></section>';
 
     html += '<section class="sfd-card sfd-pulse sfd-rise" style="--d:2" aria-label="Price range and key metrics">' +
@@ -571,7 +590,7 @@
   }
 
   /* ---------- candlestick chart engine (canvas, real OHLCV) ---------- */
-  var CHART_COL = { up: '#2FD08E', down: '#FF626F', flat: '#9CA3AF', gold: '#E9B45B', text: 'rgba(244,241,234,0.62)', faint: 'rgba(244,241,234,0.44)', grid: 'rgba(255,255,255,0.065)', cross: 'rgba(244,241,234,0.34)' };
+  var CHART_COL = { up: '#0F9D6E', down: '#E0414D', flat: '#94A3B8', text: '#3B4350', faint: '#7A8494', grid: 'rgba(15, 23, 42, 0.06)', cross: 'rgba(15, 23, 42, 0.30)', ma20: '#C98A1B', ma50: '#6B7A90', line: '#1453D6', prev: 'rgba(201, 138, 27, 0.72)' };
   var reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 
   function normalizeBars(ov, range) {
@@ -635,8 +654,10 @@
     if (!bars.length) { canvas._geo = null; return null; }
     var progress = opts.progress == null ? 1 : opts.progress;
     var range = opts.range || '1Y', sym = opts.sym || '', prevClose = opts.prevClose;
+    var maOn = opts.ma || { 20: true, 50: true };
+    var drawings = opts.drawings || []; var tempDraw = opts.temp || null;
     var n = bars.length;
-    var padL = 8, padR = W < 460 ? 70 : 82, padT = 10, padB = 26;
+    var padL = W < 560 ? 12 : 54, padR = W < 460 ? 62 : 76, padT = 12, padB = 26;
     var plotW = Math.max(40, W - padL - padR);
     var hasVol = bars.some(function (b) { return b.v > 0; });
     var volH = hasVol ? Math.max(26, Math.round((H - padT - padB) * 0.17)) : 0;
@@ -681,7 +702,7 @@
     // previous close dashed line
     if (usePrev) {
       var py = y(prevClose);
-      g.save(); g.strokeStyle = 'rgba(233,180,91,0.55)'; g.lineWidth = 1.2; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(padL, py); g.lineTo(padL + plotW, py); g.stroke(); g.restore();
+      g.save(); g.strokeStyle = CHART_COL.prev; g.lineWidth = 1.2; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(padL, py); g.lineTo(padL + plotW, py); g.stroke(); g.restore();
     }
     // clip for reveal animation
     g.save();
@@ -710,16 +731,52 @@
       }
       g.globalAlpha = 1;
     }
+    // moving averages (simple, close-based) - same overlays as the Live Indices chart
+    function drawSMA(period, color) {
+      if (n < period) return;
+      g.save(); g.strokeStyle = color; g.lineWidth = 1.6; g.lineJoin = 'round'; g.lineCap = 'round'; g.beginPath();
+      var sum = 0, started = false;
+      for (var mi = 0; mi < n; mi++) {
+        sum += bars[mi].c;
+        if (mi >= period) sum -= bars[mi - period].c;
+        if (mi >= period - 1) {
+          var mx = padL + slot * mi + slot / 2, my = y(sum / period);
+          if (!started) { g.moveTo(mx, my); started = true; } else g.lineTo(mx, my);
+        }
+      }
+      g.stroke(); g.restore();
+    }
+    if (maOn[50] !== false) drawSMA(50, CHART_COL.ma50);
+    if (maOn[20] !== false) drawSMA(20, CHART_COL.ma20);
     g.restore();
-    // last price line + right-axis price tag
+    // user drawings (normalised to the plot area so they survive resize)
+    function drawShape(d, ghost) {
+      if (!d) return;
+      g.save(); g.strokeStyle = CHART_COL.line; g.fillStyle = CHART_COL.line; g.lineWidth = 1.7; g.lineCap = 'round';
+      if (ghost) g.setLineDash([5, 4]);
+      if (d.type === 'hline') {
+        var hy = padT + Math.max(0, Math.min(1, d.y != null ? d.y : (d.a ? d.a[1] : 0.5))) * priceH;
+        g.beginPath(); g.moveTo(padL, hy); g.lineTo(padL + plotW, hy); g.stroke();
+        g.beginPath(); g.arc(padL + 18, hy, 3.2, 0, Math.PI * 2); g.fill();
+      } else if (d.type === 'trend' && d.a && d.b) {
+        var ax = padL + d.a[0] * plotW, ay = padT + d.a[1] * priceH, bx = padL + d.b[0] * plotW, by = padT + d.b[1] * priceH;
+        g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.stroke();
+        g.beginPath(); g.arc(ax, ay, 3.4, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(bx, by, 3.4, 0, Math.PI * 2); g.fill();
+      }
+      g.restore();
+    }
+    drawings.forEach(function (d) { drawShape(d, false); });
+    if (tempDraw) drawShape(tempDraw, true);
+    // last price line + right-axis price tag (black pill, like the Live Indices chart)
     var last = bars[n - 1];
     var ly = Math.round(y(last.c)) + 0.5;
     var lastCol = last.c >= last.o ? CHART_COL.up : CHART_COL.down;
     g.save(); g.globalAlpha = 0.55; g.strokeStyle = lastCol; g.lineWidth = 1; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(padL, ly); g.lineTo(padL + plotW, ly); g.stroke(); g.restore();
     var tagTxt = fmtMoney(last.c, sym);
     g.font = (W < 460 ? '600 9.5px ' : '600 10.5px ') + '"IBM Plex Mono", ui-monospace, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    roundRect(g, W - padR + 5, ly - 9, padR - 9, 18, 4); g.fillStyle = lastCol; g.fill();
-    g.fillStyle = '#0B0E13'; g.fillText(tagTxt, W - padR / 2 + 1, ly + 0.5);
+    roundRect(g, W - padR + 5, ly - 9, padR - 9, 18, 4); g.fillStyle = '#0F1115'; g.fill();
+    g.fillStyle = '#FFFFFF'; g.fillText(tagTxt, W - padR / 2 + 1, ly + 0.5);
 
     // crosshair
     if (hover && hover.i >= 0 && hover.i < n) {
@@ -731,29 +788,57 @@
       // hover price pill on right axis
       var hp = invY(hy); var hpTxt = fmtMoney(hp, sym);
       g.font = (W < 460 ? '600 9.5px ' : '600 10.5px ') + '"IBM Plex Mono", ui-monospace, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
-      roundRect(g, W - padR + 5, hy - 9, padR - 9, 18, 4); g.fillStyle = '#F4F1EA'; g.fill(); g.fillStyle = '#0F1115'; g.fillText(hpTxt, W - padR / 2 + 1, hy + 0.5);
+      roundRect(g, W - padR + 5, hy - 9, padR - 9, 18, 4); g.fillStyle = '#FFFFFF'; g.fill(); g.strokeStyle = 'rgba(15,23,42,0.16)'; g.lineWidth = 1; g.stroke(); g.fillStyle = '#0F1115'; g.fillText(hpTxt, W - padR / 2 + 1, hy + 0.5);
       // time pill on bottom axis
       var tTxt = candleDateLabel(hb.t, range, false); var tw = Math.max(58, g.measureText(tTxt).width + 14);
       var tbX = Math.max(padL, Math.min(padL + plotW - tw / 2, hx));
-      roundRect(g, tbX - tw / 2, padT + priceH + 4, tw, 17, 4); g.fillStyle = '#F4F1EA'; g.fill(); g.fillStyle = '#0F1115'; g.fillText(tTxt, tbX, padT + priceH + 13);
+      roundRect(g, tbX - tw / 2, padT + priceH + 4, tw, 17, 4); g.fillStyle = '#FFFFFF'; g.fill(); g.strokeStyle = 'rgba(15,23,42,0.16)'; g.stroke(); g.fillStyle = '#0F1115'; g.fillText(tTxt, tbX, padT + priceH + 13);
       // hovered candle dot ring
-      g.strokeStyle = '#F4F1EA'; g.lineWidth = 1.5; g.beginPath(); g.arc(hx - 0.5, y(hb.c), 4, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = '#FFFFFF'; g.lineWidth = 1.6; g.beginPath(); g.arc(hx - 0.5, y(hb.c), 4, 0, Math.PI * 2); g.stroke();
     }
     canvas._geo = { W: W, H: H, padL: padL, padR: padR, padT: padT, plotW: plotW, priceH: priceH, slot: slot, lo: lo, hi: hi, bars: bars, invY: invY, y: y, range: range, prevClose: prevClose, sym: sym };
     return canvas._geo;
   }
+  function drawKeyOf(opts) { return ((ui.overview && ui.overview.meta && ui.overview.meta.symbol) || ui.symbol || '') + ':' + ((opts && opts.range) || ui.range); }
   function bindChartCanvas(canvas, legendEl, isFs) {
     if (!canvas) return;
     var redraw = function (hover) {
       var opts = canvas._opts; if (!opts) return;
-      drawCandleChart(canvas, { bars: opts.bars, prevClose: opts.prevClose, sym: opts.sym, range: opts.range, hover: hover, progress: 1 });
+      var k = drawKeyOf(opts);
+      drawCandleChart(canvas, { bars: opts.bars, prevClose: opts.prevClose, sym: opts.sym, range: opts.range, hover: hover, progress: 1, ma: ui.ma, drawings: ui.drawings[k] || [], temp: canvas._temp || null });
       var bar = hover ? opts.bars[hover.i] : opts.bars[opts.bars.length - 1];
       var prev = hover ? prevOfBar(opts.bars, hover.i, opts.prevClose) : prevOfBar(opts.bars, opts.bars.length - 1, opts.prevClose);
       updateLegendHtml(legendEl, bar, prev, opts.range, opts.sym, isFs);
     };
+    canvas._redraw = redraw;
+    function normPoint(ev, geo) {
+      var rect = canvas.getBoundingClientRect();
+      var x = ev.clientX - rect.left, yy = ev.clientY - rect.top;
+      if (x < geo.padL || x > geo.padL + geo.plotW || yy < geo.padT || yy > geo.padT + geo.priceH) return null;
+      return [Math.max(0, Math.min(1, (x - geo.padL) / geo.plotW)), Math.max(0, Math.min(1, (yy - geo.padT) / geo.priceH))];
+    }
+    canvas.onpointerdown = function (ev) {
+      if (isFs || ui.chartTool === 'cursor') return;
+      var geo = canvas._geo, opts = canvas._opts; if (!geo || !opts || !opts.bars.length) return;
+      var pt = normPoint(ev, geo); if (!pt) return;
+      canvas._drawing = ui.chartTool; canvas._drawStart = pt;
+      canvas._temp = ui.chartTool === 'hline' ? { type: 'hline', a: pt, b: pt } : { type: 'trend', a: pt, b: pt };
+      try { canvas.setPointerCapture(ev.pointerId); } catch (e) {}
+      ev.preventDefault(); redraw(null);
+    };
     canvas.onpointermove = function (ev) {
       var geo = canvas._geo, opts = canvas._opts;
       if (!geo || !opts || !opts.bars.length) return;
+      if (canvas._drawing) {
+        var pt = normPoint(ev, geo);
+        if (pt) {
+          if (canvas._drawing === 'hline') canvas._temp = { type: 'hline', a: [canvas._drawStart[0], pt[1]], b: pt };
+          else canvas._temp = { type: 'trend', a: canvas._drawStart, b: pt };
+          redraw(null);
+        }
+        return;
+      }
+      if (ui.chartTool !== 'cursor' || isFs) { redraw(null); return; }
       var rect = canvas.getBoundingClientRect();
       var x = ev.clientX - rect.left, yy = ev.clientY - rect.top;
       if (x < geo.padL || x > geo.padL + geo.plotW) { redraw(null); return; }
@@ -761,8 +846,19 @@
       var hy = Math.max(geo.padT, Math.min(geo.padT + geo.priceH, yy));
       redraw({ i: i, y: hy });
     };
-    canvas.onpointerleave = function () { redraw(null); };
-    canvas.addEventListener('touchstart', function () { /* touch handled by pointer events */ });
+    canvas.onpointerup = function (ev) {
+      if (!canvas._drawing) return;
+      var temp = canvas._temp, k = drawKeyOf(canvas._opts);
+      canvas._drawing = null; canvas._temp = null;
+      if (temp) {
+        var arr = (ui.drawings[k] = ui.drawings[k] || []);
+        if (temp.type === 'hline') arr.push({ type: 'hline', y: temp.a[1] });
+        else if (temp.type === 'trend' && Math.abs(temp.b[0] - temp.a[0]) > 0.008) arr.push({ type: 'trend', a: temp.a, b: temp.b });
+      }
+      redraw(null);
+    };
+    canvas.onpointercancel = function () { canvas._drawing = null; canvas._temp = null; redraw(null); };
+    canvas.onpointerleave = function () { if (!canvas._drawing) redraw(null); };
   }
   function chartSummaryHtml(bars, prevClose, range, sym) {
     if (!bars || !bars.length) return '';
@@ -801,6 +897,9 @@
     if (empty) empty.hidden = true;
     var opts = { bars: bars, prevClose: prevClose, sym: sym, range: range, progress: 1 };
     main._opts = opts; bindChartCanvas(main, legend, false);
+    main.classList.toggle('is-drawing', ui.chartTool !== 'cursor');
+    var drawK = drawKeyOf(opts);
+    var chartOpts = function (hoots) { return { bars: bars, prevClose: prevClose, sym: sym, range: range, progress: hoots && hoots.progress != null ? hoots.progress : 1, hover: hoots && hoots.hover || null, ma: ui.ma, drawings: ui.drawings[drawK] || [], temp: main._temp || null }; };
     var last = bars[bars.length - 1], prev = prevOfBar(bars, bars.length - 1, prevClose);
     updateLegendHtml(legend, last, prev, range, sym, false);
     if (summary) summary.innerHTML = chartSummaryHtml(bars, prevClose, range, sym);
@@ -813,17 +912,17 @@
       var t0 = performance.now(), dur = 480;
       var step = function (now) {
         var p = Math.min(1, (now - t0) / dur); var e = 1 - Math.pow(1 - p, 3);
-        drawCandleChart(main, { bars: bars, prevClose: prevClose, sym: sym, range: range, progress: e, hover: null });
+        drawCandleChart(main, chartOpts({ progress: e }));
         if (p < 1) ui.animId = requestAnimationFrame(step); else ui.animId = 0;
       };
-      drawCandleChart(main, { bars: bars, prevClose: prevClose, sym: sym, range: range, progress: 0, hover: null });
+      drawCandleChart(main, chartOpts({ progress: 0 }));
       ui.animId = requestAnimationFrame(step);
     } else {
-      drawCandleChart(main, { bars: bars, prevClose: prevClose, sym: sym, range: range, progress: 1, hover: null });
+      drawCandleChart(main, chartOpts({ progress: 1 }));
     }
     if (fsCanvas) {
       fsCanvas._opts = opts; bindChartCanvas(fsCanvas, fsLegend, true);
-      drawCandleChart(fsCanvas, { bars: bars, prevClose: prevClose, sym: sym, range: range, progress: 1, hover: null });
+      drawCandleChart(fsCanvas, { bars: bars, prevClose: prevClose, sym: sym, range: range, progress: 1, hover: null, ma: ui.ma, drawings: ui.drawings[drawK] || [], temp: null });
       updateLegendHtml(fsLegend, last, prev, range, sym, true);
       if (fsSummary) fsSummary.innerHTML = chartSummaryHtml(bars, prevClose, range, sym);
       fsCanvas.setAttribute('aria-label', aria);
@@ -833,6 +932,7 @@
     if (RANGES.indexOf(range) < 0 || ui.range === range) return;
     ui.range = range;
     $$('.sfd-tf').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-range') === range)); });
+    var mcv = document.getElementById('sfdChartCanvas'); if (mcv) mcv._temp = null;
     renderCharts(true);
   }
   function trapFocus(ev, container) {
@@ -1384,6 +1484,24 @@
       if (rangeBtn) { setRange(rangeBtn.getAttribute('data-range')); return; }
       var fsBtn = t.closest('[data-fs]');
       if (fsBtn) { openFullscreen(); return; }
+      var toolBtn = t.closest('[data-tool]');
+      if (toolBtn) {
+        ui.chartTool = toolBtn.getAttribute('data-tool') || 'cursor';
+        $$('[data-tool]').forEach(function (b) { var on = b.getAttribute('data-tool') === ui.chartTool; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+        var cv = document.getElementById('sfdChartCanvas');
+        if (cv) { cv.classList.toggle('is-drawing', ui.chartTool !== 'cursor'); if (cv._redraw) cv._redraw(null); }
+        return;
+      }
+      var maBtn = t.closest('[data-ma]');
+      if (maBtn) {
+        var mp = maBtn.getAttribute('data-ma'); ui.ma[mp] = !ui.ma[mp];
+        maBtn.classList.toggle('is-on', !!ui.ma[mp]); maBtn.setAttribute('aria-pressed', ui.ma[mp] ? 'true' : 'false');
+        renderCharts(false); return;
+      }
+      var undoBtn = t.closest('[data-draw-undo]');
+      if (undoBtn) { var dk = drawKeyOf({ range: ui.range }); var arrU = ui.drawings[dk]; if (arrU && arrU.length) { arrU.pop(); renderCharts(false); } return; }
+      var clearBtn = t.closest('[data-draw-clear]');
+      if (clearBtn) { var ck = drawKeyOf({ range: ui.range }); if (ui.drawings[ck] && ui.drawings[ck].length) { ui.drawings[ck] = []; renderCharts(false); } return; }
       var modeBtn = t.closest('[data-mode]');
       if (modeBtn) { ui.mode = modeBtn.getAttribute('data-mode'); refreshPulse(); return; }
       var ep = t.closest('[data-earn-period]');

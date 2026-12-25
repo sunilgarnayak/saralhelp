@@ -118,8 +118,41 @@ function shmfd_find_index_item($symbol) {
     }
     return null;
 }
+/* Resolve a user/URL symbol to the canonical snapshot symbol: RELIANCE -> RELIANCE.NS, NSEI -> ^NSEI,
+   keys like RELIANCE_NS -> RELIANCE.NS, plus directory tickers. Keeps plain hash links working. */
+function shmfd_resolve_symbol($raw) {
+    $sym = shmfd_clean_symbol($raw);
+    if ($sym === '') return '';
+    $aliases = array('NIFTY' => '^NSEI', 'NIFTY50' => '^NSEI', 'SENSEX' => '^BSESN', 'BANKNIFTY' => '^NSEBANK');
+    if (isset($aliases[$sym])) return $aliases[$sym];
+    $idx = shmfd_index();
+    if ($idx && !empty($idx['items']) && is_array($idx['items'])) {
+        foreach ($idx['items'] as $it) {
+            if (isset($it['symbol']) && strcasecmp($it['symbol'], $sym) === 0) return $it['symbol'];
+            if (!empty($it['key']) && strcasecmp($it['key'], $sym) === 0 && !empty($it['symbol'])) return $it['symbol'];
+        }
+        $fallback = null;
+        foreach ($idx['items'] as $it) {
+            if (!empty($it['ticker']) && strcasecmp($it['ticker'], $sym) === 0 && !empty($it['symbol'])) {
+                if (preg_match('/\.NS$/i', $it['symbol'])) return $it['symbol'];
+                if (!$fallback) $fallback = $it['symbol'];
+            }
+        }
+        if ($fallback) return $fallback;
+    }
+    if (strpos($sym, '^') === 0 || strpos($sym, '.') !== false) return $sym;
+    foreach (array('.NS', '.BO') as $suf) {
+        if (shmfd_find_index_item($sym . $suf)) return $sym . $suf;
+    }
+    foreach (array('IN', 'BSE', 'GLOBAL', 'WORLD', 'US') as $chunk) {
+        foreach (shmfd_directory_chunk($chunk) as $it) {
+            if (!empty($it['ticker']) && strcasecmp($it['ticker'], $sym) === 0 && !empty($it['symbol'])) return $it['symbol'];
+        }
+    }
+    return $sym;
+}
 function shmfd_company($symbol) {
-    $sym = shmfd_clean_symbol($symbol);
+    $sym = shmfd_resolve_symbol($symbol);
     if ($sym === '') return null;
     $tkey = 'shmfd_co_' . md5($sym);
     $hit = get_transient($tkey);
@@ -579,7 +612,7 @@ function shmfd_ondemand($sym) {
     return $payload;
 }
 function shmfd_rest_overview($req) {
-    $sym = shmfd_clean_symbol($req->get_param('symbol'));
+    $sym = shmfd_resolve_symbol($req->get_param('symbol'));
     if ($sym === '') return shmfd_err('bad_symbol', 'Enter a valid ticker symbol.', 400);
     $payload = shmfd_company($sym);
     if (!$payload) $payload = shmfd_ondemand($sym);
@@ -609,7 +642,7 @@ function shmfd_rest_overview($req) {
     return shmfd_json($payload, 200, 60);
 }
 function shmfd_rest_statements($req) {
-    $sym = shmfd_clean_symbol($req->get_param('symbol'));
+    $sym = shmfd_resolve_symbol($req->get_param('symbol'));
     if ($sym === '') return shmfd_err('bad_symbol', 'Enter a valid ticker symbol.', 400);
     $payload = shmfd_company($sym);
     if (!$payload) $payload = shmfd_ondemand($sym);

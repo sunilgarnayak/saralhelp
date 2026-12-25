@@ -4,6 +4,8 @@ on:
   schedule:
     # Nightly after both NSE and US closes (23:30 UTC = 05:00 IST next day)
     - cron: "30 23 * * *"
+    # Weekday refresh after NSE close (11:30 UTC = 17:00 IST) so Indian companies update the same evening
+    - cron: "30 11 * * 1-5"
   workflow_dispatch:
     inputs:
       symbols:
