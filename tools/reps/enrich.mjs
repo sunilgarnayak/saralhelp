@@ -274,13 +274,55 @@ function matchIn(mapState, sk, name) {
 let okMla = 0, okMp = 0, both = 0;
 const missAc = {}, missPc = {};
 const pinsOut = {};
+// State resolver: the India Post directory and the ECI shapefiles disagree near state borders
+// (same-named stations across the line, and the directory labels every 14xxxx as Punjab).
+// The PIN's own post-office state wins when it matches a real state; otherwise the shapefile
+// state is used only when it can actually be matched. Rows where the directory says NA but the
+// shapefile found a seat with a real MLA/MP are kept — that combination is the truthful one.
+const allStateKeys = new Set([...acByState.keys(), ...pcByState.keys()]);
+const nameToDirSt = new Map();
+for (const [pin, v] of Object.entries(dirData.pins || {})) {
+  if (v && v[1] && v[1] !== 'NA') nameToDirSt.set(pin, v[1]);
+}
+const validStateKeys = new Set([...nameToDirSt.values()].map(stKey));
+function resolveState(pin, dInfo, geoSt) {
+  const dirSt = dInfo && dInfo[1] && dInfo[1] !== 'NA' ? dInfo[1] : '';
+  const geoK = stKey(geoSt);
+  const dirK = dirSt ? stKey(dirSt) : '';
+  if (dirK && allStateKeys.has(dirK)) {
+    // real state from directory; if shapefile agrees, great. If not, trust directory.
+    return { st: dirSt, sk: dirK, altSk: geoK !== dirK ? geoK : '' };
+  }
+  if (geoK && allStateKeys.has(geoK)) return { st: dirSt || geoSt, sk: geoK, altSk: '' };
+  return { st: dirSt || geoSt, sk: dirK || geoK, altSk: '' };
+}
 for (const [pin, v] of Object.entries(pinGeo)) {
   const [ac, pc, geoSt] = v;
   const dInfo = dirData.pins && dirData.pins[pin];
-  const st = dInfo ? dInfo[1] : geoSt;
-  const sk = stKey(st);
+  const R = resolveState(pin, dInfo, geoSt);
+  let sk = R.sk;
+  let st = R.st;
   let mIds = byAc.get(sk + '|' + comp(ac)) || matchIn(acByState, sk, ac);
   let pIds = byPc.get(sk + '|' + pcNorm(pc)) || matchIn(pcByState, sk, pc);
+  // If the directory state is real but its names didn't resolve (border PIN), try the
+  // shapefile state when it differs and resolves to an MLA/MP.
+  if (R.altSk && (!mIds.length || !pIds.length)) {
+    const m2 = byAc.get(R.altSk + '|' + comp(ac)) || matchIn(acByState, R.altSk, ac);
+    const p2 = byPc.get(R.altSk + '|' + pcNorm(pc)) || matchIn(pcByState, R.altSk, pc);
+    if (m2.length || p2.length) {
+      // prefer a state where both resolve
+      if ((m2.length && p2.length) || (!mIds.length && !pIds.length)) {
+        sk = R.altSk; mIds = m2; pIds = p2;
+        if (R.altSk !== stKey(geoSt)) st = geoSt;
+      }
+    }
+  }
+  // Display state: if the directory state's labels are real but seats resolved in a different
+  // state (border PIN), report the state the resolved seats belong to.
+  if (mIds.length || pIds.length) {
+    const seatSt = (mlas.find(r => r.id === mIds[0]) || mps.find(r => r.id === pIds[0]) || {}).state;
+    if (seatSt) st = seatSt;
+  }
   if (mIds.length) okMla++; else { const k = st + ' :: ' + ac; missAc[k] = (missAc[k] || 0) + 1; }
   if (pIds.length) okMp++; else { const k = st + ' :: ' + pc; missPc[k] = (missPc[k] || 0) + 1; }
   if (mIds.length && pIds.length) both++;

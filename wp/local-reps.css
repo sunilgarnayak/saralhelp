@@ -433,6 +433,20 @@
 .shrep-src { margin: 10px 18px 16px; font-size: 10.5px; line-height: 1.5; color: #6B6F76; }
 .shrep-src a { color: #1453D6; }
 
+.shrep-role-missing { padding: 22px; border-style: dashed; background: #FBF9F5; }
+.shrep-role-body { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.shrep-role-body .shrep-house { background: #0F1115; }
+.shrep-role-body h3 {
+  margin: 4px 0 0;
+  font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+  font-size: 1.3rem;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: #0F1115;
+}
+.shrep-role-body .shrep-role-geo { margin: 0; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11.5px; color: #1453D6; }
+.shrep-role-body p { margin: 0; max-width: 46ch; font-size: 13px; line-height: 1.5; color: #373B42; }
 .shrep-mp-choose { display: flex; align-items: center; min-height: 220px; padding: 22px; }
 .shrep-choose { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 8px 4px; }
 .shrep-choose h4 {

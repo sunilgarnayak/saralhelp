@@ -16,7 +16,7 @@
   var gridEl = $('shrepGrid'), emptyEl = $('shrepEmpty');
 
   var indexPromise = null, indexData = null, detailCache = {}, pinsPromise = null, pinsData = null;
-  var state = { mlas: [], mps: [], mpFallback: false, selMla: null, selMp: null, place: '', stateName: '', loading: 0, pinLabel: '' };
+  var state = { mlas: [], mps: [], mpFallback: false, mlaFallback: false, selMla: null, selMp: null, place: '', stateName: '', loading: 0, pinLabel: '', pinGeo: '', pinMlasEmpty: false, pinMpsEmpty: false };
 
   var PARTY_COLORS = {
     'BJP': '#C2410C', 'INC': '#1453D6', 'INDIAN NATIONAL CONGRESS': '#1453D6', 'CONGRESS': '#1453D6', 'BJD': '#0F7A55',
@@ -324,8 +324,20 @@
     var a = state.mlas.filter(function (r) { return r.id === state.selMla; })[0];
     var b = state.mps.filter(function (r) { return r.id === state.selMp; })[0];
     var html = '';
-    if (a && cardsById[a.id]) html += cardHtml(cardsById[a.id]);
-    if (b && cardsById[b.id]) html += cardHtml(cardsById[b.id]);
+    var mlaRec = a ? (cardsById[a.id] || null) : null;
+    var mpRec = b ? (cardsById[b.id] || null) : null;
+    function roleHtml(rec, house) {
+      if (rec) return cardHtml(rec);
+      var msg = house === 'MLA'
+        ? 'The MLA record for this seat is not in the current affidavit dataset. Pick a district or state MLA from the pills above.'
+        : 'The MP record for this seat is not in the current affidavit dataset. Pick a constituency from the MP pills above.';
+      var geoLine = state.pinLabel ? '<p class="shrep-role-geo">' + esc(state.pinGeo) + '</p>' : '';
+      return '<article class="shrep-card shrep-role-missing"><div class="shrep-role-body"><span class="shrep-house">' + house + '</span><h3>' + house + ' seat tagged to this area</h3>' + geoLine + '<p>' + esc(msg) + '</p></div></article>';
+    }
+    if (mlaRec) html += roleHtml(mlaRec, 'MLA');
+    else if (!a && state.pinGeo && state.pinMlasEmpty) html += roleHtml(null, 'MLA');
+    if (mpRec) html += roleHtml(mpRec, 'MP');
+    else if (!b && state.pinGeo && state.pinMpsEmpty) html += roleHtml(null, 'MP');
     else if (!b && state.mpFallback) {
       html += '<article class="shrep-card shrep-mp-choose"><div class="shrep-choose"><span class="shrep-house">MP</span><h4>Choose your Lok Sabha constituency</h4><p>A district can span several parliamentary seats, and the seat for this search was not matched by name. Pick your seat from the MP list above to open that MP\'s affidavit card.</p></div></article>';
     }
@@ -346,21 +358,27 @@
     if (!detail || detail.lat == null) return;
     var placeRaw = prettyState(detail.place || detail.label || '');
     var stateRaw = prettyState(detail.state || '');
+    if (/^na$/i.test(placeRaw)) placeRaw = '';
+    if (/^na$/i.test(stateRaw)) stateRaw = '';
     var pin = detail.pin ? String(detail.pin) : '';
     if (!placeRaw && !pin) return;
     if (!placeRaw) placeRaw = pin;
     var key = norm(placeRaw) + '|' + norm(stateRaw) + '|' + pin;
     if (root.dataset.shrepKey === key && gridEl.children.length) return;
     root.dataset.shrepKey = key;
-    state.place = placeRaw; state.stateName = stateRaw; state.pinLabel = '';
+    // One render at a time: a newer search bumps seq so a slow earlier lookup cannot overwrite it.
+    var seq = (show._seq = (show._seq || 0) + 1);
+    state.place = placeRaw; state.stateName = stateRaw; state.pinLabel = ''; state.pinGeo = ''; state.pinMlasEmpty = false; state.pinMpsEmpty = false;
     tagEl.hidden = false; tagEl.textContent = pin ? 'PIN ' + pin + (stateRaw ? ' · ' + stateRaw : '') : (placeRaw + (stateRaw ? ' · ' + stateRaw : ''));
     subEl.textContent = 'Loading the latest affidavit records for this area…';
     emptyEl.hidden = true;
     gridEl.innerHTML = '<div class="shrep-loading"><i></i>Looking up MLAs and MPs for ' + esc(pin ? 'PIN ' + pin : placeRaw) + '…</div>';
 
     loadIndex().then(function (records) {
+      if (seq !== show._seq) return;
       var pinP = pin ? loadPins().catch(function () { return null; }) : Promise.resolve(null);
       return pinP.then(function (pins) {
+        if (seq !== show._seq) return;
         var m = matchIndex(records, placeRaw, stateRaw);
         var pe = pin && pins && pins[pin] ? pins[pin] : null;
         var pinMlas = [], pinMps = [];
@@ -372,13 +390,14 @@
         var mps = pinMps.length ? pinMps : m.mps;
         var mpFallback = pinMps.length ? false : m.mpFallback;
         var mlaFallback = false;
-        if (!mlas.length && stateRaw) {
-          var stM = records.filter(function (r) { return r.h === 'MLA' && stateMatches(r.s, stateRaw); })
+        var seatState = pe && pe.s && pe.s !== 'NA' ? pe.s : stateRaw;
+        if (!mlas.length && seatState) {
+          var stM = records.filter(function (r) { return r.h === 'MLA' && stateMatches(r.s, seatState); })
             .sort(function (a, b) { return a.c.localeCompare(b.c); }).slice(0, 40);
           if (stM.length) { mlas = stM; mlaFallback = true; }
         }
-        if (!mps.length && stateRaw) {
-          var stP = records.filter(function (r) { return r.h === 'MP' && stateMatches(r.s, stateRaw); })
+        if (!mps.length && seatState) {
+          var stP = records.filter(function (r) { return r.h === 'MP' && stateMatches(r.s, seatState); })
             .sort(function (a, b) { return a.c.localeCompare(b.c); }).slice(0, 45);
           if (stP.length) { mps = stP; mpFallback = true; }
         }
@@ -390,7 +409,11 @@
           emptyEl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg><span>No MLA or MP matched <strong>' + esc(placeRaw) + '</strong> in the current index. Try a district or constituency name.</span>';
           return;
         }
-        state.mlas = mlas; state.mps = mps; state.mpFallback = mpFallback;
+        state.mlas = mlas; state.mps = mps; state.mpFallback = mpFallback; state.mlaFallback = mlaFallback;
+        if (pe) {
+          state.pinGeo = pe.a + ' assembly · ' + pe.p + ' Lok Sabha';
+          state.pinMlasEmpty = !pinMlas.length; state.pinMpsEmpty = !pinMps.length;
+        }
         state.selMla = mlas.length ? mlas[0].id : null;
         state.selMp = mps.length ? (mpFallback ? null : mps[0].id) : null;
         if (pe) {
@@ -401,14 +424,16 @@
         var groups = {};
         mlas.concat(mps).forEach(function (r) { groups[r.g] = 1; });
         return Promise.all(Object.keys(groups).map(function (g) { return loadGroup(g).then(function (obj) { for (var k in obj) cardsById[k] = obj[k]; }); })).then(function () {
+          if (seq !== show._seq) return;
           cardsById = cardsById || {};
+          var noteState = seatState || stateRaw;
           var mlaNote;
           if (mlas.length === 1) mlaNote = 'MLA for ' + mlas[0].c;
-          else if (mlaFallback) mlaNote = mlas.length + ' MLAs in ' + stateRaw + ' (pick your seat)';
-          else mlaNote = mlas.length + ' MLAs in this district' + (stateRaw ? ', ' + stateRaw : '');
+          else if (mlaFallback) mlaNote = mlas.length + ' MLAs in ' + noteState + ' (pick your seat)';
+          else mlaNote = mlas.length + ' MLAs in this district' + (noteState ? ', ' + noteState : '');
           var mpNote;
           if (!mps.length) mpNote = 'No MP matched';
-          else if (mpFallback) mpNote = 'MPs for ' + stateRaw;
+          else if (mpFallback) mpNote = 'MPs for ' + noteState;
           else if (mps.length === 1) mpNote = 'MP for ' + mps[0].c;
           else mpNote = 'MPs matched to this area';
           subEl.textContent = mlaNote + ' · ' + mpNote + (mlas.length > 1 || mps.length > 1 ? '. Pick a name to switch the card.' : '.');
