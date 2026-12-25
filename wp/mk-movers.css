@@ -93,3 +93,71 @@ html[data-theme="dark"] .mkm-logo { background: #FFFFFF; }
 @media (prefers-reduced-motion: reduce) {
   .mkm-card, .mkm-dot, .mkm-arrow { transition: none !important; }
 }
+
+/* SaralHelp Markets â€” Position and trend as floating widget cards + Live-Indices-style centred title (page 17).
+   Source: wp/mk-movers.css (appended block, served in media/site/mk-movers.vN.css). v8 (2026-12-25):
+   owner: "POSITION AND TREND PANEL SHOULD SHOW THE WIDGETS LIKE image.png PREMIUM, MAKE THE TEXT
+   POSITION AND TREND CENTERED AND COLOURED LIKE LIVE INDICES". Scoped under .mk #mkMetrics so it
+   restyles the existing marker classes from dash-markets.js (no dash-markets edits):
+   - .mk-sec centred; .mk-h3 carries the same animated ink-flow gradient as the Live Indices title.
+   - .mk-stats becomes a 4-up grid of floating rounded cards (radius 28, soft neutral elevation,
+     hairline border), each with quiet uppercase label, large mono value, sub note and a slim
+     low..high meter with a gradient thumb. Responsive: 4 -> 2 -> 1 columns.
+   - Motion: one staggered rise-in; reduced-motion disables everything. */
+
+.mk #mkMetrics { margin-top: 28px; }
+.mk #mkMetrics .mk-sec { display: flex; flex-direction: column; align-items: center; text-align: center; justify-content: center; gap: 6px; margin: 0 0 18px; }
+.mk #mkMetrics .mk-h3 {
+  font-family: 'Fraunces', 'Source Serif 4', Georgia, serif; font-size: clamp(24px, 2.6vw, 32px); font-weight: 700; line-height: 1.1; letter-spacing: -0.015em;
+  background-image: linear-gradient(100deg, #0F3FC4 0%, #0F3FC4 18%, #B3261E 42%, #0A5F63 64%, #0F3FC4 86%, #0F3FC4 100%);
+  background-size: 230% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+  animation: mkHeadFlow 9s ease-in-out infinite;
+}
+html[data-theme="dark"] .mk #mkMetrics .mk-h3 { background-image: linear-gradient(100deg, #8FB0FF 0%, #8FB0FF 18%, #FF9A91 42%, #7FE3DD 64%, #8FB0FF 86%, #8FB0FF 100%); }
+.mk #mkMetrics .mk-sec .mk-note { font-size: 12px; color: var(--mk-ter); }
+
+.mk #mkMetrics .mk-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; border: 0; padding: 0; margin: 0; }
+.mk #mkMetrics .mk-cell {
+  display: flex; flex-direction: column; align-items: center; text-align: center; justify-content: flex-start;
+  padding: 22px 20px 20px; min-width: 0; min-height: 188px;
+  border: 1px solid var(--mk-hair); border-radius: 28px;
+  background: var(--mk-panel, #FFFFFF);
+  box-shadow: 0 1px 2px rgba(15, 17, 21, 0.04), 0 22px 44px -34px rgba(15, 17, 21, 0.34);
+  animation: mkmWidgetIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--mkm-wi, 0) * 60ms);
+}
+.mk #mkMetrics .mk-cell:nth-child(1) { --mkm-wi: 0; }
+.mk #mkMetrics .mk-cell:nth-child(2) { --mkm-wi: 1; }
+.mk #mkMetrics .mk-cell:nth-child(3) { --mkm-wi: 2; }
+.mk #mkMetrics .mk-cell:nth-child(4) { --mkm-wi: 3; }
+.mk #mkMetrics .mk-cell:first-child { border-left: 1px solid var(--mk-hair); padding-left: 20px; }
+@keyframes mkmWidgetIn { from { opacity: 0; transform: translateY(10px) scale(0.985); } to { opacity: 1; transform: none; } }
+
+.mk #mkMetrics .mk-clab {
+  display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; border-radius: 999px;
+  background: var(--mk-fill); color: var(--mk-sub); font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.mk #mkMetrics .mk-cval { font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: clamp(22px, 2vw, 27px); font-weight: 600; letter-spacing: -0.02em; margin-top: 14px; color: var(--mk-ink); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.mk #mkMetrics .mk-csub { font-size: 12px; color: var(--mk-sub); margin-top: 10px; line-height: 1.5; font-variant-numeric: tabular-nums; max-width: 26ch; }
+.mk #mkMetrics .mk-track { position: relative; width: 100%; height: 5px; border-radius: 999px; background: var(--mk-fill); margin-top: 16px; }
+.mk #mkMetrics .mk-fill { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: linear-gradient(90deg, var(--mk-down), var(--mk-up)); opacity: 0.9; }
+.mk #mkMetrics .mk-knob { position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 50%; background: var(--mk-panel, #FFFFFF); border: 0; box-shadow: 0 2px 8px rgba(15, 17, 21, 0.32), inset 0 0 0 2px var(--mk-ink); transform: translate(-50%, -50%); transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+
+html[data-theme="dark"] .mk #mkMetrics .mk-cell { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 24px 44px -34px rgba(0, 0, 0, 0.8); }
+
+@media (max-width: 1100px) {
+  .mk #mkMetrics .mk-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .mk #mkMetrics .mk-stats { grid-template-columns: 1fr; gap: 12px; }
+  .mk #mkMetrics .mk-cell { min-height: 0; padding: 20px 18px 20px; border-radius: 24px; }
+  .mk #mkMetrics .mk-cell:first-child { padding-left: 18px; }
+  .mk #mkMetrics .mk-csub { max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk #mkMetrics .mk-cell { animation: none !important; }
+  .mk #mkMetrics .mk-h3 { animation: none !important; background-position: 30% 50%; }
+  .mk #mkMetrics .mk-knob { transition: none !important; }
+}
+
