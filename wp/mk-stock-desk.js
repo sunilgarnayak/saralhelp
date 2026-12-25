@@ -329,9 +329,20 @@
       (l[5] ? ' \u00b7 V <b>' + num(l[5], 0) + '</b>' : '') + ' \u00b7 ' + esc(S.range) + ' \u00b7 last bar';
   }
 
+  function labelChart(b) {
+    if (!b.length) { el.chart.removeAttribute('aria-label'); return; }
+    var name = (cur && cur.meta && (cur.meta.name || cur.meta.ticker)) || S.key;
+    var first = new Date(b[0][0] * 1000), last = new Date(b[b.length - 1][0] * 1000);
+    var fmt = function (d) { return d.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric' }); };
+    el.chart.setAttribute('role', 'img');
+    el.chart.setAttribute('aria-label', name + ', ' + S.range + ' candlestick chart, ' + b.length + ' bars from ' + fmt(first) + ' to ' + fmt(last) +
+      ', last close ' + num(b[b.length - 1][4]) + '. The figures are listed beside the chart.');
+  }
+
   function draw() {
     if (!chart) return;
     var b = bars(), k = ink();
+    labelChart(b);
     el.chart.setAttribute('aria-busy', 'false');
     chart.applyOptions({ timeScale: { timeVisible: S.range === '1D' } });
     if (rsiChart) rsiChart.applyOptions({ timeScale: { timeVisible: S.range === '1D' } });
