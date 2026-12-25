@@ -2008,3 +2008,6 @@ Consequence: verified live computed styles 12px/700/ink/bold on band light+dark 
 
 ## 2026-12-25 - Price block, Top gainers and Top losers in one row
 Owner asked for the quote block and both docked movers decks on one row. Added a dock slot (#mkHeroDock) inside the .mk-quote row in dash-markets; renderStrip is built once per body so the slot survives symbol changes; mk-movers ensureHost mounts #mkMoversHost into that slot (fallback above #mkStage), and resets its deck signature when a body rebuild recreates the host. Under 900px the row wraps and the quote sits above the decks. Live: dash-markets.v80.js, mk-movers.v21.css, mk-movers.v13.js.
+
+## 2026-12-25 - Hero quote: centred eyebrow, larger animated-gradient price
+Owner asked for the NIFTY eyebrow centred over the price, the price bigger and gradient-animated. #mkPrice is a centred column; .mk-price is clamp(42px,4.8vw,62px) (mobile 40px) and reuses the site's .mk-flow ink-flow gradient + mkHeadFlow animation (light/dark, reduced-motion safe). Live: dash-markets.v81.js.
