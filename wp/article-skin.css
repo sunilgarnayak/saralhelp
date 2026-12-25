@@ -824,3 +824,43 @@ body dialog.sh-upsc-dialog .sh-guide dd ol { margin: 0; padding-left: 18px; }
 /* The article already carries its byline in the masthead; the template's bot author card
  * below the story only repeats it (owner, 2026-12-23: remove it). */
 body:has(.sh-article-art) .author-card { display: none; }
+
+/* ===== Apple-grade glass hero back - post template (v37, owner 2026-12-25) =====
+   Post hero mirrors the section mastheads (silkscreen-local v19 + silkscreen-heroes v7):
+   the photo band becomes a glass slab inset 24px from the page edge with premium rounded
+   corners, a bright glass rim, restrained specular sheen and a diffuse ambient shadow
+   that fuses into the #FCFCFA page. Image stays razor sharp (no blur); the bottom
+   caption scrim and slide-in TOC drawer stay untouched. */
+html body .sh-article-art .sha-hero {
+  width: calc(100vw - 24px);
+  max-width: none;
+  margin-inline: calc(50% - 50vw + 12px);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 28px;
+  background: rgba(252, 252, 250, 0.35);
+  box-shadow: 0 12px 36px -6px rgba(15, 17, 21, 0.08), 0 36px 84px -16px rgba(15, 17, 21, 0.10);
+}
+html body .sh-article-art .sha-hero::after {
+  background:
+    linear-gradient(118deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.04) 21%, rgba(255, 255, 255, 0) 46%, rgba(255, 255, 255, 0.06) 82%, rgba(255, 255, 255, 0.14) 100%),
+    linear-gradient(180deg, rgba(7, 18, 30, 0) 62%, rgba(7, 18, 30, 0.28) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+html[data-theme="dark"] body .sh-article-art .sha-hero {
+  background: rgba(18, 19, 22, 0.55);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 12px 36px -6px rgba(0, 0, 0, 0.40), 0 36px 84px -16px rgba(0, 0, 0, 0.34);
+}
+html[data-theme="dark"] body .sh-article-art .sha-hero::after {
+  background:
+    linear-gradient(118deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.02) 24%, rgba(255, 255, 255, 0) 48%, rgba(255, 255, 255, 0.04) 84%, rgba(255, 255, 255, 0.08) 100%),
+    linear-gradient(180deg, rgba(7, 18, 30, 0) 62%, rgba(7, 18, 30, 0.28) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+@media (max-width: 600px) {
+  html body .sh-article-art .sha-hero {
+    width: calc(100vw - 16px);
+    margin-inline: calc(50% - 50vw + 8px);
+    border-radius: 22px;
+  }
+}

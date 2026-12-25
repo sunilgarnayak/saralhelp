@@ -105,7 +105,7 @@ add_action('wp_enqueue_scripts', function () {
     if (strpos($content, 'sh-article-art') === false) {
         return;
     }
-    $cssV = '36'; // v36: single premium white #FCFCFA page background (2026-12-25); v35: UPSC BITS dialog restyled on Fluent 2 tokens
+    $cssV = '37'; // v37: glass hero back on the post template (post .sha-hero slab matches section mastheads); v36: single premium white #FCFCFA page background; v35: UPSC BITS dialog restyled on Fluent 2 tokens
     wp_enqueue_style('sh-article-skin', 'https://saralhelp.com/media/site/article.v' . $cssV . '.css', array(), null);
     wp_enqueue_script('sh-article-skin', 'https://saralhelp.com/media/site/article.v8.js', array(), null, true);
     add_filter('wp_script_attributes', function ($attr) {
