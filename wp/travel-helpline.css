@@ -895,3 +895,159 @@ html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-r
     margin-top: 20px !important;
   }
 }
+
+/* ==========================================================================
+   v9 (owner 2026-12-25): match the Local widgets' placement + sizing exactly
+   (centred 900px row, equal cards, Local padding/radius/type scale), in the
+   Travel palette (Signal Rust #C83E2B / Peacock Teal #0D7377 / Saffron #E59A1A).
+   ========================================================================== */
+html body .sh-masthead.sh-travel-masthead .unified-plate .mh-dock > .rail-masthead-widget {
+  max-width: 900px;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid {
+  --rmw-pill-gradient: #C83E2B;
+  --rmw-pill-gradient-hover: #D44A36;
+  --rmw-accent-blue: #E59A1A;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-card {
+  min-height: 192px;
+  padding: 11px 13px 10px;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-hero-orb,
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-icon-sq {
+  width: 26px;
+  height: 26px;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-hero-orb svg,
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-icon-sq svg {
+  width: 13px;
+  height: 13px;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-head-caption {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e3e5e9;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-card:last-child .rmw-head-caption {
+  border-color: rgba(200, 62, 43, 0.35);
+  background: rgba(200, 62, 43, 0.16);
+  color: #FF8A75;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-icon-sq--coral {
+  background: rgba(200, 62, 43, 0.16);
+  border-color: rgba(200, 62, 43, 0.32);
+  color: #FF8A75;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-icon-sq--mint {
+  background: rgba(13, 115, 119, 0.22);
+  border-color: rgba(13, 115, 119, 0.4);
+  color: #4FD8E0;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-red-pill--hero {
+  min-width: 96px;
+  height: 40px;
+  font-size: 22px;
+  border-radius: 10px;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-pill-dot {
+  background: #E59A1A;
+  box-shadow: none;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-row-action .rmw-red-pill--row {
+  background: #0D7377;
+  border-color: rgba(13, 115, 119, 0.5);
+  min-width: 88px;
+  height: 36px;
+  font-size: 16px;
+  border-radius: 10px;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-row-action .rmw-red-pill--row:hover {
+  background: #117F85;
+  border-color: rgba(13, 115, 119, 0.65);
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-red-pill:focus-visible {
+  outline: 2px solid #E59A1A;
+  outline-offset: 2px;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-ivrs-btn:hover {
+  border-color: rgba(13, 115, 119, 0.65);
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-ivrs-btn:focus-visible {
+  outline: 2px solid #E59A1A;
+  outline-offset: -2px;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-row-title {
+  font-size: 12px;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-row-sub {
+  font-size: 10.5px;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-pill-caption {
+  font-size: 9.5px;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-util-circle {
+  width: 26px;
+  height: 26px;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-util-circle:hover {
+  border-color: rgba(200, 62, 43, 0.55);
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-util-circle:focus-visible {
+  outline: 2px solid #E59A1A;
+  outline-offset: 2px;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-portal-pill {
+  height: 24px;
+  font-size: 10.5px;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-portal-pill:hover {
+  border-color: rgba(200, 62, 43, 0.6);
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-portal-pill:focus-visible {
+  outline: 2px solid #E59A1A;
+  outline-offset: 2px;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-toast svg {
+  color: #E59A1A;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-dot.is-active {
+  background: #C83E2B;
+}
+@media (max-width: 720px) {
+  html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-util-circle {
+    width: 38px;
+    height: 38px;
+  }
+  html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-portal-pill {
+    height: 38px;
+    font-size: 12px;
+  }
+}
+
+/* v10 fixes from the rendered check at the true 900px row: the IVRS strip
+   wrapped 3+2 with floating tiles and the hero sub wrapped to two lines at
+   293px card width. One compact row keeps the hero card near Local height. */
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-card--hero .rmw-ivrs-strip {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: auto;
+  justify-items: stretch;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-card--hero .rmw-hero-sub {
+  font-size: 11px;
+  white-space: nowrap;
+}
+@media (max-width: 1100px) {
+  html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-card--hero .rmw-ivrs-label {
+    font-size: 10px;
+    white-space: nowrap;
+  }
+}
