@@ -2985,3 +2985,17 @@ RESULT 2026-12-25 - Travel helpline centred + odd-white gap fixed (page 20, owne
 
 RESULT-ADDENDUM 2026-12-25 - centred/gap fix committed as 8521005 (wp/travel-helpline.css + wp/saralhelp-travel-masthead.html + claim/result above). Live key remains travel-helpline.v17.css; next free v18.
 
+
+## CLAIM 2026-12-25 - Travel helpline: remove inter-card gaps + decorative SVG icons (page 20, owner screenshot: red-circled gaps look odd, icons are AI slop): claiming wp/travel-helpline.css v18 - desktop (>=961px) grid gap 0 segmented panel (outer radii only, row shadow on grid), hide .rmw-hero-orb/.rmw-icon-sq/.rmw-ivrs-icon, card-head single column after icon removal; copy/portal chevron kept (functional). Mobile carousel unchanged. Page 20 + template ref v17->v18. Next free travel-helpline CSS v19.
+
+
+## CLAIM UPDATE 2026-12-25 - travel-helpline v18 segmented panel superseded by v19 (owner correction with Local screenshot: gaps exactly like Local separate cards, not joined): v19 restores grid gap 10px + per-card radius 18px + own shadows at min-width 961px; SVG icon removal from v18 kept. Taking travel-helpline v19; next free v20.
+
+
+## CLAIM UPDATE 2026-12-25 - travel-helpline v19 gaps fixed (10px like Local) but first/last card inner corners stayed square from v18 segmented rules (higher specificity pseudo-class rules): v20 restores 18px radius on first/last-child cards too. Taking travel-helpline v20; next free v21.
+
+
+## CLAIM 2026-12-25 - Reps complete data: all seats + MLCs (page 16). Claiming wp/local-reps.js v5 (MLC picker + card), data/reps/out rebuild (build.mjs bye collapse + 17 extra MLAs; enrich.mjs MP aliases/bye dedupe/phone fix/pin matcher; fetch-extra-mla.mjs, fetch-mlc.mjs, mlc-merge.mjs -> 373 MLCs in 6 councils). Next free local-reps JS v6.
+
+RESULT 2026-12-25 - Travel helpline gaps exactly like Local + SVG icons removed SHIPPED (page 20, owner: see Local screenshot, want exactly this gap; remove SVG icons AI slop). Live key travel-helpline.v20.css (v18 segmented panel and v19 square-inner-corners superseded pre-commit per owner correction), page 20 + template synced. Desktop: separate cards gap 10px (measured gapsBetweenCards [10,10] at 1440), each card 293x214 radius 18px all corners with own shadow, premium white showing between cards like Local widgets; decorative SVG icons hidden (.rmw-hero-orb, .rmw-icon-sq, .rmw-ivrs-icon display none verified), card-head single column, IVRS tiles text-only compact single row; functional copy icon + portal chevron kept. Centred 900 row + below-hero gap +16px from v17 kept. Verified live fixed 1440: widget 900 centred offset 0, cards 293x214 radius 18px, gaps 10/10, icons none, 0 overflow, 0 console errors, screenshot matches Local composition. Detector: only pre-existing font warning. Commit follows.
+

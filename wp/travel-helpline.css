@@ -1072,6 +1072,59 @@ html body .sh-masthead.sh-travel-masthead .unified-plate .mh-foot {
   padding-top: 8px;
   padding-bottom: 20px;
 }
+
+/* v18 (owner: inter-card gaps look odd, remove decorative SVG icons):
+   desktop cards join into one segmented panel (gap 0, outer radii only);
+   orb/head/IVRS icons hidden, card-head collapses to one column.
+   Copy-button and portal chevron icons stay (functional affordances). */
+@media (min-width: 961px) {
+  html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid {
+    gap: 0;
+    border-radius: 18px;
+    box-shadow: 0 26px 52px -34px rgba(15, 17, 21, 0.6);
+  }
+  html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-card {
+    border-radius: 0;
+    box-shadow: none;
+  }
+  html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-card:first-child {
+    border-radius: 18px 0 0 18px;
+  }
+  html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-card:last-child {
+    border-radius: 0 18px 18px 0;
+  }
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-hero-orb,
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-icon-sq,
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-ivrs-icon {
+  display: none;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-card-head {
+  grid-template-columns: minmax(0, 1fr);
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-card-head .rmw-card-title,
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-card-head .rmw-head-caption {
+  grid-column: auto;
+}
+
+/* v19 (owner correction with Local screenshot): gaps exactly like Local —
+   separate cards with the premium white showing between them (10px gap,
+   own 18px radius + shadow per card), not one joined panel. */
+@media (min-width: 961px) {
+  html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid {
+    gap: 10px;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-card {
+    border-radius: 18px;
+    box-shadow: var(--rmw-shadow);
+  }
+  html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-card:first-child,
+  html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-card:last-child {
+    border-radius: 18px;
+  }
+}
 html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-card--hero .rmw-ivrs-strip {
   grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
   grid-template-rows: auto !important;
