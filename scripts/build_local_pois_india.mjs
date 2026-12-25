@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env node
+#!/usr/bin/env node
 /**
  * Build the offline-first local POI dataset for every Indian state/UT:
  *   data/local-pois/{state-slug}.json  ->  uploaded to R2 media/site/data/local-pois/
@@ -520,15 +520,15 @@ function compact(item) {
 async function mergeState(state, wd) {
   const osmRaw = fs.existsSync(`${RAW_DIR}/${state.slug}.overpass.json`) ? JSON.parse(fs.readFileSync(`${RAW_DIR}/${state.slug}.overpass.json`, 'utf8')) : {};
   const wikiRaw = fs.existsSync(`${RAW_DIR}/${state.slug}.wiki.json`) ? JSON.parse(fs.readFileSync(`${RAW_DIR}/${state.slug}.wiki.json`, 'utf8')) : { items: [] };
+  const wiki2 = fs.existsSync(`${RAW_DIR}/${state.slug}.wiki2.json`) ? JSON.parse(fs.readFileSync(`${RAW_DIR}/${state.slug}.wiki2.json`, 'utf8')) : { items: [] };
   const osm = Object.values(osmRaw).flat();
-  // Same-name short records help the state's own name appear in item addresses? keep item address as is.
   const wdItems = (wd && wd.buckets && wd.buckets[state.slug]) || [];
-  const all = dedupe([...wikiRaw.items, ...wdItems, ...osm]).map(compact);
+  const all = dedupe([...wikiRaw.items, ...wiki2.items, ...wdItems, ...osm]).map(compact);
   const counts = { hospitals: 0, schools: 0, government: 0, utility: 0, tourism: 0 };
   for (const it of all) if (counts[it.tabGroup] != null) counts[it.tabGroup]++;
   const out = {
     state: state.name, slug: state.slug, generatedAt: new Date().toISOString(),
-    sources: { openstreetmap: osm.length, wikipedia: wikiRaw.items.length, wikidata: wdItems.length },
+    sources: { openstreetmap: osm.length, wikipedia: wikiRaw.items.length + wiki2.items.length, wikidata: wdItems.length },
     counts, total: all.length, items: all,
   };
   const outFile = `${OUT_DIR}/${state.slug}.json`;

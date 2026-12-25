@@ -1,5 +1,5 @@
 /* SaralHelp Local — multi-source local directory engine (page 16).
-   Served from R2: https://saralhelp.com/media/site/local-directory-engine.v10.js
+   Served from R2: https://saralhelp.com/media/site/local-directory-engine.v13.js
    Shared dataset for the map Civic directory/pins and the bottom service tabs:
    PIN/place resolution (India Post + Nominatim/Photon), OpenStreetMap Overpass (5→15→25→40 km with
    mirror fallback), Wikipedia GeoSearch enrichment for Tourist Attractions, India Post post offices
@@ -21,8 +21,8 @@
   var WIKI = 'https://en.wikipedia.org/w/api.php';
   var INDIA_POST = 'https://api.postalpincode.in/pincode/';
   var CACHE_TTL = 24 * 3600 * 1000;
-  var CACHE_PREFIX = 'shlocaldir:v2:';
-  var LS_MAX = 400; // shortcut: cache caps each tab at 400 items, raise if metro tabs need the full list
+  var CACHE_PREFIX = 'shlocaldir:v3:';
+  var LS_MAX = 500; // cache cap per tab after dedupe
 
   // mapCategory -> tabGroup + labels/colours (map pills use mapCategory keys)
   var META = {
@@ -92,8 +92,9 @@
   }
   function writeLS(key, data) {
     try {
-      var slim = { query: data.query, place: data.place, origin: data.origin, radiusKm: data.radiusKm, statewide: !!data.statewide, tabs: {}, errors: data.errors || [], sources: data.sources || {}, generatedAt: data.generatedAt, total: data.total, all: [] };
-      TABS.forEach(function (k) { slim.tabs[k] = (data.tabs[k] || []).slice(0, LS_MAX); });
+      var slim = { query: data.query, place: data.place, origin: data.origin, radiusKm: data.radiusKm, statewide: !!data.statewide, localStatewide: !!data.localStatewide, localTotal: data.localTotal || 0, localCounts: data.localCounts || {}, tabs: {}, errors: data.errors || [], sources: data.sources || {}, generatedAt: data.generatedAt, total: data.total, all: [] };
+      // Cache everything the engine rendered (deduped, nearest first); 500/tab keeps localStorage under control.
+      TABS.forEach(function (k) { slim.tabs[k] = (data.tabs[k] || []).slice(0, 500); });
       slim.all = [].concat.apply([], TABS.map(function (k) { return slim.tabs[k]; }));
       slim.total = slim.all.length;
       localStorage.setItem(CACHE_PREFIX + key, JSON.stringify({ t: Date.now(), data: slim }));
@@ -479,12 +480,13 @@
     if (A === B) return true;
     var ca = A.replace(/\s+/g, ''), cb = B.replace(/\s+/g, '');
     if (ca === cb) return true;
+    // never merge a short generic name into a longer unrelated one ("Ram Mandir" vs "Ram Mandir Road Park")
     var short = ca.length <= cb.length ? ca : cb, long = ca.length <= cb.length ? cb : ca;
-    if (short.length >= 6 && long.indexOf(short) > -1) return true;
+    if (short.length >= 8 && long.indexOf(short) > -1 && long.length <= short.length * 1.6) return true;
     var ta = A.split(' ').filter(function (x) { return x.length > 2; }), tb = B.split(' ').filter(function (x) { return x.length > 2; });
     if (!ta.length || !tb.length) return false;
     var hit = ta.filter(function (x) { return tb.indexOf(x) > -1; }).length;
-    return hit / Math.min(ta.length, tb.length) >= 0.75 && hit >= 2;
+    return hit / Math.min(ta.length, tb.length) >= 0.8 && hit >= 2 && ta.length <= 6 && tb.length <= 6;
   }
   function richness(p) {
     return (p.address ? 1 : 0) + (p.phone ? 1 : 0) + (p.website ? 1 : 0) + (p.hours ? 1 : 0) + (p.operator ? 1 : 0) + (p.imageUrl ? 3 : 0) + (p.summary ? 2 : 0) + (p.source === 'Wikipedia' || /\+/.test(p.source || '') ? 2 : 0) + (p.source === 'OpenStreetMap' ? 1 : 0);
@@ -557,33 +559,54 @@
     }
     function sparseTabs() { refresh(); return TABS.filter(function (k) { return tabs[k].length < 3; }); }
 
-    var localAll = [], localStatewide = false;
+    var localAll = [], localStatewide = false, localTotal = 0, localCounts = {};
     function addStatewideLocal() {
       if (!localAll.length) return;
       refresh();
       TABS.forEach(function (k) {
         var have = {}; tabs[k].forEach(function (p) { have[p.id] = 1; });
+        var near = tabs[k].length;
+        // State-wide fallback: rural PINs keep a useful tourism/culture list (plus at least 8 per tab) nearest-first.
+        var need = k === 'tourism' ? 90 : 8;
+        var add = Math.max(0, need - near);
+        if (!add) return;
         var extras = localAll.filter(function (p) { return p.tabGroup === k && p.distanceKm > 45 && !have[p.id]; })
           .sort(function (a, b) { return a.distanceKm - b.distanceKm; });
-        // State-wide fallback: every tab keeps a useful nearest list even for rural PINs.
-        var need = k === 'tourism' ? 90 : 8;
-        var add = Math.max(0, need - tabs[k].length);
-        if (!add) return;
         extras.slice(0, add).forEach(function (p) { tabs[k].push(p); localStatewide = true; });
       });
     }
 
-    var localP = fetchLocalDataset(place).then(function (items) {
-      localAll = items;
-      if (!items.length) return;
+    // Collect every state's postal dataset (one compact request) so the Government Offices tab shows
+    // all India Post offices for the searched PIN (PIN itself is already injected before merge).
+    var postP = Promise.resolve([]);
+    var localP = Promise.all([fetchLocalDataset(place), postP]).then(function (res) {
+      var items = res[0], posts = res[1] || [];
+      posts.forEach(function (o, i) {
+        if (o.pincode !== place.pin) return;
+        var sub = /H\.?\s*O\b|Head Post Office/i.test(o.name) ? 'Head post office' : (/S\.?\s*O\b|Sub Post Office/i.test(o.name) ? 'Sub post office' : (/B\.?\s*O\b|Branch Post Office/i.test(o.name) ? 'Branch post office' : 'Post office'));
+        var addr = [o.block && o.block !== o.district ? o.block + ' block' : '', o.district, o.state, o.pincode].filter(Boolean).join(', ');
+        // small deterministic spread around the PIN centre so map pins do not stack on one pixel
+        var ang = i * 2.399963, rad = 0.0008 * Math.sqrt(i + 1);
+        var lat = place.lat + Math.cos(ang) * rad * 0.9, lng = place.lng + Math.sin(ang) * rad * 1.05;
+        items.push({
+          id: 'indiapost-' + slug(o.name + '-' + o.pincode) + '-' + i, name: o.name, category: 'post_office', mapCategory: 'post_office', tabGroup: 'government',
+          subType: sub, address: addr, lat: lat, lon: lng, distanceKm: haversineKm(place.lat, place.lng, lat, lng),
+          source: 'India Post', phone: o.phone || '', website: '', hours: '', operator: 'India Post', imageUrl: '', summary: 'Official India Post office for PIN ' + o.pincode + ' · ' + (o.block || o.district) + ' block'
+        });
+      });
+      localAll = items; localTotal = items.length; localCounts = {};
+      if (!items.length) return items;
       sources.local = true;
       var byTab = {};
-      items.forEach(function (p) { (byTab[p.tabGroup] = byTab[p.tabGroup] || []).push(p); });
+      items.forEach(function (p) { (byTab[p.tabGroup] = byTab[p.tabGroup] || []).push(p); localCounts[p.tabGroup] = (localCounts[p.tabGroup] || 0) + 1; });
       TABS.forEach(function (k) {
         var list = (byTab[k] || []).sort(function (a, b) { return a.distanceKm - b.distanceKm; });
-        var cap = k === 'tourism' ? 120 : 80;
+        // Nearby local records (<= 45 km), nearest first; capped for DOM speed, the full state DB stays on R2.
+        var cap = k === 'tourism' ? 300 : 250;
         list.filter(function (p) { return p.distanceKm <= 45; }).slice(0, cap).forEach(function (p) { tabs[k].push(p); });
       });
+      // The India Post entries were pre-settled before the Overpass waves; drop duplicates by id after merge.
+      return items;
     });
 
     return localP.then(function () {
@@ -618,12 +641,19 @@
       return null;
     }).then(function () {
       if (myToken !== token) return null;
-      addStatewideLocal();
       refresh();
+      // The India Post entries can appear twice (pre-settled + state dataset); drop by id after dedupe.
+      if (tabs.government) {
+        var seen = {}, gov = [];
+        tabs.government.forEach(function (p) { if (!seen[p.id]) { seen[p.id] = 1; gov.push(p); } });
+        tabs.government = gov;
+      }
+      // State-wide fallback adds the nearest tourism/culture entries beyond 45 km (and a minimum for other tabs).
+      addStatewideLocal();
       var all = []; TABS.forEach(function (k) { all = all.concat(tabs[k]); });
       var dataset = {
         query: place.query, place: place, origin: origin, radiusKm: maxRadius, districtUsed: districtUsed,
-        statewide: localStatewide,
+        statewide: !!(sources.local || localStatewide), localStatewide: localStatewide, localTotal: localTotal, localCounts: localCounts,
         tabs: tabs, all: all, total: all.length, errors: errors, sources: sources,
         generatedAt: new Date().toISOString(), cached: false
       };
