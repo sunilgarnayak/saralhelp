@@ -1382,9 +1382,7 @@
             '<div class="mk-lists"><div><p class="mk-lh">Top gainers</p>' + sorted.slice(0, 5).map(lrow).join('') + '</div>' +
             '<div><p class="mk-lh">Top losers</p>' + sorted.slice(-5).reverse().map(lrow).join('') + '</div></div>'
           : '<p class="mk-note">No published moves for this index right now.</p>') +
-        '<p class="mk-note" style="margin-top:18px;max-width:80ch">' + (own
-          ? 'Day change is the last close against the close before it, from the public NSE constituent list and Yahoo prices.'
-          : 'NSE publishes constituent lists for ' + (names.length ? names.join(', ') : 'the India indices') + ', so every other index shows its region peers instead. Day change is the last close against the close before it.') + '</p>';
+        (own ? '' : '<p class="mk-note" style="margin-top:18px;max-width:80ch">NSE publishes constituent lists for ' + (names.length ? names.join(', ') : 'the India indices') + ', so every other index shows its region peers instead.</p>');
       stripPrices();
     }
 
@@ -1507,7 +1505,7 @@
         '<div id="mkMetrics"></div>' +
         '<div id="mkPanels"></div>' +
         '<div id="mkLive"></div>' +
-        '<p class="mk-note" style="margin-top:34px;max-width:82ch">Candles for 53 world indices in eight intervals plus 578 stocks and ETFs in daily, weekly and monthly bars, drawn in your browser with TradingView’s open-source Lightweight Charts engine and this site’s own published data — free, unlimited, no per-view cap and no symbol lock. Drag to pan, scroll or pinch to zoom, hover for the OHLC read-out, draw with the tool rail inside the chart, open the indicator menu in the rail for SMA, EMA, Bollinger Bands, volume and RSI with your own overbought and oversold levels, and switch OB for order blocks (off by default). Intraday history runs 7 sessions on 1m, 60 days on 5m, 10m and 15m, and a year on 1h; 1m and 5m candles republish about every 5 minutes and 15m, 1h, daily, weekly and monthly about every 30. The index snapshot fan above reads Yahoo Finance quotes and follows whichever index is in the chart. Educational viewer, not investment advice.</p>';
+        '<p class="mk-note" style="margin-top:34px;max-width:82ch">Educational viewer, not investment advice.</p>';
       renderStrip();
       drawToolbar();
       drawChart();
