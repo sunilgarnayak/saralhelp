@@ -2871,3 +2871,6 @@ RESULT-ADDENDUM 2026-12-25 - local-map v10 heading gradient committed as ae1a57a
 
 RESULT 2026-12-25 - Local globe space scene SHIPPED (page 16, owner: dark spaces look empty, add stars/comets/sun). Live key: local-map.v12.css (v11 superseded pre-commit), JS local-map.v8.js unchanged, page 16 + template synced. Scene is CSS-only on .shmap-frame background: 28-star field (2 layers) + faint milky band + sun glow at 93pct/20pct; #shmap background transparent + z-index 1 so satellite globe space shows the frame scene while street/dark opaque tiles cover it; one comet ::after layer (150x34px, z0, pointer-events none) drifts 80x40px on 11s alternate loop via shmapCometDrift, static under existing reduced-motion block. Verified live: fresh tabs desktop + 375 - sun visible in open right space, slim comet upper-left, subtle stars in dark corners, controls untouched (z10-50), overflowX 0, 0 console errors. Detector: only pre-existing font warnings + prior heading gradient-text warning, no new findings. Commit follows.
 
+
+RESULT-ADDENDUM 2026-12-25 - local-map v12 space scene committed as 8fb76e2 (wp/local-map.css + wp/saralhelp-local-page.html + claim/result above). Live key remains local-map.v12.css; next free v13.
+
