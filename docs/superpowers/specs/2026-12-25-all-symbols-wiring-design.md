@@ -97,16 +97,29 @@ time, and 99% of files are never opened. B gives the same user-visible result.
 ### 3. On-demand company wiring — mu-plugin overview (edit)
 
 - Snapshot hit → exactly today's path (no behaviour change for the 597).
-- Miss → live resolve, same payload shape the UI already renders:
-  Yahoo chart/quote call via existing `shmfd_http` (quote, previous close,
-  day range, 52w from 1y bars, sparkline closes, chart ranges 1D..MAX from
-  the same call family `refresh-fundamentals.mjs` uses); profile fields
-  (name/exchange/currency) from the directory row; ratios null where Yahoo
-  summary is unavailable; statements = Screener adapter for `.NS` (existing
-  code), else `null` with the UI's existing "not reported" treatment.
-- Transient cache: quote/chart 5 min, profile per directory version.
-  Failure (Yahoo 404/rate-limit) → honest 502 error payload the UI already
-  renders with Retry. **Nothing estimated.**
+- Miss → live resolve, same payload shape the UI already renders. Transport
+  matters (verified 2026-12-25): Yahoo's chart API sends **no CORS header**
+  (browser-direct blocked), and **Yahoo is unreachable from the MilesWeb host**
+  (IPv4 refused / IPv6 no route — board RESULT, proxy deleted). So the Yahoo
+  call goes through a tiny Cloudflare Worker proxy (`cloudflare/quotes-worker.mjs`
+  in repo, ~50 lines: allowlisted `/v8/finance/chart/*` + quote endpoints,
+  symbol regex = directory symbols, Cache API 300 s, pass-through status):
+  mu-plugin (MilesWeb → CF edge, reachable) → Worker → Yahoo → cached
+  payload (quote, previous close, day range, 52w from 1y bars, sparkline
+  closes, chart ranges 1D..MAX). Profile fields (name/exchange/currency)
+  come from the directory row; ratios null where unavailable; statements =
+  Screener adapter for `.NS` (existing code, reachable from MilesWeb), else
+  `null` with the UI's existing "not reported" treatment.
+- Caching: Worker Cache API 300 s + mu-plugin transient 5 min (quote/chart),
+  profile per directory version. Failure (Yahoo 404/rate-limit, Worker not
+  yet deployed) → honest error payload the UI already renders with Retry;
+  pre-Worker, a directory-only global symbol shows its directory identity +
+  "not reported" states — never fabricated numbers. **Nothing estimated.**
+- **Owner action (one-time):** deploy the Worker needs a Cloudflare token
+  with Workers Edit on account `fde6eb27…` (current token is purge-only —
+  board T-12). Paste-deploy from the dashboard works too; the file is the
+  spec. Until deployed, §3's global on-demand path is dark; search, indices,
+  NSE Screener path, and the scheduled 597 all work without it.
 
 ### 4. All world indices — `chart-series.mjs` (edit) + manifest
 
@@ -141,6 +154,21 @@ time, and 99% of files are never opened. B gives the same user-visible result.
 - Live Indices: picker/groups come from the manifest; search already exists.
   No visual redesign (owner has been iterating visuals with the Finance
   session in parallel — do not collide).
+
+## Limits budget — GitHub / Cloudflare / MilesWeb (verified 2026-12-25)
+
+Configured so nothing hits a paid limit. Owner constraint: free.
+
+| Surface | Budget today | After this work | Why it stays free |
+|---|---|---|---|
+| GitHub Actions (public repo `sunilgarnayak/saralhelp`) | intraday `*/5` (288 runs/day, `timeout-minutes: 10` already set), history `*/30`, fundamentals daily, content hourly | + directory weekly (1 run/wk) | Public-repo standard minutes are $0; scheduler delay is the only risk and the UI's feed-status dot already says so honestly. No artifacts uploaded (no storage quota). Add `concurrency: {group: intraday, cancel-in-progress: true}` so a backlog never stacks runs. |
+| Cloudflare R2 writes | ≈847k/mo (42 indices, all interval tiers) | <1M/mo (§4 tiers: 42 full intraday + new indices aggregates/hourly-1h ≈ +99k) | Inside the 1M/mo free Class A tier = $0. Builder computes projected writes from the verified index count and **must** report if ≥950k (trim hourly set; never buggy-warn silently). |
+| Cloudflare reads / Worker | media Worker immutable cache; chart JSONs served from edge | + directory chunks (mu-plugin transient 30 min ≈ ≤4k fetches/mo) + quotes Worker (Cache API absorbs repeats) | Edge cache keeps R2 Class B negligible; Worker free tier 100k req/day is far above on-demand open volume (each open = 1–2 cached calls). |
+| MilesWeb (origin, WP) | PHP 8.2 + WP-CLI; **no Node** (`node: command not found`), **no crontab** (`Command unavailable in website container`, probed 2026-12-25), Yahoo unreachable | unchanged role: WP + mu-plugin (§2 search over R2 chunks, §3 Screener adapter) | MilesWeb is *not* required for publishing and cannot run it; GitHub stays the publisher. If a future plan adds cron+node, the same Node scripts move verbatim — zero redesign. |
+
+No new Cloudflare zone config is required (existing cache rules + media
+Worker stand). The only CF-side addition is the §3 quotes Worker, gated on
+the owner's Workers-Edit token.
 
 ### 6. SEO / honesty
 
@@ -190,8 +218,10 @@ on R2 are inert without readers. No data migration, no schema change.
 
 ## Files touched (claims at build time)
 
-NEW `agent/finance/build-all-symbols.mjs`, `.github/workflows/all-symbols-refresh.yml`;
-EDIT `agent/finance/chart-series.mjs`, `mu-plugins/saralhelp-markets-fundamentals.php`,
+NEW `agent/finance/build-all-symbols.mjs`, `.github/workflows/all-symbols-refresh.yml`,
+`cloudflare/quotes-worker.mjs` (paste-ready spec; deploy needs owner's Workers-Edit token);
+EDIT `agent/finance/chart-series.mjs`, `.github/workflows/finance-chart-intraday.yml`
+(concurrency guard only), `mu-plugins/saralhelp-markets-fundamentals.php`,
 `wp/dash-markets.js` (only if manifest read needs it → v69), page-17 refs for
 changed assets only, `data/finance/universe.v1.json` untouched,
 `.ai/DECISIONS.md` + `.ai/COORDINATION.md` entries. No edits to
