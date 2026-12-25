@@ -1,5 +1,5 @@
 /* SaralHelp Local — multi-source local directory engine (page 16).
-   Served from R2: https://saralhelp.com/media/site/local-directory-engine.v14.js
+   Served from R2: https://saralhelp.com/media/site/local-directory-engine.v15.js
    Shared dataset for the map Civic directory/pins and the bottom service tabs:
    PIN/place resolution (India Post + Nominatim/Photon), OpenStreetMap Overpass (5→15→25→40 km with
    mirror fallback), Wikipedia GeoSearch enrichment for Tourist Attractions, India Post post offices
@@ -459,7 +459,7 @@
             id: x.id || ('local-' + idx), name: String(x.name).trim(), category: c.mapCategory, mapCategory: c.mapCategory, tabGroup: c.tabGroup, subType: c.subType,
             address: x.address || [x.street, x.locality, x.district, x.state].filter(Boolean).join(', ') || '', lat: lat, lon: lon, distanceKm: dist,
             source: x.source || 'Local dataset', phone: x.phone || '', website: x.website || '', hours: x.hours || x.opening_hours || '', operator: x.operator || '',
-            imageUrl: x.imageUrl || x.image_url || '', summary: x.summary || ''
+            imageUrl: x.imageUrl || x.image_url || '', logo: !!x.logo, imageCredit: x.imageCredit || '', summary: x.summary || ''
           });
         });
         return out;

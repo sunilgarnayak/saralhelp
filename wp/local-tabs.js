@@ -1,5 +1,5 @@
 /* SaralHelp Local — tab bar + bento service directory panels below the map (page 16).
-   Served from R2: https://saralhelp.com/media/site/local-tabs.v5.js
+   Served from R2: https://saralhelp.com/media/site/local-tabs.v7.js
    Tabs: MyNeta (existing #local-reps — untouched), Hospitals, Schools & Colleges, Government Offices,
    Public Utility Office, Tourist Attraction. Every service tab renders a category bento: an accent count
    tile, the nearest/featured place, live stats, category tiles that filter the list, and a photo-led bento
@@ -168,11 +168,15 @@
     return counts;
   }
   function featureIndex(name, items) {
-    if (name === 'tourism') {
-      for (var i = 0; i < Math.min(items.length, 14); i++) if (safeUrl(items[i].imageUrl)) return i;
+    var firstLogo = -1;
+    var lim = Math.min(items.length, name === 'tourism' ? 16 : 12);
+    for (var i = 0; i < lim; i++) {
+      if (safeUrl(items[i].imageUrl)) {
+        if (!items[i].logo) return i;
+        if (firstLogo < 0) firstLogo = i;
+      }
     }
-    for (var j = 0; j < Math.min(items.length, 10); j++) if (safeUrl(items[j].imageUrl)) return j;
-    return 0;
+    return firstLogo > -1 ? firstLogo : 0;
   }
   function familyForFilter(name, key, items) {
     if (key === 'all') return items.map(function (p, i) { return i; });
@@ -203,6 +207,7 @@
     var feat = items[featIdx];
     var nearest = items[0];
     var featImg = safeUrl(feat.imageUrl);
+    var featIsLogo = !!(feat.logo && featImg);
     var featSum = feat.summary || feat.address || '';
     var topFamily = activeCats.slice().sort(function (a, b) { return (counts[b.key] || 0) - (counts[a.key] || 0); })[0];
     var extent = ds && ds.statewide ? 'State-wide directory' : ('Within ' + (c.radius || 25) + ' km');
@@ -213,12 +218,14 @@
         '<div class="shb-hero-foot"><span>' + iconSvg('pin') + 'Nearest ' + esc(fmtDist(nearest.distanceKm)) + '</span><span>' + esc(extent) + '</span></div>' +
       '</article>';
     var featureMedia = featImg
-      ? '<span class="shb-feat-media"><img src="' + esc(featImg) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add(\'is-fallback\');this.remove()"><span class="shb-feat-fb">' + iconSvg(name) + '</span></span>'
+      ? (featIsLogo
+        ? '<span class="shb-feat-media is-logo"><img src="' + esc(featImg) + '" alt="" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add(\'is-fallback\');this.remove()"><span class="shb-feat-fb">' + iconSvg(name) + '</span></span>'
+        : '<span class="shb-feat-media"><img src="' + esc(featImg) + '" alt="" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add(\'is-fallback\');this.remove()"><span class="shb-feat-fb">' + iconSvg(name) + '</span></span>')
       : '<span class="shb-feat-media is-fallback"><span class="shb-feat-fb">' + iconSvg(name) + '</span><span class="shb-feat-tag">' + esc(feat.subType || cfg.label) + '</span></span>';
-    var feature = '<article class="shb-tile shb-feature' + (featImg ? ' has-photo' : '') + '" style="--c:' + cfg.color + '">' +
+    var feature = '<article class="shb-tile shb-feature' + (featImg && !featIsLogo ? ' has-photo' : '') + (featIsLogo ? ' has-logo' : '') + '" style="--c:' + cfg.color + '">' +
         featureMedia +
         '<div class="shb-feat-body">' +
-          '<span class="shb-kicker">' + (featIdx > 0 && featImg ? 'Featured place' : 'Nearest ' + esc(cfg.one)) + '</span>' +
+          '<span class="shb-kicker">' + (featIdx > 0 && featImg && !featIsLogo ? 'Featured place' : 'Nearest ' + esc(cfg.one)) + '</span>' +
           '<h3 class="shb-feat-name">' + esc(feat.name) + '</h3>' +
           '<p class="shb-feat-sub">' + esc(feat.subType || cfg.label) + ' · ' + esc(fmtDist(feat.distanceKm)) + ' away</p>' +
           (featSum ? '<p class="shb-feat-sum">' + esc(featSum) + '</p>' : '') +
@@ -262,17 +269,21 @@
   function tileHtml(name, p, idx) {
     var cfg = CFG[name];
     var img = safeUrl(p.imageUrl);
+    var isLogo = !!(img && p.logo);
     var meta = placeMeta(p);
-    var tel = telOf(p);
-    var thumb = img
-      ? '<span class="shb-photo"><img src="' + esc(img) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add(\'is-fallback\');this.remove()"><span class="shb-photo-fb" aria-hidden="true">' + iconSvg(name) + '</span><span class="shb-photo-tag">' + esc(p.subType || cfg.label) + '</span></span>'
-      : '';
-    return '<article class="shb-card' + (img ? ' has-photo' : '') + '" style="--c:' + cfg.color + '">' +
-      thumb +
+    var addrDup = p.summary && p.address && String(p.summary).toLowerCase().indexOf(String(p.address).toLowerCase()) > -1;
+    var visual = '';
+    if (isLogo) {
+      visual = '<span class="shb-logo"><img src="' + esc(img) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.style.display=\'none\'"></span>';
+    } else if (img) {
+      visual = '<span class="shb-photo"><img src="' + esc(img) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add(\'is-fallback\');this.remove()"><span class="shb-photo-fb" aria-hidden="true">' + iconSvg(name) + '</span><span class="shb-photo-tag">' + esc(p.subType || cfg.label) + '</span></span>';
+    }
+    return '<article class="shb-card' + (img && !isLogo ? ' has-photo' : '') + (isLogo ? ' is-logo' : '') + '" style="--c:' + cfg.color + '">' +
+      visual +
       '<div class="shb-card-top"><span class="shb-type">' + iconSvg(name) + esc(p.subType || cfg.label) + '</span><span class="shb-dist">' + esc(fmtDist(p.distanceKm)) + '</span></div>' +
       '<h4 class="shb-name">' + esc(p.name) + '</h4>' +
       (p.summary ? '<p class="shb-sum">' + esc(p.summary) + '</p>' : '') +
-      (p.address ? '<p class="shb-addr">' + esc(p.address) + '</p>' : '') +
+      (p.address && !addrDup ? '<p class="shb-addr">' + esc(p.address) + '</p>' : '') +
       (meta.length ? '<p class="shb-meta">' + meta.join(' · ') + '</p>' : '') +
       '<div class="shb-card-foot">' + actionsHtml(idx, p) + '<span class="shb-src">' + esc(p.source || '') + '</span></div>' +
       '</article>';

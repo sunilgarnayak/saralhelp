@@ -1,5 +1,5 @@
 /* SaralHelp Local — tab bar + bento service panels below the map section (page 16).
-   Served from R2: https://saralhelp.com/media/site/local-tabs.v8.css
+   Served from R2: https://saralhelp.com/media/site/local-tabs.v10.css
    Pills: white capsule with solid ink active pill (matches the news section bar).
    Panels: MyNeta (existing #local-reps) + category bento service directories (hero count tile,
    nearest/featured tile, live stats, category tiles, photo-led bento list). */
@@ -442,6 +442,29 @@
 }
 .shb-photo img { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; display: block; }
 .shb-photo.is-fallback { display: none; }
+.shb-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 78px;
+  padding: 12px 18px;
+  margin-bottom: 3px;
+  border-radius: 16px;
+  background: var(--shb-soft);
+  border: 1px solid var(--shb-border);
+  overflow: hidden;
+}
+.shb-logo img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; display: block; }
+.shb-feat-media.is-logo {
+  height: 98px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 20px;
+  background: var(--shb-soft);
+  border-bottom: 1px solid var(--shb-border);
+}
+.shb-feat-media.is-logo img { position: static; width: auto; height: auto; max-width: 190px; max-height: 62px; object-fit: contain; }
 .shb-photo-fb { position: absolute; inset: 0; display: grid; place-items: center; color: var(--c); }
 .shb-photo-fb svg { width: 30px; height: 30px; }
 .shb-photo-tag {
