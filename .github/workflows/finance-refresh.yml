@@ -28,7 +28,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Refresh live quotes, AMFI NAV and NVIDIA money brief
+      - name: Refresh live quotes, AMFI NAV and money brief
         env:
           NVIDIA_KEY_1: ${{ secrets.NVIDIA_KEY_1 }}
           NVIDIA_KEY_2: ${{ secrets.NVIDIA_KEY_2 }}
@@ -44,3 +44,5 @@ jobs:
           NVIDIA_KEY_12: ${{ secrets.NVIDIA_KEY_12 }}
           NVIDIA_KEY_13: ${{ secrets.NVIDIA_KEY_13 }}
         run: node agent/finance/refresh-live.mjs
+      - name: Publish index candle series (42 indices x 6 timeframes)
+        run: node agent/finance/chart-series.mjs
