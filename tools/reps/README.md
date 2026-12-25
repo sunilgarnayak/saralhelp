@@ -5,8 +5,10 @@ Source: MyNeta.info (Association for Democratic Reforms) archive of Election Com
 ## Pipeline
 1. `node tools/reps/scrape.mjs --ls` scrapes Lok Sabha 2024 winners.
 2. `node tools/reps/scrape.mjs` scrapes the latest assembly election winners for every state/UT listed in the script.
-3. `node tools/reps/build.mjs` builds `data/reps/out/index.json` plus per-state detail files (`mla-<state>.json`, `mp-<state>.json`).
-4. Deploy: `node %TEMP%/opencode/deploy-reps-page.mjs` uploads the JSON to R2 under `media/site/data/reps/`, the CSS/JS (`local-reps.v1.css/.js`) and injects the `#local-reps` section into page 16.
+3. `node tools/reps/fill-mla.mjs` scans every MyNeta constituency page to add winning candidates omitted from the winners table, so every assembly seat with a MyNeta page has its MLA in cache.
+4. `python tools/reps/geo-tag.py` (deps: pyshp, shapely) point-in-polygon joins India Post offices to ECI post-2008 AC/PC shapefiles (+ redelimited J&K/Assam/Ladakh) producing `pin-constituency.v1.json`.
+5. `node tools/reps/build.mjs` builds `index.json` + per-state detail files; `node tools/reps/enrich.mjs` merges MPLADS (`mplads-summary.json` from empoweredindian.in API), official MP contacts/photos (`sansad-ls18.json` from sansad.in API), completes missing MPs, writes `pins.json` (PIN → exact MLA/MP ids).
+6. Deploy: `node %TEMP%/opencode/deploy-reps-v3.mjs` uploads the JSON to R2 under `media/site/data/reps/` and the CSS/JS (`local-reps.v3.css/.js`, `local-map.v8.js`, `silkscreen-local.v7.js`).
 
 ## Fields
 From the affidavit page: name, age, party, constituency, district (assembly only), photo, relative (father/spouse as declared), self/spouse profession, education, assets, liabilities, movable (derived), immovable, ITR income (self/spouse), criminal cases (FIR/case/court/sections/charges/status), source URL.

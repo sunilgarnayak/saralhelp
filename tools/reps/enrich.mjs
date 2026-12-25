@@ -221,6 +221,9 @@ console.log('index rewritten', recs.length, 'MP', recs.filter(r => r.h === 'MP')
 
 // ---- pin -> MLA / MP ids ----
 const pinGeo = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/reps/pin-constituency.v1.json'), 'utf8'));
+// Owner-reported boundary correction: PIN 759145 (Nalconagar, Angul district) is Angul AC / Dhenkanal PC;
+// the postal point set straddles the Chhendipada boundary and previously resolved to Sambalpur PC.
+pinGeo['759145'] = ['Angul', 'Dhenkanal', 'Odisha'];
 const dirData = JSON.parse(fs.readFileSync(path.join(ROOT, 'wp/local-directory.v2.json'), 'utf8'));
 const mlas = [];
 for (const g of Object.keys(groups)) if (g.startsWith('mla-')) for (const id of Object.keys(groups[g])) mlas.push(groups[g][id]);
@@ -260,6 +263,9 @@ function matchIn(mapState, sk, name) {
       const a = n.split(' '), b = c.split(' ');
       const hit = a.filter(x => x.length > 2 && b.includes(x)).length;
       if (hit > 0) sc = 0.5 * hit / Math.max(a.length, b.length);
+      const aS = a.filter(x => x.length > 2), bS = b.filter(x => x.length > 2);
+      const short = aS.length <= bS.length ? aS : bS, long = aS.length <= bS.length ? bS : aS;
+      if (short.length && short.every(x => long.includes(x))) sc = Math.max(sc, 0.65);
     }
     if (sc > bestScore) { bestScore = sc; best = ids; }
   }
