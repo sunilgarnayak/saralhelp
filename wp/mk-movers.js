@@ -43,6 +43,56 @@
   var IC_L = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
   var IC_R = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 
+  // Symbol + logo manifest (media/site/stock-logos/manifest.v1.json, built by scripts/fetch_stock_logos.mjs):
+  // logos = { NSE_SYMBOL: extension }, names = { normalised company/index name: symbol }. Constituent
+  // rows in the movers lists carry only a company name, so the manifest is what lets the cards use
+  // the real NSE symbol (ADANIENT, TECHM...) and the real logo instead of name-derived pseudo tickers.
+  var LOGO_MANIFEST_URL = 'https://saralhelp.com/media/site/stock-logos/manifest.v1.json';
+  var logoManifest = null, manifestLoading = false;
+  function normName(s) {
+    return String(s || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim()
+      .replace(/\b(limited|ltd|plc|inc|incorporated|corporation|corp|company|co)\b/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+  }
+  function loadLogoManifest() {
+    if (logoManifest || manifestLoading) return;
+    manifestLoading = true;
+    fetch(LOGO_MANIFEST_URL, { cache: 'force-cache' })
+      .then(function (r) { return r.ok ? r.text() : ''; })
+      .then(function (t) {
+        manifestLoading = false;
+        var j = null; try { j = JSON.parse(t.replace(/^\uFEFF/, '')); } catch (e) {}
+        if (!j || !j.logos) return;
+        logoManifest = j;
+        lastSig = ''; // rebuild the decks so the newly resolved symbols/logos appear
+        try { upgrade(); } catch (e) {}
+        // chart legend marks rendered before the manifest arrived: refresh their logo chain in place
+        Array.prototype.forEach.call(doc.querySelectorAll('img[data-mkm-tk]'), function (img) {
+          if (img.closest && img.closest('#mkMoversHost')) return;
+          var urls = logoCandidates(img.getAttribute('data-mkm-tk'));
+          img.setAttribute('data-mkm-src', JSON.stringify(urls));
+          img.setAttribute('data-mkm-i', '0');
+          img.src = urls[0];
+        });
+        try { doc.dispatchEvent(new CustomEvent('sh-mkm-symbols')); } catch (e) {}
+      })
+      .catch(function () { manifestLoading = false; });
+  }
+  function resolveSymbol(r) {
+    if (r && r.sym) return String(r.sym).trim();
+    if (logoManifest && logoManifest.names && r && r.name) {
+      var n = normName(r.name);
+      var hit = logoManifest.names[n] || logoManifest.names[n.replace(/\band\b/g, ' ').replace(/\s+/g, ' ').trim()];
+      if (hit) return hit;
+      var raw = String(r.name).toLowerCase().trim();
+      if (logoManifest.names[raw]) return logoManifest.names[raw];
+    }
+    return '';
+  }
+  function symbolFor(sym, name) {
+    return resolveSymbol({ sym: sym, name: name });
+  }
+
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; });
   }
@@ -72,26 +122,33 @@
     return out;
   }
   function tickerOf(r) {
-    if (r.sym) return String(r.sym).replace(/^\^/, '').replace(/\.(NS|BO)$/i, '').toUpperCase();
-    var t = r.name.toUpperCase().replace(/&/g, ' ').replace(/[^A-Z0-9]+/g, ' ').trim().split(/\s+/);
+    var s = resolveSymbol(r);
+    if (s) return String(s).replace(/^\^+/, '').replace(/\.(NS|BO)$/i, '').toUpperCase();
+    var t = (r.name || '').toUpperCase().replace(/&/g, ' ').replace(/[^A-Z0-9]+/g, ' ').trim().split(/\s+/);
     var skip = /^(THE|AND|OF|LTD|LIMITED|INDIA|INDUSTRIES|ENTERPRISES|CORP|CORPORATION|COMPANY|CO|BANK|INDUSTRIAL)$/;
     var w = t.filter(function (x) { return !skip.test(x); });
     if (!w.length) w = t;
     return w.slice(0, 2).map(function (x) { return x.slice(0, 5); }).join('').slice(0, 9) || '—';
   }
   function logoCandidates(ticker) {
-    var t = ticker.replace(/[^A-Z0-9_-]/g, '') || 'X';
+    var t = String(ticker || '').toUpperCase().replace(/^\^+/, '').replace(/[^A-Z0-9_&-]/g, '') || 'X';
     var urls = [];
-    if (LOGO_LOCAL[t]) urls = LOGO_EXT.map(function (e) { return LOGO_BASE + encodeURIComponent(t) + '.' + e; });
+    var ext = logoManifest && logoManifest.logos ? logoManifest.logos[t] : '';
+    if (ext) urls.push(LOGO_BASE + encodeURIComponent(t) + '.' + ext);
+    else if (LOGO_LOCAL[t]) urls = LOGO_EXT.map(function (e) { return LOGO_BASE + encodeURIComponent(t) + '.' + e; });
     var dom = DOMAINS[t];
     if (dom) urls.push('https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://' + encodeURIComponent(dom) + '&size=128');
-    var mons = t.slice(0, 2).toUpperCase();
+    var mons = t.replace(/[^A-Z0-9]/g, '').slice(0, 2) || '—';
     urls.push('data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#0F172A"/><text x="32" y="40" font-family="IBM Plex Mono,monospace" font-size="24" font-weight="600" text-anchor="middle" fill="#F8FAFC">' + mons + '</text></svg>'));
     return urls;
   }
   function logoHtml(ticker) {
     var urls = logoCandidates(ticker);
     return '<img src="' + esc(urls[0]) + '" alt="" width="28" height="28" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-mkm-src="' + esc(JSON.stringify(urls)) + '" data-mkm-i="0">';
+  }
+  function logoImg(ticker, cls) {
+    var urls = logoCandidates(ticker);
+    return '<img class="' + esc(cls || '') + '" src="' + esc(urls[0]) + '" alt="" width="18" height="18" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-mkm-tk="' + esc(String(ticker || '').toUpperCase()) + '" data-mkm-src="' + esc(JSON.stringify(urls)) + '" data-mkm-i="0">';
   }
 
   function deckHtml(title, kind, rows, maxAbs, deckId) {
@@ -227,9 +284,11 @@
     deck.addEventListener('mousemove', function () { deck._hold = true; });
     deck.addEventListener('mouseleave', function () { deck._hold = false; });
   }
-  function wireLogos(host) {
-    if (host._mkmLogoBound) return; host._mkmLogoBound = true;
-    host.addEventListener('error', function (e) {
+  // One document-level capture listener drives the logo fallback chain (self-hosted mark -> remote
+  // favicon -> ticker monogram) for card tiles and for chart legend marks that reuse logoImg().
+  function wireLogos() {
+    if (doc._mkmLogoBound) return; doc._mkmLogoBound = true;
+    doc.addEventListener('error', function (e) {
       var img = e.target; if (!img || img.tagName !== 'IMG' || !img.hasAttribute('data-mkm-src')) return;
       var list = []; try { list = JSON.parse(img.getAttribute('data-mkm-src')); } catch (x) {}
       var i = Number(img.getAttribute('data-mkm-i') || 0) + 1;
@@ -256,7 +315,6 @@
     var prev = {};
     Array.prototype.forEach.call(host.querySelectorAll('[data-mkm-deck]'), function (d) { prev[d.getAttribute('data-mkm-deck')] = d._on || 0; });
     host.innerHTML = (gainRows.length ? deckHtml('Top gainers', 'gainers', gainRows, maxAbs, 'gainers') : '') + (lossRows.length ? deckHtml('Top losers', 'losers', lossRows, maxAbs, 'losers') : '');
-    wireLogos(host);
     Array.prototype.forEach.call(host.querySelectorAll('[data-mkm-deck]'), function (deck) {
       wireDeck(deck); gotoDeck(deck, prev[deck.getAttribute('data-mkm-deck')] || 0); deckTimer(deck);
     });
@@ -266,7 +324,6 @@
   }
   function wireDecks() {
     var host = doc.getElementById(HOST_ID); if (!host) return;
-    wireLogos(host);
     Array.prototype.forEach.call(host.querySelectorAll('[data-mkm-deck]'), function (deck) { wireDeck(deck); if (!deck._timer) deckTimer(deck); });
   }
   var relayout = 0;
@@ -294,12 +351,14 @@
     return true;
   }
   function start() {
+    wireLogos();
+    loadLogoManifest();
     if (watch()) return;
     var tries = 0;
     var timer = setInterval(function () { tries++; if (watch() || tries > 80) clearInterval(timer); }, 400);
     doc.addEventListener('sh-finance-route', function () { setTimeout(watch, 50); });
   }
 
-  root.SHMkMovers = { upgrade: upgrade, watch: watch, ensureHost: ensureHost, _parseRows: parseRows, _tickerOf: tickerOf, _logoSrc: logoCandidates };
+  root.SHMkMovers = { upgrade: upgrade, watch: watch, ensureHost: ensureHost, _parseRows: parseRows, _tickerOf: tickerOf, _logoSrc: logoCandidates, logoImg: logoImg, symbolFor: symbolFor, loadManifest: loadLogoManifest };
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start); else start();
 })(typeof window !== 'undefined' ? window : globalThis);
