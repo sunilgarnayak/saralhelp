@@ -335,7 +335,7 @@
 
     p.chart.subscribeCrosshairMove(function (pos) {
       var b = pos && pos.seriesData && pos.seriesData.get(p.ser.candles);
-      p.el.legend.innerHTML = b ? 'O <b>' + num(b.open) + '</b> H <b>' + num(b.high) + '</b> L <b>' + num(b.low) + '</b> C <b>' + num(b.close) + '</b>' +
+      p.el.legend.innerHTML = b ? legendMark(p) + 'O <b>' + num(b.open) + '</b> H <b>' + num(b.high) + '</b> L <b>' + num(b.low) + '</b> C <b>' + num(b.close) + '</b>' +
         (pos.seriesData.get(p.ser.vol) && pos.seriesData.get(p.ser.vol).value ? ' \u00b7 V <b>' + num(pos.seriesData.get(p.ser.vol).value, 0) + '</b>' : '') +
         ' \u00b7 ' + esc(barTime(b.time, isIntra(p.range) || p.range === '1D')) : lastLine(p);
     });
@@ -389,11 +389,21 @@
       (p.intra.open ? ' \u00b7 market open, ticking every few seconds' : ' \u00b7 market closed') + (p.intra.stale ? ' \u00b7 last good snapshot' : '');
   }
 
+  // Logo tile + symbol/name at the start of the pane legend (cards use the same marks via SHMkMovers).
+  function legendMark(p) {
+    var M = (p && p.cur && p.cur.meta) || {}, it = (p && byKey[p.key]) || {};
+    var tk = String((M.ticker || it.ticker || '') + '').replace(/^\^+/, '').replace(/\.(NS|BO)$/i, '').toUpperCase();
+    var name = M.name || it.name || '';
+    var mark = '';
+    try { if (tk && root.SHMkMovers && root.SHMkMovers.logoImg) mark = '<span class="mkd-lmark" aria-hidden="true">' + root.SHMkMovers.logoImg(tk, 'mkd-limg') + '</span>'; } catch (e) {}
+    if (!mark && !tk && !name) return '';
+    return mark + (tk ? '<b class="mkd-ltk">' + esc(tk) + '</b>' : '') + (name && name !== tk ? '<span class="mkd-lname">' + esc(name) + '</span>' : '');
+  }
   function lastLine(p) {
     var b = bars(p), l = b.length ? b[b.length - 1] : null;
     if (!l) return '';
     var v = volSeries(b, isIntra(p.range));
-    return 'O <b>' + num(l[1]) + '</b> H <b>' + num(l[2]) + '</b> L <b>' + num(l[3]) + '</b> C <b>' + num(l[4]) + '</b>' +
+    return legendMark(p) + 'O <b>' + num(l[1]) + '</b> H <b>' + num(l[2]) + '</b> L <b>' + num(l[3]) + '</b> C <b>' + num(l[4]) + '</b>' +
       (v.length && v[v.length - 1] ? ' \u00b7 V <b>' + num(v[v.length - 1], 0) + '</b>' : '') + ' \u00b7 ' + esc(p.range) + ' \u00b7 last bar';
   }
   function labelChart(p) {

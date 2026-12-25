@@ -212,6 +212,9 @@
         '@media(max-width:640px){.mk-grid{grid-template-columns:1fr;grid-template-rows:repeat(4,1fr);gap:6px}}' +
         '.mk-legend{position:absolute;left:6px;top:8px;z-index:3;pointer-events:none;font-size:11.5px;line-height:1.6;color:var(--mk-sub);font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace}' +
         '.mk-legend b{color:var(--mk-ink);font-weight:600}' +
+        '.mk-lgmark{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:5px;background:#fff;border:1px solid var(--mk-hair2,rgba(15,23,42,.14));overflow:hidden;vertical-align:-4px;margin-right:6px}' +
+        '.mk-lgmark img{width:100%;height:100%;object-fit:contain;display:block}' +
+        '.mk-lgname{margin-left:7px;color:var(--mk-sub);font-weight:500}' +
         '.mk-lgbar{margin-left:8px}' +
         '.mk-lgt{margin-left:8px}' +
         '.mk-fail{padding:48px 20px;text-align:center;color:var(--mk-sub);font-size:13.5px;margin:0}' +
@@ -1081,7 +1084,14 @@
       var d = b && b.seriesData && mainSeries ? b.seriesData.get(mainSeries) : null;
       var v = d || (last ? { open: last[1], high: last[2], low: last[3], close: last[4] } : null);
       if (!v) { lg.textContent = ''; return; }
-      lg.innerHTML = '<b>' + esc((meta && meta.name) || curSym) + '</b><span class="mk-lgbar"><span class="mk-o">O ' + fmt(v.open) + '</span> <span class="mk-h">H ' + fmt(v.high) + '</span> <span class="mk-l">L ' + fmt(v.low) + '</span> <b class="' + (v.close >= v.open ? 'ab-pos' : 'ab-neg') + '">' + fmt(v.close) + '</b></span>' +
+      var symKey = String(curSym || '').replace(/^\^+/, '').replace(/\.(NS|BO)$/i, '').toUpperCase();
+      var stk = false; try { stk = isStockSym(curSym); } catch (e) {}
+      var mark = '';
+      try { if (symKey && root.SHMkMovers && root.SHMkMovers.logoImg) mark = '<span class="mk-lgmark" aria-hidden="true">' + root.SHMkMovers.logoImg(symKey, 'mk-lglogo') + '</span>'; } catch (e) {}
+      var label = stk && symKey
+        ? '<b>' + esc(symKey) + '</b><span class="mk-lgname">' + esc((meta && meta.name) || curSym) + '</span>'
+        : '<b>' + esc((meta && meta.name) || curSym) + '</b>';
+      lg.innerHTML = mark + label + '<span class="mk-lgbar"><span class="mk-o">O ' + fmt(v.open) + '</span> <span class="mk-h">H ' + fmt(v.high) + '</span> <span class="mk-l">L ' + fmt(v.low) + '</span> <b class="' + (v.close >= v.open ? 'ab-pos' : 'ab-neg') + '">' + fmt(v.close) + '</b></span>' +
         (b && b.time ? '<span class="mk-lgt">' + esc(istTime(b.time)) + '</span>' : '') +
         (indLab ? '<span class="mk-lgbar">' + indLab + '</span>' : '');
     }
