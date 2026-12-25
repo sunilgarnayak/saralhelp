@@ -3431,3 +3431,6 @@ RESULT 2026-12-25 - Position and trend: card sub-lines more visible, bars/interv
 
 RESULT 2026-12-25 - Option chain column headers louder (owner: "MAKE THESE MORE LOUDER AND VISBLE"). Live keys: mk-options.v4.css + mk-options.v4.js (page 17 ref bumped v3->v4 css, wp/finance-dashboards.html synced, LiteSpeed + CF purged). CSS-only: header band solid light #EDF1F6 / dark #1C2839; th 12px 700 uppercase ink #0F172A (dark #F1F5F9), tracking 0.05em, padding 11px 10px, stronger bottom rule + strike dividers rgba(15,23,42,.18) / rgba(255,255,255,.20); mobile <=720px 11px / 0.04em / 9px 6px. Verified live Playwright 1440 light+dark, 375, 320: computed fontSize 12px desktop / 11px mobile, fontWeight 700, ink colour, band rgb(237,241,246) light / rgb(28,40,57) dark, visible headers CE LTP, CE Chg % (hidden <=560), Strike, PE Chg % (hidden <=560), PE LTP; overflowX 0, 0 page errors. Screenshots: %TEMP%/opencode/sfd-shots/hdr-1440-light.png, hdr-1440-dark.png, hdr-375-light.png, hdr-320-light.png. Next free mk-options css v5 / js v5.
 
+
+
+RESULT-ADDENDUM 2026-12-25 - Option chain louder headers committed as a0fb63c (wp/mk-options.css, wp/finance-dashboards.html, .ai/DECISIONS.md, .ai/COORDINATION.md). Live keys mk-options.v4.css + mk-options.v4.js; next free css v5 / js v5.
