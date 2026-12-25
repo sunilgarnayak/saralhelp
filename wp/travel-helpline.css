@@ -701,3 +701,185 @@ html[data-theme="dark"] .rail-masthead-widget .rmw-toast { background: rgba(9, 2
 html[data-theme="dark"] .rail-masthead-widget .rmw-dot { background: rgba(255, 255, 255, .22); }
 html.sh-no-gpu .rail-masthead-widget .rmw-card { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(255, 255, 255, .95); }
 html.sh-no-gpu[data-theme="dark"] .rail-masthead-widget .rmw-card { background: rgba(11, 26, 45, .96); }
+
+/* ==========================================================================
+   DARK TILE RESTYLE (v3, owner 2026-12-25): match the Local dark widgets.
+   Later sheets (travel-hero / travel-masthead-hero) flatten this widget into
+   one light panel, so these rules carry one extra class level (.rmw-grid /
+   .rmw-row-action) to win the cascade without !important. DOM, tel:/copy
+   behaviour and the carousel are unchanged; both themes render dark tiles.
+   ========================================================================== */
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid {
+  --rmw-surface: #121316;
+  --rmw-border: rgba(255, 255, 255, 0.08);
+  --rmw-border-hover: rgba(255, 255, 255, 0.16);
+  --rmw-divider: rgba(255, 255, 255, 0.08);
+  --rmw-shadow: 0 26px 52px -34px rgba(15, 17, 21, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --rmw-shadow-hover: 0 30px 56px -32px rgba(15, 17, 21, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --rmw-ink-primary: #f5f6f8;
+  --rmw-ink-secondary: #C9CDD4;
+  --rmw-ink-muted: #8F939C;
+  --rmw-accent-blue: #00B4D8;
+  --rmw-pill-gradient: #E03A24;
+  --rmw-pill-gradient-hover: #EE4A33;
+  --rmw-pill-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 8px 18px -8px rgba(0, 0, 0, 0.55);
+  --rmw-pill-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 10px 22px -8px rgba(0, 0, 0, 0.6);
+  grid-template-columns: 1.38fr 1fr 1fr;
+  gap: 12px;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: #f5f6f8;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-card {
+  background: radial-gradient(130% 110% at 50% 0%, #1d1e22 0%, #121316 58%, #0e0f11 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
+  box-shadow: var(--rmw-shadow);
+  padding: 16px 18px 14px;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-card:hover {
+  background: radial-gradient(130% 110% at 50% 0%, #232429 0%, #151619 58%, #101114 100%);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: var(--rmw-shadow-hover);
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-card + .rmw-card {
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-card--hero::before {
+  display: block;
+  background: radial-gradient(ellipse 65% 60% at 88% 12%, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 42%, transparent 75%);
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-hero-orb,
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-icon-sq {
+  background: #1c1d21;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #e7e8ec;
+  box-shadow: none;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-hero-orb { width: 34px; height: 34px; }
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-icon-sq--coral {
+  background: rgba(224, 58, 36, 0.16);
+  border: 1px solid rgba(224, 58, 36, 0.32);
+  color: #FF8A75;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-icon-sq--mint {
+  background: rgba(0, 180, 216, 0.14);
+  border: 1px solid rgba(0, 180, 216, 0.3);
+  color: #4FD8F2;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-red-pill {
+  background: var(--rmw-pill-gradient);
+  box-shadow: var(--rmw-pill-shadow);
+  border-radius: 12px;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-red-pill:hover {
+  background: var(--rmw-pill-gradient-hover);
+  box-shadow: var(--rmw-pill-shadow-hover);
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-red-pill:focus-visible {
+  outline: 2px solid #00B4D8;
+  outline-offset: 2px;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-red-pill--hero {
+  min-width: 104px;
+  height: 44px;
+  font-size: 23px;
+  border-radius: 12px;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-row-action .rmw-red-pill--row {
+  background: #1d1f23;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 10px;
+  color: #ffffff;
+  min-width: 88px;
+  height: 34px;
+  font-size: 16px;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-row-action .rmw-red-pill--row .rmw-reel-num {
+  color: #ffffff;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-row-action .rmw-red-pill--row:hover {
+  background: #26282e;
+  border-color: rgba(0, 180, 216, 0.55);
+  color: #ffffff;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-ivrs-strip {
+  gap: 6px;
+  margin: 0;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-ivrs-btn {
+  background: repeating-linear-gradient(135deg, #24262b 0 6px, #1a1c20 6px 12px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+  padding: 8px 4px;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-ivrs-btn:hover {
+  background: #22242a;
+  border-color: rgba(0, 180, 216, 0.5);
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-ivrs-btn:focus-visible {
+  outline: 2px solid #00B4D8;
+  outline-offset: -2px;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-ivrs-btn::after {
+  display: none;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-util-circle {
+  background: #1c1d21;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #e7e8ec;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-util-circle:hover {
+  background: #26282e;
+  border-color: rgba(0, 180, 216, 0.5);
+  color: #ffffff;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-portal-pill {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #e3e5e9;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-portal-pill:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(0, 180, 216, 0.55);
+  color: #ffffff;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-toast {
+  background: rgba(18, 19, 22, 0.95);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #f5f6f8;
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.7);
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-toast svg { color: #00B4D8; }
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-dot.is-active { background: #E03A24; }
+
+/* v4 fixes from the rendered check: IVRS tiles stretched to the hero card's
+   tall column, and the reel mask fade clipped the 139 numerals. */
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-ivrs-strip {
+  flex: 0 0 auto;
+  align-content: start;
+  grid-template-rows: auto;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-ivrs-btn {
+  height: auto;
+  justify-content: center;
+}
+/* v6: reel numeral heights stay at the built-in 1.25em (v4 1.4em experiment reverted;
+   the stock -50% roll aligns the 2-numeral track once <br> offsets are hidden below). */
+
+/* v5 fixes from the fixed-viewport rendered check: the IVRS strip stretched to
+   two 158px rows inside the tall hero card, and the live hero reel (5 numeral
+   copies + <br> offsets) misaligned under the shared -50% roll keyframe. */
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-card--hero .rmw-ivrs-strip {
+  height: auto;
+  grid-template-rows: auto;
+  align-content: start;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-card--hero .rmw-ivrs-btn {
+  height: auto;
+}
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-card--hero .rmw-ivrs-btn br,
+html body .sh-masthead.sh-travel-masthead .rail-masthead-widget .rmw-grid .rmw-red-pill--hero .rmw-reel br {
+  display: none;
+}
