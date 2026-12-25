@@ -108,7 +108,7 @@
     }).join('');
     var dots = rows.map(function (r, i) { return '<button type="button" class="mkm-dot" data-mkm-dot="' + i + '" aria-label="Show ' + esc(r.name) + '"' + (i === 0 ? ' aria-current="true"' : '') + '></button>'; }).join('');
     return '<section class="mkm-deck mkm-' + kind + '" data-mkm-deck="' + esc(deckId) + '" aria-label="' + esc(title) + '">' +
-      '<div class="mkm-deck-head"><span class="mkm-title">' + esc(title) + '</span><span class="mkm-count">' + rows.length + ' companies</span></div>' +
+      '<div class="mkm-deck-head"><span class="mkm-count">' + rows.length + ' companies</span><h3 class="mkm-title">' + esc(title) + '</h3></div>' +
       '<div class="mkm-stage" data-mkm-stage><div class="mkm-track" data-mkm-track>' + cards + '</div></div>' +
       '<div class="mkm-deck-foot"><span class="mkm-dots" role="tablist" aria-label="' + esc(title) + ' cards">' + dots + '</span>' +
       '<span class="mkm-nav"><button type="button" class="mkm-arrow" data-mkm-prev aria-label="Previous company in ' + esc(title) + '">' + IC_L + '</button><button type="button" class="mkm-arrow" data-mkm-next aria-label="Next company in ' + esc(title) + '">' + IC_R + '</button></span></div>' +
@@ -132,6 +132,8 @@
   function placeDeck(deck, on) {
     var stage = deck.querySelector('[data-mkm-stage]'), cards = deck.querySelectorAll('.mkm-card');
     if (!stage || !cards.length) return;
+    var head = deck.querySelector('.mkm-deck-head');
+    if (head && head.parentNode !== stage) stage.insertBefore(head, stage.firstChild);
     var W = stage.clientWidth || 520;
     // visible neighbours each side: 0/1/2 depending on width (two only when each side gets ~80px+)
     var fit = Math.max(1, Math.floor((W - 120) / 100));
@@ -151,15 +153,21 @@
         c.style.transform = 'translate3d(0,0,0) scale(1)';
         return;
       }
-      var s = Math.sign(d), cardW = c.offsetWidth || 250;
-      var room = Math.max(26, W / 2 - cardW / 2 - 4);
-      var stepX = Math.min(room / span, 84 + 6 * (ad - 1));
-      var y = 12 + 8 * (ad - 1), rot = -s * (16 + 3 * (ad - 1)), sc = 0.88 - 0.08 * (ad - 1), z = -60 * ad;
-      var op = hidden ? 0 : Math.max(0.62, 0.9 - 0.3 * (ad - 1));
+      // Fan layout: level-1 cards sit tucked 24px under the centre card edge (so every side card keeps a
+      // readable peek), level-2 cards are pushed out behind them by 24px. Edges are clamped to the stage so
+      // the outer card touches the deck edge instead of floating in the middle (no text overlap).
+      var s = Math.sign(d), level = ad - 1;
+      var cardW = (c.offsetWidth || 250) * (level === 0 ? 0.84 : 0.76);
+      var half = W / 2, centreHalf = 125;
+      var dx = centreHalf + cardW * 0.5 - 24 + level * (cardW * 0.5 + 24);
+      dx = Math.min(dx, half - cardW / 2 - 6);
+      var cx = s * dx;
+      var y = 10 + 10 * level, rot = -s * (14 + 3 * level), sc = level === 0 ? 0.84 : 0.76, z = -50 * ad;
+      var op = hidden ? 0 : Math.max(0.72, 0.94 - 0.2 * level);
       c.style.opacity = String(op);
       c.style.pointerEvents = hidden ? 'none' : 'auto';
       c.style.zIndex = String(40 - ad);
-      c.style.transform = 'translate3d(' + (s * stepX).toFixed(1) + 'px,' + y.toFixed(1) + 'px,' + z + 'px) rotateY(' + rot + 'deg) scale(' + sc.toFixed(3) + ')';
+      c.style.transform = 'translate3d(' + cx.toFixed(1) + 'px,' + y.toFixed(1) + 'px,' + z + 'px) rotateY(' + rot + 'deg) scale(' + sc.toFixed(3) + ')';
     });
     var dots = deck.querySelectorAll('[data-mkm-dot]');
     Array.prototype.forEach.call(dots, function (d, i) { if (i === on) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });

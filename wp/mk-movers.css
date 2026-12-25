@@ -1,110 +1,88 @@
 /* SaralHelp Markets â€” Top Gainers / Top Losers as two carousel fan decks below the Live Indices chart (page 17).
    Source: wp/mk-movers.css. R2: media/site/mk-movers.vN.css (immutable; bump every change).
-   v5 (2026-12-25): owner asked for "carousel fan cards with real logos". The tables from v4 are replaced
-   by two fan decks (#mkMoversHost) that mirror the existing Live Indices snapshot fan (.mk-fan / .mk-fcard):
-   a perspective stage, cards fanned left and right with the active card upright in the middle, auto-advance,
-   prev/next + dots + keyboard arrows, pause on hover/focus and reduced-motion. Each card carries the
-   company's real mark (self-hosted R2 copy -> live Google favicon -> ticker monogram), a ticker + name,
-   the price and the change in emerald/rose with direction glyph and a 2px neutral magnitude rule.
-   Quiet neutral surfaces and hairlines; no hue gradients, glows, gradient tiles or pill overload. */
+   v11 (2026-12-25): owner polish â€” "TOP LOOSERS LAT [plate] SHOULD BE SUBTLE RED, TOP GAINERS PLATS
+   SHOULD BE SUBTLE GREEN, MAKE THE TEXT TOP LOOSERS AND TOP GAINERS CENTERED AND ELEGANT FONT".
+   - Deck head: centred inside the 3D stage (overlay at the top), quiet uppercase count above a
+     Fraunces 700 title in the semantic colour (emerald for gainers, rose for losers; dark palette).
+   - Card plates: subtle semantic tint â€” a soft green / red top wash fading into the neutral card
+     surface, with a matching tinted hairline (light and dark).
+   - Fan mechanics unchanged: 3D fan, auto-advance, prev/next, dots, keyboard, reduced-motion.
+   Scoped to .mkm-* classes; the `html body #mkMoversHost` prefix gives the cascade teeth over the
+   Mk studio's own .mk-head/.mk-card styles. */
 
 .mkm-hide { display: none !important; }
-.mkm-cards .mkm-sr { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.mkm-cards .mkm-card > span.mkm-top, .mkm-cards .mkm-card > span.mkm-mid, .mkm-cards .mkm-card > span.mkm-scale { min-width: 0; }
-.mkm-sr { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+html body .mkm-sr { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-.mkm-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 0 0 22px; padding: 0; font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-variant-numeric: tabular-nums; }
-.mkm-deck { min-width: 0; border-radius: 18px; overflow: hidden; background: var(--ab-card, #FFFFFF); border: 1px solid var(--ab-border, rgba(15, 23, 42, 0.10)); color: var(--ab-text, #0F172A); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 18px 36px -30px rgba(15, 23, 42, 0.35); }
-.mkm-deck-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 14px 16px 0; }
-.mkm-title { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 14.5px; font-weight: 600; letter-spacing: -0.005em; color: var(--ab-text, #0F172A); }
-.mkm-count { font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; font-weight: 500; color: var(--ab-muted, #64748B); white-space: nowrap; }
-.mkm-stage { position: relative; height: 236px; margin-top: 6px; perspective: 900px; perspective-origin: 50% 42%; overflow: hidden; }
-.mkm-track { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
-.mkm-card {
-  --mkm-tone: var(--ab-pos, #0F6B4A);
-  position: absolute; left: 50%; top: 20px; width: 250px; height: 180px; margin-left: -125px;
+html body #mkMoversHost.mkm-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 0 0 22px; padding: 0; font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-variant-numeric: tabular-nums; }
+html body #mkMoversHost .mkm-deck { min-width: 0; border-radius: 20px; overflow: hidden; background: var(--ab-card, #FFFFFF); border: 1px solid var(--ab-border, rgba(15, 23, 42, 0.10)); color: var(--ab-text, #0F172A); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 18px 36px -30px rgba(15, 23, 42, 0.35); }
+html body #mkMoversHost .mkm-stage { position: relative; height: 300px; margin: 0; perspective: 900px; perspective-origin: 50% 48%; overflow: hidden; }
+html body #mkMoversHost .mkm-deck-head { position: absolute; left: 0; right: 0; top: 20px; z-index: 5; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3px; padding: 0 16px; pointer-events: none; }
+html body #mkMoversHost .mkm-title { font-family: 'Fraunces', 'Source Serif 4', Georgia, serif !important; font-size: clamp(23px, 2.1vw, 28px) !important; font-weight: 700 !important; line-height: 1.1 !important; letter-spacing: -0.015em !important; color: var(--ab-text, #0F172A); margin: 0; pointer-events: auto; }
+html body #mkMoversHost .mkm-deck.mkm-gainers .mkm-title { color: #0F6B4A; }
+html body #mkMoversHost .mkm-deck.mkm-losers .mkm-title { color: #D61F26; }
+html[data-theme="dark"] body #mkMoversHost .mkm-deck.mkm-gainers .mkm-title { color: #4ECB9A; }
+html[data-theme="dark"] body #mkMoversHost .mkm-deck.mkm-losers .mkm-title { color: #FB7185; }
+html body #mkMoversHost .mkm-count { font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ab-muted, #64748B); white-space: nowrap; }
+html body #mkMoversHost .mkm-track { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
+
+html body #mkMoversHost .mkm-card {
+  --mkm-tone: #0F6B4A;
+  position: absolute; left: 50%; top: 88px; width: 250px; height: 172px; margin-left: -125px;
   display: flex; flex-direction: column; justify-content: space-between; padding: 14px 16px 14px; gap: 6px;
-  border: 1px solid var(--ab-border, rgba(15, 23, 42, 0.10)); border-radius: 18px;
-  background: var(--mkm-surface, #FFFFFF); color: var(--ab-text, #0F172A);
-  text-align: left; font: inherit; pointer-events: auto; backface-visibility: hidden;
+  border: 1px solid rgba(15, 107, 74, 0.22); border-radius: 18px;
+  background: linear-gradient(180deg, rgba(15, 107, 74, 0.11) 0%, rgba(15, 107, 74, 0.04) 46%, #FFFFFF 100%);
+  color: var(--ab-text, #0F172A); text-align: left; font: inherit; pointer-events: auto; backface-visibility: hidden;
   box-shadow: 0 18px 40px -26px rgba(15, 23, 42, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.7);
   transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease, border-color 0.3s ease, box-shadow 0.4s ease;
   will-change: transform, opacity; cursor: pointer;
 }
-.mkm-card[data-on] { z-index: 50; cursor: default; border-color: var(--ab-border-strong, rgba(15, 23, 42, 0.2)); box-shadow: 0 30px 56px -28px rgba(15, 23, 42, 0.55), 0 0 0 1px rgba(15, 23, 42, 0.02), inset 0 1px 0 rgba(255, 255, 255, 0.9); }
-.mkm-card[data-on].is-gainers { border-color: color-mix(in srgb, var(--ab-pos, #0F6B4A) 42%, transparent); }
-.mkm-card[data-on].is-losers { border-color: color-mix(in srgb, var(--ab-neg, #D61F26) 42%, transparent); }
-.mkm-card:not([data-on]):hover { border-color: var(--ab-border-strong, rgba(15, 23, 42, 0.2)); }
-.mkm-card:focus-visible { outline: 2px solid var(--ab-gold, #B7791F) !important; outline-offset: 3px; z-index: 60; }
-.mkm-card.is-gainers { --mkm-tone: var(--ab-pos, #0F6B4A); }
-.mkm-card.is-losers { --mkm-tone: var(--ab-neg, #D61F26); }
-
-.mkm-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.mkm-logo {
-  flex: none; width: 34px; height: 34px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center;
-  background: #FFFFFF; border: 1px solid var(--ab-border, rgba(15, 23, 42, 0.10)); overflow: hidden; color: var(--ab-muted, #64748B);
-  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.01em;
+html body #mkMoversHost .mkm-card.is-losers, html body #mkMoversHost .mkm-losers .mkm-card {
+  --mkm-tone: #D61F26 !important;
+  border-color: rgba(214, 31, 38, 0.22);
+  background: linear-gradient(180deg, rgba(214, 31, 38, 0.11) 0%, rgba(214, 31, 38, 0.04) 46%, #FFFFFF 100%);
 }
-.mkm-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
-.mkm-id { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.mkm-ticker { font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; font-weight: 600; letter-spacing: 0.02em; color: var(--ab-muted, #64748B); }
-.mkm-name { font-size: 14px; font-weight: 600; letter-spacing: -0.006em; color: var(--ab-text, #0F172A); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mkm-rank { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 8px; background: var(--ab-soft, rgba(15, 23, 42, 0.05)); color: var(--ab-muted, #64748B); font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; font-weight: 600; }
-.mkm-card[data-on] .mkm-rank { background: color-mix(in srgb, var(--mkm-tone) 12%, transparent); color: var(--mkm-tone); }
+html body #mkMoversHost .mkm-card[data-on] { z-index: 50; cursor: default; box-shadow: 0 30px 56px -28px rgba(15, 23, 42, 0.55), 0 0 0 1px rgba(15, 23, 42, 0.02), inset 0 1px 0 rgba(255, 255, 255, 0.9); }
+html body #mkMoversHost .mkm-card.is-gainers[data-on], html body #mkMoversHost .mkm-gainers .mkm-card[data-on] { border-color: rgba(15, 107, 74, 0.46); }
+html body #mkMoversHost .mkm-card.is-losers[data-on], html body #mkMoversHost .mkm-losers .mkm-card[data-on] { border-color: rgba(214, 31, 38, 0.46); }
+html body #mkMoversHost .mkm-card:focus-visible { outline: 2px solid var(--ab-gold, #B7791F) !important; outline-offset: 3px; z-index: 60; }
+html[data-theme="dark"] body #mkMoversHost .mkm-card { background: linear-gradient(180deg, rgba(78, 203, 154, 0.16) 0%, rgba(78, 203, 154, 0.05) 46%, #121A28 100%); border-color: rgba(78, 203, 154, 0.26); box-shadow: 0 20px 40px -26px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+html[data-theme="dark"] body #mkMoversHost .mkm-card.is-losers, html[data-theme="dark"] body #mkMoversHost .mkm-losers .mkm-card { background: linear-gradient(180deg, rgba(251, 113, 133, 0.16) 0%, rgba(251, 113, 133, 0.05) 46%, #121A28 100%); border-color: rgba(251, 113, 133, 0.26); }
+html[data-theme="dark"] body #mkMoversHost .mkm-gainers .mkm-card[data-on] { border-color: rgba(78, 203, 154, 0.46); }
+html[data-theme="dark"] body #mkMoversHost .mkm-losers .mkm-card[data-on] { border-color: rgba(251, 113, 133, 0.46); }
+html[data-theme="dark"] body #mkMoversHost .mkm-card[data-on] { box-shadow: 0 32px 56px -28px rgba(0, 0, 0, 1), inset 0 1px 0 rgba(255, 255, 255, 0.09); }
 
-.mkm-mid { display: flex; align-items: baseline; gap: 8px; min-width: 0; flex-wrap: wrap; }
-.mkm-px { font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; color: var(--ab-text, #0F172A); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.mkm-pct { font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; font-weight: 600; white-space: nowrap; color: var(--mkm-tone); }
-.mkm-scale { display: block; height: 2px; width: 100%; background: var(--ab-border, rgba(15, 23, 42, 0.10)); border-radius: 2px; overflow: hidden; }
-.mkm-scale i { display: block; height: 100%; width: var(--mkm-w, 50%); border-radius: 2px; background: var(--mkm-tone); }
+html body #mkMoversHost .mkm-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
+html body #mkMoversHost .mkm-logo { flex: none; width: 34px; height: 34px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; background: #FFFFFF; border: 1px solid rgba(15, 23, 42, 0.10); overflow: hidden; color: var(--ab-muted, #64748B); font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; font-weight: 600; }
+html body #mkMoversHost .mkm-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+html body #mkMoversHost .mkm-id { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+html body #mkMoversHost .mkm-ticker { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10.5px; font-weight: 600; letter-spacing: 0.02em; color: var(--ab-muted, #64748B); }
+html body #mkMoversHost .mkm-name { font-size: 14px; font-weight: 600; letter-spacing: -0.006em; color: var(--ab-text, #0F172A); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html body #mkMoversHost .mkm-rank { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 8px; background: rgba(15, 23, 42, 0.05); color: var(--ab-muted, #64748B); font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; font-weight: 600; }
+html body #mkMoversHost .mkm-card[data-on] .mkm-rank { background: color-mix(in srgb, var(--mkm-tone) 14%, transparent); color: var(--mkm-tone); }
+html body #mkMoversHost .mkm-mid { display: flex; align-items: baseline; gap: 8px; min-width: 0; flex-wrap: wrap; }
+html body #mkMoversHost .mkm-px { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; color: var(--ab-text, #0F172A); white-space: nowrap; font-variant-numeric: tabular-nums; }
+html body #mkMoversHost .mkm-pct { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12.5px; font-weight: 600; white-space: nowrap; color: var(--mkm-tone); }
+html body #mkMoversHost .mkm-scale { display: block; height: 2px; width: 100%; background: rgba(15, 23, 42, 0.10); border-radius: 2px; overflow: hidden; }
+html body #mkMoversHost .mkm-scale i { display: block; height: 100%; width: var(--mkm-w, 50%); border-radius: 2px; background: var(--mkm-tone); }
 
-.mkm-deck-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 16px 14px; }
-.mkm-dots { display: inline-flex; align-items: center; gap: 5px; }
-.mkm-dot { width: 6px; height: 6px; padding: 0; border: 0; border-radius: 50%; background: var(--ab-border-strong, rgba(15, 23, 42, 0.18)); cursor: pointer; transition: background-color 0.2s ease, width 0.2s ease; }
-.mkm-dot[aria-current="true"] { width: 16px; border-radius: 999px; background: var(--ab-text, #0F172A); }
-.mkm-arrow { width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid var(--ab-border, rgba(15, 23, 42, 0.10)); background: transparent; color: var(--ab-text, #0F172A); cursor: pointer; transition: background-color 0.16s ease, border-color 0.16s ease; }
-.mkm-arrow:hover { background: var(--ab-soft, rgba(15, 23, 42, 0.05)); border-color: var(--ab-border-strong, rgba(15, 23, 42, 0.2)); }
-.mkm-arrow svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.mkm-nav { display: inline-flex; align-items: center; gap: 6px; }
+html body #mkMoversHost .mkm-deck-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 16px 14px; }
+html body #mkMoversHost .mkm-dots { display: inline-flex; align-items: center; gap: 5px; }
+html body #mkMoversHost .mkm-dot { width: 6px; height: 6px; padding: 0; border: 0; border-radius: 50%; background: rgba(15, 23, 42, 0.18); cursor: pointer; transition: background-color 0.2s ease, width 0.2s ease; }
+html body #mkMoversHost .mkm-dot[aria-current="true"] { width: 16px; border-radius: 999px; background: var(--ab-text, #0F172A); }
+html body #mkMoversHost .mkm-arrow { width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid rgba(15, 23, 42, 0.10); background: transparent; color: var(--ab-text, #0F172A); cursor: pointer; transition: background-color 0.16s ease, border-color 0.16s ease; }
+html body #mkMoversHost .mkm-arrow:hover { background: rgba(15, 23, 42, 0.05); border-color: rgba(15, 23, 42, 0.2); }
+html body #mkMoversHost .mkm-arrow svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+html body #mkMoversHost .mkm-nav { display: inline-flex; align-items: center; gap: 6px; }
 
-.mkm-card.is-gainers[data-on] .mkm-pct { color: var(--ab-pos, #0F6B4A); }
-.mkm-card.is-losers[data-on] .mkm-pct { color: var(--ab-neg, #D61F26); }
-html[data-theme="dark"] .mkm-card.is-gainers[data-on] .mkm-pct { color: #4ECB9A; }
-html[data-theme="dark"] .mkm-card.is-losers[data-on] .mkm-pct { color: #FB7185; }
-html[data-theme="dark"] .mkm-deck { --mkm-surface: #121A28; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 18px 36px -30px rgba(0, 0, 0, 0.8); }
-html[data-theme="dark"] .mkm-card { box-shadow: 0 20px 40px -26px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.06); }
-html[data-theme="dark"] .mkm-card[data-on] { box-shadow: 0 32px 56px -28px rgba(0, 0, 0, 1), inset 0 1px 0 rgba(255, 255, 255, 0.09); }
-html[data-theme="dark"] .mkm-logo { background: #FFFFFF; }
+html[data-theme="dark"] body #mkMoversHost .mkm-card { box-shadow: 0 20px 40px -26px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+html[data-theme="dark"] body #mkMoversHost .mkm-deck { background: #111A28; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 18px 36px -30px rgba(0, 0, 0, 0.8); }
+html[data-theme="dark"] body #mkMoversHost .mkm-rank { background: rgba(255, 255, 255, 0.07); color: #A1A1A6; }
+html[data-theme="dark"] body #mkMoversHost .mkm-arrow { border-color: rgba(255, 255, 255, 0.14); color: #F5F5F7; }
+html[data-theme="dark"] body #mkMoversHost .mkm-scale { background: rgba(255, 255, 255, 0.12); }
+html[data-theme="dark"] body #mkMoversHost .mkm-dot { background: rgba(255, 255, 255, 0.22); }
+html[data-theme="dark"] body #mkMoversHost .mkm-dot[aria-current="true"] { background: #F5F5F7; }
 
-@media (max-width: 900px) {
-  .mkm-cards { grid-template-columns: 1fr; gap: 16px; }
-}
-@media (max-width: 520px) {
-  .mkm-stage { height: 228px; perspective: 760px; }
-  .mkm-card { width: 226px; margin-left: -113px; height: 178px; padding: 13px 14px 14px; }
-  .mkm-logo { width: 30px; height: 30px; border-radius: 9px; }
-  .mkm-name { font-size: 13px; }
-  .mkm-px { font-size: 18px; }
-  .mkm-arrow { width: 44px; height: 44px; }
-  .mkm-dot { width: 8px; height: 8px; }
-  .mkm-dot[aria-current="true"] { width: 20px; }
-  .mkm-dots { gap: 6px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .mkm-card, .mkm-dot, .mkm-arrow { transition: none !important; }
-}
-
-/* SaralHelp Markets â€” Position and trend as floating widget cards + Live-Indices-style centred title (page 17).
-   Source: wp/mk-movers.css (appended block, served in media/site/mk-movers.vN.css). v8 (2026-12-25):
-   owner: "POSITION AND TREND PANEL SHOULD SHOW THE WIDGETS LIKE image.png PREMIUM, MAKE THE TEXT
-   POSITION AND TREND CENTERED AND COLOURED LIKE LIVE INDICES". Scoped under .mk #mkMetrics so it
-   restyles the existing marker classes from dash-markets.js (no dash-markets edits):
-   - .mk-sec centred; .mk-h3 carries the same animated ink-flow gradient as the Live Indices title.
-   - .mk-stats becomes a 4-up grid of floating rounded cards (radius 28, soft neutral elevation,
-     hairline border), each with quiet uppercase label, large mono value, sub note and a slim
-     low..high meter with a gradient thumb. Responsive: 4 -> 2 -> 1 columns.
-   - Motion: one staggered rise-in; reduced-motion disables everything. */
-
+/* ---------- Position and trend as floating widget cards + Live-Indices-style centred title ---------- */
 .mk #mkMetrics { margin-top: 28px; }
 .mk #mkMetrics .mk-sec { display: flex; flex-direction: column; align-items: center; text-align: center; justify-content: center; gap: 6px; margin: 0 0 18px; }
 .mk #mkMetrics .mk-h3 {
@@ -115,7 +93,6 @@ html[data-theme="dark"] .mkm-logo { background: #FFFFFF; }
 }
 html[data-theme="dark"] .mk #mkMetrics .mk-h3 { background-image: linear-gradient(100deg, #8FB0FF 0%, #8FB0FF 18%, #FF9A91 42%, #7FE3DD 64%, #8FB0FF 86%, #8FB0FF 100%); }
 .mk #mkMetrics .mk-sec .mk-note { font-size: 12px; color: var(--mk-ter); }
-
 .mk #mkMetrics .mk-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; border: 0; padding: 0; margin: 0; }
 .mk #mkMetrics .mk-cell {
   display: flex; flex-direction: column; align-items: center; text-align: center; justify-content: flex-start;
@@ -132,22 +109,30 @@ html[data-theme="dark"] .mk #mkMetrics .mk-h3 { background-image: linear-gradien
 .mk #mkMetrics .mk-cell:nth-child(4) { --mkm-wi: 3; }
 .mk #mkMetrics .mk-cell:first-child { border-left: 1px solid var(--mk-hair); padding-left: 20px; }
 @keyframes mkmWidgetIn { from { opacity: 0; transform: translateY(10px) scale(0.985); } to { opacity: 1; transform: none; } }
-
-.mk #mkMetrics .mk-clab {
-  display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; border-radius: 999px;
-  background: var(--mk-fill); color: var(--mk-sub); font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
-  max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
+.mk #mkMetrics .mk-clab { display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; border-radius: 999px; background: var(--mk-fill); color: var(--mk-sub); font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mk #mkMetrics .mk-cval { font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: clamp(22px, 2vw, 27px); font-weight: 600; letter-spacing: -0.02em; margin-top: 14px; color: var(--mk-ink); font-variant-numeric: tabular-nums; line-height: 1.1; }
 .mk #mkMetrics .mk-csub { font-size: 12px; color: var(--mk-sub); margin-top: 10px; line-height: 1.5; font-variant-numeric: tabular-nums; max-width: 26ch; }
 .mk #mkMetrics .mk-track { position: relative; width: 100%; height: 5px; border-radius: 999px; background: var(--mk-fill); margin-top: 16px; }
 .mk #mkMetrics .mk-fill { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: linear-gradient(90deg, var(--mk-down), var(--mk-up)); opacity: 0.9; }
 .mk #mkMetrics .mk-knob { position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 50%; background: var(--mk-panel, #FFFFFF); border: 0; box-shadow: 0 2px 8px rgba(15, 17, 21, 0.32), inset 0 0 0 2px var(--mk-ink); transform: translate(-50%, -50%); transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
-
 html[data-theme="dark"] .mk #mkMetrics .mk-cell { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 24px 44px -34px rgba(0, 0, 0, 0.8); }
 
+@media (max-width: 900px) {
+  html body #mkMoversHost.mkm-cards { grid-template-columns: 1fr; gap: 16px; }
+}
 @media (max-width: 1100px) {
   .mk #mkMetrics .mk-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  html body #mkMoversHost .mkm-stage { height: 290px; perspective: 760px; }
+  html body #mkMoversHost .mkm-card { width: 226px; top: 84px; margin-left: -113px; height: 172px; padding: 13px 14px 14px; }
+  html body #mkMoversHost .mkm-logo { width: 30px; height: 30px; border-radius: 9px; }
+  html body #mkMoversHost .mkm-name { font-size: 13px; }
+  html body #mkMoversHost .mkm-px { font-size: 18px; }
+  html body #mkMoversHost .mkm-arrow { width: 44px; height: 44px; }
+  html body #mkMoversHost .mkm-dot { width: 8px; height: 8px; }
+  html body #mkMoversHost .mkm-dot[aria-current="true"] { width: 20px; }
+  html body #mkMoversHost .mkm-dots { gap: 6px; }
 }
 @media (max-width: 560px) {
   .mk #mkMetrics .mk-stats { grid-template-columns: 1fr; gap: 12px; }
@@ -156,8 +141,8 @@ html[data-theme="dark"] .mk #mkMetrics .mk-cell { box-shadow: 0 1px 2px rgba(0, 
   .mk #mkMetrics .mk-csub { max-width: none; }
 }
 @media (prefers-reduced-motion: reduce) {
+  html body #mkMoversHost .mkm-card, html body #mkMoversHost .mkm-dot, html body #mkMoversHost .mkm-arrow { transition: none !important; }
   .mk #mkMetrics .mk-cell { animation: none !important; }
   .mk #mkMetrics .mk-h3 { animation: none !important; background-position: 30% 50%; }
   .mk #mkMetrics .mk-knob { transition: none !important; }
 }
-
