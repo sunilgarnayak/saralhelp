@@ -12,7 +12,7 @@
     var cache = null; var charts = {}; var active = 'live-indices';
     var names = { 'live-indices': 'Live Indices', 'stock-fundamentals': 'Stock Fundamentals', 'gold-silver': 'Gold & Silver', 'ipos-etfs': 'IPOs & ETFs' };
 
-    el.innerHTML = '<div class="ab-head"><div><p class="ab-kicker">Markets</p><h2 class="ab-title" id="mkTitle" style="font-family:var(--ab-serif)">Live Indices</h2><p class="ab-sub" id="mkSub">Candlesticks from 1 minute to monthly for 42 indices in every region, with drawing tools, a day heat map and gainers and losers that follow the index in the chart.</p></div><span class="ab-badge ab-badge-amber">Live candles · own feed</span></div>' +
+    el.innerHTML = '<div class="ab-head mk-head"><h2 class="ab-title mk-flow" id="mkTitle" style="font-family:var(--ab-serif)">Live Indices</h2></div>' +
       '<div id="mkBody" class="mk-body"></div>' +
       '<section class="ab-section" aria-labelledby="mkFaqTitle"><h3 class="ab-card-title" id="mkFaqTitle" style="text-align:center">Market data rules, in plain terms</h3><div id="mkFaq" class="fqg-host"></div></section>';
     el.classList.add('mk');
@@ -173,15 +173,31 @@
         '.mk-lname{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
         '.mk-lpx{color:var(--mk-ter);font-variant-numeric:tabular-nums;font-size:13px}' +
         '.mk-lpct{font-weight:600;font-variant-numeric:tabular-nums;min-width:68px;text-align:right}' +
-        '.mk-snap{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}' +
-        '.mk-scard{border:1px solid var(--mk-hair);border-radius:16px;padding:16px 18px 10px}' +
-        '.mk-sval{font-size:26px;font-weight:500;letter-spacing:-.03em;margin-top:8px;color:var(--mk-ink);font-variant-numeric:tabular-nums}' +
-        '.mk-sdelta{font-size:13px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums}' +
-        '.mk-sspark{height:66px;margin-top:10px;position:relative}' +
-        '@media(max-width:1000px){.mk-stats{grid-template-columns:repeat(2,1fr)}.mk-cell:nth-child(3){border-left:0;padding-left:0}.mk-cell:nth-child(n+3){border-top:1px solid var(--mk-hair)}.mk-snap{grid-template-columns:repeat(2,1fr)}.mk-lists{grid-template-columns:1fr;gap:10px}}' +
+        /* Title takes the masthead ink-flow: the same three-colour sweep the section titles animate with. */
+        '.mk-flow{background-image:linear-gradient(100deg,#0F3FC4 0%,#0F3FC4 18%,#B3261E 42%,#0A5F63 64%,#0F3FC4 86%,#0F3FC4 100%);background-size:230% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:mkHeadFlow 9s ease-in-out infinite}' +
+        'html[data-theme="dark"] .mk-flow{background-image:linear-gradient(100deg,#8FB0FF 0%,#8FB0FF 18%,#FF9A91 42%,#7FE3DD 64%,#8FB0FF 86%,#8FB0FF 100%)}' +
+        '@keyframes mkHeadFlow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}' +
+        '.mk-fan{position:relative;display:flex;flex-direction:column;justify-content:flex-end;height:190px;margin:6px 0 12px;perspective:1150px;overflow:hidden}' +
+        '.mk-ftrack{position:absolute;inset:0 0 44px;transform-style:preserve-3d;pointer-events:none}' +
+        '.mk-fcard{position:absolute;left:50%;top:50%;width:216px;height:130px;margin:-65px 0 0 -108px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;padding:14px 15px 15px;border:1px solid var(--mk-hair);border-radius:14px;background:var(--mk-panel);color:var(--mk-ink);text-align:left;font:inherit;cursor:pointer;transition:transform .66s cubic-bezier(.22,1,.36,1),opacity .45s,box-shadow .4s}' +
+        '.mk-fcard[data-on]{border-color:var(--mk-hair2);box-shadow:0 18px 40px -22px rgba(8,12,20,.55);cursor:default}' +
+        '.mk-fcard:focus-visible{outline:2px solid var(--mk-up);outline-offset:3px}' +
+        '.mk-freg{display:block;font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mk-ter)}' +
+        '.mk-fname{display:block;font-size:14px;font-weight:600;letter-spacing:-.01em;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+        '.mk-fnum{display:flex;align-items:baseline;justify-content:space-between;gap:8px}' +
+        '.mk-fpx{font-size:21px;font-weight:500;letter-spacing:-.02em}' +
+        '.mk-fchg{font-size:12px;font-weight:600}' +
+        '.mk-ffoot{position:relative;z-index:60;flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:nowrap}' +
+        '.mk-ffoot .mk-note{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+        '.mk-fnav{flex:none}' +
+        '.mk-fnav{display:inline-flex;gap:6px}' +
+        '.mk-farrow{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--mk-hair);border-radius:50%;background:transparent;color:var(--mk-ink);cursor:pointer;padding:0}' +
+        '.mk-farrow:hover{border-color:var(--mk-hair2);background:var(--mk-fill)}' +
+        '.mk-farrow:focus-visible{outline:2px solid var(--mk-up);outline-offset:2px}' +
+        '@media(max-width:1000px){.mk-stats{grid-template-columns:repeat(2,1fr)}.mk-cell:nth-child(3){border-left:0;padding-left:0}.mk-cell:nth-child(n+3){border-top:1px solid var(--mk-hair)}.mk-lists{grid-template-columns:1fr;gap:10px}}' +
         '@media(max-width:760px){.mk-top{align-items:flex-start}.mk-seg{max-width:100%;overflow-x:auto}.mk-chart{height:400px}.mk-fresh{align-items:flex-start;text-align:left}.mk-hgrid{grid-template-columns:repeat(auto-fill,minmax(136px,1fr))}}' +
-        '@media(max-width:560px){.mk-chart{height:360px}.mk-price{font-size:34px}.mk-cell{padding:16px 14px}.mk-hgrid{grid-template-columns:1fr 1fr}.mk-snap{grid-template-columns:1fr 1fr;gap:10px}.mk-legend{font-size:10.5px;left:54px;top:12px}.mk-lgt,.mk-o,.mk-h,.mk-l{display:none}.mk-tool{width:30px;height:30px}.mk-tools{left:6px;top:6px;padding:4px}}' +
-        '@media(prefers-reduced-motion:reduce){.mk-htile,.mk-tf,.mk-tool{transition:none}.mk-htile:hover{transform:none}}';
+        '@media(max-width:560px){.mk-chart{height:360px}.mk-price{font-size:34px}.mk-cell{padding:16px 14px}.mk-hgrid{grid-template-columns:1fr 1fr}.mk-fan{height:164px}.mk-fcard{width:182px;height:112px;margin:-56px 0 0 -91px;padding:11px 12px 12px}.mk-fpx{font-size:17px}.mk-legend{font-size:10.5px;left:54px;top:12px}.mk-lgt,.mk-o,.mk-h,.mk-l{display:none}.mk-tool{width:30px;height:30px}.mk-tools{left:6px;top:6px;padding:4px}}' +
+        '@media(prefers-reduced-motion:reduce){.mk-htile,.mk-tf,.mk-tool{transition:none}.mk-htile:hover{transform:none}.mk-flow{animation:none;background-position:30% 50%}.mk-fcard{transition:opacity .2s}}';
       document.head.appendChild(s);
     }
 
@@ -599,7 +615,7 @@
       }).catch(function (e) {
         console.error('markets chart', e);
         host.removeAttribute('aria-busy');
-        host.innerHTML = '<p class="mk-fail">The chart could not be loaded (' + esc(e.message || 'network') + '). The quote cards below are independent of it.</p>';
+        host.innerHTML = '<p class="mk-fail">The chart could not be loaded (' + esc(e.message || 'network') + '). The index snapshot above the chart is independent of it.</p>';
       });
     }
 
@@ -686,7 +702,7 @@
           .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
           .catch(function (e) { console.error('markets panel', u, e); return null; });
       };
-      Promise.all([one(MOVERS), one(MEMBERS_URL)]).then(function (a) { mvData = a[0]; memData = a[1]; renderPanels(); });
+      Promise.all([one(MOVERS), one(MEMBERS_URL)]).then(function (a) { mvData = a[0]; memData = a[1]; renderPanels(); renderFan(true); });
     }
     function heatCol(p) { return (p >= 0 ? 'rgba(15,107,74,' : 'rgba(214,31,38,') + (0.12 + Math.min(1, Math.abs(p) / 1.8) * 0.42).toFixed(2) + ')'; }
     function tile(m, own) {
@@ -734,17 +750,93 @@
       stripPrices();
     }
 
+    /* Index snapshot fan: the index loaded in the chart stands upright in front and its own region
+       fans out behind it, the deck advancing on its own; a click loads that index in the chart. */
+    var fanList = [], fanOn = 0, fanTimer = 0, fanHold = 0;
+    function fanPeers(sym) {
+      var all = (mvData && mvData.movers) || [], self = null;
+      all.forEach(function (m) { if (m.sym === sym) self = m; });
+      if (!self) return [];
+      return [self].concat(all.filter(function (m) { return m.region === self.region && m.sym !== sym; })
+        .sort(function (a, b) { return Math.abs(b.pct) - Math.abs(a.pct); })).slice(0, 9);
+    }
+    function renderFan(keepFocus) {
+      var host = $('#mkFan'); if (!host) return;
+      stopFan();
+      var list = fanPeers(curSym);
+      if (!list.length) { host.innerHTML = ''; host.hidden = true; return; }
+      host.hidden = false;
+      var keep = keepFocus && fanList[fanOn] ? fanList[fanOn].sym : null;
+      fanList = list;
+      fanOn = 0;
+      if (keep) list.forEach(function (m, i) { if (m.sym === keep) fanOn = i; });
+      host.innerHTML = '<div class="mk-ftrack">' + list.map(function (m) {
+        return '<button type="button" class="mk-fcard" data-fan="' + esc(m.sym) + '" aria-label="' + esc(m.name) + ', ' + esc(m.region) + ', ' + esc(m.currency) + ' ' + fmt(m.price) + ', ' + (m.pct >= 0 ? 'up' : 'down') + ' ' + fmt(Math.abs(m.pct)) + ' percent. Load in the chart">' +
+          '<span><span class="mk-freg mk-mono">' + esc(String(m.sym).replace(/^\^/, '')) + '</span><span class="mk-fname">' + esc(m.name) + '</span></span>' +
+          '<span class="mk-fnum"><span class="mk-fpx mk-mono">' + fmt(m.price) + '</span><span class="mk-fchg mk-mono ' + (m.pct >= 0 ? 'mk-up' : 'mk-down') + '">' + arrow(m.pct) + ' ' + fmt(Math.abs(m.pct)) + '%</span></span></button>';
+      }).join('') + '</div>' +
+        '<div class="mk-ffoot"><span class="mk-note">Index snapshot \u00b7 Yahoo Finance \u00b7 ' + esc(mvData && mvData.as_of ? ago(mvData.as_of) : 'updating') + ' \u00b7 ' + esc(list[0].region) + ' \u00b7 ' + esc(list[0].currency) + '</span>' +
+        '<span class="mk-fnav"><button type="button" class="mk-farrow" id="mkFanPrev" aria-label="Previous index">' + svg('<path d="M12 5.5l-4.5 4.5 4.5 4.5"/>') + '</button>' +
+        '<button type="button" class="mk-farrow" id="mkFanNext" aria-label="Next index">' + svg('<path d="M8 5.5l4.5 4.5-4.5 4.5"/>') + '</button></span></div>';
+      Array.prototype.forEach.call(host.querySelectorAll('[data-fan]'), function (b) {
+        b.addEventListener('click', function () { selectSym(b.getAttribute('data-fan')); });
+      });
+      var pv = host.querySelector('#mkFanPrev'), nx = host.querySelector('#mkFanNext');
+      if (pv) pv.addEventListener('click', function () { fanStep(-1); });
+      if (nx) nx.addEventListener('click', function () { fanStep(1); });
+      fanHold = Date.now() + 7000;
+      fanPlace();
+      fanStart();
+    }
+    function fanPlace() {
+      var host = $('#mkFan'); if (!host) return;
+      var cards = host.querySelectorAll('.mk-fcard'), w = host.clientWidth || 900;
+      /* as many cards as fit without ever covering another card's text: the overlap stays inside the
+         card's own padding, so 5 cards from about 980px, 3 from about 560px, a single card below that. */
+      var cardW = (cards[0] && cards[0].offsetWidth) || 216, room = w / 2 - cardW / 2 - 10, need = cardW - 30;
+      var far = Math.floor(room / need);
+      far = far > 2 ? 2 : far < 0 ? 0 : far;
+      var step = Math.min(210, Math.max(need, room / Math.max(1, far)));
+      Array.prototype.forEach.call(cards, function (c, i) {
+        var half = Math.floor(cards.length / 2);
+        var d = ((i - fanOn + half + cards.length) % cards.length) - half, ad = Math.abs(d), on = ad <= far;
+        c.style.transform = 'translate3d(' + (d * step).toFixed(1) + 'px,' + (ad * 5) + 'px,' + (-ad * 80) + 'px) rotateY(' + Math.max(-45, Math.min(45, -d * 28)).toFixed(1) + 'deg) scale(' + (1 - Math.min(0.22, ad * 0.075)).toFixed(3) + ')';
+        c.style.opacity = on ? '1' : '0';
+        c.style.zIndex = String(50 - ad);
+        c.style.pointerEvents = on ? 'auto' : 'none';
+        c.tabIndex = on ? 0 : -1;
+        if (d === 0) c.setAttribute('data-on', ''); else c.removeAttribute('data-on');
+        c.setAttribute('aria-current', d === 0 ? 'true' : 'false');
+      });
+    }
+    function fanStep(d) {
+      if (!fanList.length) return;
+      fanOn = (fanOn + d + fanList.length) % fanList.length;
+      fanPlace(); stopFan(); fanStart();
+    }
+    function fanStart() {
+      if (!root.matchMedia || root.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      fanTimer = setInterval(function () {
+        var host = $('#mkFan');
+        if (!host || !fanList.length || isFull() || Date.now() < fanHold || document.visibilityState !== 'visible' || host.matches(':hover') || host.contains(document.activeElement)) return;
+        fanOn = (fanOn + 1) % fanList.length;
+        fanPlace();
+      }, 4200);
+    }
+    function stopFan() { if (fanTimer) { clearInterval(fanTimer); fanTimer = 0; } }
+
     function selectSym(sym) {
       if (!sym || sym === curSym) return;
       curSym = sym; datasets = {}; curBars = [];
-      renderStrip(); drawChart();
+      renderStrip(); drawChart(); renderFan();
     }
 
     function liveView() {
       css();
       el.classList.add('mk');
       var b = $('#mkBody');
-      b.innerHTML = '<div id="mkStrip"></div>' +
+      b.innerHTML = '<div id="mkFan" class="mk-fan"></div>' +
+        '<div id="mkStrip"></div>' +
         '<div class="mk-stage" id="mkStage">' +
         '<div class="mk-chartwrap"><div class="mk-tools" id="mkTools" role="toolbar" aria-label="Drawing tools"></div>' +
         '<div class="mk-chart" id="mkChart" role="img" aria-label="Candlestick chart with volume and drawing tools"></div>' +
@@ -752,7 +844,7 @@
         '<div id="mkMetrics"></div>' +
         '<div id="mkPanels"></div>' +
         '<div id="mkLive"></div>' +
-        '<p class="mk-note" style="margin-top:34px;max-width:82ch">Candles for 42 indices across every region in eight intervals, drawn in your browser with TradingView’s open-source Lightweight Charts engine and this site’s own published data — free, unlimited, no per-view cap and no symbol lock. Drag to pan, scroll or pinch to zoom, hover for the OHLC read-out, draw with the tool row above the chart, and switch MA for moving averages or OB for order blocks (both off by default). 1m, 5m and 10m candles republish about every 5 minutes; 15m, 1h, daily, weekly and monthly about every 30. Snapshot quotes below come from Yahoo Finance. Educational viewer, not investment advice.</p>';
+        '<p class="mk-note" style="margin-top:34px;max-width:82ch">Candles for 42 indices across every region in eight intervals, drawn in your browser with TradingView’s open-source Lightweight Charts engine and this site’s own published data — free, unlimited, no per-view cap and no symbol lock. Drag to pan, scroll or pinch to zoom, hover for the OHLC read-out, draw with the tool rail inside the chart, and switch MA for moving averages or OB for order blocks (both off by default). 1m, 5m and 10m candles republish about every 5 minutes; 15m, 1h, daily, weekly and monthly about every 30. The index snapshot fan above reads Yahoo Finance quotes and follows whichever index is in the chart. Educational viewer, not investment advice.</p>';
       renderStrip();
       drawToolbar();
       drawChart();
@@ -763,7 +855,9 @@
         if (!intraday(tf)) return;
         delete datasets[TFS[tf][1]];
         drawChart(true);
+        loadPanels(); // fresh snapshot for the fan and the heat map
       }, 5 * 60000);
+      if (!root.__mkFanResize) root.__mkFanResize = root.addEventListener('resize', fanPlace);
       fetchSnapshot().then(applySnap).catch(function (e) {
         console.error('markets snapshot', e);
         var box = $('#mkLive');
@@ -777,25 +871,11 @@
       loadLiveBody(j);
     }
 
-    /* Snapshot body under the chart: four index cards and the optional daily brief. */
+    /* Under-chart body: only the optional daily brief. The index snapshot now lives in the fan above the chart. */
     function loadLiveBody(j) {
-      var m = qBySym(j);
-      var idx = [['^NSEI', 'NIFTY 50'], ['^BSESN', 'Sensex'], ['^NSEBANK', 'Bank NIFTY'], ['^GSPC', 'S&P 500']];
-      var cards = idx.map(function (x) {
-        var q = m[x[0]]; if (!q) return '';
-        var up = q.change >= 0;
-        return '<div class="mk-scard"><span class="mk-clab">' + x[1] + '</span>' +
-          '<div class="mk-sval mk-mono">' + fmt(q.price) + '</div>' +
-          '<div class="mk-sdelta ' + (up ? 'mk-up' : 'mk-down') + '">' + arrow(q.change) + ' ' + fmt(Math.abs(q.change)) + ' (' + fmt(Math.abs(q.change_pct)) + '%)</div>' +
-          '<div class="mk-sspark"><canvas id="mkSp_' + x[0].replace(/[^A-Z]/g, '') + '" aria-hidden="true"></canvas></div></div>';
-      }).join('');
       var box = $('#mkLive');
       if (!box) return;
-      box.innerHTML = '<div class="mk-sec"><h3 class="mk-h3">Index snapshot</h3>' +
-        '<span class="mk-note"><span class="mk-dot" data-state="live"></span>Yahoo Finance \u00b7 ' + esc(ago(j.as_of)) + ' \u00b7 <button class="mk-quiet" type="button" id="mkRefresh" style="text-decoration:underline">refresh</button></span></div>' +
-        '<div class="mk-snap">' + cards + '</div>' +
-        '<div id="mkBrief" style="display:none;margin-top:26px"></div>';
-      idx.forEach(function (x) { var q = m[x[0]]; if (q) spark('mkSp_' + x[0].replace(/[^A-Z]/g, ''), q.spark, q.change >= 0); });
+      box.innerHTML = '<div id="mkBrief" style="display:none;margin-top:26px"></div>';
       // optional periodic NVIDIA brief (if the scheduled job has published one)
       fetch('https://saralhelp.com/media/site/data/finance-insights.json?t=' + Date.now(), { cache: 'no-store', credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
         if (!d || !d.headline || !Array.isArray(d.points)) return;
@@ -926,10 +1006,10 @@
       if (host && root.SHFaqGlass) root.SHFaqGlass.mount(host, { prefix: set.prefix, items: set.items, cats: set.cats, catOf: set.catOf, aria: 'Markets FAQ categories', search: 'Search market questions' });
     }
     function renderSub(sub) {
-      active = sub;
+      active = sub; stopFan();
       document.documentElement.classList.remove('mk-noscroll');
-      var titles = { 'live-indices': ['Live Indices', 'Candlesticks from 1 minute to monthly for 42 indices in every region, with drawing tools, a day heat map and gainers and losers that follow the index in the chart.'], 'stock-fundamentals': ['Stock Fundamentals', 'Look up a live NSE quote with day and 52-week ranges.'], 'gold-silver': ['Gold & Silver', 'Live international bullion futures converted at USD/INR.'], 'ipos-etfs': ['IPOs & ETFs', 'Live ETF prices; IPOs shown only with a verified exchange feed.'] };
-      $('#mkTitle').textContent = titles[sub][0]; $('#mkSub').textContent = titles[sub][1];
+      var titles = { 'live-indices': 'Live Indices', 'stock-fundamentals': 'Stock Fundamentals', 'gold-silver': 'Gold & Silver', 'ipos-etfs': 'IPOs & ETFs' };
+      $('#mkTitle').textContent = titles[sub];
       if (sub === 'live-indices') loadLive();
       else if (sub === 'stock-fundamentals') { $('#mkBody').innerHTML = ''; loadStock('RELIANCE'); }
       else if (sub === 'gold-silver') loadGold();
@@ -963,7 +1043,7 @@
       if (e.target.id === 'mkOb') { obOn = !!e.target.checked; drawChart(true); return; }
       if (e.target.id !== 'mkFocus') return;
       curSym = e.target.value; curBars = [];
-      renderStrip(); drawChart();
+      renderStrip(); drawChart(); renderFan();
     });
     el.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && tool && !isFull()) { tool = ''; applyTool(); return; }

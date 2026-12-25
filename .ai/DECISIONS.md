@@ -1840,3 +1840,18 @@ Data: worker buildChartRanges now outputs OHLCV arrays; search spark uses close 
 Consequence: Stock Fundamentals now reads like a premium market terminal; assets stock-fundamentals.v9.js + v7.css (bump per change); next free css v8 / js v10.
 
 Correction: final live keys for the Stock Fundamentals v2 redesign are stock-fundamentals.v12.js + v9.css (iterated on real-device screenshots: mobile toolbar single-row scroll, right-axis price tags widened to fit the full price, search race aborted on each keystroke, ownership insight strip).
+
+## 2026-12-25 — Markets header is title-only; the snapshot becomes an animated fan (v38→v47)
+
+Decision: the Markets head keeps nothing but the section title, and the index snapshot moves above the picker as a cover-flow fan driven by the same movers.json the heat map uses.
+
+Why: the owner asked for "only Live Indices, changing colours like the texts in masthead" plus "a beautiful carousel fan out showing the index snapshot, must be updated automatically … if someone chooses any market of any country in the chart that related should show". A four-card static grid could not show a region, and a second subtitle line competed with the title.
+
+Alternatives rejected: keeping the kicker/subtitle (owner removed them explicitly); a horizontal scroll strip of every index (no focus, no "related" reading); a separate region filter control (another control to learn on a page that already has a 42-market picker).
+
+Consequences:
+- The title uses the /local/ masthead ink-flow verbatim (same gradient stops, 9s, 230% background), with dark-theme stops and a reduced-motion freeze, so the two pages share one signature rather than two lookalikes.
+- The fan derives its card count and spacing from the measured card width: 5 cards at 1440, 3 at 768/1000/560, 1 below that, and the step never lets one card's body reach another card's text.
+- Auto-advance pauses on hover, focus, hidden tab, full screen and for 7 s after a card is clicked, so a click never fights the timer.
+- renderFan(true) rides the existing 5-minute loadPanels() tick; there is no second timer for prices.
+- The fan reads movers.json only. If a region has fewer than two movers, the deck falls back to the focused index alone rather than inventing peers.
