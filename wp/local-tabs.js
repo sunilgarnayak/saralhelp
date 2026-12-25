@@ -1,5 +1,5 @@
 /* SaralHelp Local — tab bar + service directory panels below the map (page 16).
-   Served from R2: https://saralhelp.com/media/site/local-tabs.v3.js
+   Served from R2: https://saralhelp.com/media/site/local-tabs.v4.js
    Tabs: MyNeta (existing #local-reps — untouched), Hospitals, Schools & Colleges, Government Offices,
    Public Utility Office, Tourist Attraction. All service tabs and the map's Civic directory/pins share
    the single dataset produced by local-directory-engine.v1.js (window.SHLocalDir): India Post +
@@ -133,8 +133,11 @@
     }
     var items = (ds.tabs && ds.tabs[name]) || [];
     var c = ctx();
+    var where = ds.statewide
+      ? ' near ' + c.name + (c.state ? ', ' + c.state : '')
+      : ' within ' + c.radius + ' km of ' + c.name + (c.state ? ', ' + c.state : '');
     var sub = items.length
-      ? items.length + ' place' + (items.length === 1 ? '' : 's') + ' within ' + c.radius + ' km of ' + c.name + (c.state ? ', ' + c.state : '') + (c.pin ? ' · PIN ' + c.pin : '') + ' · nearest first.' + (ds.errors && ds.errors.length ? ' · Some live sources timed out.' : '')
+      ? items.length + ' place' + (items.length === 1 ? '' : 's') + where + (c.pin ? ' · PIN ' + c.pin : '') + ' · nearest first.' + (ds.statewide ? ' Includes state-wide listings.' : '') + (ds.errors && ds.errors.length ? ' · Some live sources timed out.' : '')
       : 'No ' + cfg.one + ' found within ' + (c.radius || 25) + ' km of ' + c.name + (c.state ? ', ' + c.state : '') + (ds.errors && ds.errors.length ? ' · Some live sources timed out.' : '');
     var html = headHtml(name, sub);
     if (!items.length) {

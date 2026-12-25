@@ -29,7 +29,7 @@ function signingKey(secret, date, region, service) {
   return hmac(hmac(hmac(hmac('AWS4' + secret, date), region), service), 'aws4_request');
 }
 
-export async function putR2Object({ key, body, contentType, cacheControl = 'public, max-age=31536000, immutable', cfg = r2Config(), fetchImpl = fetch, now = new Date() }) {
+export async function putR2Object({ key, body, contentType, contentEncoding, cacheControl = 'public, max-age=31536000, immutable', cfg = r2Config(), fetchImpl = fetch, now = new Date() }) {
   if (!r2Ready(cfg)) throw new Error('R2 credentials missing (R2_ACCOUNT_ID / R2_ACCESS_KEY / R2_SECRET_KEY / R2_BUCKET)');
   const buf = Buffer.isBuffer(body) ? body : Buffer.from(String(body));
   const host = `${cfg.accountId}.r2.cloudflarestorage.com`;
@@ -46,6 +46,7 @@ export async function putR2Object({ key, body, contentType, cacheControl = 'publ
     'x-amz-content-sha256': payloadHash,
     'x-amz-date': amzDate,
   };
+  if (contentEncoding) headers['content-encoding'] = contentEncoding;
   const signedNames = Object.keys(headers).sort();
   const canonicalHeaders = signedNames.map((k) => `${k}:${String(headers[k]).trim()}\n`).join('');
   const signedHeaders = signedNames.join(';');
