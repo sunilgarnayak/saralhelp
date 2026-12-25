@@ -40,7 +40,7 @@ working 597-symbol path.
 - `data/finance/universe.v1.json` = 597 items (567 equity / 18 index / 12 ETF). Live keys per board: `dash-markets.v68` (next free v69), `stock-fundamentals.v9.css + v12.js` (next free css v10 / js v13), `mk-movers` v8.css live, v9.css/v6.js claimed by Finance session.
 - Free bulk sources probed from this machine: **SEC `company_tickers.json` → 200, 789,602 B** (all NASDAQ/NYSE/AMEX tickers + names; needs declared UA `SaralHelp research …`; ticker uses `/` e.g. `BRK/B`, Yahoo wants `BRK-B`). **NSE archive `nsearchives…/content/indices/ind_nifty500list.csv` → 200** (the pattern `build-universe.mjs` + `chart-series.mjs` members already use). NSE all-equities `EQUITIES.csv` → 404 at both tried hosts today; NASDAQ list API → timeout from here. Design therefore treats each source as an adapter: tried at build time, failures logged + skipped, never fabricated. US floor = SEC; India floor = NSE index constituents (500 + Next 50/Midcap/Smallcap lists the members code already reads).
 - Yahoo chart API works from the publisher (42/42 verified in board RESULTs); there is no bulk "all symbols" Yahoo endpoint, and no 10m interval (browser builds it from 5m — existing pattern).
-- R2 write volume: the 5-minute intraday job at 42 indices already writes ≈726k objects/mo (board note). Scaling intraday to ~180 indices ≈ 3.1M writes/mo ≈ $14/mo Class A — allowed only if the owner accepts it in this doc's approval (see Open call 1).
+- R2 write volume: the 5-minute intraday job at 42 indices already writes ≈726k objects/mo (board note); with the 30-min job's 15m/60m files the current 42 total ≈847k writes/mo — inside R2's 1M/month free Class A tier, i.e. **$0**. Owner constraint (2026-12-25): symbols free to download and wire — so publishing must stay inside the free tier (see §4 tiers). Directory JSONs are publicly readable from R2 like the existing `media/site/data/*.json` (no key, no login, no per-symbol fee anywhere in the chain).
 - Deploy protocol (`.ai/DEPLOY-PROTOCOL.md`): one claim in `.ai/COORDINATION.md` before edits, never reuse a version number, bump + `rebuild_cache()` + purge + verify rendered + commit immediately. Two sibling sessions live (Finance page, Nvidia-removal); this work claims only new files + the mu-plugin search fallback + page-17 refs for its own assets.
 
 ## Approaches considered
@@ -121,10 +121,17 @@ time, and 99% of files are never opened. B gives the same user-visible result.
   (next free **v69**) reads the manifest for the picker/search with the
   current built-in 42 as offline fallback — so future index adds need zero
   UI deploys.
-- Candles: daily/weekly/monthly aggregates already scale (180 symbols ≈
-  low-single-digit MB per file). Intraday per-index files follow the
-  **Open call 1** decision below. `movers.json` + heat map + members logic
-  unchanged (members stay NSE-only, honestly labelled in UI copy).
+- Candles, in free-tier tiers (total stays < 1M writes/mo = $0):
+  - **Current 42 indices:** unchanged — 1m/5m/15m/60m per-index files on the
+    existing 5-min + 30-min jobs (≈847k writes/mo with the new indices' 1h
+    files below; still $0).
+  - **New indices (~138):** 1y-1d / 5y-1wk / max-1mo aggregates on the 30-min
+    job (3 files, negligible writes) + per-index 60m files published hourly
+    (138 × 24 × 30 ≈ 99k writes/mo). Their 1m/5m/10m/15m buttons fall back
+    to the hourly/daily bars the UI already derives — the feed-status dot
+    says so honestly; no interval is promised that has no file.
+  - `movers.json` + heat map + members logic unchanged (members stay
+    NSE-only, honestly labelled in UI copy).
 
 ### 5. UI
 
@@ -169,11 +176,12 @@ on R2 are inert without readers. No data migration, no schema change.
 
 ## Open calls (builder's, flagged for approval)
 
-1. **Intraday publishing for new indices.** 5-min writes for ~180 indices ≈
-   3.1M/mo ≈ $14/mo R2 Class A. Options: (a) all indices intraday
-   (recommended — owner asked all wired live); (b) intraday only for the
-   current 42 + headline majors (~80), daily+ for the rest. Doc assumes (a);
-   say otherwise at approval.
+1. **Intraday publishing for new indices — RESOLVED by owner: FREE.**
+   Symbols must be free to download and wire, so no tier may exceed R2's
+   free Class A allowance. §4's tiers do that (current 42 keep full
+   intraday; new indices get aggregates + hourly 1h; total < 1M/mo = $0).
+   If verified-index count grows past ~250, the builder trims the hourly
+   set first and reports it — never silently starts billing.
 2. **Scheduled snapshot widening** to all index constituents (3–5k daily
    fetches) is Phase 2, only if directory counts come back sane. Phase 1
    ships directory + on-demand + indices.
