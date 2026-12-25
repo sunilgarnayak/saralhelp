@@ -1,9 +1,10 @@
 ﻿/* SaralHelp Local — MLA / MP profiles below the map (page 16).
-   Served from R2: https://saralhelp.com/media/site/local-reps.v4.
-   Fetches the MyNeta (ADR) index from R2 on the first shmap:place event (same event the map and
-   widgets use), matches district / constituency / PC, and renders the MLA and MP cards with
-   affidavit data: age, party, education, relatives, professions, assets, liabilities, ITR income
-   and criminal cases. Fields not present in affidavits (attendance, fund utilisation, contact)
+   Served from R2: https://saralhelp.com/media/site/local-reps.v6.js
+   Before any PIN/place search it shows the President, Prime Minister and Vice President of India
+   in the leaders showcase (wp/local-leaders.css). On the first shmap:place event (same event the
+   map and widgets use) it fetches the MyNeta (ADR) index from R2, matches district / constituency /
+   PC, and renders the MLA and MP cards with affidavit data: age, party, education, relatives,
+   professions, assets, liabilities, ITR income and criminal cases. Fields not present in affidavits
    are shown as not published instead of being estimated. */
 (function () {
   'use strict';
@@ -17,6 +18,52 @@
 
   var indexPromise = null, indexData = null, detailCache = {}, pinsPromise = null, pinsData = null;
   var state = { mlas: [], mps: [], mlcs: [], mpFallback: false, mlaFallback: false, selMla: null, selMp: null, selMlc: null, place: '', stateName: '', councilState: '', loading: 0, pinLabel: '', pinGeo: '', pinMlasEmpty: false, pinMpsEmpty: false };
+
+  // Constitutional leaders shown under MyNeta before a PIN/place search. Facts checked against
+  // presidentofindia.nic.in, vicepresidentofindia.nic.in and pmindia.gov.in (updated 25 Dec 2026).
+  var LEADERS = [
+    {
+      id: 'president', title: 'President of India', eyebrow: 'President of India',
+      role1: 'PRESIDENT', role2: 'OF INDIA', name: 'Smt. Droupadi Murmu',
+      intro: 'Smt. Droupadi Murmu was sworn in as the 15th President of India on 25 July 2022. She previously served as the Governor of Jharkhand from 2015 to 2021.',
+      photo: 'https://saralhelp.com/media/site/leaders/president-of-india.v1.jpg',
+      photoAlt: 'Official portrait of President Droupadi Murmu',
+      sinceShort: 'Since 25 July 2022',
+      facts: [['Sworn in', '25 Jul 2022'], ['Born', '20 Jun 1958'], ['Prior office', 'Governor, Jharkhand']],
+      ctaLabel: 'Official profile', ctaUrl: 'https://presidentofindia.nic.in/Profile',
+      contactLabel: 'Contact Rashtrapati Bhavan', contactUrl: 'https://presidentofindia.nic.in/contact-us',
+      cardRole: 'HEAD OF STATE', cardSub: 'Supreme Commander of the Armed Forces'
+    },
+    {
+      id: 'pm', title: 'Prime Minister of India', eyebrow: 'Prime Minister of India',
+      role1: 'PRIME', role2: 'MINISTER', name: 'Shri Narendra Modi',
+      intro: 'Shri Narendra Modi was sworn in as Prime Minister of India on 9 June 2024 for a third consecutive term. He previously served as Chief Minister of Gujarat from 2001 to 2014.',
+      photo: 'https://saralhelp.com/media/site/leaders/prime-minister.v1.jpg',
+      photoAlt: 'Official portrait of Prime Minister Narendra Modi',
+      sinceShort: 'Since 9 June 2024',
+      facts: [['Sworn in', '9 Jun 2024'], ['Born', '17 Sep 1950'], ['Prior office', 'CM, Gujarat']],
+      ctaLabel: 'Official profile', ctaUrl: 'https://www.pmindia.gov.in/en/pms-profile/',
+      contactLabel: 'Write to the PM', contactUrl: 'https://www.pmindia.gov.in/en/interact-with-honble-pm/',
+      cardRole: 'HEAD OF GOVERNMENT', cardSub: 'Leads the Union Council of Ministers'
+    },
+    {
+      id: 'vp', title: 'Vice President of India', eyebrow: 'Vice President · Deputy to the President',
+      role1: 'VICE', role2: 'PRESIDENT', name: 'Shri C. P. Radhakrishnan',
+      intro: 'Shri C. P. Radhakrishnan assumed office as the 15th Vice President of India on 12 September 2025. He is the ex-officio Chairman of the Rajya Sabha and previously served as Governor of Maharashtra.',
+      photo: 'https://saralhelp.com/media/site/leaders/vice-president.v1.jpg',
+      photoAlt: 'Official portrait of Vice President C. P. Radhakrishnan',
+      sinceShort: 'Since 12 September 2025',
+      facts: [['Assumed office', '12 Sep 2025'], ['Born', '4 May 1957'], ['Prior office', 'Governor, Maharashtra']],
+      ctaLabel: 'Official profile', ctaUrl: 'https://vicepresidentofindia.nic.in/about-department/profile-of-president-of-india/',
+      contactLabel: 'Contact office', contactUrl: 'https://vicepresidentofindia.nic.in/contact-us/',
+      cardRole: 'DEPUTY PRESIDENT', cardSub: 'Chairman, Rajya Sabha · Uprashtrapati Bhavan'
+    }
+  ];
+  var LEADER_ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  var LEADER_PREV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>';
+  var LEADER_PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>';
+  var leaderIdx = 0;
+  var leadEl = null;
 
   var PARTY_COLORS = {
     'BJP': '#C2410C', 'INC': '#1453D6', 'INDIAN NATIONAL CONGRESS': '#1453D6', 'CONGRESS': '#1453D6', 'BJD': '#0F7A55',
@@ -292,6 +339,93 @@
       '</article>';
   }
 
+  var LEADERS_SUB = 'Search a PIN code or place name above for your MLA, MP and MLC — or read about the President, Prime Minister and Vice President of India below.';
+  function renderLeaders(idx, focusSel) {
+    if (!leadEl) return;
+    leaderIdx = ((idx % LEADERS.length) + LEADERS.length) % LEADERS.length;
+    var L = LEADERS[leaderIdx];
+    var others = [];
+    for (var i = 0; i < LEADERS.length; i++) if (i !== leaderIdx) others.push({ i: i, d: LEADERS[i] });
+    var avHtml = LEADERS.map(function (x, n) {
+      return '<button type="button" class="shlead-avatar" data-shlead="' + n + '" aria-pressed="' + (n === leaderIdx ? 'true' : 'false') + '" aria-label="Show ' + esc(x.title) + '"><img src="' + esc(x.photo) + '" alt="" loading="lazy" decoding="async"></button>';
+    }).join('');
+    var indexHtml = LEADERS.map(function (x, n) {
+      return '<li><button type="button" data-shlead="' + n + '" aria-current="' + (n === leaderIdx ? 'true' : 'false') + '" aria-label="Show ' + esc(x.title) + '">0' + (n + 1) + '</button></li>';
+    }).join('');
+    var cardsHtml = others.map(function (o) {
+      var x = o.d;
+      return '<button type="button" class="shlead-card" data-shlead="' + o.i + '" aria-label="Show ' + esc(x.title) + ' — ' + esc(x.name) + '">' +
+        '<img class="shlead-card-img" src="' + esc(x.photo) + '" alt="" loading="lazy" decoding="async">' +
+        '<span class="shlead-card-role">' + esc(x.cardRole) + '</span>' +
+        '<span class="shlead-card-name">' + esc(x.name) + '</span>' +
+        '<span class="shlead-card-sub">' + esc(x.cardSub) + '</span>' +
+        '<span class="shlead-card-arrow" aria-hidden="true">' + LEADER_ARROW + '</span></button>';
+    }).join('');
+    var factsHtml = L.facts.map(function (f) { return '<div><span>' + esc(f[0]) + '</span><strong>' + esc(f[1]) + '</strong></div>'; }).join('');
+    var dotsHtml = LEADERS.map(function (x, n) {
+      return '<button type="button" class="shlead-dot" data-shlead="' + n + '" aria-label="Show ' + esc(x.title) + '" aria-current="' + (n === leaderIdx ? 'true' : 'false') + '"></button>';
+    }).join('');
+    leadEl.innerHTML = '<div class="shlead-shell">' +
+      '<div class="shlead-left">' +
+        '<p class="shlead-eyebrow">' + esc(L.eyebrow) + '</p>' +
+        '<h3 class="shlead-title"><span class="shlead-l1">' + esc(L.role1) + '</span><span class="shlead-l2">' + esc(L.role2) + '</span></h3>' +
+        '<p class="shlead-person">' + esc(L.name) + '</p>' +
+        '<p class="shlead-intro">' + esc(L.intro) + '</p>' +
+        '<div class="shlead-actions">' +
+          '<a class="shlead-cta" href="' + esc(L.ctaUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(L.ctaLabel) + '<span class="shlead-cta-i">' + LEADER_ARROW + '</span></a>' +
+          '<a class="shlead-contact" href="' + esc(L.contactUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(L.contactLabel) + '</a>' +
+        '</div>' +
+        '<div class="shlead-facts">' + factsHtml + '</div>' +
+        '<div class="shlead-switch">' +
+          '<div class="shlead-avs">' + avHtml + '</div>' +
+          '<div class="shlead-switch-text"><strong>' + esc(L.title) + '</strong><span>President · Prime Minister · Vice President</span></div>' +
+          '<button type="button" class="shlead-nextbtn" data-shlead="next" aria-label="Next leader">' + LEADER_ARROW + '</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="shlead-center">' +
+        '<figure class="shlead-photo">' +
+          '<img src="' + esc(L.photo) + '" alt="' + esc(L.photoAlt) + '" decoding="async">' +
+          '<figcaption class="shlead-photo-cap"><span class="shlead-photo-role">' + esc(L.title) + '</span><span class="shlead-photo-since">' + esc(L.sinceShort) + '</span></figcaption>' +
+        '</figure>' +
+      '</div>' +
+      '<div class="shlead-right">' +
+        '<ol class="shlead-index">' + indexHtml + '</ol>' +
+        '<div class="shlead-cards">' + cardsHtml + '</div>' +
+        '<div class="shlead-nav">' +
+          '<button type="button" class="shlead-arrow" data-shlead="prev" aria-label="Previous leader">' + LEADER_PREV + '</button>' +
+          '<div class="shlead-dots">' + dotsHtml + '</div>' +
+          '<button type="button" class="shlead-arrow" data-shlead="next" aria-label="Next leader">' + LEADER_ARROW + '</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+    '<p class="shlead-src">Profiles: <a href="https://presidentofindia.nic.in/" target="_blank" rel="noopener noreferrer">President of India</a> · <a href="https://vicepresidentofindia.nic.in/" target="_blank" rel="noopener noreferrer">Vice President of India</a> · <a href="https://www.pmindia.gov.in/" target="_blank" rel="noopener noreferrer">PMIndia</a> official websites; portraits via <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>. Verified 25 Dec 2026.</p>' +
+    '<p class="shlead-hint">' + LEADER_PIN + '<span><strong>Search a PIN code or place name</strong> above to see your MLA, MP and MLC for that area.</span></p>';
+    leadEl.hidden = false;
+    if (gridEl) { gridEl.hidden = true; gridEl.innerHTML = ''; }
+    if (emptyEl) emptyEl.hidden = true;
+    if (pickersEl) pickersEl.hidden = true;
+    if (tagEl) tagEl.hidden = true;
+    if (subEl) subEl.textContent = LEADERS_SUB;
+    if (focusSel != null) { var f = leadEl.querySelector('[data-shlead="' + focusSel + '"]'); if (f) { try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); } } }
+  }
+  function initLeaders() {
+    if (!gridEl || !gridEl.parentNode) return;
+    leadEl = document.createElement('div');
+    leadEl.className = 'shlead-wrap';
+    leadEl.id = 'shleadWrap';
+    gridEl.parentNode.insertBefore(leadEl, gridEl);
+    leadEl.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-shlead]');
+      if (!b) return;
+      var a = b.getAttribute('data-shlead');
+      var next = a === 'next' ? leaderIdx + 1 : a === 'prev' ? leaderIdx - 1 : parseInt(a, 10);
+      if (isNaN(next)) return;
+      var norm = ((next % LEADERS.length) + LEADERS.length) % LEADERS.length;
+      renderLeaders(norm, norm);
+    });
+    renderLeaders(0);
+  }
+
   function setPickers() {
     var showMla = state.mlas.length > 1, showMp = state.mps.length > 1, showMlc = state.mlcs.length > 0;
     if (!showMla && !showMp && !showMlc) { pickersEl.hidden = true; return; }
@@ -382,6 +516,8 @@
     var key = norm(placeRaw) + '|' + norm(stateRaw) + '|' + pin;
     if (root.dataset.shrepKey === key && gridEl.children.length) return;
     root.dataset.shrepKey = key;
+    if (leadEl) leadEl.hidden = true;
+    gridEl.hidden = false;
     // One render at a time: a newer search bumps seq so a slow earlier lookup cannot overwrite it.
     var seq = (show._seq = (show._seq || 0) + 1);
     state.place = placeRaw; state.stateName = stateRaw; state.pinLabel = ''; state.pinGeo = ''; state.pinMlasEmpty = false; state.pinMpsEmpty = false; state.selMlc = null; state.mlcs = []; state.councilState = '';
@@ -478,6 +614,7 @@
     });
   }
 
+  initLeaders();
   bindPickers();
   gridEl.addEventListener('click', function (e) {
     var b = e.target.closest('[data-photo-size]');
