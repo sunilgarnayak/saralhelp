@@ -100,5 +100,133 @@
     "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
    }
   }
+ },
+ "mla-odisha2024-517": {
+  "name": "Abhimanyu Sethi",
+  "house": "MLA",
+  "constituency": "Anandapur (Sc)",
+  "state": "Odisha",
+  "checked": "2026-12-25T23:21:03.213Z",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "fields": {
+   "fund": {
+    "value": "Rs 34,58,049.16",
+    "source": "https://www.myneta.info/Odisha2024/candidate.php?candidate_id=517",
+    "quote": "Rs 34,58,049.16 34 Lacs+",
+    "checked": "2026-12-25T23:21:03.212Z",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+   }
+  }
+ },
+ "mla-odisha2024-267": {
+  "name": "Ashwini Kumar Sarangi",
+  "house": "MLA",
+  "constituency": "Bargarh",
+  "state": "Odisha",
+  "checked": "2026-12-25T23:21:03.232Z",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "fields": {
+   "convictions": {
+    "value": "Criminal & Ass Nil Nil Nil Nil",
+    "source": "https://www.myneta.info/Odisha2024/candidate.php?candidate_id=267",
+    "quote": "Criminal & Ass Nil Nil Nil Nil",
+    "checked": "2026-12-25T23:21:03.232Z",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+   }
+  }
+ },
+ "mp-loksabha2024-8040": {
+  "name": "Aparajita Sarangi",
+  "house": "MP",
+  "constituency": "Bhubaneswar",
+  "state": "Odisha",
+  "checked": "2026-12-25T23:21:06.118Z",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "fields": {
+   "convictions": {
+    "value": "No convictions recorded in the affidavit",
+    "source": "https://www.myneta.info/LokSabha2024/candidate.php?candidate_id=8040",
+    "quote": "No Cases",
+    "checked": "2026-12-25T23:21:06.118Z",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+   }
+  }
+ },
+ "mla-odisha2024-593": {
+  "name": "Ananta Narayan Jena",
+  "house": "MLA",
+  "constituency": "Bhubaneswar Central (Madhya)",
+  "state": "Odisha",
+  "checked": "2026-12-25T23:21:06.372Z",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "fields": {}
+ },
+ "mp-loksabha2024-8053": {
+  "name": "Dharmendra Pradhan",
+  "house": "MP",
+  "constituency": "Sambalpur",
+  "state": "Odisha",
+  "checked": "2026-12-25T23:21:08.206Z",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "fields": {
+   "convictions": {
+    "value": "No convictions recorded in the affidavit",
+    "source": "https://www.myneta.info/LokSabha2024/candidate.php?candidate_id=8053",
+    "quote": "No Cases",
+    "checked": "2026-12-25T23:21:08.206Z",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+   }
+  }
+ },
+ "mla-odisha2024-302": {
+  "name": "Jogesh Kumar Singh",
+  "house": "MLA",
+  "constituency": "Sundargarh (St)",
+  "state": "Odisha",
+  "checked": "2026-12-25T23:21:08.454Z",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "fields": {
+   "convictions": {
+    "value": "No convictions recorded in the affidavit",
+    "source": "https://www.myneta.info/Odisha2024/candidate.php?candidate_id=302",
+    "quote": "No Cases --------",
+    "checked": "2026-12-25T23:21:08.454Z",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+   }
+  }
+ },
+ "mp-loksabha2024-7296": {
+  "name": "Jual Oram",
+  "house": "MP",
+  "constituency": "Sundargarh (St)",
+  "state": "Odisha",
+  "checked": "2026-12-25T23:21:09.872Z",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "fields": {
+   "convictions": {
+    "value": "No convictions recorded in the affidavit",
+    "source": "https://www.myneta.info/LokSabha2024/candidate.php?candidate_id=7296",
+    "quote": "No Cases --------",
+    "checked": "2026-12-25T23:21:09.872Z",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+   }
+  }
+ },
+ "mla-odisha2024-525": {
+  "name": "Pratap Chandra Pradhan",
+  "house": "MLA",
+  "constituency": "Angul",
+  "state": "Odisha",
+  "checked": "2026-12-25T23:21:10.022Z",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "fields": {
+   "convictions": {
+    "value": "No convictions recorded in the affidavit",
+    "source": "https://www.myneta.info/Odisha2024/candidate.php?candidate_id=525",
+    "quote": "No Cases --------",
+    "checked": "2026-12-25T23:21:10.022Z",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+   }
+  }
  }
 }
