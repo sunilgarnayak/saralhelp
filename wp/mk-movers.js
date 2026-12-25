@@ -163,7 +163,8 @@
       dx = Math.min(dx, half - cardW / 2 - 6);
       var cx = s * dx;
       var y = 10 + 10 * level, rot = -s * (14 + 3 * level), sc = level === 0 ? 0.84 : 0.76, z = -50 * ad;
-      var op = hidden ? 0 : Math.max(0.72, 0.94 - 0.2 * level);
+      // solid cards: side cards stay fully opaque so overlapping cards never show through each other
+      var op = hidden ? 0 : 1;
       c.style.opacity = String(op);
       c.style.pointerEvents = hidden ? 'none' : 'auto';
       c.style.zIndex = String(40 - ad);
