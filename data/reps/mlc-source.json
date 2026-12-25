@@ -1,0 +1,2726 @@
+{
+ "fetched": "2026-12-25",
+ "source": "Wikipedia lists of members of the Legislative Councils",
+ "councils": {
+  "Andhra Pradesh": {
+   "state": "Andhra Pradesh",
+   "page": "https://en.wikipedia.org/wiki/List_of_members_of_the_Andhra_Pradesh_Legislative_Council",
+   "strength": 58,
+   "members": [
+    {
+     "name": "Somu Veerraju",
+     "party": "BJP",
+     "constituency": "MLA",
+     "term_start": "30-Mar-2025",
+     "term_end": "29-Mar-2031"
+    },
+    {
+     "name": "Kumba Ravibabu",
+     "party": "YSRCP",
+     "constituency": "NOM",
+     "term_start": "10-Aug-2023",
+     "term_end": "09-Aug-2029"
+    },
+    {
+     "name": "Karri Padmasree",
+     "party": "YSRCP",
+     "constituency": "NOM",
+     "term_start": "10-Aug-2023",
+     "term_end": "09-Aug-2029"
+    },
+    {
+     "name": "Cipai Subramanyam",
+     "party": "YSRCP",
+     "constituency": "Chitoor LA",
+     "term_start": "02-May-2023",
+     "term_end": "01-May-2029"
+    },
+    {
+     "name": "Kudupudi Suryanarayana Rao",
+     "party": "YSRCP",
+     "constituency": "East Godavari LA",
+     "term_start": "02-May-2023",
+     "term_end": "01-May-2029"
+    },
+    {
+     "name": "A. Madhusudhan",
+     "party": "YSRCP",
+     "constituency": "Kurnool LA",
+     "term_start": "02-May-2023",
+     "term_end": "01-May-2029"
+    },
+    {
+     "name": "Narthu Ramarao",
+     "party": "YSRCP",
+     "constituency": "Srikakulam LA",
+     "term_start": "02-May-2023",
+     "term_end": "01-May-2029"
+    },
+    {
+     "name": "Meriga Muralidhar",
+     "party": "YSRCP",
+     "constituency": "Nellore LA",
+     "term_start": "02-May-2023",
+     "term_end": "01-May-2029"
+    },
+    {
+     "name": "Kavuru Srinivasa Rao",
+     "party": "YSRCP",
+     "constituency": "West Godavari LA",
+     "term_start": "02-May-2023",
+     "term_end": "01-May-2029"
+    },
+    {
+     "name": "Vanka Raveendranath",
+     "party": "YSRCP",
+     "constituency": "West Godavari LA",
+     "term_start": "02-May-2023",
+     "term_end": "01-May-2029"
+    },
+    {
+     "name": "Sanipalli Mangamma",
+     "party": "YSRCP",
+     "constituency": "Anantpur LA",
+     "term_start": "30-Mar-2023",
+     "term_end": "29-Mar-2029"
+    },
+    {
+     "name": "P. Rama Subba Reddy",
+     "party": "YSRCP",
+     "constituency": "Kadapa LA",
+     "term_start": "30-Mar-2023",
+     "term_end": "29-Mar-2029"
+    },
+    {
+     "name": "V. Chiranjeevi Rao",
+     "party": "TDP",
+     "constituency": "Srikakulam-Vizag-Vizianagaram GR",
+     "term_start": "30-Mar-2023",
+     "term_end": "29-Mar-2029"
+    },
+    {
+     "name": "Kancharla Srikanth",
+     "party": "TDP",
+     "constituency": "Prakasam-Nellore-Chittoor GR",
+     "term_start": "30-Mar-2023",
+     "term_end": "29-Mar-2029"
+    },
+    {
+     "name": "B. Ramgopal Reddy",
+     "party": "TDP",
+     "constituency": "Kadapa-Anantapur-Kurnool GR",
+     "term_start": "30-Mar-2023",
+     "term_end": "29-Mar-2029"
+    },
+    {
+     "name": "P. Chandrasekhar Reddy",
+     "party": "Ind",
+     "constituency": "Prakasam-Nellore-Chittoor TR",
+     "term_start": "30-Mar-2023",
+     "term_end": "29-Mar-2029"
+    },
+    {
+     "name": "M. V. Ramachandra Reddy",
+     "party": "Ind",
+     "constituency": "Kadapa-Kurnool-Anantapur TR",
+     "term_start": "30-Mar-2023",
+     "term_end": "29-Mar-2029"
+    },
+    {
+     "name": "P. V. V. Suryanarayana Raju",
+     "party": "YSRCP",
+     "constituency": "MLA",
+     "term_start": "30-Mar-2023",
+     "term_end": "29-Mar-2029"
+    },
+    {
+     "name": "Pothula Suneetha",
+     "party": "YSRCP",
+     "constituency": "MLA",
+     "term_start": "30-Mar-2023",
+     "term_end": "29-Mar-2029"
+    },
+    {
+     "name": "Bommi Israel",
+     "party": "YSRCP",
+     "constituency": "MLA",
+     "term_start": "30-Mar-2023",
+     "term_end": "29-Mar-2029"
+    },
+    {
+     "name": "Jayamangalam Venkata Ramana",
+     "party": "YSRCP",
+     "constituency": "MLA",
+     "term_start": "30-Mar-2023",
+     "term_end": "29-Mar-2029"
+    },
+    {
+     "name": "Chandragiri Yesuratnam",
+     "party": "YSRCP",
+     "constituency": "MLA",
+     "term_start": "30-Mar-2023",
+     "term_end": "29-Mar-2029"
+    },
+    {
+     "name": "Marri Rajashekar",
+     "party": "YSRCP",
+     "constituency": "MLA",
+     "term_start": "30-Mar-2023",
+     "term_end": "29-Mar-2029"
+    },
+    {
+     "name": "Panchumarthi Anuradha",
+     "party": "TDP",
+     "constituency": "MLA",
+     "term_start": "30-Mar-2023",
+     "term_end": "29-Mar-2029"
+    },
+    {
+     "name": "Mohammed Ruhulla",
+     "party": "YSRCP",
+     "constituency": "MLA",
+     "term_start": "24-Mar-2022",
+     "term_end": "29-Mar-2027"
+    },
+    {
+     "name": "R. V. Ramesh Yadav",
+     "party": "YSRCP",
+     "constituency": "NOM",
+     "term_start": "16-Jun-2021",
+     "term_end": "15-Jun-2027"
+    },
+    {
+     "name": "Koyye Moshenu Raju",
+     "party": "YSRCP",
+     "constituency": "NOM",
+     "term_start": "16-Jun-2021",
+     "term_end": "15-Jun-2027"
+    },
+    {
+     "name": "Lella Appi Reddy",
+     "party": "YSRCP",
+     "constituency": "NOM",
+     "term_start": "16-Jun-2021",
+     "term_end": "15-Jun-2027"
+    },
+    {
+     "name": "Thota Trimurthulu",
+     "party": "YSRCP",
+     "constituency": "NOM",
+     "term_start": "16-Jun-2021",
+     "term_end": "15-Jun-2027"
+    },
+    {
+     "name": "Yellareddygari Sivaramireddy",
+     "party": "YSRCP",
+     "constituency": "Anantpur LA",
+     "term_start": "10-Dec-2021",
+     "term_end": "09-Dec-2027"
+    },
+    {
+     "name": "K. R. J. Bharath",
+     "party": "YSRCP",
+     "constituency": "Chitoor LA",
+     "term_start": "10-Dec-2021",
+     "term_end": "09-Dec-2027"
+    },
+    {
+     "name": "Ananta Satya Udaya Bhaskar",
+     "party": "YSRCP",
+     "constituency": "East Godavari LA",
+     "term_start": "10-Dec-2021",
+     "term_end": "09-Dec-2027"
+    },
+    {
+     "name": "Murugudu Hanumantha Rao",
+     "party": "YSRCP",
+     "constituency": "Guntur LA",
+     "term_start": "10-Dec-2021",
+     "term_end": "09-Dec-2027"
+    },
+    {
+     "name": "Ummareddy Venkateswarlu",
+     "party": "YSRCP",
+     "constituency": "Guntur LA",
+     "term_start": "10-Dec-2021",
+     "term_end": "09-Dec-2027"
+    },
+    {
+     "name": "Monditoka Arunkumar",
+     "party": "YSRCP",
+     "constituency": "Krishna LA",
+     "term_start": "10-Dec-2021",
+     "term_end": "09-Dec-2027"
+    },
+    {
+     "name": "Talasila Raghuram",
+     "party": "YSRCP",
+     "constituency": "Krishna LA",
+     "term_start": "10-Dec-2021",
+     "term_end": "09-Dec-2027"
+    },
+    {
+     "name": "Tumati Madhava Rao",
+     "party": "YSRCP",
+     "constituency": "Prakasam LA",
+     "term_start": "10-Dec-2021",
+     "term_end": "09-Dec-2027"
+    },
+    {
+     "name": "Varudhu Kalyani",
+     "party": "YSRCP",
+     "constituency": "Visakhapatnam LA",
+     "term_start": "10-Dec-2021",
+     "term_end": "09-Dec-2027"
+    },
+    {
+     "name": "D. C. Govinda Reddy",
+     "party": "YSRCP",
+     "constituency": "MLA",
+     "term_start": "29-Nov-2021",
+     "term_end": "28-Nov-2027"
+    },
+    {
+     "name": "Palavalasa Vikranth",
+     "party": "YSRCP",
+     "constituency": "MLA",
+     "term_start": "29-Nov-2021",
+     "term_end": "28-Nov-2027"
+    },
+    {
+     "name": "Isacc Basha",
+     "party": "YSRCP",
+     "constituency": "MLA",
+     "term_start": "29-Nov-2021",
+     "term_end": "28-Nov-2027"
+    },
+    {
+     "name": "Borra Gopi Murthy",
+     "party": "Ind",
+     "constituency": "East Godavari-West Godavari TR",
+     "term_start": "09-Dec-2024",
+     "term_end": "29-Mar-2027"
+    },
+    {
+     "name": "Tamatam Kalpalatha",
+     "party": "Ind",
+     "constituency": "Krishna-Guntur TR",
+     "term_start": "30-Mar-2021",
+     "term_end": "29-Mar-2027"
+    },
+    {
+     "name": "Balli Kalyanachakravarthy",
+     "party": "YSRCP",
+     "constituency": "MLA",
+     "term_start": "30-Mar-2021",
+     "term_end": "29-Mar-2027"
+    },
+    {
+     "name": "Duvvada Srinivas",
+     "party": "YSRCP",
+     "constituency": "MLA",
+     "term_start": "30-Mar-2021",
+     "term_end": "29-Mar-2027"
+    }
+   ]
+  },
+  "Bihar": {
+   "state": "Bihar",
+   "page": "https://en.wikipedia.org/wiki/List_of_members_of_the_Bihar_Legislative_Council",
+   "strength": 75,
+   "members": [
+    {
+     "name": "Pawan Singh",
+     "party": "BJP",
+     "constituency": "MLA",
+     "term_start": "29-Jun-2026",
+     "term_end": "28-Jun-2032"
+    },
+    {
+     "name": "Sanjay Mayukh",
+     "party": "BJP",
+     "constituency": "MLA",
+     "term_start": "29-Jun-2026",
+     "term_end": "28-Jun-2032"
+    },
+    {
+     "name": "Anil Thakur",
+     "party": "BJP",
+     "constituency": "MLA",
+     "term_start": "29-Jun-2026",
+     "term_end": "28-Jun-2032"
+    },
+    {
+     "name": "Sheela Pandit",
+     "party": "BJP",
+     "constituency": "MLA",
+     "term_start": "29-Jun-2026",
+     "term_end": "28-Jun-2032"
+    },
+    {
+     "name": "Nishant Kumar",
+     "party": "JDU",
+     "constituency": "MLA",
+     "term_start": "29-Jun-2026",
+     "term_end": "28-Jun-2032"
+    },
+    {
+     "name": "Bharti Mehta",
+     "party": "JDU",
+     "constituency": "MLA",
+     "term_start": "29-Jun-2026",
+     "term_end": "28-Jun-2032"
+    },
+    {
+     "name": "Shivrani Devi Prajapati",
+     "party": "JDU",
+     "constituency": "MLA",
+     "term_start": "29-Jun-2026",
+     "term_end": "28-Jun-2032"
+    },
+    {
+     "name": "Ashraf Ansari",
+     "party": "LJP(RV)",
+     "constituency": "MLA",
+     "term_start": "29-Jun-2026",
+     "term_end": "28-Jun-2032"
+    },
+    {
+     "name": "Sunil Singh",
+     "party": "RJD",
+     "constituency": "MLA",
+     "term_start": "29-Jun-2026",
+     "term_end": "28-Jun-2032"
+    },
+    {
+     "name": "Lalan Prasad",
+     "party": "JDU",
+     "constituency": "MLA",
+     "term_start": "11-Jun-2026",
+     "term_end": "06-May-2030"
+    },
+    {
+     "name": "Surya Kumar Sharma",
+     "party": "BJP",
+     "constituency": "MLA",
+     "term_start": "04-May-2026",
+     "term_end": "06-May-2030"
+    },
+    {
+     "name": "Anamika Singh Patel",
+     "party": "BJP",
+     "constituency": "MLA",
+     "term_start": "07-May-2024",
+     "term_end": "06-May-2030"
+    },
+    {
+     "name": "Lal Mohan Gupta",
+     "party": "BJP",
+     "constituency": "MLA",
+     "term_start": "07-May-2024",
+     "term_end": "06-May-2030"
+    },
+    {
+     "name": "Khalid Anwar",
+     "party": "JDU",
+     "constituency": "MLA",
+     "term_start": "07-May-2024",
+     "term_end": "06-May-2030"
+    },
+    {
+     "name": "Santosh Suman",
+     "party": "HAM",
+     "constituency": "MLA",
+     "term_start": "07-May-2024",
+     "term_end": "06-May-2030"
+    },
+    {
+     "name": "Rabri Devi",
+     "party": "RJD",
+     "constituency": "MLA",
+     "term_start": "07-May-2024",
+     "term_end": "06-May-2030"
+    },
+    {
+     "name": "Abdul Bari Siddiqui",
+     "party": "RJD",
+     "constituency": "MLA",
+     "term_start": "07-May-2024",
+     "term_end": "06-May-2030"
+    },
+    {
+     "name": "Syed Faisal Ali",
+     "party": "RJD",
+     "constituency": "MLA",
+     "term_start": "07-May-2024",
+     "term_end": "06-May-2030"
+    },
+    {
+     "name": "Urmila Thakur",
+     "party": "RJD",
+     "constituency": "MLA",
+     "term_start": "07-May-2024",
+     "term_end": "06-May-2030"
+    },
+    {
+     "name": "Shashi Yadav",
+     "party": "CPI-ML",
+     "constituency": "MLA",
+     "term_start": "07-May-2024",
+     "term_end": "06-May-2030"
+    },
+    {
+     "name": "Raj Vardhan Azad",
+     "party": "JDU",
+     "constituency": "NOM",
+     "term_start": "13-Oct-2023",
+     "term_end": "16-Mar-2027"
+    },
+    {
+     "name": "Virendra Narayan Yadav",
+     "party": "JDU",
+     "constituency": "Saran GR",
+     "term_start": "09-May-2023",
+     "term_end": "08-May-2029"
+    },
+    {
+     "name": "Awadhesh Narain Singh",
+     "party": "BJP",
+     "constituency": "Gaya GR",
+     "term_start": "09-May-2023",
+     "term_end": "08-May-2029"
+    },
+    {
+     "name": "Sanjeev Kumar Singh",
+     "party": "JDU",
+     "constituency": "Koshi TR",
+     "term_start": "09-May-2023",
+     "term_end": "08-May-2029"
+    },
+    {
+     "name": "Jeevan Kumar",
+     "party": "BJP",
+     "constituency": "Gaya TR",
+     "term_start": "09-May-2023",
+     "term_end": "08-May-2029"
+    },
+    {
+     "name": "Munni Rajak",
+     "party": "RJD",
+     "constituency": "MLA",
+     "term_start": "22-Jul-2022",
+     "term_end": "21-Jul-2028"
+    },
+    {
+     "name": "Ashok Kumar Pandey",
+     "party": "RJD",
+     "constituency": "MLA",
+     "term_start": "22-Jul-2022",
+     "term_end": "21-Jul-2028"
+    },
+    {
+     "name": "Qari Sohaib",
+     "party": "RJD",
+     "constituency": "MLA",
+     "term_start": "22-Jul-2022",
+     "term_end": "21-Jul-2028"
+    },
+    {
+     "name": "Anil Sharma",
+     "party": "BJP",
+     "constituency": "MLA",
+     "term_start": "22-Jul-2022",
+     "term_end": "21-Jul-2028"
+    },
+    {
+     "name": "Hari Sahni",
+     "party": "BJP",
+     "constituency": "MLA",
+     "term_start": "22-Jul-2022",
+     "term_end": "21-Jul-2028"
+    },
+    {
+     "name": "Rabindra Prasad Singh",
+     "party": "JDU",
+     "constituency": "MLA",
+     "term_start": "22-Jul-2022",
+     "term_end": "21-Jul-2028"
+    },
+    {
+     "name": "Afaque Ahmad Khan",
+     "party": "JDU",
+     "constituency": "MLA",
+     "term_start": "22-Jul-2022",
+     "term_end": "21-Jul-2028"
+    },
+    {
+     "name": "Kartikey Singh",
+     "party": "RJD",
+     "constituency": "Patna LA",
+     "term_start": "08-Apr-2022",
+     "term_end": "07-Apr-2028"
+    },
+    {
+     "name": "Radha Charan Sah",
+     "party": "JDU",
+     "constituency": "Bhojpur-Buxar LA",
+     "term_start": "08-Apr-2022",
+     "term_end": "07-Apr-2028"
+    },
+    {
+     "name": "Rinku Yadav",
+     "party": "RJD",
+     "constituency": "Gaya-Jehanabad-Arwal LA",
+     "term_start": "08-Apr-2022",
+     "term_end": "07-Apr-2028"
+    },
+    {
+     "name": "Reena Yadav",
+     "party": "JDU",
+     "constituency": "Nalanda LA",
+     "term_start": "08-Apr-2022",
+     "term_end": "07-Apr-2028"
+    },
+    {
+     "name": "Santosh Singh",
+     "party": "BJP",
+     "constituency": "Rohtas-Kaimur LA",
+     "term_start": "08-Apr-2022",
+     "term_end": "07-Apr-2028"
+    },
+    {
+     "name": "Ashok Yadav",
+     "party": "Ind",
+     "constituency": "Nawada LA",
+     "term_start": "08-Apr-2022",
+     "term_end": "07-Apr-2028"
+    },
+    {
+     "name": "Dilip Singh",
+     "party": "BJP",
+     "constituency": "Aurangabad LA",
+     "term_start": "08-Apr-2022",
+     "term_end": "07-Apr-2028"
+    },
+    {
+     "name": "Sachchidanand Rai",
+     "party": "Ind",
+     "constituency": "Saran LA",
+     "term_start": "08-Apr-2022",
+     "term_end": "07-Apr-2028"
+    },
+    {
+     "name": "Vinod Jaiswal",
+     "party": "RJD",
+     "constituency": "Siwan LA",
+     "term_start": "08-Apr-2022",
+     "term_end": "07-Apr-2028"
+    },
+    {
+     "name": "Sunil Chaudhary",
+     "party": "BJP",
+     "constituency": "Darbhanga LA",
+     "term_start": "08-Apr-2022",
+     "term_end": "07-Apr-2028"
+    },
+    {
+     "name": "Maheshwar Singh",
+     "party": "Ind",
+     "constituency": "East Champaran LA",
+     "term_start": "08-Apr-2022",
+     "term_end": "07-Apr-2028"
+    },
+    {
+     "name": "Dinesh Prasad Singh",
+     "party": "JDU",
+     "constituency": "Muzaffarpur LA",
+     "term_start": "08-Apr-2022",
+     "term_end": "07-Apr-2028"
+    },
+    {
+     "name": "Bhushan Ray",
+     "party": "RLJP",
+     "constituency": "Vaishali LA",
+     "term_start": "08-Apr-2022",
+     "term_end": "07-Apr-2028"
+    },
+    {
+     "name": "Tarun Kumar",
+     "party": "BJP",
+     "constituency": "Samastipur LA",
+     "term_start": "08-Apr-2022",
+     "term_end": "07-Apr-2028"
+    },
+    {
+     "name": "Saurabh Kumar",
+     "party": "RJD",
+     "constituency": "West Champaran LA",
+     "term_start": "08-Apr-2022",
+     "term_end": "07-Apr-2028"
+    },
+    {
+     "name": "Rekha Devi",
+     "party": "JDU",
+     "constituency": "Sitamarhi-Sheohar LA",
+     "term_start": "08-Apr-2022",
+     "term_end": "07-Apr-2028"
+    },
+    {
+     "name": "Dilip Jaiswal",
+     "party": "BJP",
+     "constituency": "Purnia-Araria-Kishanganj LA",
+     "term_start": "08-Apr-2022",
+     "term_end": "07-Apr-2028"
+    },
+    {
+     "name": "Vijay Singh",
+     "party": "JDU",
+     "constituency": "Bhagalpur-Banka LA",
+     "term_start": "08-Apr-2022",
+     "term_end": "07-Apr-2028"
+    },
+    {
+     "name": "Ajay Kumar Singh",
+     "party": "RJD",
+     "constituency": "Munger-Jamui-Lakhisarai- Sheikhpura LA",
+     "term_start": "08-Apr-2022",
+     "term_end": "07-Apr-2028"
+    },
+    {
+     "name": "Ashok Agrawal",
+     "party": "BJP",
+     "constituency": "Katihar LA",
+     "term_start": "08-Apr-2022",
+     "term_end": "07-Apr-2028"
+    },
+    {
+     "name": "Ajay Singh",
+     "party": "RJD",
+     "constituency": "Saharsa-Madhepura-Supaul LA",
+     "term_start": "08-Apr-2022",
+     "term_end": "07-Apr-2028"
+    },
+    {
+     "name": "Ambika Gulab Yadav",
+     "party": "Ind",
+     "constituency": "Madhubani LA",
+     "term_start": "08-Apr-2022",
+     "term_end": "07-Apr-2028"
+    },
+    {
+     "name": "Rajeev Singh",
+     "party": "BJP",
+     "constituency": "Gopalganj LA",
+     "term_start": "08-Apr-2022",
+     "term_end": "07-Apr-2028"
+    },
+    {
+     "name": "Rajeev Kumar",
+     "party": "INC",
+     "constituency": "Begusarai-Khagaria LA",
+     "term_start": "08-Apr-2022",
+     "term_end": "07-Apr-2028"
+    },
+    {
+     "name": "Janak Ram",
+     "party": "BJP",
+     "constituency": "NOM",
+     "term_start": "17-Mar-2021",
+     "term_end": "16-Mar-2027"
+    },
+    {
+     "name": "Devesh Kumar",
+     "party": "BJP",
+     "constituency": "NOM",
+     "term_start": "17-Mar-2021",
+     "term_end": "16-Mar-2027"
+    },
+    {
+     "name": "Rajendra Prasad Gupta",
+     "party": "BJP",
+     "constituency": "NOM",
+     "term_start": "17-Mar-2021",
+     "term_end": "16-Mar-2027"
+    },
+    {
+     "name": "Pramod Kumar Chandravanshi",
+     "party": "BJP",
+     "constituency": "NOM",
+     "term_start": "17-Mar-2021",
+     "term_end": "16-Mar-2027"
+    },
+    {
+     "name": "Ghanshyam Thakur",
+     "party": "BJP",
+     "constituency": "NOM",
+     "term_start": "17-Mar-2021",
+     "term_end": "16-Mar-2027"
+    },
+    {
+     "name": "Nivedita Singh",
+     "party": "BJP",
+     "constituency": "NOM",
+     "term_start": "17-Mar-2021",
+     "term_end": "16-Mar-2027"
+    },
+    {
+     "name": "Ashok Choudhary",
+     "party": "JDU",
+     "constituency": "NOM",
+     "term_start": "17-Mar-2021",
+     "term_end": "16-Mar-2027"
+    },
+    {
+     "name": "Ram Bachan Rai",
+     "party": "JDU",
+     "constituency": "NOM",
+     "term_start": "17-Mar-2021",
+     "term_end": "16-Mar-2027"
+    },
+    {
+     "name": "Sanjay Kumar Singh",
+     "party": "JDU",
+     "constituency": "NOM",
+     "term_start": "17-Mar-2021",
+     "term_end": "16-Mar-2027"
+    },
+    {
+     "name": "Lallan Kumar Saraf",
+     "party": "JDU",
+     "constituency": "NOM",
+     "term_start": "17-Mar-2021",
+     "term_end": "16-Mar-2027"
+    },
+    {
+     "name": "Sanjay Singh",
+     "party": "JDU",
+     "constituency": "NOM",
+     "term_start": "17-Mar-2021",
+     "term_end": "16-Mar-2027"
+    }
+   ]
+  },
+  "Karnataka": {
+   "state": "Karnataka",
+   "page": "https://en.wikipedia.org/wiki/List_of_members_of_the_Karnataka_Legislative_Council",
+   "strength": 75,
+   "members": [
+    {
+     "name": "B. K. Hariprasad",
+     "party": "INC",
+     "constituency": "Legislative Assembly",
+     "category": "Elected by Legislative Assembly",
+     "term_start": "1-Jul-2026",
+     "term_end": "30-Jun-2032"
+    },
+    {
+     "name": "P. V. Mohan",
+     "party": "INC",
+     "constituency": "Elected by Legislative Assembly",
+     "category": "Elected by Legislative Assembly",
+     "term_start": "1-Jul-2026",
+     "term_end": "30-Jun-2032"
+    },
+    {
+     "name": "Tippannappa Kamaknoor",
+     "party": "INC",
+     "constituency": "Elected by Legislative Assembly",
+     "category": "Elected by Legislative Assembly",
+     "term_start": "1 July 2026",
+     "term_end": "30-Jun-2032"
+    },
+    {
+     "name": "Shivanna Malavalli",
+     "party": "INC",
+     "constituency": "Elected by Legislative Assembly",
+     "category": "Elected by Legislative Assembly",
+     "term_start": "1 July 2026",
+     "term_end": "30-Jun-2032"
+    },
+    {
+     "name": "Vinay Karthik Prakash",
+     "party": "INC",
+     "constituency": "Elected by Legislative Assembly",
+     "category": "Elected by Legislative Assembly",
+     "term_start": "1-Jul-2026",
+     "term_end": "30-Jun-2032"
+    },
+    {
+     "name": "N. S. Boseraju",
+     "party": "INC",
+     "constituency": "Elected by Legislative Assembly",
+     "category": "Elected by Legislative Assembly",
+     "term_start": "18-Jun-2024",
+     "term_end": "17-Jun-2030"
+    },
+    {
+     "name": "Yathindra Siddaramaiah",
+     "party": "INC",
+     "constituency": "Elected by Legislative Assembly",
+     "category": "Elected by Legislative Assembly",
+     "term_start": "18-Jun-2024",
+     "term_end": "17-Jun-2030"
+    },
+    {
+     "name": "K. Govindaraj",
+     "party": "INC",
+     "constituency": "Elected by Legislative Assembly",
+     "category": "Elected by Legislative Assembly",
+     "term_start": "18-Jun-2024",
+     "term_end": "17-Jun-2030"
+    },
+    {
+     "name": "A. Vasanth Kumar",
+     "party": "INC",
+     "constituency": "Elected by Legislative Assembly",
+     "category": "Elected by Legislative Assembly",
+     "term_start": "18-Jun-2024",
+     "term_end": "17-Jun-2030"
+    },
+    {
+     "name": "Bilkis Bano",
+     "party": "INC",
+     "constituency": "Elected by Legislative Assembly",
+     "category": "Elected by Legislative Assembly",
+     "term_start": "18-Jun-2024",
+     "term_end": "17-Jun-2030"
+    },
+    {
+     "name": "Ivan D'Souza",
+     "party": "INC",
+     "constituency": "Elected by Legislative Assembly",
+     "category": "Elected by Legislative Assembly",
+     "term_start": "18-Jun-2024",
+     "term_end": "17-Jun-2030"
+    },
+    {
+     "name": "Jagdev Guttedar",
+     "party": "INC",
+     "constituency": "Elected by Legislative Assembly",
+     "category": "Elected by Legislative Assembly",
+     "term_start": "18-Jun-2024",
+     "term_end": "17-Jun-2030"
+    },
+    {
+     "name": "M. Nagaraju Yadav",
+     "party": "INC",
+     "constituency": "Elected by Legislative Assembly",
+     "category": "Elected by Legislative Assembly",
+     "term_start": "14-Jun-2022",
+     "term_end": "13-Jun-2028"
+    },
+    {
+     "name": "K. Abdul Jabbar",
+     "party": "INC",
+     "constituency": "Elected by Legislative Assembly",
+     "category": "Elected by Legislative Assembly",
+     "term_start": "14-Jun-2022",
+     "term_end": "13-Jun-2028"
+    },
+    {
+     "name": "Basanagouda Badarli",
+     "party": "INC",
+     "constituency": "Elected by Legislative Assembly",
+     "category": "Elected by Legislative Assembly",
+     "term_start": "11-Jul-2024",
+     "term_end": "13-Jun-2028"
+    },
+    {
+     "name": "Raghu Kautilya",
+     "party": "BJP",
+     "constituency": "Elected by Legislative Assembly",
+     "category": "Elected by Legislative Assembly",
+     "term_start": "1-Jul-2026",
+     "term_end": "30-Jun-2032"
+    },
+    {
+     "name": "Lingaraj Patil",
+     "party": "BJP",
+     "constituency": "Elected by Legislative Assembly",
+     "category": "Elected by Legislative Assembly",
+     "term_start": "1-Jul-2026",
+     "term_end": "30-Jun-2032"
+    },
+    {
+     "name": "C. T. Ravi",
+     "party": "BJP",
+     "constituency": "Elected by Legislative Assembly",
+     "category": "Elected by Legislative Assembly",
+     "term_start": "18-Jun-2024",
+     "term_end": "17-Jun-2030"
+    },
+    {
+     "name": "N. Ravikumar",
+     "party": "BJP",
+     "constituency": "Elected by Legislative Assembly",
+     "category": "Elected by Legislative Assembly",
+     "term_start": "18-Jun-2024",
+     "term_end": "17-Jun-2030"
+    },
+    {
+     "name": "Marutirao Muley",
+     "party": "BJP",
+     "constituency": "Elected by Legislative Assembly",
+     "category": "Elected by Legislative Assembly",
+     "term_start": "18-Jun-2024",
+     "term_end": "17-Jun-2030"
+    },
+    {
+     "name": "S Keshava Prasad",
+     "party": "BJP",
+     "constituency": "Elected by Legislative Assembly",
+     "category": "Elected by Legislative Assembly",
+     "term_start": "14-Jun-2022",
+     "term_end": "13-Jun-2028"
+    },
+    {
+     "name": "Hemalatha Nayak",
+     "party": "BJP",
+     "constituency": "Elected by Legislative Assembly",
+     "category": "Elected by Legislative Assembly",
+     "term_start": "14-Jun-2022",
+     "term_end": "13-Jun-2028"
+    },
+    {
+     "name": "Chalavadi Narayanaswamy",
+     "party": "BJP",
+     "constituency": "Elected by Legislative Assembly",
+     "category": "Elected by Legislative Assembly",
+     "term_start": "14-Jun-2022",
+     "term_end": "13-Jun-2028"
+    },
+    {
+     "name": "T. N. Javarayi Gowda",
+     "party": "JDS",
+     "constituency": "Elected by Legislative Assembly",
+     "category": "Elected by Legislative Assembly",
+     "term_start": "18-Jun-2024",
+     "term_end": "17-Jun-2030"
+    },
+    {
+     "name": "T.A. Sharavana",
+     "party": "JDS",
+     "constituency": "Elected by Legislative Assembly",
+     "category": "Elected by Legislative Assembly",
+     "term_start": "14-Jun-2022",
+     "term_end": "13-Jun-2028"
+    },
+    {
+     "name": "Bhimrao Patil",
+     "party": "INC",
+     "constituency": "Bidar",
+     "category": "Elected by Local Authorities",
+     "term_start": "6-Jan-2022",
+     "term_end": "5-Jan-2028"
+    },
+    {
+     "name": "B. G. Patil",
+     "party": "BJP",
+     "constituency": "Kalaburagi–Yadgir",
+     "category": "Elected by Local Authorities",
+     "term_start": "6-Jan-2022",
+     "term_end": "5-Jan-2028"
+    },
+    {
+     "name": "Sunil Gouda B. Patil",
+     "party": "INC",
+     "constituency": "Bijapur–Bagalkot",
+     "category": "Elected by Local Authorities",
+     "term_start": "6-Jan-2022",
+     "term_end": "5-Jan-2028"
+    },
+    {
+     "name": "P. H. Poojara",
+     "party": "BJP",
+     "constituency": "Bijapur–Bagalkot",
+     "category": "Elected by Local Authorities",
+     "term_start": "6-Jan-2022",
+     "term_end": "5-Jan-2028"
+    },
+    {
+     "name": "Channaraj Hattiholi",
+     "party": "INC",
+     "constituency": "Belgaum",
+     "category": "Elected by Local Authorities",
+     "term_start": "6-Jan-2022",
+     "term_end": "5-Jan-2028"
+    },
+    {
+     "name": "Lakhan Jarakiholi",
+     "party": "Ind",
+     "constituency": "Belgaum",
+     "category": "Elected by Local Authorities",
+     "term_start": "6-Jan-2022",
+     "term_end": "5-Jan-2028"
+    },
+    {
+     "name": "Ganapathi Ulvekar",
+     "party": "BJP",
+     "constituency": "Uttara Kannada",
+     "category": "Elected by Local Authorities",
+     "term_start": "6-Jan-2022",
+     "term_end": "5-Jan-2028"
+    },
+    {
+     "name": "Saleem Ahmed",
+     "party": "INC",
+     "constituency": "Dharwad–Gadag–Haveri",
+     "category": "Elected by Local Authorities",
+     "term_start": "6-Jan-2022",
+     "term_end": "5-Jan-2028"
+    },
+    {
+     "name": "Pradeep Shettar",
+     "party": "BJP",
+     "constituency": "Dharwad–Gadag–Haveri",
+     "category": "Elected by Local Authorities",
+     "term_start": "6-Jan-2022",
+     "term_end": "5-Jan-2028"
+    },
+    {
+     "name": "Sharana Gowda Patil",
+     "party": "INC",
+     "constituency": "Raichur–Koppal",
+     "category": "Elected by Local Authorities",
+     "term_start": "6-Jan-2022",
+     "term_end": "5-Jan-2028"
+    },
+    {
+     "name": "Y. M. Satish",
+     "party": "BJP",
+     "constituency": "Bellary–Vijaynagar",
+     "category": "Elected by Local Authorities",
+     "term_start": "6-Jan-2022",
+     "term_end": "5-Jan-2028"
+    },
+    {
+     "name": "K. S. Naveen",
+     "party": "BJP",
+     "constituency": "Chitradurga–Davangere",
+     "category": "Elected by Local Authorities",
+     "term_start": "6-Jan-2022",
+     "term_end": "5-Jan-2028"
+    },
+    {
+     "name": "D. S. Arun",
+     "party": "BJP",
+     "constituency": "Shivamogga",
+     "category": "Elected by Local Authorities",
+     "term_start": "6-Jan-2022",
+     "term_end": "5-Jan-2028"
+    },
+    {
+     "name": "Kishore B.R.",
+     "party": "BJP",
+     "constituency": "Dakshina Kannada–Udupi",
+     "category": "Elected by Local Authorities",
+     "term_start": "21-Oct-2024",
+     "term_end": "5-Jan-2028"
+    },
+    {
+     "name": "Manjunath Bhandari",
+     "party": "INC",
+     "constituency": "Dakshina Kannada–Udupi",
+     "category": "Elected by Local Authorities",
+     "term_start": "6-Jan-2022",
+     "term_end": "5-Jan-2028"
+    },
+    {
+     "name": "A. V. Gayatri Shanthegowda",
+     "party": "INC",
+     "constituency": "Chikmagaluru",
+     "category": "Elected by Local Authorities",
+     "term_start": "16-Jul-2026",
+     "term_end": "5-Jan-2028"
+    },
+    {
+     "name": "Suraj Revanna",
+     "party": "JDS",
+     "constituency": "Hassan",
+     "category": "Elected by Local Authorities",
+     "term_start": "6-Jan-2022",
+     "term_end": "5-Jan-2028"
+    },
+    {
+     "name": "R. Rajendra",
+     "party": "INC",
+     "constituency": "Tumakuru",
+     "category": "Elected by Local Authorities",
+     "term_start": "6-Jan-2022",
+     "term_end": "5-Jan-2028"
+    },
+    {
+     "name": "M. G. Gooligowda",
+     "party": "INC",
+     "constituency": "Mandya",
+     "category": "Elected by Local Authorities",
+     "term_start": "6-Jan-2022",
+     "term_end": "5-Jan-2028"
+    },
+    {
+     "name": "H. S. Gopinath Reddy",
+     "party": "BJP",
+     "constituency": "Bengaluru Urban",
+     "category": "Elected by Local Authorities",
+     "term_start": "6-Jan-2022",
+     "term_end": "5-Jan-2028"
+    },
+    {
+     "name": "Shambulingaiah Ravi",
+     "party": "INC",
+     "constituency": "Bengaluru Rural–Ramanagar",
+     "category": "Elected by Local Authorities",
+     "term_start": "6-Jan-2022",
+     "term_end": "5-Jan-2028"
+    },
+    {
+     "name": "Anil Kumar",
+     "party": "INC",
+     "constituency": "Kolar–Chikkaballapur",
+     "category": "Elected by Local Authorities",
+     "term_start": "6-Jan-2022",
+     "term_end": "5-Jan-2028"
+    },
+    {
+     "name": "Suja Kushalappa",
+     "party": "BJP",
+     "constituency": "Kodagu",
+     "category": "Elected by Local Authorities",
+     "term_start": "6-Jan-2022",
+     "term_end": "5-Jan-2028"
+    },
+    {
+     "name": "C. N. Manje Gowda",
+     "party": "JDS",
+     "constituency": "Mysuru–Chamarajanagara",
+     "category": "Elected by Local Authorities",
+     "term_start": "6-Jan-2022",
+     "term_end": "5-Jan-2028"
+    },
+    {
+     "name": "D. Thimmaiah",
+     "party": "INC",
+     "constituency": "Mysuru–Chamarajanagara",
+     "category": "Elected by Local Authorities",
+     "term_start": "6-Jan-2022",
+     "term_end": "5-Jan-2028"
+    },
+    {
+     "name": "Chandrasekhar Patil",
+     "party": "INC",
+     "constituency": "Karnataka North-East Graduates",
+     "category": "Elected by Graduates",
+     "term_start": "22-Jun-2024",
+     "term_end": "21-Jun-2030"
+    },
+    {
+     "name": "Hanumant Nirani",
+     "party": "BJP",
+     "constituency": "Karnataka North-West Graduates",
+     "category": "Elected by Graduates",
+     "term_start": "5-Jul-2022",
+     "term_end": "4-Jul-2028"
+    },
+    {
+     "name": "Madhu Madhe Gowda",
+     "party": "INC",
+     "constituency": "Karnataka South Graduates",
+     "category": "Elected by Graduates",
+     "term_start": "5-Jul-2022",
+     "term_end": "4-Jul-2028"
+    },
+    {
+     "name": "Dr. Ramoji Gowda",
+     "party": "INC",
+     "constituency": "Bangalore Graduates",
+     "category": "Elected by Graduates",
+     "term_start": "22-Jun-2024",
+     "term_end": "21-Jun-2030"
+    },
+    {
+     "name": "Dhananjaya Sarji",
+     "party": "BJP",
+     "constituency": "Karnataka South-West Graduates",
+     "category": "Elected by Graduates",
+     "term_start": "22-Jun-2024",
+     "term_end": "21-Jun-2030"
+    },
+    {
+     "name": "K. Vivekananda",
+     "party": "JDS",
+     "constituency": "Karnataka South Teachers",
+     "category": "Elected by Teachers",
+     "term_start": "22-Jun-2024",
+     "term_end": "21-Jun-2030"
+    },
+    {
+     "name": "D. T. Srinivas Yadav",
+     "party": "INC",
+     "constituency": "Karnataka South-East Teachers",
+     "category": "Elected by Teachers",
+     "term_start": "8-Jun-2024",
+     "term_end": "9-Jun-2030"
+    },
+    {
+     "name": "Basavaraj Horatti",
+     "party": "BJP",
+     "constituency": "Karnataka West Teachers",
+     "category": "Elected by Teachers",
+     "term_start": "5-Jul-2022",
+     "term_end": "4-Jul-2028"
+    },
+    {
+     "name": "Prakash Hukkeri",
+     "party": "INC",
+     "constituency": "Karnataka North-West Teachers",
+     "category": "Elected by Teachers",
+     "term_start": "5-Jul-2022",
+     "term_end": "4-Jul-2028"
+    },
+    {
+     "name": "S. L. Bhojegowda",
+     "party": "JDS",
+     "constituency": "Karnataka South-West Teachers",
+     "category": "Elected by Teachers",
+     "term_start": "22-Jun-2024",
+     "term_end": "21-Jun-2030"
+    },
+    {
+     "name": "Arathi Krishna",
+     "party": "INC",
+     "constituency": "Nominated",
+     "category": "Nominated by Governor",
+     "term_start": "10-Sep-2025",
+     "term_end": "09-Sep-2031"
+    },
+    {
+     "name": "K Shivakumar",
+     "party": "INC",
+     "constituency": "Nominated by Governor",
+     "category": "Nominated by Governor",
+     "term_start": "10-Sep-2025",
+     "term_end": "09-Sep-2031"
+    },
+    {
+     "name": "FH Jakkappanavar",
+     "party": "INC",
+     "constituency": "Nominated by Governor",
+     "category": "Nominated by Governor",
+     "term_start": "10-Sep-2025",
+     "term_end": "09-Sep-2031"
+    },
+    {
+     "name": "Umashree",
+     "party": "INC",
+     "constituency": "Nominated by Governor",
+     "category": "Nominated by Governor",
+     "term_start": "21-Aug-2023",
+     "term_end": "20-Aug-2029"
+    },
+    {
+     "name": "M. R. Seetharam",
+     "party": "INC",
+     "constituency": "Nominated by Governor",
+     "category": "Nominated by Governor",
+     "term_start": "21-Aug-2023",
+     "term_end": "20-Aug-2029"
+    },
+    {
+     "name": "H. P. Sudham Das",
+     "party": "INC",
+     "constituency": "Nominated by Governor",
+     "category": "Nominated by Governor",
+     "term_start": "21-Aug-2023",
+     "term_end": "20-Aug-2029"
+    },
+    {
+     "name": "TBD",
+     "party": "INC",
+     "constituency": "Nominated by Governor",
+     "category": "Nominated by Governor",
+     "term_start": "2026",
+     "term_end": "21-Jul-2032"
+    }
+   ]
+  },
+  "Maharashtra": {
+   "state": "Maharashtra",
+   "page": "https://en.wikipedia.org/wiki/List_of_members_of_the_Maharashtra_Legislative_Council",
+   "strength": 78,
+   "members": [
+    {
+     "name": "Kaustubh Gawade",
+     "party": "BJP",
+     "constituency": "Pune TR",
+     "term_start": "07-Dec-2026",
+     "term_end": "06-Dec-2032"
+    },
+    {
+     "name": "Kiran Sarnaik",
+     "party": "SHS",
+     "constituency": "Amravati TR",
+     "term_start": "07-Dec-2026",
+     "term_end": "06-Dec-2032"
+    },
+    {
+     "name": "Abhijit Wanjarri",
+     "party": "INC",
+     "constituency": "Nagpur GR",
+     "term_start": "07-Dec-2026",
+     "term_end": "06-Dec-2032"
+    },
+    {
+     "name": "Pratapsinh Patil",
+     "party": "NCP-SP",
+     "constituency": "Aurangabad GR",
+     "term_start": "07-Dec-2026",
+     "term_end": "06-Dec-2032"
+    },
+    {
+     "name": "Harshada Deshmukh Jadhav",
+     "party": "NCP-SP",
+     "constituency": "Pune GR",
+     "term_start": "07-Dec-2026",
+     "term_end": "06-Dec-2032"
+    },
+    {
+     "name": "Rajendra Raut",
+     "party": "BJP",
+     "constituency": "Solapur LA",
+     "term_start": "22-Jun-2026",
+     "term_end": "21-Jun-2032"
+    },
+    {
+     "name": "Prajakt Tanpure",
+     "party": "BJP",
+     "constituency": "Ahmednagar LA",
+     "term_start": "22-Jun-2026",
+     "term_end": "21-Jun-2032"
+    },
+    {
+     "name": "Ravindra Phatak",
+     "party": "SHS",
+     "constituency": "Thane LA",
+     "term_start": "22-Jun-2026",
+     "term_end": "21-Jun-2032"
+    },
+    {
+     "name": "Nandkishor Mahajan",
+     "party": "BJP",
+     "constituency": "Jalgaon LA",
+     "term_start": "22-Jun-2026",
+     "term_end": "21-Jun-2032"
+    },
+    {
+     "name": "Dhairyashil Kadam",
+     "party": "BJP",
+     "constituency": "Sangli-Satara LA",
+     "term_start": "22-Jun-2026",
+     "term_end": "21-Jun-2032"
+    },
+    {
+     "name": "Amarnath Rajurkar",
+     "party": "BJP",
+     "constituency": "Nanded LA",
+     "term_start": "22-Jun-2026",
+     "term_end": "21-Jun-2032"
+    },
+    {
+     "name": "Dushyant Chaturvedi",
+     "party": "SHS",
+     "constituency": "Yavatmal LA",
+     "term_start": "22-Jun-2026",
+     "term_end": "21-Jun-2032"
+    },
+    {
+     "name": "Vikram Kakade",
+     "party": "NCP",
+     "constituency": "Pune LA",
+     "term_start": "22-Jun-2026",
+     "term_end": "21-Jun-2032"
+    },
+    {
+     "name": "Avinash Bramhankar",
+     "party": "BJP",
+     "constituency": "Bhandara-Gondia LA",
+     "term_start": "22-Jun-2026",
+     "term_end": "21-Jun-2032"
+    },
+    {
+     "name": "Aniket Tatkare",
+     "party": "NCP",
+     "constituency": "Raigad–Ratnagiri–Sindhudurg LA",
+     "term_start": "22-Jun-2026",
+     "term_end": "21-Jun-2032"
+    },
+    {
+     "name": "Gokul Gite",
+     "party": "IND",
+     "constituency": "Nashik LA",
+     "term_start": "22-Jun-2026",
+     "term_end": "21-Jun-2032"
+    },
+    {
+     "name": "Arun Lakhani",
+     "party": "BJP",
+     "constituency": "Wardha-Chandrapur-Gadchiroli LA",
+     "term_start": "22-Jun-2026",
+     "term_end": "21-Jun-2032"
+    },
+    {
+     "name": "Pravin Pote",
+     "party": "BJP",
+     "constituency": "Amravati LA",
+     "term_start": "22-Jun-2026",
+     "term_end": "21-Jun-2032"
+    },
+    {
+     "name": "Basavraj Madhavrao Patil",
+     "party": "BJP",
+     "constituency": "Osmanabad-Latur-Beed LA",
+     "term_start": "22-Jun-2026",
+     "term_end": "21-Jun-2032"
+    },
+    {
+     "name": "Saeed Khan",
+     "party": "SHS",
+     "constituency": "Parbhani-Hingoli LA",
+     "term_start": "22-Jun-2026",
+     "term_end": "21-Jun-2032"
+    },
+    {
+     "name": "Suhas Shirsath",
+     "party": "BJP",
+     "constituency": "Aurangabad-Jalna LA",
+     "term_start": "22-Jun-2026",
+     "term_end": "21-Jun-2032"
+    },
+    {
+     "name": "Rajeev Potdar",
+     "party": "BJP",
+     "constituency": "Nagpur LA",
+     "term_start": "22-Jun-2026",
+     "term_end": "01-Jan-2028"
+    },
+    {
+     "name": "Pradnya Satav",
+     "party": "BJP",
+     "constituency": "MLA's",
+     "term_start": "12-May-2026",
+     "term_end": "27-Jul-2030"
+    },
+    {
+     "name": "Sunil Karjatkar",
+     "party": "BJP",
+     "constituency": "MLA's",
+     "term_start": "14-May-2026",
+     "term_end": "13-May-2032"
+    },
+    {
+     "name": "Pramod Jathar",
+     "party": "BJP",
+     "constituency": "MLA's",
+     "term_start": "14-May-2026",
+     "term_end": "13-May-2032"
+    },
+    {
+     "name": "Madhavi Naik",
+     "party": "BJP",
+     "constituency": "MLA's",
+     "term_start": "14-May-2026",
+     "term_end": "13-May-2032"
+    },
+    {
+     "name": "Sanjay Bhende",
+     "party": "BJP",
+     "constituency": "MLA's",
+     "term_start": "14-May-2026",
+     "term_end": "13-May-2032"
+    },
+    {
+     "name": "Vivek Kolhe",
+     "party": "BJP",
+     "constituency": "MLA's",
+     "term_start": "14-May-2026",
+     "term_end": "13-May-2032"
+    },
+    {
+     "name": "Bachchu Kadu",
+     "party": "SHS",
+     "constituency": "MLA's",
+     "term_start": "14-May-2026",
+     "term_end": "13-May-2032"
+    },
+    {
+     "name": "Neelam Gorhe",
+     "party": "SHS",
+     "constituency": "MLA's",
+     "term_start": "14-May-2026",
+     "term_end": "13-May-2032"
+    },
+    {
+     "name": "Zeeshan Siddique",
+     "party": "NCP",
+     "constituency": "MLA's",
+     "term_start": "14-May-2026",
+     "term_end": "13-May-2032"
+    },
+    {
+     "name": "Ambadas Danve",
+     "party": "SS(UBT)",
+     "constituency": "MLA's",
+     "term_start": "14-May-2026",
+     "term_end": "13-May-2032"
+    },
+    {
+     "name": "Chandrakant Raghuwanshi",
+     "party": "SHS",
+     "constituency": "MLA's",
+     "term_start": "20-Mar-2024",
+     "term_end": "07-Jul-2028"
+    },
+    {
+     "name": "Sanjay Khodke",
+     "party": "NCP",
+     "constituency": "MLA's",
+     "term_start": "20-Mar-2025",
+     "term_end": "27-Jul-2030"
+    },
+    {
+     "name": "Chitra Kishor Wagh",
+     "party": "BJP",
+     "constituency": "NOM",
+     "term_start": "16-Oct-2024",
+     "term_end": "15-Oct-2030"
+    },
+    {
+     "name": "Vikrant Patil",
+     "party": "BJP",
+     "constituency": "NOM",
+     "term_start": "16-Oct-2024",
+     "term_end": "15-Oct-2030"
+    },
+    {
+     "name": "Babusingh Maharaj Rathod",
+     "party": "BJP",
+     "constituency": "NOM",
+     "term_start": "16-Oct-2024",
+     "term_end": "15-Oct-2030"
+    },
+    {
+     "name": "Hemant Patil",
+     "party": "SHS",
+     "constituency": "NOM",
+     "term_start": "16-Oct-2024",
+     "term_end": "15-Oct-2030"
+    },
+    {
+     "name": "Manisha Kayande",
+     "party": "SHS",
+     "constituency": "NOM",
+     "term_start": "16-Oct-2024",
+     "term_end": "15-Oct-2030"
+    },
+    {
+     "name": "Pankaj Bhujbal",
+     "party": "NCP",
+     "constituency": "NOM",
+     "term_start": "16-Oct-2024",
+     "term_end": "15-Oct-2030"
+    },
+    {
+     "name": "Idris Naikwadi",
+     "party": "NCP",
+     "constituency": "NOM",
+     "term_start": "16-Oct-2024",
+     "term_end": "15-Oct-2030"
+    },
+    {
+     "name": "Pankaja Munde",
+     "party": "BJP",
+     "constituency": "MLA's",
+     "term_start": "28-Jul-2024",
+     "term_end": "27-Jul-2030"
+    },
+    {
+     "name": "Yogesh Tilekar",
+     "party": "BJP",
+     "constituency": "MLA's",
+     "term_start": "28-Jul-2024",
+     "term_end": "27-Jul-2030"
+    },
+    {
+     "name": "Parinay Phuke",
+     "party": "BJP",
+     "constituency": "MLA's",
+     "term_start": "28-Jul-2024",
+     "term_end": "27-Jul-2030"
+    },
+    {
+     "name": "Sadabhau Khot",
+     "party": "BJP",
+     "constituency": "MLA's",
+     "term_start": "28-Jul-2024",
+     "term_end": "27-Jul-2030"
+    },
+    {
+     "name": "Amit Gorkhe",
+     "party": "BJP",
+     "constituency": "MLA's",
+     "term_start": "28-Jul-2024",
+     "term_end": "27-Jul-2030"
+    },
+    {
+     "name": "Krupal Tumane",
+     "party": "SHS",
+     "constituency": "MLA's",
+     "term_start": "28-Jul-2024",
+     "term_end": "27-Jul-2030"
+    },
+    {
+     "name": "Bhavana Gawali",
+     "party": "SHS",
+     "constituency": "MLA's",
+     "term_start": "28-Jul-2024",
+     "term_end": "27-Jul-2030"
+    },
+    {
+     "name": "Shivaji Rao Garje",
+     "party": "NCP",
+     "constituency": "MLA's",
+     "term_start": "28-Jul-2024",
+     "term_end": "27-Jul-2030"
+    },
+    {
+     "name": "Milind Narvekar",
+     "party": "SS(UBT)",
+     "constituency": "MLA's",
+     "term_start": "28-Jul-2024",
+     "term_end": "27-Jul-2030"
+    },
+    {
+     "name": "Jagannath Abhyankar",
+     "party": "SS(UBT)",
+     "constituency": "Mumbai TR",
+     "term_start": "08-Jul-2024",
+     "term_end": "07-Jul-2030"
+    },
+    {
+     "name": "Kishor Darade",
+     "party": "SHS",
+     "constituency": "Nashik TR",
+     "term_start": "08-Jul-2024",
+     "term_end": "07-Jul-2030"
+    },
+    {
+     "name": "Anil Parab",
+     "party": "SS(UBT)",
+     "constituency": "Mumbai GR",
+     "term_start": "08-Jul-2024",
+     "term_end": "07-Jul-2030"
+    },
+    {
+     "name": "Niranjan Davkhare",
+     "party": "BJP",
+     "constituency": "Konkan GR",
+     "term_start": "08-Jul-2024",
+     "term_end": "07-Jul-2030"
+    },
+    {
+     "name": "Dnyaneshwar Mhatre",
+     "party": "BJP",
+     "constituency": "Konkan TR",
+     "term_start": "08-Feb-2023",
+     "term_end": "07-Feb-2029"
+    },
+    {
+     "name": "Vikram Kale",
+     "party": "NCP",
+     "constituency": "Aurangabad TR",
+     "term_start": "08-Feb-2023",
+     "term_end": "07-Feb-2029"
+    },
+    {
+     "name": "Sudhakar Adbale",
+     "party": "Ind",
+     "constituency": "Nagpur TR",
+     "term_start": "08-Feb-2023",
+     "term_end": "07-Feb-2029"
+    },
+    {
+     "name": "Dhiraj Lingade",
+     "party": "INC",
+     "constituency": "Amravati GR",
+     "term_start": "08-Feb-2023",
+     "term_end": "07-Feb-2029"
+    },
+    {
+     "name": "Satyajeet Tambe",
+     "party": "Ind",
+     "constituency": "Nashik GR",
+     "term_start": "08-Feb-2023",
+     "term_end": "07-Feb-2029"
+    },
+    {
+     "name": "Pravin Darekar",
+     "party": "BJP",
+     "constituency": "MLA's",
+     "term_start": "08-Jul-2022",
+     "term_end": "07-Jul-2028"
+    },
+    {
+     "name": "Ram Shinde",
+     "party": "BJP",
+     "constituency": "MLA's",
+     "term_start": "08-Jul-2022",
+     "term_end": "07-Jul-2028"
+    },
+    {
+     "name": "Uma Khapre",
+     "party": "BJP",
+     "constituency": "MLA's",
+     "term_start": "08-Jul-2022",
+     "term_end": "07-Jul-2028"
+    },
+    {
+     "name": "Shrikant Bhartiya",
+     "party": "BJP",
+     "constituency": "MLA's",
+     "term_start": "08-Jul-2022",
+     "term_end": "07-Jul-2028"
+    },
+    {
+     "name": "Prasad Lad",
+     "party": "BJP",
+     "constituency": "MLA's",
+     "term_start": "08-Jul-2022",
+     "term_end": "07-Jul-2028"
+    },
+    {
+     "name": "Sachin Ahir",
+     "party": "SHS",
+     "constituency": "MLA's",
+     "term_start": "08-Jul-2022",
+     "term_end": "07-Jul-2028"
+    },
+    {
+     "name": "Ramraje Naik Nimbalkar",
+     "party": "NCP",
+     "constituency": "MLA's",
+     "term_start": "08-Jul-2022",
+     "term_end": "07-Jul-2028"
+    },
+    {
+     "name": "Eknath Khadse",
+     "party": "NCP",
+     "constituency": "MLA's",
+     "term_start": "08-Jul-2022",
+     "term_end": "07-Jul-2028"
+    },
+    {
+     "name": "Bhai Jagtap",
+     "party": "INC",
+     "constituency": "MLA's",
+     "term_start": "08-Jul-2022",
+     "term_end": "07-Jul-2028"
+    },
+    {
+     "name": "Sunil Shinde",
+     "party": "SHS",
+     "constituency": "Mumbai LA",
+     "term_start": "02-Jan-2022",
+     "term_end": "01-Jan-2028"
+    },
+    {
+     "name": "Rajhans Singh",
+     "party": "BJP",
+     "constituency": "Mumbai LA",
+     "term_start": "02-Jan-2022",
+     "term_end": "01-Jan-2028"
+    },
+    {
+     "name": "Amrish Patel",
+     "party": "BJP",
+     "constituency": "Dhule–Nandurbar LA",
+     "term_start": "02-Jan-2022",
+     "term_end": "01-Jan-2028"
+    },
+    {
+     "name": "Vasant Khandelwal",
+     "party": "BJP",
+     "constituency": "Akola-Washim-Buldhana LA",
+     "term_start": "02-Jan-2022",
+     "term_end": "01-Jan-2028"
+    },
+    {
+     "name": "Satej Patil",
+     "party": "INC",
+     "constituency": "Kolhapur LA",
+     "term_start": "02-Jan-2022",
+     "term_end": "01-Jan-2028"
+    }
+   ]
+  },
+  "Telangana": {
+   "state": "Telangana",
+   "page": "https://en.wikipedia.org/wiki/List_of_members_of_the_Telangana_Legislative_Council",
+   "strength": 40,
+   "members": [
+    {
+     "name": "C. Anji Reddy",
+     "party": "BJP",
+     "constituency": "Medak–Nizamabad–Adilabad–Karimnagar GR",
+     "term_start": "30-Mar-2025",
+     "term_end": "29-Mar-2031"
+    },
+    {
+     "name": "Malka Komaraiah",
+     "party": "BJP",
+     "constituency": "Medak-Nizamabad-Adilabad-Karimnagar TR",
+     "term_start": "30-Mar-2025",
+     "term_end": "29-Mar-2031"
+    },
+    {
+     "name": "P. Sripal Reddy",
+     "party": "Ind",
+     "constituency": "Warangal-Khammam-Nalgonda TR",
+     "term_start": "30-Mar-2025",
+     "term_end": "29-Mar-2031"
+    },
+    {
+     "name": "Vijayashanti",
+     "party": "INC",
+     "constituency": "MLA's",
+     "term_start": "30-Mar-2025",
+     "term_end": "29-Mar-2031"
+    },
+    {
+     "name": "Addanki Dayakar",
+     "party": "INC",
+     "constituency": "MLA's",
+     "term_start": "30-Mar-2025",
+     "term_end": "29-Mar-2031"
+    },
+    {
+     "name": "Kethavath Shankar Naik",
+     "party": "INC",
+     "constituency": "MLA's",
+     "term_start": "30-Mar-2025",
+     "term_end": "29-Mar-2031"
+    },
+    {
+     "name": "Nellikanti Satyam",
+     "party": "CPI",
+     "constituency": "MLA's",
+     "term_start": "30-Mar-2025",
+     "term_end": "29-Mar-2031"
+    },
+    {
+     "name": "Dasoju Sravan Kumar",
+     "party": "BRS",
+     "constituency": "MLA's",
+     "term_start": "30-Mar-2025",
+     "term_end": "29-Mar-2031"
+    },
+    {
+     "name": "Teenmar Mallanna",
+     "party": "INC",
+     "constituency": "Warangal–Khammam–Nalgonda GR",
+     "term_start": "7-Jun-2024",
+     "term_end": "29-Mar-2027"
+    },
+    {
+     "name": "Naveen Kumar Reddy",
+     "party": "BRS",
+     "constituency": "Mahabubnagar LA",
+     "term_start": "2-Jun-2024",
+     "term_end": "04-Jan-2028"
+    },
+    {
+     "name": "Mahesh Kumar Goud",
+     "party": "INC",
+     "constituency": "MLA's",
+     "term_start": "22-Jan-2024",
+     "term_end": "21-Nov-2027"
+    },
+    {
+     "name": "Balmoor Venkat",
+     "party": "INC",
+     "constituency": "MLA's",
+     "term_start": "22-Jan-2024",
+     "term_end": "21-Nov-2027"
+    },
+    {
+     "name": "Mirza Rahmat Baig",
+     "party": "AIMIM",
+     "constituency": "Hyderabad LA",
+     "term_start": "2-May-2023",
+     "term_end": "1-May-2029"
+    },
+    {
+     "name": "A. Venkata Narayana Reddy",
+     "party": "BJP",
+     "constituency": "Mahabubnagar-Rangareddy-Hyderabad TR",
+     "term_start": "30-Mar-2023",
+     "term_end": "29-Mar-2029"
+    },
+    {
+     "name": "Deshapati Srinivas",
+     "party": "BRS",
+     "constituency": "MLA's",
+     "term_start": "30-Mar-2023",
+     "term_end": "29-Mar-2029"
+    },
+    {
+     "name": "Challa Venkatrami Reddy",
+     "party": "BRS",
+     "constituency": "MLA's",
+     "term_start": "30-Mar-2023",
+     "term_end": "29-Mar-2029"
+    },
+    {
+     "name": "Kurumaiahgari Naveen Kumar",
+     "party": "BRS",
+     "constituency": "MLA's",
+     "term_start": "30-Mar-2023",
+     "term_end": "29-Mar-2029"
+    },
+    {
+     "name": "Dande Vittal",
+     "party": "BRS",
+     "constituency": "Adilabad LA",
+     "term_start": "05-Jan-2022",
+     "term_end": "04-Jan-2028"
+    },
+    {
+     "name": "K. Kavitha",
+     "party": "BRS",
+     "constituency": "Nizamabad LA",
+     "term_start": "05-Jan-2022",
+     "term_end": "04-Jan-2028"
+    },
+    {
+     "name": "L. Ramana",
+     "party": "BRS",
+     "constituency": "Karimnagar LA",
+     "term_start": "05-Jan-2022",
+     "term_end": "04-Jan-2028"
+    },
+    {
+     "name": "T. Bhanu Prasad Rao",
+     "party": "BRS",
+     "constituency": "Karimnagar LA",
+     "term_start": "05-Jan-2022",
+     "term_end": "04-Jan-2028"
+    },
+    {
+     "name": "Vanteri Yadav Reddy",
+     "party": "BRS",
+     "constituency": "Medak LA",
+     "term_start": "05-Jan-2022",
+     "term_end": "04-Jan-2028"
+    },
+    {
+     "name": "Patnam Mahender Reddy",
+     "party": "BRS",
+     "constituency": "Ranga Reddy LA",
+     "term_start": "05-Jan-2022",
+     "term_end": "04-Jan-2028"
+    },
+    {
+     "name": "Shambipur Raju",
+     "party": "BRS",
+     "constituency": "Ranga Reddy LA",
+     "term_start": "05-Jan-2022",
+     "term_end": "04-Jan-2028"
+    },
+    {
+     "name": "Kuchukulla Damodar Reddy",
+     "party": "BRS",
+     "constituency": "Mahabubnagar LA",
+     "term_start": "05-Jan-2022",
+     "term_end": "04-Jan-2028"
+    },
+    {
+     "name": "Mankena Koti Reddy",
+     "party": "BRS",
+     "constituency": "Nalgonda LA",
+     "term_start": "05-Jan-2022",
+     "term_end": "04-Jan-2028"
+    },
+    {
+     "name": "Pochampally Srinivas Reddy",
+     "party": "BRS",
+     "constituency": "Warangal LA",
+     "term_start": "05-Jan-2022",
+     "term_end": "04-Jan-2028"
+    },
+    {
+     "name": "Tata Madhusudhan",
+     "party": "BRS",
+     "constituency": "Khammam LA",
+     "term_start": "05-Jan-2022",
+     "term_end": "04-Jan-2028"
+    },
+    {
+     "name": "Gutha Sukender Reddy",
+     "party": "BRS",
+     "constituency": "MLA's",
+     "term_start": "22-Nov-2021",
+     "term_end": "21-Nov-2027"
+    },
+    {
+     "name": "Banda Prakash",
+     "party": "BRS",
+     "constituency": "MLA's",
+     "term_start": "22-Nov-2021",
+     "term_end": "21-Nov-2027"
+    },
+    {
+     "name": "Thakkalapally Ravinder Rao",
+     "party": "BRS",
+     "constituency": "MLA's",
+     "term_start": "22-Nov-2021",
+     "term_end": "21-Nov-2027"
+    },
+    {
+     "name": "P Venkata Rami Reddy",
+     "party": "BRS",
+     "constituency": "MLA's",
+     "term_start": "22-Nov-2021",
+     "term_end": "21-Nov-2027"
+    },
+    {
+     "name": "Surabhi Vani Devi",
+     "party": "BRS",
+     "constituency": "Mahbubnagar–Ranga Reddy–Hyderabad GR",
+     "term_start": "30-Mar-2021",
+     "term_end": "29-Mar-2027"
+    }
+   ]
+  },
+  "Uttar Pradesh": {
+   "state": "Uttar Pradesh",
+   "page": "https://en.wikipedia.org/wiki/List_of_members_of_the_Uttar_Pradesh_Legislative_Council",
+   "strength": 100,
+   "members": [
+    {
+     "name": "Bahoran Lal Maurya",
+     "party": "BJP",
+     "constituency": "MLA",
+     "term_start": "06-Jul-2024",
+     "term_end": "05-Jul-2028"
+    },
+    {
+     "name": "Vijay Bahadur Pathak",
+     "party": "BJP",
+     "constituency": "MLA",
+     "term_start": "06-May-2024",
+     "term_end": "05-May-2030"
+    },
+    {
+     "name": "Mahendra Kumar Singh",
+     "party": "BJP",
+     "constituency": "MLA",
+     "term_start": "06-May-2024",
+     "term_end": "05-May-2030"
+    },
+    {
+     "name": "Ashok Kataria",
+     "party": "BJP",
+     "constituency": "MLA",
+     "term_start": "06-May-2024",
+     "term_end": "05-May-2030"
+    },
+    {
+     "name": "Santosh Singh",
+     "party": "BJP",
+     "constituency": "MLA",
+     "term_start": "06-May-2024",
+     "term_end": "05-May-2030"
+    },
+    {
+     "name": "Dharmendra Singh",
+     "party": "BJP",
+     "constituency": "MLA",
+     "term_start": "06-May-2024",
+     "term_end": "05-May-2030"
+    },
+    {
+     "name": "Ram Tirath Singhal",
+     "party": "BJP",
+     "constituency": "MLA",
+     "term_start": "06-May-2024",
+     "term_end": "05-May-2030"
+    },
+    {
+     "name": "Mohit Beniwal",
+     "party": "BJP",
+     "constituency": "MLA",
+     "term_start": "06-May-2024",
+     "term_end": "05-May-2030"
+    },
+    {
+     "name": "Ashish Singh Patel",
+     "party": "ADS",
+     "constituency": "MLA",
+     "term_start": "06-May-2024",
+     "term_end": "05-May-2030"
+    },
+    {
+     "name": "Yogesh Choudhary",
+     "party": "RLD",
+     "constituency": "MLA",
+     "term_start": "06-May-2024",
+     "term_end": "05-May-2030"
+    },
+    {
+     "name": "Vichhelal Rajbhar",
+     "party": "SBSP",
+     "constituency": "MLA",
+     "term_start": "06-May-2024",
+     "term_end": "05-May-2030"
+    },
+    {
+     "name": "Balram Yadav",
+     "party": "SP",
+     "constituency": "MLA",
+     "term_start": "06-May-2024",
+     "term_end": "05-May-2030"
+    },
+    {
+     "name": "Shah Alam",
+     "party": "SP",
+     "constituency": "MLA",
+     "term_start": "06-May-2024",
+     "term_end": "05-May-2030"
+    },
+    {
+     "name": "Kiranpal Kashyap",
+     "party": "SP",
+     "constituency": "MLA",
+     "term_start": "06-May-2024",
+     "term_end": "05-May-2030"
+    },
+    {
+     "name": "Dara Singh Chauhan",
+     "party": "BJP",
+     "constituency": "MLA",
+     "term_start": "29-Jan-2024",
+     "term_end": "30-Jan-2027"
+    },
+    {
+     "name": "Padamsen Chaudhary",
+     "party": "BJP",
+     "constituency": "MLA",
+     "term_start": "29-May-2023",
+     "term_end": "05-Jul-2028"
+    },
+    {
+     "name": "Manvendra Singh Chauhan",
+     "party": "BJP",
+     "constituency": "MLA",
+     "term_start": "29-May-2023",
+     "term_end": "30-Jan-2027"
+    },
+    {
+     "name": "Rajnikant Maheshwari",
+     "party": "BJP",
+     "constituency": "NOM",
+     "term_start": "03-Apr-2023",
+     "term_end": "02-Apr-2029"
+    },
+    {
+     "name": "Saket Misra",
+     "party": "BJP",
+     "constituency": "NOM",
+     "term_start": "03-Apr-2023",
+     "term_end": "02-Apr-2029"
+    },
+    {
+     "name": "Ram Subhag Rajbhar",
+     "party": "BJP",
+     "constituency": "NOM",
+     "term_start": "03-Apr-2023",
+     "term_end": "02-Apr-2029"
+    },
+    {
+     "name": "Hans Raj Vishwakarma",
+     "party": "BJP",
+     "constituency": "NOM",
+     "term_start": "03-Apr-2023",
+     "term_end": "02-Apr-2029"
+    },
+    {
+     "name": "Tariq Mansoor",
+     "party": "BJP",
+     "constituency": "NOM",
+     "term_start": "03-Apr-2023",
+     "term_end": "02-Apr-2029"
+    },
+    {
+     "name": "Lal ji Prasad",
+     "party": "BJP",
+     "constituency": "NOM",
+     "term_start": "03-Apr-2023",
+     "term_end": "02-Apr-2029"
+    },
+    {
+     "name": "Jai Pal Singh",
+     "party": "BJP",
+     "constituency": "Bareilly–Moradabad GR",
+     "term_start": "13-Feb-2023",
+     "term_end": "12-Feb-2029"
+    },
+    {
+     "name": "Devendra Pratap Singh",
+     "party": "BJP",
+     "constituency": "Gorakhpur–Faizabad GR",
+     "term_start": "13-Feb-2023",
+     "term_end": "12-Feb-2029"
+    },
+    {
+     "name": "Arun Pathak",
+     "party": "BJP",
+     "constituency": "Kanpur GR",
+     "term_start": "13-Feb-2023",
+     "term_end": "12-Feb-2029"
+    },
+    {
+     "name": "Raj Bahadur Singh Chandel",
+     "party": "Ind",
+     "constituency": "Kanpur TA",
+     "term_start": "13-Feb-2023",
+     "term_end": "12-Feb-2029"
+    },
+    {
+     "name": "Babu Lal Tiwari",
+     "party": "BJP",
+     "constituency": "Allahabad–Jhansi TA",
+     "term_start": "13-Feb-2023",
+     "term_end": "12-Feb-2029"
+    },
+    {
+     "name": "Dharmendra Senthwar",
+     "party": "BJP",
+     "constituency": "MLA",
+     "term_start": "11-Aug-2022",
+     "term_end": "30-Jan-2027"
+    },
+    {
+     "name": "Daya Shankar Mishra",
+     "party": "BJP",
+     "constituency": "MLA",
+     "term_start": "07-Jul-2022",
+     "term_end": "06-Jul-2028"
+    },
+    {
+     "name": "Mukesh Sharma",
+     "party": "BJP",
+     "constituency": "MLA",
+     "term_start": "07-Jul-2022",
+     "term_end": "06-Jul-2028"
+    },
+    {
+     "name": "Jayendra Pratap Singh Rathore",
+     "party": "BJP",
+     "constituency": "MLA",
+     "term_start": "07-Jul-2022",
+     "term_end": "06-Jul-2028"
+    },
+    {
+     "name": "Bhupendra Chaudhary",
+     "party": "BJP",
+     "constituency": "MLA",
+     "term_start": "07-Jul-2022",
+     "term_end": "06-Jul-2028"
+    },
+    {
+     "name": "Keshav Prasad Maurya",
+     "party": "BJP",
+     "constituency": "MLA",
+     "term_start": "07-Jul-2022",
+     "term_end": "06-Jul-2028"
+    },
+    {
+     "name": "Jaswant Saini",
+     "party": "BJP",
+     "constituency": "MLA",
+     "term_start": "07-Jul-2022",
+     "term_end": "06-Jul-2028"
+    },
+    {
+     "name": "Narendra Kumar Kashyap",
+     "party": "BJP",
+     "constituency": "MLA",
+     "term_start": "07-Jul-2022",
+     "term_end": "06-Jul-2028"
+    },
+    {
+     "name": "Danish Azad Ansari",
+     "party": "BJP",
+     "constituency": "MLA",
+     "term_start": "07-Jul-2022",
+     "term_end": "06-Jul-2028"
+    },
+    {
+     "name": "Mukul Yadav",
+     "party": "SP",
+     "constituency": "MLA",
+     "term_start": "07-Jul-2022",
+     "term_end": "06-Jul-2028"
+    },
+    {
+     "name": "Mohammad Jasmir Ansari",
+     "party": "SP",
+     "constituency": "MLA",
+     "term_start": "07-Jul-2022",
+     "term_end": "06-Jul-2028"
+    },
+    {
+     "name": "Shahnawaz Khan",
+     "party": "SP",
+     "constituency": "MLA",
+     "term_start": "07-Jul-2022",
+     "term_end": "06-Jul-2028"
+    },
+    {
+     "name": "Dinesh Pratap Singh",
+     "party": "BJP",
+     "constituency": "Raebareli LA",
+     "term_start": "12-Apr-2022",
+     "term_end": "11-Apr-2028"
+    },
+    {
+     "name": "Brijesh Singh (Prinshu)",
+     "party": "BJP",
+     "constituency": "Jaunpur LA",
+     "term_start": "12-Apr-2022",
+     "term_end": "11-Apr-2028"
+    },
+    {
+     "name": "Vandana Verma",
+     "party": "BJP",
+     "constituency": "Muzaffarnagar-Saharanpur LA",
+     "term_start": "12-Apr-2022",
+     "term_end": "11-Apr-2028"
+    },
+    {
+     "name": "Satyapal Singh Saini",
+     "party": "BJP",
+     "constituency": "Moradabad–Bijnor LA",
+     "term_start": "12-Apr-2022",
+     "term_end": "11-Apr-2028"
+    },
+    {
+     "name": "Kunwar Maharaj Singh",
+     "party": "BJP",
+     "constituency": "Rampur–Bareilly LA",
+     "term_start": "12-Apr-2022",
+     "term_end": "11-Apr-2028"
+    },
+    {
+     "name": "Sudhir Gupta",
+     "party": "BJP",
+     "constituency": "Pilibhit–Shahjahanpur LA",
+     "term_start": "12-Apr-2022",
+     "term_end": "11-Apr-2028"
+    },
+    {
+     "name": "Ashok Agrawal",
+     "party": "BJP",
+     "constituency": "Hardoi LA",
+     "term_start": "12-Apr-2022",
+     "term_end": "11-Apr-2028"
+    },
+    {
+     "name": "Anoop Kumar Gupta",
+     "party": "BJP",
+     "constituency": "Lakhimpur Kheri LA",
+     "term_start": "12-Apr-2022",
+     "term_end": "11-Apr-2028"
+    },
+    {
+     "name": "Pawan Singh Chauhan",
+     "party": "BJP",
+     "constituency": "Sitapur LA",
+     "term_start": "12-Apr-2022",
+     "term_end": "11-Apr-2028"
+    },
+    {
+     "name": "Ram Chandra Pradhan",
+     "party": "BJP",
+     "constituency": "Lucknow–Unnao LA",
+     "term_start": "12-Apr-2022",
+     "term_end": "11-Apr-2028"
+    },
+    {
+     "name": "Akshay Pratap Singh",
+     "party": "JSD",
+     "constituency": "Pratapgarh LA",
+     "term_start": "12-Apr-2022",
+     "term_end": "11-Apr-2028"
+    },
+    {
+     "name": "Shailendra Pratap Singh",
+     "party": "BJP",
+     "constituency": "Sultanpur LA",
+     "term_start": "12-Apr-2022",
+     "term_end": "11-Apr-2028"
+    },
+    {
+     "name": "Angad Singh",
+     "party": "BJP",
+     "constituency": "Barabanki LA",
+     "term_start": "12-Apr-2022",
+     "term_end": "11-Apr-2028"
+    },
+    {
+     "name": "Pragya Tripathi",
+     "party": "BJP",
+     "constituency": "Bahraich LA",
+     "term_start": "12-Apr-2022",
+     "term_end": "11-Apr-2028"
+    },
+    {
+     "name": "Awadhesh Kumar Singh",
+     "party": "BJP",
+     "constituency": "Gonda LA",
+     "term_start": "12-Apr-2022",
+     "term_end": "11-Apr-2028"
+    },
+    {
+     "name": "Hariom Pandey",
+     "party": "BJP",
+     "constituency": "Faizabad LA",
+     "term_start": "12-Apr-2022",
+     "term_end": "11-Apr-2028"
+    },
+    {
+     "name": "Subhash Yaduvansh",
+     "party": "BJP",
+     "constituency": "Basti–Siddharth Nagar LA",
+     "term_start": "12-Apr-2022",
+     "term_end": "11-Apr-2028"
+    },
+    {
+     "name": "CP Chand",
+     "party": "BJP",
+     "constituency": "Gorakhpur–Maharajganj LA",
+     "term_start": "12-Apr-2022",
+     "term_end": "11-Apr-2028"
+    },
+    {
+     "name": "Dr. Ratanpal Singh",
+     "party": "BJP",
+     "constituency": "Deoria LA",
+     "term_start": "12-Apr-2022",
+     "term_end": "11-Apr-2028"
+    },
+    {
+     "name": "Vikrant Singh \"Rishu\"",
+     "party": "Ind",
+     "constituency": "Azamgarh–Mau LA",
+     "term_start": "12-Apr-2022",
+     "term_end": "11-Apr-2028"
+    },
+    {
+     "name": "Ravishanker Singh",
+     "party": "BJP",
+     "constituency": "Ballia LA",
+     "term_start": "12-Apr-2022",
+     "term_end": "11-Apr-2028"
+    },
+    {
+     "name": "Shyam Narayan Singh Alia Vineet Singh",
+     "party": "BJP",
+     "constituency": "Mirzapur–Sonbhadra LA",
+     "term_start": "12-Apr-2022",
+     "term_end": "11-Apr-2028"
+    },
+    {
+     "name": "Dr KP Srivastav",
+     "party": "BJP",
+     "constituency": "Allahabad LA",
+     "term_start": "12-Apr-2022",
+     "term_end": "11-Apr-2028"
+    },
+    {
+     "name": "Jitendra Singh Sengar",
+     "party": "BJP",
+     "constituency": "Banda–Hamirpur LA",
+     "term_start": "12-Apr-2022",
+     "term_end": "11-Apr-2028"
+    },
+    {
+     "name": "Rama Niranjan",
+     "party": "BJP",
+     "constituency": "Jhansi–Jalaun–Lalitpur LA",
+     "term_start": "12-Apr-2022",
+     "term_end": "11-Apr-2028"
+    },
+    {
+     "name": "Avinash Singh Chauhan",
+     "party": "BJP",
+     "constituency": "Kanpur–Fatehpur LA",
+     "term_start": "12-Apr-2022",
+     "term_end": "11-Apr-2028"
+    },
+    {
+     "name": "Pranshu Dutt Dwivedi",
+     "party": "BJP",
+     "constituency": "Etawah–Farrukhabad LA",
+     "term_start": "12-Apr-2022",
+     "term_end": "11-Apr-2028"
+    },
+    {
+     "name": "Vijay Shivhare",
+     "party": "BJP",
+     "constituency": "Agra–Firozabad LA",
+     "term_start": "12-Apr-2022",
+     "term_end": "11-Apr-2028"
+    },
+    {
+     "name": "Ashish Yadav Ashu",
+     "party": "BJP",
+     "constituency": "Mathura–Etah–Mainpuri LA",
+     "term_start": "12-Apr-2022",
+     "term_end": "11-Apr-2028"
+    },
+    {
+     "name": "Om Prakash Singh",
+     "party": "BJP",
+     "constituency": "",
+     "term_start": "12-Apr-2022",
+     "term_end": "11-Apr-2028"
+    },
+    {
+     "name": "Chaudhary Rishipal Singh",
+     "party": "BJP",
+     "constituency": "Aligarh-Hathras LA",
+     "term_start": "12-Apr-2022",
+     "term_end": "11-Apr-2028"
+    },
+    {
+     "name": "Narendra Bhati",
+     "party": "BJP",
+     "constituency": "Bulandshahar-Noida LA",
+     "term_start": "12-Apr-2022",
+     "term_end": "11-Apr-2028"
+    },
+    {
+     "name": "Dharmendra Bhardwaj",
+     "party": "BJP",
+     "constituency": "Meerut–Ghaziabad LA",
+     "term_start": "12-Apr-2022",
+     "term_end": "11-Apr-2028"
+    },
+    {
+     "name": "Vishal Singh Chanchal",
+     "party": "BJP",
+     "constituency": "Ghazipur LA",
+     "term_start": "12-Apr-2022",
+     "term_end": "11-Apr-2028"
+    },
+    {
+     "name": "Annapurna Singh",
+     "party": "Ind",
+     "constituency": "Varanasi LA",
+     "term_start": "12-Apr-2022",
+     "term_end": "11-Apr-2028"
+    },
+    {
+     "name": "Vagish Pathak",
+     "party": "BJP",
+     "constituency": "Badaun LA",
+     "term_start": "12-Apr-2022",
+     "term_end": "11-Apr-2028"
+    },
+    {
+     "name": "Choudhary Virender Singh",
+     "party": "BJP",
+     "constituency": "NOM",
+     "term_start": "01-Oct 2021",
+     "term_end": "30-Sep-2027"
+    },
+    {
+     "name": "Gopal Anjan Bhurji",
+     "party": "BJP",
+     "constituency": "NOM",
+     "term_start": "01-Oct 2021",
+     "term_end": "30-Sep-2027"
+    },
+    {
+     "name": "Sanjay Nishad",
+     "party": "NP",
+     "constituency": "NOM",
+     "term_start": "01-Oct 2021",
+     "term_end": "30-Sep-2027"
+    },
+    {
+     "name": "Govind Narayan Shukla",
+     "party": "BJP",
+     "constituency": "MLA",
+     "term_start": "31-Jan-2021",
+     "term_end": "30-Jan-2027"
+    },
+    {
+     "name": "A. K. Sharma",
+     "party": "BJP",
+     "constituency": "MLA",
+     "term_start": "31-Jan-2021",
+     "term_end": "30-Jan-2027"
+    },
+    {
+     "name": "Ashwani Tyagi",
+     "party": "BJP",
+     "constituency": "MLA",
+     "term_start": "31-Jan-2021",
+     "term_end": "30-Jan-2027"
+    },
+    {
+     "name": "Kunwar Manvendra Singh",
+     "party": "BJP",
+     "constituency": "MLA",
+     "term_start": "31-Jan-2021",
+     "term_end": "30-Jan-2027"
+    },
+    {
+     "name": "Salil Vishnoi",
+     "party": "BJP",
+     "constituency": "MLA",
+     "term_start": "31-Jan-2021",
+     "term_end": "30-Jan-2027"
+    },
+    {
+     "name": "Swatantra Dev Singh",
+     "party": "BJP",
+     "constituency": "MLA",
+     "term_start": "31-Jan-2021",
+     "term_end": "30-Jan-2027"
+    },
+    {
+     "name": "Dharmveer Prajapati",
+     "party": "BJP",
+     "constituency": "MLA",
+     "term_start": "31-Jan-2021",
+     "term_end": "30-Jan-2027"
+    },
+    {
+     "name": "Surendra Choudhary",
+     "party": "BJP",
+     "constituency": "MLA",
+     "term_start": "31-Jan-2021",
+     "term_end": "30-Jan-2027"
+    },
+    {
+     "name": "Rajendra Chaudhary",
+     "party": "SP",
+     "constituency": "MLA",
+     "term_start": "31-Jan-2021",
+     "term_end": "30-Jan-2027"
+    }
+   ]
+  }
+ }
+}

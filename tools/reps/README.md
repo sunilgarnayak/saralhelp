@@ -1,18 +1,30 @@
-# Representatives data (MLA / MP)
+# Representatives data (MLA / MP / MLC)
 
-Source: MyNeta.info (Association for Democratic Reforms) archive of Election Commission affidavits.
+MLA/MP source: MyNeta.info (Association for Democratic Reforms) archive of Election Commission affidavits.
+MLC source: Wikipedia "List of members of the … Legislative Council" pages for the six states with a council.
+MPLADS source: empoweredindian.in API (`api.empoweredindian.in/api/summary/mps`, sourced from mplads.mospi.gov.in). MP contacts: sansad.in Lok Sabha member directory API.
 
-## Pipeline
+## Pipeline (run in this order; delete `data/reps/out/*.json` before build)
 1. `node tools/reps/scrape.mjs --ls` scrapes Lok Sabha 2024 winners.
 2. `node tools/reps/scrape.mjs` scrapes the latest assembly election winners for every state/UT listed in the script.
-3. `node tools/reps/fill-mla.mjs` scans every MyNeta constituency page to add winning candidates omitted from the winners table, so every assembly seat with a MyNeta page has its MLA in cache.
-4. `python tools/reps/geo-tag.py` (deps: pyshp, shapely) point-in-polygon joins India Post offices to ECI post-2008 AC/PC shapefiles (+ redelimited J&K/Assam/Ladakh) producing `pin-constituency.v1.json`.
-5. `node tools/reps/build.mjs` builds `index.json` + per-state detail files; `node tools/reps/enrich.mjs` merges MPLADS (`mplads-summary.json` from empoweredindian.in API), official MP contacts/photos (`sansad-ls18.json` from sansad.in API), completes missing MPs, writes `pins.json` (PIN → exact MLA/MP ids).
-6. Deploy: `node %TEMP%/opencode/deploy-reps-v3.mjs` uploads the JSON to R2 under `media/site/data/reps/` and the CSS/JS (`local-reps.v3.css/.js`, `local-map.v8.js`, `silkscreen-local.v7.js`).
+3. `node tools/reps/fill-mla.mjs` scans every MyNeta constituency page to add winning candidates omitted from the winners table.
+4. `node tools/reps/fetch-extra-mla.mjs` rebuilds `data/reps/extra-mla.json`: the 17 seats missing from MyNeta winners (Kerala 5, Goa 2, Maharashtra 2, and one each in AP, Arunachal, Gujarat, Jharkhand, Karnataka, Mizoram, Tamil Nadu, West Bengal) with winners from Wikipedia election result tables.
+5. `node tools/reps/fetch-mlc.mjs` rebuilds `data/reps/mlc-source.json`: current MLCs for Andhra Pradesh, Bihar, Karnataka, Maharashtra, Telangana and Uttar Pradesh (J&K has no council since 2019).
+6. `python tools/reps/geo-tag.py` (deps: pyshp, shapely) point-in-polygon joins India Post offices to ECI post-2008 AC/PC shapefiles (+ redelimited J&K/Assam/Ladakh) producing `pin-constituency.v1.json`.
+7. `node tools/reps/build.mjs` builds `index.json` + per-state MLA/MP detail files. Bye-election winners replace the original winner for their seat (clean seat name, bye date noted in `election`), `extra-mla.json` is merged, states are canonicalised.
+8. `node tools/reps/enrich.mjs` merges MPLADS, official MP contacts/photos, completes missing MPs, collapses duplicate MP seats to the 543 Lok Sabha seats, cleans phones/emails, and writes `pins.json` (PIN → exact MLA/MP ids, 31 states, ~99.5% MLA and 100% MP coverage).
+9. `node tools/reps/mlc-merge.mjs` writes `mlc-<state>.json` groups and appends MLC records to `index.json` (run after enrich every time).
+10. Deploy: upload `data/reps/out/*.json` to R2 `media/site/data/reps/` and the current `wp/local-reps.js` version (see `.ai/COORDINATION.md` for the live version), then purge Cloudflare + LiteSpeed.
 
 ## Fields
-From the affidavit page: name, age, party, constituency, district (assembly only), photo, relative (father/spouse as declared), self/spouse profession, education, assets, liabilities, movable (derived), immovable, ITR income (self/spouse), criminal cases (FIR/case/court/sections/charges/status), source URL.
+From the affidavit page: name, age, party, constituency, district (assembly only), photo, relative (father/spouse as declared), self/spouse profession, education, assets, liabilities, movable (derived), immovable, ITR income (self/spouse), criminal cases, source URL.
+MPs additionally have MPLADS allocation/recommended/spent/unspent/utilization/works counts and official sansad.in emails/phones/photo.
+MLCs have name, party, constituency/quota and term end from Wikipedia; no affidavit or contact data.
 
-Not available in affidavits (shown as "Not published in affidavit" in the UI): attendance percentage, MLA fund / MPLADS utilisation, public email and phone, mother's name (only the generic S/o / D/o / W/o field exists). MLCs and Rajya Sabha members are not in this MyNeta winners archive.
+Not available (shown honestly in the UI): attendance percentage, MLA/MLC local-area fund utilisation (published by state legislatures, no national dataset), MLA public email/phone, Rajya Sabha members.
 
-Data caveat: MyNeta's winners pages list 486 of 543 Lok Sabha 2024 constituencies and may omit some assembly winners (for example, where an affidavit was not archived). Nothing is fabricated for missing entries.
+## Coverage notes
+- MLA: 4,123 records = full current strength of all 31 assembly states/UTs (bye-election winners included; 17 seats added from Wikipedia).
+- MP: 543 records = every Lok Sabha seat (bye winners included; MPLADS available for 542 — Khadoor Sahib is absent from the MPLADS source).
+- MLC: 373 current members listed across 6 councils (AP 45/58, Bihar 67/75, Karnataka 67/75, Maharashtra 73/78, Telangana 33/40, UP 88/100); the rest are vacancies/unlisted on the source page.
+- PIN tags: 19,427 PINs; 19,331 tagged to an MLA, 19,426 to an MP. The 96 unpinned MLA cases are mostly Assam 2026 delimitation seat names that differ from the pre-delimitation shapefile names; the UI falls back to district/state MLAs there.

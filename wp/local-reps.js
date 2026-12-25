@@ -12,11 +12,11 @@
   var root = document.getElementById('local-reps');
   if (!root) return;
   var $ = function (id) { return document.getElementById(id); };
-  var subEl = $('shrep-sub'), tagEl = $('shrepTag'), pickersEl = $('shrepPickers'), mlaPills = $('shrepMlaPills'), mpPills = $('shrepMpPills');
+  var subEl = $('shrep-sub'), tagEl = $('shrepTag'), pickersEl = $('shrepPickers'), mlaPills = $('shrepMlaPills'), mpPills = $('shrepMpPills'), mlcRow = $('shrepMlcRow'), mlcPills = $('shrepMlcPills');
   var gridEl = $('shrepGrid'), emptyEl = $('shrepEmpty');
 
   var indexPromise = null, indexData = null, detailCache = {}, pinsPromise = null, pinsData = null;
-  var state = { mlas: [], mps: [], mpFallback: false, mlaFallback: false, selMla: null, selMp: null, place: '', stateName: '', loading: 0, pinLabel: '', pinGeo: '', pinMlasEmpty: false, pinMpsEmpty: false };
+  var state = { mlas: [], mps: [], mlcs: [], mpFallback: false, mlaFallback: false, selMla: null, selMp: null, selMlc: null, place: '', stateName: '', councilState: '', loading: 0, pinLabel: '', pinGeo: '', pinMlasEmpty: false, pinMpsEmpty: false };
 
   var PARTY_COLORS = {
     'BJP': '#C2410C', 'INC': '#1453D6', 'INDIAN NATIONAL CONGRESS': '#1453D6', 'CONGRESS': '#1453D6', 'BJD': '#0F7A55',
@@ -293,21 +293,24 @@
   }
 
   function setPickers() {
-    var showMla = state.mlas.length > 1, showMp = state.mps.length > 1;
-    if (!showMla && !showMp) { pickersEl.hidden = true; return; }
+    var showMla = state.mlas.length > 1, showMp = state.mps.length > 1, showMlc = state.mlcs.length > 0;
+    if (!showMla && !showMp && !showMlc) { pickersEl.hidden = true; return; }
     pickersEl.hidden = false;
-    function fill(container, list, selId, attr) {
+    function fill(container, list, selId, attr, withName) {
       container.innerHTML = list.map(function (r) {
         var on = r.id === selId;
-        return '<button type="button" class="shrep-pill" ' + attr + '="' + esc(r.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" title="' + esc(r.n + ' · ' + r.p) + '">' + esc(r.c) + (r.p ? ' · ' + esc(r.p) : '') + '</button>';
+        var label = withName ? r.n : (r.c + (r.p ? ' · ' + r.p : ''));
+        return '<button type="button" class="shrep-pill" ' + attr + '="' + esc(r.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" title="' + esc(r.n + ' · ' + r.p) + '">' + esc(label) + '</button>';
       }).join('');
     }
-    fill(mlaPills, state.mlas, state.selMla, 'data-mla');
-    fill(mpPills, state.mps, state.selMp, 'data-mp');
+    fill(mlaPills, state.mlas, state.selMla, 'data-mla', false);
+    fill(mpPills, state.mps, state.selMp, 'data-mp', false);
+    fill(mlcPills, state.mlcs, state.selMlc, 'data-mlc', false);
     pickersEl.hidden = false;
     var mlaRow = mlaPills.parentElement, mpRow = mpPills.parentElement;
     if (mlaRow) mlaRow.hidden = !showMla;
     if (mpRow) mpRow.hidden = !showMp;
+    if (mlcRow) mlcRow.hidden = !showMlc;
   }
   function bindPickers() {
     mlaPills.addEventListener('click', function (e) {
@@ -317,6 +320,12 @@
     mpPills.addEventListener('click', function (e) {
       var b = e.target.closest('[data-mp]'); if (!b) return;
       state.selMp = b.getAttribute('data-mp'); renderSelected();
+    });
+    if (mlcPills) mlcPills.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-mlc]'); if (!b) return;
+      var id = b.getAttribute('data-mlc');
+      state.selMlc = state.selMlc === id ? null : id;
+      renderSelected();
     });
   }
   var cardsById = {};
@@ -341,6 +350,12 @@
     else if (!b && state.pinGeo && state.pinMpsEmpty) html += roleHtml(null, 'MP');
     else if (!b && state.mpFallback) {
       html += '<article class="shrep-card shrep-mp-choose"><div class="shrep-choose"><span class="shrep-house">MP</span><h4>Choose your Lok Sabha constituency</h4><p>A district can span several parliamentary seats, and the seat for this search was not matched by name. Pick your seat from the MP list above to open that MP\'s affidavit card.</p></div></article>';
+    }
+    var mlc = state.selMlc ? state.mlcs.filter(function (r) { return r.id === state.selMlc; })[0] : null;
+    if (mlc) {
+      html += '<article class="shrep-card shrep-role-missing shrep-mlc-card"><div class="shrep-role-body"><span class="shrep-house">MLC</span><h3>' + esc(mlc.n) + '</h3>' +
+        '<p class="shrep-role-geo">' + esc(mlc.p || 'Party not listed') + ' · ' + esc(mlc.c || 'Legislative Council') + '</p>' +
+        '<p>Member of the ' + esc(mlc.s) + ' Legislative Council. MLCs are elected by MLAs, local authorities, graduates and teachers, or nominated, so they are not tied to a single PIN code — this is the council for your state. Source: Wikipedia list of members of the ' + esc(mlc.s) + ' Legislative Council.</p></div></article>';
     }
     gridEl.innerHTML = html;
     emptyEl.hidden = true;
@@ -369,7 +384,7 @@
     root.dataset.shrepKey = key;
     // One render at a time: a newer search bumps seq so a slow earlier lookup cannot overwrite it.
     var seq = (show._seq = (show._seq || 0) + 1);
-    state.place = placeRaw; state.stateName = stateRaw; state.pinLabel = ''; state.pinGeo = ''; state.pinMlasEmpty = false; state.pinMpsEmpty = false;
+    state.place = placeRaw; state.stateName = stateRaw; state.pinLabel = ''; state.pinGeo = ''; state.pinMlasEmpty = false; state.pinMpsEmpty = false; state.selMlc = null; state.mlcs = []; state.councilState = '';
     tagEl.hidden = false; tagEl.textContent = pin ? 'PIN ' + pin + (stateRaw ? ' · ' + stateRaw : '') : (placeRaw + (stateRaw ? ' · ' + stateRaw : ''));
     subEl.textContent = 'Loading the latest affidavit records for this area…';
     emptyEl.hidden = true;
@@ -444,7 +459,11 @@
           else if (mpFallback) mpNote = 'MPs for ' + noteState;
           else if (mps.length === 1) mpNote = 'MP for ' + mps[0].c;
           else mpNote = 'MPs matched to this area';
-          subEl.textContent = mlaNote + ' · ' + mpNote + (mlas.length > 1 || mps.length > 1 ? '. Pick a name to switch the card.' : '.');
+          state.councilState = noteState || '';
+          state.mlcs = state.councilState ? records.filter(function (r) { return r.h === 'MLC' && stateMatches(r.s, state.councilState); })
+            .sort(function (x, y) { return String(x.c || '').localeCompare(String(y.c || '')) || String(x.n || '').localeCompare(String(y.n || '')); }) : [];
+          var mlcNote = state.mlcs.length ? ' ' + state.mlcs.length + ' MLCs in the ' + state.councilState + ' Legislative Council are listed in the MLC row.' : '';
+          subEl.textContent = mlaNote + ' · ' + mpNote + (mlas.length > 1 || mps.length > 1 ? '. Pick a name to switch the card.' : '.') + mlcNote;
           if (seq !== show._seq) return;
           renderSelected();
         });
