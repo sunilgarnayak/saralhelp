@@ -1,0 +1,35 @@
+name: Finance all-symbols directory (weekly)
+
+on:
+  schedule:
+    # Exchange symbol lists move slowly; a weekly rebuild is plenty (SEC/NSE public lists).
+    - cron: "30 23 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: all-symbols-refresh
+  cancel-in-progress: false
+
+env:
+  R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+  R2_ACCESS_KEY: ${{ secrets.R2_ACCESS_KEY }}
+  R2_SECRET_KEY: ${{ secrets.R2_SECRET_KEY }}
+  R2_BUCKET: ${{ secrets.R2_BUCKET }}
+  MEDIA_BASE_URL: https://saralhelp.com
+
+jobs:
+  directory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build and publish symbol directory (US/IN/GLOBAL)
+        run: node agent/finance/build-all-symbols.mjs

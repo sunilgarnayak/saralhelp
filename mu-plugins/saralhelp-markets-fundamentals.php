@@ -14,6 +14,7 @@ if (!defined('ABSPATH')) exit;
 
 define('SHMFD_DATA', 'https://saralhelp.com/media/site/data/');
 define('SHMFD_UA', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36');
+if (!defined('SHMFD_QUOTES_BASE')) define('SHMFD_QUOTES_BASE', 'https://saralhelp.com/quotes'); // Cloudflare quotes Worker (chart proxy; see cloudflare/quotes-worker.mjs)
 
 add_action('rest_api_init', function () {
     register_rest_route('saralhelp/v1', '/markets/search', array(
@@ -74,6 +75,40 @@ function shmfd_live() {
     if (!$j || empty($j['quotes'])) return array();
     set_transient('shmfd_live_v1', $j, 60);
     return $j;
+}
+/* ---------- all-symbols directory (R2 symbols/*.json, weekly publisher) ---------- */
+function shmfd_directory_chunk($chunk) {
+    $tkey = 'shmfd_dir_' . $chunk;
+    $hit = get_transient($tkey);
+    if (is_array($hit)) return $hit;
+    $j = shmfd_fetch_json(SHMFD_DATA . 'symbols/' . $chunk . '.json', 10);
+    $rows = array();
+    if ($j && !empty($j['rows']) && is_array($j['rows'])) {
+        foreach ($j['rows'] as $r) {
+            if (!is_array($r) || count($r) < 5) continue;
+            $sym = (string) $r[0];
+            $rows[] = array(
+                'symbol' => $sym,
+                'key' => shmfd_key($sym),
+                'ticker' => preg_replace('/\.NS$/', '', preg_replace('/^\^/', '', $sym)),
+                'name' => (string) $r[1],
+                'exchange' => (string) $r[2], 'exchangeLabel' => (string) $r[2],
+                'isin' => null, 'type' => (string) $r[4], 'currency' => (string) $r[3],
+                'sector' => null, 'industry' => null, 'aliases' => array(),
+                'price' => null, 'change' => null, 'changePct' => null, 'spark' => array(), 'marketCap' => null,
+            );
+        }
+    }
+    set_transient($tkey, $rows, 1800);
+    return $rows;
+}
+function shmfd_directory_find($symbol) {
+    foreach (array('IN', 'GLOBAL', 'US') as $chunk) {
+        foreach (shmfd_directory_chunk($chunk) as $it) {
+            if (strcasecmp($it['symbol'], $symbol) === 0) return $it;
+        }
+    }
+    return null;
 }
 function shmfd_find_index_item($symbol) {
     $idx = shmfd_index();
@@ -253,6 +288,22 @@ function shmfd_rest_search($req) {
     });
     $results = array();
     foreach (array_slice($scored, 0, $limit) as $pair) $results[] = shmfd_search_result($pair[1], $pair[0]);
+    /* directory supplement: scheduled snapshots rank first; any remaining slots fill from the
+       all-symbols directory (SEC/NSE/curated), scored with the same scorer, de-duped by symbol */
+    if (count($results) < $limit) {
+        $seen = array();
+        foreach ($results as $r) $seen[$r['symbol']] = true;
+        $extra = array();
+        foreach (array('IN', 'GLOBAL', 'US') as $chunk) {
+            foreach (shmfd_directory_chunk($chunk) as $it) {
+                if (isset($seen[$it['symbol']])) continue;
+                $s = shmfd_search_score($it, $q, $tokens);
+                if ($s > 0) $extra[] = array($s, $it);
+            }
+        }
+        usort($extra, function ($a, $b) { return $b[0] <=> $a[0]; });
+        foreach (array_slice($extra, 0, $limit - count($results)) as $pair) $results[] = shmfd_search_result($pair[1], $pair[0]);
+    }
     return shmfd_json(array('query' => $q, 'asOf' => $idx['asOf'] ?? null, 'count' => count($results), 'results' => $results), 200, 60);
 }
 
@@ -417,10 +468,121 @@ function shmfd_screener($payload) {
 }
 
 /* ---------- endpoints ---------- */
+/* ---------- on-demand live payload via the quotes Worker (directory symbols only) ---------- */
+function shmfd_null_map($keys) { $o = array(); foreach ($keys as $k) $o[$k] = null; return $o; }
+function shmfd_worker_chart($sym, $range, $interval) {
+    if (get_transient('shmfd_worker_fail')) return null;
+    $url = SHMFD_QUOTES_BASE . '/chart/' . rawurlencode($sym) . '?range=' . $range . '&interval=' . $interval;
+    list($code, $body) = shmfd_http($url, 'application/json', 10);
+    $j = ($code === 200 && $body !== '') ? json_decode($body, true) : null;
+    $one = (is_array($j) && isset($j['chart']['result'][0])) ? $j['chart']['result'][0] : null;
+    if (!$one || empty($one['timestamp']) || !isset($one['indicators']['quote'][0])) {
+        set_transient('shmfd_worker_fail', 1, 600);
+        return null;
+    }
+    $q = $one['indicators']['quote'][0];
+    $bars = array();
+    foreach ($one['timestamp'] as $i => $ts) {
+        $o = $q['open'][$i] ?? null; $c = $q['close'][$i] ?? null;
+        if ($o === null || $c === null) continue;
+        $bars[] = array((int) $ts, (float) $o, (float) ($q['high'][$i] ?? max($o, $c)), (float) ($q['low'][$i] ?? min($o, $c)), (float) $c, (int) ($q['volume'][$i] ?? 0));
+    }
+    if (!$bars) { set_transient('shmfd_worker_fail', 1, 600); return null; }
+    return array('meta' => isset($one['meta']) && is_array($one['meta']) ? $one['meta'] : array(), 'bars' => $bars);
+}
+function shmfd_round_bar($b) {
+    $r = function ($v) { $v = (float) $v; return round($v, abs($v) < 10 ? 4 : 2); };
+    return array($b[0], $r($b[1]), $r($b[2]), $r($b[3]), $r($b[4]), (int) $b[5]);
+}
+function shmfd_ondemand($sym) {
+    $tkey = 'shmfd_od_' . md5($sym);
+    $hit = get_transient($tkey);
+    if (is_array($hit)) return $hit;
+    $dir = shmfd_directory_find($sym);
+    if (!$dir) return null;
+    $daily = shmfd_worker_chart($sym, '1y', '1d');
+    if (!$daily) return null;
+    $monthly = shmfd_worker_chart($sym, 'max', '1mo');
+    $intra = shmfd_worker_chart($sym, '1d', '5m');
+    $d = $daily['bars'];
+    $m = $monthly ? $monthly['bars'] : array();
+    $intraBars = $intra ? $intra['bars'] : array();
+    $slice = function ($bars, $n) { return $n >= count($bars) ? $bars : array_slice($bars, -$n); };
+    $map = function ($bars) { return array_map('shmfd_round_bar', $bars); };
+    $wmap = array();
+    foreach ($d as $b) {
+        $dow = (int) gmdate('N', $b[0]) - 1;
+        $ws = $b[0] - $dow * 86400;
+        if (!isset($wmap[$ws])) { $wmap[$ws] = array($b[0], $b[1], $b[2], $b[3], $b[4], $b[5]); }
+        else { $w = $wmap[$ws]; $w[2] = max($w[2], $b[2]); $w[3] = min($w[3], $b[3]); $w[4] = $b[4]; $w[5] += $b[5]; $wmap[$ws] = $w; }
+    }
+    $weekly = array_values($wmap);
+    $ranges = array(
+        '1D' => $map(count($intraBars) >= 2 ? $intraBars : $slice($d, 2)),
+        '5D' => $map($slice($d, 6)),
+        '1M' => $map($slice($d, 23)),
+        '6M' => $map($slice($d, 127)),
+        'YTD' => $map(array_values(array_filter($d, function ($b) { return (int) gmdate('Y', $b[0]) === (int) gmdate('Y'); }))),
+        '1Y' => $map($slice($d, 253)),
+        '5Y' => $map($weekly),
+        'MAX' => $map(count($m) >= 2 ? $m : $weekly),
+    );
+    $meta = $daily['meta'];
+    $last = $d[count($d) - 1];
+    $prev = count($d) > 1 ? $d[count($d) - 2][4] : (isset($meta['chartPreviousClose']) ? (float) $meta['chartPreviousClose'] : null);
+    $price = isset($meta['regularMarketPrice']) ? (float) $meta['regularMarketPrice'] : (float) $last[4];
+    $change = ($prev !== null) ? round($price - $prev, 4) : null;
+    $now = gmdate('c');
+    $curSym = isset($meta['currencySymbol']) ? $meta['currencySymbol'] : ($dir['currency'] === 'INR' ? '₹' : ($dir['currency'] === 'USD' ? '$' : ''));
+    $payload = array(
+        'meta' => array(
+            'symbol' => $dir['symbol'], 'key' => shmfd_key($dir['symbol']), 'ticker' => $dir['ticker'],
+            'name' => isset($meta['longName']) ? $meta['longName'] : (isset($meta['shortName']) ? $meta['shortName'] : $dir['name']),
+            'shortName' => isset($meta['shortName']) ? $meta['shortName'] : $dir['name'],
+            'exchange' => $dir['exchange'], 'exchangeLabel' => $dir['exchangeLabel'], 'isin' => null,
+            'type' => $dir['type'], 'currency' => isset($meta['currency']) ? $meta['currency'] : $dir['currency'],
+            'currencySymbol' => $curSym, 'sector' => null, 'industry' => null, 'website' => null,
+            'employees' => null, 'country' => null, 'city' => null, 'region' => null,
+            'asOf' => $now, 'source' => 'Yahoo Finance (live chart data via SaralHelp quotes proxy)',
+            'liveFetch' => true, 'isDelayed' => true, 'delayMinutes' => null,
+            'marketState' => isset($meta['marketState']) ? $meta['marketState'] : null,
+            'quoteAsOf' => isset($meta['regularMarketTime']) ? gmdate('c', (int) $meta['regularMarketTime']) : $now,
+            'generatedAt' => $now,
+        ),
+        'quote' => array(
+            'price' => $price, 'change' => $change,
+            'changePct' => ($change !== null && $prev) ? round($change / $prev * 100, 4) : null,
+            'previousClose' => $prev, 'open' => (float) $last[1],
+            'dayHigh' => (float) $last[2], 'dayLow' => (float) $last[3],
+            'week52High' => isset($meta['fiftyTwoWeekHigh']) ? (float) $meta['fiftyTwoWeekHigh'] : null,
+            'week52Low' => isset($meta['fiftyTwoWeekLow']) ? (float) $meta['fiftyTwoWeekLow'] : null,
+            'volume' => (int) $last[5], 'avgVolume' => null, 'fiftyDayAvg' => null, 'twoHundredDayAvg' => null,
+            'beta' => null, 'marketCap' => null,
+            'marketState' => isset($meta['marketState']) ? $meta['marketState'] : null,
+            'marketTime' => isset($meta['regularMarketTime']) ? gmdate('c', (int) $meta['regularMarketTime']) : $now,
+            'currency' => isset($meta['currency']) ? $meta['currency'] : $dir['currency'],
+            'exchangeName' => isset($meta['exchangeName']) ? $meta['exchangeName'] : $dir['exchange'],
+            'delayedBy' => null,
+        ),
+        'valuation' => shmfd_null_map(array('peTrailing', 'peForward', 'pegRatio', 'priceToBook', 'evToEbitda', 'evToRevenue', 'priceToSales', 'marketCap', 'enterpriseValue', 'epsTrailing', 'epsForward', 'bookValue')),
+        'profitability' => shmfd_null_map(array('roe', 'roa', 'grossMargin', 'operatingMargin', 'profitMargin', 'ebitdaMargin', 'revenueGrowth', 'earningsGrowth', 'earningsQuarterlyGrowth', 'revenuePerShare', 'totalRevenue', 'netIncome', 'grossProfits')),
+        'health' => shmfd_null_map(array('debtToEquity', 'currentRatio', 'quickRatio', 'totalCash', 'totalDebt', 'netDebt', 'freeCashflow', 'operatingCashflow', 'capexDerived', 'totalCashPerShare')),
+        'dividend' => shmfd_null_map(array('dividendRate', 'dividendYield', 'payoutRatio', 'fiveYearAvgDividendYield', 'lastDividendValue', 'lastDividendDate', 'exDividendDate', 'trailingAnnualDividendRate')),
+        'ownership' => shmfd_null_map(array('insidersPct', 'institutionsPct', 'institutionsFloatPct', 'institutionsCount', 'publicDerivedPct')),
+        'analyst' => array('recommendationKey' => null, 'recommendationMean' => null, 'numberOfAnalysts' => null, 'targetLow' => null, 'targetMean' => null, 'targetHigh' => null, 'trend' => array('strongBuy' => null, 'buy' => null, 'hold' => null, 'sell' => null, 'strongSell' => null)),
+        'earnings' => array('quarterly' => array(), 'annual' => array(), 'history' => array(), 'trend' => array()),
+        'calendar' => array('nextEarningsDate' => null, 'isEarningsDateEstimate' => false, 'exDividendDate' => null),
+        'profile' => array('summary' => null, 'sector' => null, 'industry' => null, 'website' => null, 'employees' => null, 'country' => null, 'city' => null),
+        'chart' => array('prevClose' => $prev, 'lastBar' => shmfd_round_bar($last), 'ranges' => $ranges),
+    );
+    set_transient($tkey, $payload, 300);
+    return $payload;
+}
 function shmfd_rest_overview($req) {
     $sym = shmfd_clean_symbol($req->get_param('symbol'));
     if ($sym === '') return shmfd_err('bad_symbol', 'Enter a valid ticker symbol.', 400);
     $payload = shmfd_company($sym);
+    if (!$payload) $payload = shmfd_ondemand($sym);
     if (!$payload) return shmfd_err('company_unavailable', 'No fundamentals snapshot found for ' . $sym . '. Try another company or retry shortly.', 404);
     $live = shmfd_live();
     $payload = shmfd_decorate_meta($payload, $live);
@@ -450,6 +612,7 @@ function shmfd_rest_statements($req) {
     $sym = shmfd_clean_symbol($req->get_param('symbol'));
     if ($sym === '') return shmfd_err('bad_symbol', 'Enter a valid ticker symbol.', 400);
     $payload = shmfd_company($sym);
+    if (!$payload) $payload = shmfd_ondemand($sym);
     if (!$payload) return shmfd_err('company_unavailable', 'No fundamentals snapshot found for ' . $sym . '.', 404);
     $live = shmfd_live();
     $payload = shmfd_decorate_meta($payload, $live);
@@ -463,7 +626,7 @@ function shmfd_rest_statements($req) {
             'snapshotAsOf' => $meta['snapshotAsOf'], 'status' => $meta['status'], 'statusLabel' => $meta['statusLabel'],
             'isDelayed' => true, 'stale' => $meta['stale'], 'staleHours' => $meta['staleHours'], 'sources' => $meta['sources'] ?? array(),
         ),
-        'source' => 'Yahoo Finance snapshot' . ($scr ? ' + Screener.in filings' : ''),
+        'source' => (!empty($payload['meta']['liveFetch']) ? 'Yahoo Finance live chart data' : 'Yahoo Finance snapshot') . ($scr ? ' + Screener.in filings' : ''),
         'screener' => $scr ? $scr : array('available' => false, 'reason' => 'Filings feed unavailable for this symbol right now.'),
         'income' => array(
             'source' => 'Yahoo Finance', 'currency' => $meta['currency'],
