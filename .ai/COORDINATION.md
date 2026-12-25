@@ -2848,3 +2848,6 @@ RESULT 2026-12-25 - Pincode-tagged MLA/MP + MPLADS + official contacts SHIPPED (
 
 RESULT 2026-12-25 - Local widgets smaller SHIPPED (page 16). Live key: local-widgets.v5.css (JS local-widgets.v3.js unchanged), page 16 + template synced. Compact sizing: row max-width 1080->900 (rendered 900x214 desktop vs 1080x244 before), cards 352x244 -> 293x214, min-height 244->192, padding 14/16->11/13, stat/score 40->30px, bar tracks 54->42, gauge 186->148, fuel tiles 70->56 (val 19->16px); max-width 760px stat 38->30, bars 56->44, gauge 176->148, tile 68->56. v5 fix: fuel source line wraps at 8.5px mono instead of truncating timestamp. Verified live: fresh tab on v5 css, desktop data loaded (18deg, AQI 90, fuel 102.12/95.20/86.98/942.00), 768 2-col + fuel 4-tile row, 375 stacked, 320 no overflow; overflowX 0 at 768/375/320, 0 console errors desktop + Playwright. Impeccable detect: only pre-existing Plus Jakarta Sans overused-font warning, no new findings. Commit follows.
 
+
+RESULT-ADDENDUM 2026-12-25 - local-widgets v5 compact pass committed as 1645727 (wp/local-widgets.css + wp/saralhelp-local-page.html + claim/result above). Live key remains local-widgets.v5.css; next free v6.
+
