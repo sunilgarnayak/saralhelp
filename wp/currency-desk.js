@@ -1,5 +1,6 @@
 /* SaralHelp - Currency & Crypto desk (Finance -> Markets -> Currency & Crypto).
-   Source: wp/currency-desk.js. R2: media/site/currency-desk.vN.js (immutable; bump every change).
+   Source: wp/currency-desk.js. R2: media/site/currency-desk.v5.js (immutable; bump every change).
+   v4 (2026-12-27): Stock-Fundamentals-style signal board below the chart (day & 52-week range bars, returns 1W-1Y, facts tiles, related instruments).
    v2 (2026-12-26): body-guard observer re-asserts the Currency & Crypto view if dash-markets' legacy sh-finance-route listener asynchronously paints its old IPOs cards into #mkBody; v1 opened fine from Live Indices but was overwritten when arriving from Commodity.
    v1 (2026-12-26): new sub-tab beside Commodity. Searchable Currency (USDINR, EURINR, GBPINR, JPYINR,
    EURUSD, GBPUSD, USDJPY, AUDUSD, USDCHF, USDCAD, NZDUSD, EURGBP, DXY) and Crypto (BTCUSD, ETHUSD,
@@ -149,7 +150,7 @@
         prev = sameDay ? prevBar.close : last.close;
       }
       if (prev == null) prev = meta.previousClose != null ? +meta.previousClose : price;
-      var out = { regularMarketPrice: price, previousClose: prev, regularMarketTime: time };
+      var out = { regularMarketPrice: price, previousClose: prev, regularMarketTime: time, dayHigh: meta.regularMarketDayHigh != null ? +meta.regularMarketDayHigh : (bars.length ? bars[bars.length - 1].high : null), dayLow: meta.regularMarketDayLow != null ? +meta.regularMarketDayLow : (bars.length ? bars[bars.length - 1].low : null), volume: bars.length ? bars[bars.length - 1].volume || 0 : 0 };
       state.cache[ck] = out; return out;
     });
   }
@@ -164,7 +165,7 @@
       var last = res.bars[res.bars.length - 1];
       var price = q.regularMarketPrice != null ? +q.regularMarketPrice : last.close;
       var prev = q.previousClose != null ? +q.previousClose : (res.bars.length > 1 ? res.bars[res.bars.length - 2].close : price);
-      var out = { inst: inst, rangeKey: r.key, range: r, bars: res.bars, price: price, prev: prev, change: price - prev, changePct: prev ? ((price - prev) / prev) * 100 : null, time: q.regularMarketTime || res.meta.regularMarketTime || last.time };
+      var out = { inst: inst, rangeKey: r.key, range: r, bars: res.bars, price: price, prev: prev, change: price - prev, changePct: prev ? ((price - prev) / prev) * 100 : null, time: q.regularMarketTime || res.meta.regularMarketTime || last.time, dayHigh: q.dayHigh != null ? q.dayHigh : last.high, dayLow: q.dayLow != null ? q.dayLow : last.low, volume: q.volume != null ? q.volume : (last.volume || 0) };
       var keys = Object.keys(state.cache); if (keys.length > 160) keys.slice(0, 70).forEach(function (k) { delete state.cache[k]; });
       state.cache[ck] = out; return out;
     });
@@ -284,6 +285,7 @@
         '</div>' +
         '<div class="shcc-foot"><span id="shccSummary"></span><span id="shccSrc">Yahoo Finance quotes, delayed \u00b7 educational only</span></div>' +
       '</section>' +
+      '<section class="shcc-card shcc-signal" id="shccSignal" aria-label="Price range and key metrics"></section>' +
       '<p class="shcc-source"><strong>Data notes:</strong> Currency pairs and crypto prices are real quotes from Yahoo Finance through this site\u2019s quotes bridge and refresh every 20 seconds while this tab is open. Prices can be delayed by the exchange or data provider; crypto trades 24/7 and foreign-exchange quotes pause on weekends. Verify with your bank, broker or exchange before acting. Educational information only \u2014 not investment advice.</p>' +
     '</div>';
   }
@@ -372,6 +374,81 @@
 
   /* ---------------- quote + chart ---------------- */
   function metric(label, value) { return '<div class="shcc-metric"><span class="shcc-mk">' + esc(label) + '</span><b class="shcc-mv">' + value + '</b></div>'; }
+  var RELATED_CC = {
+    usdinr: ['eurinr', 'gbinr', 'jpyinr', 'dxy'], eurinr: ['gbinr', 'eurusd', 'usdinr'], gbinr: ['gbpusd', 'eurinr', 'usdinr'], jpyinr: ['usdjpy', 'usdinr'],
+    audinr: ['audusd', 'usdinr'], cadinr: ['usdcad', 'usdinr'], eurusd: ['gbpusd', 'usdjpy', 'dxy'], gbpusd: ['eurusd', 'usdjpy', 'dxy'], usdjpy: ['eurusd', 'gbpusd', 'dxy'],
+    audusd: ['nzdusd', 'usdcad', 'eurusd'], usdchf: ['eurusd', 'gbpusd', 'dxy'], usdcad: ['usdinr', 'audusd', 'usdjpy'], nzdusd: ['audusd', 'usdcad'], eurgbp: ['eurusd', 'gbpusd'],
+    dxy: ['usdinr', 'eurusd', 'usdjpy'], btcusd: ['ethusd', 'solusd', 'btcinr'], ethusd: ['btcusd', 'solusd', 'ethinr'], solusd: ['btcusd', 'ethusd', 'solinr'],
+    xrpusd: ['btcusd', 'ethusd', 'adausd'], dogeusd: ['btcusd', 'xrpusd', 'adausd'], adausd: ['btcusd', 'xrpusd', 'dogeusd'], bnbusd: ['btcusd', 'ethusd', 'solusd'],
+    btcinr: ['btcusd', 'ethinr', 'solinr'], ethinr: ['ethusd', 'btcinr', 'solinr'], solinr: ['solusd', 'btcinr', 'ethinr']
+  };
+  function rangeBarCc(label, low, high, cur, fmt) {
+    if (!isNum(low) || !isNum(high) || high <= low) return '<div class="shcc-range"><div class="shcc-range-head"><span>' + esc(label) + '</span><strong>\u2014</strong></div><div class="shcc-range-track is-neutral"></div></div>';
+    var pos = Math.max(0, Math.min(100, ((cur - low) / (high - low)) * 100));
+    var txt = fmt(low) + ' \u2013 ' + fmt(high);
+    return '<div class="shcc-range"><div class="shcc-range-head"><span>' + esc(label) + '</span><strong>' + esc(txt) + '</strong></div>' +
+      '<div class="shcc-range-track" role="img" aria-label="' + esc(label + ': ' + txt + ', current ' + fmt(cur)) + '"><span class="shcc-range-mark" style="left:' + pos.toFixed(1) + '%"></span></div>' +
+      '<div class="shcc-range-ends"><span>' + esc(fmt(low)) + '</span><span>' + esc(fmt(high)) + '</span></div></div>';
+  }
+  function retChipCc(label, pct) {
+    return '<span class="shcc-ret"><i>' + esc(label) + '</i><b class="' + (!isNum(pct) ? '' : pct >= 0 ? 'shcc-up' : 'shcc-down') + '">' + (isNum(pct) ? esc(fmtPct(pct)) : '\u2014') + '</b></span>';
+  }
+  function rangeReturnsCc(bars, price, periods) {
+    // Use daily bars so a short intraday feed never reads as the 52-week/3-month range.
+    var daily = [], prevDay = null, cur = null;
+    for (var i = 0; i < bars.length; i++) {
+      var b = bars[i], day = new Date(b.time * 1000).toISOString().slice(0, 10);
+      if (day !== prevDay) { cur = { time: b.time, open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume || 0 }; daily.push(cur); prevDay = day; }
+      else { if (b.high > cur.high) cur.high = b.high; if (b.low < cur.low) cur.low = b.low; cur.close = b.close; cur.time = b.time; cur.volume += b.volume || 0; }
+    }
+    var src = daily.length >= 2 ? daily : bars;
+    var lastT0 = src[src.length - 1].time;
+    // 52-week / 3-month range uses at most the trailing 365 days.
+    var win = src.filter(function (b) { return b.time >= lastT0 - 365 * 86400; });
+    if (!win.length) win = src;
+    var lo = Infinity, hi = -Infinity;
+    win.forEach(function (b) { if (b.low < lo) lo = b.low; if (b.high > hi) hi = b.high; });
+    var lastT = lastT0, out = [];
+    periods.forEach(function (p) {
+      var target = lastT - p.days * 86400, ref = null;
+      for (var k = src.length - 1; k >= 0; k--) { if (src[k].time <= target) { ref = src[k]; break; } }
+      out.push({ key: p.key, pct: ref && ref.close ? ((price - ref.close) / ref.close) * 100 : null });
+    });
+    return { low: lo, high: hi, returns: out };
+  }
+
+  function renderSignalCc(data) {
+    var host = $('#shccSignal'); if (!host) return;
+    var inst = data.inst, last = data.bars[data.bars.length - 1] || {};
+    var fmt = function (v) { return fmtPrice(v, inst); };
+    var periods = [{ key: '1W', days: 7 }, { key: '1M', days: 30 }, { key: '3M', days: 90 }, { key: '6M', days: 182 }, { key: '1Y', days: 365 }];
+    var dHigh = isNum(data.dayHigh) ? data.dayHigh : last.high, dLow = isNum(data.dayLow) ? data.dayLow : last.low, dVol = isNum(data.volume) ? data.volume : (last.volume || 0);
+    var facts = [['Symbol', inst.sym], ['Quote unit', inst.unit], ['Prev close', isNum(data.prev) ? fmt(data.prev) : '\u2014'], ['Day high', isNum(dHigh) ? fmt(dHigh) : '\u2014'], ['Day low', isNum(dLow) ? fmt(dLow) : '\u2014'], ['Volume', dVol > 0 ? fmtVol(dVol) : '\u2014']];
+    var factsHtml = facts.map(function (f) { return '<div class="shcc-fact"><span class="shcc-mk">' + esc(f[0]) + '</span><b class="shcc-fv">' + esc(f[1]) + '</b></div>'; }).join('');
+    var relList = RELATED_CC[inst.id] || [];
+    var relHtml = relList.map(function (id) { var r = BYID[id]; return r ? '<button type="button" class="shcc-relbtn" data-shcc-related="' + id + '">' + esc(r.short) + '</button>' : ''; }).join('');
+    host.innerHTML = '<div class="shcc-sect-head shcc-sig-head"><div><div class="shcc-eyebrow">Signal board</div><h3 class="shcc-h3">Price range &amp; key metrics</h3>' +
+      '<p class="shcc-note">Where the current price sits in today\u2019s range and the 52-week range, with period returns and market facts.</p></div>' +
+      (relHtml ? '<div class="shcc-related" aria-label="Related instruments"><span>Related</span>' + relHtml + '</div>' : '') + '</div>' +
+      '<div class="shcc-sig-grid"><div class="shcc-sig-ranges">' +
+        '<div id="shccSigDay">' + rangeBarCc('Day range', dLow, dHigh, data.price, fmt) + '</div>' +
+        '<div id="shccSigPeriod">' + rangeBarCc('52-week range', null, null, data.price, fmt) + '</div>' +
+      '</div><div class="shcc-sig-tiles">' + factsHtml + '</div></div>' +
+      '<div class="shcc-sig-lower"><div class="shcc-returns" id="shccSigReturns"><span class="shcc-ret-k">Returns</span>' + periods.map(function (p) { return retChipCc(p.key, null); }).join('') + '</div>' +
+      '<span class="shcc-sig-src">Range and returns are calculated from the same real Yahoo Finance candle history.</span></div>';
+    var seq = (state.sigSeq = (state.sigSeq || 0) + 1), instId = inst.id;
+    fetchChart(inst.sym, { key: '2Y', range: '2y', interval: '1d' }, 60000, 1).then(function (extra) {
+      if (seq !== state.sigSeq || !state.active || state.instId !== instId) return;
+      var bars = extra.bars || []; if (!bars.length) return;
+      var res = rangeReturnsCc(bars, data.price, periods);
+      var daily = [], prevDay = null, cur = null;
+      for (var bi = 0; bi < bars.length; bi++) { var b = bars[bi], day = new Date(b.time * 1000).toISOString().slice(0, 10); if (day !== prevDay) { cur = { time: b.time, high: b.high, low: b.low, close: b.close, volume: b.volume || 0 }; daily.push(cur); prevDay = day; } else { if (b.high > cur.high) cur.high = b.high; if (b.low < cur.low) cur.low = b.low; cur.close = b.close; cur.volume += b.volume || 0; } }
+      var lastD = daily.length ? daily[daily.length - 1] : bars[bars.length - 1];
+      var dEl = $('#shccSigDay'); if (dEl && lastD && isNum(lastD.low) && isNum(lastD.high)) dEl.innerHTML = rangeBarCc('Day range', lastD.low, lastD.high, data.price, fmt);
+      var pEl = $('#shccSigPeriod'); if (pEl) pEl.innerHTML = rangeBarCc('52-week range', res.low, res.high, data.price, fmt);
+      var rEl = $('#shccSigReturns'); if (rEl) rEl.innerHTML = '<span class="shcc-ret-k">Returns</span>' + res.returns.map(function (x) { return retChipCc(x.key, x.pct); }).join('');
+    }).catch(function () {});
+  }
   function renderMetrics(data) {
     var host = $('#shccMetrics'); if (!host) return;
     var inst = data.inst, last = data.bars[data.bars.length - 1] || {};
@@ -405,6 +482,7 @@
       sum.innerHTML = '<strong>' + esc(data.rangeKey) + ' range</strong> \u00b7 ' + esc(fmtPrice(lo, inst)) + ' \u2013 ' + esc(fmtPrice(hi, inst)) + ' \u00b7 <span class="' + (ret >= 0 ? 'shcc-up' : 'shcc-down') + '">' + esc(fmtPct(ret)) + '</span> over range \u00b7 ' + data.bars.length + ' candles';
     }
     renderMetrics(data);
+    renderSignalCc(data);
   }
   function renderLegend(bar, vol) {
     var el = $('#shccLegend'); if (!el) return;
@@ -723,6 +801,8 @@
       var opt = t.closest('[data-shcc-opt]'); if (opt) { e.preventDefault(); selectInstrument(opt.getAttribute('data-shcc-opt')); return; }
       var mb = t.closest('[data-shcc-mode]'); if (mb) { setMode(mb.getAttribute('data-shcc-mode')); return; }
       var cb = t.closest('[data-shcc-search-clear]'); if (cb) { var inp = $('#shccSearchInput'); if (inp) { inp.value = ''; inp.focus(); openSearch('', false); renderSearchList(''); } return; }
+      var rel = t.closest('[data-shcc-related]');
+      if (rel) { e.preventDefault(); selectInstrument(rel.getAttribute('data-shcc-related')); return; }
       var fs4 = t.closest('[data-shcc-fs4]'); if (fs4) { openFs('4'); return; }
       var fsb = t.closest('[data-shcc-fs]'); if (fsb) { openFs('4'); return; }
       var rb = t.closest('[data-shcc-range]'); if (rb) { var rk = rb.getAttribute('data-shcc-range'); if (rk && RANGE_BY_KEY[rk] && rk !== state.rangeKey) { state.rangeKey = rk; syncRanges(); var cs = $('#shccChart'); if (cs) cs.innerHTML = '<div class="shcc-skel" aria-hidden="true"></div>'; disposeMainChart(); loadMain({}); } return; }

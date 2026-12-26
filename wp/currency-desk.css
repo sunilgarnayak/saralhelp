@@ -1,5 +1,5 @@
 /* SaralHelp - Currency & Crypto desk (Finance -> Markets -> Currency & Crypto).
-   Source: wp/currency-desk.css. R2: media/site/currency-desk.v1.css (immutable; bump every change).
+   Source: wp/currency-desk.css. R2: media/site/currency-desk.v2.css (immutable; bump every change).
    v1 (2026-12-26): Apple/Google panel system shared with the Commodity desk - market switcher + search
    combobox, soft metric tiles, Lightweight Charts card with drawing rail, 4-chart full-screen compare,
    light paper + dark (#1C1C1E / #2C2C2E) parity. Scoped under .shcc and .shcc-fs. */
@@ -640,4 +640,46 @@ html.shcc-active #mkOptionsHost { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .shcc-skel { animation: none; }
   .shcc *, .shcc-fs * { transition: none !important; }
+}
+
+/* ---------- signal board (Stock-Fundamentals style) ---------- */
+.shcc-signal { padding: 22px 26px 20px; }
+.shcc-sig-head { align-items: flex-start; margin-bottom: 14px; }
+.shcc-sig-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr); gap: 16px; align-items: stretch; }
+.shcc-sig-ranges { display: flex; flex-direction: column; gap: 18px; padding: 18px 20px; border-radius: 20px; background: var(--shcc-surface); }
+.shcc-range-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 9px; font-size: 12.5px; font-weight: 500; color: var(--shcc-muted); }
+.shcc-range-head strong { font-size: 12px; font-weight: 700; color: var(--shcc-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.shcc-range-track { position: relative; height: 8px; border-radius: 999px; background: linear-gradient(90deg, var(--shcc-down) 0%, #E9A23B 50%, var(--shcc-up) 100%); }
+.shcc-range-track.is-neutral { background: var(--shcc-hair); }
+.shcc-range-mark { position: absolute; top: 50%; width: 20px; height: 20px; border: 3px solid var(--shcc-ink); border-radius: 50%; background: var(--shcc-bg); transform: translate(-50%, -50%); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24); }
+.shcc-range-ends { display: flex; justify-content: space-between; margin-top: 8px; font-size: 11px; color: var(--shcc-faint); font-variant-numeric: tabular-nums; }
+.shcc-sig-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.shcc-fact { min-width: 0; padding: 14px 15px 13px; border-radius: 18px; background: var(--shcc-surface); display: flex; flex-direction: column; justify-content: center; }
+.shcc-fv { display: block; margin-top: 6px; font-size: 16px; font-weight: 700; letter-spacing: -0.02em; color: var(--shcc-ink); line-height: 1.25; overflow-wrap: anywhere; }
+.shcc-sig-lower { display: flex; align-items: center; justify-content: space-between; gap: 10px 18px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--shcc-hair); }
+.shcc-returns { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.shcc-ret-k { font-size: 12px; font-weight: 600; color: var(--shcc-muted); margin-right: 2px; }
+.shcc-ret { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px; border-radius: 999px; background: var(--shcc-surface); font-size: 12px; }
+.shcc-ret i { font-style: normal; font-weight: 600; color: var(--shcc-muted); }
+.shcc-ret b { font-weight: 700; color: var(--shcc-ink); font-variant-numeric: tabular-nums; }
+.shcc-ret b.shcc-up { color: var(--shcc-up); }
+.shcc-ret b.shcc-down { color: var(--shcc-down); }
+.shcc-sig-src { font-size: 11.5px; color: var(--shcc-faint); }
+.shcc-related { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.shcc-related > span { font-size: 12px; font-weight: 600; color: var(--shcc-muted); margin-right: 2px; }
+.shcc-relbtn { height: 32px; padding: 0 12px; border: 1px solid var(--shcc-hair); border-radius: 999px; background: var(--shcc-bg); color: var(--shcc-ink); font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background-color 0.16s ease, border-color 0.16s ease; }
+.shcc-relbtn:hover { background: var(--shcc-surface); border-color: var(--shcc-hair-2); }
+@media (max-width: 760px) {
+  .shcc-signal { padding: 18px 16px 16px; }
+  .shcc-sig-grid { grid-template-columns: minmax(0, 1fr); }
+  .shcc-sig-ranges { padding: 16px; border-radius: 18px; }
+  .shcc-sig-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .shcc-fact { padding: 12px 13px; border-radius: 15px; }
+  .shcc-fv { font-size: 15px; }
+  .shcc-sig-lower { margin-top: 14px; }
+}
+@media (max-width: 420px) {
+  .shcc-signal { padding: 16px 13px 14px; }
+  .shcc-fv { font-size: 14px; }
+  .shcc-range-head { flex-wrap: wrap; gap: 3px 8px; }
 }

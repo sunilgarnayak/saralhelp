@@ -1,5 +1,5 @@
 /* SaralHelp - Commodity Desk (Finance -> Markets -> Commodity).
-   Source: wp/commodity-desk.css. R2: media/site/commodity-desk.v4.css (immutable; bump every change).
+   Source: wp/commodity-desk.css. R2: media/site/commodity-desk.v5.css (immutable; bump every change).
    v4 (2026-12-26): market switcher (MCX India / Global USD) + search combobox replacing the pill row.
    v3 (2026-12-26): Apple Stocks / Google Finance editorial panel system. Light canvas (#FCFCFA) with
    white 24px cards, Apple systemGray6 tiles, segmented pill controls, tinted change pills, tabular
@@ -723,4 +723,46 @@ html.sfc-active #mkOptionsHost { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .sfc-skel { animation: none; }
   .sfc *, .sfc-fs * { transition: none !important; }
+}
+
+/* ---------- signal board (Stock-Fundamentals style) ---------- */
+.sfc-signal { padding: 22px 26px 20px; }
+.sfc-sig-head { align-items: flex-start; margin-bottom: 14px; }
+.sfc-sig-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr); gap: 16px; align-items: stretch; }
+.sfc-sig-ranges { display: flex; flex-direction: column; gap: 18px; padding: 18px 20px; border-radius: 20px; background: var(--sfc-surface); }
+.sfc-range-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 9px; font-size: 12.5px; font-weight: 500; color: var(--sfc-muted); }
+.sfc-range-head strong { font-size: 12px; font-weight: 700; color: var(--sfc-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sfc-range-track { position: relative; height: 8px; border-radius: 999px; background: linear-gradient(90deg, var(--sfc-down) 0%, #E9A23B 50%, var(--sfc-up) 100%); }
+.sfc-range-track.is-neutral { background: var(--sfc-hair); }
+.sfc-range-mark { position: absolute; top: 50%; width: 20px; height: 20px; border: 3px solid var(--sfc-ink); border-radius: 50%; background: var(--sfc-bg); transform: translate(-50%, -50%); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24); }
+.sfc-range-ends { display: flex; justify-content: space-between; margin-top: 8px; font-size: 11px; color: var(--sfc-faint); font-variant-numeric: tabular-nums; }
+.sfc-sig-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.sfc-fact { min-width: 0; padding: 14px 15px 13px; border-radius: 18px; background: var(--sfc-surface); display: flex; flex-direction: column; justify-content: center; }
+.sfc-fv { display: block; margin-top: 6px; font-size: 16px; font-weight: 700; letter-spacing: -0.02em; color: var(--sfc-ink); line-height: 1.25; overflow-wrap: anywhere; }
+.sfc-sig-lower { display: flex; align-items: center; justify-content: space-between; gap: 10px 18px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--sfc-hair); }
+.sfc-returns { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.sfc-ret-k { font-size: 12px; font-weight: 600; color: var(--sfc-muted); margin-right: 2px; }
+.sfc-ret { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px; border-radius: 999px; background: var(--sfc-surface); font-size: 12px; }
+.sfc-ret i { font-style: normal; font-weight: 600; color: var(--sfc-muted); }
+.sfc-ret b { font-weight: 700; color: var(--sfc-ink); font-variant-numeric: tabular-nums; }
+.sfc-ret b.sfc-up { color: var(--sfc-up); }
+.sfc-ret b.sfc-down { color: var(--sfc-down); }
+.sfc-sig-src { font-size: 11.5px; color: var(--sfc-faint); }
+.sfc-related { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.sfc-related > span { font-size: 12px; font-weight: 600; color: var(--sfc-muted); margin-right: 2px; }
+.sfc-relbtn { height: 32px; padding: 0 12px; border: 1px solid var(--sfc-hair); border-radius: 999px; background: var(--sfc-bg); color: var(--sfc-ink); font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background-color 0.16s ease, border-color 0.16s ease; }
+.sfc-relbtn:hover { background: var(--sfc-surface); border-color: var(--sfc-hair-2); }
+@media (max-width: 760px) {
+  .sfc-signal { padding: 18px 16px 16px; }
+  .sfc-sig-grid { grid-template-columns: minmax(0, 1fr); }
+  .sfc-sig-ranges { padding: 16px; border-radius: 18px; }
+  .sfc-sig-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .sfc-fact { padding: 12px 13px; border-radius: 15px; }
+  .sfc-fv { font-size: 15px; }
+  .sfc-sig-lower { margin-top: 14px; }
+}
+@media (max-width: 420px) {
+  .sfc-signal { padding: 16px 13px 14px; }
+  .sfc-fv { font-size: 14px; }
+  .sfc-range-head { flex-wrap: wrap; gap: 3px 8px; }
 }

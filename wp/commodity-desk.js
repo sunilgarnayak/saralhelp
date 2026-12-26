@@ -1,5 +1,6 @@
 /* SaralHelp — Commodity Desk (Finance -> Markets -> Commodity).
-   Source: wp/commodity-desk.js. R2: media/site/commodity-desk.v7.js (immutable; bump every change).
+   Source: wp/commodity-desk.js. R2: media/site/commodity-desk.v10.js (immutable; bump every change).
+   v8 (2026-12-27): Stock-Fundamentals-style signal board below the chart (day & 52-week/3-month range bars, returns chips, contract/facts tiles, related instruments).
    v7 (2026-12-26): search bar + MCX India / Global USD market switcher (no pill row), 18 MCX contracts + 15 global USD contracts, per-chart 4-chart compare button.
    v6 (2026-12-26): REAL MCX futures replace every INR proxy. MCX Gold / Silver / Crude Oil /
    Natural Gas / Copper / Aluminium / Zinc / Nickel now read the real MCX contract quotes and
@@ -266,7 +267,7 @@
       var last = res.bars[res.bars.length - 1];
       var price = q.regularMarketPrice != null ? +q.regularMarketPrice : (res.meta.regularMarketPrice != null ? +res.meta.regularMarketPrice : last.close);
       var prev = q.previousClose != null ? +q.previousClose : (res.bars.length > 1 ? res.bars[res.bars.length - 2].close : price);
-      return { inst: inst, rangeKey: r.key, range: r, bars: res.bars, price: price, prev: prev, change: price - prev, changePct: prev ? ((price - prev) / prev) * 100 : null, time: q.regularMarketTime || res.meta.regularMarketTime || last.time, baseMeta: res.meta, source: 'yahoo', stale: false };
+      return { inst: inst, rangeKey: r.key, range: r, bars: res.bars, price: price, prev: prev, change: price - prev, changePct: prev ? ((price - prev) / prev) * 100 : null, time: q.regularMarketTime || res.meta.regularMarketTime || last.time, baseMeta: res.meta, source: 'yahoo', stale: false, quote: { open: last.open, high: q.regularMarketDayHigh != null ? +q.regularMarketDayHigh : last.high, low: q.regularMarketDayLow != null ? +q.regularMarketDayLow : last.low, prev: prev, volume: last.volume || 0 } };
     }).then(function (out) {
       var keys = Object.keys(state.cache); if (keys.length > 180) keys.slice(0, 80).forEach(function (k) { delete state.cache[k]; });
       state.cache[ck] = out; return out;
@@ -386,6 +387,7 @@
         '</div>' +
         '<div class="sfc-foot"><span id="sfcSummary"></span><span id="sfcSrc">MCX futures: live exchange feed via Groww · Index &amp; international futures: Yahoo Finance · educational only</span></div>' +
       '</section>' +
+      '<section class="sfc-card sfc-signal" id="sfcSignal" aria-label="Price range and key metrics"></section>' +
       '<section class="sfc-card sfc-intl" aria-label="International commodity index and prices">' +
         '<div class="sfc-sect-head"><div><div class="sfc-eyebrow">Global benchmarks</div><h3 class="sfc-h3">International commodity index &amp; prices</h3>' +
           '<p class="sfc-note">The S&amp;P GSCI commodity index and live international futures in US dollars. Refreshes automatically while this tab is open.</p></div>' +
@@ -524,6 +526,95 @@
     }
     return inst.sub || '';
   }
+  var RELATED = {
+    mcxgold: ['mcxsilver', 'mcxgoldm', 'goldten', 'goldguinea'], mcxsilver: ['mcxgold', 'mcxsilverm', 'silvermic'],
+    crude: ['mcxcrudeoilm', 'natgas', 'natgasmini'], natgas: ['natgasmini', 'crude', 'copper'],
+    copper: ['aluminium', 'zinc', 'zincmini', 'nickel'], aluminium: ['copper', 'zinc', 'nickel'], zinc: ['zincmini', 'copper', 'aluminium'], nickel: ['copper', 'aluminium', 'zinc'],
+    mcxgoldm: ['mcxgold', 'goldpetal', 'goldten'], mcxsilverm: ['mcxsilver', 'silvermic', 'mcxgold'], mcxcrudeoilm: ['crude', 'natgas'],
+    goldpetal: ['mcxgold', 'mcxgoldm', 'goldten'], goldten: ['mcxgold', 'mcxgoldm', 'goldguinea'], goldguinea: ['mcxgold', 'mcxgoldm', 'goldpetal'],
+    silvermic: ['mcxsilver', 'mcxsilverm', 'mcxgold'], natgasmini: ['natgas', 'crude'], zincmini: ['zinc', 'copper', 'aluminium'], elecdmbl: ['crude', 'natgas', 'copper'],
+    spgsci: ['usoil', 'xauusd', 'xagusd', 'xcuusd'], usoil: ['ukoil', 'xngusd', 'spgsci', 'mcxcrudeoilm'], ukoil: ['usoil', 'xngusd', 'spgsci'],
+    xauusd: ['xagusd', 'xptusd', 'mcxgold'], xagusd: ['xauusd', 'xptusd', 'mcxsilver'], xptusd: ['xauusd', 'xagusd'], xngusd: ['usoil', 'natgasmini', 'spgsci'],
+    xcuusd: ['aluusd', 'xauusd', 'copper'], aluusd: ['xcuusd', 'nickel', 'aluminium'], corn: ['wheat', 'soybean', 'spgsci'], wheat: ['corn', 'soybean', 'spgsci'], soybean: ['corn', 'wheat', 'spgsci'],
+    coffee: ['sugar', 'cotton', 'spgsci'], sugar: ['coffee', 'cotton', 'spgsci'], cotton: ['sugar', 'coffee', 'spgsci']
+  };
+  function rangeBarSfc(label, low, high, cur, fmt) {
+    if (!isNum(low) || !isNum(high) || high <= low) {
+      return '<div class="sfc-range"><div class="sfc-range-head"><span>' + esc(label) + '</span><strong>\u2014</strong></div><div class="sfc-range-track is-neutral"></div></div>';
+    }
+    var pos = Math.max(0, Math.min(100, ((cur - low) / (high - low)) * 100));
+    var txt = fmt(low) + ' \u2013 ' + fmt(high);
+    return '<div class="sfc-range"><div class="sfc-range-head"><span>' + esc(label) + '</span><strong>' + esc(txt) + '</strong></div>' +
+      '<div class="sfc-range-track" role="img" aria-label="' + esc(label + ': ' + txt + ', current ' + fmt(cur)) + '"><span class="sfc-range-mark" style="left:' + pos.toFixed(1) + '%"></span></div>' +
+      '<div class="sfc-range-ends"><span>' + esc(fmt(low)) + '</span><span>' + esc(fmt(high)) + '</span></div></div>';
+  }
+  function retChipSfc(label, pct) {
+    return '<span class="sfc-ret"><i>' + esc(label) + '</i><b class="' + (!isNum(pct) ? '' : pct >= 0 ? 'sfc-up' : 'sfc-down') + '">' + (isNum(pct) ? esc(fmtPct(pct)) : '\u2014') + '</b></span>';
+  }
+  function rangeReturnsSfc(bars, price, periods) {
+    // Use daily bars so a short intraday feed never reads as the 52-week/3-month range.
+    var daily = [], prevDay = null, cur = null;
+    for (var i = 0; i < bars.length; i++) {
+      var b = bars[i], day = new Date(b.time * 1000).toISOString().slice(0, 10);
+      if (day !== prevDay) { cur = { time: b.time, open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume || 0 }; daily.push(cur); prevDay = day; }
+      else { if (b.high > cur.high) cur.high = b.high; if (b.low < cur.low) cur.low = b.low; cur.close = b.close; cur.time = b.time; cur.volume += b.volume || 0; }
+    }
+    var src = daily.length >= 2 ? daily : bars;
+    var lastT0 = src[src.length - 1].time;
+    // 52-week / 3-month range uses at most the trailing 365 days.
+    var win = src.filter(function (b) { return b.time >= lastT0 - 365 * 86400; });
+    if (!win.length) win = src;
+    var lo = Infinity, hi = -Infinity;
+    win.forEach(function (b) { if (b.low < lo) lo = b.low; if (b.high > hi) hi = b.high; });
+    var lastT = lastT0, out = [];
+    periods.forEach(function (p) {
+      var target = lastT - p.days * 86400, ref = null;
+      for (var k = src.length - 1; k >= 0; k--) { if (src[k].time <= target) { ref = src[k]; break; } }
+      if (!ref && src.length && Math.abs(src[0].time - target) <= 20 * 86400) ref = src[0];
+      out.push({ key: p.key, pct: ref && ref.close ? ((price - ref.close) / ref.close) * 100 : null });
+    });
+    return { low: lo, high: hi, returns: out };
+  }
+
+  function renderSignal(data) {
+    var host = $('#sfcSignal'); if (!host) return;
+    var inst = data.inst, q = data.quote || {}, last = data.bars[data.bars.length - 1] || {};
+    var dayLow = isNum(q.low) ? q.low : last.low, dayHigh = isNum(q.high) ? q.high : last.high;
+    var fmt = function (v) { return fmtPrice(v, inst); };
+    var facts;
+    if (inst.kind === 'mcx') {
+      var c = data.contract || {};
+      facts = [['Contract', c.name || inst.name], ['Expiry', fmtExpiry(c.expiry) || '\u2014'], ['Lot size', isNum(c.lot) ? String(c.lot) : '\u2014'], ['Quote unit', '\u20b9 ' + inst.unit], ['Open interest', isNum(q.oi) ? fmtVol(q.oi) : '\u2014'], ['Volume', isNum(q.volume) ? fmtVol(q.volume) : '\u2014']];
+    } else {
+      facts = [['Instrument', inst.kind === 'index' ? 'S&P GSCI index' : 'USD futures'], ['Symbol', inst.sym || '\u2014'], ['Quote unit', (inst.cents ? '\u00a2 ' : '$ ') + inst.unit], ['Prev close', isNum(data.prev) ? fmt(data.prev) : '\u2014'], ['Day high', isNum(dayHigh) ? fmt(dayHigh) : '\u2014'], ['Day low', isNum(dayLow) ? fmt(dayLow) : '\u2014']];
+    }
+    var factsHtml = facts.map(function (f) { return '<div class="sfc-fact"><span class="sfc-mk">' + esc(f[0]) + '</span><b class="sfc-fv">' + esc(f[1]) + '</b></div>'; }).join('');
+    var relList = RELATED[inst.id] || [];
+    var relHtml = relList.map(function (id) { var r = COMS_BY_ID[id]; return r ? '<button type="button" class="sfc-relbtn" data-sfc-related="' + id + '">' + esc(r.short) + '</button>' : ''; }).join('');
+    var periods = inst.kind === 'mcx' ? [{ key: '1W', days: 7 }, { key: '1M', days: 30 }, { key: '3M', days: 90 }] : [{ key: '1W', days: 7 }, { key: '1M', days: 30 }, { key: '3M', days: 90 }, { key: '6M', days: 182 }, { key: '1Y', days: 365 }];
+    var rangeLabelTxt = inst.kind === 'mcx' ? '3-month range' : '52-week range';
+    host.innerHTML = '<div class="sfc-sect-head sfc-sig-head"><div><div class="sfc-eyebrow">Signal board</div><h3 class="sfc-h3">Price range &amp; key metrics</h3>' +
+      '<p class="sfc-note">Where the current price sits in today\u2019s range and the period range, with returns and contract facts.</p></div>' +
+      (relHtml ? '<div class="sfc-related" aria-label="Related instruments"><span>Related</span>' + relHtml + '</div>' : '') + '</div>' +
+      '<div class="sfc-sig-grid"><div class="sfc-sig-ranges">' +
+        rangeBarSfc('Day range', dayLow, dayHigh, data.price, fmt) +
+        '<div id="sfcSigPeriod">' + rangeBarSfc(rangeLabelTxt, null, null, data.price, fmt) + '</div>' +
+      '</div><div class="sfc-sig-tiles">' + factsHtml + '</div></div>' +
+      '<div class="sfc-sig-lower"><div class="sfc-returns" id="sfcSigReturns"><span class="sfc-ret-k">Returns</span>' + periods.map(function (p) { return retChipSfc(p.key, null); }).join('') + '</div>' +
+      '<span class="sfc-sig-src">Range and returns are calculated from the same real ' + (inst.kind === 'mcx' ? 'MCX' : 'Yahoo Finance') + ' candle history.</span></div>';
+    var seq = (state.sigSeq = (state.sigSeq || 0) + 1), instId = inst.id;
+    var job = inst.kind === 'mcx' ? fetchMcxChart(inst, '3M') : fetchChart(inst.sym, { key: '2Y', range: '2y', interval: '1d' }, 60000, 1).then(function (r) { return { bars: r.bars }; });
+    job.then(function (extra) {
+      if (seq !== state.sigSeq || !state.active || state.instId !== instId) return;
+      var bars = extra.bars || []; if (!bars.length) return;
+      var res = rangeReturnsSfc(bars, data.price, periods);
+      var pEl = $('#sfcSigPeriod'); if (pEl) pEl.innerHTML = rangeBarSfc(rangeLabelTxt, res.low, res.high, data.price, fmt);
+      if (inst.kind === 'mcx') {
+        // 3M range first (feed limit), then upgrade to a 52-week range when the daily contract feed covers a year.
+      }
+      var rEl = $('#sfcSigReturns'); if (rEl) rEl.innerHTML = '<span class="sfc-ret-k">Returns</span>' + res.returns.map(function (x) { return retChipSfc(x.key, x.pct); }).join('');
+    }).catch(function () {});
+  }
   function metric(label, value) { return '<div class="sfc-metric"><span class="sfc-mk">' + esc(label) + '</span><b class="sfc-mv">' + value + '</b></div>'; }
   function renderMetrics(data) {
     var host = $('#sfcMetrics'); if (!host) return;
@@ -569,6 +660,7 @@
       sum.innerHTML = '<strong>' + esc(data.rangeKey) + ' range</strong> · ' + esc(fmtPrice(lo, inst)) + ' – ' + esc(fmtPrice(hi, inst)) + ' · <span class="' + (ret >= 0 ? 'sfc-up' : 'sfc-down') + '">' + esc(fmtPct(ret)) + '</span> over range · ' + data.bars.length + ' candles';
     }
     renderMetrics(data);
+    renderSignal(data);
   }
   function rangeLabel(key) { return key; }
   function renderLegend(bar, vol) {
@@ -1029,6 +1121,8 @@
       if (modeBtn) { setMode(modeBtn.getAttribute('data-sfc-mode')); return; }
       var clearBtn = t.closest('[data-sfc-search-clear]');
       if (clearBtn) { var inp = $('#sfcSearchInput'); if (inp) { inp.value = ''; inp.focus(); openSearch('', false); renderSearchList(''); } return; }
+      var rel = t.closest('[data-sfc-related]');
+      if (rel) { e.preventDefault(); selectInstrument(rel.getAttribute('data-sfc-related')); return; }
       var fs4 = t.closest('[data-sfc-fs4]');
       if (fs4) { openFs('4'); return; }
       var rb = t.closest('[data-sfc-range]');

@@ -189,6 +189,8 @@ function shmcx_norm_quote($id, $cat, $contract, $body) {
         'volume' => isset($lp['volume']) && is_numeric($lp['volume']) ? (float) $lp['volume'] : null,
         'oi' => isset($lp['openInterest']) && is_numeric($lp['openInterest']) ? (float) $lp['openInterest'] : null,
         'oi_change_pct' => isset($lp['oiDayChangePerc']) && is_numeric($lp['oiDayChangePerc']) ? (float) $lp['oiDayChangePerc'] : null,
+        'year_high' => isset($lp['yearHighPrice']) && is_numeric($lp['yearHighPrice']) ? (float) $lp['yearHighPrice'] : null,
+        'year_low' => isset($lp['yearLowPrice']) && is_numeric($lp['yearLowPrice']) ? (float) $lp['yearLowPrice'] : null,
         'time' => $time,
     );
 }
@@ -265,6 +267,8 @@ function shmcx_fetch_chart_once($id, $range, $cat, $contracts) {
             'open' => $q ? $q['open'] : $last['open'], 'high' => $q ? $q['high'] : $last['high'], 'low' => $q ? $q['low'] : $last['low'],
             'volume' => $q && $q['volume'] !== null ? $q['volume'] : $last['volume'],
             'oi' => $q ? $q['oi'] : null,
+            'year_high' => $q ? $q['year_high'] : null,
+            'year_low' => $q ? $q['year_low'] : null,
             'time' => $q && $q['time'] ? $q['time'] : $last['time'],
         ),
         'bars' => $bars,
