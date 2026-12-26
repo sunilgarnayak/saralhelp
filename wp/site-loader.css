@@ -1,0 +1,40 @@
+/* SaralHelp sitewide loading spinner - one ring, one rhythm, whole site.
+   Use <span class="sh-loader" role="status" aria-label="Loading"></span>;
+   colour comes from currentColor, size from font-size (1em).
+   Existing per-module spinner classes are mapped onto the same ring so every
+   loading state looks identical without touching desk JS/CSS. */
+@keyframes sh-loader-rotate { to { transform: rotate(360deg); } }
+
+.sh-loader,
+.shmap-spinner,
+.ab-spin,
+.shrep-loading i {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 1em;
+  height: 1em;
+  flex: none;
+  border: 2px solid color-mix(in srgb, currentColor 24%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: sh-loader-rotate .8s linear infinite;
+  vertical-align: -0.125em;
+}
+
+.shmap-spinner[hidden] { display: none; }
+
+.shrep-loading i {
+  margin-right: 8px;
+  color: #1453D6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sh-loader,
+  .shmap-spinner,
+  .ab-spin,
+  .shrep-loading i {
+    animation: none;
+    border-color: color-mix(in srgb, currentColor 24%, transparent);
+    border-top-color: currentColor;
+  }
+}

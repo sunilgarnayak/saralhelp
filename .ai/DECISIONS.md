@@ -2112,3 +2112,7 @@ Consequence: verified live (refs served: mk-options.v5.css, mk-movers.v22.css, m
 - Majority PC per (state, assembly) from clean HEAD pins, cross-checked against Wikipedia loksabha_cons; where Wikipedia disagrees with the majority, Wikipedia's PC wins (aliases Anakapalli/Anakapalle, Davangere/Davanagere, Mavelikara/Mavelikkara, Barrackpore/Barrackpur, Arambagh/Arambag).
 - Cross-state MP/MLA links are never kept. Pins whose stored assembly does not exist in the PIN's postal state are re-homed by India Post state/district when a unique seat matches; otherwise the mapping is deleted so the client falls back to normal place/state lookup (honest district/state list).
 - 96 pins still have no MLA record because the index uses 2026 Assam renamed seats and Hindi spellings for Ujjain/Jabalpur; the UI shows the district/state MLA list and says no MLA record is available.
+
+## 2026-12-26 - One loader for the whole site
+- Chosen: CSS Loaders-style ring (from the awesome-webdesign-tools CSS loaders list; cssloaders.github.io). One ring, currentColor-driven, 1em, 2px track at 24% opacity, .8s linear spin, static under prefers-reduced-motion.
+- Delivered as global wp/site-loader.css (media/site/site-loader.v1.css) via snippet #29; utility class .sh-loader; existing spinner classes mapped onto the same visual. Skeletons remain for content placeholders.
