@@ -794,3 +794,267 @@ html body :is(#train, #rail-tools) .trvg-locate-lb {
   text-transform: none;
   color: var(--td-ink);
 }
+
+/* ---------------------------------------------------------------------
+   13. Result states + every desk's output rows (owner 2026-12-26:
+       design each element incl. result tabs; palette/token-locked) —
+       notices, skeletons, flight/bus ledgers, route cards, tool answers
+   --------------------------------------------------------------------- */
+/* honest notices (rail tools): soft neg tint, hairline, icon carries the tone */
+html body :is(#train, #rail-tools) .trvg-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid rgba(158, 43, 37, 0.28);
+  border-radius: 12px;
+  background: rgba(158, 43, 37, 0.06);
+  color: var(--td-ink);
+  font: 400 13.5px/1.55 var(--td-ui);
+}
+html[data-theme="dark"] body :is(#train, #rail-tools) .trvg-notice {
+  border-color: rgba(228, 144, 140, 0.32);
+  background: rgba(228, 144, 140, 0.10);
+}
+html body :is(#train, #rail-tools) .trvg-notice svg { flex: none; margin-top: 1px; color: var(--td-neg); }
+
+/* skeletons: quiet canvas bars, pulse only without reduced motion (section 12 kills it) */
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) [data-trv-skel] {
+  border: 1px solid var(--td-hair);
+  border-radius: 12px;
+  background: var(--td-canvas);
+  padding: 16px;
+}
+html body #flight .sfl-skel {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--td-hair);
+  border-radius: 12px;
+  background: var(--td-paper);
+  list-style: none;
+}
+html body #flight .sfl-skel i {
+  display: block;
+  height: 14px;
+  border-radius: 6px;
+  background: var(--td-hair);
+  animation: tdSkelPulse 1.4s ease-in-out infinite;
+}
+html body #flight .sfl-skel i:first-child { width: 64px; height: 22px; }
+html body #flight .sfl-skel i:nth-child(2) { flex: 1; }
+html body #flight .sfl-skel i:last-child { width: 92px; height: 22px; }
+@keyframes tdSkelPulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.9; } }
+html body :is(#find-routes) * { animation-duration: inherit; }
+@media (prefers-reduced-motion: reduce) {
+  html body #find-routes * { animation: none !important; }
+}
+
+/* flight departures: times loud, duration quiet, fare right-aligned tabular */
+html body #flight .sfl-dep {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 6px;
+  border-top: 1px solid var(--td-hair);
+  transition: background-color 150ms ease;
+}
+html body #flight .sfl-dep:hover { background: var(--td-accent-soft); }
+html body #flight .sfl-dep-time { display: flex; align-items: center; gap: 14px; margin: 0; font-variant-numeric: tabular-nums; }
+html body #flight .sfl-dep-time b { font: 700 1.25rem/1 var(--td-ui); letter-spacing: -0.01em; color: var(--td-ink); }
+html body #flight .sfl-dep-arrow { color: var(--td-muted); display: inline-flex; }
+html body #flight .sfl-dep-arrow svg { width: 22px; height: 22px; }
+html body #flight .sfl-dep-id { min-width: 0; flex: 1; }
+html body #flight .sfl-dep-air { display: flex; align-items: center; gap: 8px; margin: 0; font: 600 14px/1.3 var(--td-ui); color: var(--td-ink); }
+html body #flight .sfl-dep-sub { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 3px 0 0; font: 400 12.5px/1.4 var(--td-ui); color: var(--td-muted); font-variant-numeric: tabular-nums; }
+html body #flight .sfl-mark, html body #flight .sfl-mark-img {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--td-hair);
+  border-radius: 8px;
+  background: var(--td-canvas);
+  color: var(--td-accent-ink);
+  font: 700 10px/1 var(--td-ui);
+  font-style: normal;
+  object-fit: contain;
+}
+html body #flight .sfl-chip {
+  padding: 3px 8px;
+  border: 1px solid rgba(14, 91, 87, 0.3);
+  border-radius: 999px;
+  background: var(--td-accent-soft);
+  color: var(--td-accent-ink);
+  font: 700 10.5px/1 var(--td-ui);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+html body #flight .sfl-dep-fare { font: 700 1.2rem/1.1 var(--td-ui); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; color: var(--td-ink); text-align: right; white-space: nowrap; }
+html body #flight .sfl-dep-np { font: 500 12px/1.4 var(--td-ui); color: var(--td-muted); }
+html body #flight .sfl-ac-row { font-variant-numeric: tabular-nums; }
+html body #flight .sfl-ac-code { font-weight: 700; color: var(--td-accent-ink); }
+
+/* bus rows: same timetable voice as rail */
+html body #bus .shb-item { padding: 15px 16px; transition: background-color 150ms ease; }
+html body #bus .shb-times { display: flex; align-items: center; gap: 14px; font-variant-numeric: tabular-nums; }
+html body #bus .shb-time { display: inline-flex; align-items: baseline; gap: 5px; color: var(--td-ink); }
+html body #bus .shb-time b { font: 700 1.15rem/1 var(--td-ui); letter-spacing: -0.01em; }
+html body #bus .shb-time em { font: 600 10px/1 var(--td-ui); font-style: normal; letter-spacing: 0.1em; color: var(--td-muted); }
+html body #bus .shb-mid { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 74px; }
+html body #bus .shb-dur { font: 500 11.5px/1 var(--td-ui); color: var(--td-muted); font-variant-numeric: tabular-nums; }
+html body #bus .shb-bar { display: block; width: 100%; height: 2px; border-radius: 2px; background: var(--td-hair-strong); }
+html body #bus .shb-op { font: 600 14.5px/1.3 var(--td-ui); letter-spacing: -0.005em; color: var(--td-ink); }
+html body #bus .shb-tags { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+html body #bus .shb-tag {
+  padding: 2px 7px;
+  border: 1px solid var(--td-hair);
+  border-radius: 5px;
+  background: var(--td-canvas);
+  color: var(--td-muted);
+  font: 600 10.5px/1.4 var(--td-ui);
+}
+html body #bus .shb-tag--govt { border-color: rgba(14, 91, 87, 0.3); background: var(--td-accent-soft); color: var(--td-accent-ink); }
+html body #bus .shb-rating { display: inline-flex; align-items: center; gap: 3px; font: 600 11.5px/1 var(--td-ui); color: var(--td-ink); font-variant-numeric: tabular-nums; }
+html body #bus .shb-rating svg { width: 12px; height: 12px; color: #B7791F; }
+html body #bus .shb-book {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 9px;
+  background: var(--td-accent);
+  color: #FFFFFF;
+  font: 600 13px/1 var(--td-ui);
+  text-decoration: none;
+  transition: background-color 160ms ease;
+}
+html body #bus .shb-book:hover { background: #0A4A47; }
+html body #bus .shb-book:focus-visible { outline: 2px solid var(--td-ink); outline-offset: 2px; }
+html[data-theme="dark"] body #bus .shb-book { color: #07121E; }
+html[data-theme="dark"] body #bus .shb-book:hover { background: #A8D8DB; }
+html body #bus .shb-arrow { color: var(--td-muted); }
+html body #bus :is(.shb-fig-main) { font: 700 1.3rem/1.2 var(--td-ui); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; color: var(--td-ink); }
+html body #bus .shb-fig-sub { font: 400 12.5px/1.45 var(--td-ui); color: var(--td-muted); }
+html body #bus .shb-fig-note { font: 400 12.5px/1.55 var(--td-ui); color: var(--td-muted); }
+html body #bus .shb-opmeta { font: 400 11.5px/1.4 var(--td-ui); color: var(--td-muted); }
+html body #bus .shb-step { display: flex; gap: 14px; padding: 10px 0; border-top: 1px solid var(--td-hair); }
+html body #bus .shb-step time { flex: none; width: 64px; font: 700 13px/1.4 var(--td-ui); font-variant-numeric: tabular-nums; color: var(--td-accent-ink); }
+html body #bus .shb-step p { margin: 0; font: 400 13px/1.5 var(--td-ui); color: var(--td-muted); }
+html body #bus .shb-step b { color: var(--td-ink); }
+html body #bus .shb-axis { stroke: var(--td-hair-strong); fill: none; }
+html body #bus .shb-sun { fill: #B7791F; }
+html body #bus .shb-axis-bus { stroke: var(--td-accent); }
+html body #bus .shb-compass-label { fill: var(--td-muted); font: 600 9px var(--td-ui); }
+html body #bus .shb-compass-key { font: 400 11.5px/1.4 var(--td-ui); color: var(--td-muted); }
+
+/* rail-tools answers: figures loud, rules quiet, hairlines everywhere */
+html body #rail-tools .trvt-fig-main { font: 700 1.4rem/1.15 var(--td-ui); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; color: var(--td-ink); }
+html body #rail-tools .trvt-fig-sub { font: 400 12.5px/1.45 var(--td-ui); color: var(--td-muted); font-variant-numeric: tabular-nums; }
+html body #rail-tools .trvt-fig-rule { font: 400 12.5px/1.55 var(--td-ui); color: var(--td-muted); border-top: 1px solid var(--td-hair); padding-top: 10px; margin-top: 12px; }
+html body #rail-tools .trvt-fig-bar { display: flex; height: 8px; border-radius: 99px; overflow: hidden; background: var(--td-hair); }
+html body #rail-tools .trvt-fig-bar i { background: var(--td-accent); }
+html body #rail-tools .trvt-fig-bar i.is-cut { background: var(--td-neg); }
+html body #rail-tools .trvt-fig-key { font: 500 11.5px/1.4 var(--td-ui); color: var(--td-muted); font-variant-numeric: tabular-nums; }
+html body #rail-tools .trvt-tile {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 118px;
+  padding: 10px 12px;
+  border: 1px solid var(--td-hair);
+  border-radius: 10px;
+  background: var(--td-canvas);
+  font-variant-numeric: tabular-nums;
+}
+html body #rail-tools .trvt-tile b { font: 600 10.5px/1.2 var(--td-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--td-muted); }
+html body #rail-tools .trvt-tile span { font: 600 14px/1.3 var(--td-ui); color: var(--td-ink); }
+html body #rail-tools .trvt-tile i { font: 600 12px/1.3 var(--td-ui); font-style: normal; color: var(--td-accent-ink); }
+html body #rail-tools .trvt-cell {
+  border: 1px solid var(--td-hair);
+  border-radius: 8px;
+  background: var(--td-paper);
+  font-variant-numeric: tabular-nums;
+}
+html body #rail-tools .trvt-cell.is-hit { border-color: var(--td-accent); background: var(--td-accent-soft); box-shadow: 0 0 0 3px var(--td-accent-soft); }
+html body #rail-tools .trvt-cell b { color: var(--td-ink); }
+html body #rail-tools .trvt-cell i { color: var(--td-muted); }
+html body #rail-tools .trvt-bayfoot { font: 500 11px/1.4 var(--td-ui); color: var(--td-muted); letter-spacing: 0.06em; text-transform: uppercase; }
+html body #rail-tools .trvt-timeline { border-top: 1px solid var(--td-hair); }
+html body #rail-tools .trvt-node { padding: 10px 0; border-bottom: 1px solid var(--td-hair); font-variant-numeric: tabular-nums; }
+html body #rail-tools .trvt-node i { font: 600 10.5px/1.3 var(--td-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--td-muted); font-style: normal; }
+html body #rail-tools .trvt-node b { font: 700 14px/1.3 var(--td-ui); color: var(--td-ink); }
+html body #rail-tools .trvt-node span { font: 400 12px/1.4 var(--td-ui); color: var(--td-muted); }
+html body #rail-tools .trvt-sms-bubble {
+  border: 1px solid var(--td-hair);
+  border-radius: 12px;
+  background: var(--td-canvas);
+  color: var(--td-ink);
+  font-variant-numeric: tabular-nums;
+}
+html body #rail-tools .trvt-phone-head b { font: 700 13px/1.2 var(--td-ui); color: var(--td-accent-ink); }
+html body #rail-tools .trvt-ladder { border: 1px solid var(--td-hair); border-radius: 12px; background: var(--td-paper); }
+html body #rail-tools .trvt-rung { border-top: 1px solid var(--td-hair); font-variant-numeric: tabular-nums; }
+html body #rail-tools .trvt-rung.is-on { background: var(--td-accent-soft); }
+html body #rail-tools .trvt-rung code { font: 700 13px/1 var(--td-ui); color: var(--td-ink); }
+html body #rail-tools .trvt-wl-code b { font: 700 1.15rem/1.2 var(--td-ui); font-variant-numeric: tabular-nums; color: var(--td-ink); }
+html body #rail-tools .trvt-wl-code span { font: 400 13px/1.5 var(--td-ui); color: var(--td-muted); }
+html body #rail-tools .trvt-honesty { font: 400 11.5px/1.5 var(--td-ui); color: var(--td-muted); }
+html body #rail-tools .trvt-hint { font: 400 13px/1.55 var(--td-ui); color: var(--td-muted); }
+
+/* find-routes: plan cards in the same paper register */
+html body #find-routes .fr-card {
+  border: 1px solid var(--td-hair);
+  border-radius: 14px;
+  background: var(--td-paper);
+  padding: 16px 18px;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+html body #find-routes .fr-card:hover { border-color: var(--td-hair-strong); }
+html body #find-routes .fr-card-sel { border-color: var(--td-accent); box-shadow: 0 0 0 3px var(--td-accent-soft); }
+html body #find-routes .fr-card-cost { font: 700 1.25rem/1.1 var(--td-ui); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; color: var(--td-ink); }
+html body #find-routes .fr-card-cost-sub { font: 400 11.5px/1.4 var(--td-ui); color: var(--td-muted); }
+html body #find-routes .fr-card-time { font: 700 15px/1.2 var(--td-ui); font-variant-numeric: tabular-nums; color: var(--td-ink); }
+html body #find-routes .fr-card-time-sub { font: 400 12px/1.4 var(--td-ui); color: var(--td-muted); }
+html body #find-routes .fr-card-mode-name { font: 600 14px/1.3 var(--td-ui); color: var(--td-ink); }
+html body #find-routes .fr-card-mode-detail, html body #find-routes .fr-card-reason { font: 400 12.5px/1.5 var(--td-ui); color: var(--td-muted); }
+html body #find-routes .fr-badge {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--td-accent-soft);
+  color: var(--td-accent-ink);
+  font: 700 10.5px/1 var(--td-ui);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+html body #find-routes .fr-input-wrap {
+  border: 1px solid var(--td-hair-strong);
+  border-radius: 12px;
+  background: var(--td-field);
+}
+html body #find-routes .fr-input-wrap:focus-within { border-color: var(--td-accent); box-shadow: 0 0 0 3px var(--td-accent-soft); }
+html body #find-routes .fr-legend-key { font: 500 11px/1.4 var(--td-ui); color: var(--td-muted); }
+
+/* shared interaction finish: visible focus everywhere interactive, pressed states */
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) :is(a, button, [tabindex]):focus-visible {
+  outline: 2px solid var(--td-accent);
+  outline-offset: 2px;
+}
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trvg-btn-primary:active { transform: translateY(1px); }
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trvg-btn-primary:disabled { opacity: 0.55; pointer-events: none; }
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trv-swap:focus-visible { outline: 2px solid var(--td-accent); outline-offset: 2px; }
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trv-swap:active { transform: rotate(180deg); }
+
+@media (max-width: 760px) {
+  html body #flight .sfl-dep { flex-wrap: wrap; gap: 10px 14px; padding: 14px 2px; }
+  html body #flight .sfl-dep-fare { margin-left: auto; }
+  html body #flight .sfl-dep-id { flex: 1 1 100%; order: 3; }
+  html body #bus .shb-item { padding: 13px 12px; }
+  html body #bus .shb-times { flex-wrap: wrap; }
+  html body #find-routes .fr-card { padding: 14px 14px; }
+  html body #rail-tools .trvt-tile { min-width: 0; flex: 1 1 42%; }
+}
