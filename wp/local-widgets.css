@@ -1,5 +1,5 @@
 /* SaralHelp Local — live weather, air quality and fuel price widgets above the map (page 16).
-   Served from R2: https://saralhelp.com/media/site/local-widgets.v7.css
+   Served from R2: https://saralhelp.com/media/site/local-widgets.v10.css
    Three dark cards in a centred row, styled after the reference dashboard tiles:
    near-black surfaces, striped muted slots, Local palette accents, a semicircular AQI gauge.
    v4 (2026-12-25): compact pass at owner request — row 1080px/244px cards shrunk to a
@@ -10,13 +10,17 @@
    v7 (2026-12-25): premium meta/caption pass — legible 10-12.5px medium-weight metadata
    with higher-contrast tiers, structured fuel source footer (city rate / source / time),
    and AQI note with separate PM2.5 meta instead of one tiny grey run-on line. */
+/* v10 (2026-12-26, owner): cubes scaled to the owner's reference — 1080px row, ~262px cards,
+   larger type/tiles throughout; the "City rate · goodreturns.in / date time" strip under the fuel
+   and gold cards is removed (kept in the DOM clipped, so the source and the price timestamp are
+   still read by screen readers and stay in the hover title; loading/error text stays visible). */
 
 .shmap-widgets {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   width: calc(100% - 48px);
-  max-width: 900px;
+  max-width: 1080px;
   margin: 0 auto 18px;
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --shw-cobalt: #1453D6;
@@ -34,9 +38,9 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: 192px;
-  padding: 11px 13px 10px;
-  border-radius: 18px;
+  min-height: 208px;
+  padding: 13px 15px 12px;
+  border-radius: 20px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: radial-gradient(130% 110% at 50% 0%, #1d1e22 0%, #121316 58%, #0e0f11 100%);
   color: #f5f6f8;
@@ -53,24 +57,24 @@
 }
 .shw-head h3 {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.002em;
-  color: rgba(255, 255, 255, 0.76);
+  color: rgba(255, 255, 255, 0.84);
   white-space: nowrap;
 }
 .shw-head-right { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .shw-pill {
   display: inline-flex;
   align-items: center;
-  height: 24px;
-  max-width: 136px;
-  padding: 0 9px;
+  height: 27px;
+  max-width: 152px;
+  padding: 0 11px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(255, 255, 255, 0.07);
   color: #eceef2;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.002em;
   white-space: nowrap;
@@ -82,28 +86,28 @@
   align-items: center;
   justify-content: center;
   flex: none;
-  width: 26px;
-  height: 26px;
+  width: 29px;
+  height: 29px;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: #1c1d21;
   color: #eef0f3;
 }
-.shw-ic svg { width: 13px; height: 13px; display: block; }
+.shw-ic svg { width: 14.5px; height: 14.5px; display: block; }
 
 /* ---------- Weather ---------- */
 .shw-wx-main { display: flex; flex-direction: column; align-items: flex-start; }
 .shw-stat { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .shw-stat strong {
-  font-size: 30px;
+  font-size: 36px;
   font-weight: 700;
   line-height: 0.96;
   letter-spacing: -0.035em;
   color: #ffffff;
   font-variant-numeric: tabular-nums;
 }
-.shw-stat span { font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, 0.86); }
-.shw-sub { margin: 4px 0 0; font-size: 11px; line-height: 1.5; letter-spacing: 0.003em; color: var(--shw-t3); }
+.shw-stat span { font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, 0.86); }
+.shw-sub { margin: 5px 0 0; font-size: 12px; line-height: 1.5; letter-spacing: 0.003em; color: var(--shw-t3); }
 
 .shw-bars {
   display: grid;
@@ -115,8 +119,8 @@
 .shw-bar { min-width: 0; }
 .shw-bar-track {
   position: relative;
-  height: 42px;
-  border-radius: 8px;
+  height: 48px;
+  border-radius: 9px;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.05);
   background: repeating-linear-gradient(135deg, #24262b 0 6px, #1a1c20 6px 12px);
@@ -134,29 +138,29 @@
 .shw-bar.rain .shw-bar-fill { background: var(--shw-cobalt); }
 .shw-bar.cloud .shw-bar-fill { background: #ededed; }
 .shw-bar.is-loading .shw-bar-fill { opacity: 0.35; }
-.shw-bar-meta { display: flex; flex-direction: column; gap: 1px; padding: 5px 1px 0; }
-.shw-bar-meta strong { font-size: 12.5px; font-weight: 700; line-height: 1.3; letter-spacing: -0.008em; color: #ffffff; font-variant-numeric: tabular-nums; }
-.shw-bar-meta span { font-size: 10.5px; font-weight: 500; line-height: 1.35; letter-spacing: 0.005em; color: var(--shw-t3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shw-bar-meta { display: flex; flex-direction: column; gap: 1px; padding: 6px 1px 0; }
+.shw-bar-meta strong { font-size: 14px; font-weight: 700; line-height: 1.3; letter-spacing: -0.008em; color: #ffffff; font-variant-numeric: tabular-nums; }
+.shw-bar-meta span { font-size: 11.5px; font-weight: 500; line-height: 1.35; letter-spacing: 0.005em; color: var(--shw-t3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ---------- AQI ---------- */
 .shw-aqi-main { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
 .shw-score { display: flex; align-items: baseline; gap: 5px; }
 .shw-score strong {
-  font-size: 30px;
+  font-size: 36px;
   font-weight: 700;
   line-height: 0.95;
   letter-spacing: -0.035em;
   color: #ffffff;
   font-variant-numeric: tabular-nums;
 }
-.shw-score span { font-size: 12px; font-weight: 500; color: #9aa0aa; }
+.shw-score span { font-size: 13px; font-weight: 500; color: #9aa0aa; }
 .shw-aqi-chip {
   display: inline-flex;
   align-items: center;
-  height: 21px;
-  padding: 0 8px;
+  height: 23px;
+  padding: 0 10px;
   border-radius: 999px;
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 700;
   letter-spacing: 0.005em;
   color: var(--shw-cyan);
@@ -164,7 +168,7 @@
   white-space: nowrap;
   margin-bottom: 2px;
 }
-.shw-gauge { margin: 2px auto 0; width: 100%; max-width: 148px; }
+.shw-gauge { margin: 3px auto 0; width: 100%; max-width: 172px; }
 .shw-gauge svg { display: block; width: 100%; height: auto; overflow: visible; }
 #shwGaugeArc { transition: stroke-dasharray 820ms cubic-bezier(0.22, 1, 0.36, 1), stroke 300ms ease; }
 #shwGaugeKnob { transition: cx 820ms cubic-bezier(0.22, 1, 0.36, 1), cy 820ms cubic-bezier(0.22, 1, 0.36, 1), stroke 300ms ease; }
@@ -175,9 +179,9 @@
   justify-content: center;
   gap: 2px 7px;
   margin: auto 0 0;
-  padding-top: 5px;
+  padding-top: 6px;
   text-align: center;
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 500;
   line-height: 1.45;
   letter-spacing: 0.003em;
@@ -188,7 +192,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 9.5px;
+  font-size: 10.5px;
   font-weight: 600;
   letter-spacing: 0.012em;
   color: var(--shw-t4);
@@ -202,7 +206,7 @@
 .shw-fuel-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 6px;
+  gap: 7px;
   margin-top: 1px;
   flex: 1;
 }
@@ -210,21 +214,22 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  min-height: 56px;
-  padding: 8px 9px 7px;
-  border-radius: 10px;
+  min-height: 64px;
+  padding: 9px 11px 8px;
+  border-radius: 12px;
   min-width: 0;
 }
-.shw-tile-name { font-size: 10.5px; font-weight: 600; opacity: 0.9; letter-spacing: 0.006em; }
+.shw-tile-name { font-size: 11.5px; font-weight: 600; opacity: 0.9; letter-spacing: 0.006em; }
 .shw-tile-val {
-  font-size: 17px;
+  font-size: 20px;
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.035em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.shw-tile-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; font-size: 9.5px; font-weight: 500; letter-spacing: 0.004em; opacity: 0.9; font-variant-numeric: tabular-nums; }
+.shw-tile-foot { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0 4px; font-size: 10.5px; font-weight: 500; letter-spacing: 0.004em; opacity: 0.9; font-variant-numeric: tabular-nums; }
+.shw-tile-foot > span { white-space: nowrap; }
 .shw-tile-foot em { font-style: normal; font-weight: 600; white-space: nowrap; }
 .shw-tile-petrol { background: var(--shw-vermilion); color: #ffffff; }
 .shw-tile-diesel { background: var(--shw-cobalt); color: #ffffff; }
@@ -234,17 +239,14 @@
   border: 1px solid rgba(255, 255, 255, 0.08);
   color: #ffffff;
 }
+/* v10: the "City rate · goodreturns.in / date time" strip is gone from the fuel and gold cards
+   (owner, 2026-12-26). The same text stays in the DOM clipped to 1px, so screen readers still
+   get the data source and the price timestamp, and it also stays in the element's title.
+   Loading and error strings are plain text, so those still show. */
 .shw-fuel-src {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 2px 10px;
-  margin: 7px 0 0;
-  padding-top: 6px;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  margin: 5px 0 0;
   font-family: inherit;
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 500;
   line-height: 1.4;
   letter-spacing: 0.003em;
@@ -253,6 +255,18 @@
   min-height: 0;
   white-space: normal;
   overflow: visible;
+}
+.shw-fuel-src > * {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .shw-src-lead { min-width: 0; }
 .shw-src-lead strong { font-weight: 600; color: var(--shw-t2); }
@@ -314,5 +328,5 @@
 @media (min-width: 1041px) {
   .shmap-widgets { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .shw-bullion .shw-bull-grid { grid-template-columns: 1fr; }
-  .shw-bullion .shw-tile { min-height: 52px; }
+  .shw-bullion .shw-tile { min-height: 58px; }
 }
