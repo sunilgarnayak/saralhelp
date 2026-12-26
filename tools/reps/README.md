@@ -23,6 +23,15 @@ MPLADS source: empoweredindian.in API (`api.empoweredindian.in/api/summary/mps`,
 4. The frontend loads `verified-fields.v1.json` and replaces "Not published in affidavit" with the verified value + `source` link only for fields that exist; fields with no verified public source stay honest ("Not published in affidavit") and the lookup date is shown in the source line.
 5. Tests: `node tools/reps/enrich-worker.mjs --limit=2` (needs NVIDIA keys + queue reachable; R2 upload needs R2 env). No values are ever invented: validation rejects any field whose source/quote is not in fetched evidence.
 
+## Public-record refresh (`tools/reps/public-records.mjs`, 2026-12-26)
+Fills the four account-row cards from official public sources and publishes `data/reps/verified-fields.json` → R2 `media/site/data/reps/verified-fields.v1.json` (the file `wp/local-reps.js` reads; `--upload=1` writes it):
+- **attendance** — PRS Legislative Research: MP Track pages for the 18th Lok Sabha (`prsindia.org/mptrack/18th-lok-sabha/<slug>`, all MPs) and the current-term MLA Track CSV per state where PRS publishes attendance (Chhattisgarh, Delhi, Goa, Gujarat, Haryana, Himachal Pradesh, Karnataka, Rajasthan, Uttar Pradesh).
+- **fund** (MLAs) — Odisha MLALADS public project ledger (`mlalads.odisha.gov.in/Masters/Ajax/GetProjectFinancialList`): sanctioned vs spent per constituency for FY 2025-26 (fallback latest FY with data).
+- **email / phone** (MLAs) — Odisha Legislative Assembly member directory (`assembly.odisha.gov.in/MemberofAssembly.aspx?filterType=constituency&filterValue=...`), public office phone and e-mail (obfuscated `[at]`/`[dot]` decoded).
+- **convictions** — MyNeta affidavit "Cases where Convicted" rows already parsed into the detail files (`cases[].punishment`); `wp/local-reps.js` shows the real conviction text for those reps and "None declared" / "No conviction declared" otherwise.
+- `--nim=1` / `--only=nim`: NVIDIA NIM (`nemotron-3.5-lightning-30b-a3b`) reads Bing-found official pages for the ids in the live enrich queue and fills whichever field is still missing; a value is kept only when its quote is literally in the fetched page (same rule as `enrich-worker.mjs`), and deterministic values already in the store are never overwritten.
+Workflows: `reps-public-records.yml` (daily deterministic refresh) and `reps-enrich.yml` (queue + NIM step). Fields with no public source (MLA attendance where PRS does not publish it, MLALAD funds outside Odisha, MLA contacts outside Odisha) stay honestly "Not published in affidavit".
+
 ## Fields
 From the affidavit page: name, age, party, constituency, district (assembly only), photo, relative (father/spouse as declared), self/spouse profession, education, assets, liabilities, movable (derived), immovable, ITR income (self/spouse), criminal cases, source URL.
 MPs additionally have MPLADS allocation/recommended/spent/unspent/utilization/works counts and official sansad.in emails/phones/photo.

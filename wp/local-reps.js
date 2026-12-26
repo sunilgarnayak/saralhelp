@@ -405,12 +405,17 @@
     }
     var hasSansadContact = (contacts.emails && contacts.emails.length) || (contacts.phones && contacts.phones.length);
     var verifiedContact = vf.email || vf.phone;
-    var contactTile = (emails.length || phones.length)
-      ? '<div><span>Public email / phone</span><strong>' + (hasSansadContact ? 'Listed on sansad.in' : 'Listed in public record') + (verifiedContact ? vLink(verifiedContact) : '') + '</strong></div>'
+    var vcText = [vf.email && vf.email.value, vf.phone && vf.phone.value].filter(Boolean).join(' \u00b7 ');
+    var contactTile = (vcText || emails.length || phones.length)
+      ? '<div><span>Public email / phone</span><strong>' + (vcText ? esc(vcText) + vLink(vf.email || vf.phone) : (hasSansadContact ? 'Listed on sansad.in' : 'Listed in public record')) + '</strong></div>'
       : '<div><span>Public email / phone</span><strong class="shrep-na">Not published in affidavit</strong></div>';
+    /* MyNeta affidavit "Cases where Convicted" rows carry a punishment; ordinary FIR rows do not */
+    var convRows = cases.filter(function (c) { return c && c.punishment && String(c.punishment).trim(); });
     var conviction = 'None declared';
-    if (cases.some(function (c) { return /convict/i.test([c.status, c.punishment, c.charges_framed].join(' ')); })) conviction = 'Conviction mentioned in affidavit';
-    else if (cr > 0) conviction = 'Not stated in affidavit';
+    if (convRows.length) {
+      var cp0 = String(convRows[0].punishment).replace(/\s+/g, ' ').trim();
+      conviction = 'Convicted in ' + convRows.length + ' case' + (convRows.length > 1 ? 's' : '') + (convRows[0].date ? ' (' + convRows[0].date + ')' : '') + (cp0 ? ' \u00b7 ' + (cp0.length > 46 ? cp0.slice(0, 44) + '\u2026' : cp0) : '');
+    } else if (cr > 0) conviction = 'No conviction declared';
 
     // ---- hero data ----
     var consti = String(r.constituency || '');

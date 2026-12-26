@@ -43,6 +43,8 @@ jobs:
       - run: npm ci
       - name: Drain enrichment queue with NVIDIA NIM (verified fields only)
         run: node tools/reps/enrich-worker.mjs --limit=8
+      - name: Fill remaining card fields from official pages via NVIDIA NIM (merged, quote-verified)
+        run: node tools/reps/public-records.mjs --only=nim --upload=1
       - name: Commit verified fields
         run: |
           git config user.name "saralhelp-bot"
