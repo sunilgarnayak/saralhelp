@@ -1,5 +1,8 @@
 /* SaralHelp - Currency & Crypto desk (Finance -> Markets -> Currency & Crypto).
-   Source: wp/currency-desk.js. R2: media/site/currency-desk.v5.js (immutable; bump every change).
+   Source: wp/currency-desk.js. R2: media/site/currency-desk.v6.js (immutable; bump every change).
+   v6 (2026-12-26): every chart in the 4-chart workspace is independent - its own pair/coin search box
+   (replaces the old select), its own range select, its own drawing rail and its own studies menu
+   (MA 1 / MA 2 periods, Volume); the shared range row now only drives the 1-chart layout.
    v4 (2026-12-27): Stock-Fundamentals-style signal board below the chart (day & 52-week range bars, returns 1W-1Y, facts tiles, related instruments).
    v2 (2026-12-26): body-guard observer re-asserts the Currency & Crypto view if dash-markets' legacy sh-finance-route listener asynchronously paints its old IPOs cards into #mkBody; v1 opened fine from Live Indices but was overwritten when arriving from Commodity.
    v1 (2026-12-26): new sub-tab beside Commodity. Searchable Currency (USDINR, EURINR, GBPINR, JPYINR,
@@ -539,8 +542,7 @@
     if (root.ResizeObserver) { state._mainResizeObs = new ResizeObserver(size); state._mainResizeObs.observe(stage); }
     cv.classList.toggle('is-tool', state.drawTool !== 'cursor');
   }
-  function chartPointFromEvent(ev) {
-    var cv = $('#shccDraw'), chart = state.chart, candle = state.candle;
+  function ptFromEv(ev, cv, chart, candle) {
     if (!cv || !chart || !candle) return null;
     var rect = cv.getBoundingClientRect(), x = ev.clientX - rect.left, y = ev.clientY - rect.top;
     if (x < 0 || x > chart.timeScale().width() + 1) return null;
@@ -548,14 +550,8 @@
     if (logical == null || price == null || !isFinite(price)) return null;
     return { logical: logical, price: price };
   }
-  function redrawOverlay() {
-    var cv = $('#shccDraw'), chart = state.chart, candle = state.candle; if (!cv || !chart || !candle) return;
-    var dpr = Math.min(window.devicePixelRatio || 1, 2), g = cv.getContext('2d'); if (!g) return;
-    var W = cv.width / dpr, H = cv.height / dpr;
-    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-    var plotW = chart.timeScale().width(), items = currentDrawList().slice();
-    if (state.drawDrag && state.drawDrag.temp) items.push(state.drawDrag.temp);
-    if (!items.length) return;
+  function chartPointFromEvent(ev) { return ptFromEv(ev, $('#shccDraw'), state.chart, state.candle); }
+  function paintDraw(g, items, chart, candle, plotW, H) {
     items.forEach(function (d) {
       if (!d) return;
       g.save(); g.strokeStyle = '#1453D6'; g.fillStyle = '#1453D6'; g.lineWidth = 1.7; g.lineCap = 'round';
@@ -575,6 +571,16 @@
       }
       g.restore();
     });
+  }
+  function redrawOverlay() {
+    var cv = $('#shccDraw'), chart = state.chart, candle = state.candle; if (!cv || !chart || !candle) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), g = cv.getContext('2d'); if (!g) return;
+    var W = cv.width / dpr, H = cv.height / dpr;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    var items = currentDrawList().slice();
+    if (state.drawDrag && state.drawDrag.temp) items.push(state.drawDrag.temp);
+    if (!items.length) return;
+    paintDraw(g, items, chart, candle, chart.timeScale().width(), H);
   }
   function bindOverlay() {
     var cv = $('#shccDraw'); if (!cv || cv._shccBound) return; cv._shccBound = true;
@@ -650,25 +656,35 @@
   function refreshLive() {
     if (!state.active) return;
     loadMain({ keepChart: true });
-    if (state.fs && Date.now() - state.lastFsRefresh > 55000) { state.lastFsRefresh = Date.now(); refreshFsPanes(); }
+    // refresh each pane's data in place: rebuilding the pane DOM would close an open search or studies menu
+    if (state.fs && Date.now() - state.lastFsRefresh > 55000) { state.lastFsRefresh = Date.now(); loadFsAll(); }
   }
 
   /* ---------------- full screen 4-chart compare ---------------- */
+  function mkPaneObj(id, rangeKey) {
+    var inst = BYID[id] || ALL[0];
+    return {
+      id: inst.id, i: 0, rangeKey: RANGE_BY_KEY[rangeKey] ? rangeKey : '1M', tool: 'cursor',
+      ind: { s1: 20, s2: 50, on1: state.ma[20] !== false, on2: state.ma[50] !== false, vol: true },
+      chart: null, candle: null, vol: null, ma1: null, ma2: null, bars: null, cv: null, host: null, ro: null,
+      hits: null, hi: 0, drag: null
+    };
+  }
   function openFs(layoutArg) {
     if (state.fs) return;
     state.fsTrigger = document.activeElement;
     var initLayout = layoutArg === '1' ? '1' : '4';
-    var defaults = ['usdinr', 'eurusd', 'btcusd', 'ethusd', 'gbpinr', 'xauusd'];
-    var panes = []; if (state.instId) panes.push(state.instId);
-    defaults.forEach(function (id) { if (panes.length < 4 && BYID[id] && panes.indexOf(id) < 0) panes.push(id); });
-    ALL.forEach(function (x) { if (panes.length < 4 && panes.indexOf(x.id) < 0) panes.push(x.id); });
+    var defaults = ['usdinr', 'eurusd', 'btcusd', 'ethusd', 'gbpinr', 'dxy'];
+    var ids = []; if (state.instId) ids.push(state.instId);
+    defaults.forEach(function (id) { if (ids.length < 4 && BYID[id] && ids.indexOf(id) < 0) ids.push(id); });
+    ALL.forEach(function (x) { if (ids.length < 4 && ids.indexOf(x.id) < 0) ids.push(x.id); });
     var el = document.createElement('div');
     el.className = 'shcc-fs'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Currency and crypto comparison charts');
-    state.fs = { el: el, layout: initLayout, rangeKey: state.rangeKey, panes: panes.slice(0, 4), charts: [] };
+    state.fs = { el: el, layout: initLayout, panes: ids.slice(0, 4).map(function (id, i) { var p = mkPaneObj(id, state.rangeKey); p.i = i; return p; }) };
     el.innerHTML = '<div class="shcc-fs-inner">' +
       '<div class="shcc-fs-head"><div><h3 class="shcc-fs-title">Compare markets</h3><p class="shcc-fs-eyebrow">Currency pairs and crypto side by side</p></div>' +
       '<div class="shcc-fs-tools"><div class="shcc-tfset" role="group" aria-label="Layout"><button type="button" class="shcc-tf' + (initLayout === '1' ? ' is-on' : '') + '" data-shcc-fslay="1" aria-pressed="' + (initLayout === '1') + '">1 chart</button><button type="button" class="shcc-tf' + (initLayout === '4' ? ' is-on' : '') + '" data-shcc-fslay="4" aria-pressed="' + (initLayout === '4') + '">4 charts</button></div>' +
-      '<div class="shcc-tfset" role="group" aria-label="Range">' + RANGES.map(function (r) { return '<button type="button" class="shcc-tf' + (r.key === state.fs.rangeKey ? ' is-on' : '') + '" data-shcc-fsrange="' + r.key + '" aria-pressed="' + (r.key === state.fs.rangeKey) + '">' + r.key + '</button>'; }).join('') + '</div>' +
+      '<div class="shcc-tfset" role="group" aria-label="Comparison range" id="shccFsRanges">' + RANGES.map(function (r) { return '<button type="button" class="shcc-tf" data-shcc-fsrange="' + r.key + '" aria-pressed="false">' + r.key + '</button>'; }).join('') + '</div>' +
       '<button type="button" class="shcc-fsclose" data-shcc-fsclose aria-label="Close full screen comparison">' + IC_CLOSE + '<span>Close</span></button></div></div>' +
       '<div class="shcc-fs-body" id="shccFsBody"></div>' +
       '<div class="shcc-fs-foot"><span>Yahoo Finance quotes, may be delayed \u00b7 educational only</span><span id="shccFsUpd"></span></div></div>';
@@ -680,51 +696,159 @@
       var lay = t.closest('[data-shcc-fslay]');
       if (lay) { var lv = lay.getAttribute('data-shcc-fslay') === '4' ? '4' : '1'; if (state.fs && state.fs.layout !== lv) { state.fs.layout = lv; $$('[data-shcc-fslay]', el).forEach(function (b) { var on = b.getAttribute('data-shcc-fslay') === lv; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); renderFsPanes(); } return; }
       var rb = t.closest('[data-shcc-fsrange]');
-      if (rb) { var rk = rb.getAttribute('data-shcc-fsrange'); if (state.fs && RANGE_BY_KEY[rk] && rk !== state.fs.rangeKey) { state.fs.rangeKey = rk; $$('[data-shcc-fsrange]', el).forEach(function (b) { var on = b.getAttribute('data-shcc-fsrange') === rk; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); refreshFsPanes(true); } return; }
+      if (rb) { var rk = rb.getAttribute('data-shcc-fsrange'), f0 = state.fs && state.fs.panes[0]; if (f0 && RANGE_BY_KEY[rk] && rk !== f0.rangeKey) { f0.rangeKey = rk; syncFsRanges(); loadFsPane(0); } return; }
+      // ---- per-pane controls: every chart owns its search, range, rail and studies ----
+      var po = t.closest('[data-shcc-popt]');
+      if (po) { panePick(state.fs && state.fs.panes[+po.getAttribute('data-pane')], po.getAttribute('data-shcc-popt')); return; }
+      var ib = t.closest('[data-shcc-pindbtn]');
+      if (ib) { var ip = state.fs && state.fs.panes[+ib.getAttribute('data-shcc-pindbtn')]; if (ip) { state.fs.panes.forEach(function (o) { if (o !== ip) paneIndOpen(o, false); }); paneIndOpen(ip); } return; }
+      if (!t.closest('[data-shcc-pind]')) fsPanes().forEach(function (o) { paneIndOpen(o, false); });
+      var pt = t.closest('[data-shcc-ptool]');
+      if (pt) { var pp = state.fs && state.fs.panes[+pt.getAttribute('data-pane')]; if (pp) { var want = pt.getAttribute('data-shcc-ptool'); pp.tool = pp.tool === want ? 'cursor' : want; drawPaneBar(pp); } return; }
+      var pact = t.closest('[data-shcc-pact]');
+      if (pact) { var pa = state.fs && state.fs.panes[+pact.getAttribute('data-pane')]; if (pa) { var arr = paneDrawList(pa); if (pact.getAttribute('data-shcc-pact') === 'undo') arr.pop(); else arr.length = 0; drawPaneBar(pa); paneRedraw(pa); } return; }
+      if (!t.closest('.shcc-pane-srch')) fsPanes().forEach(function (o) { paneSearchClose(o); });
     });
     el.addEventListener('change', function (ev) {
-      var sel = ev.target.closest && ev.target.closest('[data-shcc-pane]');
-      if (sel && state.fs) { var i = +sel.getAttribute('data-shcc-pane'); state.fs.panes[i] = sel.value; loadFsPane(i); }
+      var t = ev.target, fs = state.fs; if (!fs) return;
+      if (t.getAttribute && t.getAttribute('data-shcc-ptf') != null) { var pr = fs.panes[+t.getAttribute('data-shcc-ptf')]; if (pr && RANGE_BY_KEY[t.value]) { pr.rangeKey = t.value; loadFsPane(pr.i); } return; }
+      if (t.getAttribute && t.getAttribute('data-shcc-pon')) {
+        var pn = fs.panes[+t.getAttribute('data-pane')], k = t.getAttribute('data-shcc-pon');
+        if (pn) { if (k === 'vol') pn.ind.vol = !!t.checked; else if (k === 's1') pn.ind.on1 = !!t.checked; else pn.ind.on2 = !!t.checked; paneStudies(pn); }
+        return;
+      }
+      if (t.getAttribute && t.getAttribute('data-shcc-pnum')) {
+        var pq = fs.panes[+t.getAttribute('data-pane')]; if (!pq) return;
+        var key = t.getAttribute('data-shcc-pnum'), v = Math.round(Number(t.value));
+        if (!isFinite(v)) v = pq.ind[key];
+        v = Math.max(2, Math.min(400, v)); t.value = v; pq.ind[key] = v; paneStudies(pq);
+      }
     });
-    el.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { ev.preventDefault(); closeFs(); } });
+    el.addEventListener('input', function (ev) {
+      var t = ev.target;
+      if (t.getAttribute && t.getAttribute('data-shcc-pq') != null) { var ps = state.fs && state.fs.panes[+t.getAttribute('data-shcc-pq')]; if (ps) paneSearch(ps, t.value); }
+    });
+    el.addEventListener('focusin', function (ev) {
+      var t = ev.target; if (!(t.getAttribute && t.getAttribute('data-shcc-pq') != null)) return;
+      // the field shows the current instrument, so a click selects it and typing replaces it
+      if (t.select) { try { t.select(); } catch (e) {} }
+      var p = state.fs && state.fs.panes[+t.getAttribute('data-shcc-pq')];
+      fsPanes().forEach(function (o) { if (o !== p) paneSearchClose(o); });
+    });
+    el.addEventListener('focusout', function (ev) {
+      var t = ev.target; if (!(t.getAttribute && t.getAttribute('data-shcc-pq') != null)) return;
+      var p = state.fs && state.fs.panes[+t.getAttribute('data-shcc-pq')];
+      setTimeout(function () { if (p && document.activeElement !== t) { paneSearchClose(p); t.value = (BYID[p.id] || ALL[0]).short; } }, 160);
+    });
+    el.addEventListener('keydown', function (ev) {
+      var t = ev.target;
+      if (t.getAttribute && t.getAttribute('data-shcc-pq') != null) {
+        var p = state.fs && state.fs.panes[+t.getAttribute('data-shcc-pq')];
+        var list = p ? $('#shccPList' + p.i, el) : null, open = list && !list.hidden;
+        if (ev.key === 'ArrowDown') { ev.preventDefault(); if (open) paneSearchStep(p, 1); else paneSearch(p, t.value); return; }
+        if (ev.key === 'ArrowUp') { ev.preventDefault(); if (open) paneSearchStep(p, -1); return; }
+        if (ev.key === 'Enter') { ev.preventDefault(); if (open && p && p.hits && p.hits[p.hi || 0]) panePick(p, p.hits[p.hi || 0].id); return; }
+        if (ev.key === 'Tab' && p) paneSearchClose(p);
+      }
+    });
+    // Escape must leave the workspace from anywhere (the focus can sit on a pane canvas or outside the dialog)
+    state.fsKey = function (ev) {
+      if (ev.key !== 'Escape' || !state.fs) return;
+      var t = ev.target;
+      if (t && t.getAttribute && t.getAttribute('data-shcc-pq') != null) {
+        var p = state.fs.panes[+t.getAttribute('data-shcc-pq')];
+        var list = p ? state.fs.el.querySelector('#shccPList' + p.i) : null;
+        if (p && list && !list.hidden) { ev.preventDefault(); ev.stopPropagation(); paneSearchClose(p); return; }
+      }
+      ev.preventDefault(); closeFs();
+    };
+    document.addEventListener('keydown', state.fsKey, true);
     renderFsPanes();
     requestAnimationFrame(function () { var btn = el.querySelector('[data-shcc-fsclose]'); if (btn) btn.focus(); });
   }
-  function fsDisposeCharts() { if (!state.fs) return; state.fs.charts.forEach(function (c) { if (c) { try { c.remove(); } catch (e) {} } }); state.fs.charts = []; }
+  function svgInd() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16l4.5-5.5 3.5 3 8-8"/><path d="M4 20h16"/></svg>'; }
+  function fsPanes() {
+    var fs = state.fs; if (!fs) return [];
+    return fs.layout === '4' ? fs.panes.slice(0, 4) : [fs.panes[0]];
+  }
+  function disposePaneChart(p) {
+    if (!p) return;
+    if (p.ro) { try { p.ro.disconnect(); } catch (e) {} p.ro = null; }
+    if (p.chart) { try { p.chart.remove(); } catch (e) {} }
+    p.chart = null; p.candle = null; p.vol = null; p.ma1 = null; p.ma2 = null; p.bars = null; p.drag = null;
+  }
+  function fsDisposeCharts() {
+    if (!state.fs) return;
+    state.fs.panes.forEach(disposePaneChart);
+  }
+  function syncFsRanges() {
+    var fs = state.fs; if (!fs) return;
+    var row = $('#shccFsRanges', fs.el);
+    // each pane carries its own range in the 4-chart layout, so the shared row only drives the single chart
+    if (row) row.hidden = fs.layout === '4';
+    var cur = fs.panes[0].rangeKey;
+    $$('[data-shcc-fsrange]', fs.el).forEach(function (b) {
+      var on = b.getAttribute('data-shcc-fsrange') === cur; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  function paneHtml(p) {
+    var inst = BYID[p.id] || ALL[0];
+    return '<section class="shcc-pane" data-pane-i="' + p.i + '" aria-label="' + esc(inst.name) + '">' +
+      '<div class="shcc-pane-head"><div class="shcc-pane-srch">' +
+        '<input class="shcc-pq" id="shccPq' + p.i + '" data-shcc-pq="' + p.i + '" type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="shccPList' + p.i + '" aria-label="Search a pair or coin for chart ' + (p.i + 1) + '" autocomplete="off" spellcheck="false" value="' + esc(inst.short) + '">' +
+        '<ul class="shcc-plist" id="shccPList' + p.i + '" role="listbox" aria-label="Instruments for chart ' + (p.i + 1) + '" hidden></ul></div>' +
+      '<select class="shcc-ptf" data-shcc-ptf="' + p.i + '" aria-label="Range for chart ' + (p.i + 1) + '">' + RANGES.map(function (r) { return '<option value="' + r.key + '"' + (r.key === p.rangeKey ? ' selected' : '') + '>' + r.key + '</option>'; }).join('') + '</select>' +
+      '<button type="button" class="shcc-rbtn" data-shcc-pindbtn="' + p.i + '" aria-expanded="false" aria-controls="shccPInd' + p.i + '" aria-label="Indicators for chart ' + (p.i + 1) + '" title="Indicators">' + svgInd() + '</button>' +
+      '<div class="shcc-pane-px"><b data-pane-price="' + p.i + '">\u2014</b><span data-pane-delta="' + p.i + '">\u2014</span></div></div>' +
+      '<div class="shcc-pane-sub" data-pane-sub="' + p.i + '">' + esc(inst.sym + ' \u00b7 ' + inst.unit) + '</div>' +
+      '<div class="shcc-pane-bar" data-shcc-pbar="' + p.i + '" role="toolbar" aria-label="Drawing tools for chart ' + (p.i + 1) + '"></div>' +
+      '<div class="shcc-pind" id="shccPInd' + p.i + '" data-shcc-pind="' + p.i + '" role="group" aria-label="Indicators for chart ' + (p.i + 1) + '" hidden></div>' +
+      '<div class="shcc-pane-chart" data-pane-chart="' + p.i + '">' +
+        '<div class="shcc-pane-cv" data-pane-cv="' + p.i + '"></div>' +
+        '<canvas class="shcc-pane-draw" data-pane-draw="' + p.i + '" aria-hidden="true"></canvas>' +
+        '<div class="shcc-skel shcc-skel-sm" aria-hidden="true"></div></div></section>';
+  }
   function renderFsPanes() {
     var fs = state.fs; if (!fs) return;
     var body = $('#shccFsBody', fs.el); if (!body) return;
     fsDisposeCharts();
-    var list = fs.layout === '4' ? fs.panes.slice(0, 4) : [fs.panes[0]];
+    syncFsRanges();
+    var list = fsPanes();
     body.className = 'shcc-fs-body'; if (fs.layout === '4') body.classList.add('is-grid');
-    var title = $('.shcc-fs-title', fs.el); if (title) title.textContent = fs.layout === '4' ? 'Compare markets' : ('Chart \u00b7 ' + ((BYID[fs.panes[0]] || ALL[0]).short));
-    body.innerHTML = list.map(function (id, i) {
-      var inst = BYID[id] || ALL[0];
-      var optRow = function (x) { return '<option value="' + x.id + '"' + (x.id === id ? ' selected' : '') + '>' + esc(x.short + ' \u00b7 ' + x.name) + '</option>'; };
-      var opts = '<optgroup label="Currency">' + FX_LIST.map(optRow).join('') + '</optgroup><optgroup label="Crypto">' + CRYPTO_LIST.map(optRow).join('') + '</optgroup>';
-      return '<section class="shcc-pane" aria-label="' + esc(inst.name) + '">' +
-        '<div class="shcc-pane-head"><label class="shcc-pane-pick"><span class="shcc-sr">Instrument ' + (i + 1) + '</span><select class="shcc-psel" data-shcc-pane="' + i + '">' + opts + '</select></label>' +
-        '<div class="shcc-pane-px"><b data-pane-price="' + i + '">\u2014</b><span data-pane-delta="' + i + '">\u2014</span></div></div>' +
-        '<div class="shcc-pane-sub" data-pane-sub="' + i + '">' + esc(inst.sym + ' \u00b7 ' + inst.unit) + '</div>' +
-        '<div class="shcc-pane-chart" data-pane-chart="' + i + '"><div class="shcc-skel shcc-skel-sm" aria-hidden="true"></div></div></section>';
-    }).join('');
+    var title = $('.shcc-fs-title', fs.el);
+    if (title) title.textContent = fs.layout === '4' ? 'Compare markets' : ('Chart \u00b7 ' + ((BYID[fs.panes[0].id] || ALL[0]).short));
+    body.innerHTML = list.map(paneHtml).join('');
+    list.forEach(function (p) {
+      p.host = body.querySelector('[data-pane-cv="' + p.i + '"]');
+      p.cv = body.querySelector('[data-pane-draw="' + p.i + '"]');
+      drawPaneBar(p);
+    });
     loadFsAll();
   }
   function loadFsPane(i) {
     var fs = state.fs; if (!fs) return;
-    var host = fs.el.querySelector('[data-pane-chart="' + i + '"]'); if (!host) return;
-    var inst = BYID[fs.panes[i]] || ALL[0];
-    var sel = fs.el.querySelector('[data-shcc-pane="' + i + '"]'); if (sel && sel.value !== inst.id) sel.value = inst.id;
-    var sub = fs.el.querySelector('[data-pane-sub="' + i + '"]'); if (sub) sub.textContent = inst.sym + ' \u00b7 ' + inst.unit;
-    if (fs.charts[i]) { try { fs.charts[i].remove(); } catch (e) {} fs.charts[i] = null; }
+    var p = fs.panes[i]; if (!p) return;
+    var host = p.host || (p.host = fs.el.querySelector('[data-pane-cv="' + i + '"]'));
+    var cv = p.cv || (p.cv = fs.el.querySelector('[data-pane-draw="' + i + '"]'));
+    if (!host) return;
+    var inst = BYID[p.id] || ALL[0], rangeKey = p.rangeKey;
+    // keep the pane's range select in step when the shared row (1-chart layout) drives it
+    var tsel = fs.el.querySelector('[data-shcc-ptf="' + i + '"]'); if (tsel && tsel.value !== rangeKey) tsel.value = rangeKey;
+    var sub = fs.el.querySelector('[data-pane-sub="' + i + '"]');
+    disposePaneChart(p);
     host.innerHTML = '<div class="shcc-skel shcc-skel-sm" aria-hidden="true"></div>';
     var pEl = fs.el.querySelector('[data-pane-price="' + i + '"]'), dEl = fs.el.querySelector('[data-pane-delta="' + i + '"]');
     if (pEl) pEl.textContent = '\u2014'; if (dEl) { dEl.textContent = '\u2014'; dEl.className = ''; }
-    loadLC().then(function () { return loadInstrument(inst, fs.rangeKey); }).then(function (data) {
-      if (!state.fs || state.fs !== fs || fs.panes[i] !== inst.id) return;
+    loadLC().then(function () { return loadInstrument(inst, rangeKey); }).then(function (data) {
+      if (!state.fs || state.fs !== fs || p.id !== inst.id || p.rangeKey !== rangeKey) return;
       host.innerHTML = '';
       var built = buildChart(host, inst, data);
-      fs.charts[i] = built.chart; fs.built = fs.built || []; fs.built[i] = built; applyMaVisibility(built);
+      p.chart = built.chart; p.candle = built.candle; p.vol = built.vol; p.ma1 = built.ma20; p.ma2 = built.ma50; p.bars = data.bars;
+      paneStudies(p);
+      if (root.ResizeObserver && cv) { p.ro = new ResizeObserver(function () { paneSize(p); paneRedraw(p); }); p.ro.observe(host); }
+      p.chart.timeScale().subscribeVisibleLogicalRangeChange(function () { paneSize(p); paneRedraw(p); });
+      paneSize(p); paneBind(p); paneRedraw(p); drawPaneBar(p);
+      if (sub) sub.textContent = inst.sym + ' \u00b7 ' + inst.unit + (data.range && data.range.intraday ? ' \u00b7 intraday' : '');
       if (pEl) pEl.innerHTML = esc(fmtPrice(data.price, inst)) + ' <span class="shcc-unit">' + esc(inst.unit) + '</span>';
       if (dEl) { dEl.textContent = (data.change > 0 ? '\u25B2 ' : data.change < 0 ? '\u25BC ' : '\u2022 ') + fmtPct(data.changePct); dEl.className = data.change >= 0 ? 'shcc-up' : 'shcc-down'; }
       var upd = $('#shccFsUpd', fs.el); if (upd) upd.textContent = 'Live \u00b7 ' + istClock(data.time);
@@ -734,10 +858,150 @@
       console.warn('[currency-desk] fs pane', inst.id, e.message);
     });
   }
-  function loadFsAll() { var fs = state.fs; if (!fs) return; var n = fs.layout === '4' ? 4 : 1; for (var i = 0; i < n; i++) (function (idx) { loadFsPane(idx); })(i); }
-  function refreshFsPanes() { var fs = state.fs; if (!fs) return; fsDisposeCharts(); fs.built = []; loadFsAll(); }
+  function loadFsAll() { fsPanes().forEach(function (p) { loadFsPane(p.i); }); }
+
+  /* ---------------- per-pane workstations: every chart owns its search, range, drawings and studies ---------------- */
+  function filterAllInst(q) {
+    var s = String(q || '').trim().toLowerCase();
+    if (!s) return ALL.slice();
+    var words = s.split(/\s+/).filter(Boolean);
+    return ALL.filter(function (x) { var k = searchKeys(x); return words.every(function (w) { return k.indexOf(w) >= 0; }); });
+  }
+  function paneDrawList(p) { var k = p.id + ':' + p.rangeKey; if (!state.drawings[k]) state.drawings[k] = []; return state.drawings[k]; }
+  function paneSize(p) {
+    if (!p.cv || !p.host) return;
+    var r = p.host.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    p.cv.width = Math.max(1, Math.round(r.width * dpr)); p.cv.height = Math.max(1, Math.round(r.height * dpr));
+    p.cv.style.width = r.width + 'px'; p.cv.style.height = r.height + 'px';
+  }
+  function paneRedraw(p) {
+    if (!p.cv || !p.chart || !p.candle) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), g = p.cv.getContext('2d'); if (!g) return;
+    var W = p.cv.width / dpr, H = p.cv.height / dpr;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    var items = paneDrawList(p).slice();
+    if (p.drag && p.drag.temp) items.push(p.drag.temp);
+    if (items.length) paintDraw(g, items, p.chart, p.candle, p.chart.timeScale().width(), H);
+  }
+  function paneBind(p) {
+    var cv = p.cv; if (!cv || cv._shccPaneBound) return; cv._shccPaneBound = true;
+    cv.addEventListener('pointerdown', function (ev) {
+      if (p.tool === 'cursor') return;
+      var pt = ptFromEv(ev, cv, p.chart, p.candle); if (!pt) return;
+      p.drag = { tool: p.tool, start: pt, temp: p.tool === 'hline' ? { type: 'hline', price: pt.price, ghost: true } : { type: 'trend', l1: pt.logical, p1: pt.price, l2: pt.logical, p2: pt.price, ghost: true } };
+      try { cv.setPointerCapture(ev.pointerId); } catch (e) {}
+      ev.preventDefault(); paneRedraw(p);
+    });
+    cv.addEventListener('pointermove', function (ev) {
+      if (!p.drag) return;
+      var pt = ptFromEv(ev, cv, p.chart, p.candle); if (!pt) return;
+      var d = p.drag;
+      if (d.tool === 'hline') d.temp = { type: 'hline', price: pt.price, ghost: true };
+      else d.temp = { type: 'trend', l1: d.start.logical, p1: d.start.price, l2: pt.logical, p2: pt.price, ghost: true };
+      paneRedraw(p);
+    });
+    function finish() {
+      if (!p.drag) return; var d = p.drag; p.drag = null;
+      var items = paneDrawList(p);
+      if (d.tool === 'hline') items.push({ type: 'hline', price: d.temp ? d.temp.price : d.start.price });
+      else if (d.temp && Math.abs(d.temp.l2 - d.start.logical) > 1) items.push({ type: 'trend', l1: d.start.logical, p1: d.start.price, l2: d.temp.l2, p2: d.temp.p2 });
+      drawPaneBar(p); paneRedraw(p);
+    }
+    cv.addEventListener('pointerup', finish); cv.addEventListener('pointercancel', finish);
+  }
+  function paneStudies(p) {
+    if (!p.candle || !p.chart) return;
+    var ind = p.ind, bars = p.bars || [];
+    p.ma1.setData(ind.on1 ? smaSeries(bars, ind.s1) : []);
+    p.ma2.setData(ind.on2 ? smaSeries(bars, ind.s2) : []);
+    p.vol.setData(ind.vol ? volData(bars) : []);
+    p.chart.priceScale('vol').applyOptions({ scaleMargins: { top: ind.vol ? 0.80 : 1, bottom: 0 } });
+    p.chart.priceScale('right').applyOptions({ scaleMargins: { top: 0.09, bottom: ind.vol ? 0.24 : 0.08 } });
+  }
+  function paneIndHtml(p) {
+    var ind = p.ind;
+    var row = function (k, label, on, aria) {
+      return '<div class="shcc-inrow"><input type="checkbox" id="shccPIn' + p.i + '-' + k + '" data-shcc-pon="' + k + '" data-pane="' + p.i + '"' + (on ? ' checked' : '') +
+        '><label class="shcc-inm" for="shccPIn' + p.i + '-' + k + '">' + label + '</label>';
+    };
+    var num = function (k, aria) {
+      return '<input class="shcc-innum" type="number" inputmode="numeric" min="2" max="400" step="1" value="' + ind[k] + '" data-shcc-pnum="' + k + '" data-pane="' + p.i + '" aria-label="' + aria + ' on chart ' + (p.i + 1) + '"></div>';
+    };
+    return '<p class="shcc-indh">Studies on this chart</p>' +
+      row('s1', 'MA 1', ind.on1) + num('s1', 'First moving-average period') +
+      row('s2', 'MA 2', ind.on2) + num('s2', 'Second moving-average period') +
+      row('vol', 'Volume', ind.vol) + '</div>' +
+      '<p class="shcc-indf">Computed here from this chart\u2019s own candles.</p>';
+  }
+  function paneIndOpen(p, on) {
+    var fs = state.fs; if (!fs || !p) return;
+    var box = fs.el.querySelector('[data-shcc-pind="' + p.i + '"]'), btn = fs.el.querySelector('[data-shcc-pindbtn="' + p.i + '"]');
+    if (!box) return;
+    if (on === undefined) on = box.hidden;
+    if (on) box.innerHTML = paneIndHtml(p);
+    box.hidden = !on;
+    if (btn) btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+    if (on) { var f = box.querySelector('input'); if (f) f.focus(); }
+  }
+  function drawPaneBar(p) {
+    var fs = state.fs; if (!fs || !p) return;
+    var bar = fs.el.querySelector('[data-shcc-pbar="' + p.i + '"]'); if (!bar) return;
+    var n = paneDrawList(p).length;
+    bar.innerHTML =
+      '<button type="button" class="shcc-rbtn' + (p.tool === 'cursor' ? ' is-on' : '') + '" data-shcc-ptool="cursor" data-pane="' + p.i + '" aria-pressed="' + (p.tool === 'cursor') + '" title="Crosshair" aria-label="Crosshair on chart ' + (p.i + 1) + '">' + svgCursor() + '</button>' +
+      '<button type="button" class="shcc-rbtn' + (p.tool === 'trend' ? ' is-on' : '') + '" data-shcc-ptool="trend" data-pane="' + p.i + '" aria-pressed="' + (p.tool === 'trend') + '" title="Trend line" aria-label="Trend line on chart ' + (p.i + 1) + '">' + svgTrend() + '</button>' +
+      '<button type="button" class="shcc-rbtn' + (p.tool === 'hline' ? ' is-on' : '') + '" data-shcc-ptool="hline" data-pane="' + p.i + '" aria-pressed="' + (p.tool === 'hline') + '" title="Horizontal line" aria-label="Horizontal line on chart ' + (p.i + 1) + '">' + svgHline() + '</button>' +
+      '<span class="shcc-psep" role="separator"></span>' +
+      '<button type="button" class="shcc-rbtn" data-shcc-pact="undo" data-pane="' + p.i + '"' + (n ? '' : ' disabled') + ' title="Undo" aria-label="Undo last drawing on chart ' + (p.i + 1) + '">' + svgUndo() + '</button>' +
+      '<button type="button" class="shcc-rbtn" data-shcc-pact="clear" data-pane="' + p.i + '"' + (n ? '' : ' disabled') + ' title="Clear drawings" aria-label="Clear drawings on chart ' + (p.i + 1) + '">' + svgTrash() + '</button>';
+    if (p.cv) p.cv.classList.toggle('is-tool', p.tool !== 'cursor');
+  }
+  function paneSearch(p, q) {
+    var fs = state.fs; if (!fs || !p) return;
+    var list = fs.el.querySelector('#shccPList' + p.i), inp = fs.el.querySelector('[data-shcc-pq="' + p.i + '"]');
+    if (!list || !inp) return;
+    p.hits = filterAllInst(q).slice(0, 30); p.hi = 0;
+    if (!p.hits.length) list.innerHTML = '<li class="shcc-popt" role="presentation">No instrument matches \u201c' + esc(q) + '\u201d</li>';
+    else list.innerHTML = p.hits.map(function (x, i) {
+      return '<li class="shcc-search-opt shcc-popt' + (i === 0 ? ' is-active' : '') + '" id="shccPOpt' + p.i + '_' + i + '" role="option" aria-selected="' + (i === 0) + '" data-shcc-popt="' + x.id + '" data-pane="' + p.i + '">' +
+        '<span class="shcc-search-opt-main"><b>' + esc(x.name) + '</b><span>' + esc(x.short) + ' \u00b7 ' + esc(x.sym + ' \u00b7 ' + x.unit) + '</span></span>' +
+        '<span class="shcc-search-opt-badge">' + (x.kind === 'crypto' ? 'Crypto' : 'FX') + '</span></li>';
+    }).join('');
+    list.hidden = false;
+    inp.setAttribute('aria-expanded', 'true');
+    if (p.hits.length) inp.setAttribute('aria-activedescendant', 'shccPOpt' + p.i + '_0'); else inp.removeAttribute('aria-activedescendant');
+  }
+  function paneSearchClose(p) {
+    var fs = state.fs; if (!fs || !p) return;
+    var list = fs.el.querySelector('#shccPList' + p.i), inp = fs.el.querySelector('[data-shcc-pq="' + p.i + '"]');
+    if (list) list.hidden = true;
+    if (inp) { inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); }
+  }
+  function paneSearchStep(p, d) {
+    if (!p || !p.hits || !p.hits.length) return;
+    p.hi = Math.max(0, Math.min(p.hits.length - 1, (p.hi || 0) + d));
+    var fs = state.fs, list = fs && fs.el.querySelector('#shccPList' + p.i), inp = fs && fs.el.querySelector('[data-shcc-pq="' + p.i + '"]');
+    if (!list) return;
+    Array.prototype.forEach.call(list.children, function (li, i) {
+      if (li.getAttribute('role') !== 'option') return;
+      li.classList.toggle('is-active', i === p.hi); li.setAttribute('aria-selected', i === p.hi ? 'true' : 'false');
+    });
+    var act = list.children[p.hi];
+    if (act && act.scrollIntoView) { try { act.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
+    if (inp && act) inp.setAttribute('aria-activedescendant', act.id);
+  }
+  function panePick(p, id) {
+    var fs = state.fs; if (!fs || !p || !BYID[id]) return;
+    var inst = BYID[id];
+    p.id = inst.id;
+    var inp = fs.el.querySelector('[data-shcc-pq="' + p.i + '"]'); if (inp) inp.value = inst.short;
+    paneSearchClose(p);
+    syncFsRanges();
+    loadFsPane(p.i);
+  }
   function closeFs() {
     var fs = state.fs; if (!fs) return;
+    if (state.fsKey) { document.removeEventListener('keydown', state.fsKey, true); state.fsKey = null; }
     fsDisposeCharts(); state.fs = null;
     try { fs.el.remove(); } catch (e) {}
     document.body.classList.remove('shcc-fs-open'); document.documentElement.classList.remove('shcc-fs-open');
@@ -753,7 +1017,7 @@
       { q: 'Where do the currency and crypto prices come from?', a: 'Every quote and candle on this tab is real market data from Yahoo Finance, read through this site\\u2019s /quotes/chart/ bridge. Currency pairs use Yahoo\\u2019s FX symbols (USDINR=X, EURUSD=X, DX-Y.NYB and so on) and crypto uses Yahoo\\u2019s crypto symbols (BTC-USD, ETH-USD, BTC-INR). The open tab refreshes the active chart every 20 seconds; forex pauses on weekends while crypto trades 24/7. Quotes can be delayed by the provider.' },
       { q: 'How do I find a pair or coin?', a: 'Pick Currency or Crypto, then type a name or ticker in the search bar \\u2014 for example USDINR, EURUSD, GBPINR, dollar index, BTCUSD, ETHUSD, SOLUSD or BTCINR. Matching instruments appear in a list; use the mouse or the up/down arrow keys and Enter to load one.' },
       { q: 'What is DXY and what do the pair names mean?', a: 'DXY is the ICE US Dollar Index (DX-Y.NYB), which measures the US dollar against a basket of major currencies. A pair such as USDINR is the number of Indian rupees for one US dollar; EURUSD is US dollars per euro. The quote line shows the price and the unit so there is no ambiguity.' },
-      { q: 'What happens in 4 charts or full screen?', a: 'The 4 charts button (and full-screen) opens a comparison workspace: by default four instruments are shown side by side, each with its own currency/crypto picker, live price, change and range pills. Use the 1 chart / 4 charts switch at the top to change the layout. The main chart also has a drawing rail (crosshair, trend line, horizontal line, undo, clear) and MA 20 / MA 50 toggles. Escape or Close leaves the workspace.' },
+      { q: 'What happens in 4 charts or full screen?', a: 'The 4 charts button (and full-screen) opens a comparison workspace where each chart is fully independent: its own search box (type any currency pair or coin), its own range select (1D to MAX), its own drawing rail (crosshair, trend line, horizontal line, undo, clear) and its own studies menu (MA 1 and MA 2 periods, Volume on or off) computed from that chart\\u2019s own candles. Drawings stay in this browser, keyed by instrument and range, so a pane and the main chart share the drawing set. Use the 1 chart / 4 charts switch at the top to change the layout; in the single-chart layout one range row drives that chart. Escape or Close leaves the workspace.' },
       { q: 'Are crypto INR prices converted by this site?', a: 'No. BTCINR, ETHINR and SOLINR are Yahoo Finance\\u2019s own rupee-quoted crypto symbols, not a conversion this site performs. USD crypto pairs are quoted in US dollars.' },
       { q: 'Is this investment advice?', a: 'No. This tab is an educational quote and chart viewer for currencies and crypto built from public market data. Prices can be delayed and volatile; nothing here is a recommendation to trade. Verify with your bank, broker or exchange before acting.' }
     ];
@@ -882,7 +1146,7 @@
         if (!state.active || isDark() === wasDark) return;
         wasDark = isDark();
         if (state.data) renderMainChart(state.data);
-        if (state.fs) refreshFsPanes();
+        if (state.fs) renderFsPanes();
       });
       state.themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
     }

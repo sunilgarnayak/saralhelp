@@ -784,9 +784,9 @@ html.sfc-active #mkOptionsHost { display: none !important; }
   .sfc-fs-inner { gap: 8px; }
   .sfc-fs-head { padding: 4px 2px; }
   .sfc-fs-title { font-size: 20px; }
-  .sfc-fs-body.is-grid { grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(300px, auto); }
-  .sfc-pane { padding: 12px 12px 6px; border-radius: 16px; }
-  .sfc-pane-chart { min-height: 200px; }
+  .sfc-fs-body.is-grid { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; }
+  .sfc-pane { height: 390px; padding: 12px 12px 6px; border-radius: 16px; }
+  .sfc-pane-chart { min-height: 0; }
   .sfc-fs-foot { padding: 0 2px 2px; }
 }
 @media (max-width: 420px) {
