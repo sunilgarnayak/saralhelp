@@ -2107,3 +2107,8 @@ Consequence: verified live (refs served: mk-options.v5.css, mk-movers.v22.css, m
 
 
 2026-12-26 - Blog-index homepage shows excerpts, not full article bodies. The homepage (show_on_front=posts, stock ipsum hidden-index pattern) rendered wp:post-content for 10 posts, stacking entire unskinned articles incl. raw FAQ shells with dead native search inputs on / (the 'ugly search bar' symptom). Decision: swap wp:post-content -> wp:post-excerpt in patterns/hidden-index.php (server-only, no repo mirror of the theme), wrapped in an alignfull constrained group matching the Post Title wrapper. Consequence: homepage is a clean listing (image/title/date/category/excerpt/comments); full articles remain on their permalink pages and /news/. Alternative rejected: styling the raw FAQ cards on the index - it would have legitimated fake controls (dead search) in an index context.
+
+## 2026-12-26 - PIN -> MP/MLA repair policy
+- Majority PC per (state, assembly) from clean HEAD pins, cross-checked against Wikipedia loksabha_cons; where Wikipedia disagrees with the majority, Wikipedia's PC wins (aliases Anakapalli/Anakapalle, Davangere/Davanagere, Mavelikara/Mavelikkara, Barrackpore/Barrackpur, Arambagh/Arambag).
+- Cross-state MP/MLA links are never kept. Pins whose stored assembly does not exist in the PIN's postal state are re-homed by India Post state/district when a unique seat matches; otherwise the mapping is deleted so the client falls back to normal place/state lookup (honest district/state list).
+- 96 pins still have no MLA record because the index uses 2026 Assam renamed seats and Hindi spellings for Ujjain/Jabalpur; the UI shows the district/state MLA list and says no MLA record is available.

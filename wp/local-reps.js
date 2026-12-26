@@ -672,6 +672,7 @@
 
   function stateMatches(a, b) {
     if (!b) return true;
+    if (a && typeof a === 'object') a = a.s || a.state || '';
     var x = norm(a), y = norm(b);
     if (!x) return false;
     if (x === y || x.indexOf(y) > -1 || y.indexOf(x) > -1) return true;
@@ -717,6 +718,12 @@
         }
         var mlas = pinMlas.length ? pinMlas : m.mlas;
         var mps = pinMps.length ? pinMps : m.mps;
+        /* never put an MP from another state on this card (a stray PIN->PC mapping or a fallback) */
+        if (stateRaw && mps.length) {
+          var stOwned = mps.filter(function (x) { return stateMatches(x, stateRaw) || !x.s; });
+          if (stOwned.length) mps = stOwned;
+          else { mps = m.mps.filter(function (x) { return stateMatches(x, stateRaw); }); }
+        }
         var mpFallback = pinMps.length ? false : m.mpFallback;
         var mlaFallback = false;
         var seatState = pe && pe.s && pe.s !== 'NA' ? pe.s : stateRaw;
