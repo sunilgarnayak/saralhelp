@@ -1,10 +1,11 @@
 /* Finance dashboards boot: data loader, route handler for all 5 studios, lazy view mount.
-   Source: wp/banking-dashboard.js. R2: media/site/banking-dashboard.vN.js.
+   Source: wp/banking-dashboard.js. R2: media/site/banking-dashboard.v12.js.
    v6: applies auto-verified rate overrides (meta.lender_rates) to the finance model after data load.
    v8: owner pass - the RBI policy ticker removed (macro bar above the studios); shell is views-only.
    v9: card art source of truth moves to data/credit-cards.v3.json (paisabazaar full-card images, v2 R2 keys).
    v10: card art re-keyed to cards/v3 (transparent-keyed, floats on the cards-studio aurora band) via data v4.
    v11: featured fan cards tata-neu/scapia/cashback re-rendered from cardexpert.in (cards/v4 keys) via data v5.
+   v12: Markets sub-list carries currency-crypto (Currency & Crypto tab); retired ipos-etfs removed.
    Mounts only inside [data-banking-dash] below the finance sub-pills; never touches the masthead or menu. */
 (function (root) {
   'use strict';
@@ -16,7 +17,7 @@
   var DATA_CARDS = 'https://saralhelp.com/media/site/data/credit-cards.v5.json';
   var SUBS = {
     'banking': ['loans-emi', 'fd-rd-rates', 'credit-cards', 'bank-directory'],
-    'markets': ['live-indices', 'stock-fundamentals', 'gold-silver', 'ipos-etfs'],
+    'markets': ['live-indices', 'stock-fundamentals', 'gold-silver', 'currency-crypto'],
     'mutual-funds': ['fund-compare', 'sip-xirr', 'top-categories', 'amc-directory'],
     'tax': ['income-tax', 'form-16-helper', 'gst-tools', 'salary-gains'],
     'project-reports': ['pmegp-dpr', 'mudra-dpr', 'msme-others', 'templates-checklists'],

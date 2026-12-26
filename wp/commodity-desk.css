@@ -1,5 +1,6 @@
 /* SaralHelp - Commodity Desk (Finance -> Markets -> Commodity).
-   Source: wp/commodity-desk.css. R2: media/site/commodity-desk.v3.css (immutable; bump every change).
+   Source: wp/commodity-desk.css. R2: media/site/commodity-desk.v4.css (immutable; bump every change).
+   v4 (2026-12-26): market switcher (MCX India / Global USD) + search combobox replacing the pill row.
    v3 (2026-12-26): Apple Stocks / Google Finance editorial panel system. Light canvas (#FCFCFA) with
    white 24px cards, Apple systemGray6 tiles, segmented pill controls, tinted change pills, tabular
    numerals; full dark parity (#000 / #1C1C1E / #2C2C2E). Scoped under .sfc and .sfc-fs only. */
@@ -187,6 +188,89 @@ html[data-theme="dark"] .sfc, html[data-theme="dark"] .sfc-fs {
 .sfc-up { color: var(--sfc-up); }
 .sfc-down { color: var(--sfc-down); }
 .sfc-upd { margin-top: 8px; font-size: 12px; color: var(--sfc-faint); }
+
+/* market switcher + search combobox */
+.sfc-nav { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.sfc-modes {
+  display: inline-flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--sfc-surface);
+  flex-shrink: 0;
+}
+.sfc-mode {
+  height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--sfc-muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+.sfc-mode:hover { color: var(--sfc-ink); }
+.sfc-mode.is-on {
+  background: var(--sfc-elev);
+  color: var(--sfc-elev-ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+}
+.sfc-search { position: relative; flex: 1 1 280px; min-width: 0; max-width: 560px; }
+.sfc-search-ic {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  width: 16px; height: 16px; color: var(--sfc-faint); pointer-events: none;
+}
+.sfc-search-in {
+  width: 100%;
+  height: 44px;
+  padding: 0 42px 0 40px;
+  border: 1px solid var(--sfc-hair);
+  border-radius: 14px;
+  background: var(--sfc-surface-2);
+  color: var(--sfc-ink);
+  font-size: 14px;
+  font-weight: 500;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+.sfc-search-in::placeholder { color: var(--sfc-faint); font-weight: 500; }
+.sfc-search-in::-webkit-search-cancel-button { -webkit-appearance: none; }
+.sfc-search-in:focus { border-color: var(--sfc-blue); background: var(--sfc-bg); box-shadow: 0 0 0 3px var(--sfc-blue-soft); }
+.sfc-search-clear {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+  width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%;
+  background: var(--sfc-surface); color: var(--sfc-muted);
+  font-size: 17px; line-height: 1; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.sfc-search-clear:hover { background: var(--sfc-hair); color: var(--sfc-ink); }
+.sfc-search-list {
+  position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 45;
+  max-height: 332px; overflow: auto; margin: 0; padding: 6px;
+  list-style: none; border-radius: 16px; border: 1px solid var(--sfc-hair);
+  background: var(--sfc-bg);
+  box-shadow: 0 20px 50px -14px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+html[data-theme="dark"] .sfc-search-list { box-shadow: 0 20px 50px -14px rgba(0, 0, 0, 0.85), 0 2px 6px rgba(0, 0, 0, 0.4); }
+.sfc-search-opt {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 11px; border-radius: 11px; cursor: pointer;
+}
+.sfc-search-opt:hover, .sfc-search-opt.is-active { background: var(--sfc-surface); }
+.sfc-search-opt-main { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.sfc-search-opt-main b { font-size: 13.5px; font-weight: 600; color: var(--sfc-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sfc-search-opt-main span { font-size: 11.5px; color: var(--sfc-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sfc-search-opt-badge {
+  flex-shrink: 0; padding: 3px 7px; border-radius: 6px; background: var(--sfc-surface);
+  font-family: var(--sfc-mono); font-size: 10px; font-weight: 600; color: var(--sfc-muted);
+}
+.sfc-search-empty { padding: 12px 11px; font-size: 12.5px; color: var(--sfc-muted); }
 
 /* session metric tiles */
 .sfc-metrics {
@@ -597,6 +681,11 @@ html.sfc-active #mkOptionsHost { display: none !important; }
   .sfc-head { align-items: flex-start; margin-top: 18px; }
   .sfc-head-px { text-align: left; }
   .sfc-price { font-size: 36px; }
+  .sfc-nav { gap: 9px; }
+  .sfc-modes { width: 100%; }
+  .sfc-mode { flex: 1; height: 38px; }
+  .sfc-search { flex: 1 1 100%; max-width: none; }
+  .sfc-search-in { height: 46px; font-size: 16px; }
   .sfc-metrics, .sfc-metrics.is-four { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .sfc-chartcard { padding: 14px 14px 12px; }
   .sfc-cactions { width: 100%; }

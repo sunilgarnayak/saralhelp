@@ -29,6 +29,13 @@ function shmcx_catalog() {
         'mcxgoldm'   => array('slug' => 'mcx_goldm',      'name' => 'Gold Mini',      'unit' => '/ 10 g',  'prec' => 0),
         'mcxsilverm' => array('slug' => 'mcx_silverm',    'name' => 'Silver Mini',    'unit' => '/ kg',    'prec' => 0),
         'mcxcrudeoilm' => array('slug' => 'mcx_crudeoilm', 'name' => 'Crude Oil Mini', 'unit' => '/ bbl',  'prec' => 0),
+        'goldpetal'  => array('slug' => 'mcx_goldpetal',  'name' => 'Gold Petal',     'unit' => '/ g',     'prec' => 0),
+        'goldten'    => array('slug' => 'mcx_goldten',    'name' => 'Gold Ten',       'unit' => '/ 10 g',  'prec' => 0),
+        'goldguinea' => array('slug' => 'mcx_goldguinea', 'name' => 'Gold Guinea',    'unit' => '/ 8 g',   'prec' => 0),
+        'silvermic'  => array('slug' => 'mcx_silvermic',  'name' => 'Silver Micro',   'unit' => '/ kg',    'prec' => 0),
+        'natgasmini' => array('slug' => 'mcx_natgasmini', 'name' => 'Natural Gas Mini', 'unit' => '/ MMBtu', 'prec' => 1),
+        'zincmini'   => array('slug' => 'mcx_zincmini',   'name' => 'Zinc Mini',      'unit' => '/ kg',    'prec' => 2),
+        'elecdmbl'   => array('slug' => 'mcx_elecdmbl',   'name' => 'Electricity',    'unit' => '/ MWh',   'prec' => 2),
     );
 }
 

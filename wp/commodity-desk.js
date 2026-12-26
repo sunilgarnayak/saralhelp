@@ -1,5 +1,6 @@
 /* SaralHelp — Commodity Desk (Finance -> Markets -> Commodity).
-   Source: wp/commodity-desk.js. R2: media/site/commodity-desk.v6.js (immutable; bump every change).
+   Source: wp/commodity-desk.js. R2: media/site/commodity-desk.v7.js (immutable; bump every change).
+   v7 (2026-12-26): search bar + MCX India / Global USD market switcher (no pill row), 18 MCX contracts + 15 global USD contracts, per-chart 4-chart compare button.
    v6 (2026-12-26): REAL MCX futures replace every INR proxy. MCX Gold / Silver / Crude Oil /
    Natural Gas / Copper / Aluminium / Zinc / Nickel now read the real MCX contract quotes and
    candles (nearest active expiry, expiry + lot shown) from the site's own server-side MCX feed
@@ -18,18 +19,50 @@
   var LC_URL = 'https://saralhelp.com/media/site/lightweight-charts.v4.2.3.js';
   var lcPromise = null;
 
-  var COMS = [
-    { id: 'comdex', short: 'Commodities Index', name: 'Commodities Index (S&P GSCI)', sym: '^SPGSCI', label: '^SPGSCI', kind: 'index', currency: 'USD', prec: 2, unit: 'pts', sub: 'S&P GSCI · 24-commodity production-weighted index · USD · live index level' },
-    { id: 'mcxgold', short: 'MCX Gold', name: 'MCX Gold', kind: 'mcx', currency: 'INR', prec: 0, unit: '/ 10 g' },
-    { id: 'mcxsilver', short: 'MCX Silver', name: 'MCX Silver', kind: 'mcx', currency: 'INR', prec: 0, unit: '/ kg' },
-    { id: 'crude', short: 'Crude Oil', name: 'Crude Oil', kind: 'mcx', currency: 'INR', prec: 0, unit: '/ bbl' },
-    { id: 'natgas', short: 'Natural Gas', name: 'Natural Gas', kind: 'mcx', currency: 'INR', prec: 1, unit: '/ MMBtu' },
-    { id: 'copper', short: 'Copper', name: 'Copper', kind: 'mcx', currency: 'INR', prec: 1, unit: '/ kg' },
-    { id: 'aluminium', short: 'Aluminium', name: 'Aluminium', kind: 'mcx', currency: 'INR', prec: 1, unit: '/ kg' },
-    { id: 'zinc', short: 'Zinc', name: 'Zinc', kind: 'mcx', currency: 'INR', prec: 2, unit: '/ kg' },
-    { id: 'nickel', short: 'Nickel', name: 'Nickel', kind: 'mcx', currency: 'INR', prec: 1, unit: '/ kg' }
+  /* Two searchable markets inside the Commodity tab:
+     - MCX India: real MCX futures contracts (rupees; live exchange feed via Groww).
+     - Global USD: dollar-denominated international contracts (USOIL, XAUUSD, silver, metals, grains,
+       softs) plus the S&P GSCI index, quoted in USD (grains/softs in US cents, as Yahoo publishes). */
+  var MCX_LIST = [
+    { id: 'mcxgold', short: 'MCX Gold', name: 'MCX Gold', market: 'mcx', kind: 'mcx', currency: 'INR', prec: 0, unit: '/ 10 g', keys: 'mcx gold xau bullion 24k' },
+    { id: 'mcxsilver', short: 'MCX Silver', name: 'MCX Silver', market: 'mcx', kind: 'mcx', currency: 'INR', prec: 0, unit: '/ kg', keys: 'mcx silver xag bullion' },
+    { id: 'crude', short: 'Crude Oil', name: 'Crude Oil', market: 'mcx', kind: 'mcx', currency: 'INR', prec: 0, unit: '/ bbl', keys: 'mcx crude oil crudeoil wti petroleum' },
+    { id: 'natgas', short: 'Natural Gas', name: 'Natural Gas', market: 'mcx', kind: 'mcx', currency: 'INR', prec: 1, unit: '/ MMBtu', keys: 'mcx natural gas natgas ng gas' },
+    { id: 'copper', short: 'Copper', name: 'Copper', market: 'mcx', kind: 'mcx', currency: 'INR', prec: 1, unit: '/ kg', keys: 'mcx copper base metal' },
+    { id: 'aluminium', short: 'Aluminium', name: 'Aluminium', market: 'mcx', kind: 'mcx', currency: 'INR', prec: 1, unit: '/ kg', keys: 'mcx aluminium aluminum base metal' },
+    { id: 'zinc', short: 'Zinc', name: 'Zinc', market: 'mcx', kind: 'mcx', currency: 'INR', prec: 2, unit: '/ kg', keys: 'mcx zinc base metal' },
+    { id: 'nickel', short: 'Nickel', name: 'Nickel', market: 'mcx', kind: 'mcx', currency: 'INR', prec: 1, unit: '/ kg', keys: 'mcx nickel base metal' },
+    { id: 'mcxgoldm', short: 'Gold Mini', name: 'Gold Mini', market: 'mcx', kind: 'mcx', currency: 'INR', prec: 0, unit: '/ 10 g', keys: 'mcx gold mini goldm' },
+    { id: 'mcxsilverm', short: 'Silver Mini', name: 'Silver Mini', market: 'mcx', kind: 'mcx', currency: 'INR', prec: 0, unit: '/ kg', keys: 'mcx silver mini silverm' },
+    { id: 'mcxcrudeoilm', short: 'Crude Oil Mini', name: 'Crude Oil Mini', market: 'mcx', kind: 'mcx', currency: 'INR', prec: 0, unit: '/ bbl', keys: 'mcx crude oil mini crudeoilm' },
+    { id: 'goldpetal', short: 'Gold Petal', name: 'Gold Petal', market: 'mcx', kind: 'mcx', currency: 'INR', prec: 0, unit: '/ g', keys: 'mcx gold petal 1 gram' },
+    { id: 'goldten', short: 'Gold Ten', name: 'Gold Ten', market: 'mcx', kind: 'mcx', currency: 'INR', prec: 0, unit: '/ 10 g', keys: 'mcx gold ten 10 gram' },
+    { id: 'goldguinea', short: 'Gold Guinea', name: 'Gold Guinea', market: 'mcx', kind: 'mcx', currency: 'INR', prec: 0, unit: '/ 8 g', keys: 'mcx gold guinea 8 gram' },
+    { id: 'silvermic', short: 'Silver Micro', name: 'Silver Micro', market: 'mcx', kind: 'mcx', currency: 'INR', prec: 0, unit: '/ kg', keys: 'mcx silver micro silvermic' },
+    { id: 'natgasmini', short: 'Natural Gas Mini', name: 'Natural Gas Mini', market: 'mcx', kind: 'mcx', currency: 'INR', prec: 1, unit: '/ MMBtu', keys: 'mcx natural gas mini natgasmini' },
+    { id: 'zincmini', short: 'Zinc Mini', name: 'Zinc Mini', market: 'mcx', kind: 'mcx', currency: 'INR', prec: 2, unit: '/ kg', keys: 'mcx zinc mini zincmini' },
+    { id: 'elecdmbl', short: 'Electricity', name: 'Electricity', market: 'mcx', kind: 'mcx', currency: 'INR', prec: 2, unit: '/ MWh', keys: 'mcx electricity power elecdmbl' }
   ];
+  var USD_LIST = [
+    { id: 'spgsci', short: 'S&P GSCI Index', name: 'S&P GSCI Commodity Index', market: 'usd', kind: 'index', sym: '^SPGSCI', currency: 'USD', prec: 2, unit: 'pts', keys: 'sp gsci commodities index benchmark', sub: 'S&P GSCI \u00b7 24-commodity production-weighted index \u00b7 USD \u00b7 live published index level' },
+    { id: 'usoil', short: 'USOIL', name: 'WTI Crude Oil', market: 'usd', kind: 'usd', sym: 'CL=F', currency: 'USD', prec: 2, unit: '/ bbl', keys: 'usoil wti crude oil cl=f petroleum dollar', sub: 'USOIL \u00b7 WTI crude oil future (CL=F, NYMEX) \u00b7 quoted in USD per barrel' },
+    { id: 'ukoil', short: 'UKOIL', name: 'Brent Crude Oil', market: 'usd', kind: 'usd', sym: 'BZ=F', currency: 'USD', prec: 2, unit: '/ bbl', keys: 'ukoil brent crude oil bz=f petroleum dollar', sub: 'UKOIL \u00b7 Brent crude oil future (BZ=F, NYMEX) \u00b7 quoted in USD per barrel' },
+    { id: 'xauusd', short: 'XAUUSD', name: 'Gold', market: 'usd', kind: 'usd', sym: 'GC=F', currency: 'USD', prec: 2, unit: '/ oz', keys: 'xauusd gold xau bullion comex gc=f dollar', sub: 'XAUUSD \u00b7 COMEX gold future (GC=F) \u00b7 quoted in USD per troy ounce' },
+    { id: 'xagusd', short: 'XAGUSD', name: 'Silver', market: 'usd', kind: 'usd', sym: 'SI=F', currency: 'USD', prec: 2, unit: '/ oz', keys: 'xagusd silver xag bullion comex si=f dollar', sub: 'XAGUSD \u00b7 COMEX silver future (SI=F) \u00b7 quoted in USD per troy ounce' },
+    { id: 'xptusd', short: 'XPTUSD', name: 'Platinum', market: 'usd', kind: 'usd', sym: 'PL=F', currency: 'USD', prec: 2, unit: '/ oz', keys: 'xptusd platinum xpt nysex pl=f dollar', sub: 'XPTUSD \u00b7 NYMEX platinum future (PL=F) \u00b7 quoted in USD per troy ounce' },
+    { id: 'xngusd', short: 'XNGUSD', name: 'Natural Gas', market: 'usd', kind: 'usd', sym: 'NG=F', currency: 'USD', prec: 3, unit: '/ MMBtu', keys: 'xngusd natural gas natgas henry hub ng=f dollar', sub: 'XNGUSD \u00b7 Henry Hub natural gas future (NG=F, NYMEX) \u00b7 quoted in USD per MMBtu' },
+    { id: 'xcuusd', short: 'XCUUSD', name: 'Copper', market: 'usd', kind: 'usd', sym: 'HG=F', currency: 'USD', prec: 4, unit: '/ lb', keys: 'xcuusd copper hg=f comex metal dollar', sub: 'XCUUSD \u00b7 COMEX copper future (HG=F) \u00b7 quoted in USD per pound' },
+    { id: 'aluusd', short: 'ALUUSD', name: 'Aluminium', market: 'usd', kind: 'usd', sym: 'ALI=F', currency: 'USD', prec: 1, unit: '/ t', keys: 'aluusd aluminium aluminum ali=f comex metal dollar', sub: 'ALUUSD \u00b7 COMEX aluminium future (ALI=F) \u00b7 quoted in USD per tonne' },
+    { id: 'corn', short: 'CORN', name: 'Corn', market: 'usd', kind: 'usd', sym: 'ZC=F', currency: 'USD', cents: true, prec: 2, unit: '/ bu', keys: 'corn maize zc=f cbt grain dollar cents', sub: 'CORN \u00b7 CBOT corn future (ZC=F) \u00b7 quoted in US cents per bushel' },
+    { id: 'wheat', short: 'WHEAT', name: 'Wheat', market: 'usd', kind: 'usd', sym: 'ZW=F', currency: 'USD', cents: true, prec: 2, unit: '/ bu', keys: 'wheat zw=f cbt grain dollar cents', sub: 'WHEAT \u00b7 CBOT wheat future (ZW=F) \u00b7 quoted in US cents per bushel' },
+    { id: 'soybean', short: 'SOYBEAN', name: 'Soybean', market: 'usd', kind: 'usd', sym: 'ZS=F', currency: 'USD', cents: true, prec: 2, unit: '/ bu', keys: 'soybean soy zs=f cbt grain dollar cents', sub: 'SOYBEAN \u00b7 CBOT soybean future (ZS=F) \u00b7 quoted in US cents per bushel' },
+    { id: 'coffee', short: 'COFFEE', name: 'Coffee', market: 'usd', kind: 'usd', sym: 'KC=F', currency: 'USD', cents: true, prec: 2, unit: '/ lb', keys: 'coffee kc=f soft dollar cents', sub: 'COFFEE \u00b7 ICE coffee future (KC=F) \u00b7 quoted in US cents per pound' },
+    { id: 'sugar', short: 'SUGAR', name: 'Sugar', market: 'usd', kind: 'usd', sym: 'SB=F', currency: 'USD', cents: true, prec: 2, unit: '/ lb', keys: 'sugar sb=f soft dollar cents', sub: 'SUGAR \u00b7 ICE sugar future (SB=F) \u00b7 quoted in US cents per pound' },
+    { id: 'cotton', short: 'COTTON', name: 'Cotton', market: 'usd', kind: 'usd', sym: 'CT=F', currency: 'USD', cents: true, prec: 2, unit: '/ lb', keys: 'cotton ct=f soft dollar cents', sub: 'COTTON \u00b7 ICE cotton future (CT=F) \u00b7 quoted in US cents per pound' }
+  ];
+  var COMS = MCX_LIST.concat(USD_LIST);
   var COMS_BY_ID = {}; COMS.forEach(function (x) { COMS_BY_ID[x.id] = x; });
+  function listForMode(mode) { return mode === 'usd' ? USD_LIST : MCX_LIST; }
   var MCX_RANGES = ['1D', '5D', '1M', '3M'];
   var RANGES = [
     { key: '1D', range: '1d', interval: '5m', intraday: true },
@@ -62,7 +95,9 @@
   var INTL_RANGES = [{ key: '1M', range: '1mo', interval: '60m', intraday: true }, { key: '3M', range: '3mo', interval: '1d', intraday: false }, { key: '1Y', range: '1y', interval: '1d', intraday: false }, { key: '5Y', range: '5y', interval: '1wk', intraday: false }];
 
   var state = {
-    active: false, view: null, body: null, instId: 'mcxgold', rangeKey: '1M', intlRangeKey: '1Y',
+    active: false, view: null, body: null, instId: 'mcxgold', mode: 'mcx', lastByMode: { mcx: 'mcxgold', usd: 'usoil' },
+    rangeKey: '1M', intlRangeKey: '1Y',
+    searchOpen: false, searchIndex: 0, searchResults: [],
     data: null, cache: {}, timer: 0, intlTimer: 0, fs: null, lastFsRefresh: 0, tick: 0,
     chart: null, candle: null, vol: null, ma20: null, ma50: null, legendData: [], drawings: {}, drawTool: 'cursor', drawItems: [], drawDrag: null,
     intlChart: null, intlData: null, intlRows: [], loading: false, reqSeq: 0, faqReady: false, prevOptionsHidden: null, optionHostObserver: null,
@@ -91,7 +126,7 @@
 
   function fmtPrice(v, inst) {
     if (!isNum(v)) return '—';
-    var cur = inst && inst.currency === 'INR' ? '₹' : '$';
+    var cur = inst && inst.cents ? '¢' : (inst && inst.currency === 'INR' ? '₹' : '$');
     var prec = inst && isNum(inst.prec) ? inst.prec : 2;
     return cur + Number(v).toLocaleString('en-IN', { minimumFractionDigits: prec, maximumFractionDigits: prec });
   }
@@ -222,7 +257,7 @@
   function loadInstrument(inst, rangeKey, bucketMs) {
     if (inst.kind === 'mcx') return fetchMcxChart(inst, rangeKey);
     var r = RANGE_BY_KEY[rangeKey] || RANGE_BY_KEY['1Y'];
-    var bkt = bucket(bucketMs || 60000);
+    var bkt = bucket(bucketMs || (inst.kind === 'usd' ? 30000 : 60000));
     var ck = inst.id + '|' + r.key + '|' + bkt;
     if (state.cache[ck]) return Promise.resolve(state.cache[ck]);
     return Promise.all([fetchChart(inst.sym, r, bucketMs), fetchQuote(inst.sym, bucketMs)]).then(function (arr) {
@@ -305,24 +340,35 @@
 
   /* ---------------- shell HTML ---------------- */
   function shellHtml() {
-    var pills = COMS.map(function (x) { return '<button type="button" class="sfc-pill" data-sfc-inst="' + x.id + '" aria-pressed="false">' + esc(x.short === 'Commodities Index' ? 'S&P GSCI Index' : x.short) + '</button>'; }).join('');
     var ranges = RANGES.map(function (r) { return '<button type="button" class="sfc-tf" data-sfc-range="' + r.key + '" aria-pressed="' + (r.key === state.rangeKey) + '">' + r.key + '</button>'; }).join('');
     var intlRanges = INTL_RANGES.map(function (r) { return '<button type="button" class="sfc-tf" data-sfc-iran="' + r.key + '" aria-pressed="' + (r.key === state.intlRangeKey) + '">' + r.key + '</button>'; }).join('');
     return '<div class="sfc" id="sfcApp">' +
       '<section class="sfc-card sfc-hero" aria-label="Commodity quote">' +
-        '<div class="sfc-pills" role="group" aria-label="Choose commodity">' + pills + '</div>' +
+        '<div class="sfc-nav">' +
+          '<div class="sfc-modes" role="group" aria-label="Commodity market">' +
+            '<button type="button" class="sfc-mode is-on" data-sfc-mode="mcx" aria-pressed="true">MCX India</button>' +
+            '<button type="button" class="sfc-mode" data-sfc-mode="usd" aria-pressed="false">Global USD</button>' +
+          '</div>' +
+          '<div class="sfc-search">' +
+            '<svg class="sfc-search-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.2 4.2"/></svg>' +
+            '<input class="sfc-search-in" id="sfcSearchInput" type="search" role="combobox" aria-expanded="false" aria-controls="sfcSearchList" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Search gold, silver, crude oil, natural gas, copper" aria-label="Search commodities">' +
+            '<button type="button" class="sfc-search-clear" data-sfc-search-clear aria-label="Clear search" hidden>\u00d7</button>' +
+            '<ul class="sfc-search-list" id="sfcSearchList" role="listbox" aria-label="Matching commodities" hidden></ul>' +
+          '</div>' +
+        '</div>' +
         '<div class="sfc-head">' +
           '<div class="sfc-head-id"><div class="sfc-eyebrow"><span class="sfc-dot"></span><span id="sfcKind">Live market</span></div>' +
-            '<h2 class="sfc-title" id="sfcTitle">—</h2><p class="sfc-sub" id="sfcSub">—</p></div>' +
-          '<div class="sfc-head-px"><div class="sfc-price" id="sfcPrice">—</div><div class="sfc-delta" id="sfcDelta" aria-live="polite">—</div><div class="sfc-upd" id="sfcUpd">Loading chart…</div></div>' +
+            '<h2 class="sfc-title" id="sfcTitle">\u2014</h2><p class="sfc-sub" id="sfcSub">\u2014</p></div>' +
+          '<div class="sfc-head-px"><div class="sfc-price" id="sfcPrice">\u2014</div><div class="sfc-delta" id="sfcDelta" aria-live="polite">\u2014</div><div class="sfc-upd" id="sfcUpd">Loading chart\u2026</div></div>' +
         '</div>' +
         '<div class="sfc-metrics" id="sfcMetrics" aria-label="Session statistics"></div>' +
       '</section>' +
       '<section class="sfc-card sfc-chartcard" aria-label="Commodity price chart">' +
-        '<div class="sfc-ctop"><div class="sfc-brand"><span class="sfc-sym" id="sfcChartSym">—</span><span class="sfc-cname" id="sfcChartName">—</span><span class="sfc-cmeta" id="sfcChartMeta"></span></div>' +
+        '<div class="sfc-ctop"><div class="sfc-brand"><span class="sfc-sym" id="sfcChartSym">\u2014</span><span class="sfc-cname" id="sfcChartName">\u2014</span><span class="sfc-cmeta" id="sfcChartMeta"></span></div>' +
           '<div class="sfc-cactions"><div class="sfc-indset" role="group" aria-label="Moving averages"><button type="button" class="sfc-ind is-on" data-sfc-ma="20" aria-pressed="true"><i class="ma20"></i>MA 20</button><button type="button" class="sfc-ind is-on" data-sfc-ma="50" aria-pressed="true"><i class="ma50"></i>MA 50</button></div>' +
             '<div class="sfc-tfset" id="sfcRanges" role="group" aria-label="Chart range">' + ranges + '</div>' +
-            '<button type="button" class="sfc-fsbtn" data-sfc-fs aria-label="Expand chart to full screen" title="Compare commodities in full screen">' + svgExpand() + '<span>Full screen</span></button></div></div>' +
+            '<button type="button" class="sfc-fsbtn" data-sfc-fs4 aria-label="Compare four charts side by side" title="Compare 4 charts side by side">' + svgGrid4() + '<span>4 charts</span></button>' +
+            '<button type="button" class="sfc-fsbtn" data-sfc-fs aria-label="Expand chart to full screen" title="Open full screen charts">' + svgExpand() + '<span>Full screen</span></button></div></div>' +
         '<div class="sfc-legend" id="sfcLegend" aria-live="off"><span class="sfc-lg-muted">Loading price history…</span></div>' +
         '<div class="sfc-stage" id="sfcStage">' +
           '<div class="sfc-rail" role="toolbar" aria-label="Chart tools">' +
@@ -353,6 +399,7 @@
     '</div>';
   }
   function svgExpand() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>'; }
+  function svgGrid4() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="1.6"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="1.6"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="1.6"/><rect x="13" y="13" width="7.5" height="7.5" rx="1.6"/></svg>'; }
   function svgCursor() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v16l4.2-3.8 2.8 5 2.2-1.2-2.8-4.8H17L5 3z"/></svg>'; }
   function svgTrend() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17 20 6"/><circle cx="4" cy="17" r="1.9"/><circle cx="20" cy="6" r="1.9"/></svg>'; }
   function svgHline() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18"/><circle cx="9" cy="12" r="2"/></svg>'; }
@@ -360,8 +407,9 @@
   function svgTrash() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>'; }
 
   /* ---------------- main quote + chart ---------------- */
+  function currentInst() { return COMS_BY_ID[state.instId] || MCX_LIST[0]; }
   function syncMainRanges() {
-    var inst = COMS_BY_ID[state.instId] || COMS[0];
+    var inst = currentInst();
     $$('[data-sfc-range]').forEach(function (b) {
       var k = b.getAttribute('data-sfc-range');
       var allow = rangeAllowed(inst, k);
@@ -370,11 +418,105 @@
       b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
   }
-  function syncPills() {
-    $$('[data-sfc-inst]').forEach(function (b) { var on = b.getAttribute('data-sfc-inst') === state.instId; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-    syncMainRanges();
+  function searchKeys(inst) { return (inst.short + ' ' + inst.name + ' ' + (inst.sym || '') + ' ' + (inst.keys || '')).toLowerCase(); }
+  function filterComs(mode, q) {
+    var list = listForMode(mode), s = String(q || '').trim().toLowerCase();
+    if (!s) return list.slice();
+    var words = s.split(/\s+/).filter(Boolean);
+    return list.filter(function (x) { var k = searchKeys(x); return words.every(function (w) { return k.indexOf(w) >= 0; }); });
   }
-  function metaFor(inst) { return inst.kind === 'mcx' ? 'Live MCX futures' : 'S&P GSCI index'; }
+  function updateSearchUI() {
+    var inst = currentInst(), input = $('#sfcSearchInput'), clr = $('[data-sfc-search-clear]');
+    if (input) {
+      input.placeholder = state.mode === 'usd' ? 'Search USOIL, UKOIL, XAUUSD, silver, copper, corn' : 'Search gold, silver, crude oil, natural gas, copper';
+      input.setAttribute('aria-label', state.mode === 'usd' ? 'Search global USD commodities' : 'Search MCX India commodities');
+      if (!state.searchOpen && document.activeElement !== input) input.value = inst.short;
+      else if (!state.searchOpen) input.value = inst.short;
+    }
+    if (clr) clr.hidden = !(state.searchOpen && input && input.value && input.value.toLowerCase() !== inst.short.toLowerCase());
+    $$('[data-sfc-mode]').forEach(function (b) { var on = b.getAttribute('data-sfc-mode') === state.mode; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  }
+  function renderSearchList(q) {
+    var list = $('#sfcSearchList'); if (!list) return;
+    var rows = filterComs(state.mode, q);
+    state.searchResults = rows; state.searchQuery = q || '';
+    if (state.searchIndex >= rows.length) state.searchIndex = 0;
+    if (!rows.length) {
+      list.innerHTML = '<li class="sfc-search-empty" role="presentation">No matching ' + (state.mode === 'usd' ? 'USD contracts' : 'MCX contracts') + ' for \u201c' + esc(q) + '\u201d</li>';
+    } else {
+      list.innerHTML = rows.map(function (x, i) {
+        var sel = i === state.searchIndex;
+        var tag = x.kind === 'mcx' ? ('MCX \u00b7 \u20b9 ' + x.unit) : (x.kind === 'index' ? 'S&P GSCI index \u00b7 USD' : (x.sym + ' \u00b7 USD ' + x.unit));
+        return '<li class="sfc-search-opt' + (sel ? ' is-active' : '') + '" id="sfcOpt' + i + '" role="option" aria-selected="' + (sel ? 'true' : 'false') + '" data-sfc-opt="' + x.id + '">' +
+          '<span class="sfc-search-opt-main"><b>' + esc(x.name) + '</b><span>' + esc(x.short) + ' \u00b7 ' + esc(tag) + '</span></span>' +
+          '<span class="sfc-search-opt-badge">' + (x.kind === 'mcx' ? 'MCX' : 'USD') + '</span></li>';
+      }).join('');
+    }
+    var input = $('#sfcSearchInput');
+    if (input) {
+      input.setAttribute('aria-expanded', 'true');
+      if (rows.length) input.setAttribute('aria-activedescendant', 'sfcOpt' + state.searchIndex); else input.removeAttribute('aria-activedescendant');
+    }
+  }
+  function openSearch(q, selectAll) {
+    state.searchOpen = true; state.searchIndex = 0;
+    var input = $('#sfcSearchInput'), list = $('#sfcSearchList');
+    if (!input || !list) return;
+    if (selectAll && input.select) { try { input.select(); } catch (e) {} }
+    renderSearchList(q || '');
+    list.hidden = false;
+    var wrap = input.closest('.sfc-search'); if (wrap) wrap.classList.add('is-open');
+    var clr = $('[data-sfc-search-clear]'); if (clr) clr.hidden = !(input.value && input.value.toLowerCase() !== currentInst().short.toLowerCase());
+    // query focus should show the full list: if value equals the selected label, show all
+    if (!q && input.value && input.value.toLowerCase() === currentInst().short.toLowerCase()) renderSearchList('');
+  }
+  function closeSearch() {
+    state.searchOpen = false; state.searchQuery = '';
+    var input = $('#sfcSearchInput'), list = $('#sfcSearchList');
+    if (list) list.hidden = true;
+    if (input) { input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); input.value = currentInst().short; }
+    var wrap = document.querySelector('.sfc-search'); if (wrap) wrap.classList.remove('is-open');
+    var clr = $('[data-sfc-search-clear]'); if (clr) clr.hidden = true;
+  }
+  function moveSearch(delta) {
+    var rows = state.searchResults || [];
+    if (!rows.length) return;
+    state.searchIndex = (state.searchIndex + delta + rows.length) % rows.length;
+    renderSearchList(state.searchQuery || '');
+    var list = $('#sfcSearchList'); var act = list ? list.querySelector('.sfc-search-opt.is-active') : null;
+    if (act && act.scrollIntoView) { try { act.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
+  }
+  function selectInstrument(id, opts) {
+    opts = opts || {};
+    if (!COMS_BY_ID[id]) return;
+    var inst = COMS_BY_ID[id];
+    state.mode = inst.market || 'mcx';
+    state.lastByMode[state.mode] = id;
+    if (id !== state.instId) {
+      state.instId = id;
+      if (!rangeAllowed(inst, state.rangeKey)) state.rangeKey = '1M';
+      state.data = null;
+      closeSearch();
+      syncPills();
+      disposeMainChart();
+      var h0 = $('#sfcChart'); if (h0) h0.innerHTML = '';
+      loadMain({});
+    } else {
+      closeSearch();
+      syncPills();
+    }
+  }
+  function setMode(mode) {
+    if (mode !== 'mcx' && mode !== 'usd') return;
+    if (state.mode === mode) { syncPills(); return; }
+    state.mode = mode;
+    var target = state.lastByMode[mode] || (mode === 'usd' ? 'usoil' : 'mcxgold');
+    var tin = COMS_BY_ID[target];
+    if (!rangeAllowed(tin, state.rangeKey)) state.rangeKey = '1M';
+    selectInstrument(target);
+  }
+  function syncPills() { syncMainRanges(); updateSearchUI(); }
+  function metaFor(inst) { return inst.kind === 'mcx' ? 'Live MCX futures' : (inst.kind === 'usd' ? 'Global USD futures' : 'S&P GSCI index'); }
   function instSub(inst, data) {
     if (inst.kind === 'mcx' && data && data.contract && data.contract.name) {
       var c = data.contract;
@@ -417,9 +559,9 @@
     if (delta) { delta.className = 'sfc-delta ' + dcls; delta.textContent = arrow + ' ' + fmtSigned(data.change, inst) + ' (' + fmtPct(data.changePct) + ')'; }
     if (upd) upd.textContent = 'Last tick ' + istClock(data.time) + ' · refreshed ' + istClock() + ' · updates every ' + (inst.kind === 'mcx' ? '15' : '60') + ' s' + (data.stale ? ' · cached' : '');
     var cs = $('#sfcChartSym'), cn = $('#sfcChartName'), cm = $('#sfcChartMeta');
-    if (cs) cs.textContent = inst.kind === 'mcx' ? ('MCX ' + inst.short.toUpperCase().replace('MCX ', '')) : 'S&P GSCI';
-    if (cn) cn.textContent = inst.name + (inst.kind === 'mcx' && data.contract && data.contract.name ? ' · ' + data.contract.name : (inst.kind === 'index' ? ' · S&P GSCI' : ''));
-    if (cm) cm.textContent = (inst.currency === 'INR' ? '₹ · ' : '$ · ') + rangeLabel(data.rangeKey) + (inst.kind === 'mcx' && data.contract && data.contract.expiry ? ' · Expiry ' + fmtExpiry(data.contract.expiry) : '');
+    if (cs) cs.textContent = inst.kind === 'mcx' ? ('MCX ' + inst.short.toUpperCase().replace('MCX ', '')) : (inst.kind === 'usd' ? inst.short : 'S&P GSCI');
+    if (cn) cn.textContent = inst.name + (inst.kind === 'mcx' && data.contract && data.contract.name ? ' \u00b7 ' + data.contract.name : (inst.kind === 'index' ? ' \u00b7 S&P GSCI' : (inst.kind === 'usd' ? ' \u00b7 ' + inst.short + ' (' + inst.sym + ')' : '')));
+    if (cm) cm.textContent = (inst.cents ? '\u00a2 \u00b7 ' : (inst.currency === 'INR' ? '\u20b9 \u00b7 ' : '$ \u00b7 ')) + rangeLabel(data.rangeKey) + (inst.kind === 'mcx' && data.contract && data.contract.expiry ? ' \u00b7 Expiry ' + fmtExpiry(data.contract.expiry) : '');
     var sum = $('#sfcSummary');
     if (sum && data.bars.length) {
       var lo = Infinity, hi = -Infinity; data.bars.forEach(function (b) { if (b.low < lo) lo = b.low; if (b.high > hi) hi = b.high; });
@@ -580,10 +722,10 @@
   function setTitle() {
     var t = document.getElementById('mkTitle'), s = document.getElementById('mkSub');
     if (t) t.textContent = 'Commodity';
-    if (s) s.textContent = 'Real MCX futures gold, silver, crude oil and more with live charts, 4-chart comparison and international benchmarks.';
+    if (s) s.textContent = 'Search MCX India commodities or global USD contracts like USOIL, XAUUSD and copper, with live charts and 4-chart comparison.';
     var head = (state.view || document).querySelector('.ab-head');
     var badge = head ? head.querySelector('.ab-badge') : null;
-        if (badge) { if (!state.badgeEl) { state.badgeEl = badge; state.badgeOrig = badge.innerHTML; } badge.textContent = 'Live MCX futures \u00b7 updates every 15 s'; }
+            if (badge) { if (!state.badgeEl) { state.badgeEl = badge; state.badgeOrig = badge.innerHTML; } badge.textContent = 'MCX India & Global USD \u00b7 4-chart compare'; }
   }
   function restoreTitle() {
     if (state.badgeEl && state.badgeOrig != null) { state.badgeEl.innerHTML = state.badgeOrig; state.badgeEl = null; state.badgeOrig = null; }
@@ -686,10 +828,11 @@
   function refreshIntl() { loadIntlChart(); loadIntlPrices(); }
 
   /* ---------------- full screen 4-chart comparison ---------------- */
-  function openFs() {
+  function openFs(layoutArg) {
     if (state.fs) return;
     state.fsTrigger = document.activeElement;
-    var defaults = ['comdex', 'mcxgold', 'mcxsilver', 'crude'];
+    var initLayout = layoutArg === '1' ? '1' : '4';
+    var defaults = ['mcxgold', 'crude', 'usoil', 'xauusd', 'mcxsilver', 'spgsci'];
     var panes = [];
     if (state.instId) panes.push(state.instId);
     defaults.forEach(function (id) { if (panes.length < 4 && panes.indexOf(id) < 0) panes.push(id); });
@@ -697,15 +840,15 @@
     var el = document.createElement('div');
     el.className = 'sfc-fs'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Commodity comparison charts');
     var startRange = state.rangeKey;
-    if (!fsPanesAllow(panes.slice(0, 4), '4', startRange)) startRange = '1M';
-    state.fs = { el: el, layout: '4', rangeKey: startRange, panes: panes.slice(0, 4), charts: [], seq: 0 };
+    if (!fsPanesAllow(panes.slice(0, 4), initLayout, startRange)) startRange = '1M';
+    state.fs = { el: el, layout: initLayout, rangeKey: startRange, panes: panes.slice(0, 4), charts: [], seq: 0 };
     el.innerHTML = '<div class="sfc-fs-inner">' +
-      '<div class="sfc-fs-head"><div><h3 class="sfc-fs-title">Compare commodities</h3><p class="sfc-fs-eyebrow">Real MCX futures, S&amp;P GSCI index and international benchmarks</p></div>' +
-      '<div class="sfc-fs-tools"><div class="sfc-tfset" role="group" aria-label="Full screen layout"><button type="button" class="sfc-tf" data-sfc-fslay="1" aria-pressed="false">1 chart</button><button type="button" class="sfc-tf is-on" data-sfc-fslay="4" aria-pressed="true">4 charts</button></div>' +
+      '<div class="sfc-fs-head"><div><h3 class="sfc-fs-title">Compare commodities</h3><p class="sfc-fs-eyebrow">MCX India futures, global USD contracts like USOIL / XAUUSD and the S&amp;P GSCI index</p></div>' +
+      '<div class="sfc-fs-tools"><div class="sfc-tfset" role="group" aria-label="Full screen layout"><button type="button" class="sfc-tf' + (initLayout === '1' ? ' is-on' : '') + '" data-sfc-fslay="1" aria-pressed="' + (initLayout === '1') + '">1 chart</button><button type="button" class="sfc-tf' + (initLayout === '4' ? ' is-on' : '') + '" data-sfc-fslay="4" aria-pressed="' + (initLayout === '4') + '">4 charts</button></div>' +
       '<div class="sfc-tfset" role="group" aria-label="Comparison range" id="sfcFsRanges">' + RANGES.map(function (r) { return '<button type="button" class="sfc-tf' + (r.key === state.fs.rangeKey ? ' is-on' : '') + '" data-sfc-fsrange="' + r.key + '" aria-pressed="' + (r.key === state.fs.rangeKey) + '">' + r.key + '</button>'; }).join('') + '</div>' +
       '<button type="button" class="sfc-fsclose" data-sfc-fsclose aria-label="Close full screen comparison">' + IC_CLOSE_STR + '<span>Close</span></button></div></div>' +
       '<div class="sfc-fs-body" id="sfcFsBody"></div>' +
-      '<div class="sfc-fs-foot"><span>MCX futures: live exchange feed via Groww \u00b7 S&amp;P GSCI &amp; international futures: Yahoo Finance \u00b7 educational only</span><span id="sfcFsUpd"></span></div></div>';
+      '<div class="sfc-fs-foot"><span>MCX India: live exchange feed via Groww \u00b7 Global USD, S&amp;P GSCI &amp; watchlist: Yahoo Finance \u00b7 educational only</span><span id="sfcFsUpd"></span></div></div>';
     document.body.appendChild(el);
     document.body.classList.add('sfc-fs-open');
     document.documentElement.classList.add('sfc-fs-open');
@@ -725,7 +868,7 @@
         syncFsRanges();
         var sub = state.fs.el.querySelector('[data-pane-sub="' + i + '"]');
         var inst = COMS_BY_ID[sel.value] || COMS[0];
-        if (sub) sub.textContent = inst.kind === 'mcx' ? 'Live MCX futures' : (inst.sub || '');
+        if (sub) sub.textContent = inst.kind === 'mcx' ? 'Live MCX futures' : (inst.kind === 'usd' ? inst.short + ' \u00b7 Global USD' : (inst.sub || ''));
         if (state.fs.rangeKey !== prevRange) loadFsAll(); else loadFsPane(i);
       }
     });
@@ -761,14 +904,15 @@
     body.className = 'sfc-fs-body';
     if (fs.layout === '4') body.classList.add('is-grid');
     var title = $('.sfc-fs-title', fs.el);
-    if (title) title.textContent = fs.layout === '4' ? 'Compare commodities' : 'Commodity chart';
+    if (title) title.textContent = fs.layout === '4' ? 'Compare commodities' : ('Commodity chart \u00b7 ' + ((COMS_BY_ID[fs.panes[0]] || COMS[0]).short));
     body.innerHTML = list.map(function (id, i) {
       var inst = COMS_BY_ID[id] || COMS[0];
-      var opts = COMS.map(function (x) { return '<option value="' + x.id + '"' + (x.id === id ? ' selected' : '') + '>' + esc(x.short) + '</option>'; }).join('');
+      var optRow = function (x) { return '<option value="' + x.id + '"' + (x.id === id ? ' selected' : '') + '>' + esc(x.short === 'MCX Gold' ? 'MCX Gold' : x.short) + '</option>'; };
+      var opts = '<optgroup label="MCX India">' + MCX_LIST.map(optRow).join('') + '</optgroup><optgroup label="Global USD">' + USD_LIST.map(optRow).join('') + '</optgroup>';
       return '<section class="sfc-pane" aria-label="' + esc(inst.name) + '">' +
         '<div class="sfc-pane-head"><label class="sfc-pane-pick"><span class="sfc-sr">Commodity ' + (i + 1) + '</span><select class="sfc-psel" data-sfc-pane="' + i + '">' + opts + '</select></label>' +
         '<div class="sfc-pane-px"><b data-pane-price="' + i + '">—</b><span data-pane-delta="' + i + '">—</span></div></div>' +
-        '<div class="sfc-pane-sub" data-pane-sub="' + i + '">' + esc(inst.kind === 'mcx' ? 'Live MCX futures' : (inst.sub || '')) + '</div>' +
+        '<div class="sfc-pane-sub" data-pane-sub="' + i + '">' + esc(inst.kind === 'mcx' ? 'Live MCX futures' : (inst.kind === 'usd' ? inst.short + ' \u00b7 Global USD' : (inst.sub || ''))) + '</div>' +
         '<div class="sfc-pane-chart" data-pane-chart="' + i + '"><div class="sfc-skel sfc-skel-sm" aria-hidden="true"></div></div></section>';
     }).join('');
     loadFsAll();
@@ -822,17 +966,17 @@
     if (title) title.textContent = 'Commodity data rules, in plain terms';
     if (!host) return;
     var items = [
-      { q: 'Where do the commodity quotes, index levels and candle history come from?', a: 'MCX Gold, MCX Silver, Crude Oil, Natural Gas, Copper, Aluminium, Zinc and Nickel are real MCX futures contracts. Their prices, day high/low, volume, open interest and candle history are read from the live MCX exchange feed through Groww by this site\u2019s own server bridge, and the open tab refreshes every 15 seconds while MCX is trading. No currency conversion and no synthetic values are used. The Commodities Index is the published S&P GSCI index, and the international futures below are real US futures quotes from Yahoo Finance; exchange feeds can be delayed, and the last-tick time above each panel shows the exact timestamp.' },
-      { q: 'Which MCX contract is shown for each commodity?', a: 'The nearest active expiry (front-month) futures contract on MCX \u2014 for example Gold 5 Feb 2027 or Crude Oil 19 Jan 2027. The contract name, expiry date and lot size are printed below the price and refresh automatically when a contract expires and rolls to the next expiry. Prices are quoted in rupees per 10 grams for gold, per kilogram for silver and base metals, per barrel for crude oil and per MMBtu for natural gas, exactly as MCX quotes them.' },
-      { q: 'Why do MCX charts show 1D, 5D, 1M and 3M ranges?', a: 'Those are the ranges the live MCX candle feed provides: 5-minute candles for 1D, 30-minute candles for 5D, 4-hour candles for 1M and daily candles for 3M. Longer MCX history is not offered by this feed, so the longer range buttons are hidden for MCX contracts rather than filled with estimates. The S&P GSCI index still carries every range.' },
-      { q: 'What is the S&P GSCI commodity index?', a: 'The S&P GSCI (Yahoo symbol ^SPGSCI) is a production-weighted index of 24 commodity futures published by S&P Dow Jones Indices. It is a real published index level, not a value calculated by this site. The international panel below shows the same index with its own range switch.' },
-      { q: 'Which international commodities are listed below the index chart?', a: 'Fourteen US-listed commodity futures from Yahoo Finance: gold, silver, platinum, WTI crude, Brent crude, natural gas, copper, aluminium, corn, wheat, soybean, coffee, sugar and cotton. Metals and energy are shown in US dollars; grains and softs are shown in US cents per bushel or pound exactly as Yahoo Finance quotes them (currency USX).' },
-      { q: 'What happens in full screen, and can I draw on the chart?', a: 'Full screen opens a four-chart comparison grid so four commodities can be watched side by side; each pane has its own commodity picker, a 1-chart / 4-charts switch and the same range pills (only ranges the selected contracts support are shown). On the main chart, the rail on the left has a crosshair cursor, a trend line, a horizontal line, undo and clear, plus the full-screen button. Drawings stay in this browser, per commodity and range. Escape or Close leaves full screen.' },
+      { q: 'Where do the commodity quotes, index levels and candle history come from?', a: 'MCX India contracts are real MCX futures. Their prices, day high/low, volume, open interest and candles are read from the live MCX exchange feed through Groww by this site\u2019s own server bridge, refreshed every 15 seconds while the tab is open. The Global USD contracts (USOIL, UKOIL, XAUUSD, silver, metals, grains and softs) and the S&P GSCI index are real international futures and index data from Yahoo Finance, refreshed every 30 seconds; the last-tick time above each chart always shows the exact timestamp, and exchange feeds can be delayed.' },
+      { q: 'How does the search work?', a: 'Pick MCX India or Global USD, then type a name or ticker in the search bar \u2014 for example gold, crude oil, natural gas, copper, zinc, USOIL, UKOIL, XAUUSD, XAGUSD, corn or cotton. A list of matching contracts opens; use the mouse or the up/down arrow keys and Enter to load one. The range buttons and chart controls adapt to the instrument you pick.' },
+      { q: 'What is the difference between MCX India and Global USD?', a: 'MCX India shows rupee-quoted MCX futures for the nearest active expiry contract (for example Gold 5 Feb 2027 or Crude Oil 19 Jan 2027) with the contract name, expiry and lot size printed below the price. Global USD shows dollar-quoted international benchmarks \u2014 USOIL is the WTI crude future (CL=F), UKOIL is Brent (BZ=F), XAUUSD is COMEX gold (GC=F) and so on; metals and energy are in US dollars per ounce, pound, tonne or MMBtu, and grains and softs are in US cents per bushel or pound exactly as Yahoo Finance publishes them. No currency conversion and no synthetic values are used.' },
+      { q: 'Why do MCX charts show 1D, 5D, 1M and 3M ranges?', a: 'Those are the ranges the live MCX candle feed provides: 5-minute candles for 1D, 30-minute candles for 5D, 4-hour candles for 1M and daily candles for 3M. Longer MCX history is not offered by this feed, so the longer range buttons are hidden for MCX contracts rather than filled with estimates. Global USD contracts and the S&P GSCI index carry every range up to MAX.' },
+      { q: 'What happens when I open 4 charts or full screen, and can I draw on the chart?', a: 'The 4 charts button (and the full-screen button) opens a comparison workspace: by default four charts are shown side by side, each with its own contract picker (grouped into MCX India and Global USD), live price, change and range pills. Use the 1 chart / 4 charts switch at the top to change the layout; only ranges supported by every visible contract are offered. On the main chart, the rail on the left has a crosshair cursor, a trend line, a horizontal line, undo and clear. Drawings stay in this browser, per instrument and range. Escape or Close leaves the workspace.' },
+      { q: 'Which international commodities are listed in the watchlist below?', a: 'Fourteen US-listed commodity futures from Yahoo Finance: gold, silver, platinum, WTI crude, Brent crude, natural gas, copper, aluminium, corn, wheat, soybean, coffee, sugar and cotton, with the S&P GSCI index chart above them. Grains and softs are shown in US cents per bushel or pound as Yahoo Finance quotes them (currency USX).' },
       { q: 'Is the NIFTY option chain shown on this tab?', a: 'No. The NSE option chain belongs to the Live Indices tab (indices and F&O stocks) and is hidden while the Commodity tab is open.' },
       { q: 'Is this investment or trading advice?', a: 'No. The Commodity tab is an educational market viewer built from live exchange and public market data. Prices are indicative and can be delayed; nothing here is a recommendation to trade. Verify every figure with your broker or the exchange before acting.' }
     ];
-    var cats = [{ id: 'c1', label: 'Data & refresh' }, { id: 'c2', label: 'MCX contracts' }, { id: 'c3', label: 'Index' }, { id: 'c4', label: 'International list' }, { id: 'c5', label: 'Chart & full screen' }];
-    if (root.SHFaqGlass && root.SHFaqGlass.mount) root.SHFaqGlass.mount(host, { prefix: 'sfcfaq', items: items, cats: cats, catOf: ['c1', 'c2', 'c3', 'c3', 'c4', 'c5', 'c5', 'c1'], aria: 'Commodity FAQ categories', search: 'Search commodity questions' });
+    var cats = [{ id: 'c1', label: 'Data & refresh' }, { id: 'c2', label: 'Search & markets' }, { id: 'c3', label: 'Contracts' }, { id: 'c4', label: 'Charts & watchlist' }, { id: 'c5', label: 'Disclaimer' }];
+    if (root.SHFaqGlass && root.SHFaqGlass.mount) root.SHFaqGlass.mount(host, { prefix: 'sfcfaq', items: items, cats: cats, catOf: ['c1', 'c2', 'c2', 'c3', 'c4', 'c4', 'c4', 'c5'], aria: 'Commodity FAQ categories', search: 'Search commodity questions' });
     else host.innerHTML = '<p style="font-weight:700">' + esc(items[0].q) + '</p><p style="font-size:13px;line-height:1.55">' + esc(items[0].a) + '</p>';
     state.faqReady = true;
   }
@@ -870,7 +1014,7 @@
       if (!state.active) return;
       state.tick++;
       var inst = COMS_BY_ID[state.instId] || COMS[0];
-      if (inst.kind === 'mcx' || state.tick % 4 === 0) refreshLive();
+      if (inst.kind === 'mcx' || (inst.kind === 'usd' && state.tick % 2 === 0) || state.tick % 4 === 0) refreshLive();
     }, 15000);
     state.intlTimer = setInterval(function () { if (state.active) refreshIntl(); }, 60000);
   }
@@ -879,14 +1023,20 @@
     var body = state.body; if (!body || body._sfcEvents) return; body._sfcEvents = true;
     body.addEventListener('click', function (e) {
       var t = e.target; if (!t || !t.closest || !state.active) return;
-      var instBtn = t.closest('[data-sfc-inst]');
-      if (instBtn) { var nid = instBtn.getAttribute('data-sfc-inst'); if (nid && COMS_BY_ID[nid] && nid !== state.instId) { state.instId = nid; var ninst = COMS_BY_ID[nid]; if (!rangeAllowed(ninst, state.rangeKey)) state.rangeKey = '1M'; state.data = null; syncPills(); disposeMainChart(); var h0 = $('#sfcChart'); if (h0) h0.innerHTML = ''; loadMain({}); } return; }
+      var opt = t.closest('[data-sfc-opt]');
+      if (opt) { e.preventDefault(); selectInstrument(opt.getAttribute('data-sfc-opt')); return; }
+      var modeBtn = t.closest('[data-sfc-mode]');
+      if (modeBtn) { setMode(modeBtn.getAttribute('data-sfc-mode')); return; }
+      var clearBtn = t.closest('[data-sfc-search-clear]');
+      if (clearBtn) { var inp = $('#sfcSearchInput'); if (inp) { inp.value = ''; inp.focus(); openSearch('', false); renderSearchList(''); } return; }
+      var fs4 = t.closest('[data-sfc-fs4]');
+      if (fs4) { openFs('4'); return; }
       var rb = t.closest('[data-sfc-range]');
       if (rb) { var rk = rb.getAttribute('data-sfc-range'); if (rk && RANGE_BY_KEY[rk] && rk !== state.rangeKey) { state.rangeKey = rk; syncPills(); var cs = $('#sfcChart'); if (cs) cs.innerHTML = '<div class="sfc-skel" aria-hidden="true"></div>'; disposeMainChart(); loadMain({}); } return; }
       var tire = t.closest('[data-sfc-iran]');
       if (tire) { var ik = tire.getAttribute('data-sfc-iran'); if (ik) { state.intlRangeKey = ik; loadIntlChart(); } return; }
       var fsb = t.closest('[data-sfc-fs]');
-      if (fsb) { openFs(); return; }
+      if (fsb) { openFs('4'); return; }
       var tool = t.closest('[data-sfc-tool]');
       if (tool) { setDrawTool(tool.getAttribute('data-sfc-tool')); return; }
       var undo = t.closest('[data-sfc-undo]');
@@ -898,10 +1048,39 @@
       var retry = t.closest('[data-sfc-retry]');
       if (retry) { loadMain({}); return; }
     });
+    body.addEventListener('input', function (e) {
+      if (e.target && e.target.id === 'sfcSearchInput') {
+        state.searchOpen = true; state.searchIndex = 0;
+        var list = $('#sfcSearchList'); if (list) list.hidden = false;
+        var wrap = e.target.closest('.sfc-search'); if (wrap) wrap.classList.add('is-open');
+        renderSearchList(e.target.value);
+        var clr = $('[data-sfc-search-clear]'); if (clr) clr.hidden = !(e.target.value && e.target.value.toLowerCase() !== currentInst().short.toLowerCase());
+      }
+    });
+    body.addEventListener('focusin', function (e) {
+      if (e.target && e.target.id === 'sfcSearchInput' && !state.searchOpen) openSearch('', true);
+    });
     body.addEventListener('keydown', function (e) {
+      var target = e.target;
+      if (target && target.id === 'sfcSearchInput') {
+        if (e.key === 'ArrowDown') { e.preventDefault(); if (!state.searchOpen) openSearch(''); else moveSearch(1); return; }
+        if (e.key === 'ArrowUp') { e.preventDefault(); if (state.searchOpen) moveSearch(-1); return; }
+        if (e.key === 'Enter') { e.preventDefault(); if (state.searchOpen && state.searchResults.length) selectInstrument(state.searchResults[state.searchIndex].id); return; }
+        if (e.key === 'Escape') { e.preventDefault(); closeSearch(); target.blur(); return; }
+        if (e.key === 'Tab') { closeSearch(); return; }
+      }
       if (e.key === 'Escape' && state.fs) { closeFs(); return; }
+      if (e.key === 'Escape' && state.searchOpen) { closeSearch(); return; }
       if (e.key === 'Escape' && state.drawTool !== 'cursor') { setDrawTool('cursor'); }
     });
+    if (!state.docSearchBound) {
+      state.docSearchBound = true;
+      document.addEventListener('click', function (e) {
+        if (!state.active || !state.searchOpen) return;
+        var wrap = e.target && e.target.closest ? e.target.closest('.sfc-search') : null;
+        if (!wrap) closeSearch();
+      });
+    }
   }
 
   function openCommodity(view) {
@@ -917,7 +1096,7 @@
     hideOptionChain();
     setTitle();
     bindEvents();
-    if (had) { $$('[data-sfc-inst]').forEach(function (b) { b.classList.toggle('is-on', b.getAttribute('data-sfc-inst') === state.instId); b.setAttribute('aria-pressed', b.getAttribute('data-sfc-inst') === state.instId ? 'true' : 'false'); }); }
+    syncPills(); closeSearch();
     mountFaq();
     startTimers();
     // live initial load
@@ -968,7 +1147,7 @@
   }
 
   root.SHCommodityDesk = {
-    _loaded: true, open: openCommodity, close: closeCommodity,
+    _loaded: true, open: openCommodity, close: closeCommodity, _mcxList: MCX_LIST, _usdList: USD_LIST, _select: selectInstrument,
     refresh: function () { refreshLive(); refreshIntl(); }, _state: state, _coms: COMS, _ranges: RANGES,
     _load: function (id, rk) { return loadInstrument(COMS_BY_ID[id] || COMS[0], rk || '1Y'); }
   };
