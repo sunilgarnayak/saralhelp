@@ -228,5 +228,125 @@
     "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
    }
   }
+ },
+ "mla-odisha2024-798": {
+  "name": "Bibhuti Bhusan Pradhan",
+  "house": "MLA",
+  "constituency": "Parjanga",
+  "state": "Odisha",
+  "checked": "2026-12-26T03:14:03.329Z",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "fields": {
+   "convictions": {
+    "value": "No convictions recorded in the affidavit",
+    "source": "https://www.myneta.info/Odisha2024/candidate.php?candidate_id=798",
+    "quote": "No Cases --------",
+    "checked": "2026-12-26T03:14:03.328Z",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+   }
+  }
+ },
+ "mla-karnataka2023-8298": {
+  "name": "Rizwan Arshad",
+  "house": "MLA",
+  "constituency": "Shivajinagar",
+  "state": "Karnataka",
+  "checked": "2026-12-26T03:14:04.919Z",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "fields": {
+   "convictions": {
+    "value": "No convictions recorded in the affidavit",
+    "source": "https://www.myneta.info/Karnataka2023/candidate.php?candidate_id=8298",
+    "quote": "No Cases",
+    "checked": "2026-12-26T03:14:04.919Z",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+   }
+  }
+ },
+ "mp-loksabha2024-1866": {
+  "name": "P C Mohan",
+  "house": "MP",
+  "constituency": "Bangalore Central",
+  "state": "Karnataka",
+  "checked": "2026-12-26T03:14:06.170Z",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "fields": {
+   "convictions": {
+    "value": "No convictions recorded in the affidavit",
+    "source": "https://www.myneta.info/LokSabha2024/candidate.php?candidate_id=1866",
+    "quote": "No Cases",
+    "checked": "2026-12-26T03:14:06.170Z",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+   }
+  }
+ },
+ "mp-loksabha2024-8008": {
+  "name": "Rudra Narayan Pany",
+  "house": "MP",
+  "constituency": "Dhenkanal",
+  "state": "Odisha",
+  "checked": "2026-12-26T03:14:06.285Z",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "fields": {
+   "convictions": {
+    "value": "No convictions recorded in the affidavit",
+    "source": "https://www.myneta.info/LokSabha2024/candidate.php?candidate_id=8008",
+    "quote": "No Cases",
+    "checked": "2026-12-26T03:14:06.285Z",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+   }
+  }
+ },
+ "mp-extra-bansuri-swaraj-new-delhi": {
+  "name": "Bansuri Swaraj",
+  "house": "MP",
+  "constituency": "New Delhi",
+  "state": "Delhi",
+  "checked": "2026-12-26T03:14:06.555Z",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "fields": {}
+ },
+ "mla-delhi2025-157": {
+  "name": "Parvesh Sahib Singh",
+  "house": "MLA",
+  "constituency": "New Delhi",
+  "state": "Delhi",
+  "checked": "2026-12-26T03:14:08.460Z",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "fields": {
+   "convictions": {
+    "value": "No convictions recorded in the affidavit",
+    "source": "https://www.myneta.info/Delhi2025/candidate.php?candidate_id=157",
+    "quote": "No Cases --------",
+    "checked": "2026-12-26T03:14:08.460Z",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+   }
+  }
+ },
+ "mla-uttarpradesh2022-2557": {
+  "name": "Ravidas Mehrotra",
+  "house": "MLA",
+  "constituency": "Lucknow Central",
+  "state": "Uttar Pradesh",
+  "checked": "2026-12-26T03:14:08.668Z",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "fields": {
+   "convictions": {
+    "value": "No convictions recorded in the affidavit",
+    "source": "https://www.myneta.info/uttarpradesh2022/candidate.php?candidate_id=2557",
+    "quote": "Cases where Convicted Serial No. Case No. Court IPC Sections Applicable Other Details / Other Acts / Sections Applicable Punishment Imposed Date on which convicted Appeal Filed Details and present status of appeal --------- No Cases -------",
+    "checked": "2026-12-26T03:14:08.668Z",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+   }
+  }
+ },
+ "mp-loksabha2024-7169": {
+  "name": "Raj Nath Singh",
+  "house": "MP",
+  "constituency": "Lucknow",
+  "state": "Uttar Pradesh",
+  "checked": "2026-12-26T03:14:10.088Z",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "fields": {}
  }
 }
