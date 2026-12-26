@@ -1,0 +1,84 @@
+/* SaralHelp sitewide motion system — dependency-free, reduced-motion safe.
+   Loaded via snippet #29 after site-loader.v1.css. JS auto-enhances cards and
+   buttons; utility classes cover ticker, marquee, shine and list entrances. */
+
+/* Scroll progress bar */
+#sh-progress {
+  position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 2147483000;
+  background: var(--sh-progress-color, #1a5cff);
+  transform-origin: 0 50%; transform: scaleX(0);
+  pointer-events: none; will-change: transform;
+}
+
+/* Ripple */
+.sh-ripple-ink {
+  position: absolute; border-radius: 50%; pointer-events: none;
+  background: currentColor; opacity: .28; transform: scale(0);
+  animation: sh-ripple .55s ease-out forwards;
+}
+@keyframes sh-ripple { to { transform: scale(4); opacity: 0; } }
+
+/* Blur fade reveal */
+.sh-reveal { opacity: 0; transform: translate3d(0, 12px, 0); filter: blur(4px); }
+.sh-reveal.sh-in {
+  opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0);
+  transition: opacity .55s cubic-bezier(.22, 1, .36, 1),
+              transform .55s cubic-bezier(.22, 1, .36, 1),
+              filter .55s cubic-bezier(.22, 1, .36, 1);
+  transition-delay: var(--sh-reveal-delay, 0ms);
+}
+
+/* Cursor spotlight (element injected by JS so it never clashes with module ::before) */
+.sh-spot-glow {
+  position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0;
+  background: radial-gradient(300px circle at var(--sh-mx, 50%) var(--sh-my, 50%), rgba(26, 92, 255, .13), transparent 62%);
+  opacity: 0; transition: opacity .25s ease;
+}
+.sh-spot:hover > .sh-spot-glow { opacity: 1; }
+
+/* Border beam (one featured card per page) */
+.sh-beam-ring {
+  position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3;
+  padding: 1.5px; background: linear-gradient(110deg, transparent 32%, rgba(90, 140, 255, .95) 50%, transparent 68%);
+  background-size: 250% 100%;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: sh-beam-sweep 3.6s linear infinite;
+}
+@keyframes sh-beam-sweep { from { background-position: 150% 0; } to { background-position: -150% 0; } }
+
+/* Shiny headline utility: add class="sh-shine" */
+.sh-shine {
+  background: linear-gradient(100deg, currentColor 20%, color-mix(in srgb, currentColor 45%, #fff) 40%, currentColor 60%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: sh-shine-sweep 5s linear infinite;
+}
+@keyframes sh-shine-sweep { to { background-position: -200% 0; } }
+
+/* Marquee utility: <div class="sh-marquee"><div class="sh-marquee-track">…</div></div> */
+.sh-marquee {
+  overflow: hidden; width: 100%;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.sh-marquee-track { display: flex; gap: 28px; width: max-content; animation: sh-marquee 24s linear infinite; }
+.sh-marquee:hover .sh-marquee-track { animation-play-state: paused; }
+@keyframes sh-marquee { to { transform: translateX(-50%); } }
+
+/* Animated list utility */
+.sh-list-in { animation: sh-list-in .45s cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes sh-list-in { from { opacity: 0; transform: translateY(-8px) scale(.98); } to { opacity: 1; transform: none; } }
+
+.sh-ticker-num { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  #sh-progress { display: none; }
+  .sh-ripple-ink { display: none; }
+  .sh-reveal { opacity: 1 !important; transform: none !important; filter: none !important; }
+  .sh-spot-glow { display: none; }
+  .sh-beam-ring { animation: none; }
+  .sh-shine { animation: none; color: inherit; -webkit-text-fill-color: currentColor; background: none; }
+  .sh-marquee-track { animation: none; }
+  .sh-list-in { animation: none; }
+}
