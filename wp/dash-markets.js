@@ -221,7 +221,31 @@
         '.mk-ppx b{color:var(--mk-ink);font-weight:600}' +
         '.mk-pchart{flex:1 1 auto;min-height:0;position:relative}' +
         '.mk-pchart[data-tool]{cursor:crosshair}' +
-        '@media(max-width:640px){.mk-grid{grid-template-columns:1fr;grid-template-rows:repeat(4,1fr);gap:6px}}' +
+        /* Each pane carries its own search, interval, drawing rail and studies, so four charts on
+           screen are four independent workstations instead of one shared toolbar. */
+        '.mk-psrch{position:relative;flex:1 1 auto;min-width:0;max-width:56%}' +
+        '.mk-pq{width:100%;height:26px;padding:0 8px;border:1px solid var(--mk-hair);border-radius:8px;background:var(--mk-panel);color:var(--mk-ink);font:inherit;font-size:12.5px;font-weight:600;text-overflow:ellipsis}' +
+        '.mk-pq::placeholder{color:var(--mk-ter);font-weight:500}' +
+        '.mk-pq:focus-visible{outline:2px solid var(--mk-up);outline-offset:1px}' +
+        '.mk-plist{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:9;max-height:216px;overflow:auto;margin:0;padding:4px;list-style:none;border:1px solid var(--mk-hair);border-radius:10px;background:var(--mk-panel);box-shadow:0 18px 44px -24px rgba(8,12,20,.55)}' +
+        '.mk-plist[hidden]{display:none}' +
+        '.mk-popt{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:6px 8px;border-radius:7px;font-size:12.5px;line-height:1.35;color:var(--mk-ink);cursor:pointer}' +
+        '.mk-popt:hover,.mk-popt[aria-selected="true"]{background:var(--mk-fill)}' +
+        '.mk-popt .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+        '.mk-popt .rg{flex:none;font-size:11px;color:var(--mk-ter);white-space:nowrap}' +
+        '.mk-ptf{flex:none;height:26px;padding:0 19px 0 7px;border:1px solid var(--mk-hair);border-radius:8px;background:var(--mk-panel);color:var(--mk-ink);font:inherit;font-size:12px;font-weight:600;cursor:pointer;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mk-sub) 50%),linear-gradient(135deg,var(--mk-sub) 50%,transparent 50%);background-position:calc(100% - 12px) 11px,calc(100% - 8px) 11px;background-size:4px 4px,4px 4px;background-repeat:no-repeat}' +
+        '.mk-ptf:focus-visible{outline:2px solid var(--mk-up);outline-offset:1px}' +
+        '.mk-pbar{display:flex;flex-wrap:wrap;align-items:center;gap:1px;padding:0 7px 4px}' +
+        '.mk-pbar .mk-tool{width:26px;height:26px;border-radius:6px}' +
+        '.mk-pbar .mk-tool svg{width:16px;height:16px}' +
+        '.mk-psep{width:1px;height:14px;background:var(--mk-hair2);margin:0 4px;flex:none}' +
+        '.mk-pind{position:absolute;right:8px;top:40px;z-index:8;width:218px;padding:10px 11px 9px;border:1px solid var(--mk-hair);border-radius:11px;background:var(--mk-panel);box-shadow:0 22px 48px -24px rgba(8,12,20,.55),0 2px 6px -3px rgba(8,12,20,.12)}' +
+        '.mk-pind[hidden]{display:none}' +
+        '.mk-gridon .mk-ind{display:none}' +
+        '.mk-pind .mk-inrow{min-height:28px;font-size:12px}' +
+        '.mk-pind .mk-innum{width:42px;height:24px;font-size:11.5px}' +
+        '.mk-pind .mk-inf{font-size:10.5px}' +
+        '@media(max-width:640px){.mk-grid{grid-template-columns:1fr;grid-template-rows:none;grid-auto-rows:minmax(300px,1fr);gap:8px;overflow-y:auto;overscroll-behavior:contain}.mk-phead{gap:6px;padding:6px 8px 4px}.mk-pq{height:28px;font-size:12px}.mk-ptf{height:28px}.mk-ppx{font-size:11px}.mk-pbar{padding:0 6px 4px}.mk-pbar .mk-tool{width:28px;height:28px}}' +
         '.mk-legend{position:absolute;left:6px;top:8px;z-index:3;pointer-events:none;font-size:11.5px;line-height:1.6;color:var(--mk-sub);font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace}' +
         '.mk-legend b{color:var(--mk-ink);font-weight:600}' +
         '.mk-lgmark{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:5px;background:#fff;border:1px solid var(--mk-hair2,rgba(15,23,42,.14));overflow:hidden;vertical-align:-4px;margin-right:6px}' +
@@ -550,7 +574,7 @@
        interval changes keep them in place, and they are stored per index only in this browser.
        With the cursor tool a click selects a drawing, dragging its body moves it, a handle adjusts
        it, and Delete/Backspace (or the rail bin) removes the selection. */
-    function mkDrawer(getChart, getSeries, getHost, getSym, onState) {
+    function mkDrawer(getChart, getSeries, getHost, getSym, onState, getTool) {
       var self = { items: [], sel: -1, prim: null, req: null, drag: null };
       function chart() { return getChart(); }
       function series() { return getSeries(); }
@@ -728,12 +752,14 @@
           if (e.button || !chart() || !series()) return;
           activeDrawer = self;
           var p = pts(e); if (!p) return;
-          if (tool) {
+          // the tool belongs to this chart: each pane draws with its own selection
+          var tl = getTool ? getTool() : tool;
+          if (tl) {
             e.preventDefault(); e.stopPropagation();
-            if (tool === 'hline') { self.items.push({ t: 'hline', a: { l: p.l, p: p.p } }); self.sel = self.items.length - 1; save(); refresh(); notify(); return; }
-            if (tool === 'vline') { self.items.push({ t: 'vline', a: { l: p.l, p: p.p } }); self.sel = self.items.length - 1; save(); refresh(); notify(); return; }
+            if (tl === 'hline') { self.items.push({ t: 'hline', a: { l: p.l, p: p.p } }); self.sel = self.items.length - 1; save(); refresh(); notify(); return; }
+            if (tl === 'vline') { self.items.push({ t: 'vline', a: { l: p.l, p: p.p } }); self.sel = self.items.length - 1; save(); refresh(); notify(); return; }
             self.drag = { mode: 'resize', part: 'b', idx: self.items.length, a: { l: p.l, p: p.p }, b: { l: p.l, p: p.p }, l0: p.l, p0: p.p };
-            self.items.push({ t: tool, a: { l: p.l, p: p.p }, b: { l: p.l, p: p.p } });
+            self.items.push({ t: tl, a: { l: p.l, p: p.p }, b: { l: p.l, p: p.p } });
             self.sel = self.drag.idx;
             try { h.setPointerCapture(e.pointerId); } catch (err) {}
             refresh();
@@ -817,29 +843,116 @@
     }
     /* ---- 4-chart layout (full screen): four independent panes, each with its own index picker,
        candles, drawing drawer and live refresh. Sits where the single chart sat. */
-    function gridFillSelects() {
-      var sels = el.querySelectorAll('#mkGrid .mk-psel'); if (!sels.length || !mkIdx.length) return;
-      var iRegions = [], iBy = {}, sRegions = [], sBy = {};
-      mkIdx.forEach(function (x) {
-        var r = x.region || 'Other';
-        if (x.kind === 'stock') { if (!sBy[r]) { sBy[r] = []; sRegions.push(r); } sBy[r].push(x); }
-        else { if (!iBy[r]) { iBy[r] = []; iRegions.push(r); } iBy[r].push(x); }
-      });
-      var group = function (label, list) {
-        return '<optgroup label="' + esc(label) + '">' + list.map(function (x) { return '<option value="' + esc(x.sym) + '">' + esc(x.name) + '</option>'; }).join('') + '</optgroup>';
+    /* ---- Per-pane workstations: every one of the four charts owns its own symbol search, interval,
+       drawing rail and studies. Nothing is shared with the other three or with the single chart. */
+    function paneInd(p) {
+      if (!p.ind) {
+        p.ind = { smaOn: smaOn, sma: ST.sma.slice(), on: { ema: ST.on.ema, bb: ST.on.bb, vol: ST.on.vol }, n: { ema: ST.ema.slice(), bb: ST.bb.slice() } };
+      }
+      return p.ind;
+    }
+    function paneStudies(p) {
+      if (!p.chart || !p.series) return;
+      var ind = paneInd(p), C = indInk(), bars = p.bars || [];
+      var hasVol = bars.some(function (b) { return b[5] > 0; }), showVol = hasVol && ind.on.vol, vc = volC();
+      p.vol.setData(showVol ? bars.map(function (b) { return { time: b[0], value: b[5] || 0, color: b[4] >= b[1] ? vc[0] : vc[1] }; }) : []);
+      p.chart.priceScale('vol').applyOptions({ scaleMargins: { top: showVol ? 0.78 : 1, bottom: 0 } });
+      p.chart.priceScale('right').applyOptions({ scaleMargins: { top: 0.1, bottom: showVol ? 0.28 : 0.08 } });
+      p.smaA.setData(ind.smaOn ? sma(bars, ind.sma[0]) : []);
+      p.smaB.setData(ind.smaOn ? sma(bars, ind.sma[1]) : []);
+      p.emaA.setData(ind.on.ema ? emaS(bars, ind.n.ema[0]) : []);
+      p.emaB.setData(ind.on.ema ? emaS(bars, ind.n.ema[1]) : []);
+      var bb = ind.on.bb ? boll(bars, ind.n.bb[0], ind.n.bb[1]) : null;
+      p.bbU.setData(bb ? bb.up : []); p.bbM.setData(bb ? bb.mid : []); p.bbL.setData(bb ? bb.lo : []);
+      [p.smaA, p.smaB, p.emaA, p.emaB].forEach(function (s, k) { s.applyOptions({ color: k === 0 ? C.s20 : k === 1 ? C.s50 : k === 2 ? C.e1 : C.e2 }); });
+      [p.bbU, p.bbM, p.bbL].forEach(function (s) { s.applyOptions({ color: C.bb }); });
+      p.vol.applyOptions({ color: vc[0] });
+    }
+    function paneIndHtml(p) {
+      var ind = paneInd(p);
+      var num = function (k, i, lo, hi, step) {
+        var v = (k === 'sma' ? ind.sma : ind.n[k])[i];
+        return '<input class="mk-innum" type="number" inputmode="decimal" min="' + lo + '" max="' + hi + '" step="' + (step || 1) + '" value="' + v +
+          '" data-pnum="' + k + ':' + i + '" data-pane="' + p.i + '" aria-label="' + k.toUpperCase() + ' setting ' + (i + 1) + '">';
       };
-      var html = iRegions.map(function (r) { return group(r, iBy[r]); }).join('') +
-        sRegions.map(function (r) { return group(r + ' \u00b7 stocks', sBy[r]); }).join('');
-      Array.prototype.forEach.call(sels, function (s, i) {
-        s.innerHTML = html;
-        s.value = grid.syms[i];
-        if (s.value !== grid.syms[i]) s.selectedIndex = 0;
-      });
+      var row = function (k, label, on) {
+        return '<div class="mk-inrow"><input type="checkbox" id="mkPIn' + p.i + '-' + k + '" data-pon="' + k + '" data-pane="' + p.i + '"' + (on ? ' checked' : '') +
+          '><label class="mk-inm" for="mkPIn' + p.i + '-' + k + '">' + label + '</label>';
+      };
+      return '<p class="mk-indh">Studies on this chart</p>' +
+        row('sma', 'SMA', ind.smaOn) + num('sma', 0, 2, 400) + num('sma', 1, 2, 400) + '</div>' +
+        row('ema', 'EMA', ind.on.ema) + num('ema', 0, 2, 400) + num('ema', 1, 2, 400) + '</div>' +
+        row('bb', 'Bollinger', ind.on.bb) + num('bb', 0, 2, 400) + num('bb', 1, 0.5, 5, 0.5) + '</div>' +
+        row('vol', 'Volume', ind.on.vol) + '</div>' +
+        '<p class="mk-inf">Computed here from this chart\u2019s candles. RSI stays on the single chart, where it has its own strip.</p>';
+    }
+    function paneIndOpen(p, on) {
+      var box = el.querySelector('[data-pind="' + p.i + '"]'), btn = el.querySelector('[data-pindbtn="' + p.i + '"]');
+      if (!box) return;
+      if (on === undefined) on = box.hidden;
+      if (on) box.innerHTML = paneIndHtml(p);
+      box.hidden = !on;
+      if (btn) btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+      if (on) { var f = box.querySelector('input'); if (f) f.focus(); }
+    }
+    function drawPaneBar(p) {
+      var bar = el.querySelector('[data-pbar="' + p.i + '"]'), host = el.querySelector('#mkPChart' + p.i);
+      if (!bar) return;
+      var d = p.drawer, n = d ? d.items.length : 0;
+      bar.innerHTML = TOOLS.map(function (t) {
+        return '<button type="button" class="mk-tool" data-ptool="' + t[0] + '" data-pane="' + p.i + '" aria-pressed="' + (p.tool === t[0] ? 'true' : 'false') +
+          '" aria-label="' + t[1] + ' on chart ' + (p.i + 1) + '" title="' + t[1] + (t[0] ? ' \u00b7 drag on this chart' : ' \u00b7 pan and select') + '">' + ICONS[t[0]] + '</button>';
+      }).join('') +
+        '<span class="mk-psep" role="separator"></span>' +
+        '<button type="button" class="mk-tool" data-pact="undo" data-pane="' + p.i + '"' + (n ? '' : ' disabled') + ' aria-label="Undo last drawing on chart ' + (p.i + 1) + '" title="Undo">' + ICONS.undo + '</button>' +
+        '<button type="button" class="mk-tool" data-pact="clear" data-pane="' + p.i + '"' + (n ? '' : ' disabled') + ' aria-label="Clear drawings on chart ' + (p.i + 1) + '" title="Clear all">' + ICONS.clear + '</button>';
+      if (host) { if (p.tool) host.setAttribute('data-tool', p.tool); else host.removeAttribute('data-tool'); }
+      var pane = el.querySelector('#mkGrid .mk-pane[data-pane="' + p.i + '"]');
+      if (pane) { if (p.drawer && p.drawer === activeDrawer) pane.setAttribute('data-active', ''); else pane.removeAttribute('data-active'); }
+    }
+    function paneSearch(p, val) {
+      var list = el.querySelector('#mkPList' + p.i), inp = el.querySelector('[data-pq="' + p.i + '"]');
+      if (!list || !inp) return;
+      var t = String(val || '').trim().toLowerCase();
+      p.hits = mkIdx.filter(function (x) { return !t || (x.name + ' ' + x.sym + ' ' + x.region + ' ' + (x.ex || '')).toLowerCase().indexOf(t) > -1; }).slice(0, 30);
+      p.hi = 0;
+      if (!mkIdx.length) list.innerHTML = '<li class="mk-popt" aria-disabled="true">Markets are still loading \u2026</li>';
+      else if (!p.hits.length) list.innerHTML = '<li class="mk-popt" aria-disabled="true">No market matches \u201c' + esc(val) + '\u201d.</li>';
+      else list.innerHTML = p.hits.map(function (x, i) {
+        return '<li class="mk-popt" role="option" id="mkPOpt' + p.i + '_' + i + '" data-popt="' + esc(x.sym) + '" data-pane="' + p.i + '" aria-selected="' + (i === 0) + '">' +
+          '<span class="nm">' + esc(x.name) + '</span><span class="rg">' + esc(x.region + (x.kind === 'stock' ? ' \u00b7 stock' : '')) + '</span></li>';
+      }).join('');
+      list.hidden = false;
+      inp.setAttribute('aria-expanded', 'true');
+      if (p.hits.length) inp.setAttribute('aria-activedescendant', 'mkPOpt' + p.i + '_0'); else inp.removeAttribute('aria-activedescendant');
+    }
+    function paneSearchClose(p) {
+      var list = el.querySelector('#mkPList' + p.i), inp = el.querySelector('[data-pq="' + p.i + '"]');
+      if (list) list.hidden = true;
+      if (inp) { inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); }
+    }
+    function paneSearchStep(p, d) {
+      if (!p.hits || !p.hits.length) return;
+      p.hi = Math.max(0, Math.min(p.hits.length - 1, (p.hi || 0) + d));
+      var list = el.querySelector('#mkPList' + p.i), inp = el.querySelector('[data-pq="' + p.i + '"]');
+      if (!list) return;
+      Array.prototype.forEach.call(list.children, function (li, i) { if (li.getAttribute('role') === 'option') li.setAttribute('aria-selected', i === p.hi ? 'true' : 'false'); });
+      var act = list.children[p.hi];
+      if (act && act.scrollIntoView) act.scrollIntoView({ block: 'nearest' });
+      if (inp && act) inp.setAttribute('aria-activedescendant', act.id);
+    }
+    function panePick(p, sym) {
+      if (!p || !sym) return;
+      var inp = el.querySelector('[data-pq="' + p.i + '"]');
+      if (inp) inp.value = mkName(sym);
+      paneSearchClose(p);
+      paneSetSym(p, sym);
     }
     function gridDispose() {
       grid.panes.forEach(function (p) {
         if (p.chart) { try { p.chart.remove(); } catch (e) {} }
         p.chart = null; p.series = null; p.drawer = null; p.bars = null;
+        p.vol = p.smaA = p.smaB = p.emaA = p.emaB = p.bbU = p.bbM = p.bbL = null; p.hits = null;
         if (p.host) p.host.innerHTML = '';
       });
       grid.panes = [];
@@ -849,6 +962,7 @@
     function gridShow(on) {
       var host = $('#mkGrid'), st = $('#mkStage'); if (!host) return;
       grid.on = !!on;
+      if (on) tool = ''; // the single chart's tool never leaks into a pane
       if (st) st.classList.toggle('mk-gridon', !!on);
       host.hidden = !on;
       if (!on) { gridDispose(); return; }
@@ -857,13 +971,22 @@
     function paneInit(p) {
       if (p.chart || !root.LightweightCharts) return;
       p.host.innerHTML = '';
-      var P = pal();
+      var P = pal(), C = indInk();
       P.chart.rightPriceScale = { borderVisible: false, minimumWidth: 62, scaleMargins: { top: 0.1, bottom: 0.08 } };
       p.chart = root.LightweightCharts.createChart(p.host, P.chart);
       p.series = p.chart.addCandlestickSeries(P.main);
-      p.drawer = mkDrawer(function () { return p.chart; }, function () { return p.series; }, p.host, function () { return grid.syms[p.i]; }, drawToolbar);
+      var line = function (color) {
+        return p.chart.addLineSeries({ color: color, lineWidth: 1.2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+      };
+      p.vol = p.chart.addHistogramSeries({ priceScaleId: 'vol', priceFormat: { type: 'volume' }, priceLineVisible: false, lastValueVisible: false });
+      p.chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.78, bottom: 0 } });
+      p.smaA = line(C.s20); p.smaB = line(C.s50); p.emaA = line(C.e1); p.emaB = line(C.e2);
+      p.bbU = line(C.bb); p.bbM = line(C.bb); p.bbL = line(C.bb);
+      p.drawer = mkDrawer(function () { return p.chart; }, function () { return p.series; }, p.host, function () { return grid.syms[p.i]; },
+        function () { drawPaneBar(p); }, function () { return p.tool || ''; });
       p.drawer.load();
       p.drawer.attach();
+      drawPaneBar(p);
     }
     function paneHead(p) {
       var sym = grid.syms[p.i], mv = moverOf(sym), q = snap && snap[sym];
@@ -879,12 +1002,13 @@
       out.innerHTML = '<b>' + symCur(cur) + fmt(px) + '</b> <span class="' + (chg >= 0 ? 'mk-up' : 'mk-down') + '">' + (chg >= 0 ? '+' : '\u2212') + fmt(Math.abs(pct)) + '%</span>';
     }
     function paneData(p) {
-      var sym = grid.syms[p.i], tfi = tf;
+      var sym = grid.syms[p.i], tfi = p.tf == null ? tf : p.tf;
       loadSd(sym, tfi).then(function (sd) {
         if (!p.chart || grid.syms[p.i] !== sym) return;
         p.bars = AGG[tfi] ? aggregate(sd.bars, AGG[tfi]) : sd.bars;
         p.chart.applyOptions({ timeScale: { timeVisible: intraday(tfi) } });
         p.series.setData(p.bars.map(function (b) { return { time: b[0], open: b[1], high: b[2], low: b[3], close: b[4] }; }));
+        paneStudies(p);
         if (p.bars.length > 300) p.chart.timeScale().setVisibleLogicalRange({ from: p.bars.length - 160, to: p.bars.length + 4 });
         else p.chart.timeScale().fitContent();
         p.drawer.refresh();
@@ -892,7 +1016,7 @@
       }).catch(function (err) {
         var h = el.querySelector('.mk-ppx[data-ppx="' + p.i + '"]');
         if (err && err.code === 'STOCK_INTRADAY') {
-          if (p.chart && p.series) { p.bars = []; p.series.setData([]); p.drawer.refresh(); }
+          if (p.chart && p.series) { p.bars = []; p.series.setData([]); paneStudies(p); p.drawer.refresh(); }
           if (h) h.textContent = 'no intraday feed \u00b7 choose 1D\u20131M';
           return;
         }
@@ -902,28 +1026,47 @@
     function paneSetSym(p, sym) {
       if (!p || !sym || sym === grid.syms[p.i]) return;
       grid.syms[p.i] = sym;
+      // stocks are only published daily or slower, so an intraday pane jumps to 1D instead of going blank
+      if (isStockSym(sym) && STOCK_TFS[p.tf == null ? tf : p.tf] !== 1) {
+        p.tf = 5;
+        var ts = el.querySelector('[data-ptf="' + p.i + '"]'); if (ts) ts.value = '5';
+      }
       saveGridCfg();
+      var qi = el.querySelector('[data-pq="' + p.i + '"]'); if (qi) qi.value = mkName(sym);
       if (p.drawer) { p.drawer.drag = null; p.drawer.load(); p.drawer.refresh(); }
       if (p.chart) paneData(p); else { paneInit(p); paneData(p); }
       activeDrawer = p.drawer || activeDrawer;
+      drawPaneBar(p);
       drawToolbar();
     }
     function buildGrid() {
       var host = $('#mkGrid'); if (!host) return;
       if (!grid.panes.length) {
+        var tfOpts = TFS.map(function (t, n) { return '<option value="' + n + '">' + t[0] + '</option>'; }).join('');
         host.innerHTML = grid.syms.map(function (s, i) {
           return '<div class="mk-pane" data-pane="' + i + '">' +
-            '<div class="mk-phead"><select class="mk-psel" data-pane="' + i + '" aria-label="Index in pane ' + (i + 1) + '"></select>' +
+            '<div class="mk-phead"><div class="mk-psrch">' +
+              '<input class="mk-pq" data-pq="' + i + '" type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="mkPList' + i + '" aria-label="Search an index or stock for chart ' + (i + 1) + '" autocomplete="off" spellcheck="false" placeholder="Search index or stock \u2026" value="' + esc(mkName(s)) + '">' +
+              '<ul class="mk-plist" id="mkPList' + i + '" role="listbox" aria-label="Markets for chart ' + (i + 1) + '" hidden></ul></div>' +
+            '<select class="mk-ptf" data-ptf="' + i + '" aria-label="Interval for chart ' + (i + 1) + '">' + tfOpts + '</select>' +
+            '<button type="button" class="mk-tool" data-pindbtn="' + i + '" aria-expanded="false" aria-controls="mkPInd' + i + '" aria-label="Indicators for chart ' + (i + 1) + '" title="Indicators">' + ICONS.ind + '</button>' +
             '<span class="mk-ppx mk-mono" data-ppx="' + i + '"></span></div>' +
+            '<div class="mk-pbar" data-pbar="' + i + '" role="toolbar" aria-label="Drawing tools for chart ' + (i + 1) + '"></div>' +
+            '<div class="mk-pind" id="mkPInd' + i + '" data-pind="' + i + '" role="group" aria-label="Indicators for chart ' + (i + 1) + '" hidden></div>' +
             '<div class="mk-pchart" id="mkPChart' + i + '"></div></div>';
         }).join('');
         grid.panes = [0, 1, 2, 3].map(function (i) {
-          return { i: i, host: document.getElementById('mkPChart' + i), chart: null, series: null, drawer: null, bars: null };
+          return { i: i, host: document.getElementById('mkPChart' + i), chart: null, series: null, drawer: null, bars: null, tool: '', tf: tf, ind: null, hits: null };
         });
-        gridFillSelects();
       }
       var first = null;
-      grid.panes.forEach(function (p) { paneInit(p); if (!first) first = p.drawer; paneData(p); });
+      grid.panes.forEach(function (p) {
+        var sel = el.querySelector('[data-ptf="' + p.i + '"]');
+        if (sel) sel.value = String(p.tf == null ? tf : p.tf);
+        paneInit(p);
+        if (!first) first = p.drawer;
+        paneData(p);
+      });
       activeDrawer = first || mainDrawer;
       applyScroll();
       drawToolbar();
@@ -933,6 +1076,12 @@
        the four panes). The bin removes the selected drawing; Delete and Backspace do the same. */
     function drawToolbar() {
       var bar = $('#mkTools'); if (!bar) return;
+      // In the 4-chart layout each pane owns its own rail, so the gutter keeps only the exit control.
+      if (grid.on) {
+        bar.innerHTML = '<button type="button" class="mk-tool" id="mkFull" aria-pressed="false" aria-label="Full screen" title="Full screen">' + ICONS.full + '</button>';
+        syncFull(); syncLay();
+        return;
+      }
       var d = activeDrawer, n = d ? d.items.length : 0, sel = !!(d && d.sel > -1);
       bar.innerHTML = TOOLS.map(function (t) {
         return '<button type="button" class="mk-tool" data-tool="' + t[0] + '" aria-pressed="' + (tool === t[0] ? 'true' : 'false') + '" aria-label="' + t[1] + '" title="' + t[1] + (t[0] ? ' \u00b7 drag on the chart' : ' \u00b7 pan and select') + '">' + ICONS[t[0]] + '</button>';
@@ -956,9 +1105,9 @@
       syncLay();
     }
     function applyScroll() {
-      var hs = { pressedMouseMove: !tool, mouseWheel: true, horzTouchDrag: !tool, vertTouchDrag: false };
-      if (chartApi) chartApi.applyOptions({ handleScroll: hs });
-      grid.panes.forEach(function (p) { if (p.chart) p.chart.applyOptions({ handleScroll: hs }); });
+      var hs = function (t) { return { pressedMouseMove: !t, mouseWheel: true, horzTouchDrag: !t, vertTouchDrag: false }; };
+      if (chartApi) chartApi.applyOptions({ handleScroll: hs(tool) });
+      grid.panes.forEach(function (p) { if (p.chart) p.chart.applyOptions({ handleScroll: hs(p.tool) }); });
     }
     function applyTool() {
       drawToolbar();
@@ -1169,7 +1318,11 @@
       var q = $('#mkQuery');
       if (q) q.placeholder = 'Search ' + (ni + ns ? (ni + ' indices' + (ns ? ' & ' + ns + ' stocks' : '')) : 'all markets') + ' \u2014 NIFTY, Apple, Reliance\u2026';
       if (q && document.activeElement !== q && curSym) q.value = mkName(curSym);
-      gridFillSelects();
+      // the pane search boxes hold a name, so refresh them once the catalogue arrives
+      grid.panes.forEach(function (p) {
+        var pi = el.querySelector('[data-pq="' + p.i + '"]');
+        if (pi && document.activeElement !== pi) pi.value = mkName(grid.syms[p.i]);
+      });
     }
     function mkOpen(val) {
       var list = $('#mkList'), inp = $('#mkQuery'), wrap = $('#mkFocusWrap');
@@ -1743,6 +1896,20 @@
       $('#mkBody').scrollIntoView({ block: 'nearest' });
     }
 
+    // A pane search box holds the current index name, so a click selects it and typing replaces it
+    // (otherwise "Reliance" would arrive as "RelianceDAX").
+    el.addEventListener('focusin', function (e) {
+      var t = e.target;
+      if (!(t.getAttribute && t.getAttribute('data-pq') != null)) return;
+      if (t.select) t.select();
+      grid.panes.forEach(function (o) { if (String(o.i) !== t.getAttribute('data-pq')) paneSearchClose(o); });
+    });
+    el.addEventListener('focusout', function (e) {
+      var t = e.target;
+      if (!(t.getAttribute && t.getAttribute('data-pq') != null)) return;
+      var p = grid.panes[Number(t.getAttribute('data-pq'))];
+      setTimeout(function () { if (p && document.activeElement !== t) { paneSearchClose(p); t.value = mkName(grid.syms[p.i]); } }, 160);
+    });
     el.addEventListener('click', function (e) {
       if (e.target.id === 'mkRefresh' || e.target.id === 'mkRetry') { refreshSnap(); return; }
       if (e.target.id === 'mkStockGo') { loadStock($('#mkStockInput').value); return; }
@@ -1754,6 +1921,39 @@
       if (e.target.closest && e.target.closest('#mkSClear')) { var sq = $('#mkQuery'); if (sq) { sq.value = ''; sq.focus(); mkOpen(''); } return; }
       if (!(e.target.closest && e.target.closest('#mkFocusWrap'))) mkClose();
       if (!(e.target.closest && e.target.closest('#mkInd,#mkIndBtn'))) openInd(false);
+      // ---- per-pane controls: each of the four charts has its own rail, studies and search ----
+      var po = e.target.closest && e.target.closest('[data-popt]');
+      if (po) { panePick(grid.panes[Number(po.getAttribute('data-pane'))], po.getAttribute('data-popt')); return; }
+      var pib = e.target.closest && e.target.closest('[data-pindbtn]');
+      if (pib) {
+        var pbn = grid.panes[Number(pib.getAttribute('data-pindbtn'))];
+        if (pbn) {
+          grid.panes.forEach(function (o) { if (o !== pbn) paneIndOpen(o, false); });
+          paneIndOpen(pbn);
+        }
+        return;
+      }
+      if (!(e.target.closest && e.target.closest('[data-pind]'))) grid.panes.forEach(function (o) { paneIndOpen(o, false); });
+      var ptb = e.target.closest && e.target.closest('[data-ptool]');
+      if (ptb) {
+        var pp = grid.panes[Number(ptb.getAttribute('data-pane'))];
+        if (pp) {
+          var want = ptb.getAttribute('data-ptool');
+          pp.tool = pp.tool === want ? '' : want;
+          tool = '';
+          if (pp.drawer) activeDrawer = pp.drawer;
+          drawPaneBar(pp); applyScroll(); drawToolbar();
+        }
+        return;
+      }
+      var pact = e.target.closest && e.target.closest('[data-pact]');
+      if (pact) {
+        var pa = grid.panes[Number(pact.getAttribute('data-pane'))];
+        if (pa && pa.drawer) { if (pact.getAttribute('data-pact') === 'undo') pa.drawer.undo(); else pa.drawer.clearAll(); }
+        return;
+      }
+      var pclose = e.target.closest && e.target.closest('.mk-psrch');
+      if (!pclose) grid.panes.forEach(function (o) { paneSearchClose(o); });
       var tb = e.target.closest && e.target.closest('[data-tool]');
       if (tb) { tool = tb.getAttribute('data-tool') || ''; applyTool(); return; }
       // icon buttons: the click lands on the <svg>, so resolve the button first
@@ -1775,9 +1975,29 @@
     });
     el.addEventListener('change', function (e) {
       var t = e.target;
-      if (t.classList && t.classList.contains('mk-psel')) {
-        var pi = Number(t.getAttribute('data-pane'));
-        paneSetSym(grid.panes[pi], t.value); return;
+      if (t.getAttribute && t.getAttribute('data-ptf') != null) {
+        var pt = grid.panes[Number(t.getAttribute('data-ptf'))];
+        if (pt) { pt.tf = Number(t.value); paneData(pt); }
+        return;
+      }
+      if (t.getAttribute && t.getAttribute('data-pon')) {
+        var pn = grid.panes[Number(t.getAttribute('data-pane'))], pk = t.getAttribute('data-pon');
+        if (pn) {
+          var pi2 = paneInd(pn);
+          if (pk === 'sma') pi2.smaOn = !!t.checked; else pi2.on[pk] = !!t.checked;
+          paneStudies(pn);
+        }
+        return;
+      }
+      if (t.getAttribute && t.getAttribute('data-pnum')) {
+        var pq = grid.panes[Number(t.getAttribute('data-pane'))];
+        if (!pq) return;
+        var pkn = t.getAttribute('data-pnum').split(':'), pkey = pkn[0], pidx = Number(pkn[1]), pind2 = paneInd(pq);
+        var pv = Number(t.value), plo = Number(t.min), phi = Number(t.max), parr = pkey === 'sma' ? pind2.sma : pind2.n[pkey];
+        if (!isFinite(pv)) pv = parr[pidx];
+        pv = Math.max(plo, Math.min(phi, pv)); t.value = pv; parr[pidx] = pv;
+        paneStudies(pq);
+        return;
       }
       if (t.id === 'mkSma') { smaOn = !!t.checked; var pc = $('#mkIn-sma'); if (pc) pc.checked = smaOn; saveInd(); applyStudies(); return; }
       if (t.id === 'mkOb') { obOn = !!t.checked; drawChart(true); return; }
@@ -1796,11 +2016,26 @@
       }
     });
     el.addEventListener('input', function (e) {
+      if (e.target.getAttribute && e.target.getAttribute('data-pq') != null) {
+        var ps = grid.panes[Number(e.target.getAttribute('data-pq'))];
+        if (ps) paneSearch(ps, e.target.value);
+        return;
+      }
       if (e.target.id !== 'mkQuery') return;
       var cl = $('#mkSClear'); if (cl) cl.hidden = !e.target.value;
       mkOpen(e.target.value);
     });
     el.addEventListener('keydown', function (e) {
+      if (e.target.getAttribute && e.target.getAttribute('data-pq') != null) {
+        var pk = grid.panes[Number(e.target.getAttribute('data-pq'))];
+        var plist = el.querySelector('#mkPList' + (pk ? pk.i : -1));
+        var popen = plist && !plist.hidden;
+        if (e.key === 'ArrowDown') { e.preventDefault(); if (popen) paneSearchStep(pk, 1); else paneSearch(pk, e.target.value); return; }
+        if (e.key === 'ArrowUp') { e.preventDefault(); if (popen) paneSearchStep(pk, -1); return; }
+        if (e.key === 'Enter') { e.preventDefault(); if (popen && pk && pk.hits && pk.hits[pk.hi || 0]) panePick(pk, pk.hits[pk.hi || 0].sym); return; }
+        if (e.key === 'Escape') { if (popen) { e.preventDefault(); e.stopPropagation(); paneSearchClose(pk); } return; }
+        if (e.key === 'Tab') { if (pk) paneSearchClose(pk); }
+      }
       if (e.target.id === 'mkQuery') {
         var open = $('#mkList') && !$('#mkList').hidden;
         if (e.key === 'ArrowDown') { e.preventDefault(); if (open) mkStep(1); else mkOpen(e.target.value); return; }
