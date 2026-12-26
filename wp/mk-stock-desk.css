@@ -1,13 +1,13 @@
 /* SaralHelp Markets — stock desk under the heat map (page 17).
-   Source: wp/mk-stock-desk.css. R2: media/site/mk-stock-desk.vN.css (immutable; bump every change).
+   Source: wp/mk-stock-desk.css. R2: media/site/mk-stock-desk.v10.css (immutable; bump every change).
    It sits inside the same .mk studio as the index chart above, so it reuses that studio's ink and
    toolbar classes (--mk-*, .mk-seg/.mk-tf/.mk-tog/.mk-note/.mk-h3/.mk-clab/.mk-cval/.mk-csub) and only
    defines what is new: the search field, the quote line, the pane grid (1, 2 or 4 charts, each with its
    own header, rail and drawing layer), the index option table and the ratio grid.
    Up/down are re-tinted for dark (the studio's #0F6B4A is too dark on the dark plate: 2.6:1). */
 
-.mkd { --mkd-up: #0F6B4A; --mkd-dn: #C11D24; --mkd-ar: rgba(15, 23, 42, .2); margin: 34px 0 0; }
-html[data-theme="dark"] .mkd { --mkd-up: #45C99B; --mkd-dn: #FF7A85; --mkd-ar: rgba(255, 255, 255, .24); }
+.mkd { --mkd-up: #0F6B4A; --mkd-dn: #C11D24; --mkd-ar: rgba(15, 23, 42, .2); --mkd-tile: #F5F5F7; --mkd-tile-hair: rgba(0, 0, 0, .05); --mkd-tile-ink: #1D1D1F; --mkd-tile-sub: #6E6E73; --mkd-tile-faint: #636368; --mkd-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; margin: 34px 0 0; }
+html[data-theme="dark"] .mkd { --mkd-up: #45C99B; --mkd-dn: #FF7A85; --mkd-ar: rgba(255, 255, 255, .24); --mkd-tile: #2C2C2E; --mkd-tile-hair: rgba(255, 255, 255, .07); --mkd-tile-ink: #F5F5F7; --mkd-tile-sub: #A1A1A6; --mkd-tile-faint: #98989D; }
 .mkd[hidden] { display: none !important; }
 .mkd-up { color: var(--mkd-up); }
 .mkd-dn { color: var(--mkd-dn); }
@@ -127,9 +127,14 @@ html[data-theme="dark"] .mkd-rail { box-shadow: 0 6px 22px rgba(0, 0, 0, .55), 0
 .mkd-fs .mkd-rsi { height: 96px; }
 html.mkd-lock, html.mkd-lock body { overflow: hidden; }
 
-.mkd-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 18px 0 0; border-top: 1px solid var(--mk-hair, rgba(0, 0, 0, .075)); border-bottom: 1px solid var(--mk-hair, rgba(0, 0, 0, .075)); }
-.mkd-cell { min-width: 0; padding: 16px 18px; border-left: 1px solid var(--mk-hair, rgba(0, 0, 0, .075)); }
-.mkd-cell:nth-child(3n + 1) { border-left: 0; padding-left: 0; }
+.mkd-vhead { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; margin: 28px 0 14px; padding: 0; border: 0; }
+.mkd-vhead .mk-h3 { margin: 0; font-family: var(--mkd-sans); font-size: clamp(21px, 2vw, 26px) !important; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; color: var(--mkd-tile-ink); background: none; -webkit-text-fill-color: currentColor; }
+.mkd-vhead .mk-note { font-size: 12px; color: var(--mkd-tile-sub); }
+.mkd-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; border: 0; }
+.mkd-stats .mkd-cell { min-width: 0; padding: 16px 18px 15px; border: 1px solid var(--mkd-tile-hair); border-radius: 18px; background: var(--mkd-tile); }
+.mkd-stats .mk-clab { display: block; font-family: var(--mkd-sans); font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; line-height: 1.35; color: var(--mkd-tile-sub); }
+.mkd-stats .mk-cval { margin-top: 8px; font-family: var(--mkd-sans); font-size: clamp(22px, 2vw, 27px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; color: var(--mkd-tile-ink); font-variant-numeric: tabular-nums; }
+.mkd-stats .mk-csub { margin-top: 5px; font-family: var(--mkd-sans); font-size: 11.5px; line-height: 1.45; color: var(--mkd-tile-faint); }
 .mkd-foot { margin: 14px 0 0; max-width: 82ch; }
 .mkd-status { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
@@ -154,8 +159,6 @@ html.mkd-lock, html.mkd-lock body { overflow: hidden; }
   .mkd-chart { height: 380px; }
   .mkd-grid[data-layout="2"], .mkd-grid[data-layout="4"] { grid-template-columns: minmax(0, 1fr); }
   .mkd-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .mkd-cell { border-left: 1px solid var(--mk-hair, rgba(0, 0, 0, .075)); padding-left: 18px; }
-  .mkd-cell:nth-child(2n + 1) { border-left: 0; padding-left: 0; }
 }
 @media (max-width: 620px) {
   .mkd-stage { padding: 10px 10px 6px; border-radius: 18px; }
@@ -168,9 +171,10 @@ html.mkd-lock, html.mkd-lock body { overflow: hidden; }
   .mkd-phead { gap: 6px; }
   .mkd-pname { max-width: 14ch; }
   .mkd-pinds { margin-left: 0; }
-  .mkd-stats { grid-template-columns: 1fr; }
-  .mkd-cell { border-left: 0; padding-left: 0; padding-top: 12px; padding-bottom: 12px; }
-  .mkd-cell + .mkd-cell { border-top: 1px solid var(--mk-hair, rgba(0, 0, 0, .075)); }
+  .mkd-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .mkd-stats .mkd-cell { padding: 13px 13px 12px; border-radius: 15px; }
+  .mkd-stats .mk-cval { font-size: 20px; }
+  .mkd-vhead { margin: 22px 0 12px; }
   .mkd-tool { width: 25px; height: 25px; }
   .mkd-tool svg { width: 15px; height: 15px; }
   .mkd-pane { grid-template-columns: 28px minmax(0, 1fr); column-gap: 6px; }
@@ -181,4 +185,8 @@ html.mkd-lock, html.mkd-lock body { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   .mkd-tool { transition: none; }
+}
+
+@media (max-width: 460px) {
+  .mkd-stats { grid-template-columns: minmax(0, 1fr); }
 }

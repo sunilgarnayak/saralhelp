@@ -1,5 +1,5 @@
 /* SaralHelp Markets — stock desk under the heat map (page 17).
-   Source: wp/mk-stock-desk.js. R2: media/site/mk-stock-desk.vN.js (immutable; bump every change).
+   Source: wp/mk-stock-desk.js. R2: media/site/mk-stock-desk.v14.js (immutable; bump every change).
    Search over the instrument snapshot we publish (data/stock-search.json); quote, ratios and the
    daily candles come from the per-stock payload (data/stock/<KEY>.json). Intraday candles come from
    our own REST proxy (/wp-json/saralhelp/v1/markets/intraday, Groww NSE/BSE cash bars incl. the
@@ -8,6 +8,7 @@
    the live INDEX chain from /wp-json/saralhelp/v1/markets/option-chain: no source we can reach
    publishes a single-stock CE/PE chain, so none is invented. Full screen can hold 1, 2 or 4 charts,
    each with its own symbol, timeframe, indicators and drawings.
+   v14 (2026-12-26): valuation section gets the mkd-vhead class for the Apple/Google soft-tile redesign (CSS only; numbers unchanged).
    Every number here is read from a published snapshot; nothing is modelled.
    dash-markets.js rebuilds #mkBody on every refresh, so mounting is driven by a MutationObserver. */
 (function (root) {
@@ -599,7 +600,7 @@
     var v = p.cur.valuation || {}, pr = p.cur.profitability || {}, Q = p.cur.quote || {}, it = byKey[p.key] || {};
     var r = function (n) { return n == null || !isFinite(n) ? 'Not reported' : num(n); };
     var pc = function (n) { return n == null || !isFinite(n) ? 'Not reported' : num(n * 100) + '%'; };
-    el.vals.innerHTML = '<div class="mk-sec"><h3 class="mk-h3" style="font-size:17px">Valuation and quality</h3><span class="mk-note">' + esc(p.cur.meta && p.cur.meta.quoteAsOf ? 'quote ' + ist(p.cur.meta.quoteAsOf) : 'published snapshot') + ' \u00b7 ratios, no options chain</span></div>' +
+    el.vals.innerHTML = '<div class="mk-sec mkd-vhead"><h3 class="mk-h3">Valuation and quality</h3><span class="mk-note">' + esc(p.cur.meta && p.cur.meta.quoteAsOf ? 'quote ' + ist(p.cur.meta.quoteAsOf) : 'published snapshot') + ' \u00b7 ratios, no options chain</span></div>' +
       '<div class="mkd-stats">' +
       cell('P/E \u00b7 trailing', r(v.peTrailing), 'price \u00f7 trailing earnings a share') +
       cell('P/E \u00b7 forward', r(v.peForward), 'price \u00f7 next-year earnings estimate') +
