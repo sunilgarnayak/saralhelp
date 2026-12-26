@@ -18,6 +18,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
+      # some state legislature portals serve old/incomplete TLS chains (kla.kar.nic.in, mpvidhansabha.nic.in);
+      # this job only reads public HTML/CSV - no credentials are sent to those hosts.
+      NODE_TLS_REJECT_UNAUTHORIZED: '0'
       R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
       R2_ACCESS_KEY: ${{ secrets.R2_ACCESS_KEY }}
       R2_SECRET_KEY: ${{ secrets.R2_SECRET_KEY }}
@@ -30,7 +33,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Refresh public-record fields and publish verified-fields.v1.json
-        run: node tools/reps/public-records.mjs --only=convictions,attendance-mla,attendance-mp,odisha --upload=1
+        run: node tools/reps/public-records.mjs --only=convictions,attendance-mla,attendance-mp,odisha,contacts2 --upload=1
       - name: Commit verified fields
         run: |
           git config user.name "saralhelp-bot"

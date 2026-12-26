@@ -307,6 +307,90 @@ async function passOdisha() {
   console.log('Odisha Assembly directory: members seen', seen, '| emails stored', ce, '| phones stored', cp);
 }
 
+// ---------------------------------------------------------------- Bihar + Kerala Assembly member directories (office mobile + email)
+async function passBkContacts() {
+  // Bihar: vidhansabha.bihar.gov.in/Knowyourmla.html rows = Cons No, photo, Cons Name, Name, Gender, Party, Mobile, (commented) Email
+  const b = await fetchText('https://vidhansabha.bihar.gov.in/Knowyourmla.html', 25000);
+  let be = 0, bp = 0, bm = 0;
+  if (b) {
+    const ours = idx.filter((r) => r.h === 'MLA' && norm(r.s) === 'bihar');
+    const byCons = {}; ours.forEach((r) => { const k = normCons(r.c); (byCons[k] = byCons[k] || []).push(r); });
+    const rows = b.split(/<tr[\s>]/i).slice(1);
+    for (const row of rows) {
+      const cells = [...row.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map((m) => m[1]);
+      if (cells.length < 6) continue;
+      const txt = (h) => clean(h).replace(/_+$/, '').trim();
+      const cons = txt(cells[2]), name = txt(cells[3]), phone = txt(cells[6] || '');
+      const email = (row.match(/<!--\s*<td>\s*([a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,})\s*<\/td>\s*-->/i) || [])[1] || '';
+      if (!cons || !name) continue;
+      let cands = (byCons[normCons(cons)] || []).slice();
+      if (!cands.length) continue;
+      cands = cands.sort((x, y) => nameScore(y.n, name) - nameScore(x.n, name));
+      if (nameScore(cands[0].n, name) < 0.2) continue;
+      const r = cands[0];
+      const url = 'https://vidhansabha.bihar.gov.in/Knowyourmla.html';
+      if (/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(email)) {
+        putField(r.id, 'email', { value: email, source: url, quote: ('Email ID: ' + email + ' (' + name + ', ' + cons + ')').slice(0, 130), basis: 'Bihar Vidhan Sabha Know Your MLA directory' }, {});
+        be++;
+      }
+      if (/^[6-9]\d{9}$/.test(phone)) {
+        putField(r.id, 'phone', { value: phone, source: url, quote: ('Mobile: ' + phone + ' (' + name + ', ' + cons + ')').slice(0, 120), basis: 'Bihar Vidhan Sabha Know Your MLA directory' }, {});
+        bp++;
+      }
+      bm++;
+    }
+    console.log('Bihar directory: matched', bm, 'of', ours.length, 'MLAs | emails', be, '| phones', bp);
+  } else console.log('Bihar directory unavailable');
+  // Kerala: niyamasabha.org/codes/members.htm rows = name (profile pdf), constituency, email (png link filename), mobile
+  const k = await fetchText('https://www.niyamasabha.org/codes/members.htm', 25000);
+  let ke = 0, kp = 0, km = 0;
+  if (k) {
+    const ours = idx.filter((r) => r.h === 'MLA' && norm(r.s) === 'kerala');
+    const byCons = {}; ours.forEach((r) => { const kk = normCons(r.c); (byCons[kk] = byCons[kk] || []).push(r); });
+    const rows = k.split(/<tr[\s>]/i).slice(1);
+    for (const row of rows) {
+      if (!/pics\/Email|Email%20ID|email%20id/i.test(row)) continue;
+      const eh = (row.match(/href=["'][^"']*?(?:Email%20ID|email%20id)[^"']*?([A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,})\.png/i) || [])[1] || '';
+      let em = ''; try { em = decodeURIComponent(eh); } catch (e) { em = eh; }
+      const pm = row.match(/>\s*([6-9]\d{9})\s*</);
+      const phone = pm ? pm[1] : '';
+      /* the row markup varies (links, bold, fonts): find the seat by matching one of our constituency
+         names inside the row's own text instead of relying on a fixed cell position */
+      const rowTxt = clean(row).toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ');
+      let best = null, bestLen = 0;
+      for (const r of ours) {
+        const cn = normCons(r.c); // letters only
+        if (cn.length < 4) continue;
+        const words = String(r.c || '').toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9 ]/g, ' ').trim();
+        if (!words) continue;
+        if (rowTxt.indexOf(words) > -1 && words.length > bestLen) { best = r; bestLen = words.length; }
+      }
+      if (!best && phone) {
+        // last resort: any one token of a constituency name unique in this row
+        for (const r of ours) {
+          const t0 = String(r.c || '').toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9 ]/g, ' ').trim().split(' ').filter((x) => x.length > 4)[0];
+          if (t0 && rowTxt.indexOf(t0) > -1 && t0.length > bestLen) { best = r; bestLen = t0.length; }
+        }
+      }
+      if (!best) continue;
+      const r = best;
+      const name = clean((row.match(/<b>\s*<a[^>]*>\s*<font[^>]*>([\s\S]*?)<\/font>/i) || [])[1] || '') || r.n;
+      const cons = r.c;
+      const url = 'https://www.niyamasabha.org/codes/members.htm';
+      if (/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(em)) {
+        putField(r.id, 'email', { value: em, source: url, quote: ('Email ID: ' + em + ' (' + name + ', ' + cons + ')').slice(0, 130), basis: 'Kerala Legislature member directory' }, {});
+        ke++;
+      }
+      if (/^[6-9]\d{9}$/.test(phone)) {
+        putField(r.id, 'phone', { value: phone, source: url, quote: ('Mobile: ' + phone + ' (' + name + ', ' + cons + ')').slice(0, 120), basis: 'Kerala Legislature member directory' }, {});
+        kp++;
+      }
+      km++;
+    }
+    console.log('Kerala directory: matched', km, 'of', ours.length, 'MLAs | emails', ke, '| phones', kp);
+  } else console.log('Kerala directory unavailable');
+}
+
 // ---------------------------------------------------------------- NVIDIA NIM + Bing for the live queue's remaining fields
 const ALLOW_HOST = /(^|\.)(myneta\.info|sansad\.in|prsindia\.org|gov\.in|nic\.in|ac\.in|india\.gov\.in|wikipedia\.org)$/i;
 function decodeBing(u) { try { let b = u.replace(/-/g, '+').replace(/_/g, '/'); while (b.length % 4) b += '='; return Buffer.from(b, 'base64').toString('utf8'); } catch (e) { return ''; } }
@@ -392,6 +476,7 @@ async function main() {
   if (want('attendance-mp')) await passAttendanceMp();
   if (want('attendance-mla')) await passAttendanceMla();
   if (want('odisha')) await passOdisha();
+  if (want('contacts2')) await passBkContacts();
   if (NIM || want('nim')) await passNim();
   fs.writeFileSync(STORE, JSON.stringify(store, null, 1));
   fs.writeFileSync(path.join(OUT, 'verified-fields.v1.json'), JSON.stringify(store));
