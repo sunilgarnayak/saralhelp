@@ -2,7 +2,17 @@
      Search row uses the shared .trvg-form (travel-desk-row.v5.css styles #flight and #bus alike),
      desk shell + ledger use .sfl-* from travel-flights.v3.css. JS hooks are data-shf-* only. -->
 <section id="flight" class="trv-stub sfl" tabindex="-1" aria-labelledby="flight-h">
-  <h2 class="trv-sr" id="flight-h">Flights</h2>
+  <header class="trvb-head trvb-head--flight">
+    <div class="trvb-hero">
+      <p class="trvb-eyebrow"><span class="trvb-mark" aria-hidden="true"></span>Flight desk &middot; India &amp; international</p>
+      <h2 class="trvb-title" id="flight-h">Flight</h2>
+    </div>
+    <div class="trvb-stats">
+      <div class="trvb-stat trvb-stat--a"><b>01</b><span>Find your flight</span></div>
+      <div class="trvb-stat trvb-stat--b"><b>02</b><span>Passengers</span></div>
+      <div class="trvb-stat trvb-stat--c"><b>03</b><span>Cabin class</span></div>
+    </div>
+  </header>
 
   <div class="sfl-console" data-shf>
     <div class="sfl-tabs">

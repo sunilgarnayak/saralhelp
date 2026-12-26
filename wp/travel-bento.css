@@ -1,0 +1,745 @@
+/* =====================================================================
+   SaralHelp Travel — desk bento skin (v1)
+   Served from R2 as media/site/travel-bento.vN.css; loaded LAST on page 20,
+   after travel-desk-premium.vN.css.
+   Register: bold colour-blocked bento tiles, one desk palette each —
+   rail teal (#train/#rail-tools), air blue (#flight), bus olive + lime
+   (#bus), route ink + amber (#find-routes). Light + dark from one token set.
+   Scope: the desk sections only; no layout or JS hooks are renamed.
+   ===================================================================== */
+html body {
+  --tb-font: 'InterVir', 'Segoe UI Variable', 'Segoe UI', system-ui, 'Noto Sans', 'Noto Sans Devanagari', sans-serif;
+  --tb-ink: #10201F;
+  --tb-ink2: #344744;
+  --tb-muted: #566661;
+  --tb-paper: #FFFDF8;
+  --tb-cream: #F3EFE4;
+  --tb-line: rgba(16, 32, 31, .16);
+  --tb-line-strong: rgba(16, 32, 31, .42);
+  --tb-lime: #D8F25A;
+  --tb-orange: #FF9147;
+  --tb-on-bright: #10201F;
+  --tb-r: 22px;
+  --tb-gap: 12px;
+  --tb-shadow: 0 16px 34px -26px rgba(16, 32, 31, .55);
+}
+html[data-theme="dark"] body {
+  --tb-ink: #F2F6F3;
+  --tb-ink2: #C9D5D0;
+  --tb-muted: #9FAEA9;
+  --tb-paper: #132126;
+  --tb-cream: #0E1A1F;
+  --tb-line: rgba(242, 246, 243, .16);
+  --tb-line-strong: rgba(242, 246, 243, .40);
+  --tb-lime: #CDE75C;
+  --tb-orange: #FF9A55;
+  --tb-on-bright: #0F1A18;
+  --tb-shadow: 0 16px 34px -26px rgba(0, 0, 0, .8);
+}
+
+/* one palette per desk */
+html body #train,
+html body #rail-tools {
+  --tb-desk: #0E5B57;
+  --tb-desk-ink: #FFFFFF;
+  --tb-soft: #E2F1ED;
+  --tb-deep: #0A3633;
+}
+html body #flight {
+  --tb-desk: #0B4FE0;
+  --tb-desk-ink: #FFFFFF;
+  --tb-soft: #E6EEFF;
+  --tb-deep: #0A2B7A;
+}
+html body #bus {
+  --tb-desk: #3F6212;
+  --tb-desk-ink: #FFFFFF;
+  --tb-soft: #ECF4D8;
+  --tb-deep: #22360A;
+}
+html body #find-routes {
+  --tb-desk: #10201F;
+  --tb-desk-ink: #FFFFFF;
+  --tb-soft: #E8F1EF;
+  --tb-deep: #10201F;
+}
+html[data-theme="dark"] body #train,
+html[data-theme="dark"] body #rail-tools {
+  --tb-desk: #7FB8BB;
+  --tb-desk-ink: #07121E;
+  --tb-soft: #123230;
+  --tb-deep: #0B2725;
+}
+html[data-theme="dark"] body #flight {
+  --tb-desk: #82A9FF;
+  --tb-desk-ink: #06122E;
+  --tb-soft: #14233F;
+  --tb-deep: #0E1930;
+}
+html[data-theme="dark"] body #bus {
+  --tb-desk: #B7DB62;
+  --tb-desk-ink: #142006;
+  --tb-soft: #1C2A13;
+  --tb-deep: #16210E;
+}
+html[data-theme="dark"] body #find-routes {
+  --tb-desk: #ECF2EE;
+  --tb-desk-ink: #10201F;
+  --tb-soft: #1A2928;
+  --tb-deep: #0C1615;
+}
+
+/* ---------------------------------------------------------------------
+   1. Bento desk header — hero tile + three colour-block tiles
+   --------------------------------------------------------------------- */
+html body .trvb-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: var(--tb-gap);
+  margin: 0 0 14px;
+  font-family: var(--tb-font);
+}
+html body .trvb-hero {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 138px;
+  padding: 22px 26px 24px;
+  border-radius: var(--tb-r);
+  background: var(--tb-desk);
+  color: var(--tb-desk-ink);
+  box-shadow: var(--tb-shadow);
+}
+html body .trvb-hero::after {
+  content: "";
+  position: absolute;
+  right: -34px;
+  top: -40px;
+  width: 176px;
+  height: 176px;
+  border: 28px solid currentColor;
+  border-radius: 50%;
+  opacity: .1;
+  pointer-events: none;
+}
+html body .trvb-eyebrow {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font: 700 11px/1.2 var(--tb-font);
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: inherit;
+}
+html body .trvb-mark {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  background: var(--tb-lime);
+  flex: 0 0 auto;
+}
+html body .trvb-title {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font: 800 clamp(38px, 4.4vw, 60px)/.95 var(--tb-font);
+  letter-spacing: -.04em;
+  color: inherit;
+}
+html body .trvb-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--tb-gap);
+}
+html body .trvb-stat {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 138px;
+  padding: 16px 15px 15px;
+  border-radius: var(--tb-r);
+  border: 1.5px solid var(--tb-line-strong);
+  background: var(--tb-paper);
+  color: var(--tb-ink);
+  font-family: var(--tb-font);
+}
+html body .trvb-stat b {
+  font: 800 28px/1 var(--tb-font);
+  letter-spacing: -.045em;
+  font-variant-numeric: tabular-nums;
+}
+html body .trvb-stat span {
+  font: 600 12.5px/1.3 var(--tb-font);
+  color: var(--tb-ink2);
+}
+html body .trvb-stat--a {
+  background: var(--tb-lime);
+  color: var(--tb-on-bright);
+  border-color: var(--tb-on-bright);
+}
+html body .trvb-stat--a span { color: #26351A; }
+html body .trvb-stat--c {
+  background: var(--tb-orange);
+  color: var(--tb-on-bright);
+  border-color: var(--tb-on-bright);
+}
+html body .trvb-stat--c span { color: #2E1B0C; }
+html[data-theme="dark"] body .trvb-stat--a { border-color: rgba(0, 0, 0, .5); }
+html[data-theme="dark"] body .trvb-stat--c { border-color: rgba(0, 0, 0, .5); }
+
+/* ---------------------------------------------------------------------
+   2. Consoles go transparent — tiles do the framing
+   --------------------------------------------------------------------- */
+html body :is(#train, #rail-tools, #flight, #bus) .trv-console {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+html body :is(#flight, #bus) :is(.sfl-console, .shb-console) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+html body #find-routes.shfr {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+html body :is(#train, #rail-tools, #flight, #bus, #find-routes) :is(.trv-pan, .sfl-pan, .shb-pan, .trvt-pan) {
+  padding: 0;
+  border: 0;
+}
+
+/* ---------------------------------------------------------------------
+   3. Tabs — colour-blocked tiles, active tab solid in the desk colour
+   --------------------------------------------------------------------- */
+html body #train :is(.trv-tabs, .trvt-tabs),
+html body #rail-tools :is(.trv-tabs, .trvt-tabs) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  max-width: none;
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+html body #train :is(.trv-tabs, .trvt-tabs) br,
+html body #rail-tools :is(.trv-tabs, .trvt-tabs) br,
+html body #bus :is(.shb-tabs, .shb-toolrow) br { display: none; }
+html body #train :is(.trv-tab, .trvt-tab),
+html body #rail-tools :is(.trv-tab, .trvt-tab) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 18px;
+  border: 1.5px solid var(--tb-line-strong);
+  border-radius: 14px;
+  background: var(--tb-paper);
+  color: var(--tb-ink);
+  font: 700 13.5px/1 var(--tb-font);
+  letter-spacing: 0;
+  box-shadow: none;
+}
+html body #train :is(.trv-tab, .trvt-tab):hover,
+html body #rail-tools :is(.trv-tab, .trvt-tab):hover {
+  background: var(--tb-soft);
+  color: var(--tb-ink);
+  border-color: var(--tb-desk);
+}
+html body #train :is(.trv-tab, .trvt-tab).is-on,
+html body #rail-tools :is(.trv-tab, .trvt-tab).is-on {
+  background: var(--tb-desk);
+  color: var(--tb-desk-ink);
+  border-color: var(--tb-desk);
+  box-shadow: none;
+}
+html body #train :is(.trv-tab, .trvt-tab).is-on > svg,
+html body #rail-tools :is(.trv-tab, .trvt-tab).is-on > svg { color: currentColor; }
+html body #train .trv-pill { display: none; }
+
+html body #bus :is(.shb-tabs, .shb-toolrow) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+html body #bus .shb-pill { display: none; }
+html body #bus .shb-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 16px;
+  border: 1.5px solid var(--tb-line-strong);
+  border-radius: 14px;
+  background: var(--tb-paper);
+  color: var(--tb-ink);
+  font: 700 13px/1 var(--tb-font);
+  letter-spacing: 0;
+  text-transform: none;
+  box-shadow: none;
+}
+html body #bus .shb-tab > svg { width: 15px; height: 15px; color: currentColor; opacity: 1; }
+html body #bus .shb-tab:hover { background: var(--tb-soft); color: var(--tb-ink); border-color: var(--tb-desk); }
+html body #bus .shb-tab.is-on {
+  background: var(--tb-desk);
+  color: var(--tb-desk-ink);
+  border-color: var(--tb-desk);
+  box-shadow: none;
+}
+html body #bus .shb-toolrow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 14px;
+}
+html body #bus .shb-toolrow .shb-tab { width: 100%; justify-content: flex-start; }
+
+html body #flight .sfl-tabs::after { content: none; display: none; }
+html body #flight .sfl-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+html body #flight :is(.sfl-tab, .shb-tab) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1.5px solid var(--tb-line-strong);
+  border-radius: 14px;
+  background: var(--tb-paper);
+  color: var(--tb-ink);
+  font: 700 12.5px/1 var(--tb-font);
+  letter-spacing: 0;
+  text-transform: none;
+  box-shadow: none;
+}
+html body #flight :is(.sfl-tab, .shb-tab) > svg { width: 15px; height: 15px; color: currentColor; opacity: 1; }
+html body #flight :is(.sfl-tab, .shb-tab).is-on {
+  background: var(--tb-desk);
+  color: var(--tb-desk-ink);
+  border-color: var(--tb-desk);
+  box-shadow: none;
+}
+
+/* ---------------------------------------------------------------------
+   4. Search forms — white tile, cream fields, solid desk button
+   --------------------------------------------------------------------- */
+html body :is(#train, #flight, #bus) .trvg-form {
+  gap: 4px;
+  padding: 8px;
+  border: 1.5px solid var(--tb-ink);
+  border-radius: 20px;
+  background: var(--tb-paper);
+  box-shadow: var(--tb-shadow);
+}
+html[data-theme="dark"] body :is(#train, #flight, #bus) .trvg-form {
+  border-color: var(--tb-line-strong);
+  box-shadow: var(--tb-shadow);
+}
+html body :is(#train, #flight, #bus) .trvg-form .trvg-input-wrap {
+  border: 0;
+  border-radius: 13px;
+  background: var(--tb-cream);
+  padding: 9px 16px 11px;
+}
+html body :is(#train, #flight, #bus) .trvg-form .trvg-input-wrap ~ .trvg-input-wrap { border-left: 0; }
+html[data-theme="dark"] body :is(#train, #flight, #bus) .trvg-form .trvg-input-wrap,
+html body :is(#train, #flight, #bus) .trvg-form .trvg-input-wrap:hover { background: var(--tb-cream); }
+html[data-theme="dark"] body :is(#train, #flight, #bus) .trvg-form .trvg-input-wrap::before,
+html[data-theme="dark"] body :is(#train, #flight, #bus) .trvg-form .trvg-input-wrap::after { content: none; background: none; }
+html body :is(#train, #flight, #bus) .trvg-form .trvg-input-wrap:focus-within {
+  background: var(--tb-cream);
+  box-shadow: inset 0 0 0 2px var(--tb-desk);
+}
+html body :is(#train, #flight, #bus) .trvg-form .trvg-input-wrap::before {
+  color: var(--tb-muted);
+}
+html body :is(#train, #flight, #bus) .trvg-form .trvg-input-wrap--date {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+html body :is(#train, #flight, #bus) .trvg-form .trvg-input-wrap--date input[type="date"] {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font-family: var(--tb-font);
+}
+html body :is(#train, #flight, #bus) .trvg-form input,
+html body :is(#train, #flight, #bus) .trvg-form select {
+  color: var(--tb-ink);
+  font-family: var(--tb-font);
+}
+html body :is(#train, #flight, #bus) .trvg-form input::placeholder { color: var(--tb-muted); opacity: 1; }
+html body :is(#train, #flight, #bus) .trv-swap {
+  background: var(--tb-paper);
+  border: 1.5px solid var(--tb-line-strong);
+  color: var(--tb-ink);
+}
+html body :is(#train, #flight, #bus) .trvg-btn-primary {
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--tb-desk);
+  color: var(--tb-desk-ink);
+  font: 700 14px/1 var(--tb-font);
+}
+html body :is(#train, #flight, #bus) .trvg-btn-primary:hover {
+  background: var(--tb-deep);
+  color: var(--tb-desk-ink);
+}
+html[data-theme="dark"] body :is(#train, #flight, #bus) .trvg-btn-primary:hover {
+  background: var(--tb-desk);
+  filter: brightness(1.08);
+}
+
+/* quick routes strip + refinement row */
+html body :is(#train, #flight, #bus) .trvg-chip-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: var(--tb-soft);
+  border: 1.5px solid var(--tb-line);
+}
+html body :is(#train, #flight, #bus) .trvg-chip-bar .trvg-micro {
+  color: var(--tb-muted);
+  font-weight: 700;
+  letter-spacing: .1em;
+}
+html body :is(#train, #flight, #bus) .trvg-chip-bar .trvg-chip {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1.5px solid var(--tb-line-strong);
+  border-radius: 12px;
+  background: var(--tb-paper);
+  color: var(--tb-ink);
+  font: 700 12.5px/1 var(--tb-font);
+}
+html body :is(#train, #flight, #bus) .trvg-chip-bar .trvg-chip:hover {
+  background: var(--tb-desk);
+  border-color: var(--tb-desk);
+  color: var(--tb-desk-ink);
+}
+html body :is(#flight, #bus) :is(.sfl-refine, .shb-refine) {
+  align-items: flex-end;
+  gap: 12px 22px;
+  margin: 12px 0 0;
+  padding: 12px 16px;
+  border: 1.5px solid var(--tb-line);
+  border-radius: 18px;
+  background: var(--tb-paper);
+}
+html body :is(#flight, #bus) :is(.sfl-refine, .shb-refine) select {
+  height: 38px;
+  padding: 0 28px 0 12px;
+  border: 1.5px solid var(--tb-line-strong);
+  border-radius: 11px;
+  background-color: var(--tb-cream);
+  color: var(--tb-ink);
+  font: 600 13px/1 var(--tb-font);
+}
+
+/* ---------------------------------------------------------------------
+   5. Find Routes — bento form tile
+   --------------------------------------------------------------------- */
+html body #find-routes .shfr-head { margin: 0 0 14px; }
+html body #find-routes .shfr-form {
+  margin: 0;
+  padding: 18px;
+  border: 1.5px solid var(--tb-ink);
+  border-radius: var(--tb-r);
+  background: var(--tb-paper);
+  box-shadow: var(--tb-shadow);
+}
+html[data-theme="dark"] body #find-routes .shfr-form {
+  border-color: var(--tb-line-strong);
+  box-shadow: var(--tb-shadow);
+}
+html body #find-routes .shfr-field > label {
+  color: var(--tb-muted);
+  font: 700 11px/1.2 var(--tb-font);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+html body #find-routes .shfr-input-box,
+html body #find-routes .shfr-input-box:focus-within {
+  background: var(--tb-cream);
+  border: 1.5px solid transparent;
+  border-radius: 13px;
+  box-shadow: none;
+}
+html body #find-routes .shfr-input-box:hover { border-color: var(--tb-line-strong); }
+html body #find-routes .shfr-input-box:focus-within {
+  border-color: var(--tb-desk);
+  box-shadow: inset 0 0 0 1px var(--tb-desk);
+}
+html body #find-routes .shfr-input-box input,
+html body #find-routes .shfr-input-box select {
+  color: var(--tb-ink);
+  font-family: var(--tb-font);
+  font-weight: 600;
+}
+html body #find-routes .shfr-input-box input::placeholder { color: var(--tb-muted); opacity: 1; }
+html body #find-routes .shfr-swap {
+  background: var(--tb-paper);
+  border: 1.5px solid var(--tb-line-strong);
+  color: var(--tb-ink);
+}
+html body #find-routes .shfr-geo {
+  background: var(--tb-paper);
+  border: 1.5px solid var(--tb-line-strong);
+  color: var(--tb-ink);
+}
+html body #find-routes .shfr-profile {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--tb-soft);
+  border: 1.5px solid var(--tb-line);
+}
+html body #find-routes .shfr-profile-lbl {
+  color: var(--tb-muted);
+  font: 700 11px/1.2 var(--tb-font);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+html body #find-routes .shfr-profile-chip {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1.5px solid var(--tb-line-strong);
+  border-radius: 12px;
+  background: var(--tb-paper);
+  color: var(--tb-ink);
+  font: 700 12.5px/1 var(--tb-font);
+}
+html body #find-routes .shfr-profile-chip[aria-pressed="true"] {
+  background: var(--tb-desk);
+  border-color: var(--tb-desk);
+  color: var(--tb-desk-ink);
+}
+html body #find-routes .shfr-profile-chip:hover:not([aria-pressed="true"]) {
+  background: var(--tb-paper);
+  border-color: var(--tb-desk);
+  color: var(--tb-ink);
+}
+html body #find-routes .shfr-add-stop {
+  min-height: 36px;
+  border: 1.5px dashed var(--tb-line-strong);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--tb-ink);
+  font: 700 12.5px/1 var(--tb-font);
+}
+html body #find-routes .shfr-add-stop:hover { background: var(--tb-soft); border-style: solid; }
+html body #find-routes .shfr-assume {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border: 1.5px solid var(--tb-line);
+  border-radius: 16px;
+  background: var(--tb-paper);
+}
+html body #find-routes .shfr-assume > summary { color: var(--tb-ink); font-weight: 700; }
+html body #find-routes .shfr-actions {
+  margin-top: 16px;
+  padding-top: 0;
+  border-top: 0;
+}
+html body #find-routes .shfr-submit,
+html[data-theme="dark"] body #find-routes .shfr-submit {
+  min-height: 52px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--tb-desk);
+  color: var(--tb-desk-ink);
+  font: 800 15px/1 var(--tb-font);
+  letter-spacing: -.01em;
+  box-shadow: none;
+}
+html body #find-routes .shfr-submit:hover,
+html[data-theme="dark"] body #find-routes .shfr-submit:hover {
+  background: var(--tb-orange);
+  color: var(--tb-on-bright);
+  transform: none;
+}
+html body #find-routes .shfr-form-note { color: var(--tb-muted); }
+html body #find-routes .shfr-how {
+  margin-top: 12px;
+  border: 1.5px solid var(--tb-line);
+  border-radius: 16px;
+  background: var(--tb-paper);
+}
+
+/* ---------------------------------------------------------------------
+   6. Bus: state corporations as colour-block tiles
+   --------------------------------------------------------------------- */
+html body #bus .shb-rtc {
+  margin-top: 14px;
+  padding: 18px;
+  border: 1.5px solid var(--tb-line);
+  border-radius: var(--tb-r);
+  background: var(--tb-paper);
+}
+html body #bus .shb-rtc-head { font-family: var(--tb-font); color: var(--tb-ink); }
+html body #bus .shb-rtc-note { color: var(--tb-ink2); }
+html body #bus .shb-rtc-list {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+html body #bus .shb-rtc-list li { min-width: 0; }
+html body #bus .shb-rtc-list li > a {
+  display: block;
+  height: 100%;
+  padding: 11px 12px;
+  border: 1.5px solid var(--tb-line);
+  border-radius: 12px;
+  background: var(--tb-cream);
+  color: var(--tb-ink);
+  text-decoration: none;
+}
+html body #bus .shb-rtc-list li > a b { display: block; color: inherit; font: 700 12.5px/1.25 var(--tb-font); }
+html body #bus .shb-rtc-list li > a span { display: block; margin-top: 2px; color: var(--tb-muted); font: 500 11px/1.3 var(--tb-font); }
+html body #bus .shb-rtc-list li:nth-child(3n+1) > a {
+  background: var(--tb-lime);
+  border-color: var(--tb-on-bright);
+  color: var(--tb-on-bright);
+}
+html body #bus .shb-rtc-list li:nth-child(3n+1) > a span { color: #26351A; }
+html body #bus .shb-rtc-list li:nth-child(3n+2) > a {
+  background: var(--tb-soft);
+  border-color: var(--tb-line-strong);
+}
+html body #bus .shb-rtc-list li > a:hover { border-color: var(--tb-desk); }
+html body #bus .shb-rtc-list li:nth-child(3n+1) > a:hover { background: var(--tb-orange); border-color: var(--tb-on-bright); }
+
+/* ---------------------------------------------------------------------
+   7. Rail passenger tools — tabs, ask strip, beam, stage
+   --------------------------------------------------------------------- */
+html body #rail-tools .trvt-ask {
+  margin: 0 0 12px;
+  padding: 12px 16px;
+  border-left: 6px solid var(--tb-desk);
+  border-radius: 0 14px 14px 0;
+  background: var(--tb-soft);
+  color: var(--tb-ink2);
+}
+html body #rail-tools .trvt-beam {
+  padding: 16px;
+  border: 1.5px solid var(--tb-line-strong);
+  border-radius: 18px;
+  background: var(--tb-paper);
+}
+html body #rail-tools .trvt-beam :is(input, select) {
+  border: 1.5px solid var(--tb-line-strong);
+  border-radius: 11px;
+  background: var(--tb-cream);
+  color: var(--tb-ink);
+}
+html body #rail-tools .trvt-stage {
+  padding: 18px;
+  border: 1.5px solid var(--tb-line);
+  border-radius: 20px;
+  background: var(--tb-soft);
+}
+html body #rail-tools .trvt-stage-k {
+  color: var(--tb-muted);
+  font-weight: 700;
+  letter-spacing: .1em;
+}
+html body #rail-tools .trvt-fig-main {
+  font: 800 clamp(32px, 3.2vw, 46px)/1.05 var(--tb-font);
+  letter-spacing: -.04em;
+  color: var(--tb-ink);
+}
+html body #rail-tools .trvt-fig-sub,
+html body #rail-tools .trvt-fig-rule { color: var(--tb-ink2); }
+html body #rail-tools .trvt-fig-bar { height: 10px; border-radius: 99px; }
+html body #rail-tools .trvt-fig-bar i { background: var(--tb-desk); }
+html body #rail-tools .trvt-tiles > * {
+  border-radius: 16px;
+  border: 1.5px solid var(--tb-line);
+  background: var(--tb-paper);
+}
+html body #rail-tools .trvt-more {
+  border: 1.5px solid var(--tb-line);
+  border-radius: 14px;
+  background: var(--tb-paper);
+}
+
+/* ---------------------------------------------------------------------
+   8. Responsive
+   --------------------------------------------------------------------- */
+@media (max-width: 900px) {
+  html body .trvb-head { grid-template-columns: minmax(0, 1fr); }
+  html body .trvb-hero { min-height: 112px; padding: 18px 20px 20px; }
+  html body .trvb-stat { min-height: 96px; }
+  html body #bus .shb-rtc-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  html body :is(#train, #flight, #bus) .trvg-form { padding: 10px; border-radius: 16px; }
+  html body #find-routes .shfr-form { padding: 14px; }
+  html body .trvb-stats { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  html body .trvb-stat {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    min-height: 0;
+    padding: 12px 16px;
+  }
+  html body .trvb-stat b { font-size: 22px; min-width: 42px; }
+  html body #bus .shb-toolrow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html body #bus .shb-rtc-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html body #find-routes .shfr-submit,
+  html[data-theme="dark"] body #find-routes .shfr-submit { width: 100%; justify-content: center; }
+}
+@media (max-width: 420px) {
+  html body .trvb-title { font-size: clamp(34px, 11vw, 44px); }
+  html body #bus .shb-toolrow { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body .trvb-hero,
+  html body .trvb-stat,
+  html body #bus .shb-rtc-list li > a { transition: none; }
+}

@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="https://saralhelp.com/media/site/travel-masthead-hero.v10.css">
 <link rel="stylesheet" href="https://saralhelp.com/media/site/find-routes.v29.css">
     <link rel="stylesheet" href="https://saralhelp.com/media/site/travel-desk-premium.v8.css">
+    <link rel="stylesheet" href="https://saralhelp.com/media/site/travel-bento.v1.css">
 <script src="https://saralhelp.com/media/site/travel-masthead.v2.js" defer></script>
 <script src="https://saralhelp.com/media/site/sh-hero-engine.v3.js" defer></script>
 <script src="https://saralhelp.com/media/site/travel-helpline.v1.js" defer></script>
@@ -252,10 +253,16 @@
 <div class="sh-page-shell">
   <div class="sh-page-container">
     <section id="find-routes" class="shfr" tabindex="-1" aria-labelledby="find-routes-h">
-  <header class="shfr-head">
-    <p class="shfr-eyebrow">Route Board &middot; India</p>
-    <h2 id="find-routes-h">Find Routes</h2>
-    <p class="shfr-dek">Enter two places to compare real train and road options &mdash; ranked Fastest, Most economical and Balanced from live data. Fares come from Google Flights, with an indicative Travelpayouts fare and a plain duration estimate as fallbacks. No AI, no invented fares or tolls.</p>
+  <header class="shfr-head trvb-head trvb-head--routes">
+    <div class="trvb-hero">
+      <p class="trvb-eyebrow shfr-eyebrow"><span class="trvb-mark" aria-hidden="true"></span>Route board &middot; India</p>
+      <h2 id="find-routes-h" class="trvb-title">Find Routes</h2>
+    </div>
+    <div class="trvb-stats">
+      <div class="trvb-stat trvb-stat--a"><b>01</b><span>Compare train &amp; road</span></div>
+      <div class="trvb-stat trvb-stat--b"><b>02</b><span>Turn-by-turn map</span></div>
+      <div class="trvb-stat trvb-stat--c"><b>03</b><span>Nearby along the route</span></div>
+    </div>
   </header>
 
   <form id="frForm" class="shfr-form" novalidate autocomplete="off">
@@ -468,6 +475,17 @@
 </section>>
 
     <section id="train" class="trv-stub" tabindex="-1" aria-label="Train tools">
+  <header class="trvb-head trvb-head--train">
+    <div class="trvb-hero">
+      <p class="trvb-eyebrow"><span class="trvb-mark" aria-hidden="true"></span>Train desk &middot; Indian Railways</p>
+      <h2 class="trvb-title" id="train-h">Train</h2>
+    </div>
+    <div class="trvb-stats">
+      <div class="trvb-stat trvb-stat--a"><b>01</b><span>Between stations</span></div>
+      <div class="trvb-stat trvb-stat--b"><b>02</b><span>Live train status</span></div>
+      <div class="trvb-stat trvb-stat--c"><b>03</b><span>PNR status</span></div>
+    </div>
+  </header>
       <div class="trv-console" data-trv-console>
         <div class="trv-tabs" role="tablist" aria-label="Train tools">
           <button type="button" class="trv-tab is-on" id="trvTabBet" role="tab" aria-selected="true" aria-controls="trvPanBet">Between Stations</button>
@@ -759,7 +777,17 @@
      invented: every row is one booking site opened with the route, date, passengers and cabin.
      Deep links opened and checked in a browser 22 Dec 2026 (Google Flights, Kayak, Cleartrip). -->
 <section id="flight" class="trv-stub sfl" tabindex="-1" aria-labelledby="flight-h">
-  <h2 class="trv-sr" id="flight-h">Flights</h2>
+  <header class="trvb-head trvb-head--flight">
+    <div class="trvb-hero">
+      <p class="trvb-eyebrow"><span class="trvb-mark" aria-hidden="true"></span>Flight desk &middot; India &amp; international</p>
+      <h2 class="trvb-title" id="flight-h">Flight</h2>
+    </div>
+    <div class="trvb-stats">
+      <div class="trvb-stat trvb-stat--a"><b>01</b><span>Find your flight</span></div>
+      <div class="trvb-stat trvb-stat--b"><b>02</b><span>Passengers</span></div>
+      <div class="trvb-stat trvb-stat--c"><b>03</b><span>Cabin class</span></div>
+    </div>
+  </header>
 
   <div class="sfl-console" data-shf>
     <div class="sfl-tabs">
@@ -847,6 +875,17 @@
 </section>
 
 <section id="bus" class="trv-stub shb" tabindex="-1" aria-label="Bus tools">
+  <header class="trvb-head trvb-head--bus">
+    <div class="trvb-hero">
+      <p class="trvb-eyebrow"><span class="trvb-mark" aria-hidden="true"></span>Bus desk &middot; Intercity routes</p>
+      <h2 class="trvb-title" id="bus-h">Bus</h2>
+    </div>
+    <div class="trvb-stats">
+      <div class="trvb-stat trvb-stat--a"><b>01</b><span>Find your bus</span></div>
+      <div class="trvb-stat trvb-stat--b"><b>02</b><span>Refund &amp; trip cost</span></div>
+      <div class="trvb-stat trvb-stat--c"><b>03</b><span>Seat map &amp; sun side</span></div>
+    </div>
+  </header>
   <div class="shb-console" data-shb>
     <div class="shb-tabs" role="tablist" aria-label="Bus desk">
       <button type="button" class="shb-tab is-on" id="shbTabFind" role="tab" aria-selected="true" aria-controls="shbPanFind" tabindex="0"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12.5h15M4 12.5V8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4.5M5.5 15.5v-1.5M14.5 15.5v-1.5"></path><circle cx="6.5" cy="10" r=".7"></circle><circle cx="13.5" cy="10" r=".7"></circle></svg><span>Find your bus</span></button>
