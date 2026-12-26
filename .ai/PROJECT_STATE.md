@@ -634,3 +634,77 @@ Credit Cards now uses real product artwork for 49 real cards across 25 issuers (
 2026-12-24 | FD calculator Vault & Ledger pass DEPLOYED live as dash-fd.v43.js (uncommitted: wp/dash-fd.js owned by fan-deck session; header removal preserved). Verified 1440 light+dark + 375. Next free: fd v44.
 
 2026-12-24 | FD calculator + ladder Fluent 2 pass SHIPPED live dash-fd.v45.js (commit 95e7a3e, pushed). Verified 1440 light+dark + 375. Next free: fd v46.
+
+## 2026-12-24 - Agent skills installed globally (~/.config/opencode/skills, outside the repo)
+Installed on the owner's request, by github repo -> folder names:
+- saifyxpro/ui-ux-design-pro-skill -> ui-ux-design-pro (+ .upstream licence notes)
+- dhananjaym182/ai-ui-design-skills -> image-logo-icons, saas-product-ui-system, saas-ui-ux-designer-skill-typography-flex, saas-ui-ux-designer-with-flex, ui-ux-design-system
+- MariusYvard/NullToHero -> nth-audit, nth-cms, nth-seo, nth-siteasy (+ nth-tools shared tools; 15 nth* agents in ~/.config/opencode/agents)
+- AgriciDaniel/claude-seo -> cseo-seo-* (30) + cseo-tools (+ 20 cseo-seo-* agents); Python launcher NOT runnable (no Python on machine)
+- every-app/open-seo -> openseo-* (12); needs OpenSEO app/MCP account for live data
+- Ryze-AI-Adgent/open-seo-mcp-claude-skills -> ryze-* (8); needs Ryze hosted MCP for live data, accepts exports
+- coreyhaines31/marketingskills -> mk-* (52; local directory-submissions untouched)
+- miqdadbadjuber/anti-slop -> antislop, antislop-code, antislop-copywriting, antislop-human, antislop-layoutmobile, antislop-pixel, antislop-ui
+- manavmishra/ZeroSlop -> zero-slop; conorbronsdon/avoid-ai-writing -> avoid-ai-writing; ehmo/slopkit -> slopbeth, slopgent
+- superdesigndev/superdesign-prompts -> superdesign-prompts (140 prompt specs + systems/page-types + prompts.json/csv, previews skipped; own SKILL.md)
+- Dragoon0x/stackmd -> stackmd CLI (node_modules bundled; patched to find local Chrome; smoke test on /local/ wrote STACK.md exit 0)
+Each installed folder has SOURCE.md (repo URL + path) + the repo LICENSE. Clones kept in %TEMP%/opencode/skill-install/repos. Validation: 190 skill folders with SKILL.md, all new ones pass name==folder + description checks.
+
+
+### 2026-12-24 later - installed-skills limits fixed
+- uv + Python 3.13.18 at %USERPROFILE%\.local\bin (python.cmd / python3.cmd / py.cmd shims; Windows Store python alias disabled). claude-seo setup completed: cseo-tools\.venv + ms-playwright Chromium; `claude-seo.cmd doctor --json` -> ready true, browser_ready true. claude-seo.cmd and claude-seo.ps1 shims added (the bash launcher cannot run on Windows); cseo-seo-* SKILL.md + nth-* SKILL.md paths rewritten to literal install paths; nth-tools smoke test (web-guide.mjs) exit 0. Smoke: crawl_site.py + keyword_discover.py + page_checks.py on saralhelp.com, exit 0.
+- Bun 1.5.0 at %USERPROFILE%\.bun\bin (User PATH); `bun install` done in ui-ux-design-pro\cli; CLI search test exit 0.
+- openseo-* (12) and ryze-* (8) skills got an "OpenCode local mode" section mapping MCP tool calls to the zero-credential cseo-tools scripts; paid MCP accounts still not connected (honest limits noted inside each skill).
+- stackmd uses the user's installed Chrome via the launch patch; independent of the Puppeteer cache.
+
+
+## 2026-12-24 - Daylight Silkscreen heroes: Local shipped (1/6)
+- Hero PNGs in Downloads (LOCAL/FINANCE/EDUCATION/TRAVEL/NEWS/SCHEME) had the Gemini sparkle; cleaned and converted to WebP 1600x900 + 960x540 in assets/hero/ (commit 5698360). Local live: silkscreen-local.v1.css/.js + media/site/hero/local-orbital-horizon.v1.webp + self-hosted fonts; page 16 refs updated. Next: Finance (GO-gated, one hero per turn).
+
+
+## 2026-12-24 - Local hero v2 (full-bleed + directory)
+- Local hero rebuilt on owner feedback: full-bleed collage with hover scale, liquid-glass copy slab, animated gradient accent, Conic Aurora Ring search, and a PIN/place directory panel (#locInfo) using real India Post data (wp/local-directory.v1.json, R2 media/site/data/local-directory.v1.json). Live keys: silkscreen-local.v4.css + v4.js. MLA/MP/municipal contacts are not in the open dataset - panel links official portals instead. Commit 2415c21. Other 5 heroes still pending their turns.
+
+
+- 2026-12-24 Local hero v3 (commit 3659417): copy head on paper canvas + full 16:9 collage below (never cropped, no box over art), hover lift, directory panel unchanged. Live silkscreen-local.v6.css + v4.js.
+
+
+- 2026-12-24 Local hero final layout (commit 0c81693, silkscreen-local.v10.css + v4.js): image full-bleed from viewport top behind floating header capsule, copy on light paper scrim with text halo, mobile copy top-aligned; directory panel unchanged.
+
+
+- 2026-12-24 Daylight Silkscreen heroes shipped on News, Finance, Schemes, Education, Travel (commit 4b309f1): shared wp/silkscreen-heroes.css + .js live as silkscreen-heroes.v3.css + v2.js; owner collage WebPs + 8 fonts on R2 under media/site/hero/. Local unchanged (silkscreen-local.v11.css + v4.js).
+
+
+- 2026-12-25 Local interactive map + civic directory live below /local/ hero (commit 3ef81ec): wp/local-map.css/.js -> R2 local-map.v5.css + v2.js; self-hosted MapLibre lazy-loaded, OpenFreeMap + Esri basemaps, Overpass live POIs, Photon/Nominatim search; section moved directly after hero above catnav/feed.
+
+
+- 2026-12-25 Local map layout fix (commit daec589): local-map.v6.css, section margin-top 0 (no dark gap), map frame full-bleed 100vw, overlays aligned to 1200 grid.
+
+
+- 2026-12-25 Local map Earth globe + cinematic fly-to + hero sync live (local-map.v7.css/v4.js, silkscreen-local.v12.css/v5.js, local-directory.v2.json); MLA card removed from hero directory panel; heading centered.
+
+
+- 2026-12-25 Local widgets live above map (wp/local-widgets.v1.css + v2.js; R2): weather/AQI from Open-Meteo, fuel prices from new mu-plugin saralhelp-local-prices.php (/wp-json/local/v1/prices?city=) cached 6h per city; updates on hero/map search via shmap:place. Files: wp/local-widgets.css/.js, wp/local-prices.php, silkscreen-local.v6.js, local-map.v5.js.
+
+
+- 2026-12-25 Local map brand + search update: local-map.v8.css + v6.js; attribution control off, SaralHelp logo chip bottom-right, credits line under map; map search uses aurora ring pill like hero. Commit above.
+
+
+- 2026-12-25 Local MLA/MP profiles live below map (commit above): data/reps/out on R2 media/site/data/reps (4,223 records: 486 LS 2024 MPs + 3,737 MLAs); local-reps.v2.css/js; tools/reps scrape/build scripts. Gaps: ~8-12% seats omitted by MyNeta winners tables, MLC/RS not covered, attendance/fund/contact/mother-name not in affidavits.
+
+
+- 2026-12-25 Local widgets: fuel rates now state-based via /wp-json/local/v1/prices?state= (reference city per state); widget cards compacted to ~244px desktop. Live local-widgets.v3.css/v3.js, local-map.v7.js.
+
+
+- 2026-12-25 Reps v3 live: pins.json (19,427 pins -> AC/PC -> MLA/MP ids), 542 MPs with MPLADS + 511+ official sansad contacts, MLA/MP auto-show on PIN. Gaps: MLA contacts/funds, MLC/RS, 134 untagged pins.
+
+
+
+- 2026-12-25 Markets: Live Indices now runs our own market/company stories (#mkMarketNews carousel, mk-market-news.v3.js/v1.css, page 17; reads cats 15 stock-market + 16 company-news) and a searchable stock desk UNDER THE HEAT MAP (#mkStockDesk, mk-stock-desk.v1.css + v3.js; page 17 + wp/finance-dashboards.html). Desk: search of 567 published equities, 8 ranges, SMA/EMA/BB/volume/RSI, drawing rail with per-symbol localStorage, full screen, 5-min poll; ratio strip under the chart (P/E, fwd P/E, EV/EBITDA, P/B, ROE, mcap) - NO options chain, because the Groww-backed option-chain endpoint only serves nifty/nifty-bank. Old 'Daily brief' removed. Verified live 1440 light/dark, 1024, 768, 375, 320: 0 overflow, 0 page errors. Pipeline: India market feeds ingested, pinMarketDesk, 450-650 word market contract, material floor now scales with the contract, MAX_CLUSTER_AGE_H=48 guard (root cause of the never-publishing hourly job). Cats 15/16 still need real published stories (only a company-news draft existed).
+
+## 2026-12-26 - Small-screen audit fix batch (this session)
+- Shipped: page 20 stray `>` removed; theme hidden-index.php pattern now renders post-excerpt on the blog-index homepage (server-only edit, backup /tmp/hidden-index.php.bak.*); travel-desk-premium v19 (Find Routes <=980 rows fixed); aurora-schemes v12 (Ctrl K fab hidden <=720). finance-masthead.css hygiene fix not deployed (file unreferenced live).
+- Verified: 0 overflow / 0 page errors / 0 stray-gt on /, /travel/, /schemes/, /finance/ at 1440/768/375/320 + travel 768 dark; screenshots %TEMP%/opencode/fix-shots/.
+- Open question for owner: finance dashboard blue accents (dfq focus rings, mk-*) vs locked --fin-accent green - other sessions shipped blue deliberately today.
+- Next free: travel-desk-premium v20, aurora-schemes v13.
+- Pending owner: GitHub push (publishers run local-seeded data until then).
