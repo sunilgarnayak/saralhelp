@@ -182,6 +182,64 @@ html[data-theme="dark"] #bankingDash [data-tax] .f16-hero { background: #1C1C1E;
   #bankingDash [data-tax] .tx-up-grid { grid-template-columns: 1fr; }
   #bankingDash [data-tax] .ab-kpi-v { font-size: 26px; }
 }
+
+/* ----- v2 premium layer: grouped canvas, Apple controls, step cards ----- */
+[data-tax] { background: var(--ab-canvas); border-radius: 28px; padding: 30px 30px 40px; }
+#bankingDash [data-tax] .ab-title { font-size: clamp(34px, 4.2vw, 48px); line-height: 1.03; letter-spacing: -0.036em; }
+#bankingDash [data-tax] .ab-kicker { font-size: 12.5px; margin-bottom: 12px; }
+#bankingDash [data-tax] .ab-sub { font-size: 15.5px; line-height: 1.5; margin-top: 12px; }
+#bankingDash [data-tax] .ab-head { margin: 0 0 30px; padding-bottom: 24px; }
+#bankingDash [data-tax] .ab-card, #bankingDash [data-tax] .f16-card { padding: 24px; border-radius: 26px; box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 16px 36px -26px rgba(0, 0, 0, .24); }
+#bankingDash [data-tax] .ab-card-title { font-size: 18px; letter-spacing: -0.022em; }
+#bankingDash [data-tax] .ab-field { display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; }
+#bankingDash [data-tax] .ab-field label { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; font-size: 12.5px; font-weight: 600; color: var(--ab-text); line-height: 1.35; }
+#bankingDash [data-tax] .ab-field label .ab-tip { display: inline-flex; align-items: center; gap: 5px; }
+#bankingDash [data-tax] .ab-info { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; border-radius: 50%; background: var(--ab-canvas); border: 1px solid var(--ab-border); color: var(--ab-muted); font-style: normal; font-size: 9px; font-weight: 700; flex: none; }
+#bankingDash [data-tax] .ab-input-group { min-height: 46px; border-radius: 14px; border: 1px solid transparent; background: var(--ab-canvas); transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease; overflow: hidden; }
+#bankingDash [data-tax] .ab-input-group:focus-within { background: var(--ab-card); border-color: var(--ab-indigo); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ab-indigo) 16%, transparent); }
+#bankingDash [data-tax] .ab-input-group .ab-input { border: 0; box-shadow: none; background: transparent; min-height: 44px; padding: 0 14px; font-size: 15px; font-weight: 500; color: var(--ab-text); font-variant-numeric: tabular-nums; }
+#bankingDash [data-tax] .ab-input-group .ab-input:focus { border: 0; box-shadow: none; }
+#bankingDash [data-tax] .ab-input-group .ab-prefix, #bankingDash [data-tax] .ab-input-group .ab-suffix { color: var(--ab-muted); font-size: 13px; padding: 0 12px; background: transparent; }
+#bankingDash [data-tax] .ab-input:not(.ab-input-group .ab-input), #bankingDash [data-tax] .ab-select { min-height: 46px; border-radius: 14px; border: 1px solid transparent; background: var(--ab-canvas); padding: 0 14px; font-size: 14.5px; font-weight: 500; color: var(--ab-text); }
+#bankingDash [data-tax] .ab-input:not(.ab-input-group .ab-input):focus, #bankingDash [data-tax] .ab-select:focus { background: var(--ab-card); border-color: var(--ab-indigo); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ab-indigo) 16%, transparent); outline: 0; }
+#bankingDash [data-tax] .ab-compare-toggle { display: inline-flex; align-items: center; gap: 9px; min-height: 40px; padding: 8px 13px; border-radius: 13px; background: var(--ab-card); border: 1px solid var(--ab-border); font-size: 13px; font-weight: 500; color: var(--ab-text); cursor: pointer; transition: border-color .15s ease, background-color .15s ease; }
+#bankingDash [data-tax] #txBody .ab-compare-toggle { background: var(--ab-canvas); border-color: transparent; }
+#bankingDash [data-tax] .ab-compare-toggle:hover { border-color: var(--ab-border-strong); }
+#bankingDash [data-tax] .ab-compare-toggle:has(input:checked) { background: color-mix(in srgb, var(--ab-indigo) 10%, var(--ab-card)); border-color: color-mix(in srgb, var(--ab-indigo) 45%, transparent); color: var(--ab-text); }
+#bankingDash [data-tax] .ab-compare-toggle input { width: 16px; height: 16px; margin: 0; accent-color: var(--ab-indigo); flex: none; }
+#bankingDash [data-tax] #f16Checklist .ab-compare-toggle { width: 100%; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: var(--ab-canvas); border-color: transparent; font-size: 13px; line-height: 1.45; }
+#bankingDash [data-tax] #f16Checklist .ab-compare-toggle:has(input:checked) { background: color-mix(in srgb, var(--ab-indigo) 8%, var(--ab-card)); }
+#bankingDash [data-tax] #f16Checklist .ab-compare-toggle input { margin-top: 2px; }
+#bankingDash [data-tax] .ab-pill { background: var(--ab-card); border: 1px solid transparent; box-shadow: 0 1px 1px rgba(0, 0, 0, .04); color: var(--ab-text); }
+html[data-theme="dark"] #bankingDash [data-tax] .ab-pill { background: var(--ab-card); }
+#bankingDash [data-tax] .ab-pill:hover { border-color: var(--ab-border-strong); }
+#bankingDash [data-tax] .ab-pill.active, #bankingDash [data-tax] .ab-pill.is-active, #bankingDash [data-tax] .ab-pill[aria-pressed="true"] { background: var(--tx-inktile); color: var(--tx-inktile-fg); box-shadow: none; }
+#bankingDash [data-tax] .f16-where { counter-reset: f16w; gap: 13px; }
+#bankingDash [data-tax] .f16-where li { counter-increment: f16w; position: relative; padding-left: 40px; border-left: 0; min-height: 32px; }
+#bankingDash [data-tax] .f16-where li::before { content: counter(f16w); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--ab-canvas); border: 1px solid var(--ab-border); display: flex; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 600; color: var(--ab-muted); }
+#bankingDash [data-tax] .f16-where b { font-size: 13.5px; }
+#bankingDash [data-tax] .f16-where span { font-size: 12.5px; line-height: 1.5; }
+#bankingDash [data-tax] .f16-stat { padding: 14px 16px; border-radius: 18px; border-color: transparent; background: var(--ab-canvas); }
+#bankingDash [data-tax] .f16-stat-k { font-size: 12px; font-weight: 600; }
+#bankingDash [data-tax] .f16-stat-v { font-size: 24px; letter-spacing: -0.03em; margin-top: 5px; }
+#bankingDash [data-tax] .f16-stat-s { margin-top: 2px; font-size: 12px; }
+#bankingDash [data-tax] .f16-verdict { border-radius: 16px; padding: 14px 16px; }
+#bankingDash [data-tax] .f16-step { display: flex; flex-direction: column; gap: 8px; padding: 20px !important; border-radius: 20px !important; background: var(--ab-card) !important; border: 1px solid var(--ab-border) !important; box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 12px 26px -20px rgba(0, 0, 0, .22) !important; }
+#bankingDash [data-tax] .f16-step-n { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: var(--ab-indigo); color: #fff; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; }
+#bankingDash [data-tax] .f16-step-t { font-size: 15.5px; font-weight: 600; letter-spacing: -0.015em; color: var(--ab-text); line-height: 1.3; }
+#bankingDash [data-tax] .f16-step-d { flex: 1; font-size: 12.5px; line-height: 1.55; color: var(--ab-muted); }
+#bankingDash [data-tax] .f16-step-l { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; color: var(--ab-indigo); font-size: 13px; font-weight: 600; text-decoration: none; }
+#bankingDash [data-tax] .f16-step-l:hover { text-decoration: underline; text-underline-offset: 3px; }
+#bankingDash [data-tax] #f16Ring { width: 56px !important; height: 56px !important; flex: 0 0 56px !important; font-size: 12px !important; }
+#bankingDash [data-tax] a { color: var(--ab-indigo); }
+#bankingDash [data-tax] .ab-alert { border-radius: 16px; }
+#bankingDash [data-tax] .ab-disclaimer, #bankingDash [data-tax] .ab-note { font-size: 12px; line-height: 1.6; }
+@media (max-width: 720px) {
+  [data-tax] { padding: 18px 14px 26px; border-radius: 22px; }
+  #bankingDash [data-tax] .ab-head { padding-bottom: 18px; margin-bottom: 20px; }
+  #bankingDash [data-tax] .ab-card, #bankingDash [data-tax] .f16-card { padding: 18px; border-radius: 22px; }
+  #bankingDash [data-tax] .ab-title { font-size: 32px; }
+}
 `;
 
   function mount(el, ctx) {
@@ -276,7 +334,7 @@ html[data-theme="dark"] #bankingDash [data-tax] .f16-hero { background: #1C1C1E;
     function themeColors() {
       var cs = getComputedStyle(el);
       function v(n, fb) { return cs.getPropertyValue(n).trim() || fb; }
-      return { text: v('--ab-text', '#1D1D1F'), muted: v('--ab-muted', '#6E6E73'), grid: v('--ab-border', 'rgba(0,0,0,.085)'), indigo: v('--ab-indigo', '#0071E3'), amber: v('--ab-amber', '#B45309'), teal: v('--ab-teal', '#0071E3'), rose: v('--ab-rose', '#C9252B') };
+      return { text: v('--ab-text', '#1D1D1F'), muted: v('--ab-muted', '#6E6E73'), grid: v('--ab-border', 'rgba(0,0,0,.085)'), indigo: v('--ab-indigo', '#0071E3'), amber: '#8E8E93', teal: v('--ab-teal', '#0071E3'), rose: v('--ab-rose', '#C9252B') };
     }
     function killChart(id) { if (charts[id]) { charts[id].destroy(); delete charts[id]; } }
 
@@ -576,7 +634,7 @@ html[data-theme="dark"] #bankingDash [data-tax] .f16-hero { background: #1C1C1E;
       ['Capital gains statement (if investing)', 'Broker P&L or CAS covers equity LTCG/STCG.'],
       ['Pre-validated bank account for refund', 'Refunds only issue to a pre-validated, PAN-linked account.']
     ];
-    function f16Tip(label, tip) { return '<span title="' + esc(tip) + '" style="cursor:help">' + esc(label) + '\u00a0<span aria-hidden="true" style="color:var(--ab-muted)">?</span></span>'; }
+    function f16Tip(label, tip) { return '<span class="ab-tip" title="' + esc(tip) + '">' + esc(label) + ' <i class="ab-info" aria-hidden="true">i</i></span>'; }
     function renderForm16() {
       var b = $('#txBody');
       function f(id, label, val, step, tip) { return '<div class="ab-field"><label for="' + id + '">' + (tip ? f16Tip(label, tip) : esc(label)) + '</label><div class="ab-input-group"><span class="ab-prefix">₹</span><input class="ab-input" data-f16="' + id + '" id="' + id + '" type="number" min="0" step="' + (step || 10000) + '" value="' + val + '"></div></div>'; }
@@ -873,7 +931,7 @@ html[data-theme="dark"] #bankingDash [data-tax] .f16-hero { background: #1C1C1E;
     function renderSteps() {
       var host = $('#f16Steps'); if (!host) return;
       host.innerHTML = F16_STEPS.map(function (s, i) {
-        return '<div class="ab-card ab-rail-card" style="min-width:220px"><span class="ab-small ab-muted">Step ' + (i + 1) + '</span><b style="font-size:14px">' + esc(s.t) + '</b><span class="ab-small ab-muted" style="flex:1">' + esc(s.d) + '</span>' + (s.link ? '<a class="ab-btn ab-btn-sm" href="' + s.link + '"' + (s.link.indexOf('http') === 0 ? ' target="_blank" rel="noopener noreferrer"' : ' data-close-on-nav') + '>Open ↗</a>' : '') + '</div>';
+                return '<div class="ab-card ab-rail-card f16-step"><span class="f16-step-n" aria-hidden="true">' + (i + 1) + '</span><b class="f16-step-t">' + esc(s.t) + '</b><span class="f16-step-d">' + esc(s.d) + '</span>' + (s.link ? '<a class="f16-step-l" href="' + s.link + '"' + (s.link.indexOf('http') === 0 ? ' target="_blank" rel="noopener noreferrer"' : ' data-close-on-nav') + '>Open <span aria-hidden="true">→</span></a>' : '') + '</div>';
       }).join('');
       C.initCarousels(el);
     }
