@@ -1,5 +1,7 @@
 /* SaralHelp - Currency & Crypto desk (Finance -> Markets -> Currency & Crypto).
-   Source: wp/currency-desk.js. R2: media/site/currency-desk.v6.js (immutable; bump every change).
+   Source: wp/currency-desk.js. R2: media/site/currency-desk.v7.js (immutable; bump every change).
+   v7 (2026-12-26): time frames replace ranges - per-chart select is 1m/3m/5m/10m/15m/30m/1h/4h/1D/1W
+   (1m/5m/15m/30m/1h/1D/1W are Yahoo candles; 3m/10m/4h merge real 1m/5m/60m bars). Default 1h.
    v6 (2026-12-26): every chart in the 4-chart workspace is independent - its own pair/coin search box
    (replaces the old select), its own range select, its own drawing rail and its own studies menu
    (MA 1 / MA 2 periods, Volume); the shared range row now only drives the 1-chart layout.
@@ -51,21 +53,36 @@
   ];
   var ALL = FX_LIST.concat(CRYPTO_LIST);
   var BYID = {}; ALL.forEach(function (x) { BYID[x.id] = x; });
-  var RANGES = [
-    { key: '1D', range: '1d', interval: '5m', intraday: true },
-    { key: '5D', range: '5d', interval: '15m', intraday: true },
-    { key: '1M', range: '1mo', interval: '60m', intraday: true },
-    { key: '3M', range: '3mo', interval: '1d', intraday: false },
-    { key: '6M', range: '6mo', interval: '1d', intraday: false },
-    { key: '1Y', range: '1y', interval: '1d', intraday: false },
-    { key: '5Y', range: '5y', interval: '1wk', intraday: false },
-    { key: 'MAX', range: 'max', interval: '1mo', intraday: false }
+  /* Candle size first, window second. Yahoo serves 1m/5m/15m/30m/60m/1d/1wk directly; 3m, 10m and
+     4h are built by merging that interval's own bars, so every candle is real published data. */
+  var TFS = [
+    { key: '1m', range: '1d', interval: '1m', intraday: true },
+    { key: '3m', range: '5d', interval: '1m', agg: 3, intraday: true },
+    { key: '5m', range: '5d', interval: '5m', intraday: true },
+    { key: '10m', range: '5d', interval: '5m', agg: 2, intraday: true },
+    { key: '15m', range: '1mo', interval: '15m', intraday: true },
+    { key: '30m', range: '1mo', interval: '30m', intraday: true },
+    { key: '1h', range: '3mo', interval: '60m', intraday: true },
+    { key: '4h', range: '6mo', interval: '60m', agg: 4, intraday: true },
+    { key: '1D', range: '2y', interval: '1d', intraday: false },
+    { key: '1W', range: '5y', interval: '1wk', intraday: false }
   ];
-  var RANGE_BY_KEY = {}; RANGES.forEach(function (r) { RANGE_BY_KEY[r.key] = r; });
+  var TF_BY_KEY = {}; TFS.forEach(function (r) { TF_BY_KEY[r.key] = r; });
+  var TF_SECONDS = { '1m': 60, '5m': 300, '15m': 900, '30m': 1800, '60m': 3600, '1d': 86400, '1wk': 604800 };
+  function mergeBars(bars, n, base) {
+    if (!n || n < 2 || !bars.length || !base) return bars;
+    var span = n * base, out = [], cur = null;
+    for (var i = 0; i < bars.length; i++) {
+      var b = bars[i], t = Math.floor(b.time / span) * span;
+      if (!cur || cur.time !== t) { cur = { time: t, open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume || 0 }; out.push(cur); }
+      else { if (b.high > cur.high) cur.high = b.high; if (b.low < cur.low) cur.low = b.low; cur.close = b.close; cur.volume += b.volume || 0; }
+    }
+    return out;
+  }
 
   var state = {
     active: false, view: null, body: null, instId: 'usdinr', mode: 'fx', lastByMode: { fx: 'usdinr', crypto: 'btcusd' },
-    rangeKey: '1M', searchOpen: false, searchIndex: 0, searchResults: [], searchQuery: '',
+    rangeKey: '1h', searchOpen: false, searchIndex: 0, searchResults: [], searchQuery: '',
     data: null, cache: {}, timer: 0, lastFsRefresh: 0, tick: 0, fs: null,
     chart: null, candle: null, vol: null, ma20: null, ma50: null, legendData: [], drawings: {}, drawTool: 'cursor', drawDrag: null,
     loading: false, reqSeq: 0, faqReady: false, prevOptionsHidden: null, optionHostObserver: null, docSearchBound: false,
@@ -131,7 +148,7 @@
           bars.push({ time: ts[i], open: +o, high: +h, low: +l, close: +c, volume: isNum(q.volume && q.volume[i]) ? +q.volume[i] : 0 });
         }
         bars.sort(function (a, b) { return a.time - b.time; });
-        return { bars: bars, meta: one.meta || {} };
+        return { bars: mergeBars(bars, r.agg, TF_SECONDS[r.interval]), meta: one.meta || {} };
       }).catch(function (e) {
         if (tries > 0) return sleep(700).then(function () { return fetchChart(sym, r, bucketMs, tries - 1); });
         throw e;
@@ -158,7 +175,7 @@
     });
   }
   function loadInstrument(inst, rangeKey, bucketMs) {
-    var r = RANGE_BY_KEY[rangeKey] || RANGE_BY_KEY['1M'];
+    var r = TF_BY_KEY[rangeKey] || TF_BY_KEY['1h'];
     var bkt = bucket(bucketMs || 20000);
     var ck = inst.id + '|' + r.key + '|' + bkt;
     if (state.cache[ck]) return Promise.resolve(state.cache[ck]);
@@ -245,7 +262,7 @@
 
   /* ---------------- shell ---------------- */
   function shellHtml() {
-    var ranges = RANGES.map(function (r) { return '<button type="button" class="shcc-tf" data-shcc-range="' + r.key + '" aria-pressed="' + (r.key === state.rangeKey) + '">' + r.key + '</button>'; }).join('');
+    var ranges = TFS.map(function (r) { return '<button type="button" class="shcc-tf" data-shcc-range="' + r.key + '" aria-pressed="' + (r.key === state.rangeKey) + '">' + r.key + '</button>'; }).join('');
     return '<div class="shcc" id="shccApp">' +
       '<section class="shcc-card shcc-hero" aria-label="Currency or crypto quote">' +
         '<div class="shcc-nav">' +
@@ -270,7 +287,7 @@
       '<section class="shcc-card shcc-chartcard" aria-label="Price chart">' +
         '<div class="shcc-ctop"><div class="shcc-brand"><span class="shcc-sym" id="shccChartSym">\u2014</span><span class="shcc-cname" id="shccChartName">\u2014</span><span class="shcc-cmeta" id="shccChartMeta"></span></div>' +
           '<div class="shcc-cactions"><div class="shcc-indset" role="group" aria-label="Moving averages"><button type="button" class="shcc-ind is-on" data-shcc-ma="20" aria-pressed="true"><i class="ma20"></i>MA 20</button><button type="button" class="shcc-ind is-on" data-shcc-ma="50" aria-pressed="true"><i class="ma50"></i>MA 50</button></div>' +
-            '<div class="shcc-tfset" id="shccRanges" role="group" aria-label="Chart range">' + ranges + '</div>' +
+            '<div class="shcc-tfset" id="shccRanges" role="group" aria-label="Chart time frame">' + ranges + '</div>' +
             '<button type="button" class="shcc-fsbtn" data-shcc-fs4 aria-label="Compare four charts side by side" title="Compare 4 charts side by side">' + svgGrid4() + '<span>4 charts</span></button>' +
             '<button type="button" class="shcc-fsbtn" data-shcc-fs aria-label="Expand chart to full screen" title="Open full screen charts">' + svgExpand() + '<span>Full screen</span></button></div></div>' +
         '<div class="shcc-legend" id="shccLegend" aria-live="off"><span class="shcc-lg-muted">Loading price history\u2026</span></div>' +
@@ -462,7 +479,7 @@
       metric('Prev close', isNum(data.prev) ? esc(fmtPrice(data.prev, inst)) : '\u2014') +
       metric('Volume', isNum(last.volume) && last.volume > 0 ? esc(fmtVol(last.volume)) : '\u2014');
   }
-  function rangeLabel(key) { return key; }
+  function rangeLabel(key) { return key + ' candles'; }
   function paintQuoteHeader(data) {
     var inst = data.inst;
     var title = $('#shccTitle'), sub = $('#shccSub'), price = $('#shccPrice'), delta = $('#shccDelta'), upd = $('#shccUpd'), kind = $('#shccKind');
@@ -482,7 +499,7 @@
     if (sum && data.bars.length) {
       var lo = Infinity, hi = -Infinity; data.bars.forEach(function (b) { if (b.low < lo) lo = b.low; if (b.high > hi) hi = b.high; });
       var first = data.bars[0].open, ret = first ? ((data.price - first) / first) * 100 : 0;
-      sum.innerHTML = '<strong>' + esc(data.rangeKey) + ' range</strong> \u00b7 ' + esc(fmtPrice(lo, inst)) + ' \u2013 ' + esc(fmtPrice(hi, inst)) + ' \u00b7 <span class="' + (ret >= 0 ? 'shcc-up' : 'shcc-down') + '">' + esc(fmtPct(ret)) + '</span> over range \u00b7 ' + data.bars.length + ' candles';
+      sum.innerHTML = '<strong>' + esc(data.rangeKey) + ' candles</strong> \u00b7 ' + esc(fmtPrice(lo, inst)) + ' \u2013 ' + esc(fmtPrice(hi, inst)) + ' \u00b7 <span class="' + (ret >= 0 ? 'shcc-up' : 'shcc-down') + '">' + esc(fmtPct(ret)) + '</span> over the window \u00b7 ' + data.bars.length + ' candles';
     }
     renderMetrics(data);
     renderSignalCc(data);
@@ -664,7 +681,7 @@
   function mkPaneObj(id, rangeKey) {
     var inst = BYID[id] || ALL[0];
     return {
-      id: inst.id, i: 0, rangeKey: RANGE_BY_KEY[rangeKey] ? rangeKey : '1M', tool: 'cursor',
+      id: inst.id, i: 0, rangeKey: TF_BY_KEY[rangeKey] ? rangeKey : '1h', tool: 'cursor',
       ind: { s1: 20, s2: 50, on1: state.ma[20] !== false, on2: state.ma[50] !== false, vol: true },
       chart: null, candle: null, vol: null, ma1: null, ma2: null, bars: null, cv: null, host: null, ro: null,
       hits: null, hi: 0, drag: null
@@ -684,7 +701,7 @@
     el.innerHTML = '<div class="shcc-fs-inner">' +
       '<div class="shcc-fs-head"><div><h3 class="shcc-fs-title">Compare markets</h3><p class="shcc-fs-eyebrow">Currency pairs and crypto side by side</p></div>' +
       '<div class="shcc-fs-tools"><div class="shcc-tfset" role="group" aria-label="Layout"><button type="button" class="shcc-tf' + (initLayout === '1' ? ' is-on' : '') + '" data-shcc-fslay="1" aria-pressed="' + (initLayout === '1') + '">1 chart</button><button type="button" class="shcc-tf' + (initLayout === '4' ? ' is-on' : '') + '" data-shcc-fslay="4" aria-pressed="' + (initLayout === '4') + '">4 charts</button></div>' +
-      '<div class="shcc-tfset" role="group" aria-label="Comparison range" id="shccFsRanges">' + RANGES.map(function (r) { return '<button type="button" class="shcc-tf" data-shcc-fsrange="' + r.key + '" aria-pressed="false">' + r.key + '</button>'; }).join('') + '</div>' +
+      '<div class="shcc-tfset" role="group" aria-label="Chart time frame" id="shccFsRanges">' + TFS.map(function (r) { return '<button type="button" class="shcc-tf" data-shcc-fsrange="' + r.key + '" aria-pressed="false">' + r.key + '</button>'; }).join('') + '</div>' +
       '<button type="button" class="shcc-fsclose" data-shcc-fsclose aria-label="Close full screen comparison">' + IC_CLOSE + '<span>Close</span></button></div></div>' +
       '<div class="shcc-fs-body" id="shccFsBody"></div>' +
       '<div class="shcc-fs-foot"><span>Yahoo Finance quotes, may be delayed \u00b7 educational only</span><span id="shccFsUpd"></span></div></div>';
@@ -696,7 +713,7 @@
       var lay = t.closest('[data-shcc-fslay]');
       if (lay) { var lv = lay.getAttribute('data-shcc-fslay') === '4' ? '4' : '1'; if (state.fs && state.fs.layout !== lv) { state.fs.layout = lv; $$('[data-shcc-fslay]', el).forEach(function (b) { var on = b.getAttribute('data-shcc-fslay') === lv; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); renderFsPanes(); } return; }
       var rb = t.closest('[data-shcc-fsrange]');
-      if (rb) { var rk = rb.getAttribute('data-shcc-fsrange'), f0 = state.fs && state.fs.panes[0]; if (f0 && RANGE_BY_KEY[rk] && rk !== f0.rangeKey) { f0.rangeKey = rk; syncFsRanges(); loadFsPane(0); } return; }
+      if (rb) { var rk = rb.getAttribute('data-shcc-fsrange'), f0 = state.fs && state.fs.panes[0]; if (f0 && TF_BY_KEY[rk] && rk !== f0.rangeKey) { f0.rangeKey = rk; syncFsRanges(); loadFsPane(0); } return; }
       // ---- per-pane controls: every chart owns its search, range, rail and studies ----
       var po = t.closest('[data-shcc-popt]');
       if (po) { panePick(state.fs && state.fs.panes[+po.getAttribute('data-pane')], po.getAttribute('data-shcc-popt')); return; }
@@ -711,7 +728,7 @@
     });
     el.addEventListener('change', function (ev) {
       var t = ev.target, fs = state.fs; if (!fs) return;
-      if (t.getAttribute && t.getAttribute('data-shcc-ptf') != null) { var pr = fs.panes[+t.getAttribute('data-shcc-ptf')]; if (pr && RANGE_BY_KEY[t.value]) { pr.rangeKey = t.value; loadFsPane(pr.i); } return; }
+      if (t.getAttribute && t.getAttribute('data-shcc-ptf') != null) { var pr = fs.panes[+t.getAttribute('data-shcc-ptf')]; if (pr && TF_BY_KEY[t.value]) { pr.rangeKey = t.value; loadFsPane(pr.i); } return; }
       if (t.getAttribute && t.getAttribute('data-shcc-pon')) {
         var pn = fs.panes[+t.getAttribute('data-pane')], k = t.getAttribute('data-shcc-pon');
         if (pn) { if (k === 'vol') pn.ind.vol = !!t.checked; else if (k === 's1') pn.ind.on1 = !!t.checked; else pn.ind.on2 = !!t.checked; paneStudies(pn); }
@@ -797,7 +814,7 @@
       '<div class="shcc-pane-head"><div class="shcc-pane-srch">' +
         '<input class="shcc-pq" id="shccPq' + p.i + '" data-shcc-pq="' + p.i + '" type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="shccPList' + p.i + '" aria-label="Search a pair or coin for chart ' + (p.i + 1) + '" autocomplete="off" spellcheck="false" value="' + esc(inst.short) + '">' +
         '<ul class="shcc-plist" id="shccPList' + p.i + '" role="listbox" aria-label="Instruments for chart ' + (p.i + 1) + '" hidden></ul></div>' +
-      '<select class="shcc-ptf" data-shcc-ptf="' + p.i + '" aria-label="Range for chart ' + (p.i + 1) + '">' + RANGES.map(function (r) { return '<option value="' + r.key + '"' + (r.key === p.rangeKey ? ' selected' : '') + '>' + r.key + '</option>'; }).join('') + '</select>' +
+      '<select class="shcc-ptf" data-shcc-ptf="' + p.i + '" aria-label="Time frame for chart ' + (p.i + 1) + '">' + TFS.map(function (r) { return '<option value="' + r.key + '"' + (r.key === p.rangeKey ? ' selected' : '') + '>' + r.key + '</option>'; }).join('') + '</select>' +
       '<button type="button" class="shcc-rbtn" data-shcc-pindbtn="' + p.i + '" aria-expanded="false" aria-controls="shccPInd' + p.i + '" aria-label="Indicators for chart ' + (p.i + 1) + '" title="Indicators">' + svgInd() + '</button>' +
       '<div class="shcc-pane-px"><b data-pane-price="' + p.i + '">\u2014</b><span data-pane-delta="' + p.i + '">\u2014</span></div></div>' +
       '<div class="shcc-pane-sub" data-pane-sub="' + p.i + '">' + esc(inst.sym + ' \u00b7 ' + inst.unit) + '</div>' +
@@ -848,7 +865,7 @@
       if (root.ResizeObserver && cv) { p.ro = new ResizeObserver(function () { paneSize(p); paneRedraw(p); }); p.ro.observe(host); }
       p.chart.timeScale().subscribeVisibleLogicalRangeChange(function () { paneSize(p); paneRedraw(p); });
       paneSize(p); paneBind(p); paneRedraw(p); drawPaneBar(p);
-      if (sub) sub.textContent = inst.sym + ' \u00b7 ' + inst.unit + (data.range && data.range.intraday ? ' \u00b7 intraday' : '');
+      if (sub) sub.textContent = inst.sym + ' \u00b7 ' + inst.unit + (data.range ? ' \u00b7 ' + data.rangeKey + ' candles' : '');
       if (pEl) pEl.innerHTML = esc(fmtPrice(data.price, inst)) + ' <span class="shcc-unit">' + esc(inst.unit) + '</span>';
       if (dEl) { dEl.textContent = (data.change > 0 ? '\u25B2 ' : data.change < 0 ? '\u25BC ' : '\u2022 ') + fmtPct(data.changePct); dEl.className = data.change >= 0 ? 'shcc-up' : 'shcc-down'; }
       var upd = $('#shccFsUpd', fs.el); if (upd) upd.textContent = 'Live \u00b7 ' + istClock(data.time);
@@ -1017,7 +1034,7 @@
       { q: 'Where do the currency and crypto prices come from?', a: 'Every quote and candle on this tab is real market data from Yahoo Finance, read through this site\\u2019s /quotes/chart/ bridge. Currency pairs use Yahoo\\u2019s FX symbols (USDINR=X, EURUSD=X, DX-Y.NYB and so on) and crypto uses Yahoo\\u2019s crypto symbols (BTC-USD, ETH-USD, BTC-INR). The open tab refreshes the active chart every 20 seconds; forex pauses on weekends while crypto trades 24/7. Quotes can be delayed by the provider.' },
       { q: 'How do I find a pair or coin?', a: 'Pick Currency or Crypto, then type a name or ticker in the search bar \\u2014 for example USDINR, EURUSD, GBPINR, dollar index, BTCUSD, ETHUSD, SOLUSD or BTCINR. Matching instruments appear in a list; use the mouse or the up/down arrow keys and Enter to load one.' },
       { q: 'What is DXY and what do the pair names mean?', a: 'DXY is the ICE US Dollar Index (DX-Y.NYB), which measures the US dollar against a basket of major currencies. A pair such as USDINR is the number of Indian rupees for one US dollar; EURUSD is US dollars per euro. The quote line shows the price and the unit so there is no ambiguity.' },
-      { q: 'What happens in 4 charts or full screen?', a: 'The 4 charts button (and full-screen) opens a comparison workspace where each chart is fully independent: its own search box (type any currency pair or coin), its own range select (1D to MAX), its own drawing rail (crosshair, trend line, horizontal line, undo, clear) and its own studies menu (MA 1 and MA 2 periods, Volume on or off) computed from that chart\\u2019s own candles. Drawings stay in this browser, keyed by instrument and range, so a pane and the main chart share the drawing set. Use the 1 chart / 4 charts switch at the top to change the layout; in the single-chart layout one range row drives that chart. Escape or Close leaves the workspace.' },
+      { q: 'What happens in 4 charts or full screen?', a: 'The 4 charts button (and full-screen) fills the screen with four independent charts: each has its own search box (type any currency pair or coin), its own time frame (1m, 3m, 5m, 10m, 15m, 30m, 1h, 4h, 1D or 1W candles), its own drawing rail (crosshair, trend line, horizontal line, undo, clear) and its own studies menu (MA 1 and MA 2 periods, Volume on or off) computed from that chart\\u2019s own candles. Drawings stay in this browser, keyed by instrument and time frame, so a pane and the main chart share the drawing set. Use the 1 chart / 4 charts switch at the top to change the layout; in the single-chart layout one time-frame row drives that chart. Escape or Close leaves the workspace.' },
       { q: 'Are crypto INR prices converted by this site?', a: 'No. BTCINR, ETHINR and SOLINR are Yahoo Finance\\u2019s own rupee-quoted crypto symbols, not a conversion this site performs. USD crypto pairs are quoted in US dollars.' },
       { q: 'Is this investment advice?', a: 'No. This tab is an educational quote and chart viewer for currencies and crypto built from public market data. Prices can be delayed and volatile; nothing here is a recommendation to trade. Verify with your bank, broker or exchange before acting.' }
     ];
@@ -1069,7 +1086,7 @@
       if (rel) { e.preventDefault(); selectInstrument(rel.getAttribute('data-shcc-related')); return; }
       var fs4 = t.closest('[data-shcc-fs4]'); if (fs4) { openFs('4'); return; }
       var fsb = t.closest('[data-shcc-fs]'); if (fsb) { openFs('4'); return; }
-      var rb = t.closest('[data-shcc-range]'); if (rb) { var rk = rb.getAttribute('data-shcc-range'); if (rk && RANGE_BY_KEY[rk] && rk !== state.rangeKey) { state.rangeKey = rk; syncRanges(); var cs = $('#shccChart'); if (cs) cs.innerHTML = '<div class="shcc-skel" aria-hidden="true"></div>'; disposeMainChart(); loadMain({}); } return; }
+      var rb = t.closest('[data-shcc-range]'); if (rb) { var rk = rb.getAttribute('data-shcc-range'); if (rk && TF_BY_KEY[rk] && rk !== state.rangeKey) { state.rangeKey = rk; syncRanges(); var cs = $('#shccChart'); if (cs) cs.innerHTML = '<div class="shcc-skel" aria-hidden="true"></div>'; disposeMainChart(); loadMain({}); } return; }
       var tool = t.closest('[data-shcc-tool]'); if (tool) { setDrawTool(tool.getAttribute('data-shcc-tool')); return; }
       var undo = t.closest('[data-shcc-undo]'); if (undo) { var arr = currentDrawList(); if (arr.length) { arr.pop(); redrawOverlay(); } return; }
       var clr = t.closest('[data-shcc-clear]'); if (clr) { var arr2 = currentDrawList(); if (arr2.length) { arr2.length = 0; redrawOverlay(); } return; }

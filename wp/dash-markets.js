@@ -58,20 +58,20 @@
     /* Live intraday: our own proxy over Groww's NSE/BSE bars (the service behind the stock desk).
        It carries every NSE stock AND the indices, so one path serves each symbol on the chart. */
     var INTRA_API = 'https://saralhelp.com/wp-json/saralhelp/v1/markets/intraday?symbol=';
-    var INTRA_TF = { 0: '1m', 1: '5m', 2: '10m', 3: '15m', 4: '1h' };
+    var INTRA_TF = { 0: '1m', 1: '5m', 2: '10m', 3: '15m', 4: '1h', 5: '4h' };
     /* TradingView-style intervals. Yahoo has no 10-minute interval, so 10m pairs two of our 5m bars. */
-    var TFS = [['1m', '7d-1m'], ['5m', '60d-5m'], ['10m', '60d-5m'], ['15m', '60d-15m'], ['1h', '1y-60m'], ['1D', '1y-1d'], ['1W', '5y-1wk'], ['1M', 'max-1mo']];
+    var TFS = [['1m', '7d-1m'], ['5m', '60d-5m'], ['10m', '60d-5m'], ['15m', '60d-15m'], ['1h', '1y-60m'], ['4h', '1y-60m'], ['1D', '1y-1d'], ['1W', '5y-1wk'], ['1M', 'max-1mo']];
     var COL = { up: '#0F6B4A', down: '#D61F26', s20: '#B7791F', s50: '#5B6472', e1: '#0F3FC4', e2: '#0A5F63', bb: '#8E8E93' };
     /* Studies the viewer switches on, with their own periods. SMA has its own on/off (the MA toggle
        above the chart); the rest live here and are remembered on this device. */
     var ST = { sma: [20, 50], ema: [9, 21], bb: [20, 2], rsi: [14, 70, 30], on: { ema: false, bb: false, rsi: false, vol: true } };
-    var AGG = { 2: 2 }; // 10m = two 5m bars
+    var AGG = { 2: 2, 5: 4 }; // 10m = two 5m bars, 4h = four 1h bars
     var MOVERS = 'https://saralhelp.com/media/site/data/chart/movers.json';
     var INDICES_URL = 'https://saralhelp.com/media/site/data/chart/indices.json';
     var STOCKS_URL = 'https://saralhelp.com/media/site/data/chart/stocks.json';
     var STOCK_CHART = 'https://saralhelp.com/media/site/data/chart/stocks/';
     /* daily/weekly/monthly are the only intervals stocks are published in (indices keep all 8) */
-    var STOCK_TFS = { 5: 1, 6: 1, 7: 1 };
+    var STOCK_TFS = { 6: 1, 7: 1, 8: 1 };
     var lcPromise = null, chartApi = null, mainSeries = null, volSeries = null, line20 = null, line50 = null;
     var emaA = null, emaB = null, bbU = null, bbM = null, bbL = null, rsiApi = null, rsiS = null, rsiLines = [], syncing = false, indLab = '';
     var datasets = {}, curSym = '^NSEI', tf = 1, curBars = [], snap = null, smaOn = true, obOn = false, obPrim = null, meta = null, metaSym = '';
@@ -103,7 +103,7 @@
     var mainDrawer = null, activeDrawer = null;
     /* 4-chart full-screen layout: four independent panes, each with its own index picker and drawer. */
     var grid = { on: false, pref: '1', syms: ['^NSEI', '^GSPC', '^GDAXI', '^N225'], panes: [] };
-    function intraday(n) { return n <= 4; }
+    function intraday(n) { return n <= 5; }
     /* NSE trades 09:15-15:30 IST, Monday to Friday. The reader's clock decides whether to ask
        again; the payload decides what may be drawn, so a wrong clock costs only a cached request. */
     function nseOpenLive() {
@@ -1028,8 +1028,8 @@
       grid.syms[p.i] = sym;
       // stocks are only published daily or slower, so an intraday pane jumps to 1D instead of going blank
       if (isStockSym(sym) && STOCK_TFS[p.tf == null ? tf : p.tf] !== 1) {
-        p.tf = 5;
-        var ts = el.querySelector('[data-ptf="' + p.i + '"]'); if (ts) ts.value = '5';
+        p.tf = 6;
+        var ts = el.querySelector('[data-ptf="' + p.i + '"]'); if (ts) ts.value = '6';
       }
       saveGridCfg();
       var qi = el.querySelector('[data-pq="' + p.i + '"]'); if (qi) qi.value = mkName(sym);
