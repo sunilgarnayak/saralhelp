@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26T05:52:25+05:30",
+  "generated_at": "2026-12-27T05:22:08+05:30",
   "source": "AMFI NAVAll.txt (https://www.amfiindia.com/spages/NAVAll.txt)",
   "stale": false,
   "count": 14561,
@@ -4492,7 +4492,7 @@
       "plan": "Regular Plan",
       "option": "Daily IDCW",
       "nav": 1508.8499,
-      "date": "24-Dec-2026"
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "100538",
@@ -4501,8 +4501,8 @@
       "scheme_name": "Franklin India Liquid Fund",
       "plan": "Regular Plan",
       "option": "Growth",
-      "nav": 6419.0908,
-      "date": "25-Dec-2026"
+      "nav": 6421.4258,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "100537",
@@ -4511,8 +4511,8 @@
       "scheme_name": "Franklin India Liquid Fund",
       "plan": "Regular Plan",
       "option": "Weekly IDCW",
-      "nav": 1244.8634,
-      "date": "24-Dec-2026"
+      "nav": 1244.2967,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "118577",
@@ -4521,8 +4521,8 @@
       "scheme_name": "Franklin India Liquid Fund",
       "plan": "Direct Plan",
       "option": "Super Institutional Growth",
-      "nav": 4349.7874,
-      "date": "25-Dec-2026"
+      "nav": 4351.5422,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "100547",
@@ -4532,7 +4532,7 @@
       "plan": "Regular Plan",
       "option": "Super Institutional Daily IDCW",
       "nav": 1000,
-      "date": "24-Dec-2026"
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "118578",
@@ -4542,7 +4542,7 @@
       "plan": "Direct Plan",
       "option": "Super Institutional Daily IDCW",
       "nav": 1002.7792,
-      "date": "24-Dec-2026"
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "118579",
@@ -4551,8 +4551,8 @@
       "scheme_name": "Franklin India Liquid Fund",
       "plan": "Direct Plan",
       "option": "Super Institutional Weekly IDCW",
-      "nav": 1022.5161,
-      "date": "24-Dec-2026"
+      "nav": 1021.9698,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "100546",
@@ -4561,8 +4561,8 @@
       "scheme_name": "Franklin India Liquid Fund",
       "plan": "Regular Plan",
       "option": "Super Institutional Growth",
-      "nav": 4310.1558,
-      "date": "25-Dec-2026"
+      "nav": 4311.881,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "100548",
@@ -4571,8 +4571,8 @@
       "scheme_name": "Franklin India Liquid Fund",
       "plan": "Regular Plan",
       "option": "Super Institutional Weekly IDCW",
-      "nav": 1039.9251,
-      "date": "24-Dec-2026"
+      "nav": 1039.376,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "139892",
@@ -4582,7 +4582,7 @@
       "plan": "Regular Plan",
       "option": "Unclaimed IDCW Investor Education Plan - Growth",
       "nav": 10,
-      "date": "24-Dec-2026"
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "139890",
@@ -4591,8 +4591,8 @@
       "scheme_name": "Franklin India Liquid Fund",
       "plan": "Regular Plan",
       "option": "Unclaimed IDCW Plan - Growth",
-      "nav": 18.3513,
-      "date": "24-Dec-2026"
+      "nav": 18.3624,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "139891",
@@ -4602,7 +4602,7 @@
       "plan": "Regular Plan",
       "option": "Unclaimed Redemption Investor Education Plan - Growth",
       "nav": 10,
-      "date": "24-Dec-2026"
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "139889",
@@ -4611,8 +4611,8 @@
       "scheme_name": "Franklin India Liquid Fund",
       "plan": "Regular Plan",
       "option": "Unclaimed Redemption Plan - Growth",
-      "nav": 18.3513,
-      "date": "24-Dec-2026"
+      "nav": 18.3624,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "102441",
@@ -4632,7 +4632,7 @@
       "plan": "Regular Plan",
       "option": "Institutional Daily IDCW",
       "nav": 1000,
-      "date": "24-Dec-2026"
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "102442",
@@ -4641,8 +4641,8 @@
       "scheme_name": "Franklin India Liquid Fund- Institution",
       "plan": "Regular Plan",
       "option": "Institutional Weekly IDCW",
-      "nav": 1055.2302,
-      "date": "24-Dec-2026"
+      "nav": 1054.7184,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "119091",
@@ -5872,7 +5872,7 @@
       "plan": "Regular Plan",
       "option": "Regular IDCW",
       "nav": 100.304,
-      "date": "24-Dec-2026"
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "138297",
@@ -5881,8 +5881,8 @@
       "scheme_name": "PGIM India Liquid Fund",
       "plan": "Direct Plan",
       "option": "Direct IDCW",
-      "nav": 134.5005,
-      "date": "24-Dec-2026"
+      "nav": 134.5834,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "138299",
@@ -5891,8 +5891,8 @@
       "scheme_name": "PGIM India Liquid Fund",
       "plan": "Direct Plan",
       "option": "Direct Growth",
-      "nav": 377.4011,
-      "date": "24-Dec-2026"
+      "nav": 377.6335,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "138298",
@@ -5901,8 +5901,8 @@
       "scheme_name": "PGIM India Liquid Fund",
       "plan": "Direct Plan",
       "option": "Direct IDCW",
-      "nav": 115.6157,
-      "date": "24-Dec-2026"
+      "nav": 114.7665,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "138301",
@@ -5911,8 +5911,8 @@
       "scheme_name": "PGIM India Liquid Fund",
       "plan": "Direct Plan",
       "option": "Direct IDCW",
-      "nav": 100.607,
-      "date": "24-Dec-2026"
+      "nav": 100.5663,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "138288",
@@ -5921,8 +5921,8 @@
       "scheme_name": "PGIM India Liquid Fund",
       "plan": "Regular Plan",
       "option": "Regular Growth",
-      "nav": 372.3506,
-      "date": "24-Dec-2026"
+      "nav": 372.5767,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "138287",
@@ -5931,8 +5931,8 @@
       "scheme_name": "PGIM India Liquid Fund",
       "plan": "Regular Plan",
       "option": "Regular IDCW",
-      "nav": 115.9876,
-      "date": "24-Dec-2026"
+      "nav": 115.1276,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "138289",
@@ -5941,8 +5941,8 @@
       "scheme_name": "PGIM India Liquid Fund",
       "plan": "Regular Plan",
       "option": "Regular IDCW",
-      "nav": 100.605,
-      "date": "24-Dec-2026"
+      "nav": 100.5653,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "138280",
@@ -6281,8 +6281,8 @@
       "scheme_name": "SBI LIQUID FUND",
       "plan": "Direct Plan",
       "option": "IDCW",
-      "nav": 1475.918,
-      "date": "25-Dec-2026"
+      "nav": 1476.5131,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "119805",
@@ -6291,8 +6291,8 @@
       "scheme_name": "SBI LIQUID FUND",
       "plan": "Direct Plan",
       "option": "IDCW",
-      "nav": 1144.2781,
-      "date": "25-Dec-2026"
+      "nav": 1144.0484,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "119799",
@@ -6301,8 +6301,8 @@
       "scheme_name": "SBI LIQUID FUND",
       "plan": "Direct Plan",
       "option": "IDCW",
-      "nav": 1385.7765,
-      "date": "25-Dec-2026"
+      "nav": 1386.3352,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "119800",
@@ -6311,8 +6311,8 @@
       "scheme_name": "SBI LIQUID FUND",
       "plan": "Direct Plan",
       "option": "Growth",
-      "nav": 4519.7258,
-      "date": "25-Dec-2026"
+      "nav": 4521.5483,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "105274",
@@ -6321,8 +6321,8 @@
       "scheme_name": "SBI LIQUID FUND",
       "plan": "Regular Plan",
       "option": "Growth",
-      "nav": 4509.4578,
-      "date": "25-Dec-2026"
+      "nav": 4511.2525,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "105275",
@@ -6331,8 +6331,8 @@
       "scheme_name": "SBI LIQUID FUND",
       "plan": "Regular Plan",
       "option": "IDCW",
-      "nav": 1448.7282,
-      "date": "25-Dec-2026"
+      "nav": 1449.3049,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "105281",
@@ -6341,8 +6341,8 @@
       "scheme_name": "SBI LIQUID FUND",
       "plan": "Regular Plan",
       "option": "IDCW",
-      "nav": 1140.9622,
-      "date": "25-Dec-2026"
+      "nav": 1140.7391,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "105283",
@@ -6351,8 +6351,8 @@
       "scheme_name": "SBI LIQUID FUND",
       "plan": "Regular Plan",
       "option": "IDCW",
-      "nav": 1466.0576,
-      "date": "25-Dec-2026"
+      "nav": 1466.6411,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "105282",
@@ -6361,8 +6361,8 @@
       "scheme_name": "SBI LIQUID FUND",
       "plan": "Regular Plan",
       "option": "IDCW",
-      "nav": 1378.8802,
-      "date": "25-Dec-2026"
+      "nav": 1379.4291,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "105280",
@@ -6371,8 +6371,8 @@
       "scheme_name": "SBI LIQUID FUND",
       "plan": "Regular Plan",
       "option": "Growth",
-      "nav": 4467.2175,
-      "date": "25-Dec-2026"
+      "nav": 4468.9956,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "149744",
@@ -9061,8 +9061,8 @@
       "scheme_name": "ADITYA BIRLA SUN LIFE OVERNIGHT FUND",
       "plan": "Direct Plan",
       "option": "Monthly IDCW",
-      "nav": 1004.3336,
-      "date": "24-Dec-2026"
+      "nav": 1004.8485,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "145489",
@@ -9071,8 +9071,8 @@
       "scheme_name": "ADITYA BIRLA SUN LIFE OVERNIGHT FUND",
       "plan": "Direct Plan",
       "option": "Weekly IDCW",
-      "nav": 1000.9938,
-      "date": "24-Dec-2026"
+      "nav": 1001.5071,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "145482",
@@ -9081,8 +9081,8 @@
       "scheme_name": "ADITYA BIRLA SUN LIFE OVERNIGHT FUND",
       "plan": "Regular Plan",
       "option": "Weekly IDCW",
-      "nav": 1000.9585,
-      "date": "24-Dec-2026"
+      "nav": 1001.46,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "145487",
@@ -9092,7 +9092,7 @@
       "plan": "Direct Plan",
       "option": "Daily IDCW",
       "nav": 1000.02,
-      "date": "24-Dec-2026"
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "145483",
@@ -9102,7 +9102,7 @@
       "plan": "Regular Plan",
       "option": "Daily IDCW",
       "nav": 1000.02,
-      "date": "24-Dec-2026"
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "145485",
@@ -9111,8 +9111,8 @@
       "scheme_name": "ADITYA BIRLA SUN LIFE OVERNIGHT FUND",
       "plan": "Regular Plan",
       "option": "Monthly IDCW",
-      "nav": 1004.2273,
-      "date": "24-Dec-2026"
+      "nav": 1004.7304,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "145486",
@@ -9121,8 +9121,8 @@
       "scheme_name": "ADITYA BIRLA SUN LIFE OVERNIGHT FUND",
       "plan": "Direct Plan",
       "option": "GROWTH",
-      "nav": 1513.7013,
-      "date": "24-Dec-2026"
+      "nav": 1514.4774,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "145481",
@@ -9131,8 +9131,8 @@
       "scheme_name": "ADITYA BIRLA SUN LIFE OVERNIGHT FUND",
       "plan": "Regular Plan",
       "option": "GROWTH",
-      "nav": 1499.6047,
-      "date": "24-Dec-2026"
+      "nav": 1500.356,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "146190",
@@ -9622,7 +9622,7 @@
       "plan": "Regular Plan",
       "option": "Daily IDCW",
       "nav": 1000.0001,
-      "date": "24-Dec-2026"
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "147212",
@@ -9632,7 +9632,7 @@
       "plan": "Direct Plan",
       "option": "Daily IDCW",
       "nav": 1000.0007,
-      "date": "24-Dec-2026"
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "147211",
@@ -9641,8 +9641,8 @@
       "scheme_name": "Franklin India Overnight Fund",
       "plan": "Direct Plan",
       "option": "Weekly IDCW",
-      "nav": 1000.6559,
-      "date": "24-Dec-2026"
+      "nav": 1000.0026,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "147216",
@@ -9651,8 +9651,8 @@
       "scheme_name": "Franklin India Overnight Fund",
       "plan": "Regular Plan",
       "option": "Weekly IDCW",
-      "nav": 1000.6536,
-      "date": "24-Dec-2026"
+      "nav": 1000.0066,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "147213",
@@ -9661,8 +9661,8 @@
       "scheme_name": "Franklin India Overnight Fund",
       "plan": "Regular Plan",
       "option": "Growth",
-      "nav": 1455.2448,
-      "date": "25-Dec-2026"
+      "nav": 1455.7152,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "147214",
@@ -9671,8 +9671,8 @@
       "scheme_name": "Franklin India Overnight Fund",
       "plan": "Direct Plan",
       "option": "Growth",
-      "nav": 1460.6251,
-      "date": "25-Dec-2026"
+      "nav": 1461.1008,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "149445",
@@ -9682,7 +9682,7 @@
       "plan": "Regular Plan",
       "option": "Unclaimed IDCW Investor Education",
       "nav": 10,
-      "date": "24-Dec-2026"
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "149443",
@@ -9691,8 +9691,8 @@
       "scheme_name": "Franklin India Overnight Fund",
       "plan": "Regular Plan",
       "option": "Unclaimed IDCW",
-      "nav": 13.2546,
-      "date": "24-Dec-2026"
+      "nav": 13.2611,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "149444",
@@ -9702,7 +9702,7 @@
       "plan": "Regular Plan",
       "option": "Unclaimed Redemption Investor Education",
       "nav": 10,
-      "date": "24-Dec-2026"
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "149446",
@@ -9711,8 +9711,8 @@
       "scheme_name": "Franklin India Overnight Fund",
       "plan": "Regular Plan",
       "option": "Unclaimed Redemption",
-      "nav": 13.2546,
-      "date": "24-Dec-2026"
+      "nav": 13.2611,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "119109",
@@ -10361,8 +10361,8 @@
       "scheme_name": "PGIM India Overnight Fund",
       "plan": "Direct Plan",
       "option": "Direct IDCW",
-      "nav": 1000.0088,
-      "date": "24-Dec-2026"
+      "nav": 1000.0089,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "147606",
@@ -10371,8 +10371,8 @@
       "scheme_name": "PGIM India Overnight Fund",
       "plan": "Direct Plan",
       "option": "Direct Growth",
-      "nav": 1441.7572,
-      "date": "24-Dec-2026"
+      "nav": 1442.4567,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "147608",
@@ -10381,8 +10381,8 @@
       "scheme_name": "PGIM India Overnight Fund",
       "plan": "Direct Plan",
       "option": "Direct IDCW",
-      "nav": 1001.0291,
-      "date": "24-Dec-2026"
+      "nav": 1000.534,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "147609",
@@ -10392,7 +10392,7 @@
       "plan": "Regular Plan",
       "option": "Regular IDCW",
       "nav": 1000,
-      "date": "24-Dec-2026"
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "147607",
@@ -10401,8 +10401,8 @@
       "scheme_name": "PGIM India Overnight Fund",
       "plan": "Regular Plan",
       "option": "Regular IDCW",
-      "nav": 1007.6812,
-      "date": "24-Dec-2026"
+      "nav": 1007.1814,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "147600",
@@ -10411,8 +10411,8 @@
       "scheme_name": "PGIM India Overnight Fund",
       "plan": "Regular Plan",
       "option": "Regular Growth",
-      "nav": 1435.1341,
-      "date": "24-Dec-2026"
+      "nav": 1435.8276,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "151190",
@@ -10501,8 +10501,8 @@
       "scheme_name": "SBI OVERNIGHT FUND",
       "plan": "Direct Plan",
       "option": "IDCW",
-      "nav": 1412.6022,
-      "date": "25-Dec-2026"
+      "nav": 1413.0677,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "119833",
@@ -10511,8 +10511,8 @@
       "scheme_name": "SBI OVERNIGHT FUND",
       "plan": "Direct Plan",
       "option": "Growth",
-      "nav": 4551.0912,
-      "date": "25-Dec-2026"
+      "nav": 4552.591,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "119832",
@@ -10521,8 +10521,8 @@
       "scheme_name": "SBI OVERNIGHT FUND",
       "plan": "Direct Plan",
       "option": "IDCW",
-      "nav": 1442.4695,
-      "date": "25-Dec-2026"
+      "nav": 1442.9449,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "114297",
@@ -10531,8 +10531,8 @@
       "scheme_name": "SBI OVERNIGHT FUND",
       "plan": "Regular Plan",
       "option": "IDCW",
-      "nav": 1405.7816,
-      "date": "25-Dec-2026"
+      "nav": 1406.2412,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "101206",
@@ -10541,8 +10541,8 @@
       "scheme_name": "SBI OVERNIGHT FUND",
       "plan": "Regular Plan",
       "option": "Growth",
-      "nav": 4488.4748,
-      "date": "25-Dec-2026"
+      "nav": 4489.9424,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "103140",
@@ -10551,8 +10551,8 @@
       "scheme_name": "SBI OVERNIGHT FUND",
       "plan": "Regular Plan",
       "option": "IDCW",
-      "nav": 1435.3986,
-      "date": "25-Dec-2026"
+      "nav": 1435.8679,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "146978",
@@ -36731,8 +36731,8 @@
       "scheme_name": "Aditya Birla Sun Life Crisil Liquid Overnight ETF-Growth",
       "plan": "",
       "option": "Growth",
-      "nav": 1002.4986,
-      "date": "24-Dec-2026"
+      "nav": 1002.9739,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "151533",
@@ -36742,7 +36742,7 @@
       "plan": "",
       "option": "",
       "nav": 1000,
-      "date": "24-Dec-2026"
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "154593",
@@ -60861,8 +60861,8 @@
       "scheme_name": "Aditya Birla Sun Life Liquid Fund",
       "plan": "Regular Plan",
       "option": "GROWTH",
-      "nav": 460.784,
-      "date": "24-Dec-2026"
+      "nav": 461.0655,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "119568",
@@ -60871,8 +60871,8 @@
       "scheme_name": "Aditya Birla Sun Life Liquid Fund",
       "plan": "Direct Plan",
       "option": "GROWTH",
-      "nav": 467.2835,
-      "date": "24-Dec-2026"
+      "nav": 467.5743,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "100046",
@@ -60882,7 +60882,7 @@
       "plan": "Regular Plan",
       "option": "Daily IDCW",
       "nav": 100.195,
-      "date": "24-Dec-2026"
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "119569",
@@ -60892,7 +60892,7 @@
       "plan": "Direct Plan",
       "option": "Daily IDCW",
       "nav": 100.195,
-      "date": "24-Dec-2026"
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "119571",
@@ -60901,8 +60901,8 @@
       "scheme_name": "Aditya Birla Sun Life Liquid Fund",
       "plan": "Direct Plan",
       "option": "IDCW",
-      "nav": 140.5327,
-      "date": "24-Dec-2026"
+      "nav": 140.6201,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "119570",
@@ -60911,8 +60911,8 @@
       "scheme_name": "Aditya Birla Sun Life Liquid Fund",
       "plan": "Direct Plan",
       "option": "Weekly IDCW",
-      "nav": 100.3161,
-      "date": "24-Dec-2026"
+      "nav": 100.3785,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "103885",
@@ -60921,8 +60921,8 @@
       "scheme_name": "Aditya Birla Sun Life Liquid Fund",
       "plan": "Regular Plan",
       "option": "IDCW",
-      "nav": 106.8251,
-      "date": "24-Dec-2026"
+      "nav": 106.8903,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "100051",
@@ -60931,8 +60931,8 @@
       "scheme_name": "Aditya Birla Sun Life Liquid Fund",
       "plan": "Regular Plan",
       "option": "Weekly IDCW",
-      "nav": 100.3138,
-      "date": "24-Dec-2026"
+      "nav": 100.3751,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "154591",
@@ -61832,7 +61832,7 @@
       "plan": "Regular Plan",
       "option": "Daily IDCW",
       "nav": 1002.7594,
-      "date": "25-Dec-2026"
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "120537",
@@ -61841,8 +61841,8 @@
       "scheme_name": "Invesco India Liquid Fund",
       "plan": "Direct Plan",
       "option": "Growth",
-      "nav": 3968.8317,
-      "date": "25-Dec-2026"
+      "nav": 3970.4674,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "120536",
@@ -61851,8 +61851,8 @@
       "scheme_name": "Invesco India Liquid Fund",
       "plan": "Direct Plan",
       "option": "Monthly IDCW",
-      "nav": 1087.7384,
-      "date": "25-Dec-2026"
+      "nav": 1088.1867,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "120535",
@@ -61861,8 +61861,8 @@
       "scheme_name": "Invesco India Liquid Fund",
       "plan": "Direct Plan",
       "option": "Weekly IDCW",
-      "nav": 1072.8635,
-      "date": "25-Dec-2026"
+      "nav": 1073.3057,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "120534",
@@ -61872,7 +61872,7 @@
       "plan": "Direct Plan",
       "option": "Daily IDCW",
       "nav": 1005.8604,
-      "date": "25-Dec-2026"
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "104486",
@@ -61881,8 +61881,8 @@
       "scheme_name": "Invesco India Liquid Fund",
       "plan": "Regular Plan",
       "option": "Growth",
-      "nav": 3931.4841,
-      "date": "25-Dec-2026"
+      "nav": 3933.0892,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "104492",
@@ -61891,8 +61891,8 @@
       "scheme_name": "Invesco India Liquid Fund",
       "plan": "Regular Plan",
       "option": "Monthly IDCW",
-      "nav": 1008.301,
-      "date": "25-Dec-2026"
+      "nav": 1008.7127,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "104488",
@@ -61901,8 +61901,8 @@
       "scheme_name": "Invesco India Liquid Fund",
       "plan": "Regular Plan",
       "option": "Growth",
-      "nav": 3456.1379,
-      "date": "25-Dec-2026"
+      "nav": 3457.4637,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "104489",
@@ -61911,8 +61911,8 @@
       "scheme_name": "Invesco India Liquid Fund",
       "plan": "Regular Plan",
       "option": "Weekly IDCW",
-      "nav": 1004.4916,
-      "date": "25-Dec-2026"
+      "nav": 1004.8769,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "139390",
@@ -61922,7 +61922,7 @@
       "plan": "Direct Plan",
       "option": "Growth",
       "nav": 1000,
-      "date": "25-Dec-2026"
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "139389",
@@ -61931,8 +61931,8 @@
       "scheme_name": "Invesco India Liquid Fund",
       "plan": "Direct Plan",
       "option": "Growth",
-      "nav": 1881.1442,
-      "date": "25-Dec-2026"
+      "nav": 1881.9195,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "139388",
@@ -61942,7 +61942,7 @@
       "plan": "Direct Plan",
       "option": "Growth",
       "nav": 1000,
-      "date": "25-Dec-2026"
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "139387",
@@ -61951,8 +61951,8 @@
       "scheme_name": "Invesco India Liquid Fund",
       "plan": "Direct Plan",
       "option": "Growth",
-      "nav": 1880.721,
-      "date": "25-Dec-2026"
+      "nav": 1881.4961,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "104485",
@@ -61961,8 +61961,8 @@
       "scheme_name": "Invesco India Liquid Fund",
       "plan": "Regular Plan",
       "option": "Weekly IDCW",
-      "nav": 1019.0378,
-      "date": "25-Dec-2026"
+      "nav": 1019.4538,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "153651",
@@ -67502,7 +67502,7 @@
       "plan": "Direct Plan",
       "option": "Daily IDCW",
       "nav": 1000.5303,
-      "date": "25-Dec-2026"
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "147883",
@@ -67511,8 +67511,8 @@
       "scheme_name": "Invesco India Overnight Fund",
       "plan": "Direct Plan",
       "option": "Growth",
-      "nav": 1414.5868,
-      "date": "25-Dec-2026"
+      "nav": 1415.068,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "147886",
@@ -67521,8 +67521,8 @@
       "scheme_name": "Invesco India Overnight Fund",
       "plan": "Direct Plan",
       "option": "Monthly IDCW",
-      "nav": 1004.6019,
-      "date": "25-Dec-2026"
+      "nav": 1004.9438,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "147885",
@@ -67542,7 +67542,7 @@
       "plan": "Regular Plan",
       "option": "Daily IDCW",
       "nav": 1000.1395,
-      "date": "25-Dec-2026"
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "147878",
@@ -67551,8 +67551,8 @@
       "scheme_name": "Invesco India Overnight Fund",
       "plan": "Regular Plan",
       "option": "Growth",
-      "nav": 1409.0528,
-      "date": "25-Dec-2026"
+      "nav": 1409.5276,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "147879",
@@ -67561,8 +67561,8 @@
       "scheme_name": "Invesco India Overnight Fund",
       "plan": "Regular Plan",
       "option": "Monthly IDCW",
-      "nav": 1005.3707,
-      "date": "25-Dec-2026"
+      "nav": 1005.7092,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "147881",
@@ -67571,8 +67571,8 @@
       "scheme_name": "Invesco India Overnight Fund",
       "plan": "Regular Plan",
       "option": "Weekly IDCW",
-      "nav": 1000.9511,
-      "date": "25-Dec-2026"
+      "nav": 1001.2887,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "153650",
@@ -95841,8 +95841,8 @@
       "scheme_name": "SBI NIFTY 1D Rate Liquid ETF - Growth",
       "plan": "Regular Plan",
       "option": "Growth",
-      "nav": 1071.3881,
-      "date": "25-Dec-2026"
+      "nav": 1071.7192,
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "152168",
@@ -95852,7 +95852,7 @@
       "plan": "Regular Plan",
       "option": "IDCW",
       "nav": 1000,
-      "date": "25-Dec-2026"
+      "date": "27-Dec-2026"
     },
     {
       "scheme_code": "145648",
