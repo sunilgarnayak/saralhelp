@@ -600,14 +600,28 @@
     var v = p.cur.valuation || {}, pr = p.cur.profitability || {}, Q = p.cur.quote || {}, it = byKey[p.key] || {};
     var r = function (n) { return n == null || !isFinite(n) ? 'Not reported' : num(n); };
     var pc = function (n) { return n == null || !isFinite(n) ? 'Not reported' : num(n * 100) + '%'; };
+    var vcard = function (label, val, sub, kind, cls) {
+      var na = val === 'Not reported';
+      return '<div class="mkd-vcard' + (cls ? ' ' + cls : '') + '" data-kind="' + kind + '"><span class="mkd-vk">' + esc(label) + '</span><b class="mkd-vv' + (na ? ' is-na' : '') + '">' + esc(val) + '</b><span class="mkd-vs">' + esc(sub) + '</span></div>';
+    };
     el.vals.innerHTML = '<div class="mk-sec mkd-vhead"><h3 class="mk-h3">Valuation and quality</h3><span class="mk-note">' + esc(p.cur.meta && p.cur.meta.quoteAsOf ? 'quote ' + ist(p.cur.meta.quoteAsOf) : 'published snapshot') + ' \u00b7 ratios, no options chain</span></div>' +
-      '<div class="mkd-stats">' +
-      cell('P/E \u00b7 trailing', r(v.peTrailing), 'price \u00f7 trailing earnings a share') +
-      cell('P/E \u00b7 forward', r(v.peForward), 'price \u00f7 next-year earnings estimate') +
-      cell('EV / EBITDA', r(v.evToEbitda), 'enterprise value \u00f7 operating earnings') +
-      cell('Price / book', r(v.priceToBook), 'share price \u00f7 book value a share') +
-      cell('Return on equity', pc(pr.roe != null ? pr.roe : it.roe), 'profit \u00f7 shareholders\u2019 funds') +
-      cell('Market cap', crore(Q.marketCap != null ? Q.marketCap : it.marketCap, Q.currency || it.currency), 'at this price') +
+      '<div class="mkd-vbento">' +
+        '<section class="mkd-vpanel mkd-vpanel-main" aria-label="Valuation multiples">' +
+          '<div class="mkd-vlabel"><span>Valuation multiples</span></div>' +
+          '<div class="mkd-vtiles">' +
+            vcard('P/E \u00b7 trailing', r(v.peTrailing), 'Price \u00f7 trailing earnings a share', 'pe', 'is-hero') +
+            vcard('P/E \u00b7 forward', r(v.peForward), 'Price \u00f7 next-year earnings estimate', 'pef') +
+            vcard('EV / EBITDA', r(v.evToEbitda), 'Enterprise value \u00f7 operating earnings', 'ev') +
+            vcard('Price / book', r(v.priceToBook), 'Share price \u00f7 book value a share', 'pb') +
+          '</div>' +
+        '</section>' +
+        '<section class="mkd-vpanel mkd-vpanel-side" aria-label="Returns and size">' +
+          '<div class="mkd-vlabel"><span>Returns &amp; size</span></div>' +
+          '<div class="mkd-vtiles is-side">' +
+            vcard('Return on equity', pc(pr.roe != null ? pr.roe : it.roe), 'Profit \u00f7 shareholders\u2019 funds', 'roe', 'is-quality') +
+            vcard('Market cap', crore(Q.marketCap != null ? Q.marketCap : it.marketCap, Q.currency || it.currency), 'At this price', 'mcap', 'is-dark') +
+          '</div>' +
+        '</section>' +
       '</div>';
   }
 

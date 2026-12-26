@@ -125,6 +125,11 @@
   function ico(name, small) {
     return '<span class="ipow-ico t' + tone(name) + (small ? ' is-sm' : '') + '" aria-hidden="true">' + esc(initials(name)) + '</span>';
   }
+  function dateTile(iso) {
+    var p = parseISO(iso);
+    if (!p) return '<span class="ipow-date" aria-hidden="true"><b>\u2014</b><span>\u2014</span></span>';
+    return '<span class="ipow-date" aria-hidden="true"><b>' + esc(pad(p.d)) + '</b><span>' + esc(MON[p.m - 1] || '') + '</span></span>';
+  }
 
   function upcomingWhen(it, today) {
     var diff = diffDays(today, it.startDate);
@@ -152,7 +157,7 @@
     if (it.issueType) bits.push('<span>' + esc(shortType(it.issueType)) + '</span>');
     var when = upcomingWhen(it, today);
     var pill = when ? '<span class="ipow-when-pill' + (when.cls ? ' ' + when.cls : '') + '">' + esc(when.text) + '</span>' : '';
-    return '<li class="ipow-row">' + ico(it.name) +
+    return '<li class="ipow-row">' + dateTile(it.startDate) +
       '<div class="ipow-main"><div class="ipow-name-line"><h5 class="ipow-name">' + esc(it.name) + '</h5>' + chip(cat) + '</div>' +
         '<div class="ipow-meta">' + bits.join('<i aria-hidden="true">\u00B7</i>') + '</div></div>' +
       '<div class="ipow-price"><span class="ipow-price-k">Price band</span><span class="ipow-price-v">' + esc(fmtBand(it)) + '</span></div>' +
@@ -231,16 +236,16 @@
     var upSub = up.length ? 'Earliest ' + fmtDayMonth(up[0].startDate) : 'No upcoming issues';
     var recSub = recent.length ? 'Latest ' + fmtDayMonth(recent[0].listingDate) : 'No recent listings';
     html += '<div class="ipow-stats" aria-label="IPO summary">' +
-      statTile('Open now', String(cur.length), openSub, cur.length ? 'is-live' : '') +
-      statTile('Upcoming', String(up.length), upSub, '') +
-      statTile('Recently listed', String(recent.length), recSub, '') +
+      statTile('Open now', String(cur.length), openSub, cur.length ? 'is-live' : 'is-open') +
+      statTile('Upcoming', String(up.length), upSub, 'is-dark') +
+      statTile('Recently listed', String(recent.length), recSub, 'is-blue') +
       '</div>';
     if (cur.length) {
       html += '<section class="ipow-open" aria-label="IPOs open for bidding now"><div class="ipow-sec-head"><h4 class="ipow-col-title">Open for bidding</h4><span class="ipow-count">' + cur.length + '</span></div>' +
         '<div class="ipow-open-grid">' + cur.map(function (it) { return renderCurrent(it, today); }).join('') + '</div></section>';
     } else if (next) {
-      html += '<div class="ipow-notice"><span class="ipow-quiet-dot" aria-hidden="true"></span><span>No IPO is open for bidding right now.</span>' +
-        '<span class="ipow-notice-next">Next: <b>' + esc(next.name) + '</b>' + (next.startDate ? ' opens ' + esc(fmtFull(next.startDate)) : '') + '</span></div>';
+      html += '<div class="ipow-notice"><span class="ipow-quiet-dot" aria-hidden="true"></span><span class="ipow-notice-msg">No IPO is open for bidding right now.</span>' +
+        '<span class="ipow-notice-next"><span class="ipow-next-label">Next up</span><b>' + esc(next.name) + '</b>' + (next.startDate ? '<span class="ipow-next-when">Opens ' + esc(fmtFull(next.startDate)) + '</span>' : '') + '</span></div>';
     }
     if (up.length || recent.length) {
       html += '<div class="ipow-grid"><section class="ipow-col" aria-label="Upcoming IPOs">' +
