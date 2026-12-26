@@ -364,7 +364,8 @@
           var v = String((t.avl[cls] || [])[avlOff] == null ? '' : t.avl[cls][avlOff]).trim();
           if (!/^\d+$/.test(v) || chips >= 4) return;
           chips++;
-          var chip = el('span', 'trvg-board-seat' + (v === '0' ? ' trvg-seat-full' : ''), cls + ' ' + v);
+          var nv = parseInt(v, 10);
+          var chip = el('span', 'trvg-board-seat' + (v === '0' ? ' trvg-seat-full' : (nv < 20 ? ' trvg-seat-low' : ' trvg-seat-ok')), cls + ' ' + v);
           chip.title = cls + ' \u00b7 ' + v + ' seat' + (v === '1' ? '' : 's') + ' available on ' + (dateVal ? dateLabel(dateVal) : 'today') + ' \u00b7 Indian Railways snapshot';
           seats.appendChild(chip);
         });

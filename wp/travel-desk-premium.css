@@ -1058,3 +1058,147 @@ html body :is(#train, #rail-tools, #flight, #bus, #find-routes) .trv-swap:active
   html body #find-routes .fr-card { padding: 14px 14px; }
   html body #rail-tools .trvt-tile { min-width: 0; flex: 1 1 42%; }
 }
+
+/* ---------------------------------------------------------------------
+   14. Result cards (owner 2026-12-26: rows looked pathetic — proper
+       cards with hierarchy: number tile, loud tabular times, duration
+       track, state-tinted seat pills, solid action)
+   --------------------------------------------------------------------- */
+html body :is(#train, #rail-tools) .trvg-board-rows { display: grid; gap: 12px; margin-top: 14px; }
+html body :is(#train, #rail-tools) .trvg-board-row {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 20px;
+  border: 1px solid var(--td-hair);
+  border-radius: 16px;
+  background: var(--td-paper);
+  box-shadow: 0 1px 2px rgba(16, 32, 31, 0.05), 0 16px 32px -24px rgba(16, 32, 31, 0.35);
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+html body :is(#train, #rail-tools) .trvg-board-row:hover {
+  transform: translateY(-2px);
+  border-color: var(--td-hair-strong);
+  box-shadow: 0 2px 4px rgba(16, 32, 31, 0.06), 0 22px 40px -24px rgba(16, 32, 31, 0.45);
+}
+html body :is(#train, #rail-tools) .trvg-board-num {
+  width: auto;
+  padding: 11px 6px;
+  border-radius: 10px;
+  font-size: 15px;
+  text-align: center;
+}
+html body :is(#train, #rail-tools) .trvg-board-name { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+html body :is(#train, #rail-tools) .trvg-board-name-row { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+html body :is(#train, #rail-tools) .trvg-board-name-row .trvg-mini-tag {
+  padding: 3px 8px;
+  border: 1px solid rgba(14, 91, 87, 0.3);
+  border-radius: 999px;
+  background: var(--td-accent-soft);
+  color: var(--td-accent-ink);
+  font: 700 10.5px/1 var(--td-ui);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+html body :is(#train, #rail-tools) .trvg-board-sub { margin-top: 3px; font-size: 13px; }
+html body :is(#train, #rail-tools) .trvg-board-seats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+html body :is(#train, #rail-tools) .trvg-board-seat {
+  padding: 5px 9px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+}
+html body :is(#train, #rail-tools) .trvg-seat-ok {
+  border-color: rgba(14, 91, 87, 0.38);
+  background: rgba(14, 91, 87, 0.10);
+  color: var(--td-accent-ink);
+}
+html body :is(#train, #rail-tools) .trvg-seat-low {
+  border-color: rgba(185, 121, 31, 0.45);
+  background: rgba(217, 164, 65, 0.14);
+  color: #7A5510;
+}
+html[data-theme="dark"] body :is(#train, #rail-tools) .trvg-seat-low {
+  border-color: rgba(217, 164, 65, 0.4);
+  background: rgba(217, 164, 65, 0.16);
+  color: #E8C26A;
+}
+html body :is(#train, #rail-tools) .trvg-board-times { display: flex; align-items: center; gap: 14px; font-variant-numeric: tabular-nums; }
+html body :is(#train, #rail-tools) .trvg-board-time { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+html body :is(#train, #rail-tools) .trvg-board-time small { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; margin-bottom: 5px; }
+html body :is(#train, #rail-tools) .trvg-board-dur {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 12px/1 var(--td-ui);
+  color: var(--td-muted);
+  white-space: nowrap;
+}
+html body :is(#train, #rail-tools) .trvg-board-dur::before,
+html body :is(#train, #rail-tools) .trvg-board-dur::after {
+  content: '';
+  width: 26px;
+  height: 1px;
+  background: var(--td-hair-strong);
+}
+html body :is(#train, #rail-tools) .trvg-board-track {
+  height: 42px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--td-accent);
+  color: #FFFFFF;
+  font: 600 13.5px/1 var(--td-ui);
+}
+html body :is(#train, #rail-tools) .trvg-board-track:hover { background: #0A4A47; color: #FFFFFF; }
+html[data-theme="dark"] body :is(#train, #rail-tools) .trvg-board-track { color: #07121E; }
+html[data-theme="dark"] body :is(#train, #rail-tools) .trvg-board-track:hover { background: #A8D8DB; }
+
+/* flight + bus ledgers become the same cards */
+html body #flight .sfl-dep {
+  margin-top: 12px;
+  padding: 18px 20px;
+  border: 1px solid var(--td-hair);
+  border-radius: 16px;
+  background: var(--td-paper);
+  box-shadow: 0 1px 2px rgba(16, 32, 31, 0.05), 0 16px 32px -24px rgba(16, 32, 31, 0.35);
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+html body #flight .sfl-dep:first-child { margin-top: 14px; }
+html body #flight .sfl-dep:hover { transform: translateY(-2px); border-color: var(--td-hair-strong); background: var(--td-paper); }
+html body #flight .sfl-dep-time b { font-size: 1.45rem; font-weight: 700; }
+html body #flight .sfl-dep-fare { font-size: 1.35rem; font-weight: 800; }
+html body #bus .shb-item {
+  margin-top: 12px;
+  padding: 18px 20px;
+  border: 1px solid var(--td-hair);
+  border-radius: 16px;
+  background: var(--td-paper);
+  box-shadow: 0 1px 2px rgba(16, 32, 31, 0.05), 0 16px 32px -24px rgba(16, 32, 31, 0.35);
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+html body #bus .shb-item:first-child { margin-top: 14px; }
+html body #bus .shb-item:hover { transform: translateY(-2px); border-color: var(--td-hair-strong); background: var(--td-paper); }
+html body #bus .shb-time b { font-size: 1.3rem; }
+
+/* PNR status words in explicit palette tints (light theme) */
+html body :is(#train, #rail-tools) .trvg-pnr-ok { color: var(--td-accent-ink); font-weight: 700; }
+html body :is(#train, #rail-tools) .trvg-pnr-rac { color: #9A6B14; font-weight: 700; }
+html body :is(#train, #rail-tools) .trvg-pnr-wl { color: var(--td-neg); font-weight: 700; }
+html[data-theme="dark"] body :is(#train, #rail-tools) .trvg-pnr-rac { color: #E0B25C; }
+
+@media (max-width: 860px) {
+  html body :is(#train, #rail-tools) .trvg-board-row { grid-template-columns: 68px minmax(0, 1fr) auto; padding: 16px; }
+  html body :is(#train, #rail-tools) .trvg-board-times { grid-column: 1 / -1; justify-content: space-between; border-top: 1px solid var(--td-hair); padding-top: 12px; }
+  html body :is(#train, #rail-tools) .trvg-board-act { grid-column: 1 / -1; justify-self: end; }
+  html body :is(#train, #rail-tools) .trvg-board-dur::before,
+  html body :is(#train, #rail-tools) .trvg-board-dur::after { width: 16px; }
+}
+@media (max-width: 760px) {
+  html body #flight .sfl-dep, html body #bus .shb-item { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body :is(#train, #rail-tools, #flight, #bus) :is(.trvg-board-row, .sfl-dep, .shb-item) { transition: none; }
+  html body :is(#train, #rail-tools, #flight, #bus) :is(.trvg-board-row, .sfl-dep, .shb-item):hover { transform: none; }
+}
