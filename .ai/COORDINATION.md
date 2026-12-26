@@ -3617,3 +3617,13 @@ RESULT 2026-12-26 - Project Reports + Tax Apple/Google palette redesign + Form 1
 
 
 RESULT-ADDENDUM 2026-12-26 - Project Reports + Tax redesign + Form 16 uploader committed as 877cb06 (wp/dash-dpr.js, wp/dash-tax.js, wp/finance-dashboards.html, .ai/DECISIONS.md, .ai/COORDINATION.md). Live keys dash-dpr.v14.js + dash-tax.v19.js; next free dash-dpr v15 / dash-tax v20.
+
+## CLAIM 2026-12-26 - coordinator claiming wp/travel-desk-premium.css v10 (owner: result panels look pathetic - real card redesign)
+Redesigning board/ledger result rows as proper cards (train first, then flight/bus parity) in same travel palette. CSS-only unless seat-chip state classes missing in JS. Travel lanes: hold premium css until RESULT.
+
+## CLAIM 2026-12-26 - Commodity 4-chart workspace: every chart gets its own search, range, drawing rail and studies (page 17)
+Lane 2 of the owner request "individual drawing tool, strategy and search bar ... also time frame ... for each chart ... for commodity, currency, crypto tabs also". Lane 1 (Live Indices) shipped as dash-markets.v90.js.
+This claim: wp/commodity-desk.js -> media/site/commodity-desk.v11.js + wp/commodity-desk.css -> media/site/commodity-desk.v6.css, page 17 refs via REST, wp/finance-dashboards.html mirror. Next free: commodity JS v12, commodity CSS v7.
+What changes: in the 4-chart full screen each pane replaces its 53-option <select> with its own search combobox (all MCX + global USD contracts), gets its own range select (1D..MAX, limited to what the contract's feed carries), its own drawing rail (crosshair/trend/horizontal + undo + clear) on its own canvas overlay, and its own studies menu (SMA 1 + SMA 2 with editable periods, Volume on/off). The shared range row now only drives the 1-chart layout. Also fixes a real bug found while testing: Lightweight Charts draws its canvases at z-index 1-2, so the existing main-chart drawing canvas sat underneath them and main-chart drawing never received pointer events; both overlays now sit at z-index 3. Escape now closes the workspace from anywhere (document-level handler) instead of only when focus was inside the dialog.
+Lane 3 still to come from this request (separate claim when started): currency-desk (Currency + Crypto tabs) next free v6 JS / v3 CSS.
+Not touched: dash-markets, mk-stock-desk, mk-options, mk-movers, ipo-widget, local-*, other finance dashboards.
