@@ -47799,5 +47799,23 @@
     "basis": "Kerala Legislature member directory"
    }
   }
+ },
+ "mla-punjab2022-239": {
+  "name": "Anmol Gagan Maan",
+  "house": "MLA",
+  "constituency": "Kharar",
+  "state": "Punjab",
+  "checked": "2026-12-26T16:20:28.014Z",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "fields": {}
+ },
+ "mla-maharashtra2024-293": {
+  "name": "Amal Mahadevrao Mahadik",
+  "house": "MLA",
+  "constituency": "Kolhapur South",
+  "state": "Maharashtra",
+  "checked": "2026-12-26T16:20:28.698Z",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "fields": {}
  }
 }
