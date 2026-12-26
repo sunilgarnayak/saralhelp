@@ -1,5 +1,8 @@
 /* SaralHelp — Commodity Desk (Finance -> Markets -> Commodity).
-   Source: wp/commodity-desk.js. R2: media/site/commodity-desk.v10.js (immutable; bump every change).
+   Source: wp/commodity-desk.js. R2: media/site/commodity-desk.v11.js (immutable; bump every change).
+   v11 (2026-12-26): every chart in the 4-chart workspace is independent — its own commodity search
+   box (replaces the old select), its own range select, its own drawing rail and its own studies
+   menu (SMA 1 / SMA 2 periods, Volume); the shared range row now only drives the 1-chart layout.
    v8 (2026-12-27): Stock-Fundamentals-style signal board below the chart (day & 52-week/3-month range bars, returns chips, contract/facts tiles, related instruments).
    v7 (2026-12-26): search bar + MCX India / Global USD market switcher (no pill row), 18 MCX contracts + 15 global USD contracts, per-chart 4-chart compare button.
    v6 (2026-12-26): REAL MCX futures replace every INR proxy. MCX Gold / Silver / Crude Oil /
@@ -731,8 +734,7 @@
     if (root.ResizeObserver) { state._mainResizeObs = new ResizeObserver(size); state._mainResizeObs.observe(stage); }
     cv.classList.toggle('is-tool', state.drawTool !== 'cursor');
   }
-  function chartPointFromEvent(ev) {
-    var cv = $('#sfcDraw'), chart = state.chart, candle = state.candle;
+  function ptFromEv(ev, cv, chart, candle) {
     if (!cv || !chart || !candle) return null;
     var rect = cv.getBoundingClientRect();
     var x = ev.clientX - rect.left, y = ev.clientY - rect.top;
@@ -743,18 +745,8 @@
     if (logical == null || price == null || !isFinite(price)) return null;
     return { logical: logical, price: price };
   }
-  function redrawOverlay() {
-    var cv = $('#sfcDraw'), chart = state.chart, candle = state.candle;
-    if (!cv || !chart || !candle) return;
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var g = cv.getContext('2d'); if (!g) return;
-    var W = cv.width / dpr, H = cv.height / dpr;
-    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-    var plotW = chart.timeScale().width();
-    var items = currentDrawList().slice();
-    if (state.drawDrag && state.drawDrag.temp) items.push(state.drawDrag.temp);
-    if (!items.length) return;
-    var p = palette();
+  function chartPointFromEvent(ev) { return ptFromEv(ev, $('#sfcDraw'), state.chart, state.candle); }
+  function paintDraw(g, items, chart, candle, plotW, H) {
     items.forEach(function (d) {
       if (!d) return;
       g.save(); g.strokeStyle = '#1453D6'; g.fillStyle = '#1453D6'; g.lineWidth = 1.7; g.lineCap = 'round';
@@ -774,6 +766,19 @@
       }
       g.restore();
     });
+  }
+  function redrawOverlay() {
+    var cv = $('#sfcDraw'), chart = state.chart, candle = state.candle;
+    if (!cv || !chart || !candle) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var g = cv.getContext('2d'); if (!g) return;
+    var W = cv.width / dpr, H = cv.height / dpr;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    var plotW = chart.timeScale().width();
+    var items = currentDrawList().slice();
+    if (state.drawDrag && state.drawDrag.temp) items.push(state.drawDrag.temp);
+    if (!items.length) return;
+    paintDraw(g, items, chart, candle, plotW, H);
   }
   function bindOverlay() {
     var cv = $('#sfcDraw'); if (!cv || cv._sfcBound) return; cv._sfcBound = true;
@@ -860,7 +865,8 @@
   function refreshLive() {
     if (!state.active) return;
     loadMain({ keepChart: true });
-    if (state.fs && Date.now() - state.lastFsRefresh > 55000) { state.lastFsRefresh = Date.now(); refreshFsPanes(); }
+    // refresh each pane's data in place: rebuilding the pane DOM would close an open search or studies menu
+    if (state.fs && Date.now() - state.lastFsRefresh > 55000) { state.lastFsRefresh = Date.now(); loadFsAll(); }
   }
 
   /* ---------------- international section ---------------- */
@@ -920,6 +926,15 @@
   function refreshIntl() { loadIntlChart(); loadIntlPrices(); }
 
   /* ---------------- full screen 4-chart comparison ---------------- */
+  function mkPaneObj(id, rangeKey) {
+    var inst = COMS_BY_ID[id] || COMS[0];
+    return {
+      id: inst.id, i: 0, rangeKey: rangeAllowed(inst, rangeKey) ? rangeKey : '1M', tool: 'cursor',
+      ind: { s1: 20, s2: 50, on1: state.ma[20] !== false, on2: state.ma[50] !== false, vol: true },
+      chart: null, candle: null, vol: null, ma1: null, ma2: null, bars: null, cv: null, host: null, ro: null,
+      hits: null, hi: 0, drag: null
+    };
+  }
   function openFs(layoutArg) {
     if (state.fs) return;
     state.fsTrigger = document.activeElement;
@@ -931,13 +946,11 @@
     COMS.forEach(function (x) { if (panes.length < 4 && panes.indexOf(x.id) < 0) panes.push(x.id); });
     var el = document.createElement('div');
     el.className = 'sfc-fs'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Commodity comparison charts');
-    var startRange = state.rangeKey;
-    if (!fsPanesAllow(panes.slice(0, 4), initLayout, startRange)) startRange = '1M';
-    state.fs = { el: el, layout: initLayout, rangeKey: startRange, panes: panes.slice(0, 4), charts: [], seq: 0 };
+    state.fs = { el: el, layout: initLayout, panes: panes.slice(0, 4).map(function (id, i) { var p = mkPaneObj(id, state.rangeKey); p.i = i; return p; }), seq: 0 };
     el.innerHTML = '<div class="sfc-fs-inner">' +
       '<div class="sfc-fs-head"><div><h3 class="sfc-fs-title">Compare commodities</h3><p class="sfc-fs-eyebrow">MCX India futures, global USD contracts like USOIL / XAUUSD and the S&amp;P GSCI index</p></div>' +
       '<div class="sfc-fs-tools"><div class="sfc-tfset" role="group" aria-label="Full screen layout"><button type="button" class="sfc-tf' + (initLayout === '1' ? ' is-on' : '') + '" data-sfc-fslay="1" aria-pressed="' + (initLayout === '1') + '">1 chart</button><button type="button" class="sfc-tf' + (initLayout === '4' ? ' is-on' : '') + '" data-sfc-fslay="4" aria-pressed="' + (initLayout === '4') + '">4 charts</button></div>' +
-      '<div class="sfc-tfset" role="group" aria-label="Comparison range" id="sfcFsRanges">' + RANGES.map(function (r) { return '<button type="button" class="sfc-tf' + (r.key === state.fs.rangeKey ? ' is-on' : '') + '" data-sfc-fsrange="' + r.key + '" aria-pressed="' + (r.key === state.fs.rangeKey) + '">' + r.key + '</button>'; }).join('') + '</div>' +
+      '<div class="sfc-tfset" role="group" aria-label="Comparison range" id="sfcFsRanges">' + RANGES.map(function (r) { return '<button type="button" class="sfc-tf" data-sfc-fsrange="' + r.key + '" aria-pressed="false">' + r.key + '</button>'; }).join('') + '</div>' +
       '<button type="button" class="sfc-fsclose" data-sfc-fsclose aria-label="Close full screen comparison">' + IC_CLOSE_STR + '<span>Close</span></button></div></div>' +
       '<div class="sfc-fs-body" id="sfcFsBody"></div>' +
       '<div class="sfc-fs-foot"><span>MCX India: live exchange feed via Groww \u00b7 Global USD, S&amp;P GSCI &amp; watchlist: Yahoo Finance \u00b7 educational only</span><span id="sfcFsUpd"></span></div></div>';
@@ -948,82 +961,164 @@
       var t = ev.target;
       if (t === el || (t.closest && t.closest('[data-sfc-fsclose]'))) { closeFs(); return; }
       var lay = t.closest && t.closest('[data-sfc-fslay]');
-      if (lay) { var lv = lay.getAttribute('data-sfc-fslay') === '4' ? '4' : '1'; if (state.fs && state.fs.layout !== lv) { state.fs.layout = lv; $$('[data-sfc-fslay]', el).forEach(function (b) { var on = b.getAttribute('data-sfc-fslay') === lv; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); syncFsRanges(); renderFsPanes(); } return; }
+      if (lay) { var lv = lay.getAttribute('data-sfc-fslay') === '4' ? '4' : '1'; if (state.fs && state.fs.layout !== lv) { state.fs.layout = lv; $$('[data-sfc-fslay]', el).forEach(function (b) { var on = b.getAttribute('data-sfc-fslay') === lv; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); renderFsPanes(); } return; }
       var rb = t.closest && t.closest('[data-sfc-fsrange]');
-      if (rb) { var rk = rb.getAttribute('data-sfc-fsrange'); if (state.fs && RANGE_BY_KEY[rk] && rk !== state.fs.rangeKey) { state.fs.rangeKey = rk; syncFsRanges(); refreshFsPanes(true); } return; }
+      if (rb) { var rk = rb.getAttribute('data-sfc-fsrange'); var f0 = state.fs && state.fs.panes[0]; if (f0 && RANGE_BY_KEY[rk] && rk !== f0.rangeKey && rangeAllowed(COMS_BY_ID[f0.id] || COMS[0], rk)) { f0.rangeKey = rk; syncFsRanges(); loadFsPane(0); } return; }
+      // ---- per-pane controls: every chart owns its search, range, rail and studies ----
+      var po = t.closest && t.closest('[data-sfc-popt]');
+      if (po) { panePick(state.fs && state.fs.panes[+po.getAttribute('data-pane')], po.getAttribute('data-sfc-popt')); return; }
+      var ib = t.closest && t.closest('[data-sfc-pindbtn]');
+      if (ib) { var ip = state.fs && state.fs.panes[+ib.getAttribute('data-sfc-pindbtn')]; if (ip) { state.fs.panes.forEach(function (o) { if (o !== ip) paneIndOpen(o, false); }); paneIndOpen(ip); } return; }
+      if (!(t.closest && t.closest('[data-sfc-pind]'))) fsPanes().forEach(function (o) { paneIndOpen(o, false); });
+      var pt = t.closest && t.closest('[data-sfc-ptool]');
+      if (pt) { var pp = state.fs && state.fs.panes[+pt.getAttribute('data-pane')]; if (pp) { var want = pt.getAttribute('data-sfc-ptool'); pp.tool = pp.tool === want ? 'cursor' : want; drawPaneBar(pp); } return; }
+      var pact = t.closest && t.closest('[data-sfc-pact]');
+      if (pact) { var pa = state.fs && state.fs.panes[+pact.getAttribute('data-pane')]; if (pa) { var arr = paneDrawList(pa); if (pact.getAttribute('data-sfc-pact') === 'undo') arr.pop(); else arr.length = 0; if (!arr.length) delete state.drawings[pa.id + ':' + pa.rangeKey]; drawPaneBar(pa); paneRedraw(pa); } return; }
+      if (!(t.closest && t.closest('.sfc-pane-srch'))) fsPanes().forEach(function (o) { paneSearchClose(o); });
     });
     el.addEventListener('change', function (ev) {
-      var sel = ev.target.closest && ev.target.closest('[data-sfc-pane]');
-      if (sel && state.fs) {
-        var i = +sel.getAttribute('data-sfc-pane'); state.fs.panes[i] = sel.value;
-        var prevRange = state.fs.rangeKey;
-        syncFsRanges();
-        var sub = state.fs.el.querySelector('[data-pane-sub="' + i + '"]');
-        var inst = COMS_BY_ID[sel.value] || COMS[0];
-        if (sub) sub.textContent = inst.kind === 'mcx' ? 'Live MCX futures' : (inst.kind === 'usd' ? inst.short + ' \u00b7 Global USD' : (inst.sub || ''));
-        if (state.fs.rangeKey !== prevRange) loadFsAll(); else loadFsPane(i);
+      var t = ev.target, fs = state.fs; if (!fs) return;
+      if (t.getAttribute && t.getAttribute('data-sfc-ptf') != null) { var pr = fs.panes[+t.getAttribute('data-sfc-ptf')]; if (pr && RANGE_BY_KEY[t.value]) { pr.rangeKey = t.value; loadFsPane(pr.i); } return; }
+      if (t.getAttribute && t.getAttribute('data-sfc-pon')) {
+        var pn = fs.panes[+t.getAttribute('data-pane')], k = t.getAttribute('data-sfc-pon');
+        if (pn) { if (k === 'vol') pn.ind.vol = !!t.checked; else if (k === 's1') pn.ind.on1 = !!t.checked; else pn.ind.on2 = !!t.checked; paneStudies(pn); }
+        return;
+      }
+      if (t.getAttribute && t.getAttribute('data-sfc-pnum')) {
+        var pq = fs.panes[+t.getAttribute('data-pane')]; if (!pq) return;
+        var key = t.getAttribute('data-sfc-pnum'), v = Math.round(Number(t.value));
+        if (!isFinite(v)) v = pq.ind[key];
+        v = Math.max(2, Math.min(400, v)); t.value = v; pq.ind[key] = v; paneStudies(pq);
       }
     });
-    el.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { ev.preventDefault(); closeFs(); } });
+    el.addEventListener('input', function (ev) {
+      var t = ev.target;
+      if (t.getAttribute && t.getAttribute('data-sfc-pq') != null) { var ps = state.fs && state.fs.panes[+t.getAttribute('data-sfc-pq')]; if (ps) paneSearch(ps, t.value); }
+    });
+    el.addEventListener('focusin', function (ev) {
+      var t = ev.target; if (!(t.getAttribute && t.getAttribute('data-sfc-pq') != null)) return;
+      // the field shows the current contract, so a click selects it and typing replaces it
+      if (t.select) { try { t.select(); } catch (e) {} }
+      var p = state.fs && state.fs.panes[+t.getAttribute('data-sfc-pq')];
+      fsPanes().forEach(function (o) { if (o !== p) paneSearchClose(o); });
+    });
+    el.addEventListener('focusout', function (ev) {
+      var t = ev.target; if (!(t.getAttribute && t.getAttribute('data-sfc-pq') != null)) return;
+      var p = state.fs && state.fs.panes[+t.getAttribute('data-sfc-pq')];
+      setTimeout(function () { if (p && document.activeElement !== t) { paneSearchClose(p); t.value = (COMS_BY_ID[p.id] || COMS[0]).short; } }, 160);
+    });
+    el.addEventListener('keydown', function (ev) {
+      var t = ev.target;
+      if (t.getAttribute && t.getAttribute('data-sfc-pq') != null) {
+        var p = state.fs && state.fs.panes[+t.getAttribute('data-sfc-pq')];
+        var list = p ? $('#sfcPList' + p.i, el) : null, open = list && !list.hidden;
+        if (ev.key === 'ArrowDown') { ev.preventDefault(); if (open) paneSearchStep(p, 1); else paneSearch(p, t.value); return; }
+        if (ev.key === 'ArrowUp') { ev.preventDefault(); if (open) paneSearchStep(p, -1); return; }
+        if (ev.key === 'Enter') { ev.preventDefault(); if (open && p && p.hits && p.hits[p.hi || 0]) panePick(p, p.hits[p.hi || 0].id); return; }
+        if (ev.key === 'Tab' && p) paneSearchClose(p);
+      }
+    });
+    // Escape must leave the workspace from anywhere (the focus can sit on a pane canvas or outside the dialog)
+    state.fsKey = function (ev) {
+      if (ev.key !== 'Escape' || !state.fs) return;
+      var t = ev.target;
+      if (t && t.getAttribute && t.getAttribute('data-sfc-pq') != null) {
+        var p = state.fs.panes[+t.getAttribute('data-sfc-pq')];
+        var list = p ? state.fs.el.querySelector('#sfcPList' + p.i) : null;
+        if (p && list && !list.hidden) { ev.preventDefault(); ev.stopPropagation(); paneSearchClose(p); return; }
+      }
+      ev.preventDefault(); closeFs();
+    };
+    document.addEventListener('keydown', state.fsKey, true);
     renderFsPanes();
     requestAnimationFrame(function () { var btn = el.querySelector('[data-sfc-fsclose]'); if (btn) btn.focus(); });
   }
   var IC_CLOSE_STR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  function fsPanes() {
+    var fs = state.fs; if (!fs) return [];
+    return fs.layout === '4' ? fs.panes.slice(0, 4) : [fs.panes[0]];
+  }
+  function disposePaneChart(p) {
+    if (!p) return;
+    if (p.ro) { try { p.ro.disconnect(); } catch (e) {} p.ro = null; }
+    if (p.chart) { try { p.chart.remove(); } catch (e) {} }
+    p.chart = null; p.candle = null; p.vol = null; p.ma1 = null; p.ma2 = null; p.bars = null; p.drag = null;
+  }
   function fsDisposeCharts() {
     if (!state.fs) return;
-    state.fs.charts.forEach(function (c) { if (c) { try { c.remove(); } catch (e) {} } });
-    state.fs.charts = [];
-  }
-  function fsPanesAllow(panes, layout, rangeKey) {
-    var list = layout === '4' ? panes.slice(0, 4) : [panes[0]];
-    return list.length > 0 && list.every(function (id) { return rangeAllowed(COMS_BY_ID[id] || COMS[0], rangeKey); });
+    state.fs.panes.forEach(disposePaneChart);
   }
   function syncFsRanges() {
     var fs = state.fs; if (!fs) return;
-    var allowed = RANGES.filter(function (r) { return fsPanesAllow(fs.panes, fs.layout, r.key); }).map(function (r) { return r.key; });
-    if (allowed.indexOf(fs.rangeKey) < 0) fs.rangeKey = allowed.indexOf('1M') >= 0 ? '1M' : (allowed.indexOf('1D') >= 0 ? '1D' : allowed[0] || '1M');
+    var row = $('#sfcFsRanges', fs.el);
+    // each pane carries its own range in the 4-chart layout, so the shared row only drives the single chart
+    if (row) row.hidden = fs.layout === '4';
+    var inst = COMS_BY_ID[fs.panes[0].id] || COMS[0], cur = fs.panes[0].rangeKey;
     $$('[data-sfc-fsrange]', fs.el).forEach(function (b) {
-      var k = b.getAttribute('data-sfc-fsrange'); b.hidden = allowed.indexOf(k) < 0;
-      var on = k === fs.rangeKey; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      var k = b.getAttribute('data-sfc-fsrange'), allow = rangeAllowed(inst, k);
+      b.hidden = !allow;
+      var on = allow && k === cur; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
+  }
+  function paneHtml(p) {
+    var inst = COMS_BY_ID[p.id] || COMS[0];
+    var tfs = RANGES.filter(function (r) { return rangeAllowed(inst, r.key); });
+    return '<section class="sfc-pane" data-pane-i="' + p.i + '" aria-label="' + esc(inst.name) + '">' +
+      '<div class="sfc-pane-head"><div class="sfc-pane-srch">' +
+        '<input class="sfc-pq" id="sfcPq' + p.i + '" data-sfc-pq="' + p.i + '" type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="sfcPList' + p.i + '" aria-label="Search a commodity for chart ' + (p.i + 1) + '" autocomplete="off" spellcheck="false" value="' + esc(inst.short) + '">' +
+        '<ul class="sfc-plist" id="sfcPList' + p.i + '" role="listbox" aria-label="Commodities for chart ' + (p.i + 1) + '" hidden></ul></div>' +
+      '<select class="sfc-ptf" data-sfc-ptf="' + p.i + '" aria-label="Range for chart ' + (p.i + 1) + '">' + tfs.map(function (r) { return '<option value="' + r.key + '"' + (r.key === p.rangeKey ? ' selected' : '') + '>' + r.key + '</option>'; }).join('') + '</select>' +
+      '<button type="button" class="sfc-rbtn" data-sfc-pindbtn="' + p.i + '" aria-expanded="false" aria-controls="sfcPInd' + p.i + '" aria-label="Indicators for chart ' + (p.i + 1) + '" title="Indicators">' + svgInd() + '</button>' +
+      '<div class="sfc-pane-px"><b data-pane-price="' + p.i + '">—</b><span data-pane-delta="' + p.i + '">—</span></div></div>' +
+      '<div class="sfc-pane-sub" data-pane-sub="' + p.i + '">' + esc(inst.kind === 'mcx' ? 'Live MCX futures' : (inst.kind === 'usd' ? inst.short + ' \u00b7 Global USD' : (inst.sub || ''))) + '</div>' +
+      '<div class="sfc-pane-bar" data-sfc-pbar="' + p.i + '" role="toolbar" aria-label="Drawing tools for chart ' + (p.i + 1) + '"></div>' +
+      '<div class="sfc-pind" id="sfcPInd' + p.i + '" data-sfc-pind="' + p.i + '" role="group" aria-label="Indicators for chart ' + (p.i + 1) + '" hidden></div>' +
+      '<div class="sfc-pane-chart" data-pane-chart="' + p.i + '">' +
+        '<div class="sfc-pane-cv" data-pane-cv="' + p.i + '"></div>' +
+        '<canvas class="sfc-pane-draw" data-pane-draw="' + p.i + '" aria-hidden="true"></canvas>' +
+        '<div class="sfc-skel sfc-skel-sm" aria-hidden="true"></div></div></section>';
   }
   function renderFsPanes() {
     var fs = state.fs; if (!fs) return;
     var body = $('#sfcFsBody', fs.el); if (!body) return;
     fsDisposeCharts();
     syncFsRanges();
-    var list = fs.layout === '4' ? fs.panes.slice(0, 4) : [fs.panes[0]];
+    var list = fsPanes();
     body.className = 'sfc-fs-body';
     if (fs.layout === '4') body.classList.add('is-grid');
     var title = $('.sfc-fs-title', fs.el);
-    if (title) title.textContent = fs.layout === '4' ? 'Compare commodities' : ('Commodity chart \u00b7 ' + ((COMS_BY_ID[fs.panes[0]] || COMS[0]).short));
-    body.innerHTML = list.map(function (id, i) {
-      var inst = COMS_BY_ID[id] || COMS[0];
-      var optRow = function (x) { return '<option value="' + x.id + '"' + (x.id === id ? ' selected' : '') + '>' + esc(x.short === 'MCX Gold' ? 'MCX Gold' : x.short) + '</option>'; };
-      var opts = '<optgroup label="MCX India">' + MCX_LIST.map(optRow).join('') + '</optgroup><optgroup label="Global USD">' + USD_LIST.map(optRow).join('') + '</optgroup>';
-      return '<section class="sfc-pane" aria-label="' + esc(inst.name) + '">' +
-        '<div class="sfc-pane-head"><label class="sfc-pane-pick"><span class="sfc-sr">Commodity ' + (i + 1) + '</span><select class="sfc-psel" data-sfc-pane="' + i + '">' + opts + '</select></label>' +
-        '<div class="sfc-pane-px"><b data-pane-price="' + i + '">—</b><span data-pane-delta="' + i + '">—</span></div></div>' +
-        '<div class="sfc-pane-sub" data-pane-sub="' + i + '">' + esc(inst.kind === 'mcx' ? 'Live MCX futures' : (inst.kind === 'usd' ? inst.short + ' \u00b7 Global USD' : (inst.sub || ''))) + '</div>' +
-        '<div class="sfc-pane-chart" data-pane-chart="' + i + '"><div class="sfc-skel sfc-skel-sm" aria-hidden="true"></div></div></section>';
-    }).join('');
-    loadFsAll();
+    if (title) title.textContent = fs.layout === '4' ? 'Compare commodities' : ('Commodity chart \u00b7 ' + ((COMS_BY_ID[fs.panes[0].id] || COMS[0]).short));
+    body.innerHTML = list.map(paneHtml).join('');
+    list.forEach(function (p) {
+      p.host = body.querySelector('[data-pane-cv="' + p.i + '"]');
+      p.cv = body.querySelector('[data-pane-draw="' + p.i + '"]');
+      drawPaneBar(p);
+      loadFsPane(p.i);
+    });
   }
   function loadFsPane(i) {
     var fs = state.fs; if (!fs) return;
-    var host = fs.el.querySelector('[data-pane-chart="' + i + '"]'); if (!host) return;
-    var inst = COMS_BY_ID[fs.panes[i]] || COMS[0];
-    var sel = fs.el.querySelector('[data-sfc-pane="' + i + '"]'); if (sel && sel.value !== inst.id) sel.value = inst.id;
+    var p = fs.panes[i]; if (!p) return;
+    var host = p.host || (p.host = fs.el.querySelector('[data-pane-cv="' + i + '"]'));
+    var cv = p.cv || (p.cv = fs.el.querySelector('[data-pane-draw="' + i + '"]'));
+    if (!host) return;
+    var inst = COMS_BY_ID[p.id] || COMS[0], rangeKey = p.rangeKey;
+    // keep the pane's range select in step when the shared row (1-chart layout) drives it
+    var tsel = fs.el.querySelector('[data-sfc-ptf="' + i + '"]'); if (tsel && tsel.value !== rangeKey) tsel.value = rangeKey;
     var sub = fs.el.querySelector('[data-pane-sub="' + i + '"]'); if (sub) sub.textContent = inst.kind === 'mcx' ? 'Live MCX futures' : (inst.sub || '');
-    if (fs.charts[i]) { try { fs.charts[i].remove(); } catch (e) {} fs.charts[i] = null; }
+    disposePaneChart(p);
     host.innerHTML = '<div class="sfc-skel sfc-skel-sm" aria-hidden="true"></div>';
     var pEl = fs.el.querySelector('[data-pane-price="' + i + '"]'), dEl = fs.el.querySelector('[data-pane-delta="' + i + '"]');
     if (pEl) pEl.textContent = '—'; if (dEl) { dEl.textContent = '—'; dEl.className = ''; }
-    loadLC().then(function () { return loadInstrument(inst, fs.rangeKey); }).then(function (data) {
-      if (!state.fs || state.fs !== fs || fs.panes[i] !== inst.id) return;
+    loadLC().then(function () { return loadInstrument(inst, rangeKey); }).then(function (data) {
+      if (!state.fs || state.fs !== fs || p.id !== inst.id || p.rangeKey !== rangeKey) return;
       host.innerHTML = '';
       var built = buildChart(host, inst, data);
-      fs.charts[i] = built.chart; fs.built = fs.built || []; fs.built[i] = built; applyMaVisibility(built);
+      p.chart = built.chart; p.candle = built.candle; p.vol = built.vol; p.ma1 = built.ma20; p.ma2 = built.ma50; p.bars = data.bars;
+      paneStudies(p);
+      if (root.ResizeObserver && cv) { p.ro = new ResizeObserver(function () { paneSize(p); paneRedraw(p); }); p.ro.observe(host); }
+      p.chart.timeScale().subscribeVisibleLogicalRangeChange(function () { paneSize(p); paneRedraw(p); });
+      paneSize(p); paneBind(p); paneRedraw(p); drawPaneBar(p);
       if (sub) sub.textContent = instSub(inst, data);
       if (pEl) pEl.innerHTML = esc(fmtPrice(data.price, inst)) + (inst.kind !== 'index' && inst.unit ? ' <span class="sfc-unit">' + esc(inst.unit) + '</span>' : '');
       if (dEl) { dEl.textContent = (data.change > 0 ? '▲ ' : data.change < 0 ? '▼ ' : '• ') + fmtPct(data.changePct); dEl.className = data.change >= 0 ? 'sfc-up' : 'sfc-down'; }
@@ -1035,21 +1130,161 @@
     });
   }
   function loadFsAll() {
-    var fs = state.fs; if (!fs) return;
-    var n = fs.layout === '4' ? 4 : 1;
-    for (var i = 0; i < n; i++) (function (idx) { loadFsPane(idx); })(i);
+    fsPanes().forEach(function (p) { loadFsPane(p.i); });
   }
-  function refreshFsPanes(force) {
-    var fs = state.fs; if (!fs) return;
-    fsDisposeCharts(); fs.built = [];
-    loadFsAll();
-  }
+  function refreshFsPanes(force) { renderFsPanes(); }
   function closeFs() {
     var fs = state.fs; if (!fs) return;
+    if (state.fsKey) { document.removeEventListener('keydown', state.fsKey, true); state.fsKey = null; }
     fsDisposeCharts(); state.fs = null;
     try { fs.el.remove(); } catch (e) {}
     document.body.classList.remove('sfc-fs-open'); document.documentElement.classList.remove('sfc-fs-open');
     var tr = state.fsTrigger; state.fsTrigger = null; if (tr && tr.focus) { try { tr.focus(); } catch (e) {} }
+  }
+
+  /* ---------------- per-pane workstations: every chart owns its search, range, drawings and studies ---------------- */
+  function svgInd() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16l4.5-5.5 3.5 3 8-8"/><path d="M4 20h16"/></svg>'; }
+  function filterAllComs(q) {
+    var s = String(q || '').trim().toLowerCase();
+    if (!s) return COMS.slice();
+    var words = s.split(/\s+/).filter(Boolean);
+    return COMS.filter(function (x) { var k = searchKeys(x); return words.every(function (w) { return k.indexOf(w) >= 0; }); });
+  }
+  function paneDrawList(p) { var k = p.id + ':' + p.rangeKey; if (!state.drawings[k]) state.drawings[k] = []; return state.drawings[k]; }
+  function paneSize(p) {
+    if (!p.cv || !p.host) return;
+    var r = p.host.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    p.cv.width = Math.max(1, Math.round(r.width * dpr)); p.cv.height = Math.max(1, Math.round(r.height * dpr));
+    p.cv.style.width = r.width + 'px'; p.cv.style.height = r.height + 'px';
+  }
+  function paneRedraw(p) {
+    if (!p.cv || !p.chart || !p.candle) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), g = p.cv.getContext('2d'); if (!g) return;
+    var W = p.cv.width / dpr, H = p.cv.height / dpr;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    var items = paneDrawList(p).slice();
+    if (p.drag && p.drag.temp) items.push(p.drag.temp);
+    if (items.length) paintDraw(g, items, p.chart, p.candle, p.chart.timeScale().width(), H);
+  }
+  function paneBind(p) {
+    var cv = p.cv; if (!cv || cv._sfcPaneBound) return; cv._sfcPaneBound = true;
+    cv.addEventListener('pointerdown', function (ev) {
+      if (p.tool === 'cursor') return;
+      var pt = ptFromEv(ev, cv, p.chart, p.candle); if (!pt) return;
+      p.drag = { tool: p.tool, start: pt, temp: p.tool === 'hline' ? { type: 'hline', price: pt.price, ghost: true } : { type: 'trend', l1: pt.logical, p1: pt.price, l2: pt.logical, p2: pt.price, ghost: true } };
+      try { cv.setPointerCapture(ev.pointerId); } catch (e) {}
+      ev.preventDefault(); paneRedraw(p);
+    });
+    cv.addEventListener('pointermove', function (ev) {
+      if (!p.drag) return;
+      var pt = ptFromEv(ev, cv, p.chart, p.candle); if (!pt) return;
+      var d = p.drag;
+      if (d.tool === 'hline') d.temp = { type: 'hline', price: pt.price, ghost: true };
+      else d.temp = { type: 'trend', l1: d.start.logical, p1: d.start.price, l2: pt.logical, p2: pt.price, ghost: true };
+      paneRedraw(p);
+    });
+    function finish() {
+      if (!p.drag) return; var d = p.drag; p.drag = null;
+      var items = paneDrawList(p);
+      if (d.tool === 'hline') items.push({ type: 'hline', price: d.temp ? d.temp.price : d.start.price });
+      else if (d.temp && Math.abs(d.temp.l2 - d.start.logical) > 1) items.push({ type: 'trend', l1: d.start.logical, p1: d.start.price, l2: d.temp.l2, p2: d.temp.p2 });
+      drawPaneBar(p); paneRedraw(p);
+    }
+    cv.addEventListener('pointerup', finish); cv.addEventListener('pointercancel', finish);
+  }
+  function paneStudies(p) {
+    if (!p.candle || !p.chart) return;
+    var ind = p.ind, bars = p.bars || [];
+    p.ma1.setData(ind.on1 ? smaSeries(bars, ind.s1) : []);
+    p.ma2.setData(ind.on2 ? smaSeries(bars, ind.s2) : []);
+    p.vol.setData(ind.vol ? volData(bars) : []);
+    p.chart.priceScale('vol').applyOptions({ scaleMargins: { top: ind.vol ? 0.80 : 1, bottom: 0 } });
+    p.chart.priceScale('right').applyOptions({ scaleMargins: { top: 0.09, bottom: ind.vol ? 0.24 : 0.08 } });
+  }
+  function paneIndHtml(p) {
+    var ind = p.ind;
+    var row = function (k, label, on) {
+      return '<div class="sfc-inrow"><input type="checkbox" id="sfcPIn' + p.i + '-' + k + '" data-sfc-pon="' + k + '" data-pane="' + p.i + '"' + (on ? ' checked' : '') +
+        '><label class="sfc-inm" for="sfcPIn' + p.i + '-' + k + '">' + label + '</label>';
+    };
+    var num = function (k) {
+      return '<input class="sfc-innum" type="number" inputmode="numeric" min="2" max="400" step="1" value="' + ind[k] + '" data-sfc-pnum="' + k + '" data-pane="' + p.i + '" aria-label="' + k.toUpperCase() + ' period on chart ' + (p.i + 1) + '">';
+    };
+    return '<p class="sfc-indh">Studies on this chart</p>' +
+      row('s1', 'SMA 1', ind.on1) + num('s1') + '</div>' +
+      row('s2', 'SMA 2', ind.on2) + num('s2') + '</div>' +
+      row('vol', 'Volume', ind.vol) + '</div>' +
+      '<p class="sfc-indf">Computed here from this chart\u2019s own candles.</p>';
+  }
+  function paneIndOpen(p, on) {
+    var fs = state.fs; if (!fs || !p) return;
+    var box = fs.el.querySelector('[data-sfc-pind="' + p.i + '"]'), btn = fs.el.querySelector('[data-sfc-pindbtn="' + p.i + '"]');
+    if (!box) return;
+    if (on === undefined) on = box.hidden;
+    if (on) box.innerHTML = paneIndHtml(p);
+    box.hidden = !on;
+    if (btn) btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+    if (on) { var f = box.querySelector('input'); if (f) f.focus(); }
+  }
+  function drawPaneBar(p) {
+    var fs = state.fs; if (!fs || !p) return;
+    var bar = fs.el.querySelector('[data-sfc-pbar="' + p.i + '"]'); if (!bar) return;
+    var n = paneDrawList(p).length;
+    bar.innerHTML =
+      '<button type="button" class="sfc-rbtn' + (p.tool === 'cursor' ? ' is-on' : '') + '" data-sfc-ptool="cursor" data-pane="' + p.i + '" aria-pressed="' + (p.tool === 'cursor') + '" title="Crosshair" aria-label="Crosshair on chart ' + (p.i + 1) + '">' + svgCursor() + '</button>' +
+      '<button type="button" class="sfc-rbtn' + (p.tool === 'trend' ? ' is-on' : '') + '" data-sfc-ptool="trend" data-pane="' + p.i + '" aria-pressed="' + (p.tool === 'trend') + '" title="Trend line" aria-label="Trend line on chart ' + (p.i + 1) + '">' + svgTrend() + '</button>' +
+      '<button type="button" class="sfc-rbtn' + (p.tool === 'hline' ? ' is-on' : '') + '" data-sfc-ptool="hline" data-pane="' + p.i + '" aria-pressed="' + (p.tool === 'hline') + '" title="Horizontal line" aria-label="Horizontal line on chart ' + (p.i + 1) + '">' + svgHline() + '</button>' +
+      '<span class="sfc-psep" role="separator"></span>' +
+      '<button type="button" class="sfc-rbtn" data-sfc-pact="undo" data-pane="' + p.i + '"' + (n ? '' : ' disabled') + ' title="Undo" aria-label="Undo last drawing on chart ' + (p.i + 1) + '">' + svgUndo() + '</button>' +
+      '<button type="button" class="sfc-rbtn" data-sfc-pact="clear" data-pane="' + p.i + '"' + (n ? '' : ' disabled') + ' title="Clear drawings" aria-label="Clear drawings on chart ' + (p.i + 1) + '">' + svgTrash() + '</button>';
+    if (p.cv) p.cv.classList.toggle('is-tool', p.tool !== 'cursor');
+  }
+  function paneSearch(p, q) {
+    var fs = state.fs; if (!fs || !p) return;
+    var list = fs.el.querySelector('#sfcPList' + p.i), inp = fs.el.querySelector('[data-sfc-pq="' + p.i + '"]');
+    if (!list || !inp) return;
+    p.hits = filterAllComs(q).slice(0, 30); p.hi = 0;
+    if (!p.hits.length) list.innerHTML = '<li class="sfc-popt" role="presentation">No commodity matches \u201c' + esc(q) + '\u201d</li>';
+    else list.innerHTML = p.hits.map(function (x, i) {
+      return '<li class="sfc-search-opt sfc-popt' + (i === 0 ? ' is-active' : '') + '" id="sfcPOpt' + p.i + '_' + i + '" role="option" aria-selected="' + (i === 0) + '" data-sfc-popt="' + x.id + '" data-pane="' + p.i + '">' +
+        '<span class="sfc-search-opt-main"><b>' + esc(x.name) + '</b><span>' + esc(x.short) + ' \u00b7 ' + esc(x.kind === 'mcx' ? 'MCX \u00b7 \u20b9 ' + x.unit : (x.sym ? x.sym + ' \u00b7 USD ' + x.unit : 'S&P GSCI index')) + '</span></span>' +
+        '<span class="sfc-search-opt-badge">' + (x.kind === 'mcx' ? 'MCX' : 'USD') + '</span></li>';
+    }).join('');
+    list.hidden = false;
+    inp.setAttribute('aria-expanded', 'true');
+    if (p.hits.length) inp.setAttribute('aria-activedescendant', 'sfcPOpt' + p.i + '_0'); else inp.removeAttribute('aria-activedescendant');
+  }
+  function paneSearchClose(p) {
+    var fs = state.fs; if (!fs || !p) return;
+    var list = fs.el.querySelector('#sfcPList' + p.i), inp = fs.el.querySelector('[data-sfc-pq="' + p.i + '"]');
+    if (list) list.hidden = true;
+    if (inp) { inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); }
+  }
+  function paneSearchStep(p, d) {
+    if (!p || !p.hits || !p.hits.length) return;
+    p.hi = Math.max(0, Math.min(p.hits.length - 1, (p.hi || 0) + d));
+    var fs = state.fs, list = fs && fs.el.querySelector('#sfcPList' + p.i), inp = fs && fs.el.querySelector('[data-sfc-pq="' + p.i + '"]');
+    if (!list) return;
+    Array.prototype.forEach.call(list.children, function (li, i) {
+      if (li.getAttribute('role') !== 'option') return;
+      li.classList.toggle('is-active', i === p.hi); li.setAttribute('aria-selected', i === p.hi ? 'true' : 'false');
+    });
+    var act = list.children[p.hi];
+    if (act && act.scrollIntoView) { try { act.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
+    if (inp && act) inp.setAttribute('aria-activedescendant', act.id);
+  }
+  function panePick(p, id) {
+    var fs = state.fs; if (!fs || !p || !COMS_BY_ID[id]) return;
+    var inst = COMS_BY_ID[id];
+    p.id = inst.id;
+    if (!rangeAllowed(inst, p.rangeKey)) p.rangeKey = '1M';
+    var inp = fs.el.querySelector('[data-sfc-pq="' + p.i + '"]'); if (inp) inp.value = inst.short;
+    paneSearchClose(p);
+    // the range list follows the contract: MCX contracts only carry 1D-3M
+    var sel = fs.el.querySelector('[data-sfc-ptf="' + p.i + '"]');
+    if (sel) sel.innerHTML = RANGES.filter(function (r) { return rangeAllowed(inst, r.key); }).map(function (r) { return '<option value="' + r.key + '"' + (r.key === p.rangeKey ? ' selected' : '') + '>' + r.key + '</option>'; }).join('');
+    syncFsRanges();
+    loadFsPane(p.i);
   }
 
   /* ---------------- FAQ / mount / events ---------------- */
@@ -1062,7 +1297,7 @@
       { q: 'How does the search work?', a: 'Pick MCX India or Global USD, then type a name or ticker in the search bar \u2014 for example gold, crude oil, natural gas, copper, zinc, USOIL, UKOIL, XAUUSD, XAGUSD, corn or cotton. A list of matching contracts opens; use the mouse or the up/down arrow keys and Enter to load one. The range buttons and chart controls adapt to the instrument you pick.' },
       { q: 'What is the difference between MCX India and Global USD?', a: 'MCX India shows rupee-quoted MCX futures for the nearest active expiry contract (for example Gold 5 Feb 2027 or Crude Oil 19 Jan 2027) with the contract name, expiry and lot size printed below the price. Global USD shows dollar-quoted international benchmarks \u2014 USOIL is the WTI crude future (CL=F), UKOIL is Brent (BZ=F), XAUUSD is COMEX gold (GC=F) and so on; metals and energy are in US dollars per ounce, pound, tonne or MMBtu, and grains and softs are in US cents per bushel or pound exactly as Yahoo Finance publishes them. No currency conversion and no synthetic values are used.' },
       { q: 'Why do MCX charts show 1D, 5D, 1M and 3M ranges?', a: 'Those are the ranges the live MCX candle feed provides: 5-minute candles for 1D, 30-minute candles for 5D, 4-hour candles for 1M and daily candles for 3M. Longer MCX history is not offered by this feed, so the longer range buttons are hidden for MCX contracts rather than filled with estimates. Global USD contracts and the S&P GSCI index carry every range up to MAX.' },
-      { q: 'What happens when I open 4 charts or full screen, and can I draw on the chart?', a: 'The 4 charts button (and the full-screen button) opens a comparison workspace: by default four charts are shown side by side, each with its own contract picker (grouped into MCX India and Global USD), live price, change and range pills. Use the 1 chart / 4 charts switch at the top to change the layout; only ranges supported by every visible contract are offered. On the main chart, the rail on the left has a crosshair cursor, a trend line, a horizontal line, undo and clear. Drawings stay in this browser, per instrument and range. Escape or Close leaves the workspace.' },
+      { q: 'What happens when I open 4 charts or full screen, and can I draw on the chart?', a: 'The 4 charts button (and the full-screen button) opens a comparison workspace where each chart is fully independent: its own search box (type any MCX India or global USD contract), its own range select (1D to MAX wherever the feed carries that history), its own drawing rail (crosshair, trend line, horizontal line, undo, clear) and its own studies menu (SMA 1 and SMA 2 periods, Volume on or off) computed from that chart\u2019s own candles. Use the 1 chart / 4 charts switch at the top to change the layout; in the single-chart layout one range row drives that chart. Drawings stay in this browser, keyed by instrument and range, so a pane and the main chart show the same drawings for the same contract. Escape or Close leaves the workspace.' },
       { q: 'Which international commodities are listed in the watchlist below?', a: 'Fourteen US-listed commodity futures from Yahoo Finance: gold, silver, platinum, WTI crude, Brent crude, natural gas, copper, aluminium, corn, wheat, soybean, coffee, sugar and cotton, with the S&P GSCI index chart above them. Grains and softs are shown in US cents per bushel or pound as Yahoo Finance quotes them (currency USX).' },
       { q: 'Is the NIFTY option chain shown on this tab?', a: 'No. The NSE option chain belongs to the Live Indices tab (indices and F&O stocks) and is hidden while the Commodity tab is open.' },
       { q: 'Is this investment or trading advice?', a: 'No. The Commodity tab is an educational market viewer built from live exchange and public market data. Prices are indicative and can be delayed; nothing here is a recommendation to trade. Verify every figure with your broker or the exchange before acting.' }
