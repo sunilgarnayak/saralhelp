@@ -10,7 +10,7 @@
    deduction-gap planner (income-tax sub), TDS refund reconciler + rent-receipt PDF generator (form-16 sub),
    visible FAQ + WebApplication/FAQPage JSON-LD (mirrors rendered text).
    Not built by design: pdfjs/papaparse document parsing (regex across issuer PDF formats risks silently
-   wrong autofill on YMYL numbers), NVIDIA CBDT cron (extractive-only rule), React/ECharts port. */
+   wrong autofill on YMYL numbers), React/ECharts port. */
 (function (root) {
   'use strict';
   root.SHDashboards = root.SHDashboards || {};
@@ -20,8 +20,174 @@
   var ICON_L = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>';
   var ICON_R = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>';
 
+  var TAX_APPLE_CSS = `
+[data-tax] {
+  --ab-canvas: #F5F5F7; --ab-card: #FFFFFF; --ab-glass: #FFFFFF;
+  --ab-border: rgba(0, 0, 0, 0.085); --ab-border-strong: rgba(0, 0, 0, 0.14);
+  --ab-text: #1D1D1F; --ab-muted: #6E6E73;
+  --ab-indigo: #0071E3; --ab-teal: #0071E3; --ab-amber: #B45309; --ab-rose: #C9252B; --ab-pos: #0B7A3E; --ab-neg: #C9252B;
+  --ab-indigo-soft: rgba(0, 113, 227, 0.10); --ab-teal-soft: rgba(0, 113, 227, 0.10);
+  --ab-amber-soft: rgba(180, 83, 9, 0.10); --ab-rose-soft: rgba(201, 37, 43, 0.10);
+  --ab-ink-indigo: #0059B3; --ab-ink-teal: #0059B3; --ab-ink-amber: #8A4207; --ab-ink-rose: #9B1C22;
+  --ab-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+  --ab-serif: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+  --ab-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ab-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 24px -16px rgba(0, 0, 0, 0.20);
+  --ab-shadow-md: 0 1px 2px rgba(0, 0, 0, 0.04), 0 24px 60px -36px rgba(0, 0, 0, 0.22);
+  --ab-shadow-glass: 0 1px 2px rgba(0, 0, 0, 0.04), 0 24px 60px -36px rgba(0, 0, 0, 0.22);
+  --ab-radius: 16px; --ab-radius-lg: 24px;
+  --ab-blur: none;
+  --tx-inktile: #1D1D1F; --tx-inktile-fg: #FFFFFF;
+  font-family: var(--ab-sans);
+  color: var(--ab-text);
+}
+html[data-theme="dark"] [data-tax] {
+  --ab-canvas: #000000; --ab-card: #1C1C1E; --ab-glass: #1C1C1E;
+  --ab-border: rgba(255, 255, 255, 0.11); --ab-border-strong: rgba(255, 255, 255, 0.20);
+  --ab-text: #F5F5F7; --ab-muted: #A1A1A6;
+  --ab-indigo: #0A84FF; --ab-teal: #0A84FF; --ab-amber: #FF9F0A; --ab-rose: #FF453A; --ab-pos: #30D158; --ab-neg: #FF453A;
+  --ab-indigo-soft: rgba(10, 132, 255, 0.18); --ab-teal-soft: rgba(10, 132, 255, 0.18);
+  --ab-amber-soft: rgba(255, 159, 10, 0.16); --ab-rose-soft: rgba(255, 69, 58, 0.16);
+  --ab-ink-indigo: #6CB6FF; --ab-ink-teal: #6CB6FF; --ab-ink-amber: #FFD60A; --ab-ink-rose: #FF6961;
+  --tx-inktile: #F5F5F7; --tx-inktile-fg: #1D1D1F;
+  --ab-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 24px -16px rgba(0, 0, 0, 0.8);
+  --ab-shadow-md: 0 1px 2px rgba(0, 0, 0, 0.4), 0 24px 60px -36px rgba(0, 0, 0, 0.9);
+  --ab-shadow-glass: 0 1px 2px rgba(0, 0, 0, 0.4), 0 24px 60px -36px rgba(0, 0, 0, 0.9);
+}
+[data-tax] :focus-visible { outline: 2px solid var(--ab-indigo); outline-offset: 2px; }
+
+/* header */
+#bankingDash [data-tax] .ab-head { align-items: flex-end; gap: 12px 28px; margin: 4px 0 26px; padding-bottom: 20px; border-bottom: 1px solid var(--ab-border); }
+#bankingDash [data-tax] .ab-head.is-center { align-items: center; justify-content: center; text-align: center; gap: 8px; margin: 6px 0 22px; }
+#bankingDash [data-tax] .ab-kicker { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; letter-spacing: 0; color: var(--ab-indigo); margin-bottom: 10px; }
+#bankingDash [data-tax] .ab-kicker::before { display: none; }
+#bankingDash [data-tax] .ab-title { font-family: var(--ab-sans); font-size: clamp(32px, 4vw, 44px); font-weight: 600; line-height: 1.06; letter-spacing: -0.032em; color: var(--ab-text); text-wrap: balance; }
+#bankingDash [data-tax] .ab-sub { margin-top: 10px; max-width: 64ch; color: var(--ab-muted); font-size: 15px; line-height: 1.55; }
+#bankingDash [data-tax] .ab-badge { padding: 4px 10px; border-radius: 999px; background: transparent; border: 1px solid var(--ab-border); color: var(--ab-muted); font-size: 11.5px; font-weight: 600; }
+
+/* pills & tabs */
+#bankingDash [data-tax] .ab-pill { border-radius: 999px; border-color: var(--ab-border); color: var(--ab-muted); background: var(--ab-card); min-height: 34px; font-size: 12.5px; font-weight: 600; }
+#bankingDash [data-tax] .ab-pill:hover { color: var(--ab-text); border-color: var(--ab-border-strong); }
+#bankingDash [data-tax] .ab-pill.active, #bankingDash [data-tax] .ab-pill.is-active, #bankingDash [data-tax] .ab-pill[aria-pressed="true"] { background: var(--tx-inktile); border-color: var(--tx-inktile); color: var(--tx-inktile-fg); }
+
+/* cards / surfaces */
+#bankingDash [data-tax] .ab-card, #bankingDash [data-tax] .f16-card {
+  border-radius: 24px; border: 1px solid var(--ab-border); background: var(--ab-card);
+  box-shadow: var(--ab-shadow-sm); -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+#bankingDash [data-tax] .f16-card { padding: 22px; gap: 14px; }
+#bankingDash [data-tax] #txBody .ab-card { border-radius: 24px; background: var(--ab-card); padding: 22px; box-shadow: var(--ab-shadow-sm); -webkit-backdrop-filter: none; backdrop-filter: none; }
+#bankingDash [data-tax] #txBody .ab-card .ab-card, #bankingDash [data-tax] .f16-card .ab-card { background: var(--ab-canvas); box-shadow: none; border-radius: 16px; }
+#bankingDash [data-tax] .ab-card-title { font-family: var(--ab-sans); font-size: 17px; font-weight: 600; letter-spacing: -0.015em; color: var(--ab-text); }
+#bankingDash [data-tax] .ab-card-note, #bankingDash [data-tax] .ab-small { font-size: 12.5px; line-height: 1.5; color: var(--ab-muted); }
+#bankingDash [data-tax] .ab-section { margin-top: 34px; }
+
+/* KPIs */
+#bankingDash [data-tax] .ab-kpi { padding: 20px 20px 18px; border-radius: 20px; background: var(--ab-card); border: 1px solid var(--ab-border); box-shadow: var(--ab-shadow-sm); }
+#bankingDash [data-tax] .ab-kpi::before { display: none; }
+#bankingDash [data-tax] .ab-kpi-k { font-size: 12px; font-weight: 600; color: var(--ab-muted); }
+#bankingDash [data-tax] .ab-kpi-k::before { background: var(--ab-indigo); }
+#bankingDash [data-tax] .ab-kpi-v { font-family: var(--ab-sans); font-size: clamp(24px, 2.6vw, 34px); font-weight: 600; letter-spacing: -0.035em; line-height: 1.08; color: var(--ab-text); font-variant-numeric: tabular-nums; }
+#bankingDash [data-tax] #txBody .ab-kpi-v { font-size: 19px; }
+#bankingDash [data-tax] .ab-kpi[data-accent="teal"] { background: var(--ab-indigo); border-color: var(--ab-indigo); }
+#bankingDash [data-tax] .ab-kpi[data-accent="teal"] .ab-kpi-v, #bankingDash [data-tax] .ab-kpi[data-accent="teal"] .ab-kpi-k, #bankingDash [data-tax] .ab-kpi[data-accent="teal"] .ab-kpi-sub { color: #FFFFFF; }
+#bankingDash [data-tax] .ab-kpi[data-accent="amber"] { background: var(--tx-inktile); border-color: var(--tx-inktile); }
+#bankingDash [data-tax] .ab-kpi[data-accent="amber"] .ab-kpi-v, #bankingDash [data-tax] .ab-kpi[data-accent="amber"] .ab-kpi-k, #bankingDash [data-tax] .ab-kpi[data-accent="amber"] .ab-kpi-sub { color: var(--tx-inktile-fg); }
+
+/* forms & buttons */
+#bankingDash [data-tax] .ab-field label { font-size: 12.5px; font-weight: 500; color: var(--ab-muted); }
+#bankingDash [data-tax] .ab-input, #bankingDash [data-tax] .ab-select, #bankingDash [data-tax] .ab-input-group { border-radius: 12px; }
+#bankingDash [data-tax] .ab-input { background: var(--ab-card); color: var(--ab-text); border: 1px solid var(--ab-border); font-family: var(--ab-sans); }
+#bankingDash [data-tax] .ab-input:focus { border-color: var(--ab-indigo); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ab-indigo) 20%, transparent); outline: 0; }
+#bankingDash [data-tax] .ab-btn { border-radius: 999px; border-color: var(--ab-border); background: var(--ab-card); color: var(--ab-text); font-weight: 600; font-size: 13px; }
+#bankingDash [data-tax] .ab-btn:hover { border-color: var(--ab-border-strong); color: var(--ab-text); }
+#bankingDash [data-tax] .ab-btn-primary { background: var(--ab-indigo); border-color: var(--ab-indigo); color: #fff; }
+#bankingDash [data-tax] .ab-btn-primary:hover { background: var(--ab-ink-indigo); border-color: var(--ab-ink-indigo); color: #fff; }
+
+/* tables */
+#bankingDash [data-tax] .ab-table th { background: transparent; color: var(--ab-muted); font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; border-bottom: 1px solid var(--ab-border); }
+#bankingDash [data-tax] .ab-table th, #bankingDash [data-tax] .ab-table td { border-bottom-color: var(--ab-border); padding-top: 11px; padding-bottom: 11px; }
+#bankingDash [data-tax] .ab-table tbody tr:hover td { background: color-mix(in srgb, var(--ab-indigo) 5%, transparent); }
+#bankingDash [data-tax] .ab-table td:last-child, #bankingDash [data-tax] .ab-table th:last-child { font-variant-numeric: tabular-nums; }
+#bankingDash [data-tax] .ab-verdict { padding: 14px 16px; border-radius: 16px; color: var(--ab-text); border-left-width: 3px; border-left-style: solid; }
+#bankingDash [data-tax] .ab-alert { border-radius: 14px; font-size: 12.5px; line-height: 1.5; }
+#bankingDash [data-tax] .ab-disclaimer, #bankingDash [data-tax] .ab-note { color: var(--ab-muted); font-size: 12px; line-height: 1.55; }
+
+/* Form 16 workspace - Apple/Google segmented + cards */
+#bankingDash [data-tax] .f16-topbar { margin: 0 0 20px; }
+#bankingDash [data-tax] .f16-tabs { display: inline-flex; gap: 2px; padding: 3px; border: 0; border-radius: 14px; background: #E9E9ED; box-shadow: none; }
+html[data-theme="dark"] #bankingDash [data-tax] .f16-tabs { background: #2C2C2E; }
+#bankingDash [data-tax] .f16-tab { appearance: none; border: 0; border-radius: 11px; background: transparent; color: var(--ab-muted); font-family: var(--ab-sans); font-size: 13px; font-weight: 600; padding: 7px 15px; min-height: 36px; cursor: pointer; transition: background-color .18s ease, color .18s ease, box-shadow .18s ease; }
+#bankingDash [data-tax] .f16-tab:hover { color: var(--ab-text); }
+#bankingDash [data-tax] .f16-tab[aria-selected="true"] { background: var(--ab-card); border: 0; color: var(--ab-text); box-shadow: 0 1px 2px rgba(0, 0, 0, .10), 0 2px 8px -2px rgba(0, 0, 0, .12); }
+html[data-theme="dark"] #bankingDash [data-tax] .f16-tab[aria-selected="true"] { background: #636366; color: #FFFFFF; }
+#bankingDash [data-tax] .f16-hero { justify-content: flex-start; border: 1px solid rgba(255, 255, 255, .08); background: #1D1D1F; color: #F5F5F7; box-shadow: var(--ab-shadow-sm); }
+html[data-theme="dark"] #bankingDash [data-tax] .f16-hero { background: #1C1C1E; }
+#bankingDash [data-tax] .f16-hero-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+#bankingDash [data-tax] .f16-hero-badge { display: inline-flex; align-items: center; padding: 4px 11px; border-radius: 999px; background: rgba(255, 255, 255, .12); color: #FFFFFF; font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+#bankingDash [data-tax] .f16-hero-badge.is-refund { color: #30D158; }
+#bankingDash [data-tax] .f16-hero-badge.is-due { color: #FF6961; }
+#bankingDash [data-tax] .f16-hero-win { font-size: 12.5px; font-weight: 500; color: rgba(255, 255, 255, .72); }
+#bankingDash [data-tax] .f16-hero-amt { font-family: var(--ab-sans); font-size: clamp(34px, 3.8vw, 52px); font-weight: 600; line-height: 1.02; letter-spacing: -0.04em; color: #FFFFFF; font-variant-numeric: tabular-nums; }
+#bankingDash [data-tax] .f16-hero-sub { font-size: 13.5px; line-height: 1.55; color: rgba(255, 255, 255, .72); }
+#bankingDash [data-tax] .f16-hero-foot { display: flex; margin-top: auto; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, .14); }
+#bankingDash [data-tax] .f16-hero-k { display: block; font-size: 11px; letter-spacing: 0; text-transform: none; color: rgba(255, 255, 255, .55); }
+#bankingDash [data-tax] .f16-hero-save { font-size: 18px; font-weight: 600; color: #30D158; font-variant-numeric: tabular-nums; }
+#bankingDash [data-tax] .f16-hero-btn { appearance: none; border: 0; border-radius: 999px; background: #FFFFFF; color: #1D1D1F; font-family: var(--ab-sans); font-size: 12.5px; font-weight: 600; padding: 10px 16px; min-height: 38px; cursor: pointer; transition: background-color .18s ease; }
+#bankingDash [data-tax] .f16-hero-btn:hover { background: #E8E8ED; }
+#bankingDash [data-tax] .f16-stat { padding: 13px 15px; border: 1px solid var(--ab-border); border-radius: 16px; background: var(--ab-canvas); }
+#bankingDash [data-tax] .f16-stat-k { font-size: 11.5px; font-weight: 500; color: var(--ab-muted); }
+#bankingDash [data-tax] .f16-stat-v { margin-top: 4px; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; color: var(--ab-text); font-variant-numeric: tabular-nums; }
+#bankingDash [data-tax] .f16-stat-s { font-size: 11.5px; color: var(--ab-muted); }
+#bankingDash [data-tax] .f16-stat--indigo { border-color: transparent; background: var(--ab-indigo-soft); }
+#bankingDash [data-tax] .f16-stat--indigo .f16-stat-k, #bankingDash [data-tax] .f16-stat--indigo .f16-stat-v { color: var(--ab-ink-indigo); }
+#bankingDash [data-tax] .f16-where { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+#bankingDash [data-tax] .f16-where li { display: grid; gap: 1px; padding-left: 12px; border-left: 2px solid var(--ab-border-strong); }
+#bankingDash [data-tax] .f16-where b { font-size: 12.5px; font-weight: 600; color: var(--ab-text); }
+#bankingDash [data-tax] .f16-where span { font-size: 12px; line-height: 1.5; color: var(--ab-muted); }
+#bankingDash [data-tax] .f16-verdict { padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--ab-pos) 24%, transparent); border-radius: 14px; background: color-mix(in srgb, var(--ab-pos) 8%, transparent); font-size: 13px; font-weight: 600; color: var(--ab-text); }
+
+/* Form 16 upload & analysis */
+#bankingDash [data-tax] .tx-up { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+#bankingDash [data-tax] .tx-up-drop { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 26px 20px; text-align: center; border: 1.5px dashed var(--ab-border-strong); border-radius: 18px; background: var(--ab-canvas); cursor: pointer; transition: border-color .18s ease, background-color .18s ease; }
+#bankingDash [data-tax] .tx-up-drop:hover, #bankingDash [data-tax] .tx-up-drop.is-over { border-color: var(--ab-indigo); background: color-mix(in srgb, var(--ab-indigo) 5%, var(--ab-canvas)); }
+#bankingDash [data-tax] .tx-up-drop input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+#bankingDash [data-tax] .tx-up-ic { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 12px; background: var(--ab-indigo); color: #fff; }
+#bankingDash [data-tax] .tx-up-t { font-size: 14.5px; font-weight: 600; color: var(--ab-text); }
+#bankingDash [data-tax] .tx-up-s { font-size: 12px; color: var(--ab-muted); line-height: 1.5; max-width: 42ch; }
+#bankingDash [data-tax] .tx-up-priv { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--ab-muted); margin-top: 10px; }
+#bankingDash [data-tax] .tx-up-priv i { width: 6px; height: 6px; border-radius: 50%; background: var(--ab-pos); }
+#bankingDash [data-tax] .tx-up-out { display: grid; gap: 10px; min-height: 84px; align-content: start; }
+#bankingDash [data-tax] .tx-up-msg { font-size: 12.5px; line-height: 1.55; color: var(--ab-muted); }
+#bankingDash [data-tax] .tx-up-msg.is-err { color: var(--ab-neg); }
+#bankingDash [data-tax] .tx-up-file { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; border: 1px solid var(--ab-border); border-radius: 14px; background: var(--ab-canvas); font-size: 12.5px; color: var(--ab-text); }
+#bankingDash [data-tax] .tx-up-file b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#bankingDash [data-tax] .tx-up-file span { flex: none; color: var(--ab-muted); font-variant-numeric: tabular-nums; }
+#bankingDash [data-tax] .tx-up-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+#bankingDash [data-tax] .tx-up-kv { padding: 12px 14px; border: 1px solid var(--ab-border); border-radius: 14px; background: var(--ab-card); }
+#bankingDash [data-tax] .tx-up-kv span { display: block; font-size: 11.5px; color: var(--ab-muted); }
+#bankingDash [data-tax] .tx-up-kv b { display: block; margin-top: 3px; font-size: 16px; font-weight: 600; color: var(--ab-text); font-variant-numeric: tabular-nums; }
+#bankingDash [data-tax] .tx-up-note { font-size: 12px; line-height: 1.55; color: var(--ab-muted); }
+#bankingDash [data-tax] .tx-up-flags { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+#bankingDash [data-tax] .tx-up-flags li { display: flex; gap: 8px; font-size: 12px; line-height: 1.5; color: var(--ab-text); }
+#bankingDash [data-tax] .tx-up-flags li::before { content: ""; flex: none; width: 6px; height: 6px; margin-top: 6px; border-radius: 50%; background: var(--ab-indigo); }
+#bankingDash [data-tax] .tx-up-flags li.is-warn::before { background: var(--ab-amber); }
+#bankingDash [data-tax] .tx-up-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+@media (max-width: 900px) {
+  #bankingDash [data-tax] .tx-up { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  #bankingDash [data-tax] .ab-title { font-size: 30px; }
+  #bankingDash [data-tax] .tx-up-grid { grid-template-columns: 1fr; }
+  #bankingDash [data-tax] .ab-kpi-v { font-size: 26px; }
+}
+`;
+
   function mount(el, ctx) {
     var C = root.SHCore; var esc = C.esc;
+    el.setAttribute('data-tax', '');
+    if (!document.getElementById('txAppleCss')) { var _ts = document.createElement('style'); _ts.id = 'txAppleCss'; _ts.textContent = TAX_APPLE_CSS; document.head.appendChild(_ts); }
     var rules = null, loadP = null, activeSub = 'income-tax', charts = {};
     el.innerHTML = '<div class="ab-head"><div><p class="ab-kicker">Tax · FY 2026-27 (AY 2027-28)</p><h2 class="ab-title" id="txTitle">Income Tax</h2><p class="ab-sub" id="txSub">Compare the old and new regimes with slab-wise tax, rebate and cess.</p></div><span class="ab-badge ab-badge-amber">Indicative calculator · verify before filing</span></div><div id="txBody"><div class="ab-card" aria-busy="true"><div class="ab-skel" style="height:140px"></div></div></div>';
     var $ = function (s) { return el.querySelector(s); };
@@ -110,7 +276,7 @@
     function themeColors() {
       var cs = getComputedStyle(el);
       function v(n, fb) { return cs.getPropertyValue(n).trim() || fb; }
-      return { text: v('--ab-text', '#111827'), muted: v('--ab-muted', '#64748B'), grid: v('--ab-border', '#E2E8F0'), indigo: v('--ab-indigo', '#4F46E5'), amber: v('--ab-amber', '#D97706'), teal: v('--ab-teal', '#0D9488'), rose: v('--ab-rose', '#E11D48') };
+      return { text: v('--ab-text', '#1D1D1F'), muted: v('--ab-muted', '#6E6E73'), grid: v('--ab-border', 'rgba(0,0,0,.085)'), indigo: v('--ab-indigo', '#0071E3'), amber: v('--ab-amber', '#B45309'), teal: v('--ab-teal', '#0071E3'), rose: v('--ab-rose', '#C9252B') };
     }
     function killChart(id) { if (charts[id]) { charts[id].destroy(); delete charts[id]; } }
 
@@ -421,6 +587,10 @@
         '</div></div>' +
         // ---- tab 1: bento overview ----
         '<section class="f16-panel" id="f16p-overview" role="tabpanel" aria-labelledby="f16t-overview"><div class="f16-grid">' +
+        '<div class="f16-card f16-c12" id="f16UploadCard"><div class="ab-between" style="align-items:flex-start;gap:14px"><div><h3 class="ab-card-title">Analyse your Form 16</h3><span class="ab-card-note">Upload your own Form 16 PDF (Part A + Part B) or any salary / TDS statement. We read the lines in this browser, fill the decoder below and show the regime result.</span></div><span class="ab-badge ab-badge-teal">On-device</span></div>' +
+        '<div class="tx-up"><div><label class="tx-up-drop" for="f16File" id="f16Drop"><input type="file" id="f16File" accept=".pdf,.txt,application/pdf,text/plain" aria-describedby="f16FileHelp"><span class="tx-up-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></span><span class="tx-up-t">Choose a Form 16 PDF</span><span class="tx-up-s" id="f16FileHelp">PDF or text · Form 16 Part A/B, Form 16A, 26AS or AIS. The file is parsed locally in this browser tab — nothing is uploaded.</span></label><span class="tx-up-priv"><i></i>On-device extraction with pdf.js · no server upload, no storage</span></div>' +
+        '<div class="tx-up-out" id="f16UpOut" aria-live="polite"><p class="tx-up-msg">No file analysed yet. Choose a PDF to extract salary, exemptions, deductions and TDS; the decoder and regime comparison update automatically.</p></div></div></div>' +
+
         '<div class="f16-card f16-hero f16-c5"><div class="f16-hero-top"><span class="f16-hero-badge" id="f16HeroBadge">Verdict</span><span class="f16-hero-win" id="f16HeroWinner"></span></div>' +
           '<div class="f16-hero-amt" id="f16HeroAmt">—</div><p class="f16-hero-sub" id="f16HeroSub"></p>' +
           '<div class="f16-hero-foot"><div><span class="f16-hero-k">Regime savings</span><span class="f16-hero-save" id="f16HeroSavings">—</span></div>' +
@@ -512,8 +682,193 @@
           '<p class="ab-small ab-muted">One receipt per month. The PDF is built in this browser; nothing is uploaded.</p></div>' +
         '</div></section>' +
         '<section class="ab-section" aria-labelledby="f16FaqTitle"><div class="ab-between"><h3 class="ab-card-title" id="f16FaqTitle">Form 16 &amp; ITR filing, in plain terms</h3><span class="ab-small ab-muted">Part A/B · 143(1) · ITR choice</span></div><div class="fqg-host" id="f16Faq"></div></section>' +
-        '<p class="ab-disclaimer">Enter figures from your own Form 16, AIS and proofs; this is a calculator, not a parser of PDFs — nothing is uploaded. Deduction caps: 80C ₹1.5L, 80D ₹25k, NPS ₹50k, home-loan interest ₹2L. ITR-1 eligibility for FY 2026-27 reflects notified forms (two house properties, 112A LTCG ≤ ₹1.25L). Verify with your CA or the income-tax portal.</p>';
-      renderFaq16(); renderSteps(); renderChecklist(); injectFaqCss(); injectF16Css(); injectSchema16(); updateF16(); updateTr(); updateMismatch(); updateItr(); updateConsol(); updateRr();
+        '<p class="ab-disclaimer">Enter figures from your own Form 16, AIS and proofs; the PDF analyser reads your file locally in this browser and nothing is uploaded. Deduction caps: 80C ₹1.5L, 80D ₹25k, NPS ₹50k, home-loan interest ₹2L. ITR-1 eligibility for FY 2026-27 reflects notified forms (two house properties, 112A LTCG ≤ ₹1.25L). Verify with your CA or the income-tax portal.</p>';
+      renderFaq16(); renderSteps(); renderChecklist(); injectFaqCss(); injectF16Css(); injectSchema16(); updateF16(); updateTr(); updateMismatch(); updateItr(); updateConsol(); updateRr(); wireF16Upload();
+    }
+    /* ---------- Form 16 upload & analysis (local only, text-based PDFs) ---------- */
+    function loadPdfJs() {
+      if (root.pdfjsLib) return Promise.resolve(root.pdfjsLib);
+      if (root._pdfjsP) return root._pdfjsP;
+      root._pdfjsP = new Promise(function (res, rej) {
+        var sc = document.createElement('script');
+        sc.src = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
+        sc.onload = function () {
+          try { root.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'; res(root.pdfjsLib); }
+          catch (e) { root._pdfjsP = null; rej(new Error('PDF reader could not start')); }
+        };
+        sc.onerror = function () { root._pdfjsP = null; rej(new Error('PDF reader could not load')); };
+        document.head.appendChild(sc);
+      });
+      return root._pdfjsP;
+    }
+    function readF16File(file) {
+      if (/^text\//i.test(file.type) || /\.txt$/i.test(file.name)) {
+        return new Promise(function (res, rej) { var fr = new FileReader(); fr.onload = function () { res({ text: String(fr.result || ''), pages: 0 }); }; fr.onerror = function () { rej(new Error('Could not read the text file')); }; fr.readAsText(file); });
+      }
+      return loadPdfJs().then(function (pdfjs) {
+        return new Promise(function (res, rej) { var fr = new FileReader(); fr.onload = function () { res(fr.result); }; fr.onerror = function () { rej(new Error('Could not read the PDF')); }; fr.readAsArrayBuffer(file); })
+          .then(function (buf) { return pdfjs.getDocument({ data: buf }).promise; })
+          .then(function (pdf) {
+            var n = Math.min(pdf.numPages, 16), parts = [];
+            var q = Promise.resolve();
+            for (var i = 1; i <= n; i++) (function (pg) {
+              q = q.then(function () { return pdf.getPage(pg); }).then(function (page) { return page.getTextContent(); }).then(function (tc) {
+                parts.push(tc.items.map(function (it) { return (it.str || '') + (it.hasEOL ? '\n' : ' '); }).join(''));
+              });
+            })(i);
+            return q.then(function () { return { text: parts.join('\n'), pages: pdf.numPages }; });
+          });
+      });
+    }
+    function fmtAmt(v) { return v == null ? '—' : (isFinite(v) ? '₹' + Math.round(v).toLocaleString('en-IN') : '—'); }
+    function parseAmt(tok) {
+      if (tok == null) return null;
+      var neg = /\(.*\)/.test(tok), t = String(tok).replace(/[^0-9.\-]/g, '');
+      if (!t || t === '-' || t === '.') return null;
+      var v = Math.abs(parseFloat(t));
+      return isFinite(v) ? (neg ? -v : v) : null;
+    }
+    function grabAmount(text, pats, min, max) {
+      min = min == null ? 100 : min; max = max == null ? 1e10 : max;
+      for (var i = 0; i < pats.length; i++) {
+        var re = new RegExp(pats[i].source, (pats[i].flags || '').replace('g', '') + 'g');
+        var m, guard = 0;
+        while ((m = re.exec(text)) && guard++ < 8) {
+          var tail = text.slice(m.index + m[0].length, m.index + m[0].length + 170);
+          var nre = /(?:\u20b9|Rs\.?|INR)?\s*\(?-?\d[\d,]*(?:\.\d{1,2})?\)?/g, nm, got = 0;
+          while ((nm = nre.exec(tail)) && got++ < 8) {
+            var v = parseAmt(nm[0]);
+            if (v == null || v < min || v > max) continue;
+            var bare = nm[0].replace(/[^0-9]/g, '');
+            if (v >= 1900 && v <= 2100 && min < 1900 && bare.length === 4) continue;
+            return v;
+          }
+        }
+      }
+      return null;
+    }
+    function grabMax(text, pats, min, max) {
+      var best = null;
+      for (var i = 0; i < pats.length; i++) {
+        var re = new RegExp(pats[i].source, (pats[i].flags || '').replace('g', '') + 'g');
+        var m, guard = 0;
+        while ((m = re.exec(text)) && guard++ < 8) {
+          var tail = text.slice(m.index + m[0].length, m.index + m[0].length + 130);
+          var nre = /(?:\u20b9|Rs\.?|INR)?\s*\(?-?\d[\d,]*(?:\.\d{1,2})?\)?/g, nm, got = 0;
+          while ((nm = nre.exec(tail)) && got++ < 4) {
+            var v = parseAmt(nm[0]);
+            if (v != null && v >= min && v <= max && (best == null || v > best)) best = v;
+            if (got >= 1) break;
+          }
+        }
+      }
+      return best;
+    }
+    function parseForm16Text(raw) {
+      var text = String(raw || '').replace(/\u00a0/g, ' ').replace(/[ \t]+/g, ' ');
+      var found = {};
+      found.form16 = /form\s*16\b/i.test(text);
+      found.form16a = /form\s*16\s*a\b/i.test(text);
+      found.partA = /part\s*a\b/i.test(text);
+      found.partB = /part\s*b\b/i.test(text);
+      found.pan = (text.match(/\b([A-Z]{5}[0-9]{4}[A-Z])\b/) || [])[1] || null;
+      found.tan = (text.match(/\b([A-Z]{4}[0-9]{5}[A-Z])\b/) || [])[1] || null;
+      found.gross = grabAmount(text, [
+        /gross\s+salary/i,
+        /salary\s+as\s+per\s+provisions\s+contained\s+in\s+section\s*17\s*\(?\s*1\s*\)?/i,
+        /section\s*17\s*\(?\s*1\s*\)?/i,
+        /total\s+salary/i
+      ], 10000, 5e9);
+      found.exempt10 = grabAmount(text, [
+        /allowances?\s+to\s+the\s+extent\s+exempt\s+under\s+section\s*10/i,
+        /exemptions?\s+under\s+section\s*10/i,
+        /less\s*:?\s*allowances?\s+to\s+the\s+extent\s+exempt/i,
+        /exempt\s+allowances?\s+u\/s\s*10/i
+      ], 100, 5e9);
+      found.standard = grabAmount(text, [/standard\s+deduction/i, /section\s*16\s*\(?\s*ia\s*\)?/i], 1000, 500000);
+      found.profTax = grabAmount(text, [/professional\s+tax/i, /tax\s+on\s+employment/i, /section\s*16\s*\(?\s*iii\s*\)?/i], 0, 500000);
+      found.taxable = grabAmount(text, [/total\s+taxable\s+income/i, /net\s+taxable\s+income/i, /taxable\s+income\s+total/i, /taxable\s+salary/i], 100, 5e9);
+      found.c80 = grabAmount(text, [/\b80\s*c\b/i, /section\s*80\s*c\b/i], 0, 3000000);
+      found.d80 = grabAmount(text, [/\b80\s*d\b/i], 0, 500000);
+      found.nps = grabAmount(text, [/80\s*ccd\s*\(?\s*01?\s*b?\s*\)?/i, /80\s*ccd\s*\(?\s*1\s*\)?/i], 0, 1000000);
+      found.home = grabAmount(text, [/24\s*\(?\s*b\s*\)?\s*(?:of|interest|on)?\s*(?:the\s+)?act/i, /interest\s+on\s+(?:borrowed\s+)?capital/i, /income\s+from\s+house\s+property/i], 0, 3000000);
+      found.tds = grabMax(text, [/total\s+amount\s+of\s+tax\s+deducted/i, /total\s+tax\s+deducted/i, /total\s+tds/i, /tax\s+deducted\s+at\s+source/i, /amount\s+of\s+tax\s+deducted/i], 0, 5e9);
+      found.taxPayable = grabAmount(text, [/total\s+tax\s+payable/i, /net\s+tax\s+payable/i, /tax\s+payable\s+after\s+rebate/i], 0, 5e9);
+      return { found: found, text: text };
+    }
+    function setF16Input(id, v) {
+      var inp = $('#' + id); if (!inp || v == null || !isFinite(v)) return false;
+      inp.value = String(Math.round(v));
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+      return true;
+    }
+    function analyseF16File(file) {
+      var out = $('#f16UpOut');
+      if (!out) return;
+      var sizeKb = Math.max(1, Math.round(file.size / 1024));
+      if (file.size > 20 * 1024 * 1024) {
+        out.innerHTML = '<p class="tx-up-msg is-err">That file is larger than 20 MB. Upload a single Form 16 PDF (Part A + Part B) under 20 MB.</p>';
+        return;
+      }
+      out.innerHTML = '<p class="tx-up-msg"><b>' + esc(file.name) + '</b> · reading ' + sizeKb + ' KB locally…</p>';
+      readF16File(file).then(function (res) {
+        var p = parseForm16Text(res.text), f = p.found;
+        var hasAny = ['gross', 'exempt10', 'standard', 'taxable', 'tds', 'c80', 'd80', 'nps', 'home', 'profTax'].some(function (k) { return f[k] != null; });
+        if (!res.text || res.text.replace(/\s/g, '').length < 20) {
+          out.innerHTML = '<p class="tx-up-msg is-err"><b>' + esc(file.name) + '</b> has no selectable text. The PDF may be a scan or image; automatic reading is not possible — enter the figures from the decoder below.</p>';
+          return;
+        }
+        if (!hasAny) {
+          out.innerHTML = '<p class="tx-up-msg is-err"><b>' + esc(file.name) + '</b> was read (' + res.pages + ' pages) but no salary or TDS totals were recognised. It may be a scanned or unusual format — check the decoder fields manually.</p>';
+          return;
+        }
+        // apply the parsed figures to the decoder (do not overwrite fields that were not found)
+        var applied = [];
+        if (setF16Input('f16Gross', f.gross)) applied.push('gross salary');
+        if (setF16Input('f16Tds', f.tds)) applied.push('TDS');
+        if (setF16Input('f16C80', f.c80)) applied.push('80C');
+        if (setF16Input('f16D80', f.d80)) applied.push('80D');
+        if (setF16Input('f16Nps', f.nps)) applied.push('NPS');
+        if (setF16Input('f16Home', f.home)) applied.push('home-loan interest');
+        if (setF16Input('f16Other', null)) { /* noop */ }
+        updateF16();
+        // winner figures from the freshly updated decoder
+        var v = { grossSalary: C.num($('#f16Gross').value), basic: C.num($('#f16Basic').value), hraRec: C.num($('#f16Hra').value), rent: C.num($('#f16Rent').value), metro: $('#txMetro') && $('#txMetro').checked, c80: C.num($('#f16C80').value), d80: C.num($('#f16D80').value), nps: C.num($('#f16Nps').value), home: C.num($('#f16Home').value), other: C.num($('#f16Other') ? $('#f16Other').value : 0) };
+        var t = inputsToTaxable(v), o = taxRegime('old', t.oldTaxable, 0), n = taxRegime('new', t.newTaxable);
+        var win = n.total <= o.total ? n : o, winName = n.total <= o.total ? 'New regime' : 'Old regime';
+        var tdsIn = f.tds != null ? f.tds : C.num($('#f16Tds').value);
+        var balance = tdsIn - win.total;
+        var kv = function (k, val) { return val == null ? '' : '<div class="tx-up-kv"><span>' + esc(k) + '</span><b>' + fmtAmt(val) + '</b></div>'; };
+        var docLabel = f.form16a ? 'Form 16A' : f.form16 ? 'Form 16' : (/26as/i.test(p.text) ? 'Form 26AS' : /\bAIS\b/i.test(p.text) ? 'AIS' : 'Statement');
+        var grid = kv('Gross salary', f.gross) + kv('Exempt u/s 10', f.exempt10) + kv('Standard deduction', f.standard) + kv('Taxable income', f.taxable) + kv('TDS deducted', f.tds) + kv('Tax payable (PDF)', f.taxPayable);
+        var flags = [];
+        if (f.partA || f.partB) flags.push('Detected ' + [f.partA ? 'Part A' : '', f.partB ? 'Part B' : ''].filter(Boolean).join(' + ') + (f.pan ? ' · PAN ' + f.pan : '') + (f.tan ? ' · TAN ' + f.tan : '') + '.');
+        flags.push('Applied to the decoder: ' + (applied.length ? applied.join(', ') : 'no matching decoder fields') + '. Regime result recomputed from the decoder values.');
+        if (f.gross == null) flags.push('Gross salary was not recognised — check Part B line 1(a) and enter it manually below.');
+        if (f.tds == null) flags.push('Total TDS was not recognised — read Part A / Form 26AS and enter it manually below.');
+        flags.push('Automatic reading can miss or misread lines. Always verify every figure against your PDF before filing.');
+        var resHtml = '<div class="tx-up-file"><b>' + esc(file.name) + '</b><span>' + sizeKb + ' KB' + (res.pages ? ' · ' + res.pages + ' pages' : '') + '</span></div>' +
+          '<div class="tx-up-msg"><b>' + docLabel + ' analysed</b> · ' + (applied.length ? 'decoder updated' : 'preview only') + '. ' + winName + ' wins: tax ' + fmtAmt(win.total) + ' against ' + fmtAmt(tdsIn) + ' TDS' + (balance > 500 ? ' — refund ' + fmtAmt(balance) : balance < -500 ? ' — payable ' + fmtAmt(-balance) : ' — balanced') + '.</div>' +
+          (grid ? '<div class="tx-up-grid">' + grid + '</div>' : '') +
+          '<ul class="tx-up-flags">' + flags.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+          '<div class="tx-up-actions"><a class="ab-btn ab-btn-sm" href="#f16Gross">Review decoder fields</a></div>';
+        out.innerHTML = resHtml;
+      }).catch(function (e) {
+        out.innerHTML = '<p class="tx-up-msg is-err">Could not analyse <b>' + esc(file.name) + '</b>: ' + esc((e && e.message) || 'unknown error') + '. Check the file is a text-based PDF or paste the figures into the decoder below.</p>';
+      });
+    }
+    function wireF16Upload() {
+      var inp = $('#f16File'); if (!inp) return;
+      inp.addEventListener('change', function () { var f = inp.files && inp.files[0]; if (f) analyseF16File(f); });
+      var drop = $('#f16Drop');
+      if (drop) {
+        ['dragover', 'dragenter'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('is-over'); }); });
+        ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('is-over'); }); });
+        drop.addEventListener('drop', function (e) {
+          var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (f) analyseF16File(f);
+        });
+      }
     }
     function renderSteps() {
       var host = $('#f16Steps'); if (!host) return;
@@ -591,7 +946,7 @@
         '#bankingDash .f16-hero-k{display:block;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:#94A3B8}' +
         '#bankingDash .f16-hero-save{font-size:17px;font-weight:700;color:#4ADE80}' +
         '#bankingDash .f16-hero-btn{appearance:none;border:0;border-radius:999px;background:#fff;color:#0F172A;font-size:12.5px;font-weight:700;padding:9px 16px;cursor:pointer;transition:background .18s var(--ab-ease)}' +
-        '#bankingDash .f16-hero-btn:hover{background:#E2E8F0}' +
+        '#bankingDash .f16-hero-btn:hover{background:#D2D2D7}' +
         '#bankingDash .f16-stat{padding:11px 13px;border:1px solid var(--ab-border);border-radius:14px;background:var(--ab-canvas)}' +
         '#bankingDash .f16-stat-k{font-size:11.5px;font-weight:600;color:var(--ab-muted)}' +
         '#bankingDash .f16-stat-v{margin-top:3px;font-size:20px;font-weight:700;letter-spacing:-.01em;color:var(--ab-text)}' +
@@ -1888,7 +2243,7 @@
         '<div id="sgMxNote" class="ab-verdict" style="margin-top:10px">Tap a row for the planning note.</div>' +
         '<div class="ab-card" style="box-shadow:none;background:var(--ab-canvas);margin-top:10px"><strong>Holding-period timeline</strong><svg viewBox="0 0 720 96" role="img" aria-label="Holding period timeline showing 12 month and 24 month thresholds" style="width:100%;max-width:720px;margin-top:8px;height:auto">' +
         '<line x1="20" y1="60" x2="700" y2="60" stroke="var(--ab-border-strong)" stroke-width="2"/>' +
-        '<rect x="20" y="52" width="220" height="16" rx="4" fill="#b45309" opacity="0.55"/><rect x="240" y="52" width="220" height="16" rx="4" fill="#047857" opacity="0.55"/><rect x="460" y="52" width="240" height="16" rx="4" fill="#047857" opacity="0.55"/>' +
+        '<rect x="20" y="52" width="220" height="16" rx="4" fill="#b45309" opacity="0.55"/><rect x="240" y="52" width="220" height="16" rx="4" fill="#0B7A3E" opacity="0.55"/><rect x="460" y="52" width="240" height="16" rx="4" fill="#0B7A3E" opacity="0.55"/>' +
         '<text x="20" y="34" font-size="12" fill="currentColor">0</text><text x="228" y="34" font-size="12" fill="currentColor">12m</text><text x="448" y="34" font-size="12" fill="currentColor">24m</text><text x="672" y="34" font-size="12" fill="currentColor">36m+</text>' +
         '<text x="26" y="86" font-size="10" fill="currentColor">equity / equity-MF / gold-ETF STCG zone</text><text x="246" y="86" font-size="10" fill="currentColor">LTCG from 12m</text><text x="466" y="86" font-size="10" fill="currentColor">property / unlisted / gold LTCG from 24m</text></svg></div>');
       sgUpdateMatrix(0);
