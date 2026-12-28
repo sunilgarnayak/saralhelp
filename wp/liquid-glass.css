@@ -1544,14 +1544,14 @@ html body .sh-lg-header .v1-capsule.nv-capsule > .nv-drop {
 html body .sh-lg-header .v1-capsule.nv-capsule[data-nv-gl="off"] > .nv-drop { display: block; }
 html body .sh-lg-header .v1-capsule.nv-capsule[data-nv-gl="off"] > .nv-water { display: none; }
 
-/* Nav items: Nimbus item metrics (42px pill row, 14px/500 label, 18px line icon). */
+/* Nav items: labels only (icons removed on the owner's request, 2026-12-28) - Nimbus pill rows (42px, 14px/500). */
 html body .sh-lg-header .nv-nav {
   position: relative; display: flex; align-items: center; gap: 2px;
   padding: 0; margin: 0; background: none; border: 0; flex: none; height: auto;
 }
 html body .sh-lg-header .nv-item {
-  position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 6px;
-  height: 42px; padding: 0 11px; border: 0; border-radius: 999px; background: none;
+  position: relative; z-index: 1; display: inline-flex; align-items: center;
+  height: 42px; padding: 0 15px; border: 0; border-radius: 999px; background: none;
   color: var(--nv-fg-soft) !important;
   font-family: ui-sans-serif, -apple-system, "SF Pro Text", "Segoe UI", system-ui, "Noto Sans", sans-serif !important;
   font-weight: 500 !important; font-size: 14px !important; line-height: 1 !important; letter-spacing: -0.01em !important;
@@ -1563,71 +1563,24 @@ html body .sh-lg-header .nv-item:hover,
 html body .sh-lg-header .nv-item:focus-visible,
 html body .sh-lg-header .nv-item[aria-current="page"] { color: var(--nv-fg) !important; }
 html body .sh-lg-header .nv-label { display: inline-block; }
-html body .sh-lg-header .nv-ico { position: relative; display: inline-flex; flex: none; width: 18px; height: 18px; }
-html body .sh-lg-header .nv-ico svg {
-  width: 18px; height: 18px; display: block;
-  transition: transform .45s cubic-bezier(.3, 1.6, .5, 1);
-}
-html body .sh-lg-header .nv-item[aria-current="page"] .nv-ico svg { transform: translateY(-1px) scale(1.08); }
-html body .sh-lg-header .nv-door { fill: transparent; }
-/* Icon scenes (Nimbus fx): pop / spin / glow / wave / drop (local pin) / plane (travel). */
-html body .sh-lg-header .nv-ico[data-fx="pop"] svg { animation: nvPop .5s cubic-bezier(.3, 1.6, .5, 1) both; }
-@keyframes nvPop { 0% { transform: scale(.72); } 60% { transform: scale(1.2); } 100% { transform: translateY(-1px) scale(1.08); } }
-html body .sh-lg-header .nv-ico[data-fx="plane"] svg { animation: nvPlane 1.15s cubic-bezier(.55, 0, .3, 1) both; }
-@keyframes nvPlane { 0% { transform: none; } 12% { transform: translate(-3px, 2px) rotate(7deg); } 42% { transform: translate(64px, -26px) rotate(-24deg) scale(.9); opacity: 0; } 43% { transform: translate(-60px, 16px) rotate(-12deg) scale(.9); opacity: 0; } 58% { opacity: 1; } 80% { transform: translate(3px, -1px) rotate(2deg); } 100% { transform: translateY(-1px) scale(1.08); } }
-html body .sh-lg-header .nv-ico[data-fx="plane"]::after {
-  content: ""; position: absolute; left: 55%; top: 48%; height: 2px; width: 46px; border-radius: 2px;
-  transform-origin: 0 50%;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0), currentColor);
-  opacity: .55; animation: nvTrail 1.15s ease-out both; pointer-events: none;
-}
-@keyframes nvTrail { 0%, 8% { opacity: 0; transform: rotate(-22deg) scaleX(0); } 30% { opacity: .6; transform: rotate(-22deg) scaleX(1); } 55%, 100% { opacity: 0; transform: rotate(-22deg) translateX(30px) scaleX(.2); } }
-html body .sh-lg-header .nv-ico[data-fx="drop"] svg { animation: nvDrop .95s cubic-bezier(.4, 0, .3, 1) both; transform-origin: 50% 100%; }
-@keyframes nvDrop { 0% { transform: translateY(-1px); } 26% { transform: translateY(-13px) scale(.88, 1.12); } 46% { transform: translateY(3px) scale(1.3, .68); } 62% { transform: translateY(-3px) scale(.92, 1.08); } 80% { transform: translateY(0) scale(1.04, .97); } 100% { transform: translateY(-1px) scale(1.08); } }
-html body .sh-lg-header .nv-ico[data-fx="drop"]::before,
-html body .sh-lg-header .nv-ico[data-fx="drop"]::after {
-  content: ""; position: absolute; bottom: 0; left: 50%; width: 4px; height: 4px; margin-left: -2px;
-  border-radius: 50%; background: currentColor; opacity: 0; pointer-events: none;
-}
-html body .sh-lg-header .nv-ico[data-fx="drop"]::before { animation: nvSplashL .95s ease-out both; }
-html body .sh-lg-header .nv-ico[data-fx="drop"]::after { animation: nvSplashR .95s ease-out both; }
-@keyframes nvSplashL { 0%, 44% { opacity: 0; transform: none; } 50% { opacity: .9; transform: translate(-5px, -6px); } 75%, 100% { opacity: 0; transform: translate(-11px, 1px) scale(.4); } }
-@keyframes nvSplashR { 0%, 44% { opacity: 0; transform: none; } 50% { opacity: .9; transform: translate(5px, -7px); } 75%, 100% { opacity: 0; transform: translate(12px, 1px) scale(.4); } }
-html body .sh-lg-header .nv-ico[data-fx="spin"] svg { animation: nvSpin 1s cubic-bezier(.2, .75, .25, 1) both; }
-@keyframes nvSpin { 0% { transform: perspective(80px) rotateY(0); } 100% { transform: perspective(80px) rotateY(360deg) translateY(-1px) scale(1.08); } }
-html body .sh-lg-header .nv-ico[data-fx="glow"] svg { animation: nvHop .8s cubic-bezier(.3, 1.4, .5, 1) both; transform-origin: 50% 100%; }
-@keyframes nvHop { 0% { transform: none; } 30% { transform: translateY(-5px) scale(1.04, .96); } 55% { transform: translateY(0) scale(1.12, .88); } 75% { transform: translateY(-2px) scale(.98, 1.04); } 100% { transform: translateY(-1px) scale(1.08); } }
-html body .sh-lg-header .nv-ico[data-fx="glow"] .nv-door { animation: nvDoor 1.3s ease both; }
-@keyframes nvDoor { 0% { fill: transparent; } 30% { fill: #FFF3A8; } 100% { fill: rgba(126, 232, 255, .6); } }
-html body .sh-lg-header .nv-ico[data-fx="wave"] svg { animation: nvWave .9s ease-in-out both; transform-origin: 50% 92%; }
-@keyframes nvWave { 0% { transform: none; } 20% { transform: rotate(-15deg); } 40% { transform: rotate(12deg); } 60% { transform: rotate(-8deg); } 80% { transform: rotate(4deg); } 100% { transform: translateY(-1px) scale(1.08); } }
 
-/* Shrink on scroll: capsule 64 -> 52px, items 42 -> 34px (same proportions, 5px air). */
+/* Shrink on scroll: capsule 64 -> 52px, items 42 -> 34px. */
 html body .sh-lg-header.is-scrolled .v1-capsule.nv-capsule { height: 52px !important; padding: 0 8px 0 12px !important; }
 html body .sh-lg-header.is-scrolled .v1-capsule.nv-capsule > .nv-drop { top: 9px; bottom: 9px; }
-html body .sh-lg-header.is-scrolled .nv-item { height: 34px; padding: 0 11px; font-size: 12.5px !important; gap: 6px; }
-html body .sh-lg-header.is-scrolled .nv-ico,
-html body .sh-lg-header.is-scrolled .nv-ico svg { width: 15px; height: 15px; }
+html body .sh-lg-header.is-scrolled .nv-item { height: 34px; padding: 0 12px; font-size: 12.5px !important; }
 
-/* Fitting ladder (measured on live): 1151+ full; 951-1150 compact; More hides <=1060 (it was
-   1000); Sign in hides <=950 so the six desks keep their labels down to 901; <=900 drawer. */
+/* Fitting ladder (measured on live, labels only): 1151+ full; 931-1150 compact; More hides <=1080;
+   <=930 tighter; <=900 the nav hands over to the drawer (the Google / GitHub pair stays in the header). */
 @media (max-width: 1150px) {
-  html body .sh-lg-header .nv-item { height: 36px; padding: 0 9px; font-size: 13px !important; gap: 5px; }
+  html body .sh-lg-header .nv-item { height: 36px; padding: 0 11px; font-size: 13px !important; }
   html body .sh-lg-header .nv-nav { gap: 1px; }
-  html body .sh-lg-header .nv-ico,
-  html body .sh-lg-header .nv-ico svg { width: 16px; height: 16px; }
-  html body .sh-lg-header.is-scrolled .nv-item { height: 30px; padding: 0 8px; font-size: 12px !important; gap: 4px; }
-  html body .sh-lg-header.is-scrolled .nv-ico,
-  html body .sh-lg-header.is-scrolled .nv-ico svg { width: 14px; height: 14px; }
+  html body .sh-lg-header.is-scrolled .nv-item { height: 30px; padding: 0 9px; font-size: 12px !important; }
 }
 @media (max-width: 1080px) {
   html body .sh-lg-header .more-wrap { display: none !important; }
 }
-@media (max-width: 1000px) {
-  html body .sh-lg-header .v1-actions .sh-signin-pill { display: none !important; }
-}
 @media (max-width: 930px) {
-  html body .sh-lg-header .nv-item { padding: 0 7px; gap: 4px; }
+  html body .sh-lg-header .nv-item { padding: 0 8px; }
 }
 @media (max-width: 900px) {
   html body .sh-lg-header .nv-nav { display: none !important; }
@@ -1651,9 +1604,247 @@ html body .sh-lg-header.is-scrolled .nv-ico svg { width: 15px; height: 15px; }
   }
   html body .sh-lg-header .nv-item { color: var(--nv-fg) !important; }
 }
+/* ===== v57: sign-in -> circular animated Google + GitHub buttons (owner 2026-12-29) =====
+   Replaces the Sign in pill in the header and the drawer quick actions. Each button is a 40px
+   circle: a rotating conic ring (Google's four colours; ink / paper greys for GitHub) around a
+   disc that carries the mark. Idle: gentle alternating float (existing sh-auth-float). Hover /
+   focus: the float pauses, the ring spins faster and the mark pops. Both buttons keep
+   data-sh-signin (+ data-sh-auth), so liquid-glass.js shows the honest provider "coming soon" toast. */
+html body .sh-lg-header .sh-auth-pair,
+html body .sh-lg-drawer .sh-auth-pair { display: inline-flex; align-items: center; gap: 8px; flex: none; }
+html body .sh-lg-drawer .sh-auth-pair { flex: 1 1 0; justify-content: center; gap: 12px; }
+html body .sh-lg-header .sh-auth-btn,
+html body .sh-lg-drawer .sh-auth-btn {
+  --sh-auth-disc: #FFFFFF;
+  --sh-auth-ring: conic-gradient(from 0deg, #4285F4, #EA4335, #FBBC05, #34A853, #4285F4);
+  position: relative; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  background: none; color: #1F1B16; display: grid; place-items: center; isolation: isolate; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .3s cubic-bezier(.2, .75, .2, 1);
+}
+html body .sh-lg-header .sh-auth-btn[data-sh-auth="github"],
+html body .sh-lg-drawer .sh-auth-btn[data-sh-auth="github"] {
+  --sh-auth-ring: conic-gradient(from 0deg, #1F1B16, #8A8A8F, #1F1B16, #4A4A4E, #1F1B16);
+}
+html[data-theme="dark"] body .sh-lg-header .sh-auth-btn,
+html[data-theme="dark"] body .sh-lg-drawer .sh-auth-btn { --sh-auth-disc: #26262A; color: #F5F5F7; }
+html[data-theme="dark"] body .sh-lg-header .sh-auth-btn[data-sh-auth="github"],
+html[data-theme="dark"] body .sh-lg-drawer .sh-auth-btn[data-sh-auth="github"] {
+  --sh-auth-ring: conic-gradient(from 0deg, #F5F5F7, #8E8E93, #F5F5F7, #C7C7CC, #F5F5F7);
+}
+html body .sh-lg-header .sh-auth-btn::before,
+html body .sh-lg-drawer .sh-auth-btn::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; z-index: 0;
+  background: var(--sh-auth-ring);
+  animation: sh-auth-ring 7s linear infinite;
+}
+html body .sh-lg-header .sh-auth-btn::after,
+html body .sh-lg-drawer .sh-auth-btn::after {
+  content: ""; position: absolute; inset: 2.5px; border-radius: 50%; z-index: 1;
+  background: var(--sh-auth-disc);
+  box-shadow: 0 1px 2px rgba(16, 20, 30, .12), 0 5px 12px -5px rgba(16, 20, 30, .32), inset 0 0 0 1px rgba(16, 20, 30, .05);
+  transition: background .25s ease, box-shadow .25s ease;
+}
+html[data-theme="dark"] body .sh-lg-header .sh-auth-btn::after,
+html[data-theme="dark"] body .sh-lg-drawer .sh-auth-btn::after { box-shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 6px 14px -6px rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(255, 255, 255, .08); }
+html body .sh-lg-header .sh-auth-mark,
+html body .sh-lg-drawer .sh-auth-mark {
+  position: relative; z-index: 2; display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%;
+  animation: sh-auth-float 3.4s ease-in-out infinite; /* floats inside the static circle, so the hit target never moves */
+  transition: transform .38s cubic-bezier(.3, 1.5, .5, 1);
+}
+html body .sh-lg-header .sh-auth-btn[data-sh-auth="github"] .sh-auth-mark,
+html body .sh-lg-drawer .sh-auth-btn[data-sh-auth="github"] .sh-auth-mark { animation-delay: -1.7s; }
+html body .sh-lg-header .sh-auth-mark svg,
+html body .sh-lg-drawer .sh-auth-mark svg { width: 20px; height: 20px; display: block; }
+html body .sh-lg-drawer .sh-auth-mark svg { width: 22px; height: 22px; }
+@keyframes sh-auth-ring { to { transform: rotate(1turn); } }
+html body .sh-lg-header .sh-auth-btn:hover,
+html body .sh-lg-header .sh-auth-btn:focus-visible,
+html body .sh-lg-drawer .sh-auth-btn:hover,
+html body .sh-lg-drawer .sh-auth-btn:focus-visible { transform: translateY(-2px) scale(1.07); }
+html body .sh-lg-header .sh-auth-btn:hover::before,
+html body .sh-lg-header .sh-auth-btn:focus-visible::before,
+html body .sh-lg-drawer .sh-auth-btn:hover::before,
+html body .sh-lg-drawer .sh-auth-btn:focus-visible::before { animation-duration: 1.6s; animation-play-state: running; }
+html body .sh-lg-header .sh-auth-btn:hover .sh-auth-mark,
+html body .sh-lg-header .sh-auth-btn:focus-visible .sh-auth-mark,
+html body .sh-lg-drawer .sh-auth-btn:hover .sh-auth-mark,
+html body .sh-lg-drawer .sh-auth-btn:focus-visible .sh-auth-mark { animation-play-state: paused; }
+html body .sh-lg-header .sh-auth-btn[data-sh-auth="google"]:hover .sh-auth-mark,
+html body .sh-lg-header .sh-auth-btn[data-sh-auth="google"]:focus-visible .sh-auth-mark,
+html body .sh-lg-drawer .sh-auth-btn[data-sh-auth="google"]:hover .sh-auth-mark,
+html body .sh-lg-drawer .sh-auth-btn[data-sh-auth="google"]:focus-visible .sh-auth-mark { transform: rotate(-10deg) scale(1.16); }
+html body .sh-lg-header .sh-auth-btn[data-sh-auth="github"]:hover .sh-auth-mark,
+html body .sh-lg-header .sh-auth-btn[data-sh-auth="github"]:focus-visible .sh-auth-mark,
+html body .sh-lg-drawer .sh-auth-btn[data-sh-auth="github"]:hover .sh-auth-mark,
+html body .sh-lg-drawer .sh-auth-btn[data-sh-auth="github"]:focus-visible .sh-auth-mark { transform: translateY(-2px) scale(1.12); }
+html body .sh-lg-header .sh-auth-btn:active,
+html body .sh-lg-drawer .sh-auth-btn:active { transform: scale(.94); animation-play-state: paused; }
+@media (max-width: 560px) {
+  /* phones: the header keeps emergency + search + theme; the drawer carries the Google / GitHub pair */
+  html body .sh-lg-header .v1-actions .sh-auth-pair { display: none !important; }
+}
 @media (prefers-reduced-motion: reduce) {
-  html body .sh-lg-header .nv-ico svg,
-  html body .sh-lg-header .nv-ico::before,
-  html body .sh-lg-header .nv-ico::after,
-  html body .sh-lg-header .nv-door { animation: none !important; transition: none !important; }
+  html body .sh-lg-header .sh-auth-btn,
+  html body .sh-lg-drawer .sh-auth-btn,
+  html body .sh-lg-header .sh-auth-btn::before,
+  html body .sh-lg-drawer .sh-auth-btn::before,
+  html body .sh-lg-header .sh-auth-mark,
+  html body .sh-lg-drawer .sh-auth-mark { animation: none !important; transition: none !important; }
+}
+/* ===== v58 — Search spotlight: centred discovery panel (21st.dev-style)
+   Replaces the conic-beam bar with a rounded card: search field + close, desk tabs,
+   suggestion chips, quick links and a 4x2 explore grid. Scoped to the search layer only. ===== */
+@keyframes sh-search-panel-in {
+  from { opacity: 0; transform: translate(-50%, -48%) scale(0.98); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+body .sh-lg.sh-search-layer#shSearchLayer {
+  top: 50%;
+  left: 50%;
+  width: min(712px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  transform: translate(-50%, -50%);
+  animation: sh-search-panel-in 240ms var(--e-spr) both;
+  transition: none;
+  border-radius: 28px;
+  box-shadow: 0 32px 80px rgba(10, 31, 51, 0.28), 0 8px 24px rgba(10, 31, 51, 0.14);
+}
+:root[data-theme="dark"] body .sh-lg.sh-search-layer#shSearchLayer { box-shadow: 0 32px 90px rgba(0, 0, 0, 0.62), 0 8px 24px rgba(0, 0, 0, 0.4); }
+body .sh-lg .sh-search-card {
+  --search-active: #F0F1F3;
+  --search-hover: rgba(10, 31, 51, 0.055);
+  --search-quick-bg: #F3F4F6;
+  padding: 22px 22px 24px;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: var(--surface);
+  color: var(--ink);
+}
+:root[data-theme="dark"] body .sh-lg .sh-search-card {
+  --search-active: rgba(255, 255, 255, 0.11);
+  --search-hover: rgba(255, 255, 255, 0.08);
+  --search-quick-bg: rgba(255, 255, 255, 0.07);
+}
+body .sh-lg .sh-search-top { display: flex; align-items: center; gap: 10px; }
+body .sh-lg .sh-search-form { flex: 1 1 auto; min-width: 0; margin: 0; display: block; }
+body .sh-lg .sh-search-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+  padding: 0 16px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 18px;
+  background: var(--surface);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+body .sh-lg .sh-search-field:focus-within { border-color: var(--neel); box-shadow: 0 0 0 1px var(--neel); }
+body .sh-lg .sh-search-field .sh-search-ic { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; color: var(--ink2); }
+body .sh-lg .sh-search-field input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: none; color: var(--ink); font: 400 16px/1.2 var(--ui); }
+body .sh-lg .sh-search-field input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+body .sh-lg .sh-search-field input::placeholder { color: var(--muted); opacity: 1; }
+body .sh-lg .sh-search-close {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 150ms ease, transform 150ms ease;
+}
+body .sh-lg .sh-search-close:hover { background: var(--search-hover); }
+body .sh-lg .sh-search-close:active { transform: scale(0.94); }
+body .sh-lg .sh-search-close .ic { width: 18px; height: 18px; }
+body .sh-lg .sh-search-tabs { display: flex; align-items: center; gap: 2px; margin: 16px -4px 0; padding: 0 4px; overflow-x: auto; scrollbar-width: none; }
+body .sh-lg .sh-search-tabs::-webkit-scrollbar { display: none; }
+body .sh-lg .sh-search-tab {
+  flex: none;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink2);
+  font: 600 13.5px/1 var(--ui);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease;
+}
+body .sh-lg .sh-search-tab:hover { background: var(--search-hover); color: var(--ink); }
+body .sh-lg .sh-search-tab.is-active { background: var(--search-active); color: var(--ink); }
+body .sh-lg .sh-search-block { margin-top: 22px; }
+body .sh-lg .sh-search-label { margin: 0 0 10px; font: 600 13px/1.2 var(--ui); color: var(--ink); }
+body .sh-lg .sh-search-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+body .sh-lg .sh-search-chip {
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink2);
+  font: 500 13px/1 var(--ui);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease;
+}
+body .sh-lg .sh-search-chip:hover { background: var(--search-hover); color: var(--ink); }
+body .sh-lg .sh-search-quick { display: flex; flex-direction: column; gap: 2px; margin-top: 18px; }
+body .sh-lg .sh-search-quick-row { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 6px; border-radius: 12px; color: var(--ink); text-decoration: none; transition: background 150ms ease; }
+body .sh-lg .sh-search-quick-row:hover { background: var(--search-hover); }
+body .sh-lg .sh-search-quick-ic { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; background: var(--search-quick-bg); color: var(--ink); font: 700 16px/1 var(--ui); }
+body .sh-lg .sh-search-quick-t { font: 600 14px/1.25 var(--ui); color: var(--ink); }
+body .sh-lg .sh-search-quick-m { margin-left: auto; font: 500 12.5px/1.2 var(--ui); color: var(--muted); }
+body .sh-lg .sh-search-quick-arrow { font: 600 15px/1 var(--ui); color: var(--muted); }
+body .sh-lg .sh-search-explore { margin-top: 20px; }
+body .sh-lg .sh-search-explore-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+body .sh-lg .sh-search-explore-head > span { font: 600 13px/1.2 var(--ui); color: var(--ink); }
+body .sh-lg .sh-search-explore-head a { font: 600 12.5px/1.2 var(--ui); color: var(--neel); text-decoration: none; white-space: nowrap; }
+body .sh-lg .sh-search-explore-head a:hover { text-decoration: underline; text-underline-offset: 2px; }
+body .sh-lg .sh-search-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+body .sh-lg .sh-search-tile {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  aspect-ratio: 4 / 3.2;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--surface);
+  text-decoration: none;
+  transition: transform 200ms var(--e-spr), border-color 200ms ease, box-shadow 200ms ease;
+}
+body .sh-lg .sh-search-tile:hover { transform: translateY(-2px); border-color: var(--line-strong); box-shadow: 0 10px 22px rgba(10, 31, 51, 0.12); }
+body .sh-lg .sh-search-tile[hidden] { display: none; }
+body .sh-lg .sh-search-art { flex: 1 1 auto; min-height: 0; display: block; overflow: hidden; background: #E7EEF6; }
+body .sh-lg .sh-search-art img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 350ms var(--e-spr); }
+body .sh-lg .sh-search-tile:hover .sh-search-art img { transform: scale(1.04); }
+body .sh-lg .sh-search-tile-cap { flex: none; padding: 8px 10px; background: var(--surface); color: var(--ink); font: 600 11.5px/1.2 var(--ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body .sh-lg .sh-search-empty { margin: 14px 0 0; font: 500 12.5px/1.4 var(--ui); color: var(--muted); }
+body .sh-lg .sh-search-card button:focus-visible,
+body .sh-lg .sh-search-card a:focus-visible { outline: 2px solid var(--neel); outline-offset: 2px; }
+@media (max-width: 640px) {
+  body .sh-lg.sh-search-layer#shSearchLayer { width: calc(100vw - 20px); max-height: calc(100dvh - 20px); border-radius: 24px; }
+  body .sh-lg .sh-search-card { padding: 16px 16px 20px; border-radius: 24px; }
+  body .sh-lg .sh-search-field { height: 52px; padding: 0 12px; }
+  body .sh-lg .sh-search-tabs { margin-top: 12px; }
+  body .sh-lg .sh-search-block { margin-top: 18px; }
+  body .sh-lg .sh-search-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  body .sh-lg .sh-search-tile { aspect-ratio: 4 / 3.1; }
+  body .sh-lg .sh-search-quick-row { min-height: 46px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body .sh-lg.sh-search-layer#shSearchLayer { animation: none; }
+  body .sh-lg .sh-search-tile,
+  body .sh-lg .sh-search-art img { transition: none; }
 }

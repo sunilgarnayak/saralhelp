@@ -82,22 +82,11 @@
       return '<a href="' + p.url + '" data-pk="' + p.key + '"' + (active ? ' class="active" aria-current="page"' : '') + '>' + p.label + '</a>';
     }).join('');
   }
-  // Nimbus "Waterline" nav items (see initNvNav below): one icon scene per desk.
-  var NV_FX = { news: 'pop', local: 'drop', finance: 'spin', schemes: 'glow', education: 'wave', travel: 'plane' };
-  var NV_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
-  var NV_ICONS = {
-    news: NV_SVG + '<rect x="3.5" y="5" width="17" height="14" rx="2.2"/><path d="M7.5 9.3h9M7.5 12.5h9M7.5 15.7h5.5"/></svg>',
-    local: NV_SVG + '<path d="M12 21s6.5-5.5 6.5-10.5a6.5 6.5 0 1 0-13 0C5.5 15.5 12 21 12 21Z"/><circle cx="12" cy="10.3" r="2.3"/></svg>',
-    finance: NV_SVG + '<circle cx="12" cy="12" r="8.5"/><path d="M9 8.2h6M9 11.2h6M13.4 8.2c0 2.7-1.7 3.2-4.4 3.2l5.2 4.8"/></svg>',
-    schemes: NV_SVG + '<path d="M7 3.8h7l4 4V20a1.2 1.2 0 0 1-1.2 1.2H7A1.2 1.2 0 0 1 5.8 20V5A1.2 1.2 0 0 1 7 3.8Z"/><path d="M14 3.8V8h4"/><path class="nv-door" d="M9 13.8l2.2 2.2 4-4.3"/></svg>',
-    education: NV_SVG + '<path d="M2.8 9.6 12 5.2l9.2 4.4L12 14 2.8 9.6Z"/><path d="M6.4 11.8v4.4c1.6 1.4 3.6 2.1 5.6 2.1s4-.7 5.6-2.1v-4.4"/><path d="M21.2 9.6v5"/></svg>',
-    travel: NV_SVG + '<path d="M21 12.2 3.6 5.4l2.7 6.8-2.7 6.4L21 12.2Zm-14.7 0H13"/></svg>'
-  };
+  // Nimbus "Waterline" nav items (see initNvNav below): labels only (icons removed on the owner's request, 2026-12-28).
   function mkNvItems() {
     return PILLARS.map(function (p) {
       var active = p.key === activeKey;
-      return '<a class="nv-item" href="' + p.url + '" data-pk="' + p.key + '" data-nv-fx="' + (NV_FX[p.key] || 'pop') + '"' + (active ? ' aria-current="page"' : '') + '>' +
-        '<span class="nv-ico" aria-hidden="true">' + (NV_ICONS[p.key] || '') + '</span><span class="nv-label">' + p.label + '</span></a>';
+      return '<a class="nv-item" href="' + p.url + '" data-pk="' + p.key + '"' + (active ? ' aria-current="page"' : '') + '><span class="nv-label">' + p.label + '</span></a>';
     }).join('');
   }
   function mkPolicies() {
@@ -272,7 +261,7 @@
   if (searchScrim) searchScrim.addEventListener('click', function () { closeSearch(true); });
   if (searchCloseBtn) searchCloseBtn.addEventListener('click', function () { closeSearch(true); });
 
-  // Sign in pill (Google / GitHub icons): auth is not enabled yet — honest toast.
+  // Sign in (circular Google / GitHub buttons in the header + drawer): auth is not enabled yet - honest toast.
   var toastEl = $('shToast');
   var toastTm;
   function showToast(msg) {
@@ -283,7 +272,10 @@
     toastTm = setTimeout(function () { toastEl.classList.remove('show'); }, 2200);
   }
   qsa('[data-sh-signin]').forEach(function (b) {
-    b.addEventListener('click', function () { showToast('Reader sign-in is coming soon.'); });
+    b.addEventListener('click', function () {
+      var p = b.getAttribute('data-sh-auth');
+      showToast(p === 'github' ? 'GitHub sign-in is coming soon.' : (p === 'google' ? 'Google sign-in is coming soon.' : 'Reader sign-in is coming soon.'));
+    });
   });
 
   // Emergency pill: rolls through 112 (all-in-one), 100 (police), 108 (ambulance); tapping dials the number shown.
@@ -490,8 +482,8 @@
   /* ===== Nimbus UI "Waterline" nav - vanilla port for the SaralHelp header =====
      Source: Nimbus UI - Liquid Navbar "Waterline" by Guglielmo Giannattasio, MIT licence
      (https://21st.dev/@gughigug/components/liquid-glass-navbar). The React wrapper is gone;
-     the shader, two-body drop physics, droplet split, ripples, icon scenes and focus keeping
-     are the component's own, re-hosted on the header capsule (.nv-capsule in liquid-glass.css). */
+     the shader, two-body drop physics, droplet split, ripples and focus keeping are the component's
+     own, re-hosted on the header capsule (.nv-capsule in liquid-glass.css). Nav labels only (no icons). */
   function initNvNav(navEl, hostEl) {
     var PAD = 14;
     var NV_VERT = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
@@ -760,24 +752,8 @@ void main(){
       pushRip(x, y, amp);
       loop();
     }
-    function iconCenter(el) {
-      var ico = el.querySelector('.nv-ico'); if (!ico) return null;
-      var b = ico.getBoundingClientRect(), hr = hostEl.getBoundingClientRect();
-      return { x: b.left + b.width / 2 - hr.left + PAD, y: b.top + b.height / 2 - hr.top + PAD };
-    }
-    function playFx(el) {
-      var ico = el.querySelector('.nv-ico'), kind = el.getAttribute('data-nv-fx');
-      if (!ico || !kind || kind === 'none') return;
-      ico.removeAttribute('data-fx'); void ico.offsetWidth; ico.setAttribute('data-fx', kind);
-      if (ico._nvT) clearTimeout(ico._nvT);
-      ico._nvT = setTimeout(function () { ico.removeAttribute('data-fx'); }, 1400);
-      var c = iconCenter(el);
-      if (c && kind === 'drop') setTimeout(function () { ripple(c.x, st.t.cy, 1.4); }, 430);
-      if (c && kind === 'plane') ripple(c.x, c.y, 0.6);
-    }
-
-    // Anchor click: play the drop travel + icon scene, then navigate (~360 ms). Modified clicks,
-    // keyboard activation, touch and reduced-motion navigate immediately.
+    // Anchor click: play the drop travel (stretch / split / merge), then navigate (~360 ms).
+    // Modified clicks, keyboard activation, touch and reduced-motion navigate immediately.
     list().forEach(function (a) {
       a.addEventListener('click', function (e) {
         if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -788,7 +764,6 @@ void main(){
         if (navTimer) { clearTimeout(navTimer); navTimer = 0; }
         l.forEach(function (x, k) { if (k === i) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
         st.target = i;
-        playFx(a);
         measure();
         var instant = !st.on || st.reduce || lastPointer === 'touch' || e.detail === 0 || wasCurrent;
         if (instant) { window.location.href = href; return; }
@@ -848,4 +823,59 @@ void main(){
     measure();
     return { refresh: measure };
   }
+})();
+
+/* Search spotlight panel: desk filter pills, suggestion chips and in-panel tile filter (v25). */
+(function () {
+  'use strict';
+  var layer = document.getElementById('shSearchLayer');
+  if (!layer) return;
+  var input = document.getElementById('shSearchInput');
+  var tabs = Array.prototype.slice.call(layer.querySelectorAll('[data-sh-search-tab]'));
+  var tiles = Array.prototype.slice.call(layer.querySelectorAll('.sh-search-tile'));
+  var chips = Array.prototype.slice.call(layer.querySelectorAll('[data-sh-search-q]'));
+  var empty = document.getElementById('shSearchEmpty');
+  var activeDesk = 'all';
+  function filter() {
+    var q = (input && input.value || '').trim().toLowerCase();
+    var words = q ? q.split(/\s+/).filter(Boolean) : [];
+    var shown = 0;
+    tiles.forEach(function (tile) {
+      var deskOk = activeDesk === 'all' || tile.getAttribute('data-desk') === activeDesk;
+      var hay = ((tile.getAttribute('data-keywords') || '') + ' ' + (tile.textContent || '')).toLowerCase();
+      var qOk = !words.length || words.every(function (w) { return hay.indexOf(w) !== -1; });
+      var show = deskOk && qOk;
+      tile.hidden = !show;
+      if (show) shown++;
+    });
+    if (empty) {
+      empty.hidden = shown > 0;
+      empty.textContent = q ? 'Press Enter to search all of SaralHelp for \u201c' + (input.value || '').trim() + '\u201d.' : 'No desks on this tab yet.';
+    }
+  }
+  function selectDesk(desk) {
+    activeDesk = desk;
+    tabs.forEach(function (t) {
+      var on = (t.getAttribute('data-sh-search-tab') || 'all') === desk;
+      t.classList.toggle('is-active', on);
+      t.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      selectDesk(tab.getAttribute('data-sh-search-tab') || 'all');
+      filter();
+    });
+  });
+  chips.forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      if (!input) return;
+      input.value = chip.getAttribute('data-sh-search-q') || '';
+      selectDesk('all');
+      input.focus();
+      filter();
+    });
+  });
+  if (input) input.addEventListener('input', filter);
+  filter();
 })();

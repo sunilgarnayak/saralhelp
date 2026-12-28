@@ -31,7 +31,7 @@
     <path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/>
   </symbol>
   <symbol id="sh-ic-github" viewBox="0 0 24 24">
-    <path fill="#181717" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+    <path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
   </symbol>
 </svg>
 
@@ -51,13 +51,10 @@
         <span class="emg-dot" aria-hidden="true"></span>
         <span class="emg-num-wrap" aria-hidden="true" data-sh-emg-wrap><span class="emg-num cur">112</span></span>
       </a>
-      <button class="sh-signin-pill" type="button" data-sh-signin aria-label="Sign in — coming soon">
-        <span class="sh-auth-icons" aria-hidden="true">
-          <span class="sh-auth-ic"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#sh-ic-google"/></svg></span>
-          <span class="sh-auth-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#sh-ic-github"/></svg></span>
-        </span>
-        Sign in
-      </button>
+      <div class="sh-auth-pair" role="group" aria-label="Sign in">
+        <button class="sh-auth-btn" type="button" data-sh-signin data-sh-auth="google" aria-label="Sign in with Google"><span class="sh-auth-mark" aria-hidden="true"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#sh-ic-google"/></svg></span></button>
+        <button class="sh-auth-btn" type="button" data-sh-signin data-sh-auth="github" aria-label="Sign in with GitHub"><span class="sh-auth-mark" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#sh-ic-github"/></svg></span></button>
+      </div>
       <button class="ic-btn sh-search-btn" type="button" data-sh-search aria-label="Search" aria-controls="shSearchLayer" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#sh-ic-search"/></svg></button>
       <div class="more-wrap">
         <button class="more-btn" type="button" data-sh-more aria-expanded="false" aria-controls="shMorePop">More <svg class="ic" style="width:14px;height:14px" aria-hidden="true"><use href="#sh-ic-down"/></svg></button>
@@ -68,18 +65,92 @@
   </header>
 </div>
 
-<!-- Search spotlight: blurred page backdrop + long conic-beam bar (source: code (1).html, "Long Search Bar 1") -->
+<!-- Search spotlight: centred discovery panel over a blurred page backdrop. -->
 <div class="sh-lg sh-search-scrim" id="shSearchScrim" hidden></div>
 <div class="sh-lg sh-search-layer" id="shSearchLayer" role="dialog" aria-modal="true" aria-label="Search SaralHelp" hidden>
-  <div class="sh-search-beam">
-    <form action="/" method="get" role="search">
-      <div class="sh-search-beam-inner">
-        <svg class="sh-search-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-        <label class="sh-sr-only" for="shSearchInput">Search SaralHelp</label>
-        <input id="shSearchInput" type="search" name="s" placeholder="Search news, schemes, banks, tax tools..." autocomplete="off" enterkeyhint="search" />
-        <button class="sh-search-close" id="shSearchClose" type="button" aria-label="Close search"><svg class="ic" aria-hidden="true"><use href="#sh-ic-close"/></svg></button>
+  <div class="sh-search-card">
+    <div class="sh-search-top">
+      <form class="sh-search-form" action="/" method="get" role="search">
+        <div class="sh-search-field">
+          <svg class="sh-search-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+          <label class="sh-sr-only" for="shSearchInput">Search SaralHelp</label>
+          <input id="shSearchInput" type="search" name="s" placeholder="Search news, schemes, banks, tax tools..." autocomplete="off" enterkeyhint="search" />
+        </div>
+      </form>
+      <button class="sh-search-close" id="shSearchClose" type="button" aria-label="Close search"><svg class="ic" aria-hidden="true"><use href="#sh-ic-close"/></svg></button>
+    </div>
+    <div class="sh-search-tabs" role="group" aria-label="Search by desk">
+      <button class="sh-search-tab is-active" type="button" aria-pressed="true" data-sh-search-tab="all">All</button>
+      <button class="sh-search-tab" type="button" aria-pressed="false" data-sh-search-tab="news">News</button>
+      <button class="sh-search-tab" type="button" aria-pressed="false" data-sh-search-tab="finance">Finance</button>
+      <button class="sh-search-tab" type="button" aria-pressed="false" data-sh-search-tab="local">Local</button>
+      <button class="sh-search-tab" type="button" aria-pressed="false" data-sh-search-tab="travel">Travel</button>
+      <button class="sh-search-tab" type="button" aria-pressed="false" data-sh-search-tab="education">Education</button>
+      <button class="sh-search-tab" type="button" aria-pressed="false" data-sh-search-tab="schemes">Schemes</button>
+    </div>
+    <div class="sh-search-block">
+      <p class="sh-search-label">Try searching for</p>
+      <div class="sh-search-chips">
+        <button class="sh-search-chip" type="button" data-sh-search-q="Petrol price">Petrol price</button>
+        <button class="sh-search-chip" type="button" data-sh-search-q="Gold rate">Gold rate</button>
+        <button class="sh-search-chip" type="button" data-sh-search-q="NIFTY 50">NIFTY 50</button>
+        <button class="sh-search-chip" type="button" data-sh-search-q="Train running status">Train running status</button>
+        <button class="sh-search-chip" type="button" data-sh-search-q="Exam results">Exam results</button>
+        <button class="sh-search-chip" type="button" data-sh-search-q="Schemes">Schemes</button>
       </div>
-    </form>
+    </div>
+    <div class="sh-search-quick">
+      <a class="sh-search-quick-row" href="https://saralhelp.com/">
+        <span class="sh-search-quick-ic" aria-hidden="true">@</span>
+        <span class="sh-search-quick-t">Explore the six desks</span>
+        <span class="sh-search-quick-m">saralhelp.com</span>
+        <span class="sh-search-quick-arrow" aria-hidden="true">↗</span>
+      </a>
+      <a class="sh-search-quick-row" href="https://saralhelp.com/news/">
+        <span class="sh-search-quick-ic" aria-hidden="true">#</span>
+        <span class="sh-search-quick-t">Today’s news</span>
+        <span class="sh-search-quick-m">#news</span>
+        <span class="sh-search-quick-arrow" aria-hidden="true">↗</span>
+      </a>
+    </div>
+    <div class="sh-search-explore">
+      <div class="sh-search-explore-head"><span>Explore SaralHelp</span><a href="https://saralhelp.com/">See all desks <span aria-hidden="true">→</span></a></div>
+      <div class="sh-search-grid" id="shSearchGrid">
+        <a class="sh-search-tile" href="https://saralhelp.com/news/" data-desk="news" data-keywords="news headlines today latest breaking india">
+          <span class="sh-search-art"><img src="https://saralhelp.com/media/site/hero/news-print-960.v1.webp" alt="" loading="lazy" decoding="async"></span>
+          <span class="sh-search-tile-cap">News</span>
+        </a>
+        <a class="sh-search-tile" href="https://saralhelp.com/finance/" data-desk="finance" data-keywords="finance share market nifty 50 sensex gold rate silver rate rupee">
+          <span class="sh-search-art"><img src="https://saralhelp.com/media/site/hero/finance-gold-bullion-960.v1.webp" alt="" loading="lazy" decoding="async"></span>
+          <span class="sh-search-tile-cap">Finance</span>
+        </a>
+        <a class="sh-search-tile" href="https://saralhelp.com/local/" data-desk="local" data-keywords="local pin code city petrol price diesel price cng price lpg price services">
+          <span class="sh-search-art"><img src="https://saralhelp.com/media/site/hero/local-orbital-horizon-960.v1.webp" alt="" loading="lazy" decoding="async"></span>
+          <span class="sh-search-tile-cap">Local</span>
+        </a>
+        <a class="sh-search-tile" href="https://saralhelp.com/travel/" data-desk="travel" data-keywords="travel train flight bus running status pnr route">
+          <span class="sh-search-art"><img src="https://saralhelp.com/media/site/hero/travel-heritage-960.v1.webp" alt="" loading="lazy" decoding="async"></span>
+          <span class="sh-search-tile-cap">Travel</span>
+        </a>
+        <a class="sh-search-tile" href="https://saralhelp.com/education/" data-desk="education" data-keywords="education exam results admission courses colleges careers">
+          <span class="sh-search-art"><img src="https://saralhelp.com/media/site/education-hero-graduation-960.v1.webp" alt="" loading="lazy" decoding="async"></span>
+          <span class="sh-search-tile-cap">Education</span>
+        </a>
+        <a class="sh-search-tile" href="https://saralhelp.com/schemes/" data-desk="schemes" data-keywords="government schemes yojana benefits eligibility apply">
+          <span class="sh-search-art"><img src="https://saralhelp.com/media/site/hero/schemes-civic-welfare-960.v1.webp" alt="" loading="lazy" decoding="async"></span>
+          <span class="sh-search-tile-cap">Schemes</span>
+        </a>
+        <a class="sh-search-tile" href="https://saralhelp.com/west-bengal-chinakuri-mine-rescue/" data-desk="news" data-keywords="news top story west bengal chinakuri mine rescue">
+          <span class="sh-search-art"><img src="https://saralhelp.com/wp-content/uploads/2026/12/west-bengal-chinakuri-mine-rescue-hero.webp" alt="" loading="lazy" decoding="async"></span>
+          <span class="sh-search-tile-cap">Top story</span>
+        </a>
+        <a class="sh-search-tile" href="https://saralhelp.com/bank-of-maharashtra-rs-92-5-crore-cyber-attack/" data-desk="news" data-keywords="news top story bank maharashtra cyber attack">
+          <span class="sh-search-art"><img src="https://saralhelp.com/wp-content/uploads/2026/12/bank-of-maharashtra-rs-92-5-crore-cyber-attack-hero.webp" alt="" loading="lazy" decoding="async"></span>
+          <span class="sh-search-tile-cap">Top story</span>
+        </a>
+      </div>
+      <p class="sh-search-empty" id="shSearchEmpty" hidden>Press Enter to search all of SaralHelp.</p>
+    </div>
   </div>
 </div>
 
@@ -95,13 +166,10 @@
     <h4>Quick actions</h4>
     <div class="sh-drawer-quick">
       <a class="sh-emg-pill" href="tel:112" data-sh-emg aria-label="Emergency numbers 112, 100 and 108 — calls the number shown"><span class="emg-dot" aria-hidden="true"></span><span class="emg-num-wrap" aria-hidden="true" data-sh-emg-wrap><span class="emg-num cur">112</span></span></a>
-      <button class="sh-signin-pill" type="button" data-sh-signin aria-label="Sign in — coming soon">
-        <span class="sh-auth-icons" aria-hidden="true">
-          <span class="sh-auth-ic"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#sh-ic-google"/></svg></span>
-          <span class="sh-auth-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#sh-ic-github"/></svg></span>
-        </span>
-        Sign in
-      </button>
+      <div class="sh-auth-pair" role="group" aria-label="Sign in">
+        <button class="sh-auth-btn" type="button" data-sh-signin data-sh-auth="google" aria-label="Sign in with Google"><span class="sh-auth-mark" aria-hidden="true"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#sh-ic-google"/></svg></span></button>
+        <button class="sh-auth-btn" type="button" data-sh-signin data-sh-auth="github" aria-label="Sign in with GitHub"><span class="sh-auth-mark" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#sh-ic-github"/></svg></span></button>
+      </div>
     </div>
   </div>
   <div class="drawer-grp"><h4>Pillars</h4><div id="shDrawerPillars"></div></div>
