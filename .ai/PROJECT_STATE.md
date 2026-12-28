@@ -883,3 +883,34 @@ Each installed folder has SOURCE.md (repo URL + path) + the repo LICENSE. Clones
 ## 2026-12-29 01:54 - Live header nav: coloured water pill removed (LIVE)
 - Owner disliked the coloured glossy "water pill" on the active nav item (News). wp/liquid-glass.css v61 block hides `.nv-water` + `.nv-drop` and marks the current/hover/focus item with a neutral 2px currentColor underline; wp/liquid-glass.js initNvNav returns right after the `.nv-glass` creation (water shader/drop/RAF disabled); wp/saralhelp-liquid-glass-styles.html refs bumped.
 - Deployed live: R2 liquid-glass.v61.css + liquid-glass.v27.js, snippet 29 bumped (v60->v61, v26->v27, rebuild_cache), LiteSpeed + CF purged; live /news/ light+dark 18/0 (head refs, water hidden, glass kept, underline, no pill, no errors). Rollback = snippet 29 back to v60/v26 (still on R2). Handoff .ai/handoffs/2026-12-29-0154-live-header-nav-flat-active.md. Landing untouched.
+
+
+## 2026-12-29 02:12 - Landing #why orbit: new Gemini desk images (local only)
+- desk-why-<desk>.webp (960) + -480.webp added under landing/img (84% centre crop of the owner's 2048px Gemini PNGs, sparkle cropped out); #why plates/thumbs + --tint switched to them; #about still uses desk-*-hero.webp so images no longer repeat. Verified in light/dark/mobile, 0 errors; screenshots %TEMP%\opencode\why-new-imgs\.
+
+
+## 2026-12-29 03:12 - Landing trims: #why kicker + closing links removed, closing headline and logo shifted left (local only)
+- landing/index.html: six p.ow-kicker deleted; nav.close-links deleted. landing/landing.css: .ow-kicker/.is-pin .ow-kicker and .close-links* rules deleted; .sec-close .swrap max-width 1660px. landing/landing.js: logo titleDock mx 232/128 with 24px headline clearance clamp.
+- Verified: trims-verify.cjs bad=0 (7 viewports), gate GATE DONE 0 violations 0 errors, node --check 0; screenshots %TEMP%\opencode\trims\.
+
+
+## 2026-12-29 02:31 - Landing hero carousel lower (local only)
+- landing/landing.css .wheel rule only: translate `calc(var(--hp, 0) * -4vh + clamp(10px, 2.2svh, 24px))` -> fan + arc name sit 10-24px lower; keyword-line-to-card gap 1920 88 / 1900 38 / 1440 10 / 1366 44 / 1024 83 / 768 233 / 390 161 / 320 92 px; name bottom 29-40px from the hero bottom. Screenshots %TEMP%\opencode\hero-carousel. Handoff .ai/handoffs/2026-12-29-0231-landing-hero-carousel-lower.md. Not deployed/committed. Note: hero-line-qa 4 fails are 320 copy wrap; landing-hero-qa crash is stale .grad-text.
+
+
+## 2026-12-29 02:37 - Landing hero carousel further down (local only)
+- landing/landing.css: .wheel translate shift clamp(28px, 5.4svh, 60px); .wheel-info bottom += clamp(14px, 2.6svh, 28px). Keyword-line-to-card gap 1900x1000 70px, 1440x900 39px (was 16 / -9 originally); arc name 23-38px above the bottom on 1920/1900/1440/1366/1024/768/390/320. Screenshots %TEMP%\opencode\hero-carousel. Handoff .ai/handoffs/2026-12-29-0237-landing-hero-carousel-lower-more.md.
+
+
+## 2026-12-29 02:50 - Landing SEO foundation (local landing only)
+- landing/index.html head: 54-char title, robots index/follow + large image preview, RSS alternate, og:locale en_IN, og:image:type/width/height/alt, twitter title/description/image/alt; JSON-LD now @graph Organization+WebSite+WebPage+ImageObject+ItemList(six desks). Body: header.site-head wraps .topbar+.float-logo, footer.site-foot wraps .end-credit, brand-led sr-only H1, .ow-h spans separated by a space.
+- New local files landing/robots.txt, landing/sitemap.xml, landing/llms.txt; dev-server.mjs TYPES adds .txt/.xml (running preview process predates edit -> octet-stream until restart).
+- QA: verify.mjs 63/0 pass @1440+390, axe 0 violations (was region x3), layout checks neutral (header 0-high, topbar/float-logo fixed rects unchanged, footer 34/58px, .ow-h whitespace 0 rects), hero/why/closing screenshots reviewed. Not committed; live untouched by this session (separate 02:48 deploy snapshot included the head changes, not the 6-space .ow-h tweak or the 3 new files).
+
+## 2026-12-29 03:00 IST - Landing page DEPLOYED LIVE at https://saralhelp.com/
+- Owner: "NOW DEPLOY THE ENTIRE LANDING PAGE". First production deploy of landing/ (was local-only preview).
+- Uploaded to MilesWeb ~/public_html via scp from the snapshot in .ai/backups/2026-12-29-landing-deploy/: index.html (81,516 B, sha 0c9620f18dfb), landing.css (73,065 B, sha d5c51ebe1c92), landing.js (61,144 B, sha 2e6bcd501501), img/ (all files), llms.txt. NOT uploaded: landing robots.txt / sitemap.xml (would overwrite WP-wide live files), fonts/ (unreferenced), dev-server.mjs.
+- .htaccess: prepended "# BEGIN SaralHelp-landing ... RewriteRule ^$ /index.html [L]" (backup .htaccess.bak-20261229-landing + local .ai/backups/2026-12-29-landing-deploy/htaccess.before|new). Only "/" is rewritten; WP routes untouched.
+- Purged LiteSpeed (wp litespeed-purge all) + Cloudflare purge_everything.
+- Verified: live GET / = landing (title "SaralHelp - India, made plain | News, Finance, Schemes"), 89/89 local assets 200, 0 page errors, 0 failed requests (Playwright 1440 dark+light, 390 dark), /news/ /finance/ /local/ /travel/ /education/ /schemes/ /about/ /feed/ /wp-json/ /robots.txt /wp-sitemap.xml 200, /sitemap.xml 301 -> /wp-sitemap.xml, /index.php 301 -> /.
+- Rollback: cp .htaccess.bak-20261229-landing .htaccess + purge. Handoff .ai/handoffs/2026-12-29-0255-landing-deploy.md. NOTE: mobile-parity session edits to landing.js/css after 02:57 are NOT in this deploy.

@@ -2612,3 +2612,48 @@ ewsTitle, same "All of News" link) so the same 3 stories do not appear twice. Ol
 - Change: wp/liquid-glass.css appended v61 (hide `.nv-water` + `.nv-drop` inside `.nv-capsule`; neutral 2px `currentColor` underline under the active/hover/focus `.nv-label`, 220ms scaleX in under no-preference); wp/liquid-glass.js `initNvNav` returns `{ refresh }` right after the `.nv-glass` creation so the shader/drop/RAF never start; styles mirror refs bumped. No pill, no colour, no glass behind the labels; capsule glass kept; snippet 31 untouched (canvas/drop hidden by CSS).
 - Deploy: R2 liquid-glass.v61.css (sha 11b73fd2d3c1) + liquid-glass.v27.js (sha d0f6219a9e37), snippet 29 v60->v61 / v26->v27 (rebuild_cache ok), LiteSpeed + CF purge; live /news/ light+dark verified (18/0).
 - Rejected: keeping a flat neutral pill (owner called the circle itself out), bold-weight active (would shift nav widths on hover).
+
+## 2026-12-29 02:05 - Landing #desks pinned tiles: Osty magnetic fan
+- Owner: animate the #desks tiles like theme.madsparrow.me/osty ("A place to display your masterpiece"). Ported the Osty magnetic hero: tiles are a centred overlapping fan (square, width clamp(146px, 15.5vw, 260px), -6% right margin, nth-child 2/-3/6/-2/2 deg and +5/-6/+5/-4/+5% lift), pointer velocity near a tile (p = 1 - dist/cardW) kicks it and a per-tile JS spring swings it back with overshoot; tilt derives from spring displacement (max 4 deg on top of base). Entry rise-in kept (transform/opacity), fan uses individual translate/rotate from --offsetX/--offsetY/--velocity.
+- Tried CSS transition on the vars first: Chrome restarts from base whenever the custom property target changes in the next rAF, so it never advanced (0px every frame). Spring is JS-driven; rAF stops and zeroes vars once settled (no idle layout reads).
+- Scope: pinned (.is-pin) desktop stage only; static fallback <1000px / reduced-motion keeps the plain grid. Local preview only, landing/ untracked in git. Verified 1440/1920/1280/1000 fit + clearance, sweep amplitude ~75/81px, settle ~0.3-0.5s, axe 0 violations, 0 errors. Screenshots %TEMP%\opencode\desk-magnet\.
+
+## 2026-12-29 02:12 - Landing #why orbit: six new Gemini desk images replace the repeated about-tile images (local only)
+- Owner supplied six Gemini images generated from the v2 prompts (News newspapers + glasses + coffee, Finance gold bars + candlestick chart, Local auto-rickshaw diorama, Travel train on grass crescent, Education grad cap on books + paper plane, Schemes scroll + brass stamp + vermilion).
+- Processed with ImageMagick: 84% centred crop (drops the Gemini bottom-right sparkle) -> 960x960 and 480x480 webp as landing/img/desk-why-<desk>[-480].webp.
+- landing/index.html #why only: .ow-plate img (src/srcset/960x960), .ow-thumb-plate img (480x480), .ow-slide --tint = new backdrop hex (news #B9D4E6, finance #C8BFD5, local #B9D5EA, travel #D2D386, education #E2BEBD, schemes #AFCAB4). #about gallery keeps desk-*-hero.webp.
+- Verified: all 12 #why images load from desk-why-* in light, dark and 390 mobile; orbit steps show the right image + tint; 0 errors; screenshots %TEMP%\opencode\why-new-imgs\.
+
+## 2026-12-29 02:16 - Landing #desks fan tiles: bigger, half the overlap
+- Owner: "make those tiles bigger and 50% reduce overlapping". landing/landing.css .is-pin rules only: tile width clamp(170px, 18vw, 300px); margin-right -3% (was -6%); --dk-cards-h clamp(200px, 35svh, 340px). Base-box overlap 10-13% (was ~29-35%), bounding overlap ~42px avg at 1440 vs ~79px before. Verified fit/clearance at 1920/1440/1280/1000, pageX 0, magnet spring unchanged behaviour.
+
+## 2026-12-29 03:12 - Landing: drop the #why desk kicker + closing desk links, shift closing headline + logo left (local only)
+- Owner: remove "Desk 04 of 06" (the .ow-kicker in #why), remove the closing row of six desk links (.close-links), move the closing headline block left a bit, move the closing logo + credit left a bit.
+- Removed six p.ow-kicker + .ow-kicker / .is-pin .ow-kicker CSS; removed nav.close-links + .close-links CSS.
+- .sec-close .swrap max-width 1500 -> 1660px: closing headline + CTAs sit 80px further left once the viewport exceeds 1500px, unchanged on smaller screens.
+- Logo IIFE titleDock(): mx 156/92 -> 232/128 (76px left at >=1024, 36px left at 768-1023), then clamp x >= widest .ln > span right + 24px so the 168px mark never touches the headline at narrow widths (1024: logo 629, title ink ends 605).
+- Verified: trims-verify.cjs 0 bad across 7 viewports; gate 9 axe runs 0 violations 0 page errors; screenshots %TEMP%\opencode\trims\.
+
+
+## 2026-12-29 02:31 - Landing hero carousel moved a little downward (local only)
+- Owner: "MOVE THAT CARAUSEL LITTLE BIT DOWNWARD". `.wheel` translate gains `+ clamp(10px, 2.2svh, 24px)` on top of its scroll drift, moving the fan and the arc name together: keyword-line-to-card gap 16->38px at 1900x1000 and -9->+10px at 1440x900 (top card no longer touches the keyword line), name still 29-40px above the bottom edge on all sizes. No layout vars, JS, HTML or other sections changed.
+- QA note: hero-line-qa's 320 row-count fails and landing-hero-qa's .grad-text crash are pre-existing/stale, not from this change.
+
+
+## 2026-12-29 02:37 - Landing hero carousel moved further down (local only)
+- Owner: "MORE DOWN PLEASE". `.wheel` shift clamp(10px, 2.2svh, 24px) -> clamp(28px, 5.4svh, 60px); `.wheel-info` bottom gains + clamp(14px, 2.6svh, 28px) so the name descends with the fan but stays 23-38px above the hero bottom. Gaps: 1900x1000 16->70px, 1440x900 -9->39px, 1920 123px; name bottom 23-38px everywhere inspected (1920/1900/1440/1366/1024/768/390/320). No JS/HTML.
+
+
+## 2026-12-29 02:50 - Landing SEO foundation (local landing only)
+- Owner asked to apply the SEO skills to the local landing preview only ("NO ONLY THE LANDING PAGE AT http://127.0.0.1:8765/"), without changing its look or behaviour.
+- Applied: `seo-autopilot` (+ technical/structured-data/ai-search refs), `on-page`, `seo-title-optimization`. Not used: tools needing live GSC/DataForSEO/Ahrefs accounts, backlink/outreach/launch skills, or site-wide SEO (single local page; no deployment).
+- Choices: title 54 chars with desk modifiers; robots meta index/follow + max-image-preview:large; RSS alternate; og/twitter completeness; JSON-LD expanded to one @graph (Organization, WebSite, WebPage, ImageObject, ItemList of the six visible desk links) with only verified-live assets; additive `robots.txt` (keeps live /go/ + /wp-admin/ disallows, allows admin-ajax, points at /sitemap.xml), `sitemap.xml` (single canonical https://saralhelp.com/, lastmod 2026-12-29), `llms.txt` (accurate summary + six desk links; optional, non-Google signal).
+- Landmarks: `<header class="site-head">` around `.topbar` + `.float-logo` and `<footer class="site-foot">` around `.end-credit` clear axe `region` (3 nodes) with zero layout change — verified rects/whitespace boxes.
+- `#why` h3 spans get a literal space between them so the accessible name is "Latest News" (was "LatestNews"); whitespace-only text nodes between block spans generate 0 boxes. No CSS edited.
+- Live deploy note: the separate 02:48 deploy snapshot already carries the head/JSON-LD/landmark changes (index.html 81510 B); the 6-space `.ow-h` tweak came 95 s later and is local-only; robots/sitemap/llms were not uploaded by that deploy.
+
+## 2026-12-29 03:00 IST - Landing deployed at https://saralhelp.com/ (first production deploy)
+- Deployed the static landing (landing/ working copy) as the site root: index.html + landing.css + landing.js + img/ uploaded to public_html; root "/" rewritten to /index.html via a .htaccess block placed above the LiteSpeed/WordPress rules; WP routes unchanged.
+- Snapshot: index.html sha 0c9620f18dfb (SEO head/JSON-LD/landmarks), landing.css d5c51ebe1c92, landing.js 2e6bcd501501. LiteSpeed + Cloudflare purged. Rollback = restore .htaccess.bak-20261229-landing + purge.
+- Deliberately not deployed: landing robots.txt / sitemap.xml (live WP robots.txt + wp-sitemap.xml index stay authoritative), fonts/ (unused). llms.txt deployed.
+- Consequence: "Open SaralHelp" CTAs that point at https://saralhelp.com/ now reload the landing itself; WP posts homepage no longer at "/". Mobile-parity session edits after 02:57 are not deployed.
