@@ -37494,6 +37494,13 @@
     "source": "https://www.prsindia.org/mptrack/18th-lok-sabha/rajnath-singh",
     "quote": "They do not sign the attendance register, ask questions, or introduce private member bills.",
     "basis": "PRS Legislative Research MP Track"
+   },
+   "fund": {
+    "value": "Not explicitly stated in provided evidence",
+    "source": "https://www.myneta.info/LokSabha2024/candidate.php?candidate_id=7169",
+    "quote": "Myneta.info is an open data repository platform of Association for Democratic Reforms (ADR). Home Lok Sabha State Assemblies Rajya Sabha Political Parties Electoral Bonds",
+    "checked": "2026-12-28T08:44:07.875Z",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
    }
   }
  },
