@@ -174,6 +174,9 @@
   var searchInput = $('shSearchInput');
   var searchCloseBtn = $('shSearchClose');
   var searchHeader = document.querySelector('.sh-lg-header');
+  // Keep the modal outside <body> so page-level transforms cannot trap its fixed position.
+  if (searchLayer && searchLayer.parentElement !== document.documentElement) document.documentElement.appendChild(searchLayer);
+  if (searchScrim && searchScrim.parentElement !== document.documentElement) document.documentElement.appendChild(searchScrim);
   var PLACEHOLDER_LONG = 'Search news, schemes, banks, tax tools...';
   var PLACEHOLDER_SHORT = 'Search SaralHelp...';
   function syncSearchPlaceholder() {
@@ -219,7 +222,7 @@
     searchModalInert(true);
     document.addEventListener('keydown', trapSearchFocus, true);
     if (searchBtn) searchBtn.setAttribute('aria-expanded', 'true');
-    if (searchInput) searchInput.focus();
+    if (searchInput) { try { searchInput.focus({ preventScroll: true }); } catch (e) { searchInput.focus(); } }
     probeSlow();
   }
   // Self-heal for devices the WebGL check missed (masked renderer string, throttled CPU): if the spotlight still runs
