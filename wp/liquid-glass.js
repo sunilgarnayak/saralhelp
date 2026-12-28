@@ -82,6 +82,24 @@
       return '<a href="' + p.url + '" data-pk="' + p.key + '"' + (active ? ' class="active" aria-current="page"' : '') + '>' + p.label + '</a>';
     }).join('');
   }
+  // Nimbus "Waterline" nav items (see initNvNav below): one icon scene per desk.
+  var NV_FX = { news: 'pop', local: 'drop', finance: 'spin', schemes: 'glow', education: 'wave', travel: 'plane' };
+  var NV_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  var NV_ICONS = {
+    news: NV_SVG + '<rect x="3.5" y="5" width="17" height="14" rx="2.2"/><path d="M7.5 9.3h9M7.5 12.5h9M7.5 15.7h5.5"/></svg>',
+    local: NV_SVG + '<path d="M12 21s6.5-5.5 6.5-10.5a6.5 6.5 0 1 0-13 0C5.5 15.5 12 21 12 21Z"/><circle cx="12" cy="10.3" r="2.3"/></svg>',
+    finance: NV_SVG + '<circle cx="12" cy="12" r="8.5"/><path d="M9 8.2h6M9 11.2h6M13.4 8.2c0 2.7-1.7 3.2-4.4 3.2l5.2 4.8"/></svg>',
+    schemes: NV_SVG + '<path d="M7 3.8h7l4 4V20a1.2 1.2 0 0 1-1.2 1.2H7A1.2 1.2 0 0 1 5.8 20V5A1.2 1.2 0 0 1 7 3.8Z"/><path d="M14 3.8V8h4"/><path class="nv-door" d="M9 13.8l2.2 2.2 4-4.3"/></svg>',
+    education: NV_SVG + '<path d="M2.8 9.6 12 5.2l9.2 4.4L12 14 2.8 9.6Z"/><path d="M6.4 11.8v4.4c1.6 1.4 3.6 2.1 5.6 2.1s4-.7 5.6-2.1v-4.4"/><path d="M21.2 9.6v5"/></svg>',
+    travel: NV_SVG + '<path d="M21 12.2 3.6 5.4l2.7 6.8-2.7 6.4L21 12.2Zm-14.7 0H13"/></svg>'
+  };
+  function mkNvItems() {
+    return PILLARS.map(function (p) {
+      var active = p.key === activeKey;
+      return '<a class="nv-item" href="' + p.url + '" data-pk="' + p.key + '" data-nv-fx="' + (NV_FX[p.key] || 'pop') + '"' + (active ? ' aria-current="page"' : '') + '>' +
+        '<span class="nv-ico" aria-hidden="true">' + (NV_ICONS[p.key] || '') + '</span><span class="nv-label">' + p.label + '</span></a>';
+    }).join('');
+  }
   function mkPolicies() {
     return POLICIES.map(function (p) { return '<a href="' + p.url + '">' + p.label + '</a>'; }).join('');
   }
@@ -89,44 +107,20 @@
   function mkDrawerPolicies() {
     return POLICIES.slice(0, 2).map(function (p) { return '<a href="' + p.url + '">' + p.label + '</a>'; }).join('');
   }
+  // Primary nav: Nimbus "Waterline" items (icon + label, water-drop indicator); the drawer keeps plain links.
   var nav = $('shPrimaryNav');
-  if (nav) nav.insertAdjacentHTML('beforeend', mkPillars());
+  var nvCtl = null;
+  if (nav) {
+    nav.innerHTML = mkNvItems();
+    var nvHost = nav.closest ? nav.closest('.v1-capsule') : null;
+    if (nvHost) nvCtl = initNvNav(nav, nvHost);
+  }
+  function nvRefresh() { if (nvCtl) nvCtl.refresh(); }
   var drawerPillars = $('shDrawerPillars');
   if (drawerPillars) drawerPillars.innerHTML = mkPillars();
   var drawerPolicies = $('shDrawerPolicies');
   if (drawerPolicies) drawerPolicies.innerHTML = mkDrawerPolicies();
   qsa('[data-sh-pop]').forEach(function (el) { el.innerHTML = mkPolicies(); });
-
-  // Sliding liquid-glass lens under the active pillar.
-  var lens = $('shLens');
-  var lensTm;
-  function syncLens() {
-    if (!nav || !lens) return;
-    var act = nav.querySelector('a.active');
-    clearTimeout(lensTm);
-    if (!act || !act.offsetWidth) { lens.style.width = '0px'; lens.style.opacity = '0'; return; }
-    lens.style.opacity = '1';
-    lens.style.width = act.offsetWidth + 'px';
-    lens.style.transform = 'translateX(' + act.offsetLeft + 'px)';
-    // Land the lens exactly on the active link once the 320ms transition should be done;
-    // guards against a stalled width transition (seen in headless Chromium).
-    lensTm = setTimeout(function () {
-      if (!act.offsetWidth) return;
-      lens.style.transition = 'none';
-      lens.style.width = act.offsetWidth + 'px';
-      lens.style.transform = 'translateX(' + act.offsetLeft + 'px)';
-      void lens.offsetWidth;
-      lens.style.transition = '';
-    }, 340);
-  }
-  syncLens();
-  if (window.requestAnimationFrame) requestAnimationFrame(syncLens);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncLens);
-  var resizeTm;
-  window.addEventListener('resize', function () {
-    clearTimeout(resizeTm);
-    resizeTm = setTimeout(syncLens, 60);
-  });
 
   // Header shrink on scroll: compact while scrolled, restored at the top.
   var headerWrap = document.querySelector('.sh-lg-header');
@@ -142,8 +136,8 @@
       isShrunk = next;
       headerWrap.classList.toggle('is-scrolled', isShrunk);
       document.body.classList.toggle('sh-head-shrink', isShrunk);
-      syncLens();
-      setTimeout(syncLens, 460); // after the 420ms size transition ends
+      nvRefresh();
+      setTimeout(nvRefresh, 460); // after the 420ms size transition ends
     };
     window.addEventListener('scroll', function () {
       if (scrollRaf) return;
@@ -493,38 +487,365 @@
     dismiss();
   });
 
-  /* Header nav hover glow: port of the category bar's springy slide (user request, all pages). */
-  (function navGlow() {
-    var nav = document.querySelector('.sh-lg .v1-nav');
-    if (!nav || nav.querySelector('.v1-glow')) return;
-    var glow = document.createElement('span');
-    glow.className = 'v1-glow';
-    glow.setAttribute('aria-hidden', 'true');
-    nav.insertBefore(glow, nav.firstChild);
-    var cur = null;
-    function place(el) {
-      cur = el || null;
-      if (!el) { glow.classList.remove('is-on'); return; }
-      var nr = nav.getBoundingClientRect(), r = el.getBoundingClientRect();
-      glow.style.width = r.width + 'px';
-      glow.style.transform = 'translateX(' + (r.left - nr.left - 3).toFixed(1) + 'px)';
-      glow.classList.add('is-on');
+  /* ===== Nimbus UI "Waterline" nav - vanilla port for the SaralHelp header =====
+     Source: Nimbus UI - Liquid Navbar "Waterline" by Guglielmo Giannattasio, MIT licence
+     (https://21st.dev/@gughigug/components/liquid-glass-navbar). The React wrapper is gone;
+     the shader, two-body drop physics, droplet split, ripples, icon scenes and focus keeping
+     are the component's own, re-hosted on the header capsule (.nv-capsule in liquid-glass.css). */
+  function initNvNav(navEl, hostEl) {
+    var PAD = 14;
+    var NV_VERT = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+    var NV_FRAG = `precision highp float;
+uniform vec2 uRes;uniform float uDpr;uniform float uTime;uniform vec4 uPill;
+uniform vec4 uBlob[6];uniform float uSy[6];uniform vec4 uRip[6];uniform vec3 uMouse;uniform float uDark;uniform float uAmb;
+float sdRB(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
+float sdCap(vec2 p,vec4 B,float sy){p-=B.xy;p.y/=sy;p.x=max(abs(p.x)-B.z,0.);return(length(p)-B.w)*min(1.,sy);}
+float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
+float dropD(vec2 p){float d=1e4;for(int i=0;i<6;i++){if(uBlob[i].w>.5){d=smin(d,sdCap(p,uBlob[i],uSy[i]),13.);}}return d;}
+float pillD(vec2 p){vec2 h=uPill.zw*.5;return sdRB(p-uPill.xy-h,h,h.y);}
+float lens(float d,float w){float t=clamp(-d/w,0.,1.);return sqrt(1.-(1.-t)*(1.-t));}
+float waves(vec2 p){float w=0.;
+ for(int i=0;i<6;i++){vec4 R=uRip[i];if(R.w>0.){float x=length(p-R.xy)-R.z*240.;w+=R.w*exp(-R.z*1.7)*sin(x*.3)*exp(-x*x/700.);}}
+ vec2 m=p-uMouse.xy;w+=uMouse.z*3.6*exp(-dot(m,m)/1000.);
+ w+=uAmb*(sin(p.x*.05+uTime*1.2)*.45+sin(p.x*.13-uTime*.85+p.y*.2)*.25);return w;}
+float H(vec2 p){float dp=pillD(p);return lens(dp,uPill.w*.36)*2.4+lens(dropD(p),11.)*7.5+waves(p)*smoothstep(0.,7.,-dp);}
+float caus(vec2 p,float t){vec2 q=p;float c=0.;for(int i=0;i<3;i++){q+=vec2(sin(q.y*1.1+t),cos(q.x*1.3-t*.7))*.6;c+=1./(1.+16.*abs(sin(q.x)*sin(q.y)));}return c/3.;}
+void main(){
+ vec2 p=vec2(gl_FragCoord.x,uRes.y*uDpr-gl_FragCoord.y)/uDpr;
+ float dp=pillD(p);float dd=dropD(p);
+ float h0=H(p);vec3 n=normalize(vec3(h0-H(p+vec2(1.,0.)),h0-H(p+vec2(0.,1.)),1.));
+ vec3 V=vec3(0.,0.,1.);
+ float spec=pow(max(dot(reflect(-normalize(vec3(-.45,-.8,.85)),n),V),0.),70.);
+ float spec2=pow(max(dot(reflect(-normalize(vec3(.6,.75,.7)),n),V),0.),22.)*.3;
+ float fres=clamp((1.-n.z)*4.,0.,1.);
+ vec3 irid=.5+.5*cos(6.2831*(vec3(0.,.33,.67)+fres*.85+p.x*.0028+uTime*.035));
+ float pm=smoothstep(1.,-1.,dp);float dm=smoothstep(1.,-1.,dd)*smoothstep(1.,-2.,dp);
+ float sh=smoothstep(9.,-9.,dropD(p-vec2(0.,5.)))*(1.-dm)*pm*(.11+.07*uDark);
+ vec3 c=vec3(0.,.14,.36)*sh;float a=sh;
+ float pa=clamp(pm*(fres*.5+spec*.9+spec2),0.,1.);
+ c=mix(vec3(1.),irid,.5*fres)*pa+c*(1.-pa);a=pa+a*(1.-pa);
+ float th=lens(dd,11.);
+ float cs=caus((p+n.xy*th*18.)*.085,uTime*.9);
+ vec3 tint=mix(vec3(.80,.95,1.),vec3(.55,.82,1.),uDark);
+ float rim=dm*(1.-smoothstep(0.,8.,-dd));
+ float cres=dm*smoothstep(.12,.55,dot(n.xy,normalize(vec2(.55,.85))))*smoothstep(0.,3.,-dd);
+ float body=.5+.5*clamp(-n.y*3.,-1.,1.);
+ float da=dm*(.26+.14*body)*(1.-.35*uDark);vec3 dc=mix(tint,vec3(1.),body*.6);
+ float la=rim*.22;vec3 lc=mix(vec3(0.,.42,.78),vec3(.1,.55,.95),uDark);dc=lc*la+dc*da*(1.-la);da=la+da*(1.-la);
+ la=clamp(cres*.7+smoothstep(.6,1.,cs)*.28*th*dm,0.,1.);dc=vec3(1.)*la+dc*(1.-la);da=la+da*(1.-la);
+ la=clamp(dm*(spec*1.2+spec2*.5),0.,1.);dc=vec3(1.)*la+dc*(1.-la);da=la+da*(1.-la);
+ la=dm*smoothstep(-2.,0.,dd)*.4;dc=mix(vec3(1.),irid,.35)*la+dc*(1.-la);da=la+da*(1.-la);
+ c=dc+c*(1.-da);a=da+a*(1.-da);
+ gl_FragColor=vec4(c,a);
+}`;
+
+    // Host = the header capsule. Markup is shipped in snippet 31; this covers older cached markup too.
+    navEl.classList.add('nv-nav');
+    navEl.classList.remove('v1-nav');
+    hostEl.classList.add('nv-capsule');
+    if (!hostEl.querySelector('.nv-glass')) {
+      var gloss = document.createElement('span'); gloss.className = 'nv-glass'; gloss.setAttribute('aria-hidden', 'true');
+      hostEl.insertBefore(gloss, hostEl.firstChild);
     }
-    function home() { place(nav.querySelector('a.active')); }
-    Array.prototype.slice.call(nav.querySelectorAll('a')).forEach(function (a) {
-      a.addEventListener('mouseenter', function () { place(a); });
-      a.addEventListener('focus', function () { place(a); });
+    var canvas = hostEl.querySelector('.nv-water');
+    if (!canvas) { canvas = document.createElement('canvas'); canvas.className = 'nv-water'; canvas.id = 'shNvWater'; canvas.setAttribute('aria-hidden', 'true'); hostEl.insertBefore(canvas, hostEl.querySelector('.v1-left')); }
+    var dropEl = hostEl.querySelector('.nv-drop');
+    if (!dropEl) { dropEl = document.createElement('span'); dropEl.className = 'nv-drop'; dropEl.id = 'shNvDrop'; dropEl.setAttribute('aria-hidden', 'true'); hostEl.insertBefore(dropEl, hostEl.querySelector('.v1-left')); }
+
+    var st = {
+      a: { x: 0, v: 0 }, b: { x: 0, v: 0 }, sy: { s: 1, v: 0 }, lead: 0, lagFrom: 0,
+      sats: [], rips: [], t: { x: 0, cy: 0, q: 0, r: 21 }, q: 0,
+      mouse: { x: 0, y: 0, s: 0, on: false }, moving: false, split: false, ready: false,
+      w: 0, h: 0, visible: false, on: false, onPrev: false, reduce: false,
+      raf: 0, last: 0, time: 0, glc: null, glTried: false, target: -1
+    };
+    var mqReduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    st.reduce = !!(mqReduce && mqReduce.matches);
+    var lastPointer = 'mouse';
+    var navTimer = 0;
+
+    function isDark() { return root.getAttribute('data-theme') === 'dark'; }
+    function list() { return Array.prototype.slice.call(navEl.querySelectorAll('.nv-item')); }
+    function activeIndexOf(l) { for (var i = 0; i < l.length; i++) { if (l[i].getAttribute('aria-current') === 'page') return i; } return 0; }
+
+    function initGL(cv) {
+      var gl = null;
+      try { gl = cv.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: false }); } catch (e) {}
+      if (!gl) return null;
+      function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; }
+      var vs = sh(gl.VERTEX_SHADER, NV_VERT), fs = sh(gl.FRAGMENT_SHADER, NV_FRAG);
+      if (!vs || !fs) return null;
+      var p = gl.createProgram(); gl.attachShader(p, vs); gl.attachShader(p, fs); gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null;
+      gl.useProgram(p);
+      var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      var loc = gl.getAttribLocation(p, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      var u = {};
+      ['uRes', 'uDpr', 'uTime', 'uPill', 'uBlob', 'uSy', 'uRip', 'uMouse', 'uDark', 'uAmb'].forEach(function (n) { u[n] = gl.getUniformLocation(p, n); });
+      return { gl: gl, u: u };
+    }
+
+    function draw() {
+      var s = st, T = s.t;
+      var sep = Math.abs(s.a.x - s.b.x);
+      var thin = Math.min(sep / (2 * (s.q + T.r) || 1), 1);
+      var r = T.r * (1 - 0.3 * thin);
+      if (s.glc) {
+        var g = s.glc.gl, u = s.glc.u;
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        g.viewport(0, 0, g.drawingBufferWidth, g.drawingBufferHeight);
+        g.uniform2f(u.uRes, s.w + PAD * 2, s.h + PAD * 2);
+        g.uniform1f(u.uDpr, dpr);
+        g.uniform1f(u.uTime, s.time);
+        g.uniform4f(u.uPill, PAD, PAD, s.w, s.h);
+        var blobs = new Float32Array(24), sy = new Float32Array([1, 1, 1, 1, 1, 1]);
+        sy[0] = sy[1] = s.sy.s;
+        var head = s.lead === 0 ? s.a : s.b, tail = s.lead === 0 ? s.b : s.a;
+        blobs.set([head.x, T.cy, s.q * (1 - 0.25 * thin), T.r * (1 - 0.12 * thin), tail.x, T.cy, s.q * (1 - 0.8 * thin), T.r * (1 - 0.5 * thin)], 0);
+        s.sats.slice(0, 4).forEach(function (d, i) { blobs.set([d.x, d.y, 0, d.r], 8 + i * 4); });
+        g.uniform4fv(u.uBlob, blobs);
+        g.uniform1fv(u.uSy, sy);
+        var rips = new Float32Array(24);
+        s.rips.slice(-6).forEach(function (p, i) { rips.set([p.x, p.y, p.age, p.amp], i * 4); });
+        g.uniform4fv(u.uRip, rips);
+        g.uniform3f(u.uMouse, s.mouse.x, s.mouse.y, s.mouse.s);
+        g.uniform1f(u.uDark, isDark() ? 1 : 0);
+        g.uniform1f(u.uAmb, s.reduce ? 0 : 1);
+        g.clearColor(0, 0, 0, 0);
+        g.clear(g.COLOR_BUFFER_BIT);
+        g.drawArrays(g.TRIANGLES, 0, 3);
+      } else if (dropEl) {
+        var left = Math.min(s.a.x, s.b.x) - s.q - r - PAD;
+        var width = sep + 2 * (s.q + r);
+        dropEl.style.width = width + 'px';
+        dropEl.style.transform = 'translateX(' + left + 'px) scaleY(' + s.sy.s + ')';
+      }
+    }
+
+    function pushRip(x, y, amp) { if (st.rips.length >= 6) st.rips.shift(); st.rips.push({ x: x, y: y, age: 0, amp: amp }); }
+
+    function step(dt, now) {
+      var s = st, T = s.t;
+      s.time += dt;
+      s.q += (T.q - s.q) * Math.min(1, dt * 12);
+      var bodies = [s.a, s.b];
+      var still = true;
+      if (s.reduce) {
+        s.a.x = s.b.x = T.x; s.a.v = s.b.v = 0; s.sy.s = 1; s.sats = [];
+      } else {
+        bodies.forEach(function (B, i) {
+          var lead = i === s.lead;
+          var k = lead ? 210 : 72;
+          var c = lead ? 25 : 13;
+          var f = !lead && now < s.lagFrom ? 0.08 : 1;
+          B.v += (k * (T.x - B.x) - c * B.v) * dt * f;
+          B.x += B.v * dt;
+          var lo = PAD + 6 + s.q + T.r - 3, hi = PAD + s.w - 6 - s.q - T.r + 3;
+          if (B.x < lo || B.x > hi) {
+            s.sy.v -= Math.min(Math.abs(B.v), 900) * 0.0016;
+            B.x = Math.max(lo, Math.min(hi, B.x));
+            B.v *= -0.25;
+          }
+          if (Math.abs(T.x - B.x) > 0.3 || Math.abs(B.v) > 3) still = false;
+        });
+        var L = bodies[s.lead];
+        var syT = 1 - 0.2 * Math.min(Math.abs(L.v) / 1500, 1);
+        s.sy.v += (280 * (syT - s.sy.s) - 9 * s.sy.v) * dt;
+        s.sy.s += s.sy.v * dt;
+        if (Math.abs(s.sy.s - 1) > 0.002 || Math.abs(s.sy.v) > 0.02) still = false;
+        // break the neck: spawn droplets between head and tail
+        var sep = Math.abs(s.a.x - s.b.x);
+        var r = T.r * (1 - 0.3 * Math.min(sep / (2 * (T.q + T.r) || 1), 1));
+        if (!s.split && s.moving && sep - 2 * T.q - 2 * r > -6) {
+          s.split = true;
+          var lo2 = bodies[1 - s.lead], hi2 = bodies[s.lead];
+          [0.3, 0.5, 0.72].forEach(function (t, j) {
+            s.sats.push({
+              x: lo2.x + (hi2.x - lo2.x) * t + (Math.random() - 0.5) * 6,
+              y: T.cy + (Math.random() - 0.5) * 10,
+              vx: (lo2.v + hi2.v) * 0.45,
+              vy: (Math.random() - 0.5) * 60,
+              r: 5 + Math.random() * 3 - j * 0.5,
+              k: 70 + Math.random() * 90
+            });
+          });
+        }
+        s.sats = s.sats.filter(function (d) {
+          d.vx += (d.k * (T.x - d.x) - 9 * d.vx) * dt;
+          d.vy += (90 * (T.cy - d.y) - 7 * d.vy) * dt;
+          d.x += d.vx * dt;
+          d.y += d.vy * dt;
+          d.x = Math.max(PAD + 8 + d.r, Math.min(PAD + s.w - 8 - d.r, d.x));
+          d.y = Math.max(T.cy - T.r + d.r, Math.min(T.cy + T.r - d.r, d.y));
+          if (Math.abs(T.x - d.x) < T.q + T.r * 0.5) d.r -= dt * 26;
+          return d.r > 0.6;
+        });
+        if (s.sats.length) still = false;
+      }
+      if (s.moving && still) {
+        s.moving = false;
+        if (s.split || !s.reduce) pushRip(T.x, T.cy, s.split ? 1.2 : 0.7);
+      }
+      s.rips.forEach(function (p) { p.age += dt; });
+      s.rips = s.rips.filter(function (p) { return p.age < 2.4; });
+      s.mouse.s += ((s.mouse.on ? 1 : 0) - s.mouse.s) * Math.min(1, dt * 7);
+    }
+
+    function loop() {
+      var s = st;
+      if (s.raf || !s.on) return;
+      s.last = performance.now();
+      var tick = function (now) {
+        var dt = Math.min((now - s.last) / 1000, 1 / 30);
+        s.last = now;
+        step(dt, now);
+        draw();
+        var busy = s.moving || s.rips.length || s.sats.length || s.mouse.s > 0.01;
+        // GL: ambient water moves while visible; CSS fallback: only animate while busy.
+        if (s.on && s.visible && (s.glc ? (!s.reduce || busy) : busy)) s.raf = requestAnimationFrame(tick);
+        else s.raf = 0;
+      };
+      s.raf = requestAnimationFrame(tick);
+    }
+
+    function geom(el) {
+      var hr = hostEl.getBoundingClientRect(), r = el.getBoundingClientRect();
+      return { x: r.left - hr.left + r.width / 2 + PAD, cy: r.top - hr.top + r.height / 2 + PAD, r: r.height / 2, q: Math.max(0, r.width / 2 - r.height / 2) };
+    }
+
+    function measure() {
+      var s = st;
+      var nr = navEl.getBoundingClientRect();
+      if (!(nr.width > 10 && nr.height > 5)) {
+        s.on = false; s.onPrev = false;
+        if (s.raf) { cancelAnimationFrame(s.raf); s.raf = 0; }
+        return;
+      }
+      s.on = true;
+      if (!s.glTried) {
+        s.glTried = true;
+        if (root.classList.contains('sh-no-gpu')) { hostEl.setAttribute('data-nv-gl', 'off'); }
+        else { s.glc = initGL(canvas); hostEl.setAttribute('data-nv-gl', s.glc ? 'on' : 'off'); }
+      }
+      var l = list(); if (!l.length) return;
+      var idx = s.target >= 0 ? s.target : activeIndexOf(l);
+      var el = l[idx] || l[0]; if (!el) return;
+      s.w = hostEl.offsetWidth; s.h = hostEl.offsetHeight;
+      var g = geom(el), T = s.t, nx = g.x;
+      T.r = g.r; T.q = g.q; T.cy = g.cy;
+      if (!s.ready || !s.onPrev) {
+        s.a.x = s.b.x = nx; s.q = T.q; s.ready = true; s.onPrev = true;
+        T.x = nx;
+      } else if (Math.abs(nx - T.x) > 0.5) {
+        s.lead = Math.abs(nx - s.a.x) <= Math.abs(nx - s.b.x) ? 0 : 1;
+        s.lagFrom = performance.now() + 70;
+        s.moving = true; s.split = false;
+        T.x = nx;
+      } else { T.x = nx; }
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var W = s.w + PAD * 2, H = s.h + PAD * 2;
+      if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+      }
+      canvas.style.width = W + 'px';
+      canvas.style.height = H + 'px';
+      if (!s.glc) draw();
+      loop();
+    }
+
+    function ripple(x, y, amp) {
+      if (st.reduce || !st.glc || !st.on) return;
+      pushRip(x, y, amp);
+      loop();
+    }
+    function iconCenter(el) {
+      var ico = el.querySelector('.nv-ico'); if (!ico) return null;
+      var b = ico.getBoundingClientRect(), hr = hostEl.getBoundingClientRect();
+      return { x: b.left + b.width / 2 - hr.left + PAD, y: b.top + b.height / 2 - hr.top + PAD };
+    }
+    function playFx(el) {
+      var ico = el.querySelector('.nv-ico'), kind = el.getAttribute('data-nv-fx');
+      if (!ico || !kind || kind === 'none') return;
+      ico.removeAttribute('data-fx'); void ico.offsetWidth; ico.setAttribute('data-fx', kind);
+      if (ico._nvT) clearTimeout(ico._nvT);
+      ico._nvT = setTimeout(function () { ico.removeAttribute('data-fx'); }, 1400);
+      var c = iconCenter(el);
+      if (c && kind === 'drop') setTimeout(function () { ripple(c.x, st.t.cy, 1.4); }, 430);
+      if (c && kind === 'plane') ripple(c.x, c.y, 0.6);
+    }
+
+    // Anchor click: play the drop travel + icon scene, then navigate (~360 ms). Modified clicks,
+    // keyboard activation, touch and reduced-motion navigate immediately.
+    list().forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        var href = a.getAttribute('href'); if (!href) return;
+        var l = list(), i = l.indexOf(a);
+        var wasCurrent = a.getAttribute('aria-current') === 'page';
+        e.preventDefault();
+        if (navTimer) { clearTimeout(navTimer); navTimer = 0; }
+        l.forEach(function (x, k) { if (k === i) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
+        st.target = i;
+        playFx(a);
+        measure();
+        var instant = !st.on || st.reduce || lastPointer === 'touch' || e.detail === 0 || wasCurrent;
+        if (instant) { window.location.href = href; return; }
+        navTimer = setTimeout(function () { navTimer = 0; window.location.href = href; }, 360);
+      });
     });
-    nav.addEventListener('mouseleave', home);
-    nav.addEventListener('focusout', function (e) { if (!nav.contains(e.relatedTarget)) home(); });
-    var raf = 0;
-    function reflow() {
-      if (raf) return;
-      raf = requestAnimationFrame(function () { raf = 0; if (cur) place(cur); });
+    navEl.addEventListener('keydown', function (e) {
+      var k = e.key; if (k !== 'ArrowRight' && k !== 'ArrowLeft' && k !== 'Home' && k !== 'End') return;
+      var l = list(), i = l.indexOf(document.activeElement); if (i < 0) return;
+      e.preventDefault();
+      var n = k === 'Home' ? 0 : k === 'End' ? l.length - 1 : (i + (k === 'ArrowRight' ? 1 : -1) + l.length) % l.length;
+      l[n].focus();
+    });
+    hostEl.addEventListener('pointerdown', function (e) {
+      lastPointer = e.pointerType || 'mouse';
+      if (!st.on || st.reduce || !st.glc) return;
+      var hr = hostEl.getBoundingClientRect();
+      ripple(e.clientX - hr.left + PAD, e.clientY - hr.top + PAD, 0.8);
+    }, true);
+    hostEl.addEventListener('pointermove', function (e) {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      if (!st.on || !st.glc) return;
+      var hr = hostEl.getBoundingClientRect();
+      st.mouse.x = e.clientX - hr.left + PAD; st.mouse.y = e.clientY - hr.top + PAD; st.mouse.on = true;
+      loop();
+    }, { passive: true });
+    hostEl.addEventListener('pointerleave', function () { st.mouse.on = false; loop(); });
+
+    function onReduce() {
+      st.reduce = !!(mqReduce && mqReduce.matches);
+      if (st.reduce) { st.a.x = st.b.x = st.t.x; st.a.v = st.b.v = 0; st.sy.s = 1; st.sats = []; st.moving = false; }
+      loop();
     }
-    addEventListener('resize', reflow);
-    addEventListener('scroll', reflow, { passive: true });
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(reflow);
-    home();
-  })();
+    if (mqReduce) { if (mqReduce.addEventListener) mqReduce.addEventListener('change', onReduce); else if (mqReduce.addListener) mqReduce.addListener(onReduce); }
+    if (window.ResizeObserver) new ResizeObserver(function () { measure(); }).observe(hostEl);
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function (entries) {
+        var e = entries[entries.length - 1]; st.visible = !!e.isIntersecting; if (st.visible) loop();
+      }).observe(hostEl);
+    } else { st.visible = true; }
+    document.addEventListener('visibilitychange', function () {
+      st.visible = document.visibilityState === 'visible';
+      if (st.visible) loop();
+    });
+    canvas.addEventListener('webglcontextlost', function (e) {
+      e.preventDefault(); st.glc = null; hostEl.setAttribute('data-nv-gl', 'off'); measure(); draw();
+    });
+    if (window.MutationObserver) new MutationObserver(function () { draw(); loop(); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { measure(); });
+    window.addEventListener('pageshow', function (e) {
+      if (!e.persisted) return;
+      var l = list(), ai = -1;
+      l.forEach(function (x, k) { if (x.getAttribute('data-pk') === activeKey) ai = k; });
+      if (ai >= 0) l.forEach(function (x, k) { if (k === ai) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
+      st.target = -1; measure();
+    });
+    measure();
+    return { refresh: measure };
+  }
 })();

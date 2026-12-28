@@ -248,44 +248,7 @@ body:has(.sh-masthead) .alignfull { margin-inline: 0 !important; }
   }
   .sh-lg .v1-left { display: flex; align-items: center; gap: 6px; flex: none; }
   .sh-lg .hamb-btn { display: none; }
-  .sh-lg .v1-nav {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    padding: 3px;
-    border-radius: 999px;
-    background: var(--glass-hover);
-  }
-  .sh-lg .v1-nav a {
-    position: relative;
-    z-index: 1;
-    height: 32px;
-    padding: 0 13px;
-    border-radius: 999px;
-    display: inline-flex;
-    align-items: center;
-    text-decoration: none;
-    color: var(--ink2);
-    font: 600 13px/1 var(--ui);
-    white-space: nowrap;
-    transition: color 180ms ease, height 420ms var(--e-spr), padding 420ms var(--e-spr), font-size 420ms var(--e-spr);
-  }
-  .sh-lg .v1-nav a:hover { color: var(--ink); }
-  .sh-lg .v1-nav a.active { color: var(--ink); font-weight: 700; }
-  .sh-lg .v1-lens {
-    position: absolute;
-    top: 3px;
-    bottom: 3px;
-    left: 0;
-    width: 0;
-    border-radius: 999px;
-    background: var(--glass-lens);
-    box-shadow: var(--sh-lens);
-    transition: transform 320ms var(--e-spr), width 320ms var(--e-spr), opacity 180ms ease;
-    pointer-events: none;
-    opacity: 0;
-  }
+  /* Primary nav styling lives in the v56 Nimbus "Waterline" block at the end of this file. */
   .sh-lg .v1-actions { display: flex; align-items: center; gap: 4px; flex: none; }
 
   /* Pills from the supplied reference: Emergency · 112 and Sign in (Google + GitHub). */
@@ -546,7 +509,6 @@ body:has(.sh-masthead) .alignfull { margin-inline: 0 !important; }
      1200px column (DESIGN_SPEC §4); the 34px search-spotlight gap is kept. */
   .sh-lg-header.is-scrolled .v1-capsule { height: 44px; padding: 0 8px 0 14px; }
   .sh-lg-header.is-scrolled .wm { font-size: 17px; }
-  .sh-lg-header.is-scrolled .v1-nav a { height: 28px; padding: 0 11px; font-size: 12.5px; }
   .sh-lg-header.is-scrolled .ic-btn { width: 28px; height: 28px; }
   .sh-lg-header.is-scrolled .more-btn { height: 28px; }
   .sh-lg-header.is-scrolled .sh-emg-pill { height: 30px; padding: 0 11px; font-size: 12px; }
@@ -555,12 +517,9 @@ body:has(.sh-masthead) .alignfull { margin-inline: 0 !important; }
   .sh-lg-header.is-scrolled .sh-auth-ic { width: 19px; height: 19px; }
   .sh-lg-header.is-scrolled .sh-auth-ic svg { width: 10px; height: 10px; }
 
-  @media (max-width: 1150px) { .sh-lg .v1-nav a { padding: 0 10px; } }
-  @media (max-width: 1000px) {
-    .sh-lg-header .more-wrap { display: none; }
-  }
+  /* Breakpoints for the v56 Nimbus nav (see the block at the end of this file): >1060 everything,
+     951-1060 More hidden, <=950 Sign in hidden, <=900 the nav hands over to the drawer. */
   @media (max-width: 900px) {
-    .sh-lg-header .v1-nav { display: none; }
     .sh-lg .hamb-btn { display: grid; }
   }
   @media (max-width: 560px) {
@@ -768,7 +727,6 @@ body:has(.sh-masthead) .alignfull { margin-inline: 0 !important; }
       animation-iteration-count: 1 !important;
     }
     .sh-lg .live-pill i { animation: none !important; }
-    .sh-lg .v1-lens { transition: none !important; }
     .sh-lg .sh-search-beam::before { animation: none !important; }
     .sh-lg.sh-search-layer { animation: none !important; }
   }
@@ -1291,7 +1249,6 @@ html.sh-no-gpu body .sh-lg-drawer [data-sh-signin].sh-signin-pill { -webkit-back
 /* ===== v17: header/footer/nav text and widgets at full ink strength.
    Light = #0A1F33, dark = #F2F7FC (the white/black from the masthead screenshots).
    Placeholders, dropdown meta, editorial link accents stay muted. ===== */
-body .sh-lg .v1-nav a,
 body .sh-lg .more-btn,
 body .sh-lg .ic-btn,
 body .sh-lg-footer .f-col a,
@@ -1322,34 +1279,7 @@ body .sh-masthead .sr-item small { color: var(--muted, #566A7F); }
 body .sh-lg-footer .f-col a:hover { color: var(--neel, #0B5FFF); }
 body .sh-masthead ::placeholder, body .sh-lg ::placeholder { color: var(--muted, #566A7F); }
 @media (max-width: 1023px) {
-  body .sh-lg-header .v1-nav a, body .sh-lg-header .ic-btn { color: var(--ink, #0A1F33); }
-}
-
-/* v18: header nav slide-glow - the category bar's springy hover, ported site-wide.
-   JS (navGlow) sets width + translateX; rests on a.active. */
-.sh-lg .v1-glow {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  height: calc(100% - 6px);
-  box-sizing: border-box;
-  border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(241, 245, 249, 0.9) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.95);
-  box-shadow: 0 6px 16px -4px rgba(15, 23, 42, 0.16), inset 0 1px 0.5px #fff;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0;
-  transition: transform 0.46s cubic-bezier(0.34, 1.48, 0.64, 1), width 0.38s cubic-bezier(0.34, 1.32, 0.64, 1), opacity 0.18s ease;
-}
-.sh-lg .v1-glow.is-on { opacity: 1; }
-html[data-theme="dark"] .sh-lg .v1-glow {
-  background: linear-gradient(180deg, rgba(60, 82, 106, 0.96) 0%, rgba(40, 58, 78, 0.92) 100%);
-  border-color: rgba(255, 255, 255, 0.16);
-  box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.5), inset 0 1px 0.5px rgba(255, 255, 255, 0.18);
-}
-@media (prefers-reduced-motion: reduce) {
-  .sh-lg .v1-glow { transition-duration: 1ms; }
+  body .sh-lg-header .ic-btn { color: var(--ink, #0A1F33); }
 }
 /* ===== v18 — Drawer Emergency action, quiet form (2026-12-18, user request).
    "Remove that rectangle thing and the vivid red; put the number in an elegant pill."
@@ -1553,4 +1483,177 @@ html:not([data-theme]) body.page-id-18,
 html:not([data-theme]) body.page-id-19,
 html:not([data-theme]) body.sh-art-v2 {
   background-color: #FCFCFA !important;
+}
+
+/* ===== v56: Nimbus UI "Waterline" header nav (owner pick 2026-12-28) =====
+   Source: Nimbus UI - Liquid Navbar "Waterline" by Guglielmo Giannattasio (MIT)
+   https://21st.dev/@gughigug/components/liquid-glass-navbar - ported to the vanilla header.
+   The header capsule becomes the pill of water: .nv-glass carries the Nimbus glass recipe
+   (14% tint, blur 10, saturate 1.2, brightness 1.08, rim + shadow, dialled denser here so the
+   bar stays legible over photographic heroes), .nv-water is the WebGL water layer drawn in
+   liquid-glass.js (drop, split droplets, ripples, hover meniscus, pill lens) and .nv-drop is
+   its CSS fallback when WebGL is off. The six desk items (.nv-item) carry the Nimbus icon
+   scenes. Overhaul.v50.css loads after this file, so every capsule rule below out-specifies
+   its .v1-capsule / !important header skin (classes .nv-capsule doubles the capsule hook). */
+
+html body .sh-lg-header .v1-capsule.nv-capsule {
+  --nv-fg: var(--sh-ink, #1F1B16);
+  --nv-fg-soft: color-mix(in srgb, var(--nv-fg) 80%, transparent);
+  --nv-tint: rgba(255, 255, 255, .66);
+  --nv-rim: rgba(255, 255, 255, .9);
+  --nv-ring: rgba(255, 255, 255, .28);
+  --nv-shadow: 0 12px 32px -14px rgba(0, 40, 90, .5), 0 2px 6px rgba(0, 40, 90, .1);
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border-radius: 999px !important;
+  height: 64px !important;
+  padding: 0 10px 0 14px !important;
+  gap: 8px !important;
+  isolation: isolate;
+  overflow: visible !important;
+  transition: height 420ms var(--e-spr), width 420ms var(--e-spr), padding 420ms var(--e-spr);
+}
+html[data-theme="dark"] body .sh-lg-header .v1-capsule.nv-capsule {
+  --nv-tint: rgba(10, 18, 40, .66);
+  --nv-rim: rgba(255, 255, 255, .3);
+  --nv-ring: rgba(255, 255, 255, .14);
+  --nv-shadow: 0 14px 34px -14px rgba(0, 0, 0, .7), 0 2px 6px rgba(0, 0, 0, .34);
+}
+html body .sh-lg-header .v1-capsule.nv-capsule::before { display: none !important; }
+html body .sh-lg-header .v1-capsule.nv-capsule > * { position: relative; z-index: 1; }
+html body .sh-lg-header .v1-capsule.nv-capsule > .nv-glass {
+  position: absolute; inset: 0; z-index: -2; border-radius: inherit; pointer-events: none;
+  background: var(--nv-tint);
+  -webkit-backdrop-filter: blur(14px) saturate(1.6) brightness(1.05);
+  backdrop-filter: blur(14px) saturate(1.6) brightness(1.05);
+  box-shadow: inset 0 1px 1px var(--nv-rim), inset 0 0 0 1px var(--nv-ring), var(--nv-shadow);
+}
+html body .sh-lg-header .v1-capsule.nv-capsule > .nv-water {
+  position: absolute; left: -14px; top: -14px; z-index: -1; pointer-events: none; display: block;
+  width: 10px; height: 10px;
+}
+html body .sh-lg-header .v1-capsule.nv-capsule > .nv-drop {
+  display: none; position: absolute; top: 11px; bottom: 11px; left: 0; border-radius: 999px;
+  z-index: -1; pointer-events: none; will-change: transform, width;
+  background: radial-gradient(120% 140% at 30% 0%, rgba(255,255,255,.75), rgba(255,255,255,0) 55%), rgba(255,255,255,.38);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.95), inset 0 -2px 6px rgba(0,162,255,.22), inset 0 0 0 1px rgba(255,255,255,.55), 0 6px 16px -6px rgba(0,70,140,.45);
+}
+html body .sh-lg-header .v1-capsule.nv-capsule[data-nv-gl="off"] > .nv-drop { display: block; }
+html body .sh-lg-header .v1-capsule.nv-capsule[data-nv-gl="off"] > .nv-water { display: none; }
+
+/* Nav items: Nimbus item metrics (42px pill row, 14px/500 label, 18px line icon). */
+html body .sh-lg-header .nv-nav {
+  position: relative; display: flex; align-items: center; gap: 2px;
+  padding: 0; margin: 0; background: none; border: 0; flex: none; height: auto;
+}
+html body .sh-lg-header .nv-item {
+  position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 6px;
+  height: 42px; padding: 0 11px; border: 0; border-radius: 999px; background: none;
+  color: var(--nv-fg-soft) !important;
+  font-family: ui-sans-serif, -apple-system, "SF Pro Text", "Segoe UI", system-ui, "Noto Sans", sans-serif !important;
+  font-weight: 500 !important; font-size: 14px !important; line-height: 1 !important; letter-spacing: -0.01em !important;
+  text-decoration: none !important; cursor: pointer; white-space: nowrap;
+  -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none;
+  transition: color .25s ease, height 420ms var(--e-spr), padding 420ms var(--e-spr), font-size 420ms var(--e-spr);
+}
+html body .sh-lg-header .nv-item:hover,
+html body .sh-lg-header .nv-item:focus-visible,
+html body .sh-lg-header .nv-item[aria-current="page"] { color: var(--nv-fg) !important; }
+html body .sh-lg-header .nv-label { display: inline-block; }
+html body .sh-lg-header .nv-ico { position: relative; display: inline-flex; flex: none; width: 18px; height: 18px; }
+html body .sh-lg-header .nv-ico svg {
+  width: 18px; height: 18px; display: block;
+  transition: transform .45s cubic-bezier(.3, 1.6, .5, 1);
+}
+html body .sh-lg-header .nv-item[aria-current="page"] .nv-ico svg { transform: translateY(-1px) scale(1.08); }
+html body .sh-lg-header .nv-door { fill: transparent; }
+/* Icon scenes (Nimbus fx): pop / spin / glow / wave / drop (local pin) / plane (travel). */
+html body .sh-lg-header .nv-ico[data-fx="pop"] svg { animation: nvPop .5s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes nvPop { 0% { transform: scale(.72); } 60% { transform: scale(1.2); } 100% { transform: translateY(-1px) scale(1.08); } }
+html body .sh-lg-header .nv-ico[data-fx="plane"] svg { animation: nvPlane 1.15s cubic-bezier(.55, 0, .3, 1) both; }
+@keyframes nvPlane { 0% { transform: none; } 12% { transform: translate(-3px, 2px) rotate(7deg); } 42% { transform: translate(64px, -26px) rotate(-24deg) scale(.9); opacity: 0; } 43% { transform: translate(-60px, 16px) rotate(-12deg) scale(.9); opacity: 0; } 58% { opacity: 1; } 80% { transform: translate(3px, -1px) rotate(2deg); } 100% { transform: translateY(-1px) scale(1.08); } }
+html body .sh-lg-header .nv-ico[data-fx="plane"]::after {
+  content: ""; position: absolute; left: 55%; top: 48%; height: 2px; width: 46px; border-radius: 2px;
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), currentColor);
+  opacity: .55; animation: nvTrail 1.15s ease-out both; pointer-events: none;
+}
+@keyframes nvTrail { 0%, 8% { opacity: 0; transform: rotate(-22deg) scaleX(0); } 30% { opacity: .6; transform: rotate(-22deg) scaleX(1); } 55%, 100% { opacity: 0; transform: rotate(-22deg) translateX(30px) scaleX(.2); } }
+html body .sh-lg-header .nv-ico[data-fx="drop"] svg { animation: nvDrop .95s cubic-bezier(.4, 0, .3, 1) both; transform-origin: 50% 100%; }
+@keyframes nvDrop { 0% { transform: translateY(-1px); } 26% { transform: translateY(-13px) scale(.88, 1.12); } 46% { transform: translateY(3px) scale(1.3, .68); } 62% { transform: translateY(-3px) scale(.92, 1.08); } 80% { transform: translateY(0) scale(1.04, .97); } 100% { transform: translateY(-1px) scale(1.08); } }
+html body .sh-lg-header .nv-ico[data-fx="drop"]::before,
+html body .sh-lg-header .nv-ico[data-fx="drop"]::after {
+  content: ""; position: absolute; bottom: 0; left: 50%; width: 4px; height: 4px; margin-left: -2px;
+  border-radius: 50%; background: currentColor; opacity: 0; pointer-events: none;
+}
+html body .sh-lg-header .nv-ico[data-fx="drop"]::before { animation: nvSplashL .95s ease-out both; }
+html body .sh-lg-header .nv-ico[data-fx="drop"]::after { animation: nvSplashR .95s ease-out both; }
+@keyframes nvSplashL { 0%, 44% { opacity: 0; transform: none; } 50% { opacity: .9; transform: translate(-5px, -6px); } 75%, 100% { opacity: 0; transform: translate(-11px, 1px) scale(.4); } }
+@keyframes nvSplashR { 0%, 44% { opacity: 0; transform: none; } 50% { opacity: .9; transform: translate(5px, -7px); } 75%, 100% { opacity: 0; transform: translate(12px, 1px) scale(.4); } }
+html body .sh-lg-header .nv-ico[data-fx="spin"] svg { animation: nvSpin 1s cubic-bezier(.2, .75, .25, 1) both; }
+@keyframes nvSpin { 0% { transform: perspective(80px) rotateY(0); } 100% { transform: perspective(80px) rotateY(360deg) translateY(-1px) scale(1.08); } }
+html body .sh-lg-header .nv-ico[data-fx="glow"] svg { animation: nvHop .8s cubic-bezier(.3, 1.4, .5, 1) both; transform-origin: 50% 100%; }
+@keyframes nvHop { 0% { transform: none; } 30% { transform: translateY(-5px) scale(1.04, .96); } 55% { transform: translateY(0) scale(1.12, .88); } 75% { transform: translateY(-2px) scale(.98, 1.04); } 100% { transform: translateY(-1px) scale(1.08); } }
+html body .sh-lg-header .nv-ico[data-fx="glow"] .nv-door { animation: nvDoor 1.3s ease both; }
+@keyframes nvDoor { 0% { fill: transparent; } 30% { fill: #FFF3A8; } 100% { fill: rgba(126, 232, 255, .6); } }
+html body .sh-lg-header .nv-ico[data-fx="wave"] svg { animation: nvWave .9s ease-in-out both; transform-origin: 50% 92%; }
+@keyframes nvWave { 0% { transform: none; } 20% { transform: rotate(-15deg); } 40% { transform: rotate(12deg); } 60% { transform: rotate(-8deg); } 80% { transform: rotate(4deg); } 100% { transform: translateY(-1px) scale(1.08); } }
+
+/* Shrink on scroll: capsule 64 -> 52px, items 42 -> 34px (same proportions, 5px air). */
+html body .sh-lg-header.is-scrolled .v1-capsule.nv-capsule { height: 52px !important; padding: 0 8px 0 12px !important; }
+html body .sh-lg-header.is-scrolled .v1-capsule.nv-capsule > .nv-drop { top: 9px; bottom: 9px; }
+html body .sh-lg-header.is-scrolled .nv-item { height: 34px; padding: 0 11px; font-size: 12.5px !important; gap: 6px; }
+html body .sh-lg-header.is-scrolled .nv-ico,
+html body .sh-lg-header.is-scrolled .nv-ico svg { width: 15px; height: 15px; }
+
+/* Fitting ladder (measured on live): 1151+ full; 951-1150 compact; More hides <=1060 (it was
+   1000); Sign in hides <=950 so the six desks keep their labels down to 901; <=900 drawer. */
+@media (max-width: 1150px) {
+  html body .sh-lg-header .nv-item { height: 36px; padding: 0 9px; font-size: 13px !important; gap: 5px; }
+  html body .sh-lg-header .nv-nav { gap: 1px; }
+  html body .sh-lg-header .nv-ico,
+  html body .sh-lg-header .nv-ico svg { width: 16px; height: 16px; }
+  html body .sh-lg-header.is-scrolled .nv-item { height: 30px; padding: 0 8px; font-size: 12px !important; gap: 4px; }
+  html body .sh-lg-header.is-scrolled .nv-ico,
+  html body .sh-lg-header.is-scrolled .nv-ico svg { width: 14px; height: 14px; }
+}
+@media (max-width: 1080px) {
+  html body .sh-lg-header .more-wrap { display: none !important; }
+}
+@media (max-width: 1000px) {
+  html body .sh-lg-header .v1-actions .sh-signin-pill { display: none !important; }
+}
+@media (max-width: 930px) {
+  html body .sh-lg-header .nv-item { padding: 0 7px; gap: 4px; }
+}
+@media (max-width: 900px) {
+  html body .sh-lg-header .nv-nav { display: none !important; }
+  html body .sh-lg-header .v1-capsule.nv-capsule { height: 56px !important; padding: 0 8px 0 12px !important; gap: 6px !important; }
+  html body .sh-lg-header.is-scrolled .v1-capsule.nv-capsule { height: 48px !important; }
+  html body .sh-lg-header .v1-capsule.nv-capsule > .nv-water,
+  html body .sh-lg-header .v1-capsule.nv-capsule > .nv-drop { display: none !important; }
+}
+@media (max-width: 480px) {
+  html body .sh-lg-header .v1-capsule.nv-capsule { padding: 0 6px 0 10px !important; gap: 4px !important; }
+}
+
+/* User preferences win over the glass (three-tier strategy: blur -> solid panel). */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  html body .sh-lg-header .v1-capsule.nv-capsule > .nv-glass {
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+    background: var(--sh-surface, #FFFFFF) !important;
+  }
+  html[data-theme="dark"] body .sh-lg-header .v1-capsule.nv-capsule > .nv-glass {
+    background: var(--sh-surface, #1E1A15) !important;
+  }
+  html body .sh-lg-header .nv-item { color: var(--nv-fg) !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body .sh-lg-header .nv-ico svg,
+  html body .sh-lg-header .nv-ico::before,
+  html body .sh-lg-header .nv-ico::after,
+  html body .sh-lg-header .nv-door { animation: none !important; transition: none !important; }
 }

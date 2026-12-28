@@ -37,12 +37,15 @@
 
 <!-- Floating Capsule Nav -->
 <div class="sh-lg sh-lg-header">
-  <header class="lg-surface v1-capsule" aria-label="SaralHelp header">
+  <header class="lg-surface v1-capsule nv-capsule" aria-label="SaralHelp header">
+    <span class="nv-glass" aria-hidden="true"></span>
+    <canvas class="nv-water" id="shNvWater" aria-hidden="true"></canvas>
+    <span class="nv-drop" id="shNvDrop" aria-hidden="true"></span>
     <div class="v1-left">
       <button class="ic-btn hamb-btn" data-sh-open-drawer type="button" aria-label="Open menu" aria-controls="shMobileDrawer" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#sh-ic-menu"/></svg></button>
       <a href="https://saralhelp.com/" class="wm" aria-label="SaralHelp home"><img class="wm-mark" src="https://saralhelp.com/media/site/logo-mark.v2.webp" alt="" decoding="async">Saral<i>Help</i></a>
     </div>
-    <nav class="v1-nav" id="shPrimaryNav" aria-label="Primary pillars"><i class="v1-lens" id="shLens" aria-hidden="true"></i></nav>
+    <nav class="nv-nav" id="shPrimaryNav" aria-label="Primary pillars"></nav>
     <div class="v1-actions">
       <a class="sh-emg-pill" href="tel:112" data-sh-emg aria-label="Emergency numbers 112, 100 and 108 — calls the number shown">
         <span class="emg-dot" aria-hidden="true"></span>
