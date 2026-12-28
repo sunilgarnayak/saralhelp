@@ -1872,3 +1872,24 @@ html body .sh-lg-drawer .sh-auth-btn:active { transform: scale(.93); transition-
   .sh-lg .sh-search-tile,
   .sh-lg .sh-search-art img { transition: none; }
 }
+
+/* ===== v61: flat nav current state - the coloured water pill / drop behind the active or hovered desk item is
+   removed (owner 2026-12-29: "this coloured circle is not good"). The .nv-water canvas and the .nv-drop fallback
+   stay in the markup for cached snippet 31, but they are hidden and the JS water layer never starts (v27): nothing
+   swirls or glows behind the labels. The current / hovered / focused item keeps the full-ink colour from the v56
+   rule and is marked by a neutral 2px underline under its label - no pill, no colour, no glass. ===== */
+html body .sh-lg-header .v1-capsule.nv-capsule > .nv-water,
+html body .sh-lg-header .v1-capsule.nv-capsule > .nv-drop { display: none !important; }
+html body .sh-lg-header .nv-item .nv-label { position: relative; }
+html body .sh-lg-header .nv-item[aria-current="page"] .nv-label::after,
+html body .sh-lg-header .nv-item:hover .nv-label::after,
+html body .sh-lg-header .nv-item:focus-visible .nv-label::after {
+  content: ""; position: absolute; left: 1px; right: 1px; bottom: -8px; height: 2px; border-radius: 2px;
+  background: currentColor; opacity: .9;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html body .sh-lg-header .nv-item[aria-current="page"] .nv-label::after,
+  html body .sh-lg-header .nv-item:hover .nv-label::after,
+  html body .sh-lg-header .nv-item:focus-visible .nv-label::after { animation: nvUnder .22s ease-out both; }
+}
+@keyframes nvUnder { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: .9; } }

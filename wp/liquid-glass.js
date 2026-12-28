@@ -542,6 +542,9 @@ void main(){
       var gloss = document.createElement('span'); gloss.className = 'nv-glass'; gloss.setAttribute('aria-hidden', 'true');
       hostEl.insertBefore(gloss, hostEl.firstChild);
     }
+    /* v27 (owner 2026-12-29): the coloured water pill is gone - keep the capsule glass, skip the water layer entirely
+       (no canvas sizing, no shader, no drop physics, no RAF loop; CSS v61 hides the markup's canvas/drop spans). */
+    return { refresh: function () {} };
     var canvas = hostEl.querySelector('.nv-water');
     if (!canvas) { canvas = document.createElement('canvas'); canvas.className = 'nv-water'; canvas.id = 'shNvWater'; canvas.setAttribute('aria-hidden', 'true'); hostEl.insertBefore(canvas, hostEl.querySelector('.v1-left')); }
     var dropEl = hostEl.querySelector('.nv-drop');

@@ -708,3 +708,178 @@ Each installed folder has SOURCE.md (repo URL + path) + the repo LICENSE. Clones
 - Open question for owner: finance dashboard blue accents (dfq focus rings, mk-*) vs locked --fin-accent green - other sessions shipped blue deliberately today.
 - Next free: travel-desk-premium v20, aurora-schemes v13.
 - Pending owner: GitHub push (publishers run local-seeded data until then).
+
+## 2026-12-26 - Sitewide visual overhaul live (overhaul.v13.css)
+- Single merged stylesheet `wp/overhaul.css` (351 KB) deployed as `media/site/overhaul.v13.css`; WPCode snippet #29 bumped to v13; CF + LiteSpeed purged.
+- One typeface sitewide (Source Serif 4), per-page palettes light+dark, search results/empty search, schemes/local, travel desks, finance dashboards restyled (CSS only).
+- Details + unverified items: `.ai/DECISIONS.md` (v13 entry) and `.ai/handoffs/2026-12-26-2110-overhaul-v13.md`. QA log: `%TEMP%\opencode\overhaul-check-v13.log`.
+- Known unrelated issue: single article pages return HTTP 500 from the origin.
+
+## 2026-12-27 - Apple-style overhaul live (overhaul.v20.css)
+- Spotlight search, bento finance/local/travel/schemes dashboards, Apple loader, single-h1 and touch-target conformance; screenshots in `qa/before-after/` (pre-overhaul vs v19) and temp QA folders.
+- Known open: article pages still HTTP 500 at origin; some map states need live PIN lookups.
+
+## 2026-12-28 - Landing #about: Apple-style desks gallery (local only)
+- #about rebuilt as Apple "Get to know" feature-card gallery: left-aligned 48px SF Pro Display statement (theme ink), six tall rounded cards (372x612 desktop, 28px radius, light + one dark card), bottom-pinned photo, 36px + disc, horizontal scroll track with arrow-key support. No pagination, no credits line, no "The desks" row, no shrink animation. Caption fixed to "Six desks, one typeface.".
+- Verified: %TEMP%\opencode\landing-about-apple.mjs ALL PASS; %TEMP%\opencode\landing-gate.mjs 0 axe violations. Details: .ai/handoffs/2026-12-28-0050-landing-about-apple-gallery.md.
+- Pending owner: swap CC BY-SA placeholder desk photos for owned images (credits line now hidden).
+
+## 2026-12-28 - Landing #news: latest-news spotlight panel (local only)
+- #news rebuilt as a rounded light panel (copy column | active story hero image | 01/02/03 list + two dark mini cards + prev/next + dots) on the --paper-2 sheet; shows the three latest stories, story 0 (latest) active by default with its hero image.
+- Auto-update: live wp/v2/posts (per_page=3, orderby=date desc) + media on load, polled every 5 min while the tab is visible and on return to a stale tab; snapshot markup + #sh-fallback keep no-JS/offline working; unchanged feed skips re-render; failed feed keeps last good content.
+- Old pinned dark full-bleed slides (html.pin .sec-news 320vh, .nslide*, .ndots, setNewsIdx, scroll mapping) removed; ledger pin + hero drift untouched.
+- Verified: %TEMP%\opencode\landing-news-spotlight.mjs ALL PASS; %TEMP%\opencode\landing-gate.mjs 0 axe violations, 0 page errors. Details: .ai/handoffs/2026-12-28-0120-landing-news-spotlight.md.
+- Open for owner: confirm replacing the old dark slides (rather than keeping both); Desktop/phone widths checked at 1440/1024/768/375/320 only.
+
+## 2026-12-28 01:32 - Landing #about gallery v3: whole rounded tiles, arrow nav, six desks, new photos (local only)
+- #about is now six rounded pastel tiles in the Apple India colours (News sky, Education pink, Schemes mint, Finance lavender, Local periwinkle, Travel lime; deeper band behind a 4:3 photo; white 36px chevron disc; dark ink text in both themes). Local and Travel appear for the first time.
+- The track no longer bleeds: cards fit whole in the viewport (--n 4 @>=1280, 3 @>=1024, 2 @>=640, 1 below) and every snap/arrow stop shows whole cards only — the cut flat corner is gone. Prev (outlined) and next (ink) 44px round arrows sit at bottom-left / bottom-right under the cards and page one card at a time; they are hidden without JS. Headline (centred, SEO copy) untouched.
+- Photos: all six replaced with CC-licensed Wikimedia Commons photos (960x720 + 480x360 webp) because the NVIDIA FLUX-3 endpoint returned CONTENT_FILTERED for every prompt; a 12px credit line under the arrows satisfies CC BY/BY-SA and should be removed only together with the photos.
+- Verified: %TEMP%\opencode\landing-about-v3.mjs ALL PASS (131 checks, 0 fail); %TEMP%\opencode\landing-gate.mjs GATE DONE, axe 0 violations, 0 page errors. Details: .ai/handoffs/2026-12-28-0132-landing-about-v3.md.
+- Open for owner: visible photo credit line (licence condition for the current stock photos); photos can be swapped for owned images later by replacing the 12 desk-*.webp files and deleting `.about-credit`.
+
+
+## 2026-12-28 01:40 - Landing: "Today's numbers" (#ledger) section removed (local only)
+- Owner ask: remove the 01 — Today's numbers section completely. Deleted from landing/index.html the whole #ledger section (Markets panel, 01/02/03 steps, PIN-code form + chips, Fuel and Gold & silver panels, heading) and repointed the skip link to #main; remaining eyebrows/comments renumbered to 01 — Latest news, 02 — The desks, 03 — Why it reads differently, 04 — Start here.
+- landing/landing.css: ledger block deleted (kept .d-title/.d-title--xl for desks/why); landing/landing.js: deleted ledger row/foot helpers, fuel/gold panel rendering, the whole PIN lookup (incl. api.postalpincode.in) and the pinned ledger step logic; kept the hero card live loaders (finance-live.json -> NIFTY/BANK NIFTY; Central Delhi + New Delhi fuel, Delhi bullion -> hero price cards) and the hero drift (html.pin / --hp). #sh-fallback JSON unchanged.
+- Verified: node --check; landing-rm-ledger-qa.mjs ALL PASS 32/0; landing-gate-rm.mjs GATE DONE, axe 0 violations, 0 page errors (only pre-existing 3 desk-link tap-width notes). Details: .ai/handoffs/2026-12-28-0140-landing-remove-todays-numbers.md.
+- Note: another session's concurrent claim (01:38, hero keyword line: .hero-head/.hero-line/.hcard data-line/#heroLineTxt) was not touched; those files' hero-line parts were left as found.
+
+## 2026-12-28 01:46 - Landing #news spotlight: bigger panel + liquid-glass buttons and 01/02/03 (local only)
+- Owner ask: make the news spotlight section bigger and use the "Open SaralHelp" liquid-glass button material, including the 1 / 2 / 3 story numbers.
+- landing/landing.css (only the "01 · latest news spotlight" block): `.sec-news .swrap` max-width 1640px (rest of page stays 1500px); panel radius 34px, padding clamp(22px,2.8vw,48px); lead title clamp(2.1rem,3.4vw,3.5rem) (48.96px at 1440); hero min-height 660px (>=1100) / 380px (>=760); columns 1fr / 1.55fr / 1fr; facts, thumbs (52px), mini cards (min-height 196px, title 1.3125rem, 42px disc), round arrows 48px; 01/02/03 are 52px discs.
+- Glass layer scoped to `.sec-news`: `.lg`, `.n-nums button`, `.n-round` reuse the topbar CTA `.pill-cta` recipe (tinted translucent body, backdrop-filter blur(18px) saturate(180%), lensed 1px gradient rim, top-left specular + accent-blue glow, lift on hover). Light = white tint / ink text; dark = rgba(22,26,38,.62) / #F5F5F7. Variants: `.lg--read` (stronger blue glow), `.lg--soft` + idle numbers + `.n-round--line` (quieter glass), active number `aria-current=true` = brighter lensed glass (#0058B0 light, blue-tinted dark) and weight 600. `@supports` solid fallback and forced-colors ButtonFace fallback included.
+- landing/index.html: `#nLeadRead` -> `pill lg lg--read n-read`, `.n-all` -> `pill lg lg--soft n-all`. landing/landing.js unchanged (data-story hooks, aria-current, 5-min refresh, snapshot fallback untouched).
+- Verified: node --check exit 0; landing-news-glass-qa.mjs ALL PASS 71/0 (computed glass props light+dark, story switching, focus-visible, hover, overflowX 0, tap >=44px at 1280/1100/1024/768/390/320, reduced motion); landing-gate-rm.mjs GATE DONE, axe 0 violations all runs, 0 page errors; screenshots reviewed. Details: .ai/handoffs/2026-12-28-0146-landing-news-glass.md.
+
+
+## 2026-12-28 02:10 - Landing hero Education card back: "Courses for your career" streams (local only)
+- Owner ask: Education card back should show courses for your career (reference image did not arrive; matched the live /education/ course catalogue).
+- landing/index.html: Education `.hface--back` only -> title Education, kicker "Courses for your career", `.hc-courses` with 4 catalogue stream rows: Engineering 14, Computing 3, Management 10, Medical 7 (counts from live data/pathways.json, 65 programmes).
+- landing/landing.css: new `.hc-sub` / `.hc-courses` / `.hc-crow` / `.hc-cdot` / `.hc-cname` / `.hc-cnum` block after `.hc-line` (lines 448-466); dots use the catalogue's dark-theme stream accents; kicker scales with `--ch`; phone sizes in the existing `<=599` / `<=359` blocks. No JS, no other cards, no hero line / #about / #news / CTA changes.
+- Verified: edu-back-qa.mjs 64/0 (1920, 1440, 1366, 1280, 1024, 768, 390, 320; inside face padding, one-row kicker, counts, dot colours), hero-line-qa.mjs 94/0, landing-hero-qa.mjs PASS, landing-gate-rm.mjs GATE DONE axe 0 violations 0 page errors, landing-fit.mjs exit 0 overflowX 0, node --check exit 0. Handoff: .ai/handoffs/2026-12-28-0210-landing-education-card-back.md.
+
+
+## 2026-12-28 02:25 - Landing buttons: solid pills replace liquid glass (topbar CTA, #news, hero pause; local only)
+- Owner ask: "WE SHOULD USE THIS KIND OF BUTTONS NOT LIQUID GLASS ... ON DARK BACKGROUND THE LIGHT COLOURED ONE AND ON LIGHT COLOUR BACKGROUND THE DARK COLOURED ONE LIKE THIS." Reference = the closing section pair ("Open SaralHelp ->" white pill + "Read today's news" dark outline pill on black).
+- landing/landing.css: liquid-glass `--g-*` vars, `::before/::after` rims, backdrop-filter and `@supports not` fallbacks deleted from `.topbar .pill-cta` and the `.sec-news` button block (53771 -> 46496 B). Topbar CTA: paper fill + ink label by default, ink fill + paper label under `.topbar[data-bar="light"]`. `.hero-pause`: 44px solid paper circle, ink icon. `#news`: tone vars `--n-fill-bg/--n-fill-fg/--n-fill-disc/--n-ghost-fg/--n-ghost-line/--n-ghost-hover` on `.sec-news` (ink fill + paper tint disc in Paper; paper fill + ink tint disc in Ink); `.sec-news .n-btn` (filled), `.n-btn--ghost`, `.n-nums button` (ghost idle, filled active via `[aria-current="true"]`), `.n-round` (ghost); only transform transitions; forced-colors ButtonFace; `.pill-ghost` border alpha .4.
+- landing/index.html: lines 372-373 only - `#nLeadRead` class `pill n-btn n-read`, `.n-all` class `pill n-btn n-btn--ghost n-all`. landing/landing.js: two comments only (tone sampler unchanged, 27696 B).
+- Backdrop-filter left only on `.mode` toggle and `.n-tag` photo caption (not buttons).
+- Verified: landing-buttons-qa.mjs ALL PASS 175/0 (also copied over stale landing-news-glass-qa.mjs); landing-gate-rm.mjs GATE DONE 11 axe runs 0 violations; landing-fit.mjs exit 0 overflowX 0; landing-hero-qa.mjs PASS; hero-line-qa.mjs 94/0; edu-back-qa.mjs 64/0; node --check 0. Screenshots %TEMP%\opencode\landing-buttons\*.png. Handoff .ai/handoffs/2026-12-28-0225-landing-buttons-solid-pills.md.
+
+
+## 2026-12-28 18:44 - Landing #desks + #why: six desks, 3-column layout (text left | list middle | title right), SEO copy (local only)
+- Owner ask: "THESE TWO SECTIONS SHOULD BE SEO OPTIMSED PROERPLY AD WE HAVE 6 DESKS, ACCORDINGLY WRITE THE THINGS. PLAIN WORDS SHOULD BE SHOWN ON RIGHT AN DTHOSE TEXT BLOCK ON LEFT SIDE, SIX DESKS SHOULD BE IN MIDDLE O , SIMILARLY PLAIN WORDS SHOULD BE IN MIDDLE..."
+- landing/index.html: #desks "Six desks_" - intro text block (.desks-intro) left, six rows middle (01 News, 02 Finance, 03 Local, 04 Travel, 05 Education, 06 Schemes; h3.desk-name; keyword lines from the hero cards), title right. #why - .why-intro (eyebrow + .why-big naming all six) left, three principles middle (copy names all six desks / share market levels, gold rates, fuel prices, train fares), "Plain words_" title right. Meta description, og:description, JSON-LD description and sr-only h1 now say "Live news, finance, local services, travel, education and government schemes - six desks in one calm place, checked against the source and dated." Closing nav: aria-label "The six desks" + Finance link added.
+- landing/landing.css: only "02 · six desks" + "03 · why" block - grid 1 col; >=1100 cols .62fr/1.3fr/1.03fr, areas "intro list title", title sticky top 92px right-aligned; below 1100 stacked title -> intro -> list; .dot--news/finance/local/travel/education/schemes = about-gallery tile bands. landing/landing.js untouched.
+- Verified: node --check 0; landing-desks-qa.mjs 142/0; landing-gate-rm.mjs GATE DONE 11 axe runs 0 violations; screenshots %TEMP%\opencode\landing-desks\*.png; logs landing-desks-qa.log, landing-gate-desks.log. Handoff: .ai/handoffs/2026-12-28-1844-landing-desks-why.md.
+
+
+## 2026-12-28 18:43 - Landing #news section background = --paper (local only)
+- Owner: "why the background is grey, make it like other sections" (screenshot of #news spotlight). landing/landing.css: .sec-news background ar(--paper-2) -> ar(--paper) + comment updated; panel .nspot keeps its hairline border. Verified computed bg equal to #desks light/dark, overflowX 0, screenshots 1440/390 light+dark reviewed. #why still on --paper-2, untouched.
+
+
+## 2026-12-28 18:49 - Landing #about headline rewritten (local only)
+- Owner wanted the #about line to hit harder. #aboutTitle is now "News today. Petrol and gold rates. Train running status. Exam results. Government schemes. You ask. We check the source, date the answer, and say it in plain words." Same five search phrases kept intact; the tail now has a voice. Rendered 3 lines at 1440, 8 at 390, overflowX 0, no errors; screenshots %TEMP%\opencode\landing-desks\*-about-h.png.
+
+
+## 2026-12-28 19:05 - Landing #about: six AI hero-object images live in the cards (local only)
+- Owner sent six Gemini PNGs (2304×1728): "compress, alt text rename and use". New files: landing/img/desk-{news,education,schemes,finance,local,travel}-hero.webp (960×720, 32-97 KB) + -hero-480.webp (480×360, 8-22 KB) - 407 KB total. Each is a top-left 2128×1596 (4:3) crop of the source, which removes the Gemini corner watermark on all six, Lanczos-resized and WebP-encoded (q80/q78). Old desk-*.webp Wikimedia photos left on disk (still used by #desks stage/thumbs).
+- landing/index.html #about: six imgs -> img/desk-<desk>-hero.webp + srcset 480w/960w, new descriptive alt text; .about-credit line removed; comment rewritten. landing/landing.css about block: --tile sampled from each image's top backdrop (news #B8D4EC, education #E8BDBF, schemes #A5D2B1, finance #C9BFE4, local #B5D4EE, travel #DADC7B), .acard-media frame (padding/band/radius) removed with a 24px tile->transparent ::after blend strip, --tile-band and .about-credit rules deleted. landing.js untouched.
+- Verified: about-hero-qa.mjs pass=455 fail=0 (1440/1024/768/390/320; images load, alt, tile == backdrop, flush 4:3, no overlay/overflow errors, axe #about 0 violations each, hover zoom, paging, dark theme tiles pastel); screenshots %TEMP%\opencode\desk-heroes\shots\*.png reviewed (Paper 1440 pages 1/2/3, Ink 1440, 768, 390, 320). Not re-run: landing-gate-rm.mjs (full-page gate) and HERO/DESKS QA - #about-only change, landing.js untouched, axe #about run inside about-hero-qa. Handoff: .ai/handoffs/2026-12-28-1905-landing-about-desk-hero-images.md. Open note for #desks/#why session: old desk-*.webp photos still show in #desks without a visible credit now that .about-credit is gone.
+
+
+## 2026-12-28 19:21 - Brand logo: new glossy ribbon mark implemented on landing (local) and live site
+- New mark extracted from owner's 2048px source (grey bg + Gemini sparkle removed): assets/brand/logo-*.webp (10 sizes) + logo-contact-sheet.png rewritten; logo-64.webp still absent (was absent before).
+- Landing :8765: landing/img/saralhelp-mark.webp (topbar mark 30px, footer credit 28px), img/favicon-32.png, img/apple-touch-icon.png; landing/index.html 3 lines + icon links; mark-ribbons.svg removed.
+- Live: R2 media/site/logo-mark.v2.webp + logo.v2.webp; snippets 30/31 posts + option + rebuild_cache to v2; WP site_icon 2680; state/site-assets.json publisher_logo_url v2 + 10 posts' static JSON-LD logo.v1 -> v2; LiteSpeed + Cloudflare purge all.
+- Checked: served HTML on 7 pages (v2 x3, 0 v1, new icon urls); Playwright live header/footer/drawer (naturalWidth 512, 0 errors), /news/ /finance/ /travel/ /education/ /schemes/ /local/; local 1440/390 dark+light (overflowX 0, 3 logo files 200, 0 bad responses).
+- Known pre-existing: article pages on live return HTTP 500 "critical error" (not caused by this change; article JSON-LD updated in DB only); header mark hidden <=360px by existing snippet 31 rule; landing still local only, not deployed.
+
+## 2026-12-28 19:46 - Landing: scroll-choreographed logo animation (local only)
+- Owner asked for the animation from Downloads/SaralHelp — Scroll-Choreographed Logo.html. landing/index.html: topbar .top-mark anchor replaced by a fixed `<a class="float-logo" href="#top" aria-label="SaralHelp - back to top">` right after .topbar (img/saralhelp-mark.webp unchanged; .float-glow + .float-spin wrappers). landing/landing.css: .top-mark rules replaced by .float-logo/.float-glow/.float-spin, kineticBurst (1.35s) + kineticBurstLoop (3.2s) keyframes, glow, focus ring, reduced-motion block; .float-logo phone home added at <=899. landing/landing.js: one new IIFE at the end - active section via elementFromPoint at viewport centre, home top-centre (40px y12 / 44px y8 <=899), burst-once on every section change (calm in hero), #open at >=768px docks right-middle beside .close-title (168px >=1024 / 140px), glow .75, burst-loop, tracks the title; phones stay home; reduced motion static; no-JS static CSS fallback.
+- Verified: node --check exit 0; logo-anim-qa.mjs pass=338 fail=0 across 1920/1440/1280/1024/768/390/320 + reduced-motion + no-JS (geometry, burst names/durations, glide, dock tracking, zero overlap in #open at activation/mid/bottom, focus ring, CTA tone, overflowX 0, 0 errors); landing-fit.mjs overflowX 0; landing-gate-rm.mjs GATE DONE 11 axe runs 0 violations 0 errors. Screenshots %TEMP%\opencode\logo-anim\shots\*.png. Handoff .ai/handoffs/2026-12-28-1946-landing-logo-scroll-animation.md. Notes: .top-mark gone (temp script probe-fixed.mjs stale); #desks/#why 19:21 pinned-scene session was still editing landing.css/landing.js - re-check .float-logo + the landing.js IIFE survive if they write again.
+
+
+## 2026-12-28 20:52 - Landing logo animation v2: per-section gutter dock (local only)
+- Owner asked for the demo choreography on the real sections with size/placement adjusted per section. landing/landing.js trailing IIFE (from comment ~line 769 to end) replaced: hero home calm; paper sections dock at the bottom of the free side gutter of their content column (about right 168px then left 120px as the news panel arrives; news left 120px; desks home because its scene is full-bleed; why left 168px), docked = glow + kineticBurstLoop; candidate must clear the content column by 4px and pass a 5x5 content hit-test; dock re-checked while scrolling (re-pick other corner or glide home); data-tone light/dark softens glow on light paper (.5 vs .75); #open keeps beside-title dock/tracking; home for sections without a gutter and all viewports <1900. landing/landing.css: one added rule `.float-logo.is-enlarged[data-tone="light"] .float-glow { opacity: .5; }` + comment. landing/index.html: .float-logo comment only.
+- Verified on the 20:48 build: node --check 0; logo-anim-qa2.mjs pass=1333 fail=0 (11 contexts 1920/1900 light+dark/1600/1440 dark+light/1280/1024/768/390/320, per-section DOM-derived dock expectation, independent hit-test, resize, focus ring, CTA tone, reduced motion, no-JS); landing-fit overflowX 0; landing-gate-rm GATE DONE 0 page errors (1 axe violation is the #desks session's .dk-open aria-label). Screenshots %TEMP%\opencode\logo-anim\shots-qa2 (27). Handoff .ai/handoffs/2026-12-28-2052-landing-logo-gutter-dock.md. Note: #desks/#why session still saving files (latest 20:48) - re-check the .float-logo anchor/CSS/IIFE if they write again.
+
+
+## 2026-12-28 21:15 - Live header menu: Nimbus "Waterline" liquid-glass nav is live
+- Source: Nimbus UI - Liquid Navbar "Waterline" (Guglielmo Giannattasio, MIT, 21st.dev/@gughigug/components/liquid-glass-navbar), ported to vanilla JS/CSS (no React/Tailwind/TS added).
+- Files: wp/liquid-glass.css (v56 block + old v1-nav/lens/glow removed), wp/liquid-glass.js (mkNvItems + initNvNav port), wp/saralhelp-liquid-glass-header.html (snippet 31: nv-capsule + nv-glass/nv-water/nv-drop + nv-nav), wp/saralhelp-liquid-glass-styles.html (snippet 29: liquid-glass.v56.css + v23.js).
+- Live: R2 liquid-glass.v56.css + v23.js uploaded; snippets 29 & 31 posts + option updated + rebuild_cache; LiteSpeed + Cloudflare purge_everything; served HTML/CSS/JS verified; rendered /news/, /, /finance/ light+dark 1440 + /news/ 390: 0 errors, no overflow; click News->Travel works.
+- Behaviour: water drop on active desk, gooey split on desk click (360 ms then navigate), ripple on press, hover meniscus, per-desk icon scene (News pop, Local drop, Finance spin, Schemes glow, Education wave, Travel plane), CSS fallback when WebGL/GPU off, reduced-motion instant, keyboard arrows move focus, drawer unchanged <=900.
+- Breakpoints: More hidden <=1080, Sign in hidden <=1000, compact items <=1150, tighter <=930, mobile <=900 drawer (320-900 zero overflow checked).
+- Pre-existing untouched: article pages HTTP 500; ViewTransition pageerror on page-to-page clicks (present on baseline); landing preview not changed.
+
+## 2026-12-28 21:16 - Landing #desks rebuilt: statement headline + black pinned stage with ink-blot carousel (local only)
+- Brief: owner's four pasted images (apple.com/iphone setup) + 21st.dev Ink Blot Carousel for the wide card. Files: landing/index.html (only #desks), landing/landing.css (only the "02 six desks" block), landing/landing.js (only the initScrollScenes IIFE; #why scene untouched).
+- Structure: h2#desksTitle.about-h on paper -> .desks-dark black stage (600svh track, sticky 100svh scene) -> shared .dk-ink ink-blot carousel card (feTurbulence + feDisplacementMap mask, 1800ms) -> segmented pill (6 desk buttons, active yellow on #48484A) -> caption (h3.dk-lead yellow + keyword line grey + "Open the desk" link) -> 5-card row. Fallback stacks the six slides with their own wide links, 44px Open links and a sideways-peeking card strip.
+- Behaviour: scroll steps switch desks; the blot reveals the next desk photo (tap origin when tapping the card); tap/swipe/ArrowLeft/Right/pill buttons; 6s autoplay with bottom progress line, hover/focus/off-screen/tab-hidden pause, pause button; stops at the last desk.
+- Verified: landing-desks-v3-qa.mjs 301/0; landing-gate-rm.mjs GATE DONE 0 violations / 0 errors; node --check 0; screenshots %TEMP%\opencode\landing-ink\ + %TEMP%\opencode\landing-desks-new\. Handoff .ai/handoffs/2026-12-28-2116-landing-desks-ink-carousel.md.
+- Open: #why pinned scene awaiting owner approval; placeholder photos to be replaced; float-logo dock owner should re-run logo-anim-qa2.mjs (#desks no longer full-bleed at >=1900; 1920 sanity check ok).
+
+
+## 2026-12-28 22:44 - Landing #desks v4: full-screen wallpaper + giant wordmark + hairline text + varied cards (local only)
+- Supersedes the 21:16 card version on the pinned stage: .dk-ink is now the full-viewport wallpaper (ink-blot carousel on top of the scrim), the wide card is gone, the statement stack (silver desk wordmark in hero type, 1px hairline, weight-300 line, yellow Open the desk link) sits in its place, the pill + 44px pause circle sit above a bottom-anchored row of five cards at five different heights (76/100/62/90/70%) that rise in with an Apple-style stagger. Fallback (phones/tablets/reduced motion/short windows) unchanged.
+- Files: landing/index.html (only #desks: span.dk-hair added), landing/landing.css (only the "02 six desks" block), landing/landing.js (only the initScrollScenes IIFE).
+- Verified: landing-desks-v4-qa.mjs 370/0; landing-gate-rm.mjs GATE DONE 9 axe runs 0 violations 0 page errors; node --check 0; screenshots %TEMP%\opencode\landing-stage\. Handoff .ai/handoffs/2026-12-28-2244-landing-desks-fullscreen-wallpaper.md.
+- Open: owner approval of #desks; placeholder wallpapers/cards to be replaced; #why still awaiting review.
+
+
+## 2026-12-28 23:08 - Landing floating logo glow removed (local only)
+- Owner asked to remove the subtle background behind the animating logo. landing/index.html: `.float-glow` span removed from the `.float-logo` anchor. landing/landing.css: all `.float-glow` rules deleted; `kineticBurst`/`kineticBurstLoop` keyframes are transform-only (cyan drop-shadow pulses removed); neutral drop-shadow on `.float-spin` kept. landing/landing.js: `toneAt()` + `data-tone` removed from `place()`.
+- Verified: node --check 0; logo-anim-qa2.mjs pass=1260 fail=0 on the 22:56 build (new assertions: no `.float-glow` in DOM/stylesheets, no cyan glow colour, single child, computed filter neutral); screenshots %TEMP%\opencode\logo-anim\shots-qa2 clean on Paper and Ink. Handoff .ai/handoffs/2026-12-28-2308-landing-logo-glow-removed.md. Notes: 22:56 headline session changed #about height; QA CTA-tone probe moved to about top + 40; keep the `.float-logo` anchor, `.float-spin` CSS and trailing IIFE if landing files are rewritten again.
+
+
+## 2026-12-28 23:32 - Landing hero: flat wordmark + aurora arc name (local only)
+- Owner asked for no gradient on "SaralHelp" and an Apple-level aurora gradient on the arc card name (Gold 24K screenshot). landing/index.html lines 86-87: grad-text removed from .hero-word and #heroLineTxt (flat #F5F5F7). landing/landing.css hero block: .grad-text is now the aurora (rose + cyan radial tints over a cyan-azure-iris-orchid-rose-coral-gold-mint-aqua 100deg loop, 400% 100%, auroraSweep 14s linear infinite, seamless); .hero-word color --hero-fg; .hero-line.is-in > span keeps lineIn; .wname .grad-text / .wname.is-in .grad-text use auroraSweep 14s; @keyframes gradSweep kept for #desks .dk-lead only. Forced-colors rule kept. No JS change.
+- Verified (23:21/23:27 build): aurora-qa.mjs pass=118 fail=0 (wordmark/line flat, single .grad-text = arc name, aurora bg/size/clip/animation, rotations, reduced motion static, overflowX 0, 0 errors, min stop contrast 7.23:1 on black); screenshots %TEMP%\opencode\aurora (hero-after-1900/1440/390, gold24k-crop-1900, phases.png); landing-fit overflowX 0; gate 1440 dark/light 0 violations (remaining gate contrast violations are the #why carousel session's). Handoff .ai/handoffs/2026-12-28-2332-landing-hero-aurora-name.md. Notes: other sessions saving landing files at 23:21-23:27 - my edits + float-logo verified intact; keep aurora rules and the gradSweep keyframes (dk-lead).
+
+
+## 2026-12-28 23:41 - Landing #desks v5: scroll-only stage, no pill/autoplay controls, taller cards, faster steps (local only)
+- Removed the segmented pill and the autoplay timer / progress bar / pause button (#desks switches on mouse scroll only; tap, swipe and arrow keys just jump the scroll to a step). Track 600svh -> 425svh (65svh per desk), ink blot 1800 -> 1400ms, wallpaper zooms with scroll progress (--f) inside each step. Card row clamp(190px, 32svh, 320px) with heights 84/100/72/94/80%: every card taller.
+- Files: landing/index.html (nav.dk-pill removed from #desks), landing/landing.css ("02 six desks" block), landing/landing.js (initScrollScenes desks part).
+- Verified: landing-desks-v5-qa.mjs 326/0; landing-gate-rm.mjs GATE DONE 9 axe runs 0 violations 0 page errors; node --check 0; screenshots %TEMP%\opencode\landing-stage5\. Handoff .ai/handoffs/2026-12-28-2341-landing-desks-v5-scroll-only.md.
+- Notes: #desksTitle text was changed outside this session; placeholder photos still; #why is being rebuilt by the 23:18 session (initWhyOrbit) and hero typography by the 23:16 session.
+
+
+## 2026-12-29 00:05 - Landing hero: wordmark -> keyword line gap (local only)
+- landing/landing.css only: .hero-line margin-top clamp(14px, 2.7vh, 30px) under @media (min-width: 360px) and (min-height: 640px); base stays clamp(4px, .9vh, 10px) for tiny/short viewports. Gap 25px at 1440x900 (was ~9), 18-27px on normal phones/tablets/desktops, unchanged at 320x568 and 1024x600.
+- Verified: hero-gap-check2.mjs (row-rect vs card-rect intersections 0; pre-existing 1024x600 touch unchanged), screenshots %TEMP%\opencode\hero-gap\v2-*.png. Old hero-line-qa.mjs 89/5 (its vertical-only clearance rule at 1440x900 + unchanged 320 case).
+
+
+## 2026-12-29 00:13 - Landing: section eyebrow labels removed (local only)
+- Removed the last two section eyebrows (#news "01 — Latest news", #open "04 — Start here") from landing/index.html and their unused CSS (.eyebrow, .eyebrow--dk, .n-eyebrow). #desks/#why had none left.
+- Verified: landing-gate-rm.mjs GATE DONE 0 violations 0 page errors; screenshots %TEMP%\opencode\eyebrow-rm\. Flag for #why owner: orbit "Open the desk" buttons are 102x40 at 390 (under 44).
+
+
+## 2026-12-29 00:12 - Landing #why statement heading, 2x orbit strip, Education = courses (local only)
+- landing/index.html: #why .ow-top now only h2#whyTitle statement (96 chars) like #about; #why education slide copy = courses (Courses & careers / EDUCATION, meta, desc, Inside Engineering 14 / Computing 3 / Management 10 / Medical 7); hero Education data-line, #about Education card line, #desks Education dk-line and the two Education image alts switched to courses copy. landing/landing.css .ow-* block: .ow-top/.ow-title = .about-h type; pinned statement centred at top; orbit strip 2x (pitch 204-330, plate 112-176, label 16-20, arrows 48-64x76 + 24px svg, radius 36). landing/landing.js initWhyOrbit: incoming plate fades in over the last 28% of its arc so it never crosses the statement.
+- Verified: why-v6-qa.mjs pass=478 fail=0 (pinned 1920/1440/1280/1024/1000x660 light+dark, fallback 900/390, mid-transition samples, axe #why 0, page-wide copy checks); landing-fit overflowX 0; landing-gate-rm GATE DONE 0 errors, 0 axe at 1440/390/1440-reduced (320-dark #news facts contrast belongs to the concurrent #news session). Screenshots %TEMP%\opencode\why-aurora\shots. Handoff .ai/handoffs/2026-12-29-0012-landing-why-statement-strip-education.md. Keep: .ow-title statement, the strip sizes, the incoming fade line, hero aurora rules, float-logo anchor/CSS/IIFE.
+
+
+## 2026-12-29 00:53 - Landing #why orbit typography -> Apple/SF voice (local only)
+- landing/landing.css .ow-* block only: sentence case + SF Pro semibold 600 everywhere in the #why orbit scene (removed the carousel's 300/800 uppercase title, 800 number, 700 card name): .ow-l1 clamp(1.25rem,2.1vw,2rem)/600 ink-2, .ow-l2 clamp(2.6rem,5.6vw,5rem)/600 -.032em ink; kicker 12.5px/600; cname 600; num b 600; .ow-ik 11-12px 600 .06em; thumb labels 600. No copy/JS/layout changes.
+- Verified: why-type-qa.mjs pass=222 fail=0 (weights/case/tracking/family, title clears card, axe #why 0 at 1920/1440/1280/1024/1000x660 + fallback 900/390); why-v6-qa.mjs 478/0; landing-fit overflowX 0. Screenshots %TEMP%\opencode\why-font\shots. Handoff .ai/handoffs/2026-12-29-0053-landing-why-apple-typography.md. Not re-run: full gate. Other session saved index.html at 00:43:04 - all earlier markers intact.
+
+
+## 2026-12-29 01:08 - Landing #why orbit strip: flat tiles + 3 visible (local only)
+- landing/landing.css .ow-thumb* rules only: .ow-thumb.is-on drop shadow removed -> 1px var(--line) hairline outline (dark rule background only); .ow-thumb-plate drop shadow removed -> flat 4px ring; --pitch clamp(144px, 15.4vw, 236px) so the JS window shows 3 tiles at every pinned size (plates stay 112-176px).
+- Verified (01:03 build): why-v6-qa.mjs pass=538 fail=0 (vis === 3 at 1920/1440/1280/1024/1000x660 light+dark, active box-shadow none, outline solid 1px, plate box-shadow ring only, statement/education/plate-fade/fallback/axe #why all pass); landing-fit overflowX 0 at 6 widths. Screenshots %TEMP%\opencode\why-aurora\shots (1440 Paper/Ink, 1920 Paper). Handoff .ai/handoffs/2026-12-29-0108-landing-why-strip-flat-3tiles.md. Not re-run: full gate. Other session saved landing files at 01:05:19; markers re-verified.
+
+
+## 2026-12-29 01:11 - Landing hero arc name flat white (local only)
+- Removed the aurora gradient (.grad-text, auroraSweep) and class from #wheelNameTxt; .wname colour = var(--hero-fg) like the SaralHelp wordmark, wnameIn fade kept. Verified rgb(245,245,247), background none, 0 page errors; screenshot %TEMP%\opencode\wname-white\.
+
+
+## 2026-12-29 01:21 - Landing #about cards: Wiloke hover effect (local only)
+- landing/landing.css #about .acard* rules only: .acard::before tile layer (z 0) + colour transition; copy z 2, media z 1 (filter transition), go disc z 3 (opacity transition), img transition transform .2s linear. Hover: hovered card img scale(1.05) 200ms linear; siblings (.acards:hover .acard:not(:hover) and the :has(.acard:focus-visible) keyboard twin) go colour #F5F5F7, tile/photo filters brightness(.5) saturate(0) contrast(1.2) (+ blur(20px) on media), go disc opacity .22.
+- Verified: about-hover-qa.mjs pass=199 fail=0 (1920/1440 Paper+Ink/1280/1024, rest clean, hover/switch/out, keyboard focus parity, reduced motion none, overflowX 0, 0 errors, axe #about 0); about-hero-qa.mjs 455/0; landing-fit overflowX 0. Screenshots %TEMP%\opencode\about-hover\shots. Handoff .ai/handoffs/2026-12-29-0121-landing-about-wiloke-hover.md. Note: arc-name aurora removal at 01:08 was the owner's own request (flat white now) - not reverted.
+
+
+## 2026-12-29 01:54 - Live header nav: coloured water pill removed (LIVE)
+- Owner disliked the coloured glossy "water pill" on the active nav item (News). wp/liquid-glass.css v61 block hides `.nv-water` + `.nv-drop` and marks the current/hover/focus item with a neutral 2px currentColor underline; wp/liquid-glass.js initNvNav returns right after the `.nv-glass` creation (water shader/drop/RAF disabled); wp/saralhelp-liquid-glass-styles.html refs bumped.
+- Deployed live: R2 liquid-glass.v61.css + liquid-glass.v27.js, snippet 29 bumped (v60->v61, v26->v27, rebuild_cache), LiteSpeed + CF purged; live /news/ light+dark 18/0 (head refs, water hidden, glass kept, underline, no pill, no errors). Rollback = snippet 29 back to v60/v26 (still on R2). Handoff .ai/handoffs/2026-12-29-0154-live-header-nav-flat-active.md. Landing untouched.
