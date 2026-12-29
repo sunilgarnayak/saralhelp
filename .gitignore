@@ -27,3 +27,7 @@ state/feeds-cache.json
 state/seen-urls.json
 state/incoming.json
 state/publish-preview/
+
+data/edu-atlas/raw/
+data/edu-atlas/out/school/
+data/edu-atlas/out/hei/

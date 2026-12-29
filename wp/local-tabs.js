@@ -1,10 +1,11 @@
 /* SaralHelp Local — tab bar + bento service directory panels below the map (page 16).
-   Served from R2: https://saralhelp.com/media/site/local-tabs.v7.js
+   Served from R2: https://saralhelp.com/media/site/local-tabs.v9.js
+   v9: registers the self-rendering Education tab (edu-atlas) — panels map + paint guard + badge skip.
    Tabs: MyNeta (existing #local-reps — untouched), Hospitals, Schools & Colleges, Government Offices,
-   Public Utility Office, Tourist Attraction. Every service tab renders a category bento: an accent count
+   Public Utility Office, Tourist Attraction, Education. Every service tab renders a category bento: an accent count
    tile, the nearest/featured place, live stats, category tiles that filter the list, and a photo-led bento
-   grid with progressive "Show more". All tabs and the map share the single dataset from
-   window.SHLocalDir (local-directory-engine). No invented POIs or numbers. */
+   grid with progressive "Show more". Service tabs share the dataset from
+   window.SHLocalDir (local-directory-engine); Education reads the official education-atlas dataset. */
 (function () {
   'use strict';
   var nav = document.getElementById('localTabs');
@@ -16,7 +17,8 @@
     schools: document.getElementById('ltab-schools'),
     government: document.getElementById('ltab-government'),
     utility: document.getElementById('ltab-utility'),
-    tourism: document.getElementById('ltab-tourism')
+    tourism: document.getElementById('ltab-tourism'),
+    education: document.getElementById('ltab-education') // rendered by edu-atlas.vN.js (self-rendering)
   };
   var ICONS = {
     hospitals: '<path d="M12 5v14M5 12h14"/>',
@@ -340,6 +342,7 @@
 
   function paint(name) {
     var panel = panels[name]; if (!panel) return;
+    if (!CFG[name]) return; // education (edu-atlas.vN.js) paints its own panel
     var cfg = CFG[name];
     panel.style.setProperty('--c', cfg.color);
     panel.classList.remove('is-loading');
@@ -375,6 +378,7 @@
   function updateCounts() {
     tabs.forEach(function (t) {
       var k = t.getAttribute('data-ltab'); if (k === 'myneta') return;
+      if (t.getAttribute('data-self') === '1') return; // education badge is owned by edu-atlas
       var base = tabLabels[k] || (CFG[k] && CFG[k].label) || k;
       var n = ds && ds.tabs && ds.tabs[k] ? ds.tabs[k].length : 0;
       t.innerHTML = esc(base) + (ds ? ' <span class="shtab-n">' + fmtNum(n) + '</span>' : '');
