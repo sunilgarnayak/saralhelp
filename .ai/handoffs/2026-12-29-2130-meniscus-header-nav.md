@@ -34,3 +34,10 @@ Delete wp-content/mu-plugins/saralhelp-meniscus-nav.php on milesweb (assets stop
 - Firefox/Safari untested (site-wide known gap; color-mix() needs modern browsers).
 - Real screen-reader pass not done; axe + keyboard + landmarks verified only.
 - The harness 404 is its missing favicon (local-only artifact).
+
+## v2 update (same day, ~22:10 IST) - entire header + SF Symbols (D-119)
+- Owner: apply to the ENTIRE header + use Apple SF Symbols assets. Now live as meniscus-nav.v2.* (mu-plugin refs bumped; v1 left on R2 unreferenced).
+- Full-header mode: dock absolute inset 0 over .v1-capsule (nav forced position:static - liquid-glass.css had .nv-nav position:relative which would hijack the containing block); desk track inset via JS-measured padding between .v1-left content edge and .v1-actions left edge (pads ~392/388 at 1440, adaptive); surface line 10px below the capsule top (bead 37px radius 18.5 stays on-page); plate clipped to the capsule pill (CSS radius + overflow hidden on the svg); socket path parametrised with surface y (socketPath g.top); rise = H/2 - inset.
+- Stacking (empirically settled): liquid-glass.css line 1526 gives capsule children z1; the dock must sit at z0 and .v1-left/.v1-actions at z2 (scoped .mn-capsule rules, specificity (0,4,2)).
+- Glyphs: Apple SF Symbols 7 Regular from TIUCSIB/sfsymbols-svg mirror (newspaper, mappin, chart.bar, checkmark.seal, graduationcap, paperplane), numbers rounded to 2 decimals, rendered fill=currentColor (class mn-icon-sf). Raw SVGs kept at .ai/tmp-sf-symbols/ (NOT committed). LICENSE: SF Symbols agreement covers Apple-platform apps; web use is outside it - flagged to owner, swap = one ITEMS block.
+- Verified: harness 1440/1024/931 (full mode, keyboard, drag mid-frame, shrink 64->52, 0 overflow/errors, axe clean), live /news/ + /education/ (dock=capsule, logo/actions on plate, aria-current correct). /finance/ goto times out (pre-existing page-load behaviour).

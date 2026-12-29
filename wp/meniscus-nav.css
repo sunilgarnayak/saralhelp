@@ -67,7 +67,7 @@ html[data-theme="dark"] .mn-dock {
 .mn-bead {
   position: absolute;
   left: 0;
-  top: 0;
+  top: var(--mn-inset, 0);
   width: var(--mn-bead);
   height: var(--mn-bead);
   margin: calc(var(--mn-bead) / -2) 0 0 calc(var(--mn-bead) / -2);
@@ -150,3 +150,33 @@ html[data-theme="dark"] .mn-label { color: var(--mn-accent); }
 @media (prefers-reduced-motion: reduce) {
   .mn-bead { transition: none; }
 }
+
+/* ============ Full-header mode (>=901px): the plate IS the header capsule surface ============ */
+
+/* The dock stretches over the whole capsule; the desk track is inset between the logo
+   (.v1-left) and the action cluster (.v1-actions) by JS-measured padding. */
+.mn-dock.mn-full {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  --mn-inset: 10px; /* surface line: keeps the bead's upper half inside the viewport */
+}
+.mn-dock.mn-full .mn-under { display: none; }
+.mn-dock.mn-full .mn-plate {
+  /* Clip the plate to the capsule's pill shape (the path's own corner radius is smaller). */
+  border-radius: 999px;
+  overflow: hidden;
+}
+html body .sh-lg-header .v1-capsule.mn-capsule { position: relative; }
+/* liquid-glass.css makes .nv-nav position:relative - that would become the dock's containing
+   block; in full mode the nav must be static so the dock stretches over the whole capsule. */
+html body .sh-lg-header .v1-capsule.mn-capsule > .nv-nav.mn-host { position: static; flex: 1 1 0%; min-width: 0; }
+/* Logo and action cluster ride ON the plate: they must paint above the absolute dock
+   (liquid-glass.css puts capsule children at z-index 1; the dock sits at 0). */
+html body .sh-lg-header .mn-dock.mn-full { z-index: 0; }
+html body .sh-lg-header .v1-capsule.mn-capsule > .v1-left,
+html body .sh-lg-header .v1-capsule.mn-capsule > .v1-actions { position: relative; z-index: 2; }
+
+/* SF Symbols glyphs are filled outlines (Regular weight), not strokes. */
+.mn-icon-sf { fill: currentColor; stroke: none; }

@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 /**
  * SaralHelp Meniscus header nav (owner: "set the header menu as this" Meniscus liquid tab
  * bar, 2026-12-29). Enqueues the versioned meniscus assets on every frontend page; the JS
@@ -7,8 +7,8 @@
  * snippet bump race). Rollback: delete wp-content/mu-plugins/saralhelp-meniscus-nav.php.
  */
 add_action('wp_enqueue_scripts', function () {
-    wp_enqueue_style('sh-meniscus-nav', 'https://saralhelp.com/media/site/meniscus-nav.v1.css', array(), null);
-    wp_enqueue_script('sh-meniscus-nav', 'https://saralhelp.com/media/site/meniscus-nav.v1.js', array(), null, true);
+    wp_enqueue_style('sh-meniscus-nav', 'https://saralhelp.com/media/site/meniscus-nav.v2.css', array(), null);
+    wp_enqueue_script('sh-meniscus-nav', 'https://saralhelp.com/media/site/meniscus-nav.v2.js', array(), null, true);
     add_filter('wp_script_attributes', function ($attr) {
         if (isset($attr['id']) && $attr['id'] === 'sh-meniscus-nav-js') {
             $attr['defer'] = true;

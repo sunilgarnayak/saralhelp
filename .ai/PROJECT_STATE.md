@@ -917,3 +917,6 @@ Each installed folder has SOURCE.md (repo URL + path) + the repo LICENSE. Clones
 
 ## 2026-12-29 ~21:20 - Live header menu = Meniscus liquid tab bar (D-118)
 Live on every WP page: media/site/meniscus-nav.v1.css/.js (R2) enqueued by NEW mu-plugin saralhelp-meniscus-nav.php; JS swaps #shPrimaryNav label links for the vanilla-ported Meniscus tab bar (six pillars, aria-current, drag scrub, arrows roving focus; hidden <=900px). WPCode #29 untouched. Landing / unaffected (static topbar). Verified local harness + live /news/ /travel/ /finance/ /about/ light, 0 errors/overflow; details + rollback (delete mu-plugin) in .ai/handoffs/2026-12-29-2130-meniscus-header-nav.md. Original React TSX saved at components/ui/meniscus-liquid-tab-bar.tsx (repo has no React stack; motion npm NOT installed - only the 21st demo needs it).
+
+## 2026-12-29 ~22:10 - Meniscus header v2 LIVE (D-119)
+Live bar: meniscus-nav.v2.css (6175 B, sha 8331449c6be6) + meniscus-nav.v2.js (27120 B, sha a2a948447cb8) via mu-plugin (refs bumped v1->v2). The liquid plate now IS the entire header capsule (logo + desks + SF Symbols glyphs + actions on one surface; bead dips the top edge, inset 10px surface). WPCode #29 still untouched. Rollback: mu-plugin refs -> v1 (still on R2) or delete mu-plugin.
