@@ -54,7 +54,87 @@
   });
   setTheme(root.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
 
-  /* ---------- reveals ---------- */
+  /* ============ header: 6-desk liquid menu + sky toggle
+   (ports of 21st.dev components: Liquid Glass Tab Bar by @floodesign,
+   extended stage geometry to six desks; sky toggle rebuilt from
+   @ravikatiyar162's Sky Toggle; drawer/frost idioms local) ============ */
+(function () {
+  var nav = document.querySelector('.sh-nav'), sky = document.getElementById('shSkyToggle');
+  var root = document.documentElement;
+  if (!nav || !sky) { return; }
+
+  /* ---- six-desk liquid tab bar ---- */
+  var B6 = [290, 560, 830, 1100, 1370, 1640], PL = 140;
+  var S = B6.map(function (cx, n) {
+    return { lens: cx, x: B6.map(function (v, j) {
+      return v + (j < n ? -1 : j > n ? 1 : 0) * 12 * Math.min(Math.abs(j - n), 2);
+    }) };
+  });
+  var stage = nav.querySelector('.lgt-stage');
+  var lens = nav.querySelector('.lens'), rim = nav.querySelector('.rim');
+  var refrs = nav.querySelectorAll('.refr'), lc = nav.querySelector('.lc');
+  var items = Array.prototype.slice.call(nav.querySelectorAll('.item'));
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cur = { lens: S[0].lens, x: S[0].x.slice() }, raf = 0;
+
+  function paint() {
+    var L = cur.lens - 245;
+    lens.style.left = rim.style.left = L + 'px';
+    lens.style.setProperty('--L', L + 'px');
+    refrs[0].style.left = refrs[1].style.left = (PL - L) + 'px';
+    lc.style.left = (L - PL) + 'px';
+    items.forEach(function (el, j) { el.style.left = cur.x[j] + 'px'; });
+  }
+  function fit() {
+    var k = Math.max(0.12, Math.min(0.26, (nav.clientWidth - 16) / 1880));
+    stage.style.transform = 'scale(' + k + ') translate(-50%,-50%)';
+  }
+  if (window.ResizeObserver) { new ResizeObserver(fit).observe(nav); }
+  window.addEventListener('resize', fit);
+  fit(); paint();
+
+  /* damped spring (~14% overshoot): same constants as the original component */
+  var z = 0.53, wn = 11.1, wd = wn * Math.sqrt(1 - z * z), kz = z / Math.sqrt(1 - z * z);
+  function sp(t) { return t <= 0 ? 0 : 1 - Math.exp(-z * wn * t) * (Math.cos(wd * t) + kz * Math.sin(wd * t)); }
+  items.forEach(function (el, n) {
+    el.addEventListener('click', function (e) {
+      e.preventDefault();
+      items.forEach(function (o, j) { o.classList.toggle('on', j === n); });
+      var from = { lens: cur.lens, x: cur.x.slice() }, to = S[n];
+      cancelAnimationFrame(raf);
+      if (reduce) { cur = { lens: to.lens, x: to.x.slice() }; paint(); }
+      else {
+        var t0 = performance.now();
+        (function tick(now) {
+          var t = (now - t0) / 1000, p = t > 1.2 ? 1 : sp(t);
+          cur = { lens: from.lens + (to.lens - from.lens) * p, x: from.x.map(function (v, j) { return v + (to.x[j] - v) * p; }) };
+          paint();
+          if (p < 1) { raf = requestAnimationFrame(tick); }
+        })(t0);
+      }
+      var href = el.getAttribute('href');
+      window.setTimeout(function () { window.location.href = href; }, reduce ? 0 : 330);
+    });
+  });
+
+  /* ---- sky toggle: same Paper/Ink system, one playful switch ---- */
+  function syncSky() {
+    sky.setAttribute('aria-checked', String(root.getAttribute('data-theme') === 'dark'));
+  }
+  syncSky();
+  if (window.MutationObserver) {
+    new MutationObserver(syncSky).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+  sky.addEventListener('click', function () {
+    var nextDark = root.getAttribute('data-theme') !== 'dark';
+    var b = document.querySelector('[data-theme-set="' + (nextDark ? 'dark' : 'light') + '"]');
+    if (b) { b.click(); }
+    syncSky();
+  });
+
+})();
+
+/* ---------- reveals ---------- */
   (function initReveal() {
     var nodes = $$('.rv');
     if (PIN_MQ.matches === false && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -465,7 +545,10 @@
   else if (PIN_MQ.addListener) { PIN_MQ.addListener(function (e) { setPin(e.matches); }); }
   setPin(PIN_MQ.matches);
 
-  /* ---------- about gallery: the two round arrows page one card at a time ---------- */
+  /* ---------- about gallery: drag-free carousel (21st.dev carousel-08 motion) ----------
+     Port of ShadcnSpace "Apple Card Carousel" (carousel-08, MIT) motion to the existing pastel cards: drag-free glide with
+     momentum and no snap points (touch uses the native momentum scroller), mouse/pen drag with a fling, and the two round
+     arrows page one card at a time with a tween. Card lift (1.02) and arrow turn (45deg) live in landing.css. */
   (function () {
     var track = $('#aboutCards'), prev = $('[data-ac-prev]'), next = $('[data-ac-next]');
     if (!track || !prev || !next) { return; }
@@ -481,6 +564,7 @@
       if (want !== null && Math.abs(track.scrollLeft - want * step()) <= 2) { want = null; }
     }
     function go(dir) {
+      stopGlide();
       var s = step();
       if (!s) { return; }
       var last = Math.round((track.scrollWidth - track.clientWidth) / s);
@@ -488,6 +572,49 @@
       want = Math.max(0, Math.min(last, cur + dir));
       track.scrollTo({ left: want * s, behavior: calm.matches ? 'auto' : 'smooth' });
     }
+    /* drag-free fling for mouse/pen (touch already scrolls natively with momentum) */
+    var drag = null, glide = 0, gRaf = 0, noClick = false;
+    function stopGlide() { if (gRaf) { window.cancelAnimationFrame(gRaf); } gRaf = 0; glide = 0; }
+    function glideStep() {
+      gRaf = 0;
+      var max = track.scrollWidth - track.clientWidth;
+      var before = track.scrollLeft, after = Math.max(0, Math.min(max, before + glide));
+      track.scrollLeft = after;
+      glide *= .93;
+      if (Math.abs(glide) < .5 || after === before) { glide = 0; want = null; sync(); return; }
+      gRaf = window.requestAnimationFrame(glideStep);
+    }
+    track.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    track.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'touch' || e.button !== 0) { return; }
+      stopGlide(); want = null;
+      drag = { id: e.pointerId, x: e.clientX, x0: e.clientX, left: track.scrollLeft, lastX: e.clientX, t: performance.now(), v: 0, moved: false };
+      try { track.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    track.addEventListener('pointermove', function (e) {
+      if (!drag || e.pointerId !== drag.id) { return; }
+      if (!drag.moved && Math.abs(e.clientX - drag.x0) > 4) { drag.moved = true; track.classList.add('is-dragging'); }
+      if (!drag.moved) { return; }
+      e.preventDefault();
+      var now = performance.now(), dt = Math.max(8, now - drag.t);
+      drag.v = drag.v * .7 + ((drag.lastX - e.clientX) / dt) * .3; // px per ms, positive = forward
+      drag.lastX = e.clientX; drag.t = now;
+      track.scrollLeft = drag.left - (e.clientX - drag.x);
+    });
+    function endDrag(e) {
+      if (!drag || e.pointerId !== drag.id) { return; }
+      var d = drag; drag = null;
+      track.classList.remove('is-dragging');
+      try { track.releasePointerCapture(e.pointerId); } catch (err) {}
+      if (!d.moved) { return; }
+      noClick = true; window.setTimeout(function () { noClick = false; }, 80);
+      if (performance.now() - d.t > 90) { d.v = 0; } // pointer rested before release: no fling
+      glide = Math.max(-42, Math.min(42, d.v * 16.7 * 1.35));
+      if (Math.abs(glide) > 1 && !calm.matches) { gRaf = window.requestAnimationFrame(glideStep); } else { want = null; sync(); }
+    }
+    track.addEventListener('pointerup', endDrag);
+    track.addEventListener('pointercancel', endDrag);
+    track.addEventListener('click', function (e) { if (noClick) { e.preventDefault(); e.stopPropagation(); } }, true);
     prev.addEventListener('click', function () { go(-1); });
     next.addEventListener('click', function () { go(1); });
     track.addEventListener('scroll', sync, { passive: true });
@@ -949,25 +1076,31 @@
   function home() {
     var vw = window.innerWidth, small = vw < 900;
     var size = small ? 44 : 40, y = small ? 8 : 12;
+    var slot = document.querySelector('.sh-nav'), sr = slot ? slot.getBoundingClientRect() : null;
+    if (sr && sr.width > 0) { return { size: size, x: Math.max(16, sr.left - size - 18), y: y, big: false }; }
     return { size: size, x: (vw - size) / 2, y: y, big: false };
   }
   function titleDock() {
     var vw = window.innerWidth, vh = window.innerHeight;
-    if (vw < 768 || !openSec) { return null; }
-    var size = vw < 1024 ? 140 : 168, mx = vw < 1024 ? 128 : 232; // 76px further in from the right than before (owner, 03:05)
+    if (!openSec) { return null; }
+    var phone = vw < 768;
+    // phones: a smaller mark on the right of the headline (the CSS leaves a right-hand column for it); tablet/desktop unchanged
+    var size = phone ? Math.round(Math.max(64, Math.min(104, vw * 0.22))) : (vw < 1024 ? 140 : 168);
+    var mx = phone ? 16 : (vw < 1024 ? 128 : 232); // 76px further in from the right than before (owner, 03:05)
+    var gap = phone ? 10 : 24, edge = phone ? 12 : 16;
     var tr = closeTitle && closeTitle.getBoundingClientRect();
     var cy = tr && tr.height ? tr.top + tr.height / 2 : vh / 2;
-    var y = Math.max(64, Math.min(cy - size / 2, vh - size - 44));
-    // sit mx from the right edge, but never closer than 24px to the widest headline line (the .ln blocks are full width;
-    // the inner spans are the ink width)
+    var y = Math.max(phone ? 56 : 64, Math.min(cy - size / 2, vh - size - 44));
+    // sit mx from the right edge, but never closer than 24px (10px on phones) to the widest headline line (the .ln blocks
+    // are full width; the inner spans are the ink width)
     var right = 0;
     if (closeTitle) {
       var sp = closeTitle.querySelectorAll('.ln > span');
       for (var i = 0; i < sp.length; i++) { var r = sp[i].getBoundingClientRect(); if (r.right > right) { right = r.right; } }
     }
-    var x = Math.max(vw - size - mx, right + 24);
-    x = Math.min(x, vw - size - 16);
-    return { size: size, x: x, y: y, big: true };
+    var x = Math.max(vw - size - mx, right + gap);
+    x = Math.min(x, vw - size - edge);
+    return { size: size, x: x, y: y, big: true, noCredit: phone };
   }
   function placeCredit(d) {
     if (!credit) { return; }
@@ -1053,7 +1186,7 @@
     if (id === 'top') { mode = 'home'; dockBox = null; place(home()); clearCredit(); burst(null); return; }
     if (id === 'open') {
       var d = titleDock();
-      if (d) { mode = 'title'; dockBox = null; place(d); placeCredit(d); burst('burst-loop'); }
+      if (d) { mode = 'title'; dockBox = null; place(d); if (d.noCredit) { clearCredit(); } else { placeCredit(d); } burst('burst-loop'); }
       else { mode = 'home'; dockBox = null; place(home()); clearCredit(); burst('burst-once'); }
       return;
     }
@@ -1073,7 +1206,7 @@
     if (!id) { return; }
     var sec = document.getElementById(id);
     if (id !== active) { active = id; settle(sec, id); return; }
-    if (mode === 'title') { var t = titleDock(); if (t) { place(t); placeCredit(t); } return; }
+    if (mode === 'title') { var t = titleDock(); if (t) { place(t); if (t.noCredit) { clearCredit(); } else { placeCredit(t); } } return; }
     if (mode === 'dock') {
       var now = Date.now();
       if (now - lastCheck < 90) { return; }
@@ -1087,7 +1220,7 @@
   function queue() { if (!queued) { queued = requestAnimationFrame(go); } }
   function onResize() {
     if (reduce.matches) { place(home()); clearCredit(); return; }
-    if (mode === 'title') { var t = titleDock(); if (t) { place(t); placeCredit(t); } return; }
+    if (mode === 'title') { var t = titleDock(); if (t) { place(t); if (t.noCredit) { clearCredit(); } else { placeCredit(t); } } return; }
     if (mode === 'dock') {
       var sec = document.getElementById(active), q = sec ? pick(sec, active) : null;
       if (q) { dockBox = q; place(q); }

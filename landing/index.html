@@ -113,12 +113,63 @@
 <!-- ============ TOP BAR: mode pill · CTA pill (+ fixed floating mark, see .float-logo below) ============ -->
 <header class="site-head">
 <div class="topbar">
-  <div class="mode" role="group" aria-label="Lighting">
+  <div class="mode" hidden role="group" aria-label="Lighting">
     <span class="mode-thumb" aria-hidden="true"></span>
     <button type="button" data-theme-set="light" aria-pressed="false">Paper</button>
     <button type="button" data-theme-set="dark" aria-pressed="true">Ink</button>
   </div>
-  <a class="pill pill-cta" href="https://saralhelp.com/"><span class="cta-txt">Open SaralHelp</span><span class="cta-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+  <button type="button" class="sky" id="shSkyToggle" role="switch" aria-checked="true" aria-label="Dark theme (Paper / Ink)">
+    <span class="sky-stars" aria-hidden="true"></span>
+    <span class="sky-cloud c1" aria-hidden="true"></span>
+    <span class="sky-cloud c2" aria-hidden="true"></span>
+    <span class="sky-sun" aria-hidden="true"></span>
+  </button>
+  <nav class="sh-nav" aria-label="Six desks">
+    <div class="lgt">
+      <div class="lgt-stage">
+        <div class="pill"></div>
+        <div class="lens">
+          <div class="clip">
+            <div class="glass see"></div>
+            <div class="refr">
+              <div class="wing t"></div><div class="body"></div><div class="wing b"></div>
+            </div>
+            <div class="band t see"></div>
+            <div class="band b see"></div>
+            <div class="refr refr2">
+              <div class="lc"><div class="fr t"></div><div class="fr b"></div><div class="glow"></div></div>
+            </div>
+          </div>
+        </div>
+        <a class="item on" data-desk="news" href="https://saralhelp.com/news/">
+          <svg class="ic" viewBox="0 0 72 72" width="66" aria-hidden="true"><path fill-rule="evenodd" fill="currentColor" d="M22 8H50A14 14 0 0 1 64 22V54A14 14 0 0 1 50 68H22A14 14 0 0 1 8 54V22A14 14 0 0 1 22 8ZM18 24H44V34H18ZM18 42H54V50H18Z"/></svg>
+          <span class="lbl">News</span>
+        </a>
+        <a class="item" data-desk="finance" href="https://saralhelp.com/finance/">
+          <svg class="ic" viewBox="0 0 72 72" width="60" aria-hidden="true"><path fill="currentColor" d="M12 38H26V64H12ZM29 20H43V64H29ZM46 30H60V64H46Z"/></svg>
+          <span class="lbl">Finance</span>
+        </a>
+        <a class="item" data-desk="local" href="https://saralhelp.com/local/">
+          <svg class="ic" viewBox="0 0 72 72" width="56" aria-hidden="true"><path fill-rule="evenodd" fill="currentColor" d="M36 6a22 22 0 0 1 22 22c0 16-22 38-22 38S14 44 14 28A22 22 0 0 1 36 6Zm0 30a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"/></svg>
+          <span class="lbl">Local</span>
+        </a>
+        <a class="item" data-desk="travel" href="https://saralhelp.com/travel/">
+          <svg class="ic" viewBox="0 0 72 72" width="64" aria-hidden="true"><path fill="currentColor" d="M64 8 6 31l21 8 8 25 11-15 16 8 2-49Z"/></svg>
+          <span class="lbl">Travel</span>
+        </a>
+        <a class="item" data-desk="education" href="https://saralhelp.com/education/">
+          <svg class="ic" viewBox="0 0 72 72" width="72" aria-hidden="true"><path fill="currentColor" d="M36 10 68 28 36 46 4 28ZM19 36v14c0 7 8 11 17 11s17-4 17-11V36l-17 9-17-9Z"/></svg>
+          <span class="lbl">Education</span>
+        </a>
+        <a class="item" data-desk="schemes" href="https://saralhelp.com/schemes/">
+          <svg class="ic" viewBox="0 0 72 72" width="56" aria-hidden="true"><path fill-rule="evenodd" fill="currentColor" d="M24 6H42L58 22V62A6 6 0 0 1 52 68H24A6 6 0 0 1 18 62V12A6 6 0 0 1 24 6ZM24 34H46V40H24ZM24 48H46V54H24Z"/></svg>
+          <span class="lbl">Schemes</span>
+        </a>
+        <div class="rim"></div>
+      </div>
+    </div>
+  </nav>
+  <a class="pill pill-cta" href="https://saralhelp.com/news/"><span class="cta-txt">Open SaralHelp</span><span class="cta-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
 </div>
 <!-- Scroll-choreographed mark: rests top-centre (the topbar row), fires the wind-up & burst spin on each new
      section, docks big in the free side gutter of the paper sections when the viewport has one (about right,
@@ -376,7 +427,7 @@
             <a class="acard acard--news" href="https://saralhelp.com/news/">
               <span class="acard-copy">
                 <span class="acard-label">News</span>
-                <span class="acard-line">The day in plain language — top stories and briefings with a “what it changes for you” line.</span>
+                <span class="acard-line">Top stories and briefings, made plain.</span>
               </span>
               <span class="acard-media"><img src="img/desk-news-hero.webp" srcset="img/desk-news-hero-480.webp 480w, img/desk-news-hero.webp 960w" sizes="(max-width: 639px) 92vw, (max-width: 1023px) 46vw, (max-width: 1279px) 32vw, 360px" width="960" height="720" alt="Folded newspapers bursting open in mid-air, showing columns of print" loading="lazy" decoding="async"></span>
               <span class="acard-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
@@ -386,7 +437,7 @@
             <a class="acard acard--education" href="https://saralhelp.com/education/">
               <span class="acard-copy">
                 <span class="acard-label">Education</span>
-                <span class="acard-line">Engineering, Management, Medical and Computing courses - subjects, exams and semesters laid out.</span>
+                <span class="acard-line">Courses, subjects, exams, semesters.</span>
               </span>
               <span class="acard-media"><img src="img/desk-education-hero.webp" srcset="img/desk-education-hero-480.webp 480w, img/desk-education-hero.webp 960w" sizes="(max-width: 639px) 92vw, (max-width: 1023px) 46vw, (max-width: 1279px) 32vw, 360px" width="960" height="720" alt="An open book with its pages fanning upward and a pencil in the spine" loading="lazy" decoding="async"></span>
               <span class="acard-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
@@ -396,7 +447,7 @@
             <a class="acard acard--schemes" href="https://saralhelp.com/schemes/">
               <span class="acard-copy">
                 <span class="acard-label">Schemes</span>
-                <span class="acard-line">What you can claim — central and state schemes, matched by who you are.</span>
+                <span class="acard-line">Central and state schemes for you.</span>
               </span>
               <span class="acard-media"><img src="img/desk-schemes-hero.webp" srcset="img/desk-schemes-hero-480.webp 480w, img/desk-schemes-hero.webp 960w" sizes="(max-width: 639px) 92vw, (max-width: 1023px) 46vw, (max-width: 1279px) 32vw, 360px" width="960" height="720" alt="A kraft folder with forms, a rubber stamp and a green circular stamp mark" loading="lazy" decoding="async"></span>
               <span class="acard-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
@@ -406,7 +457,7 @@
             <a class="acard acard--finance" href="https://saralhelp.com/finance/">
               <span class="acard-copy">
                 <span class="acard-label">Finance</span>
-                <span class="acard-line">Live loan and deposit rates, plus tools for everyday money decisions.</span>
+                <span class="acard-line">Loan, deposit rates and money tools.</span>
               </span>
               <span class="acard-media"><img src="img/desk-finance-hero.webp" srcset="img/desk-finance-hero-480.webp 480w, img/desk-finance-hero.webp 960w" sizes="(max-width: 639px) 92vw, (max-width: 1023px) 46vw, (max-width: 1279px) 32vw, 360px" width="960" height="720" alt="A gold rupee coin in front of stacks of coins and a banded bundle of notes" loading="lazy" decoding="async"></span>
               <span class="acard-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
@@ -416,7 +467,7 @@
             <a class="acard acard--local" href="https://saralhelp.com/local/">
               <span class="acard-copy">
                 <span class="acard-label">Local</span>
-                <span class="acard-line">Your PIN code, mapped — weather, fuel and gold, offices and representatives near you.</span>
+                <span class="acard-line">PIN codes, maps, rates and offices.</span>
               </span>
               <span class="acard-media"><img src="img/desk-local-hero.webp" srcset="img/desk-local-hero-480.webp 480w, img/desk-local-hero.webp 960w" sizes="(max-width: 639px) 92vw, (max-width: 1023px) 46vw, (max-width: 1279px) 32vw, 360px" width="960" height="720" alt="A blue map pin on a folded street map with a dotted route" loading="lazy" decoding="async"></span>
               <span class="acard-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
@@ -426,7 +477,7 @@
             <a class="acard acard--travel" href="https://saralhelp.com/travel/">
               <span class="acard-copy">
                 <span class="acard-label">Travel</span>
-                <span class="acard-line">Trains, flights, buses and routes — live train running, PNR, fares and door-to-door plans with the source shown.</span>
+                <span class="acard-line">Trains, flights, buses and routes.</span>
               </span>
               <span class="acard-media"><img src="img/desk-travel-hero.webp" srcset="img/desk-travel-hero-480.webp 480w, img/desk-travel-hero.webp 960w" sizes="(max-width: 639px) 92vw, (max-width: 1023px) 46vw, (max-width: 1279px) 32vw, 360px" width="960" height="720" alt="The nose of a white and orange express train with its headlights lit" loading="lazy" decoding="async"></span>
               <span class="acard-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
@@ -880,14 +931,16 @@
 <section class="sec sec-close" id="open" aria-labelledby="closeTitle">
   <div class="cglow" aria-hidden="true"></div>
   <div class="swrap">
-    <h2 class="close-title rv" id="closeTitle" style="--d:60ms"><span class="ln"><span>One place for the</span></span><span class="ln"><span>country you</span></span><span class="ln"><span>actually live in_</span></span></h2>
+    <h2 class="close-title rv" id="closeTitle" style="--d:60ms"><span class="ln"><span>One place for the</span></span><span class="ln"><span>country you</span></span><span class="ln"><span>actually live in.</span></span></h2>
     <div class="close-row rv" style="--d:180ms">
       <div class="close-cta">
-        <a class="pill pill-cta pill-lg" href="https://saralhelp.com/">Open SaralHelp <span aria-hidden="true">→</span></a>
+        <a class="pill pill-cta pill-lg" href="https://saralhelp.com/news/">Open SaralHelp <span aria-hidden="true">→</span></a>
         <a class="pill pill-ghost pill-lg" href="https://saralhelp.com/news/">Read today’s news</a>
       </div>
     </div>
     <footer class="site-foot"><a class="end-credit" href="#top">SaralHelp · India, made plain.</a></footer>
+
+
   </div>
 </section>
 

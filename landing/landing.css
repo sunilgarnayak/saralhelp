@@ -596,24 +596,32 @@ html[data-theme="dark"] .mode-thumb { transform: translateX(100%); }
 
 .about-cards { --gap: 16px; --n: 1; margin-top: clamp(24px, 3.6vh, 40px); }
 .ac-clip { min-width: 0; }
+/* 21st.dev carousel-08 motion (ShadcnSpace "Apple Card Carousel", MIT): drag-free horizontal glide with momentum,
+   no snap points, card lifts to 102% on hover (300ms) and its round arrow turns 45deg. The padding pair gives the
+   scaled card room inside the scroller so the 1.02 lift is never clipped (content width stays the same). */
 .acards {
   display: flex; gap: var(--gap);
+  padding: 8px 4px; margin: -8px -4px;
   overflow-x: auto; overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
+  scroll-snap-type: none;
   scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  cursor: grab;
 }
+.acards.is-dragging { cursor: grabbing; user-select: none; }
+.acards.is-dragging .acard { pointer-events: none; }
 .acards::-webkit-scrollbar { display: none; }
 .acards:focus-visible { outline-offset: 4px; border-radius: 28px; }
-.acell { flex: 0 0 calc((100% - (var(--n) - 1) * var(--gap)) / var(--n)); display: flex; scroll-snap-align: start; }
+.acell { flex: 0 0 calc((100% - (var(--n) - 1) * var(--gap)) / var(--n)); display: flex; }
 .acard {
   --tile: #B8D4EC; --tile-ink: #1D1D1F;
   position: relative; display: flex; flex-direction: column;
   flex: 1 1 auto; width: 100%;
   border-radius: 28px; overflow: clip; background: var(--tile); color: var(--tile-ink); text-decoration: none;
-  transition: color .2s linear;
+  transition: color .2s linear, transform .3s cubic-bezier(.4, 0, .2, 1);
 }
-/* tile layer under the copy: lets the Wiloke-style hover de-emphasis filter the card surface while the text (z 2) stays crisp */
-.acard::before { content: ""; position: absolute; inset: 0; z-index: 0; background: var(--tile); transition: filter .2s linear; }
+.acard img { -webkit-user-drag: none; }
+/* tile layer under the copy */
+.acard::before { content: ""; position: absolute; inset: 0; z-index: 0; background: var(--tile); }
 /* --tile = median colour of each hero image's top backdrop edge (desk-<desk>-hero.webp), so copy and image meet with no seam. */
 .acard--news { --tile: #B8D4EC; }
 .acard--education { --tile: #E8BDBF; }
@@ -624,17 +632,21 @@ html[data-theme="dark"] .mode-thumb { transform: translateX(100%); }
 .acard:focus-visible { outline-offset: -4px; border-radius: 28px; outline-color: var(--tile-ink); }
 .acard-copy { position: relative; z-index: 2; display: flex; flex: 1 1 auto; flex-direction: column; gap: 8px; padding: 24px 24px 18px; }
 .acard-label { font-size: 12.5px; line-height: 1.3; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
-.acard-line { font-size: 20px; line-height: 1.2; font-weight: 600; letter-spacing: -.012em; text-wrap: pretty; }
-.acard-media { position: relative; z-index: 1; display: block; flex: none; overflow: hidden; background: var(--tile); transition: filter .2s linear; }
+/* card copy is limited to two lines (owner review); the copy in index.html is written to finish inside two lines at
+   every breakpoint, the clamp is the guard so a 3rd line can never appear */
+.acard-line {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  font-size: 20px; line-height: 1.2; font-weight: 600; letter-spacing: -.012em;
+}
+.acard-media { position: relative; z-index: 1; display: block; flex: none; overflow: hidden; background: var(--tile); }
 .acard-media::after { content: ""; position: absolute; inset: 0 0 auto; height: 24px; background: linear-gradient(var(--tile), transparent); pointer-events: none; }
-.acard-media img { display: block; width: 100%; aspect-ratio: 4 / 3; height: auto; object-fit: cover; transition: transform .2s linear; }
+.acard-media img { display: block; width: 100%; aspect-ratio: 4 / 3; height: auto; object-fit: cover; }
 .acard-go {
   position: absolute; right: 26px; bottom: 26px; z-index: 3; display: grid; place-items: center;
   width: 36px; height: 36px; border-radius: 50%; background: #FFFFFF; color: #1D1D1F;
   box-shadow: 0 1px 4px rgba(0, 0, 0, .18);
-  transition: transform .3s cubic-bezier(.2, .7, .2, 1), opacity .2s linear;
 }
-.acard-go svg { display: block; width: 18px; height: 18px; }
+.acard-go svg { display: block; width: 18px; height: 18px; transition: transform .3s cubic-bezier(.4, 0, .2, 1); will-change: transform; }
 .about-nav { display: flex; align-items: center; justify-content: space-between; margin-top: 20px; }
 html:not(.js) .about-nav { display: none; }
 .about-btn {
@@ -647,18 +659,9 @@ html:not(.js) .about-nav { display: none; }
 .about-btn:disabled { opacity: .45; cursor: default; }
 .about-btn svg { display: block; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  /* Wiloke Filter Cards hover: the hovered card zooms (200ms linear) while the other cards in the row sink into a
-     dark desaturated blur; their copy stays crisp and turns light so it holds >=5:1 on the darkened tiles */
-  .acard:hover .acard-media img { transform: scale(1.05); }
-  .acard:hover .acard-go { transform: scale(1.1); }
-  .acards:hover .acard:not(:hover),
-  .acards:has(.acard:focus-visible) .acard:not(:focus-visible) { color: #F5F5F7; }
-  .acards:hover .acard:not(:hover)::before,
-  .acards:has(.acard:focus-visible) .acard:not(:focus-visible)::before { filter: brightness(.5) saturate(0) contrast(1.2); }
-  .acards:hover .acard:not(:hover) .acard-media,
-  .acards:has(.acard:focus-visible) .acard:not(:focus-visible) .acard-media { filter: brightness(.5) saturate(0) contrast(1.2) blur(20px); }
-  .acards:hover .acard:not(:hover) .acard-go,
-  .acards:has(.acard:focus-visible) .acard:not(:focus-visible) .acard-go { opacity: .22; }
+  /* carousel-08 hover: the hovered card lifts to 102% and its round arrow turns 45deg (both 300ms, same as the source) */
+  .acard:hover { transform: scale(1.02); }
+  .acard:hover .acard-go svg { transform: rotate(45deg); }
   .about-btn:not(:disabled):hover { transform: scale(1.06); }
 }
 @media (min-width: 640px) {
@@ -1201,7 +1204,10 @@ html[data-theme="dark"] .ow-thumb.is-on { background: #1C1C1E; }
     --ow-l2: clamp(1.4375rem, 7vw, 2.25rem);
     --ow-act-fs: 12px; --ow-acts-mt: clamp(3px, .9svh, 8px); --ow-acts-gap: 8px; --ow-acts-h: 44px;
     --ow-head-h: calc(var(--ow-l1) * 1.15 + 2px + var(--ow-l2) * 1.02 + var(--ow-acts-mt) + var(--ow-acts-h));
-    --ow-card-t: calc(max(calc(var(--ow-pt) + var(--ow-s)), calc(var(--ow-pt) + var(--ow-hdy) + var(--ow-head-h))) + clamp(8px, 1.5svh, 16px));
+    /* the card sits a little lower than the head on phones so the coloured ribbon structure shows between them
+       (owner review: "put that card little below so that the structure behind it is visible"); short phones reduce it */
+    --ow-drop: clamp(24px, 5.5svh, 50px);
+    --ow-card-t: calc(max(calc(var(--ow-pt) + var(--ow-s)), calc(var(--ow-pt) + var(--ow-hdy) + var(--ow-head-h))) + clamp(8px, 1.5svh, 16px) + var(--ow-drop));
     --ow-pg-b: clamp(8px, 1.6svh, 14px); --ow-pg-h: 30px; --ow-dot-w: 34px; --ow-dot-h: var(--ow-pg-h); --ow-dot-on: 21px;
     --ow-th: clamp(42px, 12vw, 68px); --ow-tl: clamp(11.5px, 3vw, 13px); --ow-th-gap: 6px; --ow-thumb-p: 8px 4px 10px; --ow-th-ring: 3px;
     --ow-strip-h: calc(var(--ow-th) + var(--ow-th-gap) + var(--ow-tl) * 1.25 + 18px);
@@ -1225,6 +1231,7 @@ html[data-theme="dark"] .ow-thumb.is-on { background: #1C1C1E; }
     --ow-l2: clamp(1.2rem, 6.4vw, 1.9rem);
     --ow-th: clamp(36px, 10.5vw, 52px); --ow-tl: 11px; --ow-th-gap: 4px; --ow-thumb-p: 7px 4px 8px;
     --ow-pg-b: 6px; --ow-pg-h: 26px; --ow-dot-on: 19px;
+    --ow-drop: clamp(8px, 2svh, 18px); /* smaller drop on short phones so the Overview card never needs to scroll */
   }
   .is-pin .ow-card { padding: 10px 12px; }
   .is-pin .ow-act { font-size: 11.5px; gap: 5px; }
@@ -1404,4 +1411,75 @@ html[data-theme="dark"] .ow-thumb.is-on { background: #1C1C1E; }
   .js .rv .ln > span { transform: none; }
   .wheel { translate: none; }
   .hero-bg { transform: none; }
+}
+
+/* ============ header: 6-desk glass menu + sky toggle (ported: @floodesign Liquid Glass Tab Bar (extended to 6 desks) + sky toggle rebuilt from @ravikatiyar162 Sky Toggle, 21st.dev) ============ */
+.sh-nav{grid-column:2;justify-self:center;position:relative;width:clamp(210px,44vw,470px);height:132px}
+.sh-nav .lgt{position:relative;width:100%;height:100%;overflow:hidden;font-family:var(--font)}
+.sh-nav .lgt-stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0}
+.sh-nav .see{background:var(--top,linear-gradient(transparent,transparent)),linear-gradient(90deg,rgba(255,255,255,.05) 0 2px,transparent 2px) calc(213px - var(--x,0px)) 0/290px 1080px,linear-gradient(rgba(255,255,255,.05) 0 2px,transparent 2px) calc(0px - var(--x,0px)) 138px/1920px 255px,linear-gradient(107deg,#3a4249 33.333%,#2b3237 50%,#20262b 66.667%) calc(-1920px - var(--x,0px)) calc(-1080px - var(--y,0px))/5760px 3240px no-repeat;background-color:#262d33}
+.sh-nav .pill{position:absolute;left:140px;top:395px;width:1650px;height:292px;border-radius:146px;background:#0a0a0a;z-index:1;box-shadow:0 40px 120px 4px rgba(10,12,16,.4),0 8px 24px -8px rgba(0,0,0,.35)}
+.sh-nav .lens{position:absolute;top:338px;left:275px;width:490px;height:410px;border-radius:150px;z-index:2;box-shadow:0 18px 34px -16px rgba(10,14,20,.35)}
+.sh-nav .clip{position:absolute;inset:0;border-radius:150px;overflow:hidden;box-shadow:inset 0 0 16px 1px rgba(0,0,0,.08)}
+.sh-nav .glass{position:absolute;inset:0;--x:var(--L);--y:338px;--top:linear-gradient(rgba(0,0,0,.16) 0,rgba(0,0,0,.1) 57px,rgba(0,0,0,.1) 349px,rgba(255,255,255,.15) 410px)}
+.sh-nav .refr{position:absolute;top:0;left:55px;width:1650px;height:410px;border-radius:146px/205px;overflow:hidden}
+.sh-nav .wing{position:absolute;left:146px;right:146px;background:#0a0a0a}
+.sh-nav .wing.t{top:0;height:60px}.sh-nav .wing.b{top:346px;bottom:0}
+.sh-nav .body{position:absolute;left:0;right:0;top:57px;height:292px;border-radius:146px;background:#0a0a0a}
+.sh-nav .band{position:absolute;left:87px;right:87px}
+.sh-nav .band.t{top:0;height:57px;border-radius:46px 46px 30px 30px/31px 31px 26px 26px;--x:calc(var(--L) + 87px);--y:338px;--top:linear-gradient(rgba(0,0,0,.16),rgba(0,0,0,.1))}
+.sh-nav .band.b{left:78px;right:78px;top:349px;height:61px;border-radius:26px 26px 0 0/22px 22px 0 0;--x:calc(var(--L) + 78px);--y:687px;--top:linear-gradient(rgba(0,0,0,.1),rgba(255,255,255,.15))}
+.sh-nav .lc{position:absolute;top:0;left:-55px;width:490px;height:410px}
+.sh-nav .fr{position:absolute;left:87px;right:87px;box-shadow:inset 3px 0 2px -1px rgba(70,120,255,.9),inset -3px 0 2px -1px rgba(70,120,255,.9);-webkit-mask:linear-gradient(90deg,#000 0 34px,transparent 56px calc(100% - 56px),#000 calc(100% - 34px));mask:linear-gradient(90deg,#000 0 34px,transparent 56px calc(100% - 56px),#000 calc(100% - 34px))}
+.sh-nav .fr.t{top:0;height:57px;border-radius:46px 46px 30px 30px/31px 31px 26px 26px}
+.sh-nav .fr.b{left:78px;right:78px;top:349px;height:61px;border-radius:26px 26px 0 0/22px 22px 0 0}
+.sh-nav .glow{position:absolute;inset:0;border-radius:150px;box-shadow:inset 0 0 40px 10px rgba(165,170,175,.85);-webkit-mask:linear-gradient(90deg,#000 0 120px,transparent 175px calc(100% - 175px),#000 calc(100% - 120px));mask:linear-gradient(90deg,#000 0 120px,transparent 175px calc(100% - 175px),#000 calc(100% - 120px))}
+.sh-nav .rim{position:absolute;top:338px;left:275px;width:490px;height:410px;border-radius:150px;z-index:4;pointer-events:none;box-shadow:inset 0 0 0 1.5px rgba(236,240,242,.6),inset 0 2px 1px -1px rgba(255,255,255,.95),inset 0 -2px 1px -1px rgba(255,255,255,.7)}
+.sh-nav .item{position:absolute;top:504px;width:240px;margin-left:-120px;z-index:3;display:flex;flex-direction:column;align-items:center;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.sh-nav .ic{height:72px;display:block;color:rgba(255,255,255,.5);transition:color .24s ease,filter .24s ease}
+.sh-nav .item[data-desk=news] .ic{color:#4FA6DC}
+.sh-nav .item[data-desk=finance] .ic{color:#9B8BDA}
+.sh-nav .item[data-desk=local] .ic{color:#39A0E0}
+.sh-nav .item[data-desk=travel] .ic{color:#C6C92B}
+.sh-nav .item[data-desk=education] .ic{color:#EE8DB4}
+.sh-nav .item[data-desk=schemes] .ic{color:#55A873}
+.sh-nav .lbl{margin-top:33px;font-size:35px;line-height:34px;font-weight:500;letter-spacing:-.01em;color:#fff;white-space:nowrap;opacity:0;transition:opacity .24s ease}
+.sh-nav .item:focus-visible{outline:3px solid var(--focus);outline-offset:10px;border-radius:12px}
+.sh-nav .item.on{transform:translateY(-34px)}
+.sh-nav .item.on .ic{color:#fff;filter:drop-shadow(0 0 3px rgba(255,255,255,.9)) drop-shadow(0 0 10px rgba(255,255,255,.45))}
+.sh-nav .item.on .lbl{opacity:1}
+@media (max-width:899px){.sh-nav{display:none}}
+/* sky toggle (replaces the Paper-ink pill; drives the same data-theme magic behind it) */
+.sky{grid-column:1;justify-self:start;position:relative;width:64px;height:40px;flex:none;padding:0;border:0;border-radius:999px;cursor:pointer;overflow:hidden;background:linear-gradient(180deg,#8ec5ef 0%,#5f9fd8 100%);box-shadow:inset 0 1px 2px rgba(255,255,255,.65),inset 0 -2px 4px rgba(31,74,120,.35),0 1px 2px rgba(0,0,0,.2);transition:background .5s ease}
+.sky-sun{position:absolute;top:6px;left:4px;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe27a,#ffcf3f 60%,#f5b80e);box-shadow:0 0 10px 3px rgba(255,214,64,.55);transition:transform .5s cubic-bezier(.34,1.3,.5,1),background .5s ease,box-shadow .5s ease}
+.sky-cloud{position:absolute;border-radius:999px;background:#fff;opacity:.95;transition:opacity .5s ease}
+.sky-cloud.c1{left:14px;bottom:-4px;width:26px;height:12px;filter:blur(.4px)}
+.sky-cloud.c2{left:36px;bottom:-7px;width:34px;height:15px}
+.sky-stars{position:absolute;inset:0;opacity:0;transition:opacity .5s ease;background:radial-gradient(1.5px 1.5px at 12px 9px,rgba(255,255,255,.95),transparent 60%),radial-gradient(1.5px 1.5px at 30px 6px,rgba(255,255,255,.85),transparent 60%),radial-gradient(1.5px 1.5px at 45px 14px,rgba(255,255,255,.9),transparent 60%),radial-gradient(1.5px 1.5px at 54px 8px,rgba(255,255,255,.8),transparent 60%),radial-gradient(1.5px 1.5px at 22px 16px,rgba(255,255,255,.7),transparent 60%),radial-gradient(1.5px 1.5px at 38px 22px,rgba(255,255,255,.6),transparent 60%)}
+.sky[aria-checked=true]{background:linear-gradient(180deg,#101c38 0%,#22375e 100%);box-shadow:inset 0 1px 2px rgba(120,160,220,.35),inset 0 -2px 4px rgba(0,0,10,.5),0 1px 2px rgba(0,0,0,.3)}
+.sky[aria-checked=true] .sky-sun{transform:translateX(28px);background:radial-gradient(circle at 35% 35%,#f4f6fa,#cdd6e4 60%,#aab6c8);box-shadow:0 0 8px 2px rgba(190,210,255,.35)}
+.sky[aria-checked=true] .sky-cloud{opacity:.25}
+.sky[aria-checked=true] .sky-stars{opacity:1}
+.sky:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.sky,.sky-sun,.sky-stars,.sky-cloud{transition:none}}
+
+/* materials: backdrop-glass tuned to the landing backdrops (hero=dark, paper=light via data-bar) */
+.sh-nav .pill{background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:1px solid rgba(255,255,255,.3);box-shadow:0 24px 60px -24px rgba(0,0,0,.6)}
+.sh-nav .see{background:var(--top,transparent)}
+.sh-nav .glass{-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6)}
+.sh-nav .wing,.sh-nav .body{background:rgba(255,255,255,.15)}
+.sh-nav .band.t{--top:linear-gradient(rgba(255,255,255,.05),rgba(255,255,255,.02))}
+.sh-nav .band.b{--top:linear-gradient(rgba(255,255,255,.02),rgba(255,255,255,.16))}
+.sh-nav .glass{--top:linear-gradient(rgba(0,0,0,.14) 0,rgba(0,0,0,.08) 57px,rgba(0,0,0,.08) 349px,rgba(255,255,255,.15) 410px)}
+.topbar[data-bar=light] .sh-nav .pill{background:rgba(18,19,24,.78);border-color:rgba(255,255,255,.22)}
+.topbar[data-bar=light] .sh-nav .wing,.topbar[data-bar=light] .sh-nav .body{background:rgba(18,19,24,.78)}
+.topbar[data-bar=light] .sh-nav .ic{color:rgba(245,245,247,.5)!important}
+.topbar[data-bar=light] .sh-nav .item.on .ic{color:#fff!important}
+
+/* closing on phones: the headline keeps a right-hand column for the choreographed mark that landing.js docks there
+   (same docking as desktop: spinning mark + docked credit on tablet/desktop; mark only on phones so the CTA row keeps
+   the full width) */
+@media (max-width: 767px) {
+  .sec-close .swrap { padding-right: calc(var(--pad) + clamp(78px, 24vw, 118px)); }
+  .close-title { font-size: clamp(1.7rem, 7.2vw, 2rem); }
 }
