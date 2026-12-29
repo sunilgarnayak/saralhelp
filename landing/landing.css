@@ -121,11 +121,11 @@ button, input { font: inherit; color: inherit; }
 .js .rv .ln:nth-child(3) > span { transition-delay: calc(var(--d, 0ms) + 160ms); }
 .js .rv.in .ln > span { transform: none; }
 .js .rv {
-  opacity: 0; transform: translateY(22px); filter: blur(6px);
-  transition: opacity .9s cubic-bezier(.2, .7, .2, 1) var(--d, 0ms), transform 1s cubic-bezier(.2, .7, .2, 1) var(--d, 0ms), filter .9s ease var(--d, 0ms);
+  opacity: 0; transform: translateY(22px);
+  transition: opacity .9s cubic-bezier(.2, .7, .2, 1) var(--d, 0ms), transform 1s cubic-bezier(.2, .7, .2, 1) var(--d, 0ms);
 }
-.js .rv.in { opacity: 1; transform: none; filter: none; }
-.js .rv:has(.ln) { opacity: 1; transform: none; filter: none; transition: none; }
+.js .rv.in { opacity: 1; transform: none; }
+.js .rv:has(.ln) { opacity: 1; transform: none; transition: none; }
 
 /* ---------- pills, dots, labels ---------- */
 .pill {
@@ -346,13 +346,12 @@ html[data-theme="dark"] .mode-thumb { transform: translateX(100%); }
 }
 .wheel-stage:active { cursor: grabbing; }
 .wheel-ring {
-  --rot: 0deg;
   position: absolute; left: 50%; top: var(--cy);
   width: calc(var(--R) * 2); height: calc(var(--R) * 2);
   margin: calc(var(--R) * -1) 0 0 calc(var(--R) * -1);
   list-style: none; padding: 0;
-  transform: rotate(var(--rot));
-  transition: --rot .95s cubic-bezier(.22, .61, .36, 1);
+  transform: rotate(0deg);
+  transition: transform .95s cubic-bezier(.22, .61, .36, 1); /* landing.js sets the transform directly (composited rotation) */
 }
 .hcard {
   --a: 0deg;
@@ -384,14 +383,16 @@ html[data-theme="dark"] .mode-thumb { transform: translateX(100%); }
    Scale lives on .hflip, not .hcard: the card's own transform carries the circle radius, so scaling it there
    would push the active card off the circle and clip it at the top of the stage. */
 .hflip {
-  position: absolute; inset: 0; transform-style: preserve-3d; scale: .82;
-  transition: transform .75s cubic-bezier(.2, .7, .2, 1), scale .6s cubic-bezier(.2, .7, .2, 1);
+  --ry: 0deg; --sc: .82;
+  position: absolute; inset: 0; transform-style: preserve-3d;
+  transform: rotateY(var(--ry)) scale(var(--sc)); /* one composited transform carries both the flip and the arc scale */
+  transition: transform .75s cubic-bezier(.2, .7, .2, 1);
 }
-.hcard.is-on .hflip { scale: 1.04; }
-.hcard.is-near .hflip { scale: .985; }
-.hcard.is-far .hflip { scale: .94; }
-@media (hover: hover) { .hcard:hover .hflip { transform: rotateY(180deg); } }
-.hcard.is-flipped .hflip { transform: rotateY(180deg); }
+.hcard.is-on .hflip { --sc: 1.04; }
+.hcard.is-near .hflip { --sc: .985; }
+.hcard.is-far .hflip { --sc: .94; }
+@media (hover: hover) { .hcard:hover .hflip { --ry: 180deg; } }
+.hcard.is-flipped .hflip { --ry: 180deg; }
 .hface {
   position: absolute; inset: 0; padding: 16px 13px; border-radius: clamp(18px, 1.9vw, 26px); overflow: hidden; isolation: isolate;
   display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
@@ -1118,6 +1119,12 @@ html[data-theme="dark"] .ow-thumb.is-on { background: #1C1C1E; }
 .close-cta { display: flex; flex-wrap: wrap; gap: 10px; }
 .end-credit { display: inline-flex; align-items: center; margin-top: 14px; font-size: 12.5px; font-weight: 500; color: rgba(245, 245, 247, .72); text-decoration: none; }
 .end-credit.is-docked { position: fixed; z-index: 48; top: 0; left: 0; margin: 0; white-space: nowrap; will-change: transform; }
+.site-foot { display: flex; flex-wrap: wrap; align-items: center; column-gap: 18px; }
+.end-credit.end-about { text-decoration: underline; text-decoration-color: rgba(245, 245, 247, .35); text-underline-offset: 3px; }
+.end-credit.end-about:hover { color: #F5F5F7; text-decoration-color: #F5F5F7; }
+.end-extra { display: inline-flex; flex-wrap: wrap; align-items: center; column-gap: 6px; margin-top: 8px; padding: 8px 0; font-size: 12.5px; line-height: 1.5; color: rgba(245, 245, 247, .72); }
+.end-extra a { color: rgba(245, 245, 247, .88); text-decoration: underline; text-decoration-color: rgba(245, 245, 247, .35); text-underline-offset: 3px; }
+.end-extra a:hover { color: #F5F5F7; text-decoration-color: #F5F5F7; }
 
 /* ---------- pinned stages on phones and tablets ----------
    Same two pinned scenes as desktop (landing.js adds .is-pin when motion is allowed: >=1000x660, phones <=599 wide and

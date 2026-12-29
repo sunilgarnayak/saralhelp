@@ -168,7 +168,7 @@
     var userPaused = reduceMQ.matches, hoverPause = false, focusPause = false, inView = true, timer = 0;
 
     function paint() {
-      ring.style.setProperty('--rot', (-pos * step) + 'deg');
+      ring.style.transform = 'rotate(' + (-pos * step) + 'deg)';
       var i = ((pos % n) + n) % n;
       if (i === idx) { return; }
       idx = i;
@@ -183,7 +183,14 @@
         if (a > 0) { c.classList.remove('is-flipped'); }
         c.setAttribute('aria-hidden', a === 0 ? 'false' : 'true');
       });
-      bgs.forEach(function (b, k) { b.classList.toggle('is-on', k === i); });
+      bgs.forEach(function (b, k) {
+        var on = k === i;
+        if (on && b.dataset.src && b.getAttribute('src') !== b.dataset.src) {
+          if (b.dataset.srcset) { b.srcset = b.dataset.srcset; }
+          b.src = b.dataset.src;
+        }
+        b.classList.toggle('is-on', on);
+      });
       if (nameEl) {
         (nameTxt || nameEl).textContent = cards[i].getAttribute('data-name') || '';
         nameEl.classList.remove('is-in');
@@ -208,10 +215,13 @@
     paintHeroLine = paintLine;
     function go(dir) { pos += dir; paint(); }
     function manual(dir) { userPaused = true; go(dir); sync(); }
+    var warm = 5600; // first automatic turn waits a few seconds so the opening frame settles (stable LCP) before the ring starts moving
     function sync() {
       var run = !userPaused && inView && !hoverPause && !focusPause && !d.hidden;
-      if (run && !timer) { timer = setInterval(function () { go(1); }, 2800); }
-      else if (!run && timer) { clearInterval(timer); timer = 0; }
+      if (run && !timer) {
+        if (warm > 0) { timer = setTimeout(function () { timer = 0; if (warm > 0) { warm = 0; go(1); sync(); } }, warm); }
+        else { timer = setInterval(function () { go(1); }, 2800); }
+      } else if (!run && timer) { clearTimeout(timer); clearInterval(timer); timer = 0; }
       wheel.classList.toggle('is-paused', userPaused);
       if (nameEl) { nameEl.setAttribute('aria-live', userPaused ? 'polite' : 'off'); }
       if (lineEl) { lineEl.setAttribute('aria-live', userPaused ? 'polite' : 'off'); }
@@ -366,7 +376,7 @@
   function renderHeroNews(it) {
     var img = $('#hcNewsImg'), wrap = $('#hcNewsImgWrap'), ttl = $('#hcNewsTitle'), meta = $('#hcNewsMeta');
     if (!it) { return; }
-    if (img && wrap) { if (it.img) { img.src = it.img; wrap.hidden = false; } else { wrap.hidden = true; } }
+    if (img && wrap) { var src = it.imgSm || it.img; if (src) { img.src = src; img.alt = it.title || ''; wrap.hidden = false; } else { wrap.hidden = true; } }
     if (ttl) { ttl.textContent = it.title || ''; }
     if (meta) { meta.textContent = [it.cat, fmtPostDay(it.date)].filter(Boolean).join(' · '); }
   }
@@ -381,7 +391,7 @@
   function buildMini(it) {
     var a = el('a', 'n-mini'); a.href = it.link;
     if (it.img && /^https:\/\//.test(it.img)) {
-      var img = d.createElement('img'); img.className = 'n-mini-img'; img.src = it.img; img.alt = ''; img.width = 800; img.height = 500; img.loading = 'lazy'; img.decoding = 'async';
+      var img = d.createElement('img'); img.className = 'n-mini-img'; img.src = it.imgMd || it.img; if (it.imgMd && it.imgSm) { img.srcset = it.imgSm + ' 300w, ' + it.imgMd + ' 768w'; img.sizes = '(max-width: 759px) 46vw, 320px'; } img.alt = it.title || ''; img.width = 768; img.height = 432; img.loading = 'lazy'; img.decoding = 'async';
       a.appendChild(img);
     }
     if (it.cat) { a.appendChild(el('span', 'n-mini-cat', it.cat)); }
@@ -405,7 +415,7 @@
       list.forEach(function (it, i) {
         var b = el('button', 'n-thumb'); b.type = 'button'; b.setAttribute('data-story', String(i)); b.setAttribute('aria-label', storyLabel(i, it));
         if (it.img && /^https:\/\//.test(it.img)) {
-          var im = d.createElement('img'); im.src = it.img; im.alt = ''; im.width = 44; im.height = 44; im.loading = 'lazy'; im.decoding = 'async'; b.appendChild(im);
+          var im = d.createElement('img'); im.src = it.imgTh || it.imgSm || it.img; im.alt = it.title || ''; im.width = 44; im.height = 44; im.loading = 'lazy'; im.decoding = 'async'; b.appendChild(im);
         }
         thumbs.appendChild(b);
       });
@@ -445,7 +455,7 @@
     var day = fmtPostDay(it.date);
     var date = $('#nLeadDate', spot); if (date) { date.dateTime = String(it.date || '').slice(0, 10); date.textContent = day; }
     var hi = $('#nHeroImg', spot);
-    if (hi) { if (it.img && /^https:\/\//.test(it.img)) { if (hi.getAttribute('src') !== it.img) { hi.src = it.img; } hi.hidden = false; } else { hi.hidden = true; } }
+    if (hi) { var hsrc = it.imgMd || it.img; if (it.img && /^https:\/\//.test(it.img)) { if (hi.getAttribute('src') !== hsrc) { hi.src = hsrc; } if (it.imgMd && it.imgSm) { hi.srcset = it.imgSm + ' 300w, ' + it.imgMd + ' 768w'; } hi.alt = it.title || ''; hi.hidden = false; } else { hi.hidden = true; } }
     var cap = $('#nHeroCap', spot); if (cap) { cap.textContent = it.cat || ''; cap.hidden = !it.cat; }
     var hd = $('#nHeroDate', spot); if (hd) { hd.textContent = day; }
     var sub = $('#nStripSub', spot); if (sub) { sub.textContent = [it.cat, day].filter(Boolean).join(' · '); }
@@ -478,8 +488,15 @@
       if (fromMini) { var cur = $('.n-nums button[aria-current="true"]', spot); if (cur) { cur.focus(); } }
     });
   }
+  // WordPress resized siblings of a "-hero.webp" upload; the snapshot uses them too so the first render never pulls a full-size file
+  function wpSize(url, size) { return /\/wp-content\/uploads\//.test(url) && /-hero\.webp$/.test(url) ? url.replace(/-hero\.webp$/, '-hero-' + size + '.webp') : url; }
   var newsSnapImg = {};
-  (fallback.posts || []).forEach(function (p) { if (p.img) { newsSnapImg[p.id] = p.img; } });
+  (fallback.posts || []).forEach(function (p) {
+    if (p.img) {
+      newsSnapImg[p.id] = p.img;
+      p.imgMd = wpSize(p.img, '768x432'); p.imgSm = wpSize(p.img, '300x169'); p.imgTh = wpSize(p.img, '150x150');
+    }
+  });
   var newsTrying = false, newsTried = 0;
   function fetchNews() {
     if (!spot || newsTrying) { return; }
@@ -488,11 +505,15 @@
       if (!Array.isArray(posts) || !posts.length) { throw new Error('empty'); }
       var ids = posts.map(function (p) { return +p.featured_media || 0; }).filter(Boolean);
       var mediaP = ids.length
-        ? getJSON(API + '/wp-json/wp/v2/media?include=' + ids.join(',') + '&per_page=20&_fields=id,source_url').catch(function () { return []; })
+        ? getJSON(API + '/wp-json/wp/v2/media?include=' + ids.join(',') + '&per_page=20&_fields=id,source_url,media_details').catch(function () { return []; })
         : Promise.resolve([]);
       return mediaP.then(function (media) {
         var map = {};
-        (Array.isArray(media) ? media : []).forEach(function (m) { map[m.id] = m.source_url; });
+        (Array.isArray(media) ? media : []).forEach(function (m) {
+          var sz = (m.media_details && m.media_details.sizes) || {};
+          var md = sz.medium_large || sz.large || sz.full || sz.medium, sm = sz.medium || sz.thumbnail, th = sz.thumbnail || sm;
+          map[m.id] = { full: m.source_url, md: (md && md.source_url) || m.source_url, sm: (sm && sm.source_url) || m.source_url, th: (th && th.source_url) || (sm && sm.source_url) || m.source_url };
+        });
         var items = posts.map(function (p) {
           return {
             id: p.id,
@@ -501,7 +522,7 @@
             date: p.date,
             cat: CATS[(p.categories || [])[0]] || '',
             excerpt: decode(p.excerpt && p.excerpt.rendered),
-            img: map[p.featured_media] || newsSnapImg[p.id] || ''
+            img: (map[p.featured_media] && map[p.featured_media].full) || newsSnapImg[p.id] || '', imgMd: map[p.featured_media] && map[p.featured_media].md, imgSm: map[p.featured_media] && map[p.featured_media].sm, imgTh: map[p.featured_media] && map[p.featured_media].th
           };
         }).filter(function (x) { return x.title && /^https:\/\//.test(x.link || ''); });
         if (!items.length) { throw new Error('bad'); }
@@ -758,7 +779,7 @@
       if (dInk) { return; }
       dInk = el('div', 'dk-ink');
       dInk.setAttribute('role', 'region'); dInk.setAttribute('aria-roledescription', 'carousel'); dInk.setAttribute('aria-label', 'Desk photos'); dInk.tabIndex = 0;
-      dInkImg = el('img'); dInkImg.alt = ''; dInkImg.decoding = 'async'; dInkImg.width = 1600; dInkImg.height = 900; dInkImg.draggable = false;
+      dInkImg = el('img'); dInkImg.alt = 'Desk photo'; dInkImg.decoding = 'async'; dInkImg.width = 1600; dInkImg.height = 900; dInkImg.draggable = false;
       dInk.appendChild(dInkImg);
       dScene.appendChild(dInk); // after the slides: Tab order is the active desk link, then the wallpaper
       dInk.addEventListener('pointerdown', function (e) { dDown = { x: e.clientX, y: e.clientY }; });
@@ -963,13 +984,16 @@
 
     function setActive(idx) {
       if (idx === cur) { return; }
-      var prev = cur; cur = idx;
+      var prev = cur, focusLost = false; cur = idx;
       slides.forEach(function (s, i) {
         var on = i === idx;
+        if (!on && s.contains(d.activeElement)) { focusLost = true; }
         s.classList.toggle('is-on', on);
         if ('inert' in s) { s.inert = !on; }
         if (on) { s.removeAttribute('aria-hidden'); } else { s.setAttribute('aria-hidden', 'true'); }
       });
+      // an outgoing slide made inert must not drop keyboard focus to the body (WCAG 2.4.3): hand it to the same desk's thumb
+      if (focusLost) { var ft = thumbs[idx] || dots[idx]; if (ft) { ft.focus({ preventScroll: true }); } }
       dots.forEach(function (b, i) { b.classList.toggle('is-on', i === idx); if (i === idx) { b.setAttribute('aria-current', 'true'); } else { b.removeAttribute('aria-current'); } });
       thumbs.forEach(function (b, i) { b.classList.toggle('is-on', i === idx); if (i === idx) { b.setAttribute('aria-current', 'true'); } else { b.removeAttribute('aria-current'); } });
       if (thumbsIn && pitch) {
