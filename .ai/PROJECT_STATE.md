@@ -1,3 +1,4 @@
+
 # Project State — Website (News / Finance / Local / Education)
 
 > **Superseded scope (D-006, 2026-12-17):** This repo now follows `SaralHelp Master Blueprint v2 (AI Agent Edition).md` as the binding operating manual — brand **SaralHelp**, six pillars (News, Finance, Schemes, Education, Local, Travel), visual direction "quiet newsroom" (Blueprint §12), stack WordPress on MilesWeb + Cloudflare + GitHub Actions + jsDelivr + NVIDIA NIM. Everything below the "Infrastructure setup" section describes the **legacy** four-section preview and is kept only until the quiet-newsroom front page replaces it.
@@ -934,3 +935,7 @@ Live bar: meniscus-nav.v2.css (6175 B, sha 8331449c6be6) + meniscus-nav.v2.js (2
 - 2026-12-30 00:30 IST - Landing owner review fixes READY local only: index.html 1CA1BCE57DD0 (84,354 B), landing.css 30461DE55170 (103,853 B), landing.js 3A7054A8233E (68,860 B). Removed hamburger/drawer + glass footer; "Open SaralHelp" -> /news/; closing "actually live in." + docked rotating mark on phones; #why card lower on phones (--ow-drop) with ribbon animation verified; About cards = carousel-08 drag-free motion + 2-line copy. Verified 390/375/360/320/414/844x390/768/1440 + axe 0. Live still the 23:04 build. Handoff .ai/handoffs/2026-12-30-0025-landing-owner-review-about-carousel.md.
 
 - 2026-12-30 03:05 IST - Landing SEO complete + LIVE: RankMath 100/100 (28/28), PSI mobile 99 Performance/100/100/100 (LCP 2.0s, TBT 0), PSI desktop 100/100/100/100, Seobility 92% (Meta/Quality/Structure/Links 100; Server 94; External 0% backlinks), GTmetrix 86% Perf / 98% Structure (http). Live files: index.html 075C834B149C, landing.min.css 561F37D4E8DA, landing.min.js 5CF6F5932A0F + 24 new img/*-960/-320 webp + build.mjs; .htaccess backup .htaccess.bak-20261230-seo. Rebuild min assets after any css/js edit: node landing/build.mjs.
+
+
+## Education Atlas (2026-12-30, appended by education-atlas session)
+- `/local/` Education tab SHIPPED + live-verified. 1,026,375 institutions (UDISE+ schools w/ PIN, board schools, AISHE HEIs + NCOG pins) as 689 pin shards + 35 state files + inline index on R2 `media/site/data/edu-atlas/**`. Pipeline `agent/edu-atlas/*.mjs`; deploys `scripts/deploy_edu_{atlas,assets}.mjs`; page patcher `scripts/edu_page16.mjs`; docs `docs/edu-atlas.md`. Commits b0d54aa->0e08255 + coord 1e12f97 (pushed). Open: 450,340 UDISE records without PIN (subdistrict join), HEI courses, AICTE contacts, photos. Full handoff: `.ai/handoffs/2026-12-30-0345-education-atlas-live.md`.

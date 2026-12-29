@@ -2686,3 +2686,11 @@ Owner: "apply to the entire header" and "get the symbols assets from Apple and u
 - Host: .htaccess got UTF-8 default charset, /index.html -> / 301 and 1-year immutable caching for landing.min.(css|js) (backup .htaccess.bak-20261230-seo); public_html/img/.htaccess caches landing images 1 year. CF token is purge-only; HTML edge caching not available.
 - Results: RankMath 100/100; PSI mobile 99/100/100/100; PSI desktop 100/100/100/100; Seobility 92% (backlinks 0 + 0.52s response-time tip remain); GTmetrix 86/98 (http URL). Off-page backlinks are the only Seobility points not fixable on-page.
 - Caveat: any later edit to landing.css/js needs `node landing/build.mjs` before deploy.
+
+---
+
+## D-08x (2026-12-30) - Education Atlas dataset + /local/ Education tab
+- **Decision:** Build the India education directory on OFFICIAL OPEN DATA ONLY (UDISE+ via India Data Portal CKAN, AISHE HEI directory mirror, NCOG/india-geodata CC BY 4.0, staffroom board data CC BY 4.0, India Post at runtime). NO scraping of Justdial/Sulekha/Shiksha/other commercial directories (their ToS forbids it and the site must stay defensible); therefore institution emails/phones render ONLY when a source publishes them, and the panel states this.
+- **Shape:** pincode-prefix gzip shards (689) + per-state HEI files (35) + inline index JS; record = flat 17-slot array. Self-rendering Education tab (local-tabs.v9 registration, edu-atlas.v3.js) reacting to the shared Local search events; no changes to the directory engine.
+- **Verified:** fixture suite 18/19 (favicon artifact) + live production click flow at 1440/375 (badge, panel, cards, sources, overflow). Live cold-cache atlas fetch can lag 10-15 s under the page's concurrent load - acceptable, skeleton shown; inline index removed the manifest dependency.
+- **Consequences / open:** 450,340 UDISE records without PIN await a subdistrict-to-PIN join; HEI course tables + AICTE contacts + institution photos are later waves. Data rebuilds must bump the dataset/index URLs (never rewrite; deploy protocol).
