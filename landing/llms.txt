@@ -1,8 +1,8 @@
 # SaralHelp
 
-> India, made plain. Six desks in one calm place - news, finance, local services, travel, education and government schemes - checked against the source and dated.
+> India, made plain. Six desks in one calm place — news, finance, local services, travel, education and government schemes — checked against the source and dated.
 
-SaralHelp explains India in plain language. Every figure carries its source and the date it was checked.
+SaralHelp explains India in plain language: live news today, share market, petrol and gold rates, train running status, exam results, government schemes and local services by PIN code. Every figure carries its source and the date it was checked.
 
 ## Desks
 
@@ -13,7 +13,10 @@ SaralHelp explains India in plain language. Every figure carries its source and 
 - [Education](https://saralhelp.com/education/): courses after 12th and beyond - Engineering, Management, Medical and Computing programmes, each laid out with subjects, exams and semesters.
 - [Schemes](https://saralhelp.com/schemes/): what you can claim - central and state schemes, matched by who you are.
 
-## Optional
+## Pages
 
-- [Latest news](https://saralhelp.com/news/)
-- [RSS feed](https://saralhelp.com/feed/)
+- [About SaralHelp](https://saralhelp.com/about/): who SaralHelp is for and how it works.
+- [RSS feed](https://saralhelp.com/feed/): latest stories.
+- [Sitemap](https://saralhelp.com/wp-sitemap.xml): all indexable pages.
+
+Last updated: 2026-12-30

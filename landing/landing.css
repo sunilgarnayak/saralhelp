@@ -594,6 +594,7 @@ html[data-theme="dark"] .mode-thumb { transform: translateX(100%); }
 .sec-about { display: flex; flex-direction: column; justify-content: center; padding: clamp(48px, 7vh, 96px) var(--pad); }
 .about-wrap { width: 100%; max-width: 1500px; margin: 0 auto; }
 .about-h { max-width: 1240px; margin-inline: auto; font-size: 2rem; line-height: 1.125; letter-spacing: .004em; font-weight: 600; color: var(--ink); text-align: center; text-wrap: pretty; }
+.about-sub { max-width: 46ch; margin: 12px auto 0; text-align: center; font-size: clamp(1.0625rem, 1.7vw, 1.375rem); line-height: 1.35; font-weight: 500; letter-spacing: -.012em; color: var(--ink-2); text-wrap: balance; }
 
 .about-cards { --gap: 16px; --n: 1; margin-top: clamp(24px, 3.6vh, 40px); }
 .ac-clip { min-width: 0; }
