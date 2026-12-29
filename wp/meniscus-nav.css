@@ -1,0 +1,152 @@
+/* SaralHelp Meniscus header nav — vanilla port of "Meniscus — Liquid Bottom Navigation Bar"
+   (a free piece by Code and Chill, codeandchill.store) mounted as the liquid-glass header's
+   primary menu. Same parametric socket path, critically damped spring, pointer drag and
+   keyboard model as the React component; adapted to page links (aria-current, no tab roles).
+   Scoped so nothing outside #shPrimaryNav.mn-host is touched. Rollback: remove the
+   saralhelp-meniscus-nav.php mu-plugin (assets stop loading; the old label nav returns). */
+
+/* Host: the header's primary nav slot stretches to the capsule height so the plate
+   re-measures when the capsule shrinks on scroll (64 -> 52px). */
+html body .sh-lg-header .nv-nav.mn-host {
+  display: flex;
+  align-items: stretch;
+  height: 100%;
+  flex: 0 1 auto;
+}
+
+.mn-dock {
+  /* Bead glow triplet (r g b) is written by JS while travelling; plate/rim/icon colours
+     follow html[data-theme] like the rest of the header glass. */
+  --mn-glow: 56 165 248;
+  --mn-bead: 44px;
+  --mn-rise: 32px;
+  --mn-r: 16px;
+  /* Light plate is tinted a step cooler than the capsule glass so the surface and its
+     socket stay readable on glass-on-glass (the component's palette assumed a lavender page). */
+  --mn-plate-lo: #e9edf5;
+  --mn-shadow: rgba(40, 24, 60, .22);
+  --mn-cast: rgba(40, 24, 60, .28);
+  --mn-off: #6b6478;
+  --mn-on: #1a1420;
+  position: relative;
+  width: clamp(340px, 36vw, 460px);
+  height: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-theme="dark"] .mn-dock {
+  --mn-plate-lo: #0c0814;
+  --mn-shadow: rgba(0, 0, 0, .5);
+  --mn-cast: rgba(0, 0, 0, .74);
+  --mn-off: #a79eb8;
+}
+
+/* Ground shadow kept under the bar's lower half so the socket never shows it. */
+.mn-under {
+  position: absolute;
+  inset: 46% 7% 6% 7%;
+  border-radius: 9999px;
+  background: var(--mn-plate-lo);
+  box-shadow: 0 10px 22px -8px var(--mn-cast), 0 32px 56px -20px var(--mn-cast);
+}
+
+/* The plate: one closed SVG path rebuilt every frame; stops are set as attributes by JS
+   (guaranteed rendering) while the drop shadow follows the theme. */
+.mn-plate {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 6px 14px var(--mn-shadow));
+}
+
+/* The bead: volume-preserving squash while travelling, glow from the mixed accents. */
+.mn-bead {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--mn-bead);
+  height: var(--mn-bead);
+  margin: calc(var(--mn-bead) / -2) 0 0 calc(var(--mn-bead) / -2);
+  border-radius: 9999px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .3s ease;
+  will-change: transform;
+  background: linear-gradient(168deg, color-mix(in srgb, rgb(var(--mn-glow)) 76%, #fff), rgb(var(--mn-glow)) 62%);
+  box-shadow:
+    0 0 0 1px rgb(var(--mn-glow) / .5),
+    0 0 26px 2px rgb(var(--mn-glow) / .32),
+    0 10px 18px -7px rgba(0, 0, 0, .55),
+    inset 0 0 0 1px rgba(255, 255, 255, .42),
+    inset 0 -3px 6px -3px rgba(26, 16, 34, .18);
+}
+.mn-dock.is-ready .mn-bead { opacity: 1; }
+
+/* Tab row and items: equal slots, roving focus, accent ring on keyboard focus. */
+.mn-row {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  padding-inline: clamp(26px, 10.5%, 54px);
+}
+.mn-item {
+  --mn-t: 0;
+  --mn-accent: #38a5f8;
+  position: relative;
+  display: block;
+  flex: 1 1 0%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  outline: none;
+  text-decoration: none;
+  font: inherit;
+  cursor: pointer;
+}
+.mn-item:focus-visible { box-shadow: inset 0 0 0 2px var(--mn-accent); }
+
+.mn-icon {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -50%) translateY(calc(var(--mn-t) * var(--mn-rise) * -1));
+  will-change: transform;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: color-mix(in srgb, var(--mn-off) calc((1 - var(--mn-t)) * 100%), var(--mn-on));
+}
+
+.mn-label {
+  pointer-events: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14%;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  opacity: 0;
+  transform: translateY(calc((1 - var(--mn-t)) * 7px));
+  color: var(--mn-on);
+}
+html[data-theme="dark"] .mn-label { color: var(--mn-accent); }
+.mn-item[aria-current="page"] .mn-label,
+.mn-row[data-dragging] .mn-label,
+.mn-item:focus-visible .mn-label { opacity: var(--mn-t); }
+
+@media (prefers-reduced-motion: reduce) {
+  .mn-bead { transition: none; }
+}
