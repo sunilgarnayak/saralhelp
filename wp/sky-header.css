@@ -1,0 +1,306 @@
+/* SaralHelp sky header — 6-desk liquid glass menu + sky theme toggle.
+   Ports for the live WordPress pages (owner: "deploy the header menu along with the
+   toggle and footer", 2026-12-30):
+   - 6-desk menu: vanilla port of "Liquid Glass Tab Bar" by @floodesign (21st.dev),
+     extended from three desks to six (gravity tables re-derived for the wider pill);
+     black pill + white glass lens + damped spring, mounted inside the existing
+     liquid-glass header capsule between .v1-left and .v1-actions.
+   - sky toggle: rebuilt from "Sky Toggle" by @ravikatiyar162 (21st.dev) — sun/clouds
+     flip to stars/moon; drives the page's own data-sh-theme handler.
+   Scoped to #shPrimaryNav.sh-host + .v1-actions only (visitors' theme/classes above
+   it are untouched). Replaces Meniscus nav v2 (rollback: mu-plugin refs back to
+   meniscus-nav.v2.css/.js). */
+
+/* host slot: liquid-glass.css makes .nv-nav relative; keep that so the dock's absolute
+   children stay inside the nav box. The stage-scale approach reads the nav box only. */
+html body .sh-lg-header .nv-nav.sh-host {
+  display: block;
+  position: relative;
+  z-index: 2;
+  flex: 1 1 0%;
+  min-width: 0;
+  height: 100%;
+}
+.sh-host .sh-dock {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* the 1920x1080 design stage, scaled into the capsule (scale set by JS) */
+.sh-host .lgt {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1920px;
+  height: 1080px;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.sh-host .lgt * { box-sizing: border-box; margin: 0; padding: 0; }
+
+.sh-host .pill {
+  position: absolute;
+  left: 140px;
+  top: 395px;
+  width: 1650px;
+  height: 292px;
+  border-radius: 146px;
+  background: #0a0a0a;
+  z-index: 1;
+  box-shadow: 0 40px 120px 4px rgba(10, 12, 16, .38), 0 8px 24px -8px rgba(0, 0, 0, .35);
+}
+.sh-host .lens {
+  position: absolute;
+  top: 338px;
+  left: 275px;
+  width: 490px;
+  height: 410px;
+  border-radius: 150px;
+  z-index: 2;
+  box-shadow: 0 18px 34px -16px rgba(10, 14, 20, .45);
+}
+.sh-host .clip {
+  position: absolute;
+  inset: 0;
+  border-radius: 150px;
+  overflow: hidden;
+  box-shadow: inset 0 0 16px 1px rgba(0, 0, 0, .09);
+}
+.sh-host .glass {
+  position: absolute;
+  inset: 0;
+  --x: var(--L);
+  --y: 338px;
+  --top: linear-gradient(rgba(0, 0, 0, .14) 0, rgba(0, 0, 0, .08) 57px, rgba(0, 0, 0, .08) 349px, rgba(255, 255, 255, .15) 410px);
+}
+.sh-host .refr {
+  position: absolute;
+  top: 0;
+  left: 55px;
+  width: 1650px;
+  height: 410px;
+  border-radius: 146px/205px;
+  overflow: hidden;
+}
+.sh-host .wing {
+  position: absolute;
+  left: 146px;
+  right: 146px;
+  background: #0a0a0a;
+}
+.sh-host .wing.t { top: 0; height: 60px; }
+.sh-host .wing.b { top: 346px; bottom: 0; }
+.sh-host .body {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 57px;
+  height: 292px;
+  border-radius: 146px;
+  background: #0a0a0a;
+}
+.sh-host .band { position: absolute; left: 87px; right: 87px; }
+.sh-host .band.t {
+  top: 0; height: 57px;
+  border-radius: 46px 46px 30px 30px/31px 31px 26px 26px;
+  --x: calc(var(--L) + 87px);
+  --y: 338px;
+  --top: linear-gradient(rgba(0, 0, 0, .16), rgba(0, 0, 0, .1));
+}
+.sh-host .band.b {
+  left: 78px; right: 78px; top: 349px; height: 61px;
+  border-radius: 26px 26px 0 0/22px 22px 0 0;
+  --x: calc(var(--L) + 78px);
+  --y: 687px;
+  --top: linear-gradient(rgba(0, 0, 0, .1), rgba(255, 255, 255, .15));
+}
+.sh-host .lc { position: absolute; top: 0; left: -55px; width: 490px; height: 410px; }
+.sh-host .fr {
+  position: absolute;
+  left: 87px; right: 87px;
+  box-shadow: inset 3px 0 2px -1px rgba(70, 120, 255, .9), inset -3px 0 2px -1px rgba(70, 120, 255, .9);
+  -webkit-mask: linear-gradient(90deg, #000 0 34px, transparent 56px calc(100% - 56px), #000 calc(100% - 34px));
+  mask: linear-gradient(90deg, #000 0 34px, transparent 56px calc(100% - 56px), #000 calc(100% - 34px));
+}
+.sh-host .fr.t { top: 0; height: 57px; border-radius: 46px 46px 30px 30px/31px 31px 26px 26px; }
+.sh-host .fr.b { left: 78px; right: 78px; top: 349px; height: 61px; border-radius: 26px 26px 0 0/22px 22px 0 0; }
+.sh-host .glow {
+  position: absolute;
+  inset: 0;
+  border-radius: 150px;
+  box-shadow: inset 0 0 40px 10px rgba(165, 170, 175, .85);
+  -webkit-mask: linear-gradient(90deg, #000 0 120px, transparent 175px calc(100% - 175px), #000 calc(100% - 120px));
+  mask: linear-gradient(90deg, #000 0 120px, transparent 175px calc(100% - 175px), #000 calc(100% - 120px));
+}
+.sh-host .rim {
+  position: absolute;
+  top: 338px;
+  left: 275px;
+  width: 490px;
+  height: 410px;
+  border-radius: 150px;
+  z-index: 4;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1.5px rgba(236, 240, 242, .6), inset 0 2px 1px -1px rgba(255, 255, 255, .95), inset 0 -2px 1px -1px rgba(255, 255, 255, .7);
+}
+
+/* desk links: chunky glyphs tinted with each desk's accent; the active desk lifts into
+   the lens with a white glow label — the component's signature. */
+.sh-host .item {
+  position: absolute;
+  top: 504px;
+  width: 240px;
+  margin-left: -120px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .32s cubic-bezier(.2, .8, .2, 1);
+}
+.sh-host .ic {
+  height: 104px;
+  width: auto;
+  display: block;
+  color: var(--desk, rgba(255, 255, 255, .5));
+  transition: color .24s ease, filter .24s ease;
+}
+.sh-host .lbl {
+  margin-top: 33px;
+  font-size: 62px;
+  line-height: 60px;
+  font-weight: 500;
+  letter-spacing: -.01em;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif;
+  color: #fff;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity .24s ease;
+}
+.sh-host .item:focus-visible { outline: 3px solid #0071E3; outline-offset: 12px; border-radius: 16px; }
+.sh-host .item.on { transform: translateY(-34px); }
+.sh-host .item.on .ic { color: #fff; filter: drop-shadow(0 0 3px rgba(255, 255, 255, .9)) drop-shadow(0 0 10px rgba(255, 255, 255, .45)); }
+.sh-host .item.on .lbl { opacity: 1; }
+
+@media (max-width: 900px) {
+  /* phones/tablets keep the existing drawer + stock theme button */
+  .sh-host .sh-dock { display: none; }
+  .v1-actions [data-sh-theme] { display: inline-flex !important; }
+  .v1-actions .sky { display: none; }
+}
+
+/* ---------- sky toggle (day/night capsule) ---------- */
+.v1-actions .sky {
+  position: relative;
+  width: 62px;
+  height: 36px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  overflow: hidden;
+  vertical-align: middle;
+  background: linear-gradient(180deg, #8ec5ef 0%, #5f9fd8 100%);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, .65), inset 0 -2px 4px rgba(31, 74, 120, .35), 0 1px 2px rgba(0, 0, 0, .25);
+  transition: background .5s ease;
+}
+.sky:focus-visible { outline: 2px solid var(--focus, #0071E3); outline-offset: 3px; }
+.sky-sun {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffe27a, #ffcf3f 60%, #f5b80e);
+  box-shadow: 0 0 10px 3px rgba(255, 214, 64, .55);
+  transition: transform .5s cubic-bezier(.34, 1.3, .5, 1), background .5s ease, box-shadow .5s ease;
+}
+.sky-cloud { position: absolute; border-radius: 999px; background: #fff; opacity: .95; transition: opacity .5s ease; }
+.sky-cloud.c1 { left: 14px; bottom: -4px; width: 26px; height: 12px; filter: blur(.4px); }
+.sky-cloud.c2 { left: 36px; bottom: -7px; width: 34px; height: 15px; }
+.sky-stars {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity .5s ease;
+  background:
+    radial-gradient(1.5px 1.5px at 12px 9px, rgba(255, 255, 255, .95), transparent 60%),
+    radial-gradient(1.5px 1.5px at 30px 6px, rgba(255, 255, 255, .85), transparent 60%),
+    radial-gradient(1.5px 1.5px at 45px 14px, rgba(255, 255, 255, .9), transparent 60%),
+    radial-gradient(1.5px 1.5px at 54px 8px, rgba(255, 255, 255, .8), transparent 60%),
+    radial-gradient(1.5px 1.5px at 22px 16px, rgba(255, 255, 255, .7), transparent 60%),
+    radial-gradient(1.5px 1.5px at 38px 22px, rgba(255, 255, 255, .6), transparent 60%);
+}
+.sky[aria-checked="true"] {
+  background: linear-gradient(180deg, #101c38 0%, #22375e 100%);
+  box-shadow: inset 0 1px 2px rgba(120, 160, 220, .35), inset 0 -2px 4px rgba(0, 0, 10, .5), 0 1px 2px rgba(0, 0, 0, .3);
+}
+.sky[aria-checked="true"] .sky-sun {
+  transform: translateX(26px);
+  background: radial-gradient(circle at 35% 35%, #f4f6fa, #cdd6e4 60%, #aab6c8);
+  box-shadow: 0 0 8px 2px rgba(190, 210, 255, .35);
+}
+.sky[aria-checked="true"] .sky-cloud { opacity: .25; }
+.sky[aria-checked="true"] .sky-stars { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .sky, .sky-sun, .sky-stars, .sky-cloud, .sh-host .item, .sh-host .ic, .sh-host .lbl { transition: none; }
+}
+
+/* ---------- footer: dark glass card above the WP block-template footer ---------- */
+.sh-gfoot {
+  max-width: 1060px;
+  margin: 26px auto 30px;
+  padding: 0 clamp(16px, 4vw, 40px);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif;
+}
+.sh-gfoot .shf-card {
+  display: grid;
+  grid-template-columns: minmax(260px, .9fr) 1.1fr;
+  gap: 32px;
+  padding: 34px 40px;
+  border-radius: 26px;
+  background: rgba(18, 20, 26, .62);
+  border: 1px solid rgba(255, 255, 255, .16);
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .18);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  color: #F5F5F7;
+  box-sizing: border-box;
+}
+.sh-gfoot .shf-brand { display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 16px; }
+.sh-gfoot .shf-brand img { border-radius: 50%; }
+.sh-gfoot .shf-title { margin: 18px 0 12px; font-size: clamp(24px, 3vw, 38px); line-height: 1.1; letter-spacing: -.02em; font-weight: 600; }
+.sh-gfoot .shf-tag { margin: 0 0 20px; font-size: 14.5px; line-height: 1.55; color: rgba(245, 245, 247, .66); max-width: 400px; }
+.sh-gfoot .shf-pill {
+  display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px;
+  border-radius: 999px; font-size: 12.5px; font-weight: 500;
+  background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .16);
+}
+.sh-gfoot .shf-right { display: flex; flex-direction: column; }
+.sh-gfoot .shf-panel {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px;
+  padding: 26px 30px; border-radius: 20px;
+  background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16);
+}
+.sh-gfoot .shf-panel h3 { margin: 0 0 14px; font-size: 13px; font-weight: 600; }
+.sh-gfoot .shf-panel a, .sh-gfoot .shf-panel span {
+  display: block; margin: 0 0 11px; font-size: 14px;
+  color: rgba(245, 245, 247, .72); text-decoration: none;
+}
+.sh-gfoot .shf-panel a:hover { color: #fff; text-decoration: underline; }
+.sh-gfoot .shf-panel a:focus-visible { outline: 2px solid #0071E3; outline-offset: 3px; border-radius: 6px; }
+.sh-gfoot .shf-care { margin-top: auto; align-self: flex-end; }
+.sh-gfoot .shf-dot { width: 7px; height: 7px; border-radius: 50%; background: #30D158; display: inline-block; }
+@media (max-width: 820px) { .sh-gfoot .shf-card { grid-template-columns: 1fr; padding: 26px; } }
+@media (max-width: 560px) { .sh-gfoot .shf-panel { grid-template-columns: 1fr 1fr; gap: 20px; padding: 20px; } }
+
+/* links are the only hit target on the pass-through dock */
+.sh-host .item{pointer-events:auto}
+.sh-host .lbl{pointer-events:none}
