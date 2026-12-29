@@ -1,6 +1,6 @@
 /* SaralHelp landing — Snapa-led demo behaviour. No dependencies.
-   Hero drift is opt-in: html.pin is set only on ≥900px with motion allowed;
-   otherwise everything renders as a plain vertical stack.
+   Hero drift is on at every viewport with motion allowed (html.pin);
+   reduced motion renders everything as a plain vertical stack.
    Live data (falls back to the in-page snapshot, marked as Snapshot):
    markets        -> saralhelp.com/media/site/data/finance-live.json
    fuel / bullion -> saralhelp.com/wp-json/local/v1/{prices,bullion} (hero price cards, Delhi)
@@ -9,7 +9,8 @@
   'use strict';
   var d = document, root = d.documentElement;
   var API = window.__SH_API || 'https://saralhelp.com';
-  var PIN_MQ = window.matchMedia ? window.matchMedia('(min-width: 900px) and (prefers-reduced-motion: no-preference)') : { matches: false };
+  // Every viewport with motion allowed pins the hero (desktop, tablet, phone, landscape): mobile gets the desktop behaviour.
+  var PIN_MQ = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: no-preference)') : { matches: false };
 
   function $(s, r) { return (r || d).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || d).querySelectorAll(s)); }
@@ -537,13 +538,14 @@
      a tap jumps to the next desk with the blot blooming from the tap point, swipe left/right or ArrowLeft/ArrowRight on
      the focused wallpaper jump to the next/previous desk (all of them scroll the page to that step). Over the wallpaper
      each desk is a statement stack (giant wordmark, hairline, light line, Open the desk link); the five cards rise in on
-     the bottom edge. #why (Inversa style): the scene sticks inside a 300svh track; scroll progress picks one of three
-     chapters and scrubs the active specimen canvas with --f. Both pins run at every viewport size with motion allowed
-     (phones/tablets get the same pinned stage; landing.css scales them); with reduced motion .is-pin stays off and
-     the static fallback layout is shown. */
+     the bottom edge. #why (Inversa style): the scene sticks; scroll progress picks one of six desks and scrubs the orbit
+     plates with --f. Both pins use the same gate as the rest of the page: every viewport with motion allowed (landscape
+     phones and short windows included; landing.css has compact layouts for them). Reduced motion keeps .is-pin off and
+     shows the static fallback. */
+  var PIN_STAGE_MQ = '(prefers-reduced-motion: no-preference)';
   (function initScrollScenes() {
     var secD = $('#desks');
-    var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: no-preference)') : null;
+    var mq = window.matchMedia ? window.matchMedia(PIN_STAGE_MQ) : null;
     if (!secD || !mq) { return; }
     var dTrack = $('.desks-track', secD), dScene = $('.desks-scene', secD), dList = $('.dk-list', secD);
     var dItems = dList ? $$(':scope > .dk', dList) : [];
@@ -702,6 +704,13 @@
       magX = e.clientX - r.left; magY = e.clientY - r.top;
       if (!magRaf) { magRaf = window.requestAnimationFrame(magFrame); }
     }, { passive: true });
+    // touch: the moving finger is the pointer, so a finger sweeping across the fan kicks the same spring as the mouse
+    dScene.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' || !secD.classList.contains('is-pin')) { return; }
+      var r = dScene.getBoundingClientRect();
+      magPX = magX = e.clientX - r.left; magPY = magY = e.clientY - r.top;
+      magVX = magVY = 0;
+    }, { passive: true });
 
     function stepDesks(idx) {
       if (idx === dCur) { return; }
@@ -760,7 +769,7 @@
     var track = $('.ow-track', sec), scene = $('.ow-scene', sec);
     var slides = $$('.ow-slide', sec), n = slides.length;
     if (!track || !scene || n < 2) { return; }
-    var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: no-preference)') : null;
+    var mq = window.matchMedia ? window.matchMedia(PIN_STAGE_MQ) : null;
     if (!mq) { return; }
     var dots = $$('.ow-dot', sec), thumbs = $$('.ow-thumb', sec);
     var thumbsIn = $('.ow-thumbs-in', sec), thumbsVp = $('.ow-thumbs', sec), band = $('.ow-band', sec), live = $('#owLive', sec);

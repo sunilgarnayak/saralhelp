@@ -1,7 +1,7 @@
 /* SaralHelp landing — Snapa-led structure (sticky hero → desks gallery →
    latest-news spotlight → display-title lists → dark close). Vanilla CSS, no frameworks.
-   Hero drift is opt-in via html.pin (set by landing.js on ≥900px, motion allowed);
-   default is a static vertical stack for phones, reduced motion and no-JS. */
+   Hero drift is on at every viewport with motion allowed (html.pin set by landing.js);
+   reduced motion and no-JS get a static vertical stack. */
 
 /* ---------- tokens: system fonts (SF Pro on Apple devices, system-ui elsewhere) + Apple colour system ---------- */
 :root {
@@ -257,7 +257,6 @@ html[data-theme="dark"] .mode-thumb { transform: translateX(100%); }
   .topbar { grid-template-columns: auto 1fr auto; }
   .mode button { min-width: 50px; padding: 0 9px; font-size: 12px; }
 }
-
 /* ---------- 00 · hero (sticky under the paper sheets on desktop) ---------- */
 .hero {
   position: relative; height: 100vh; height: 100svh; min-height: 540px;
@@ -329,10 +328,13 @@ html[data-theme="dark"] .mode-thumb { transform: translateX(100%); }
 .wheel {
   --ch: clamp(180px, 27svh, 258px); --w: calc(var(--ch) * .75); --R: calc(var(--w) * 1.98);
   --cut: 26px; --cy: calc(6px + var(--ch) / 2 + var(--R));
+  /* the fan's rise below the keyword line is capped at ~4.5svh so a 200px wordmark and a 2-row keyword line still
+     leave the top card clear of the line on landscape phones (no effect on desktop/portrait: 28px there) */
+  --lift: clamp(8px, 5.4svh, 60px);
   position: relative; z-index: 2; width: 100%; max-width: 1500px; margin: 0 auto;
   display: flex; flex-direction: column; align-items: center; text-align: center;
   /* sits lower in the hero so the top card clears the keyword line on every desktop height (owner, 02:25, 02:37) */
-  translate: 0 calc(var(--hp, 0) * -4vh + clamp(28px, 5.4svh, 60px));
+  translate: 0 calc(var(--hp, 0) * -4vh + var(--lift));
 }
 .wheel:focus-visible { outline-offset: -3px; border-radius: 20px; }
 .wheel-stage {
@@ -500,6 +502,14 @@ html[data-theme="dark"] .mode-thumb { transform: translateX(100%); }
 @media (min-width: 1380px) {
   .wheel { --ch: clamp(186px, 30svh, 315px); --w: min(calc(var(--ch) * .75), 14.2vw); --R: calc(var(--w) * 1.98); }
 }
+@media (min-width: 1380px) {
+  .wheel { --lift: clamp(28px, 5.4svh, 60px); }
+}
+/* short landscape desktops (e.g. 1280x600, 1024x540): the off ratio keeps the fan below the keyword line and above the
+   name on every height; regular desktops are unchanged */
+@media (min-width: 1000px) and (max-height: 700px) and (orientation: landscape) {
+  .wheel { --lift: calc(6.2svh - 76px); }
+}
 @media (max-width: 899px) {
   .hero-head { top: clamp(56px, 9vh, 84px); }
   .wheel { width: calc(100% + var(--pad) * 2); } /* full-bleed fan: clips at the viewport edges, not at the hero padding */
@@ -534,9 +544,34 @@ html[data-theme="dark"] .mode-thumb { transform: translateX(100%); }
   .hc-cnum { font-size: 10.5px; }
 }
 
-/* Sticky stacking only when there is height and motion to enjoy it. */
-@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+/* phones in landscape (e.g. 844x390, 667x375): the viewport is short and wide, so the same hero parts stack tighter -
+   the 44px topbar row sits at y=8, the wordmark and keyword line are height-driven, the fan is sized by viewport height
+   and the desk name stays 24px above the hero bottom. The hero is exactly viewport-high (min-height 0) so the sticky
+   hero never hides its own bottom (fan + name) below the fold. */
+@media (max-width: 999px) and (max-height: 520px) and (orientation: landscape) {
+  .hero { min-height: 0; }
+  .hero-head { top: calc(env(safe-area-inset-top, 0px) + 54px); --word-fs: clamp(2.1rem, min(13vw, 19svh), 6rem); }
+  .hero-line { margin-top: 4px; font-size: clamp(12px, 3vw, 13.5px); line-height: 1.3; }
+  .wheel { --ch: clamp(90px, 26svh, 112px); --lift: clamp(22px, 8.5svh, 34px); }
+  .wheel-info { bottom: calc(var(--cut) + 2px + var(--lift) - 12px); }
+  .wname { font-size: clamp(1.25rem, 4vw, 1.75rem); }
+  .hero-pause { right: 12px; bottom: 10px; }
+  .hero-in { padding-bottom: 8px; }
+}
+/* very short landscape phones (320-350px tall, e.g. 568x320, 640x360) */
+@media (max-width: 999px) and (max-height: 350px) and (orientation: landscape) {
+  .hero-head { --word-fs: clamp(2rem, min(11vw, 16svh), 4.5rem); }
+  .hero-line { font-size: 11.5px; }
+  .wheel { --ch: 84px; --lift: 24px; }
+}
+
+/* Sticky stacking at every width with motion allowed (the same desktop behaviour on phones and tablets; the paper
+   sheets slide up over the hero and the hero drifts with scroll via --hp). Reduced motion keeps it in flow. */
+@media (prefers-reduced-motion: no-preference) {
   .hero { position: sticky; top: 0; z-index: 0; }
+  /* the hero's wordmark and keyword line are viewport-fixed, so on the narrowest phones a long keyword line would
+     reach down the screen into the pinned scenes as they slide over; clip them to the hero's own box */
+  .hero-head { clip-path: inset(0 0 -100vh 0); }
 }
 
 /* ---------- paper sections ---------- */
@@ -783,9 +818,9 @@ html:not(.js) .about-nav { display: none; }
    Headline on paper (.desks-head) uses the #about statement type; under it a black stage (.desks-dark). Each desk is one
    .dk slide: wide photo card (links to the desk) -> caption (yellow desk name + keyword line) -> row of five photo cards.
    Fallback (no .is-pin): the slides stack as static blocks, the pill is hidden, the card rows peek and scroll sideways.
-   .is-pin (set by landing.js only when the viewport is at least 1000x660 and motion is allowed): .desks-track is 600svh
-   tall, .desks-scene sticks for 100svh and shows one slide at a time; the segmented pill is built by landing.js and sits in
-   the reserved .dk-slot between the wide card and the caption; its buttons jump to a step. */
+   .is-pin (set by landing.js whenever motion is allowed, at every viewport size; phones and tablets are restyled in
+   the "pinned stages on phones and tablets" block near the end of this file): .desks-track is 425svh tall,
+   .desks-scene sticks for 100svh and shows one desk at a time. */
 .sec-desks { background: var(--paper); }
 .desks-head { padding: clamp(56px, 9vh, 110px) var(--pad) clamp(30px, 5vh, 60px); }
 .desks-title { max-width: 1240px; margin: 0 auto; }
@@ -853,7 +888,7 @@ html:not(.js) .about-nav { display: none; }
 }
 /* the wallpaper: base photo + ink-blot layer (.dk-blot = SVG mask of growing noise-displaced circles, after the 21st.dev
    ink-blot-carousel by kedhareswer) that reveals the next desk's photo on every step change */
-.dk-ink { display: none; position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; overflow: hidden; background: #0B0B0C; cursor: pointer; touch-action: pan-y; outline: none; }
+.dk-ink { display: none; position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; overflow: hidden; background: #0B0B0C; cursor: pointer; touch-action: pan-y; outline: none; -webkit-tap-highlight-color: transparent; }
 .is-pin .dk-ink { display: block; }
 .dk-ink > img, .dk-blot { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 /* the wallpaper zooms out with scroll progress inside the step (--f 0..1, set on .desks-scene), so every scroll notch moves the picture */
@@ -935,8 +970,9 @@ html:not(.js) .about-nav { display: none; }
    desk tints; the two-weight desk title wipes in; the info card flips Overview / Inside; pager dots, thumbnail
    strip and arrows drive the same scroll. Plates are the #about hero-object images, circle-cropped. No invented
    metrics: the tint tile carries the desk number, every control is a real link or action.
-   Default (no JS, <1000px, short windows, reduced motion): the six desks stack as static cards (same DOM).
-   .is-pin (landing.js, >=1000x660 + motion allowed): pinned 100svh scene inside a 480svh track. */
+   Default (reduced motion): the six desks stack as static cards (same DOM).
+   .is-pin (landing.js, motion allowed, every viewport size; phones/tablets restyled near the end of this file):
+   pinned 100svh scene inside a 480svh track. */
 .sec-why { background: var(--paper); padding: clamp(64px, 9vh, 110px) 0; }
 .ow-track, .ow-scene, .ow-stage { position: relative; }
 .ow-scene { width: min(100% - 2 * var(--pad), 1260px); margin: 0 auto; }
@@ -1079,6 +1115,287 @@ html[data-theme="dark"] .ow-thumb.is-on { background: #1C1C1E; }
 .close-cta { display: flex; flex-wrap: wrap; gap: 10px; }
 .end-credit { display: inline-flex; align-items: center; margin-top: 14px; font-size: 12.5px; font-weight: 500; color: rgba(245, 245, 247, .72); text-decoration: none; }
 .end-credit.is-docked { position: fixed; z-index: 48; top: 0; left: 0; margin: 0; white-space: nowrap; will-change: transform; }
+
+/* ---------- pinned stages on phones and tablets ----------
+   Same two pinned scenes as desktop (landing.js adds .is-pin when motion is allowed: >=1000x660, phones <=599 wide and
+   >=500 tall in portrait, tablets 600-999 wide and >=800 tall in portrait). Desktop rules above stay untouched.
+   02 desks, <900px: the same five-tile fan with smaller tiles that still span the width (19.5vw each, -3% overlap);
+   the statement stack keeps its desktop position and the tiles keep their centred rise-in.
+   03 why, <1000px: the scene stacks top to bottom - statement, plate + head side by side, info card, thumbnail strip,
+   pager row. Every element is positioned with the --ow-* variables below so the vertical rhythm scales with svh and the
+   orbit, wipe, tint, tab and arrow behaviour is exactly the desktop script. */
+@media (max-width: 899px) {
+  /* tablets (600-899): tiles grow to 22vw with a 20% overlap (5 tiles span the full row: 4.2 * 22vw = 92vw) */
+  .is-pin .dk-cards { --dk-w: clamp(110px, 22vw, 200px); }
+  .is-pin .dk-cards li { width: var(--dk-w); border-radius: clamp(14px, 2.6vw, 22px); }
+  .is-pin .dk-cards li:not(:last-child) { margin-right: calc(var(--dk-w) * -.2); }
+  .is-pin .dk-lead { font-size: clamp(3.4rem, 15vw, 10.5rem); }
+  .is-pin .dk-line { font-size: clamp(14.5px, 4.1vw, 16.5px); }
+  .is-pin .dk-open { min-height: 44px; margin-top: clamp(2px, 1svh, 10px); padding: 0 8px; font-size: clamp(13px, 3.6vw, 14.5px); }
+}
+/* phones (<=599): bigger tiles as a tighter overlapping fan (25vw each, 36% overlap, 3.56 * 25vw = 89vw wide)
+   and a shorter card row so the statement stack gets the extra room */
+@media (max-width: 599px) {
+  .is-pin .desks-scene { --dk-cards-h: clamp(112px, 18svh, 160px); }
+  .is-pin .dk-cards { --dk-w: clamp(76px, 25vw, 150px); }
+  .is-pin .dk-cards li:not(:last-child) { margin-right: calc(var(--dk-w) * -.36); }
+}
+
+@media (max-width: 999px) {
+  .is-pin .ow-plate {
+    left: var(--ow-pl); top: var(--ow-pt); width: var(--ow-s); height: var(--ow-s);
+    box-shadow: 0 18px 34px -18px rgba(0, 0, 0, .42), 0 6px 14px -8px rgba(0, 0, 0, .22), 0 0 0 clamp(3px, 1.1vw, 6px) #FBFBFD;
+  }
+  html[data-theme="dark"] .is-pin .ow-plate { box-shadow: 0 18px 34px -16px rgba(0, 0, 0, .85), 0 6px 14px -8px rgba(0, 0, 0, .5), 0 0 0 clamp(3px, 1.1vw, 6px) #26262A; }
+  .is-pin .ow-head { left: calc(var(--ow-pl) + var(--ow-s) + var(--ow-gap)); right: var(--ow-mx); top: calc(var(--ow-pt) + var(--ow-hdy)); width: auto; max-width: none; }
+  .is-pin .ow-acts { flex-wrap: nowrap; }
+  .is-pin .ow-act { white-space: nowrap; }
+  .is-pin .ow-h { margin-top: 0; }
+  .is-pin .ow-l1 { font-size: var(--ow-l1); line-height: 1.15; letter-spacing: -.012em; }
+  .is-pin .ow-l2 { font-size: var(--ow-l2); line-height: 1.02; letter-spacing: -.026em; }
+  .is-pin .ow-acts { margin-top: var(--ow-acts-mt); gap: 0 var(--ow-acts-gap); }
+  .is-pin .ow-act { min-height: 44px; font-size: var(--ow-act-fs); }
+  .is-pin .ow-card {
+    left: 0; right: 0; top: var(--ow-card-t); bottom: auto; margin: 0 auto;
+    width: min(calc(100% - 2 * var(--ow-mx)), var(--ow-card-w)); max-width: none; min-height: 0;
+    max-height: calc(100% - var(--ow-card-t) - var(--ow-card-b));
+    padding: var(--ow-card-p); border-radius: var(--ow-card-r);
+  }
+  .is-pin .ow-foot { margin-top: 0; } /* card hugs its content (no dead space between copy and CTA); auto height + max-height keeps the Inside list inside the strip gap */
+  /* tall overview (Inside may scroll inside the card on the shortest screens) */
+  .is-pin .ow-bodies { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  .is-pin .ow-tabs { margin-bottom: var(--ow-tabs-mb, clamp(14px, 2.4svh, 22px)); }
+  .is-pin .ow-cta { height: 44px; }
+  .is-pin .ow-nx { width: 44px; height: 44px; }
+  .is-pin .ow-strip {
+    left: 50%; right: auto; top: auto; bottom: var(--ow-strip-b); transform: translateX(-50%);
+    width: min(calc(100% - 2 * var(--pad)), 640px); gap: var(--ow-strip-gap); justify-content: center;
+  }
+  .is-pin .ow-arrow { width: var(--ow-arrow); height: var(--ow-arrow); }
+  .is-pin .ow-arrow svg { width: 20px; height: 20px; }
+  .is-pin .ow-thumb { --pitch: var(--ow-pitch); padding: var(--ow-thumb-p, 16px 10px 18px); gap: var(--ow-th-gap, 14px); border-radius: 28px; }
+  .is-pin .ow-thumb-plate { width: var(--ow-th); box-shadow: 0 0 0 var(--ow-th-ring, 4px) #FBFBFD; }
+  html[data-theme="dark"] .is-pin .ow-thumb-plate { box-shadow: 0 0 0 var(--ow-th-ring, 4px) #26262A; }
+  .is-pin .ow-thumb-l { font-size: var(--ow-tl); }
+  .is-pin .ow-pager {
+    left: 50%; top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + var(--ow-pg-b)); transform: translateX(-50%);
+    flex-direction: row; align-items: center; gap: 0;
+  }
+  .is-pin .ow-dot { width: var(--ow-dot-w); height: var(--ow-dot-h); }
+  .is-pin .ow-dot::after { content: ""; position: absolute; inset: -7px -4px; } /* 44px-class touch target without growing the row */
+  .is-pin .ow-dot.is-on::before { width: var(--ow-dot-on); height: 3px; }
+}
+
+/* phones (<=599px, portrait) */
+@media (max-width: 599px) {
+  .is-pin .ow-top { width: calc(100% - 2 * var(--ow-mx)); }
+  .is-pin .ow-foot { padding-top: 8px; }
+  .is-pin .ow-title { font-size: clamp(1rem, 4.9vw, 1.35rem); line-height: 1.15; letter-spacing: -.006em; }
+  .is-pin .ow-scene {
+    --ow-mx: 16px; --ow-pl: var(--ow-mx);
+    --ow-s: clamp(104px, 30vw, 160px);
+    --ow-gap: clamp(10px, 3.2vw, 18px);
+    --ow-pt: clamp(140px, 17.5svh, 176px);
+    --ow-hdy: clamp(4px, 1.1svh, 10px);
+    --ow-l1: clamp(.8125rem, 3.4vw, 1rem);
+    --ow-l2: clamp(1.4375rem, 7vw, 2.25rem);
+    --ow-act-fs: 12px; --ow-acts-mt: clamp(3px, .9svh, 8px); --ow-acts-gap: 8px; --ow-acts-h: 44px;
+    --ow-head-h: calc(var(--ow-l1) * 1.15 + 2px + var(--ow-l2) * 1.02 + var(--ow-acts-mt) + var(--ow-acts-h));
+    --ow-card-t: calc(max(calc(var(--ow-pt) + var(--ow-s)), calc(var(--ow-pt) + var(--ow-hdy) + var(--ow-head-h))) + clamp(8px, 1.5svh, 16px));
+    --ow-pg-b: clamp(8px, 1.6svh, 14px); --ow-pg-h: 30px; --ow-dot-w: 34px; --ow-dot-h: var(--ow-pg-h); --ow-dot-on: 21px;
+    --ow-th: clamp(42px, 12vw, 68px); --ow-tl: clamp(11.5px, 3vw, 13px); --ow-th-gap: 6px; --ow-thumb-p: 8px 4px 10px; --ow-th-ring: 3px;
+    --ow-strip-h: calc(var(--ow-th) + var(--ow-th-gap) + var(--ow-tl) * 1.25 + 18px);
+    --ow-strip-b: calc(env(safe-area-inset-bottom, 0px) + var(--ow-pg-b) + var(--ow-pg-h) + clamp(2px, .8svh, 8px));
+    --ow-card-b: calc(var(--ow-strip-b) + var(--ow-strip-h) + clamp(6px, 1.4svh, 14px));
+    --ow-pitch: calc((100vw - 32px - 2 * var(--ow-arrow)) / 3); --ow-strip-gap: 0px; --ow-arrow: 44px; /* three tiles fill the strip between the arrows: no clipped fourth */
+    --ow-card-w: 440px; --ow-card-p: 12px 14px 12px; --ow-card-r: 22px; --ow-tabs-mb: 6px;
+  }
+  .is-pin .ow-foot { padding-top: 8px; }
+  .is-pin .ow-cta { font-size: 13px; }
+}
+
+/* short phones (<=700px tall, e.g. 360x640, 320x568): compress the stack so every row still fits on screen */
+@media (max-width: 599px) and (max-height: 700px) and (orientation: portrait) {
+  .is-pin .ow-top { top: calc(env(safe-area-inset-top, 0px) + 54px); }
+  .is-pin .ow-title { font-size: clamp(.9375rem, 4.3vw, 1.0625rem); }
+  .is-pin .ow-scene {
+    --ow-mx: 12px; --ow-gap: 8px;
+    --ow-pt: clamp(126px, 23svh, 150px);
+    --ow-s: clamp(84px, 26vw, 132px);
+    --ow-l2: clamp(1.2rem, 6.4vw, 1.9rem);
+    --ow-th: clamp(36px, 10.5vw, 52px); --ow-tl: 11px; --ow-th-gap: 4px; --ow-thumb-p: 7px 4px 8px;
+    --ow-pg-b: 6px; --ow-pg-h: 26px; --ow-dot-on: 19px;
+  }
+  .is-pin .ow-card { padding: 10px 12px; }
+  .is-pin .ow-act { font-size: 11.5px; gap: 5px; }
+  .is-pin .ow-inside li { padding: 5px 0; }
+}
+
+/* tablets (600-999px); landscape phones (<=520 tall) override this below */
+@media (min-width: 600px) and (max-width: 999px) {
+  .is-pin .ow-top { width: calc(100% - 2 * var(--pad)); }
+  .is-pin .ow-title { font-size: clamp(1.2rem, 3vw, 1.9rem); line-height: 1.12; letter-spacing: -.008em; }
+  .is-pin .ow-scene {
+    --ow-mx: clamp(24px, 6vw, 72px); --ow-pl: var(--ow-mx);
+    --ow-s: clamp(180px, min(34vw, 27svh), 320px);
+    --ow-gap: clamp(16px, 3vw, 32px);
+    --ow-pt: clamp(132px, 16svh, 206px);
+    --ow-hdy: clamp(4px, 1.4svh, 18px);
+    --ow-l1: clamp(.95rem, min(2.2vw, 2.6svh), 1.35rem);
+    --ow-l2: clamp(1.6rem, min(5.2vw, 6.4svh), 3.375rem);
+    --ow-act-fs: clamp(12.5px, 1.5vw, 14px); --ow-acts-mt: clamp(6px, 1.8svh, 20px); --ow-acts-gap: clamp(16px, 3vw, 32px); --ow-acts-h: 44px;
+    --ow-head-h: calc(var(--ow-l1) * 1.15 + 2px + var(--ow-l2) * 1.02 + var(--ow-acts-mt) + var(--ow-acts-h));
+    --ow-card-t: calc(max(calc(var(--ow-pt) + var(--ow-s)), calc(var(--ow-pt) + var(--ow-hdy) + var(--ow-head-h))) + clamp(12px, 2svh, 28px));
+    --ow-pg-b: clamp(8px, 1.6svh, 16px); --ow-pg-h: 34px; --ow-dot-w: 38px; --ow-dot-h: var(--ow-pg-h); --ow-dot-on: 24px;
+    --ow-th: clamp(48px, min(12vw, 9.6svh), 176px); --ow-tl: clamp(15px, 2.1vw, 19px); --ow-th-gap: 12px; --ow-thumb-p: 12px 10px 14px; --ow-th-ring: 4px;
+    --ow-strip-h: calc(var(--ow-th) + var(--ow-th-gap) + var(--ow-tl) * 1.25 + 26px);
+    --ow-strip-b: calc(env(safe-area-inset-bottom, 0px) + var(--ow-pg-b) + var(--ow-pg-h) + clamp(2px, .8svh, 8px));
+    --ow-card-b: calc(var(--ow-strip-b) + var(--ow-strip-h) + clamp(10px, 1.8svh, 22px));
+    --ow-pitch: calc(100% / 3); --ow-strip-gap: clamp(4px, .7vw, 12px); --ow-arrow: 48px; /* three tiles fill the strip: no clipped fourth under the next arrow */
+    --ow-card-w: 560px; --ow-card-p: 16px 18px 14px; --ow-card-r: 26px; --ow-tabs-mb: clamp(10px, 1.6svh, 16px);
+  }
+}
+
+/* landscape phones for the two pinned stages: the desk statement (giant wordmark, hairline, line, link) shrinks to
+   height so it clears the 44px topbar row and the 64px tiles fit under it on a 375-430px tall viewport; the same
+   centring, animations and rise-in as desktop. .dk is centred between --dk-switch-t and --dk-switch-b, which is the
+   space between the topbar and the tiles. */
+@media (max-width: 999px) and (max-height: 520px) and (orientation: landscape) {
+  .is-pin .desks-scene {
+    --dk-pad-t: calc(env(safe-area-inset-top, 0px) + 52px);
+    --dk-pad-b: calc(env(safe-area-inset-bottom, 0px) + 8px);
+    --dk-cards-h: clamp(46px, 15svh, 76px);
+    --dk-gap2: 2px;
+    --dk-pad-x: clamp(14px, 4vw, 32px);
+  }
+  .is-pin .dk { justify-content: center; gap: 0; }
+  .is-pin .dk-lead { font-size: clamp(2.3rem, min(10.5vw, 15svh), 7rem); }
+  .is-pin .dk-hair { width: clamp(96px, 14vw, 160px); margin: clamp(2px, 1.2svh, 8px) 0 clamp(2px, 1.2svh, 8px); }
+  .is-pin .dk-line { font-size: clamp(12.5px, min(2.5vw, 3.6svh), 15px); line-height: 1.42; max-width: 44em; } /* 44em = ~2 short rows on a landscape phone, like the desktop line */
+  .is-pin .dk-open { min-height: 44px; margin-top: 0; padding: 0 6px; font-size: 12px; }
+  .is-pin .dk-cards { left: var(--dk-pad-x); right: var(--dk-pad-x); bottom: var(--dk-pad-b); height: var(--dk-cards-h); }
+  /* tiles keep the desktop 1:1 squares, sized by height so the five-tile fan spans the same share of the width as on
+     desktop (~150vw of tile / 90vw of tiles, centred, so the end tiles run off the edges) */
+  .is-pin .dk-cards li { width: auto; height: 100%; aspect-ratio: 1 / 1; flex: none; border-radius: 12px; }
+  .is-pin .dk-cards li:not(:last-child) { margin-right: -2.5%; }
+  .is-pin .dk-cards li:nth-child(1) { --dk-rot: 2deg; --dk-ty: 3%; }
+  .is-pin .dk-cards li:nth-child(2) { --dk-rot: -3deg; --dk-ty: -4%; }
+  .is-pin .dk-cards li:nth-child(3) { --dk-rot: 4deg; --dk-ty: 3%; }
+  .is-pin .dk-cards li:nth-child(4) { --dk-rot: -2deg; --dk-ty: -3%; }
+  .is-pin .dk-cards li:nth-child(5) { --dk-rot: 2deg; --dk-ty: 3%; }
+}
+
+/* compact overview body: number chip beside the desk name so the card stays short on phones and short tablets */
+@media (max-width: 599px), (min-width: 600px) and (max-width: 999px) and (max-height: 900px) {
+  .is-pin .ow-body:not(.ow-body--inside) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: center; }
+  .is-pin .ow-num { grid-column: 1; grid-row: 1 / span 2; align-self: center; justify-content: center; width: 48px; height: 48px; padding: 0 8px; border-radius: 14px; gap: 1px; }
+  .is-pin .ow-num b { font-size: 20px; }
+  .is-pin .ow-num i { font-size: 8px; letter-spacing: .02em; }
+  .is-pin .ow-cname { grid-column: 2; grid-row: 1; align-self: end; margin-top: 0; font-size: clamp(18px, 2.4vw, 20px); }
+  .is-pin .ow-cmeta { grid-column: 2; grid-row: 2; align-self: start; margin-top: 1px; font-size: 11.5px; }
+  .is-pin .ow-desc { grid-column: 1 / -1; grid-row: 3; margin-top: 10px; font-size: clamp(13px, 1.7vw, 14px); line-height: 1.45; }
+  .is-pin .ow-ik { font-size: 10.5px; }
+  .is-pin .ow-inside { margin-top: 4px; }
+  .is-pin .ow-inside li { padding: 6px 0; font-size: clamp(12.8px, 1.6vw, 13.5px); }
+}
+
+/* landscape phones: the section statement sits under the topbar on one centred line (two on the smallest), small
+   enough that it clears the stage below it - desktop's 3rem statement does not fit in 390px of height */
+@media (max-width: 999px) and (max-height: 700px) and (orientation: landscape) {
+  .is-pin .ow-top { top: calc(env(safe-area-inset-top, 0px) + 50px); z-index: 6; }
+  .is-pin .ow-title { font-size: min(2.4vw, 4.1svh); line-height: 1.18; letter-spacing: -.008em; }
+}
+/* landscape phones (e.g. 844x390, 812x375, 667x375): the desktop stage is sideways, not tall - plate on the left,
+   title beside it, info card on the right, thumbnail strip and pager under the card. Sizes are plain vw/svh (no
+   clamp() inside the custom properties: Chrome drops a clamp whose min is above the svh value at registration, which
+   fell back to the 560px tablet card). The desktop three-part arrangement fits in 375-430px of viewport. */
+@media (max-width: 999px) and (max-height: 700px) and (orientation: landscape) {
+  .is-pin .ow-scene {
+    --ow-mx: 2.2vw;
+    --ow-pl: 2.2vw;
+    --ow-s: 34svh;
+    --ow-gap: 2.4vw;
+    --ow-pt: 35svh;
+    --ow-hdy: 0px;
+    --ow-l1: 14px;
+    --ow-l2: 23px;
+    --ow-act-fs: 11.5px;
+    --ow-acts-mt: 4px;
+    --ow-acts-gap: 10px;
+    --ow-acts-h: 44px;
+    --ow-card-w: 33vw;
+    --ow-card-r: 16px;
+    --ow-tabs-mb: 0px;
+    --ow-pg-b: 5px;
+    --ow-pg-h: 24px;
+    --ow-dot-w: 30px;
+    --ow-dot-h: 24px;
+    --ow-dot-on: 18px;
+    --ow-th: 7.5svh;
+    --ow-tl: 10px;
+    --ow-strip-h: calc(var(--ow-th) + var(--ow-th-gap) + var(--ow-tl) * 1.25 + 8px);
+    --ow-th-gap: 2px;
+    --ow-thumb-p: 4px 2px;
+    --ow-th-ring: 2px;
+    --ow-pitch: calc((var(--ow-card-w) - 2 * var(--ow-arrow)) / 3);
+    --ow-strip-gap: 0px;
+    --ow-arrow: 5vw;
+  }
+  .is-pin .ow-plate { left: var(--ow-pl); top: var(--ow-pt); width: var(--ow-s); height: var(--ow-s); box-shadow: 0 10px 20px -10px rgba(0, 0, 0, .45), 0 0 0 3px #FBFBFD; }
+  html[data-theme="dark"] .is-pin .ow-plate { box-shadow: 0 10px 20px -10px rgba(0, 0, 0, .85), 0 0 0 3px #26262A; }
+  .is-pin .ow-head { left: calc(var(--ow-pl) + var(--ow-s) + var(--ow-gap)); right: calc(var(--ow-card-w) + var(--ow-mx) + var(--ow-gap)); top: calc(var(--ow-pt) + clamp(2px, 1.5svh, 8px)); width: auto; max-width: none; }
+  .is-pin .ow-h { margin-top: 2px; }
+  .is-pin .ow-l1 { font-size: var(--ow-l1); line-height: 1.15; letter-spacing: -.012em; }
+  .is-pin .ow-l2 { font-size: var(--ow-l2); line-height: 1.02; letter-spacing: -.026em; white-space: normal; }
+  .is-pin .ow-acts { flex-wrap: wrap; margin-top: var(--ow-acts-mt); gap: 0 var(--ow-acts-gap); }
+  .is-pin .ow-act { min-height: 40px; font-size: var(--ow-act-fs); white-space: nowrap; }
+  .is-pin .ow-acts { margin-top: 2px; }
+  /* landscape: the section statement takes a little more room, so the stage starts a few px lower */
+  .is-pin .ow-l2 { font-size: 21px; }
+  /* the card keeps the desktop structure (tabs, body, footer pinned at the bottom) and ends 6px above the strip */
+  .is-pin .ow-card {
+    left: auto; right: var(--ow-mx); top: var(--ow-pt); bottom: calc(env(safe-area-inset-bottom, 0px) + var(--ow-pg-b) + var(--ow-pg-h) + 6px + var(--ow-strip-h) + 6px); height: auto; width: var(--ow-card-w); max-height: none; min-height: 0;
+    padding: 4px 10px 6px; border-radius: var(--ow-card-r);
+  }
+  /* fit on the shortest landscape screens (<=400px tall): the overview copy shrinks a touch instead of scrolling
+     inside the card, so the whole card (tabs, body, CTA) reads at once like desktop */
+  .is-pin .ow-desc { margin-top: 3px; font-size: 10.5px; line-height: 1.3; }
+  .is-pin .ow-tabs { align-items: flex-start; }
+  .is-pin .ow-foot { margin-top: 0; }
+  .is-pin .ow-tabs { margin-bottom: 0; }
+  .ow-tab { padding: 10px 4px; margin: -10px -4px; font-size: 10.5px; }
+  .is-pin .ow-bodies { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  .is-pin .ow-body:not(.ow-body--inside) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 7px; align-items: center; }
+  .is-pin .ow-num { grid-column: 1; grid-row: 1 / span 2; align-self: center; justify-content: center; width: 30px; height: 32px; padding: 0 4px; border-radius: 9px; gap: 0; }
+  .is-pin .ow-num b { font-size: 14px; }
+  .is-pin .ow-num i { font-size: 7px; letter-spacing: 0; }
+  .is-pin .ow-cname { grid-column: 2; grid-row: 1; align-self: end; margin-top: 0; font-size: 13px; line-height: 1.15; }
+  .is-pin .ow-cmeta { grid-column: 2; grid-row: 2; align-self: start; margin-top: 1px; font-size: 9.5px; }
+  .is-pin .ow-desc { grid-column: 1 / -1; grid-row: 3; margin-top: 3px; font-size: 10.5px; line-height: 1.3; }
+  .is-pin .ow-ik { font-size: 9px; }
+  .is-pin .ow-inside { margin-top: 2px; }
+  .is-pin .ow-inside li { padding: 3px 0; font-size: 10.5px; gap: 6px; }
+  .is-pin .ow-foot { padding-top: 3px; gap: 12px; }
+  .is-pin .ow-cta { position: relative; height: 26px; padding: 0 8px; font-size: 10.5px; }
+  .is-pin .ow-nx { position: relative; width: 26px; height: 26px; }
+  /* 44px-class finger targets (invisible) on the compact landscape controls without growing the card */
+  .is-pin .ow-cta::after, .is-pin .ow-nx::after, .is-pin .ow-act::after { content: ""; position: absolute; inset: -9px -4px; }
+  .is-pin .ow-act { position: relative; }
+  .is-pin .ow-tab { position: relative; }
+  .is-pin .ow-tab::after { content: ""; position: absolute; inset: -6px 0; }
+  .is-pin .ow-strip { left: auto; right: var(--ow-mx); top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + var(--ow-pg-b) + var(--ow-pg-h) + 6px); width: var(--ow-card-w); transform: none; gap: 0; justify-content: space-between; }
+  .is-pin .ow-arrow { width: var(--ow-arrow); height: 40px; }
+  .is-pin .ow-arrow svg { width: 16px; height: 16px; }
+  .is-pin .ow-thumb { --pitch: var(--ow-pitch); padding: var(--ow-thumb-p); gap: var(--ow-th-gap); border-radius: 14px; }
+  .is-pin .ow-thumb-plate { width: var(--ow-th); box-shadow: 0 0 0 var(--ow-th-ring) #FBFBFD; }
+  html[data-theme="dark"] .is-pin .ow-thumb-plate { box-shadow: 0 0 0 var(--ow-th-ring) #26262A; }
+  .is-pin .ow-thumb-l { font-size: var(--ow-tl); }
+  .is-pin .ow-thumbs { padding: 8px 0; margin: -8px 0; }
+  .is-pin .ow-pager { left: 50%; top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + var(--ow-pg-b)); transform: translateX(-50%); flex-direction: row; align-items: center; gap: 0; }
+  .is-pin .ow-dot { width: var(--ow-dot-w); height: var(--ow-dot-h); }
+  .is-pin .ow-dot::after { content: ""; position: absolute; inset: -10px -6px; }
+  .is-pin .ow-dot.is-on::before { width: var(--ow-dot-on); height: 3px; }
+}
 
 /* ---------- reduced motion: no drift, reveals off ---------- */
 @media (prefers-reduced-motion: reduce) {

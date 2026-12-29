@@ -920,3 +920,13 @@ Live on every WP page: media/site/meniscus-nav.v1.css/.js (R2) enqueued by NEW m
 
 ## 2026-12-29 ~22:10 - Meniscus header v2 LIVE (D-119)
 Live bar: meniscus-nav.v2.css (6175 B, sha 8331449c6be6) + meniscus-nav.v2.js (27120 B, sha a2a948447cb8) via mu-plugin (refs bumped v1->v2). The liquid plate now IS the entire header capsule (logo + desks + SF Symbols glyphs + actions on one surface; bead dips the top edge, inset 10px surface). WPCode #29 still untouched. Rollback: mu-plugin refs -> v1 (still on R2) or delete mu-plugin.
+
+
+## 2026-12-29 23:05 IST - Landing full mobile parity READY (local :8765 only, NOT deployed)
+- Owner: mobile must have the same visuals and animations as desktop. Edited landing/landing.js (61,746 B, sha 2A939B4702BD) + landing/landing.css (94,915 B, sha 1D7F3C5AAF9C). index.html unchanged (0c9620f18dfb).
+- What changed: hero sticky + scroll drift on every viewport with motion (was >=900px); clip on the fixed hero head; single pin gate `prefers-reduced-motion: no-preference` for #desks + #why (was portrait-only); landscape phone layouts for hero, #desks and #why (sideways desktop-style #why); touch finger sweep drives the magnetic desk-tile spring.
+- Verified: 390x844, 375x812, 360x640, 320x568, 414x896, 768x1024, 1024x768, 844x390, 667x375, 1440x900 dark + light at 390/360/320/844/667 -> sticky hero, pins true, pageX 0, 0 page errors; axe full page 0 violations at 390x844, 844x390, 768x1024, 1440x900; reduced motion falls back cleanly; CDP touch test passes (tap-flip, swipe wheel, tap blot, magnet sweep 0.70px, why next, Inside tab).
+- Live: https://saralhelp.com/ still serves the 03:00 deploy (landing.css d5c51ebe1c92 / landing.js 2e6bcd501501). Redeploy pending owner approval.
+- Handoff .ai/handoffs/2026-12-29-2255-landing-full-mobile-parity.md; screenshots %TEMP%/opencode/parity-final/ + parity/.
+
+- DEPLOYED LIVE 23:10 IST: landing/index.html (0c9620f18dfb) + landing.css (1d7f3c5aaf9c, 94,915 B) + landing.js (2a939b4702bd, 61,746 B) uploaded to ~/public_html, LiteSpeed + Cloudflare purged; live verified 1440x900, 390x844, 844x390, 667x375 (hero sticky, pins, pageX 0, 0 page errors). Snapshot .ai/backups/2026-12-29-landing-mobile-deploy/. Rollback = re-upload the 02:49 css/js (d5c51ebe1c92 / 2e6bcd501501) from .ai/backups/2026-12-29-landing-deploy/ + purge.
