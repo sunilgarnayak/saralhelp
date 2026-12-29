@@ -10,8 +10,8 @@
  * back to meniscus-nav.v2.css/.js (both asset families stay on R2).
  */
 add_action('wp_enqueue_scripts', function () {
-    wp_enqueue_style('sh-sky-header', 'https://saralhelp.com/media/site/sky-header.v3.css', array(), null);
-    wp_enqueue_script('sh-sky-header', 'https://saralhelp.com/media/site/sky-header.v2.js', array(), null, true);
+    wp_enqueue_style('sh-sky-header', 'https://saralhelp.com/media/site/meniscus-nav.v2.css', array(), null);
+    wp_enqueue_script('sh-sky-header', 'https://saralhelp.com/media/site/meniscus-nav.v2.js', array(), null, true);
     add_filter('wp_script_attributes', function ($attr) {
         if (isset($attr['id']) && $attr['id'] === 'sh-sky-header-js') {
             $attr['defer'] = true;
