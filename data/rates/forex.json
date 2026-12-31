@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-30T06:56:32+05:30",
+  "generated_at": "2026-12-31T06:42:35+05:30",
   "source": "Frankfurter (ECB reference rates) https://api.frankfurter.app/",
   "base": "USD",
-  "rate_date": "2026-12-29",
+  "rate_date": "2026-12-30",
   "rates": {
-    "EUR": 0.93791,
-    "GBP": 0.78236,
-    "INR": 93.58,
-    "JPY": 162.79
+    "EUR": 0.94366,
+    "GBP": 0.78747,
+    "INR": 93.68,
+    "JPY": 162.53
   },
   "stale": false
 }
